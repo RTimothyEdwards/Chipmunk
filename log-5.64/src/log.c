@@ -42,38 +42,20 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 */
 
 
-#ifndef OS2
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#endif
 #include <time.h>
 
 #define LOAD_SEARCH    /* Use the search path in load command. */
 
-#ifdef OS2
-#include <float.h>
-#endif
 
+#include <stdint.h>
 #include <p2c/p2c.h>
 #include "swap.h"
 #include "logstuff.h"
 
-#if aux
-/* ***A/UX error in strtod **mdg** */
-double t_strtod(str, ptr)
-char *str, **ptr;
-{
-  double d;
-  char s;
-  d = strtod(str, ptr);(*ptr)--;
-  s =  *ptr[0];
-  if(isdigit(s) != 0) (*ptr)++;
-  return d;
-}
-#define strtod(a,b) t_strtod(a,b)
-#endif
 
 
 #ifndef LOGDEF_H
@@ -278,11 +260,7 @@ extern boolean findprocedure PP((Char *name, Void (**start)()));
 
 
 typedef struct descrec {
-#if defined(__alpha__) || defined(x86_64)
-  int ptr;
-#else
-  long ptr;
-#endif
+  int32_t ptr;
   uchar numvects, numpins, numpnums, lblsize, simtype, procsize;
   /* log_kflags */ short flag;
   schar xx1, yy1, xx2, yy2;
@@ -297,11 +275,7 @@ typedef union filerec {
   schar sb[256];
   Char c[256];
   short sh[128];
-#if defined(__alpha__) || defined(x86_64)
-  int i[64];
-#else
-  long i[64];
-#endif
+  int32_t i[64];
   log_pac8 ix[32];
   ovectorrec vec[64];
   log_pinrec pin[64];
@@ -5471,15 +5445,9 @@ Static Void pass()
 /* p2c: log.text, line 5010:
  * Note: Suspicious mixture of sizes in NA_NEW [173] */
 
-#ifdef __alpha__
-          ht = (log_htrec *)Malloc(sizeof(log_htrec) -
-                                  log_million * sizeof(Anyptr) +
-                                  hncount * sizeof(Anyptr) *2);
-#else
           ht = (log_htrec *)Malloc(sizeof(log_htrec) -
                                   log_million * sizeof(Anyptr) +
                                   hncount * sizeof(Anyptr));
-#endif
 
 	  ht->next = NULL;
 	  ht->time = gg.time;
@@ -7117,30 +7085,17 @@ Char *s;
    Char cmdline[256];
    char *pager;
   
-#ifdef OS2
-   vmessage("Starting a help window");
-#else
    vmessage("Starting an xterm for help");
-#endif /* OS2 */
 
    pager = getenv("PAGER");
    if (!pager)
      pager = "more";
 
-#ifdef OS2
-/* Note that this is not fully correct since if you are running
-   on OS/2 remotely it will start the editor on the host machine,
-   not on your machine. When OS/2 TCPIP discovers xterm this code can
-   be removed and setting PAGER to the right thing will work on all
-   systems.                                          */
-    sprintf(cmdline, "start EPM.EXE %s\n",loghelpname);
-#else
    if (*m_display_name == '\0')
     sprintf(cmdline, "xterm -e %s %s & \n", pager, loghelpname);
    else
     sprintf(cmdline, "xterm -display %s -e %s %s & \n",
             m_display_name, pager, loghelpname);
-#endif /* OS2 */
 
    system(cmdline);
 }
@@ -21020,16 +20975,8 @@ Local Void removepath(name)
 Char *name;
 {
   char *cp = (char *)strrchr(name, '/');
-#ifdef OS2
-  if (!cp) cp = strrchr(name, '\\');
-#endif
   if (cp)
      strcpy(name, cp + 1);
-#ifdef OS2
-  cp = strstr(name, ".exe");
-  if (cp)
-     *cp = '\0';
-#endif
 }
 
 Local Void readcnf(fn_, LINK)
@@ -21327,9 +21274,6 @@ Static Void initialize()
   // TEST!!!
   f = fopen("diglog.cnf", "r"); if (f) fclose(f);
 
-#ifdef OS2
-  _control87(EM_UNDERFLOW, EM_UNDERFLOW);  /* Turn off underflow exception. */
-#endif
   strcpy(swtab[0].switch_, "cC");   /* CNF file name */
   swtab[0].kind = 'M';
   strcpy(swtab[1].switch_, "vV");   /* Vanilla LOG (no CNF) */
@@ -21577,17 +21521,9 @@ Static Void initialize()
 	flag = false;
 	TRY(try36);
 	  if (libf1[k]->f != NULL)
-#ifndef OS2
   	    libf1[k]->f = freopen(gatesname[k], "r", libf1[k]->f);
-#else
- 	    libf1[k]->f = freopen(gatesname[k], "rb", libf1[k]->f);
-#endif
 	  else
-#ifndef OS2
   	    libf1[k]->f = fopen(gatesname[k], "r");
-#else
- 	    libf1[k]->f = fopen(gatesname[k], "rb");
-#endif	    
 	  if (libf1[k]->f == NULL) {
 	    P_escapecode = -10;
 	    P_ioresult = FileNotFound;
@@ -21602,19 +21538,11 @@ Static Void initialize()
 	    if (libf1[k]->f != NULL) {
 	      sprintf(STR2, "%s/%s", GetChipmunkPath("LOGLIB", LOGLIB),
 		      gatesname[k]);
-#ifndef OS2
   	      libf1[k]->f = freopen(STR2, "r", libf1[k]->f);
-#else
- 	      libf1[k]->f = freopen(STR2, "rb", libf1[k]->f);
-#endif
 	    } else {
 	      sprintf(STR2, "%s/%s", GetChipmunkPath("LOGLIB", LOGLIB),
 		      gatesname[k]);
-#ifndef OS2
   	      libf1[k]->f = fopen(STR2, "r");
-#else
- 	      libf1[k]->f = fopen(STR2, "rb");
-#endif
 	    }
 	    if (libf1[k]->f == NULL) {
 	      P_escapecode = -10;

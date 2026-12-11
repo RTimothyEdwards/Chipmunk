@@ -76,10 +76,6 @@
 typedef short log_zoomtab[5];
 typedef short log_rottab[8];
 
-/* workaround for bug in OS2 icc compiler */
-
-#ifdef OS2
-#ifndef LOGDEF_G
 vextern Const log_rottab log_rotxx;
 vextern Const log_rottab log_rotxy;
 vextern Const log_rottab log_rotyx;
@@ -89,18 +85,6 @@ vextern Const log_rottab log_irotxy;
 vextern Const log_rottab log_irotyx;
 vextern Const log_rottab log_irotyy;
 vextern Const log_zoomtab zoomscales;
-#endif
-#else
-vextern Const log_rottab log_rotxx;
-vextern Const log_rottab log_rotxy;
-vextern Const log_rottab log_rotyx;
-vextern Const log_rottab log_rotyy;
-vextern Const log_rottab log_irotxx;
-vextern Const log_rottab log_irotxy;
-vextern Const log_rottab log_irotyx;
-vextern Const log_rottab log_irotyy;
-vextern Const log_zoomtab zoomscales;
-#endif
 
 typedef Anyptr log_long;
 
@@ -181,11 +165,7 @@ typedef struct log_kattrrec {
     } U73;
     Char *c;
     Char *sp;
-#ifdef mips
-    unsigned b;
-#else
     unsigned b : 1 ;
-#endif
     struct {
       na_strlistrec *v;
       short nv, dv;
@@ -207,11 +187,7 @@ typedef struct log_gattrrec {
     } U73;
     Char *c;
     Char *sp;
-#ifdef mips
-    unsigned b;
-#else
     unsigned b : 1 ; 
-#endif
     short nv;
   } UU;
 } log_gattrrec;   /* Gate attribute entry */

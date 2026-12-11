@@ -20,9 +20,6 @@ long P_citSystem;
 static P_citinforec citinfo;
 
 
-#ifdef citPWS
-pascal char citinfomod;
-#endif
 
 
 
@@ -30,24 +27,6 @@ pascal char citinfomod;
 
 void _local_p2c_init()
 {
-#ifdef citPWS
-    struct pasc_citinfo {
-        char username[32];
-        char homepath[122];
-        char loginat[6];
-        short node;
-        short userid;
-        short groupid;
-        char machine[20];
-        char novice;
-    } *pcit = P__var(citinfomod, -4, struct pasc_citinfo *);
-    P_citinfo = &citinfo;
-    str_ptoc(P_citinfo->username, pcit->username);
-    P_citinfo->node = pcit->node;
-    P_citinfo->userid = pcit->userid;
-    *P_citinfo->machine = 0;
-    P_citSystem = P__var(citinfomod, -16, int);
-#else
     P_citinfo = &citinfo;
     {
       /* cuserid() is obsolete and no longer declared by glibc */
@@ -56,12 +35,7 @@ void _local_p2c_init()
       P_citinfo->username[sizeof(P_citinfo->username) - 1] = '\0';
     }
 
-#ifdef OS2
-    if( getenv("HOME") != NULL)
-      strcpy(P_citinfo->homepath, getenv("HOME"));
-#else
     strcpy(P_citinfo->homepath, getenv("HOME"));
-#endif
 
     /* should initialize loginat somehow */
     P_citinfo->node = 0;
@@ -69,7 +43,6 @@ void _local_p2c_init()
     P_citinfo->groupid = getgid();
     *P_citinfo->machine = 0;
     P_citinfo->novice = 0;
-#endif
 }
 
 

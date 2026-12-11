@@ -2904,14 +2904,8 @@ struct LOC_Log_lplot_proc *LINK;
   l1 = strlist_append(&lplotlbl, "I:Plotter HP-IB address:");
   l1 = strlist_append(&lplotlbl, "");
   l1 = strlist_append(&lplotlbl, "VPostScript,HPGL,FF:Output file type:");
-#ifdef OS2
-/* In the string below, : is not allowed. So, cannot set the drive letter. */
-    l1 = strlist_append(&lplotlbl,
- 		    "PostScript;C/tcpip/tmp/*.ps | lpr  *:Output file name:");
-#else
   l1 = strlist_append(&lplotlbl,
 		    "PostScript;C/tmp/*.ps | lpr  *:Output file name:");
-#endif
   l1 = strlist_append(&lplotlbl, "HPGL;Clplot.hpgl:Output file name:");
   l1 = strlist_append(&lplotlbl, "FF;Clplot.ff:Output file name:");
   (*WITH->hook.parselabel)(&lplotlbl, &lplotnumattrs, &lplotkattr);

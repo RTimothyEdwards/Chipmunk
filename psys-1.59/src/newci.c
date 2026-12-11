@@ -3,25 +3,7 @@
 #include <stdio.h>
 #include <ctype.h>
 
-#if defined(aux)
-# include <sys/types.h>   
 # include <sys/time.h>
-# include <time.h>
-#elif defined(__sgi)
-# include <sys/types.h>   
-# include <sys/time.h>
-# include <time.h>
-#elif defined(rs6000)
-# include <sys/time.h>
-# include <time.h>
-#elif defined(BSD)
-# include <sys/time.h>
-#else
-# include <time.h>
-#endif
-#ifdef OS2
-# include <sys/timeb.h>
-#endif
 
 #include <sys/wait.h>
 #include <time.h>
@@ -253,14 +235,6 @@ char *bad;
 long timers_sysclock()
 {
 
-#ifdef OS2
-  struct timeb tm;
-
-  _ftime(&tm);
-
-  return((long)(tm.time % 86400) * 100 + tm.millitm / 10);
-
-#else
 
   struct timeval time;
   struct timezone tz;
@@ -269,7 +243,6 @@ long timers_sysclock()
 
   return((time.tv_sec % 86400) * 100 + time.tv_usec / 10000);
 
-#endif
 
 }
 

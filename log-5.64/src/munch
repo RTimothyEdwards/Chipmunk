@@ -1,8 +1,7 @@
 #!/bin/sh
 
-# create an initialization table from a list of .o files
-# use for linux, SunOS and 68K/based HPUX machines; for other machines, 
-# rename the appropriate munch.XXXX files to be munch
+# Create an initialization table from a list of .o files:
+# every symbol matching the pattern becomes an entry in ext_proc_table.
 
 pattern=$1
 shift

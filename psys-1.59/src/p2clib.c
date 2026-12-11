@@ -10,12 +10,9 @@
 
 #ifndef NO_TIME
 # include <time.h>
-# ifdef aux
-#  include <sys/types.h>    /* A/UX needs this. */
-#  include <sys/time.h>     /* A/UX needs this, too! */
-# endif
 #endif
 
+#include <sys/select.h>
 #include <p2c/p2c.h>
 
 
@@ -63,44 +60,6 @@ char **argv;
 }
 
 
-
-#ifdef LACK_LABS
-
-/* In case your system lacks these... */
-
-long labs(x)
-long x;
-{
-    return((x > 0) ? x : -x);
-}
-
-#endif
-
-#if (!defined(solaris) && !defined(__MACHTEN__))
-
-#ifdef LACK_MEMMOVE
-
-#if defined(__STDC__) || defined(OS2)
-Anyptr memmove(Anyptr d, Constptr s, size_t n)
-#else
-Anyptr memmove(d, s, n)
-Anyptr d, s;
-register long n;
-#endif
-{
-    if (d < s || d - s >= n) {
-	memcpy(d, s, n);
-	return d;
-    } else if (n > 0) {
-	register char *dd = d + n, *ss = s + n;
-	while (--n >= 0)
-	    *--dd = *--ss;
-    }
-    return d;
-}
-
-#endif
-#endif
 
 int my_toupper(c)
 int c;
@@ -964,21 +923,6 @@ int code;
 #define NULL 0
 #endif
 
-#ifdef ultrix
-char *strdup(s)
-char *s;
-{
-    char *s1;
-
-    if (s == (char *) NULL) return (char *) NULL;
-    if ((s1 = (char *) malloc(strlen(s) + 1)) == (char *) NULL) {
-        perror("out of memory");
-        exit(1);
-    }
-    strcpy(s1, s);
-    return s1;
-}
-#endif
 
 char *GetChipmunkPath(ev, deft)
 char *ev, *deft;
@@ -990,95 +934,19 @@ char *ev, *deft;
     else return(deft);
 }
 
-/* the following are two different ways to implement the microsleep    */
-/* function: one for BSD-compatibles, and one for pure SysV.           */
-/* both taken from the comp.unix FAQ                                   */
-
-
-#ifdef BSDMICROSLEEP
-
-
-      /*
-            usleep -- support routine for 4.2BSD system call emulations
-            last edit:  29-Oct-1984     D A Gwyn
-      */
- 
-extern int select();
-
-int microsleep( usec )         /* returns 0 if ok, else -1 */
-long usec;                     /* delay in microseconds */
+/* Sleep for the given number of microseconds.  Returns 0 if ok, else -1. */
+int microsleep(usec)
+long usec;
 {
-
-    static struct              /* `timeval' */
-      {
-         long  tv_sec;         /* seconds */
-         long  tv_usec;        /* microsecs */
-                   
-      }   delay;               /* _select() timeout */
+    struct timeval delay;
 
     delay.tv_sec = usec / 1000000L;
     delay.tv_usec = usec % 1000000L;
-
-#if defined( linux ) || defined( __osf__ )
-    return select( 0, (fd_set *)0, (fd_set *)0, (fd_set *)0, (struct timeval *)&delay );
-#else
-    return select( 0, (int *)0, (int *)0, (int *)0, (struct timeval *)&delay );
-#endif
-
+    return select(0, NULL, NULL, NULL, &delay);
 }
 
-#endif
 
 
-#ifdef SYSVMICROSLEEP
-
-      /*
-      subseconds sleeps for System V - or anything that has poll()
-      Don Libes, 4/1/1991
-
-      The BSD analog to this function is defined in terms of
-      microseconds while poll() is defined in terms of milliseconds.
-      For compatibility, this function provides accuracy "over the long
-      run" by truncating actual requests to milliseconds and
-      accumulating microseconds across calls with the idea that you are
-      probably calling it in a tight loop, and that over the long run,
-      the error will even out.
-
-      If you aren't calling it in a tight loop, then you almost
-      certainly aren't making microsecond-resolution requests anyway,
-      in which case you don't care about microseconds.  And if you did,
-      you wouldn't be using UNIX anyway because random system
-      indigestion (i.e., scheduling) can make mincemeat out of any
-      timing code.
-
-      Returns 0 if successful timeout, -1 if unsuccessful.
-
-      */
-
-
-      #include <poll.h>
-
-int microsleep( usec )         /* returns 0 if ok, else -1 */
-long usec;                     /* delay in microseconds */
-{
-
-   static subtotal = 0;        /* microseconds */
-   int msec;                   /* milliseconds */
-   /* 'foo' is only here because some versions of 5.3 have
-    * a bug where the first argument to poll() is checked
-    * for a valid memory address even if the second argument is 0.
-   */
-   struct pollfd foo;
-
-   subtotal += usec;
-   /* if less then 1 msec request, do nothing but remember it */
-   if (subtotal < 1000) return(0);
-   msec = subtotal/1000;
-   subtotal = subtotal%1000;
-   return poll(&foo,(unsigned long)0,msec);
-}
-
-#endif
 
 
 /* End. */

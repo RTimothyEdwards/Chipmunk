@@ -35,6 +35,7 @@
 
 
 
+#include <stdint.h>
 #include <p2c/p2c.h>
 
 
@@ -88,11 +89,7 @@
 #define ff_scale        10
 
 
-#if defined(__alpha__) || defined(x86_64)
-typedef int int32;
-#else
-typedef long int32;
-#endif
+typedef int32_t int32;
 
 
 typedef Char pac8[8];
@@ -2661,17 +2658,9 @@ long *which_;
     failed = true;
     TRY(try3);
       if (f != NULL)
-#ifdef OS2
-        f = freopen(fn2, "rb", f);
-#else
         f = freopen(fn2, "r", f);
-#endif  
       else
-#ifdef OS2
-        f = fopen(fn2, "rb");
-#else
         f = fopen(fn2, "r");
-#endif
       if (f == NULL) {
 	P_escapecode = -10;
 	P_ioresult = FileNotFound;
@@ -3480,6 +3469,8 @@ Char *orient_, *s_;
     i = 1;
   }
   if (candotext(x, y, s, i))
+    return;
+  if (curft == NULL)   /* no font loaded (e.g. font file missing) */
     return;
   x = (x - orgx) * csd;
   y = (y - orgy) * csd;

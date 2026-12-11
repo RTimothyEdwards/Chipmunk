@@ -101,16 +101,6 @@ static Const opersymtab opers = {
 #define lnot_prec       140
 
 
-#ifdef rs6000
-char *strdup(string)
-     char *string;
-{
-  char *ptr;
-  ptr=malloc((strlen(string)+1)*sizeof(char));
-  if(ptr!=NULL)strcpy(ptr,string);
-  return(ptr);
-}
-#endif
 
 
 Static boolean readreal(s, i, r, desc)

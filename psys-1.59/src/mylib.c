@@ -20,25 +20,7 @@
 #endif  /* HIRES */
 #include <math.h>
 
-#if defined(aux)
-# include <sys/types.h>   
 # include <sys/time.h>
-# include <time.h>
-#elif defined(__sgi)
-# include <sys/types.h>   
-# include <sys/time.h>
-# include <time.h>
-#elif defined(rs6000)
-# include <sys/time.h>
-# include <time.h>
-#elif defined(BSD)
-# include <sys/time.h>
-#else
-# include <time.h>
-#endif
-#ifdef OS2
-# include <sys/timeb.h>
-#endif
 
 #include <p2c/p2c.h>
 #include <p2c/mylib.h>
@@ -49,9 +31,6 @@ extern void nc_cursor_on(void);
 extern void nc_cursor_off(void);
   
 #include <X11/X.h>
-#ifdef OS2
-#include <X11/Xlib.h>
-#endif  /* OS2 */
 #include <X11/Xutil.h>
 #include <X11/cursorfont.h>
 #include <X11/keysymdef.h>
@@ -81,18 +60,6 @@ GR_CURRENT grCurrent;
 #endif
 
 
-#if defined(rs6000)
-/* previously missing defs in keysymdef -- may be needed for RS/6000 */
-#define XK_System               0x1000FF6D  /* HP */
-#define XK_User                 0x1000FF6E  /* HP */
-#define XK_ClearLine            0x1000FF6F  /* HP */
-#define XK_InsertLine           0x1000FF70  /* HP */
-#define XK_DeleteLine           0x1000FF71  /* HP */
-#define XK_InsertChar           0x1000FF72  /* HP */
-#define XK_DeleteChar           0x1000FF73  /* HP */
-#define XK_BackTab              0x1000FF74  /* HP */
-#define XK_KP_BackTab           0x1000FF75  /* HP */
-#endif
 
 
 /* daveg, 10/6/89:  Just to improve readability of the rest of the code! */
@@ -169,12 +136,8 @@ extern int nc_initialized;
 #define WinDepth         4
 #define DefaultFont      "6x10"
 
-#ifdef OS2
-static struct timeb first, second, lapsed;
-#else   
 static struct timeval first, second, lapsed;
 static struct timezone tzp;
-#endif
 
 static char *timername;
 
@@ -184,30 +147,13 @@ char *name;
 
   timername = name;
 
-#ifdef OS2
-  _ftime(&first);
-#else
   gettimeofday(&first, &tzp);
-#endif
 
 }
 
 void stoptimer()
 {
 
-#ifdef OS2
-  _ftime(&second);
-
-  if (first.millitm  > second.millitm) {
-     second.millitm += 1000;
-     second.time--;
-  }
-  lapsed.time = second.time - first.time;
-  lapsed.millitm = second.millitm - first.millitm;
-  printf("%s:  %f seconds\n", timername,
-                              lapsed.time+lapsed.millitm/1000.0);
- 
-#else
 
   gettimeofday(&second, &tzp);
 
@@ -220,7 +166,6 @@ void stoptimer()
 
   printf("%s:  %f seconds\n", timername,
                               lapsed.tv_sec+lapsed.tv_usec/1000000.0);
-#endif
 }
 
 /* Added for command line display specification. - stafford 7/17/91 */
@@ -578,11 +523,7 @@ void DisplayInitialize()
     fprintf(stderr, "Vendor Release: %d\n", VendorRelease(m_display));
     fprintf(stderr, "Protocol Version: %d\n", ProtocolVersion(m_display));
     fprintf(stderr, "Protocol Revision: %d\n", ProtocolRevision(m_display));
-#ifdef OS2
-    fprintf(stderr, "HOSTTYPE: i386-OS/2\n");
-#else
     fprintf(stderr, "HOSTTYPE: %s\n", getenv("HOSTTYPE"));
-#endif  /* OS2 */
 #endif  /* HIRESDB */
 
 /* Discover properties of Server.  */
@@ -2050,17 +1991,6 @@ int c;
       Xfprintf(stderr, "XSetFunction(m_display, oldgrid->gc2, GXand)\n");
       XSetFunction(m_display, oldgrid->gc2, GXand);
 
-#ifdef old_linux  /* linux fix by harold levy */
-      XSetPlaneMask (m_display, newgrid->gc1, AllPlanes);
-      XSetPlaneMask (m_display, newgrid->gc2, AllPlanes);
-      XSetPlaneMask (m_display, oldgrid->gc1, AllPlanes);
-      XSetPlaneMask (m_display, oldgrid->gc2, AllPlanes);
-      XSetPlaneMask (m_display, CursorGC, AllPlanes);
-      XSetPlaneMask (m_display, CursorGC2, AllPlanes);
-      XSetPlaneMask (m_display, CursorGC3, AllPlanes);
-      for (i = 0; i < ColorsInSet; i ++)
-	XSetPlaneMask(m_display, gc[i], AllPlanes);
-#endif
       break;
     case m_xor:
       if ((BlackAndWhite) && 
@@ -2076,17 +2006,6 @@ int c;
 	Xfprintf(stderr, "XSetFunction(m_display, oldgrid->gc1, GXxor)\n");
 	XSetFunction(m_display, oldgrid->gc1, GXxor);
 
-#ifdef old_linux        /* linux fix by Harold Levy */
-	XSetPlaneMask (m_display, newgrid->gc1, notAllPlanes); 
-	XSetPlaneMask (m_display, newgrid->gc2, notAllPlanes);
-	XSetPlaneMask (m_display, oldgrid->gc1, notAllPlanes);
-	XSetPlaneMask (m_display, oldgrid->gc2, notAllPlanes);
-	XSetPlaneMask (m_display, CursorGC, notAllPlanes);
-	XSetPlaneMask (m_display, CursorGC2, notAllPlanes);
-	XSetPlaneMask (m_display, CursorGC3, notAllPlanes);
-	for (i = 0; i < ColorsInSet; i ++) 
-	  XSetPlaneMask(m_display, gc[i], notAllPlanes);
-#endif
       }
       break;
     case m_over:

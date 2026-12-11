@@ -57,19 +57,10 @@ typedef struct log_16_action {
   Void (*hook_plotled) PP((log_action *lact, int x, int y, log_16_value v));
 } log_16_action;
 
-#if OS2
-#ifndef LOGDIG_G
 vextern Const log_16_viarr log_16_vi;
 vextern Const log_16_ivarr log_16_iv;
 vextern Const log_16_vbarr log_16_vb;
 vextern Const log_16_bvarr log_16_bv;
-#endif
-#else
-vextern Const log_16_viarr log_16_vi;
-vextern Const log_16_ivarr log_16_iv;
-vextern Const log_16_vbarr log_16_vb;
-vextern Const log_16_bvarr log_16_bv;
-#endif
 
 #undef vextern
 

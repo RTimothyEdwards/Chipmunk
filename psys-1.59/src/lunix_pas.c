@@ -2,10 +2,6 @@
 
 
 #include <time.h>
-#ifdef aux
-# include <sys/types.h>   /* A/UX needs this. */
-# include <sys/time.h>    /* A/UX needs this, too! */
-#endif
 
 #include <p2c/p2c.h>
 #include <p2c/lunix_pas.h>

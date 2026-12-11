@@ -9,110 +9,20 @@
  * by the licence agreement accompanying p2c itself.
  */
 
-#ifdef OS2
-/* The pragmas below are needed for OS/2 C++ due to _ prepend problem **mdg** */
-      #pragma map( access    , "_access"     )
-      #pragma map( read      , "_read"       )
-      #pragma map( execlp    , "_execlp"     )
-      #pragma map( cfree     , "_cfree"      )
-      #pragma map( wait      , "_wait"       )
-      #pragma map( link      , "_link"       )
-#endif
-  
+
 #include <stdio.h>
-#ifdef ultrix
+#include <stddef.h>
 #include <stdlib.h>
-#define HAS_STDLIB
-#endif
-
-#define HAS_STDLIB
-
-/* If the following heuristic fails, compile -DBSD=0 for non-BSD systems,
-   or -DBSD=1 for BSD systems. */
-
-#ifdef M_XENIX
-# define BSD 0
-#endif
-
-#ifdef FILE       /* a #define in BSD, a typedef in SYSV (hp-ux, at least) */
-# ifndef BSD	  /*  (a convenient, but horrible kludge!) */
-#  define BSD 1
-# endif
-#endif
-
-#ifdef BSD
-# if !BSD
-#  undef BSD
-# endif
-#endif
-
-
-#if defined( __STDC__) || defined(OS2)
-# include <stddef.h>
-# include <stdlib.h>
-# define HAS_STDLIB
-# define __CAT__(a,b)a##b
-#else
-# ifndef BSD
-#  include <memory.h>
-# endif
-# ifdef hpux
-#  ifdef _INCLUDE__STDC__
-#   include <stddef.h>
-#   include <stdlib.h>
-#  endif
-# endif
-# include <sys/types.h>
-# define __ID__(a)a
-# define __CAT__(a,b)__ID__(a)b
-#endif
-
-#ifdef OS2
-#define getcwd(a, b) _getcwd(a, b)
-#endif
-  
-
-#ifdef BSD
-#include <strings.h>
-#ifdef __MACHTEN__
-extern char *strdup(const char *);
-#endif
-#else
-# include <string.h>
-#endif
-
-#ifdef linux
-#include <stdio.h>
 #include <string.h>
-#include <stdlib.h>
+#include <strings.h>
 #include <unistd.h>
-#endif
-
-// #if (!defined(BSD) && !defined(__sgi) && !defined(__alpha__)) 
-// # define log1p(X) log(1+(X))
-// #endif
-
-#if defined(rs6000) || defined(ultrix)
-extern char *strdup();
-extern char *strpbrk(/* const char *s1, const char *s2 */);
-#endif
-
 #include <ctype.h>
 #include <math.h>
 #include <setjmp.h>
 #include <assert.h>
 
-/* Undefine these if your library has these */
-
-#if defined(rs6000) || defined(OS2)
-#else
-#define LACK_LABS      
-#endif
-
-#if defined(__sgi) || defined(OS2) || defined(ultrix) || defined(__hp9000s800) || defined(rs6000) || defined(linux)
-#else
-# define LACK_MEMMOVE 
-#endif
+#define HAS_STDLIB
+#define __CAT__(a,b)a##b
 
 typedef struct __p2c_jmp_buf {
     struct __p2c_jmp_buf *next;
@@ -141,10 +51,6 @@ typedef struct __p2c_jmp_buf {
 
 
 
-#ifdef M_XENIX  /* avoid compiler bug */
-# define SHORT_MAX  (32767)
-# define SHORT_MIN  (-32768)
-#endif
 
 
 /* The following definitions work only on twos-complement machines */
@@ -178,7 +84,6 @@ typedef struct __p2c_jmp_buf {
 #define SETBITS  32
 
 
-#if defined( __STDC__) || defined(OS2)
 # define Signed     signed
 # define Void       void      /* Void f() = procedure */
 # ifndef Const
@@ -191,26 +96,8 @@ typedef struct __p2c_jmp_buf {
 # define PV()       (void)    /* null function prototype */
 typedef void* Anyptr;
 typedef const void* Constptr;
-#else
-# define Signed
-# define Void       void
-# ifndef Const
-#  define Const
-# endif
-# ifndef Volatile
-#  define Volatile
-# endif
-# define PP(x)      ()
-# define PV()       ()
-typedef char *Anyptr;
-typedef const char *Constptr;
-#endif
 
-#ifdef __GNUC__
 # define Inline     inline
-#else
-# define Inline
-#endif
 
 #define Register    register  /* Register variables */
 #define Char        char      /* Characters (not bytes) */
@@ -224,9 +111,7 @@ typedef const char *Constptr;
 #endif
 
 typedef Signed   char schar;
-#if !( defined( __osf__ ) && defined( __GNUC__ ) )
 typedef unsigned char uchar;
-#endif
 typedef unsigned char boolean;
 
 #ifndef true
@@ -360,11 +245,6 @@ extern Void     strmove     PP( (int, Char *, int, Char *, int) );
 #define BadInputFormat   14
 #define EndOfFile        30
 
-/* Creating temporary files */
-#if (defined(BSD) || defined(NO_TMPFILE)) && !defined(HAVE_TMPFILE)
-# define tmpfile()  (fopen(tmpnam(NULL), "w+"))
-#endif
-
 /* File buffers */
 #define FILEBUF(f,sc,type) sc int __CAT__(f,_BFLAGS);   \
 			   sc type __CAT__(f,_BUFFER)
@@ -408,18 +288,10 @@ typedef struct {
 } _TEXT;
 
 /* Memory allocation */
-#ifdef __GCC__
-#ifdef __alpha__
-# define Malloc(n)  (malloc((n) ? (n) : 1) ?: (Anyptr)(long)_OutMem())
-#else
-# define Malloc(n)  (malloc((n) ? (n) : 1) ?: (Anyptr)_OutMem())
-#endif
-#else
 // extern Anyptr __MallocTemp__;
 // # define Malloc(n)  ((__MallocTemp__ = malloc((n) ? (n) : 1)) ? __MallocTemp__ : (Anyptr)_OutMem())
 // #define Malloc(n)  malloc(n)
 # define Malloc(n)  (malloc((n > 0) ? (n) : 1) ?: (Anyptr)(long)_OutMem())
-#endif
 #define FreeR(p)    (free((Anyptr)(p)))    /* used if arg is an rvalue */
 #define Free(p)     (free((Anyptr)(p)), (p)=NULL)
 
@@ -456,7 +328,6 @@ typedef struct {
 #define P_max(a,b)   ((a) > (b) ? (a) : (b))
 #define P_min(a,b)   ((a) < (b) ? (a) : (b))
 
-#if ! defined( __osf__ )
 
 /* Fix toupper/tolower on Suns and other stupid BSD systems */
 #ifdef toupper
@@ -476,17 +347,9 @@ typedef struct {
 # endif
 #endif
 
-#endif
   
-#ifdef ultrix
-extern double strtod();
-#endif
 
 #endif    /* P2C_H */
-
-/* ifdefs for microsleep here */
-
-#define BSDMICROSLEEP
 
 /* End. */
 

@@ -2,11 +2,7 @@
 #define HIRES
 
 #include <stdio.h>
-#ifdef VARARGS
-#include <varargs.h>
-#else
 #include <stdarg.h>
-#endif
 #include <signal.h>
 
 #include <p2c/p2c.h>
@@ -21,9 +17,6 @@
 #endif
 
 #include <X11/X.h>
-#ifdef OS2
-#include <X11/Xlib.h>
-#endif  /* OS2 */
 #include <X11/Xutil.h>
 #include <X11/cursorfont.h>
 
@@ -306,11 +299,7 @@ uchar c;
   }
 }
 
-#ifdef VARARGS
-extern void nc_fprintf();
-#else
 extern void nc_fprintf(FILE * outfile, Char * fmt, ...);
-#endif
 
 static void show_string(str)
 char *str;
@@ -841,38 +830,6 @@ unsigned char *str, *buf;
   *cp2 = '\0';
 }
 
-#ifdef VARARGS
-
-void nc_printf(va_alist)
-va_dcl
-{
-  va_list args;
-  Char *fmt, fmt2[1024];
-  Char printbuffer[2000], printbuffer2[2000];
-  Char *p1, *p2;
-
-/*  fprintf(stderr, "nc_printf() called, cursor at (%d,%d)\n", XPOS, YPOS);  */
-  va_start(args);
-  fmt = va_arg(args, Char *);
-
-  if (! nc_text_in_window) {
-    fix_string((unsigned char *) fmt, (unsigned char *) fmt2);
-    vprintf(fmt2, args);
-    va_end(args);
-    return;
-  }
-  vsprintf(printbuffer, fmt, args);
-  va_end(args);
-  for (p1 = printbuffer, p2 = printbuffer2; *p1 != '\0'; p1++, p2++)
-    if ((*p2 = *p1) == '\n')
-      *(++p2) = '\015';
-  *p2 = '\0';
-
-  nc_writeStr(XPOS, YPOS, printbuffer2);
-/*  fprintf(stderr, "nc_printf() exits, cursor at (%d,%d)\n", XPOS, YPOS);  */
-}
-
-#else
 
 void nc_printf(Char * fmt, ...)
 
@@ -903,29 +860,8 @@ void nc_printf(Char * fmt, ...)
 
 }
 
-#endif /* OS2 */
 
 
-#ifdef VARARGS
-
-void zfprintf(va_alist)
-va_dcl
-
-{
-  va_list args;
-  FILE *outfile;
-  Char *fmt;
-  Char fmt2[1024];
-  Char printbuffer[2000], printbuffer2[2000];
-  Char *p1, *p2;
-
-  va_start(args);
-  outfile = va_arg(args, FILE *);
-  fmt = va_arg(args, Char *);
-  vfprintf(outfile, fmt, args);
-}
-
-#else
 
 void zfprintf(FILE * outfile, Char * fmt, ...)
 
@@ -939,42 +875,7 @@ void zfprintf(FILE * outfile, Char * fmt, ...)
 /* This leaves OS2 a no-op  */
 }
 
-#endif
 
-#ifdef VARARGS
-
-void nc_fprintf(va_alist)
-va_dcl
-{
-  va_list args;
-  FILE *outfile;
-  Char *fmt, fmt2[1024];
-  Char printbuffer[2000], printbuffer2[2000];
-  Char *p1, *p2;
-
-  va_start(args);
-  outfile = va_arg(args, FILE *);
-  fmt = va_arg(args, Char *);
-/*  
-  vfprintf(outfile, fmt, args);
-*/
-  if (nc_text_in_window && ((outfile == stdout)/* || (outfile == stderr) */)) {
-    vsprintf(printbuffer, fmt, args);
-    va_end(args);
-    for (p1 = printbuffer, p2 = printbuffer2; *p1 != '\0'; p1++, p2++)
-      if ((*p2 = *p1) == '\n')
-	*(++p2) = '\015';
-    *p2 = '\0';
-    
-    nc_writeStr(XPOS, YPOS, printbuffer2);
-  } else {
-    fix_string((unsigned char *) fmt, (unsigned char *) fmt2);
-    vfprintf(outfile, fmt2, args);
-    va_end(args);
-  }
-}
-
-#else
 
 void nc_fprintf(FILE * outfile, Char * fmt, ...)
 
@@ -1002,7 +903,6 @@ void nc_fprintf(FILE * outfile, Char * fmt, ...)
   }
 }
 
-#endif
 
 void nc_puts(s)
 Char *s;

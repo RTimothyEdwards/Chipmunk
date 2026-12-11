@@ -48,9 +48,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 
-#ifndef OS2
 #include <unistd.h>
-#endif
 
 
 #include <stdint.h>
@@ -120,7 +118,7 @@ extern short getshortsw(char *);
 
 #define torgkindmenu	"ulucurclcccrlllclr"
 
-#define helpfile        "/LIB/LOG/LOGHELP"
+#define helpfile        LOGLIB "/loghelp"   /* unused: help_init is a no-op */
 
 #define charheight      8
 
@@ -150,7 +148,7 @@ typedef Char gatename[8];
 typedef Char pac4[4];
 
 typedef struct descrec {
-  long ptr;
+  int32_t ptr;
   uchar numvects, numpins, numpnums, lblsize, simtype, procsize;
   /* log_kflags */ short flag;
   schar xx1, yy1, xx2, yy2;
@@ -194,11 +192,7 @@ typedef union filerec {
   schar sb[256];
   uchar c[256];
   short sh[128];
-#ifdef __alpha__
-  int i[64];
-#else
-  long i[64];
-#endif
+  int32_t i[64];
   gatename ix[32];
   ovectorrec vec[64];
   pinrec pin[64];
@@ -220,11 +214,7 @@ typedef struct oldrec {
   _REC_pin pin[32];
   short numvects;
   ovectorrec vector[64];
-#ifdef __alpha__
-  int next;
-#else
-  long next;
-#endif
+  int32_t next;
 } oldrec;
 
 
@@ -559,6 +549,18 @@ Static Char veckind;
 Static long curcolor, regionstyle;
 Static Char command[256], argument[256], filename[256];
 Static boolean onescreen, fullcolor;   /*updated 7/12/88*/
+extern char *GetChipmunkPath();
+
+/* The Log library directory (where gate files live), with a trailing '/'.
+   The LOGLIB environment variable overrides the compiled-in location. */
+Static Char *loglibdir()
+{
+  static Char dir[256];
+
+  sprintf(dir, "%s/", GetChipmunkPath("LOGLIB", LOGLIB));
+  return dir;
+}
+
 Static boolean firsttime, menuflag, refrkind, needrefr, firsthelp,
 	       savedflag, errorflag, exitflag;
 Static pnumrec pn;
@@ -1323,17 +1325,9 @@ Char *s_;
 	    s1[i] = 'o';
 	    s1[i + 1] = 'g';
 	    if (V.f != NULL)
-#ifndef OS2
 	      V.f = freopen(s, "r", V.f);
-#else
-	      V.f = freopen(s, "rb", V.f);
-#endif
 	    else
-#ifndef OS2
 	      V.f = fopen(s, "r");
-#else
-	      V.f = fopen(s, "rb");
-#endif
 	    if (V.f == NULL) {
 	      P_escapecode = -10;
 	      P_ioresult = FileNotFound;
@@ -1360,23 +1354,11 @@ Char *s_;
 	  ENDTRY(try4);
 	}
 	if (V.f != NULL)
-#ifndef OS2
 	  V.f = freopen(s, "r", V.f);
-#else
-	  V.f = freopen(s, "rb", V.f);
-#endif
 	else
-#ifndef OS2
 	  V.f = fopen(s, "r");
-#else
-	  V.f = fopen(s, "rb");
-#endif
 	if (V.f == NULL)
-#ifndef OS2
 	  V.f = fopen(s, "w+");
-#else
-	  V.f = fopen(s, "wb+");
-#endif
 	if (V.f == NULL) {
 	  P_escapecode = -10;
 	  P_ioresult = FileNotFound;
@@ -1769,21 +1751,13 @@ Char *s_, *gname_;
   wildcards(gname, ggroup, &verify);
   if (*s != '\0') {
     TRY(try5);
-      newci_fixfname(s, "gate", "/LIB/LOG/");
+      newci_fixfname(s, "gate", loglibdir());
       k1 = curkind;
       TRY(try6);
 	if (f != NULL)
-#ifndef OS2
 	  f = freopen(s, "r", f);
-#else
-	  f = freopen(s, "rb", f);
-#endif
 	else
-#ifndef OS2
 	  f = fopen(s, "r");
-#else
-	  f = fopen(s, "rb");
-#endif
 	if (f == NULL) {
 	  P_escapecode = -10;
 	  P_ioresult = FileNotFound;
@@ -1792,19 +1766,11 @@ Char *s_, *gname_;
 	RESETBUF(f, oldrec);
       RECOVER2(try6,_Ltry6);
 	if (f != NULL) {
-	  sprintf(STR1, "/LIB/LOG/%s", s);
-#ifndef OS2
+	  sprintf(STR1, "%s%s", loglibdir(), s);
 	  f = freopen(STR1, "r", f);
-#else
-	  f = freopen(STR1, "rb", f);
-#endif
 	} else {
-	  sprintf(STR1, "/LIB/LOG/%s", s);
-#ifndef OS2
+	  sprintf(STR1, "%s%s", loglibdir(), s);
 	  f = fopen(STR1, "r");
-#else
-	  f = fopen(STR1, "rb");
-#endif
 	}
 	if (f == NULL) {
 	  P_escapecode = -10;
@@ -1813,7 +1779,7 @@ Char *s_, *gname_;
 	}
 	RESETBUF(f, oldrec);
 	nc_gotoXY(0, (int)(scrheight - 5));
-	printf("Using file name /lib/log/%s\n", s);
+	printf("Using file name %s\n", STR1);
 	nc_gotoXY(0, (int)(scrheight - 3));
       ENDTRY(try6);
       while (!P_eof(f)) {
@@ -1994,7 +1960,7 @@ Char *s_, *gname_;
   strcpy(s0, s);
   if (*s != '\0') {
     TRY(try7);
-      newci_fixfname(s, "gate", "/LIB/LOG/");
+      newci_fixfname(s, "gate", loglibdir());
       k1 = curkind;
       strcpy(s1, s);
       TRY(try8);
@@ -2009,7 +1975,7 @@ Char *s_, *gname_;
 	}
 	RESETBUF(V.f, filerec);
       RECOVER2(try8,_Ltry8);
-	sprintf(s1, "/lib/log/%s", s);
+	sprintf(s1, "%s%s", loglibdir(), s);
 	if (V.f != NULL)
 	  V.f = freopen(s1, "rb", V.f);
 	else
@@ -5901,17 +5867,9 @@ Char *filename_, *gname_;
     wildcards(gname, ggroup, &verify);
     TRY(try13);
       if (f != NULL)
-#ifndef OS2
 	f = freopen(filename, "r", f);
-#else
-	f = freopen(filename, "rb", f);
-#endif
       else
-#ifndef OS2
 	f = fopen(filename, "r");
-#else
-	f = fopen(filename, "rb");
-#endif
       if (f == NULL) {
 	P_escapecode = -10;
 	P_ioresult = FileNotFound;
@@ -6434,17 +6392,9 @@ Char *filename_, *gname_;
   else {
     wildcards(gname, ggroup, &verify);
     if (V.f != NULL)
-#ifndef OS2
       V.f = freopen(filename, "w", V.f);
-#else
-      V.f = freopen(filename, "wb", V.f);
-#endif
     else
-#ifndef OS2
       V.f = fopen(filename, "w");
-#else
-      V.f = fopen(filename, "wb");
-#endif
     if (V.f == NULL)
       _EscIO(FileNotFound);
     fprintf(V.f, "# Created by LOGED on %s\n\n\n", strdate(STR2, ""));

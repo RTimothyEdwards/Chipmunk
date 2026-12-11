@@ -7,25 +7,13 @@
 
 #define KEEP_P2C_DECLS
 
-#if defined(rs6000)
-# include <sys/time.h>
-# include <time.h>
-#elif defined(BSD)
 // # include <sys/time.h>
-#else
-# include <time.h>
-#endif
 
 #include <time.h>
 
 #include <p2c/p2c.h>
 #include <p2c/newasm.h>
 
-#ifdef aux
-#if (!defined(solaris) && !defined(__MACHTEN__))
-# define LACKS_STRDUP    /* A/UX needs this. */
-#endif
-#endif
 
 /* The following would benefit from assembly language if possible */
 
@@ -1336,18 +1324,14 @@ _PROCEDURE comp;
         userqsortfunc = (int (*)())comp.proc;
         userqsortlink = comp.link;
 
-#ifndef OS2
-	qsort(a, n, 4, (int (*)())qsortfunc2);
-#endif
+	qsort(a, n, sizeof(na_long), (int (*)())qsortfunc2);
 
       }
      else 
        {
 	 userqsortfunc = (int (*)())comp.proc;
 
-#ifndef OS2
-	 qsort(a, n, 4, (int (*)())qsortfunc);
-#endif
+	 qsort(a, n, sizeof(na_long), (int (*)())qsortfunc);
 	 
        }
   }
@@ -2003,11 +1987,7 @@ register Char *s;
     while ((lp = *base) && strcmp(lp->s, s) < 0)
         base = &lp->next;
     if (!lp || strcmp(lp->s, s)) {
-#ifdef __alpha__
-        lp = (na_strlist *)malloc(sizeof(na_strlistrec));
-#else
         lp = (na_strlist *)malloc(sizeof(na_strlistrec) - 255 + len);
-#endif
         if (!lp) outmem();
         lp->next = *base;
         *base = lp;
@@ -2030,11 +2010,7 @@ register Char *s;
 
     while ((lp = *base))
         base = &lp->next;
-#ifdef __alpha__
-    lp = (na_strlist *)malloc(sizeof(na_strlistrec));
-#else
     lp = (na_strlist *)malloc(sizeof(na_strlistrec) - 255 + len);
-#endif
     if (!lp) outmem();
     lp->next = NULL;
     *base = lp;
@@ -2054,11 +2030,7 @@ register Char *s;
     register na_strlist *lp;
     register int len = strlen(s);
 
-#ifdef __alpha__
-    lp = (na_strlist *)malloc(sizeof(na_strlistrec));
-#else
     lp = (na_strlist *)malloc(sizeof(na_strlistrec) - 255 + len);
-#endif
     if (!lp) outmem();
     lp->next = *base;
     *base = lp;
@@ -2182,11 +2154,7 @@ register na_strlist **dest, *src;
     register na_strlist *lp;
 
     while (src) {
-#ifdef __alpha__
-        lp = (na_strlist *)malloc(sizeof(na_strlistrec));
-#else
         lp = (na_strlist *)malloc(sizeof(na_strlistrec) - 255 + src->len);
-#endif
         lp->len = src->len;
         lp->kind = src->kind;
         lp->value = src->value;
