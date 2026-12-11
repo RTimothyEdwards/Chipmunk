@@ -829,14 +829,12 @@ foldfunction(struct opt_ctx *ctx)
     boolean Result;
     long i1;
     ne_nexrec *nex;
-    long nargs;
 
     nex = *ctx->nex;
     if (!nex->fp->static_ || nex->fp->subnex)
 	return false;
     Result = true;
-    nargs = nex->nargs;
-    for (i1 = 0; i1 < nargs; i1++)
+    for (i1 = 0; i1 < nex->nargs; i1++)
     {
 	if (nex->pvals[i1]->op >= 32 ||
 	    ((1L << nex->pvals[i1]->op) &
@@ -1755,7 +1753,6 @@ factor(struct expr_ctx *ctx)
     double r;
     boolean done;
     char TEMP;
-    long nargs;
     int allocdone; /* flag for deallocation */
     void *tryalloc;
 
@@ -1925,8 +1922,7 @@ factor(struct expr_ctx *ctx)
 			    newnexrec(&nex, i, ne_sf);
 			    break;
 		    }
-		    nargs = nex->nargs;
-		    for (i = 0; i < nargs; i++)
+		    for (i = 0; i < nex->nargs; i++)
 			nex->pvals[i] = args[i];
 		    nex->fp = fp;
 		    nex->fps = l1;

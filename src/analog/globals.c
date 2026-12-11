@@ -277,7 +277,7 @@ void
 AnaDummyInit(log_krec *dummykindptr)
 {
     AnaCell_rec *NewCell;
-    long Index, numpins;
+    long Index;
 
     NewCell = NULL;
     NewCell = (AnaCell_rec *)Malloc(sizeof(AnaCell_rec));
@@ -287,8 +287,7 @@ AnaDummyInit(log_krec *dummykindptr)
     NewCell->phase = Anasimple;
     NewCell->plist_cell =
 	    (Anapinrec *)Malloc(sizeof(Anapinrec) * dummykindptr->numpins);
-    numpins = dummykindptr->numpins;
-    for (Index = 0; Index < numpins; Index++)
+    for (Index = 0; Index < dummykindptr->numpins; Index++)
     {
 	NewCell->plist_cell[Index].standalone = false;
 	NewCell->plist_cell[Index].active = true;
@@ -318,7 +317,6 @@ AnaAnalog_ChangeReset(boolean Erase)
     Analog_32_action Act;
     long numpages;
     log_grec *gate;
-    long numpins;
     AnaInstpinrec *ipin;
 
     if (Erase)
@@ -335,8 +333,7 @@ AnaAnalog_ChangeReset(boolean Erase)
 	    if (gate->kind->simtype->simtype == 32)
 	    {
 		A_Kind = (AnaCell_rec *)gate->kind->info;
-		numpins = gate->kind->numpins;
-		for (Index = 0; Index < numpins; Index++)
+		for (Index = 0; Index < gate->kind->numpins; Index++)
 		{
 		    if (A_Kind->plist_cell[Index].active &&
 			gate->pin[Index]->simtype->simtype == 32)
@@ -1087,7 +1084,6 @@ NodevalSet(log_nrec *Setnode, double Value, boolean ResetVal)
     long Pages, Numpages;
     boolean Erased;
     log_grec *gate;
-    long numpins;
 
     Numpages = AnaLogglobals->numpages;
     Erased = (ResetVal && Value == AnaNotyet);
@@ -1100,8 +1096,7 @@ NodevalSet(log_nrec *Setnode, double Value, boolean ResetVal)
 	    if (gate->kind->simtype->simtype == 32)
 	    {
 		A_Kind = (AnaCell_rec *)gate->kind->info;
-		numpins = gate->kind->numpins;
-		for (Index = 0; Index < numpins; Index++)
+		for (Index = 0; Index < gate->kind->numpins; Index++)
 		{
 		    if (gate->pin[Index]->simtype->simtype == 32 &&
 			A_Kind->plist_cell[Index].active)
@@ -1265,7 +1260,6 @@ AnaMatdump(void)
     long Row, Col, Dump;
     char Newdata[256];
     char STR3[256];
-    long limit, limit2;
     AnaMatRec *mat;
 
     if (!AnaLogglobals->traceflag)
@@ -1274,11 +1268,9 @@ AnaMatdump(void)
     sprintf(STR3, "Iteration # %ld Timestep %g", AnaItercount, AnaDt);
     Dataout(STR3);
     Linefeed();
-    limit = AnaSysRow;
-    for (Row = 1; Row <= limit; Row++)
+    for (Row = 1; Row <= AnaSysRow; Row++)
     {
-	limit2 = AnaSysCol;
-	for (Col = 1; Col <= limit2; Col++)
+	for (Col = 1; Col <= AnaSysCol; Col++)
 	{
 	    *Newdata = '\0';
 	    mat = AnaSystem;
@@ -1301,11 +1293,9 @@ AnaMatdump(void)
     }
     Linefeed();
     Linefeed();
-    limit = AnaSysRow;
-    for (Row = 1; Row <= limit; Row++)
+    for (Row = 1; Row <= AnaSysRow; Row++)
     {
-	limit2 = AnaSysCol;
-	for (Col = 1; Col <= limit2; Col++)
+	for (Col = 1; Col <= AnaSysCol; Col++)
 	{
 	    *Newdata = '\0';
 	    mat = AnaSystem;
@@ -1417,17 +1407,14 @@ AnaDiffdump(void)
 {
     long Row, Col, Dump;
     char Newdata[256];
-    long limit, limit2;
     AnaMatRec *mat;
 
     if (!AnaLogglobals->traceflag)
 	return;
     Openfiles();
-    limit = AnaSysRow;
-    for (Row = 1; Row <= limit; Row++)
+    for (Row = 1; Row <= AnaSysRow; Row++)
     {
-	limit2 = AnaSysCol;
-	for (Col = 1; Col <= limit2; Col++)
+	for (Col = 1; Col <= AnaSysCol; Col++)
 	{
 	    *Newdata = '\0';
 	    mat = AnaSystem;
@@ -1450,11 +1437,9 @@ AnaDiffdump(void)
 	    PrintResult(Row);
 	Linefeed();
     }
-    limit = AnaSysRow;
-    for (Row = 1; Row <= limit; Row++)
+    for (Row = 1; Row <= AnaSysRow; Row++)
     {
-	limit2 = AnaSysCol;
-	for (Col = 1; Col <= limit2; Col++)
+	for (Col = 1; Col <= AnaSysCol; Col++)
 	{
 	    *Newdata = '\0';
 	    mat = AnaSystem;

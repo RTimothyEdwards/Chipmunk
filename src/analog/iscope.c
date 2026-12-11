@@ -303,7 +303,6 @@ Pass1_Iscope(Analog_32_action *act)
     long Index;
     AnaExt_rec *Inode;
     log_grec *gate;
-    long numpins;
 
     Inode = (AnaExt_rec *)act->inst->pin[1]->info;
     Inode->now = 0.0;
@@ -326,8 +325,7 @@ Pass1_Iscope(Analog_32_action *act)
 	gate = Gcount;
 	if (gate->kind->simtype->simtype == 32 && Gcount != act->inst)
 	{
-	    numpins = gate->kind->numpins;
-	    for (Index = 1; Index <= numpins; Index++)
+	    for (Index = 1; Index <= gate->kind->numpins; Index++)
 	    {
 		if (gate->pinpos[Index - 1].x == Mx &&
 		    gate->pinpos[Index - 1].y == My)

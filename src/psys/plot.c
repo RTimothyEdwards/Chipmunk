@@ -851,7 +851,7 @@ static void
 ps_proc(plot_devrec *rec)
 {
     struct ps_proc_ctx ctx;
-    long i, limit;
+    long i;
 
     switch (rec->act)
     {
@@ -951,8 +951,7 @@ ps_proc(plot_devrec *rec)
 	    writecoord(ps_maxx - (long)rec->q1.lap1[0], &ctx);
 	    strcat(ctx.s, "M");
 	    plot_out(ctx.s);
-	    limit = rec->x1;
-	    for (i = 1; i < limit; i++)
+	    for (i = 1; i < rec->x1; i++)
 	    {
 		*ctx.s = '\0';
 		writecoord((long)rec->q1.lap2[i], &ctx);
@@ -3247,10 +3246,8 @@ plot_loadfonts(long *which_)
     boolean all, warned, failed;
     long SET[257];
     char STR1[256];
-    short limit;
     long SET1[257];
     short TEMP;
-    short numchrs;
     char STR4[256];
     point *pp1;
     chardesc *cd1;
@@ -3338,14 +3335,12 @@ plot_loadfonts(long *which_)
 	}
 	if (all)
 	{
-	    limit = plot_lastchar;
-	    for (i = offset; i < limit; i++)
+	    for (i = offset; i < plot_lastchar; i++)
 		ix[i] = loadme;
 	}
 	else
 	{
-	    limit = plot_lastchar;
-	    for (i = offset; i < limit; i++)
+	    for (i = offset; i < plot_lastchar; i++)
 		ix[i] = NULL;
 	}
 	warned = false;
@@ -3396,8 +3391,7 @@ plot_loadfonts(long *which_)
 		    ft->arr[ch] = -1;
 		}
 		fseek(f, fft[i].ptr - 1, 0);
-		numchrs = fft[i].numchrs;
-		for (j = 1; j <= numchrs; j++)
+		for (j = 1; j <= fft[i].numchrs; j++)
 		{
 		    fread(&(cd.ch), 1, 1, f);
 		    fread(&(cd.reserved), 1, 1, f);

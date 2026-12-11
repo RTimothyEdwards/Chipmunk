@@ -323,7 +323,6 @@ Log_16_ledgate2(log_16_action *act)
     nodeinfo *pin1;
     log_action *lact;
     log_grec *actgate;
-    long numpins;
     char TEMP;
 
     lact = act->lact;
@@ -335,8 +334,7 @@ Log_16_ledgate2(log_16_action *act)
 		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
 	    actgate->vars =
 		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 1)));
-	    numpins = actgate->kind->numpins;
-	    for (i = 0; i < numpins; i++)
+	    for (i = 0; i < actgate->kind->numpins; i++)
 	    {
 		pin1 = (nodeinfo *)actgate->pin[i]->info;
 		switch (pin1->v)

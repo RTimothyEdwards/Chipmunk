@@ -1696,7 +1696,6 @@ subupdate(log_grec *g1, struct parsegates_ctx *ctx)
     log_nrec **ports;
     long i;
     log_action *lact;
-    long numports;
 
     lact = logsima_action.lact;
     ports = (log_nrec **)Malloc(ctx->outer->numports * sizeof(log_nrec *));
@@ -1714,8 +1713,7 @@ subupdate(log_grec *g1, struct parsegates_ctx *ctx)
 	ctx->outer->n->temp = (na_long)LONG_MIN;
 	ctx->outer->n = ctx->outer->n->next;
     }
-    numports = ctx->outer->numports;
-    for (i = 1; i <= numports; i++)
+    for (i = 1; i <= ctx->outer->numports; i++)
 	ports[i - 1]->temp = (na_long)(-i);
 }
 
@@ -1741,7 +1739,7 @@ parsegates(struct compilepage_ctx *outer)
     boolean any;
     gaterec *gate;
     char STR2[256];
-    long numpins2, numpins;
+    long numpins;
     long SET[257];
     long SET1[257];
     long SET2[257];
@@ -1839,8 +1837,7 @@ parsegates(struct compilepage_ctx *outer)
 	for (i = 0; i < numg; i++)
 	{
 	    gate = &glist[i];
-	    numpins = gate->numpins;
-	    for (j = 0; j < numpins; j++)
+	    for (j = 0; j < gate->numpins; j++)
 	    {
 		if ((long)gate->pins[j]->temp == LONG_MIN)
 		{
@@ -1871,8 +1868,8 @@ parsegates(struct compilepage_ctx *outer)
 	    P_expset(gate->ins, 0L);
 	    gate->outs = (long *)Malloc(setsize);
 	    P_expset(gate->outs, 0L);
-	    numpins2 = gate->numpins;
-	    for (j = 0; j < numpins2; j++)
+	    numpins = gate->numpins;
+	    for (j = 0; j < numpins; j++)
 	    {
 		pd = &gate->pd[j];
 		num = (long)gate->pins[j]->temp + outer->numports;
@@ -4228,13 +4225,12 @@ scan(instrrec *ip, long scanlevel, struct compilepage_ctx *ctx)
 static void
 assignvars(struct compilepage_ctx *ctx)
 {
-    long i, max, done, thingvars, numthings;
+    long i, max, done;
     noderec *node;
 
     ctx->curppin = 0;
     ctx->curpvar = 0;
-    thingvars = ctx->thingvars;
-    for (i = ctx->thingnodes; i < thingvars; i++)
+    for (i = ctx->thingnodes; i < ctx->thingvars; i++)
     {
 	node = &ctx->things[i];
 	if (node->wasused > 0 || node->wasdef > 0)
@@ -4243,8 +4239,7 @@ assignvars(struct compilepage_ctx *ctx)
 	    ctx->curppin++;
 	}
     }
-    numthings = ctx->numthings;
-    for (i = ctx->thingvars; i < numthings; i++)
+    for (i = ctx->thingvars; i < ctx->numthings; i++)
     {
 	node = &ctx->things[i];
 	if (node->wasused > 0 || node->wasdef > 0)
@@ -4259,15 +4254,13 @@ assignvars(struct compilepage_ctx *ctx)
     while (done < ctx->curpvar)
     {
 	max = 0;
-	numthings = ctx->numthings;
-	for (i = ctx->thingvars; i < numthings; i++)
+	for (i = ctx->thingvars; i < ctx->numthings; i++)
 	{
 	    node = &ctx->things[i];
 	    if (node->truenum < 0 && node->wasused > max)
 		max = node->wasused;
 	}
-	numthings = ctx->numthings;
-	for (i = ctx->thingvars; i < numthings; i++)
+	for (i = ctx->thingvars; i < ctx->numthings; i++)
 	{
 	    node = &ctx->things[i];
 	    if (node->truenum < 0 && node->wasused >= max)
@@ -4881,7 +4874,7 @@ compilepage(hdefrec *hdef_)
     char STR1[256];
     char STR2[256];
     char STR3[256];
-    long numports, thingnodes, thingvars, numthings;
+    long numports;
     noderec *node;
 
 
@@ -5129,8 +5122,7 @@ compilepage(hdefrec *hdef_)
 	ctx.thingnodes = ctx.numports;
 	ctx.thingvars = ctx.curppin + ctx.numports;
 	ctx.things = (noderec *)Malloc(ctx.numthings * sizeof(noderec));
-	thingnodes = ctx.thingnodes;
-	for (i = 0; i < thingnodes; i++)
+	for (i = 0; i < ctx.thingnodes; i++)
 	{ /*external nodes*/
 	    node = &ctx.things[i];
 	    node->poss = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
@@ -5147,8 +5139,7 @@ compilepage(hdefrec *hdef_)
 	    node->defn = NULL;
 	    node->loopflag = false;
 	}
-	thingvars = ctx.thingvars;
-	for (i = ctx.thingnodes; i < thingvars; i++)
+	for (i = ctx.thingnodes; i < ctx.thingvars; i++)
 	{ /*internal nodes*/
 	    node = &ctx.things[i];
 	    node->poss = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
@@ -5164,8 +5155,7 @@ compilepage(hdefrec *hdef_)
 	    node->defn = NULL;
 	    node->loopflag = false;
 	}
-	numthings = ctx.numthings;
-	for (i = ctx.thingvars; i < numthings; i++)
+	for (i = ctx.thingvars; i < ctx.numthings; i++)
 	{ /*state variables*/
 	    node = &ctx.things[i];
 	    node->poss = (1L << ((long)log_zero)) | (1L << ((long)log_one));
@@ -5196,8 +5186,7 @@ compilepage(hdefrec *hdef_)
     }
     if (ctx.optlevel >= 2 && ctx.okay)
     {
-	thingnodes = ctx.thingnodes;
-	for (i = 0; i < thingnodes; i++)
+	for (i = 0; i < ctx.thingnodes; i++)
 	{
 	    node = &ctx.things[i];
 	    node->nextposs = (1L << ((long)log_none)) |
@@ -5209,8 +5198,7 @@ compilepage(hdefrec *hdef_)
 	    node->wasstrong = node->strong;
 	    node->strong = false;
 	}
-	thingvars = ctx.thingvars;
-	for (i = ctx.thingnodes; i < thingvars; i++)
+	for (i = ctx.thingnodes; i < ctx.thingvars; i++)
 	{
 	    node = &ctx.things[i];
 	    node->poss &= node->nextposs;
@@ -5224,8 +5212,7 @@ compilepage(hdefrec *hdef_)
 	    node->wasstrong = node->strong;
 	    node->strong = false;
 	}
-	numthings = ctx.numthings;
-	for (i = ctx.thingvars; i < numthings; i++)
+	for (i = ctx.thingvars; i < ctx.numthings; i++)
 	{
 	    node = &ctx.things[i];
 	    if (node->isdef == 0 ||
@@ -5245,8 +5232,7 @@ compilepage(hdefrec *hdef_)
 	{
 	    simplify(&ctx.ipbase, &ctx);
 	    scan(ctx.ipbase, 1L, &ctx);
-	    thingnodes = ctx.thingnodes;
-	    for (i = 0; i < thingnodes; i++)
+	    for (i = 0; i < ctx.thingnodes; i++)
 	    {
 		node = &ctx.things[i];
 		if (node->alwaysconn)
@@ -5267,8 +5253,7 @@ compilepage(hdefrec *hdef_)
 		node->wasstrong = node->strong;
 		node->strong = false;
 	    }
-	    thingvars = ctx.thingvars;
-	    for (i = ctx.thingnodes; i < thingvars; i++)
+	    for (i = ctx.thingnodes; i < ctx.thingvars; i++)
 	    {
 		node = &ctx.things[i];
 		node->poss &= node->nextposs;
@@ -5282,8 +5267,7 @@ compilepage(hdefrec *hdef_)
 		node->wasstrong = node->strong;
 		node->strong = false;
 	    }
-	    numthings = ctx.numthings;
-	    for (i = ctx.thingvars; i < numthings; i++)
+	    for (i = ctx.thingvars; i < ctx.numthings; i++)
 	    {
 		node = &ctx.things[i];
 		node->poss &= node->nextposs;
@@ -5434,8 +5418,7 @@ updatehdef(hdefrec *hdef)
 		strcmp((sprintf(STR1, "\"%s\"", buf), STR1), hdef->name))
 	    {
 		sprintf(hdef->name, "\"%s\"", buf); /*fix capitalization*/
-		numpages = lact->numpages;
-		for (i = 0; i < numpages; i++)
+		for (i = 0; i < lact->numpages; i++)
 		{
 		    g1 = lact->gbase[i];
 		    while (g1 != NULL)
@@ -5541,7 +5524,7 @@ reallocgate(log_grec *g, boolean clearit)
     long i;
     log_nrec **newpins;
     log_action *lact;
-    long numppins, limit;
+    long numppins;
     char STR1[256];
     char STR4[256];
 
@@ -5566,8 +5549,8 @@ reallocgate(log_grec *g, boolean clearit)
 	    newpins = NULL;
 	if (ii->numppins > 0)
 	{
-	    limit = P_imin2((long)hdef->numppins, (long)ii->numppins);
-	    for (i = 0; i < limit; i++)
+	    for (i = 0; i < P_imin2((long)hdef->numppins, (long)ii->numppins);
+		 i++)
 		newpins[i] = ii->ginfo.ppins[i];
 	    numppins = ii->numppins;
 	    for (i = hdef->numppins; i < numppins; i++)
@@ -5814,7 +5797,6 @@ showinstpins(log_grec *g)
     log_krec *k;
     short *pnum;
     long lastnorth, lasteast, lastsouth, numports;
-    short limit;
     char STR1[256];
 
     k = g->kind;
@@ -5822,15 +5804,13 @@ showinstpins(log_grec *g)
     pnum = (short *)Malloc(k->numpins * 2);
     examinetemplate(g, NULL, (long)k->numpins, isgenericinstgate(g), &pnum,
 		    &lastnorth, &lasteast, &lastsouth, &numports);
-    limit = numports;
-    for (i = 1; i <= limit; i++)
+    for (i = 1; i <= numports; i++)
     {
 	sprintf(STR1, "%d", i);
 	(*logsima_action.lact->hook2->showpinname)(
 		g, pnum[i - 1], logsima_action.lact->color.backgr, STR1);
     }
-    limit = numports;
-    for (i = 1; i <= limit; i++)
+    for (i = 1; i <= numports; i++)
     {
 	sprintf(STR1, "%d", i);
 	(*logsima_action.lact->hook2->showpinname)(
@@ -5864,7 +5844,6 @@ Log_16_inst(log_16_action *act)
     log_gattrrec *gattr;
     char STR1[256];
     char STR2[256];
-    long numppins;
     log_nrec *node;
     char STR3[256];
 
@@ -6076,8 +6055,7 @@ Log_16_inst(log_16_action *act)
 
 	case act_16_refnodes: /*garbage collection*/
 	    ii = (instinfo *)actgate->info;
-	    numppins = ii->numppins;
-	    for (i = 0; i < numppins; i++)
+	    for (i = 0; i < ii->numppins; i++)
 	    {
 		node = ii->ginfo.ppins[i];
 		node->ref++;

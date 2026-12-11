@@ -148,7 +148,6 @@ configchgate(struct Log_mygates_sram8k_ctx *ctx)
     log_action *lact;
     log_grec *actgate;
     log_gattrrec *gattr;
-    long limit;
     char STR3[256];
     char *TEMP;
 
@@ -187,9 +186,8 @@ configchgate(struct Log_mygates_sram8k_ctx *ctx)
 		    goto _Ltry1;
 		}
 		lineflag = true;
-		limit = actgate->attr[attr_savemax - 1].i1;
 		for (index_ = actgate->attr[attr_savemin - 1].i1;
-		     index_ <= limit; index_++)
+		     index_ <= actgate->attr[attr_savemax - 1].i1; index_++)
 		{
 		    if (lineflag)
 			fprintf(textfile, "%.4lX:", index_ & 0xffffL);
@@ -275,7 +273,6 @@ Log_mygates_sram8k(log_16_action *act_)
     log_16_action *act;
     log_action *lact;
     log_grec *actgate;
-    long limit;
     int TEMP;
 
     ctx.act = act_;
@@ -389,9 +386,8 @@ Log_mygates_sram8k(log_16_action *act_)
 	    if (actgate->attr[attr_saveit - 1].b)
 	    {
 		ctx.ram = (uchar *)actgate->info;
-		limit = actgate->attr[attr_savemax - 1].i1;
-		for (addr = actgate->attr[attr_savemin - 1].i1; addr <= limit;
-		     addr++)
+		for (addr = actgate->attr[attr_savemin - 1].i1;
+		     addr <= actgate->attr[attr_savemax - 1].i1; addr++)
 		    fprintf(*lact->actfile, "%d\n", ctx.ram[addr]);
 	    }
 	    break;
@@ -400,9 +396,8 @@ Log_mygates_sram8k(log_16_action *act_)
 	    if (actgate->attr[attr_saveit - 1].b)
 	    {
 		ctx.ram = (uchar *)actgate->info;
-		limit = actgate->attr[attr_savemax - 1].i1;
-		for (addr = actgate->attr[attr_savemin - 1].i1; addr <= limit;
-		     addr++)
+		for (addr = actgate->attr[attr_savemin - 1].i1;
+		     addr <= actgate->attr[attr_savemax - 1].i1; addr++)
 		{
 		    fscanf(*lact->actfile, "%d%*[^\n]", &TEMP);
 		    getc(*lact->actfile);

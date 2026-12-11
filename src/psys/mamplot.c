@@ -2141,7 +2141,7 @@ label_axis(plottype plotype, long axis_type, long labelstart, long labelstart2)
 static void
 set_axis(void)
 {
-    long ndigs, i, j, limit;
+    long ndigs, i, j;
     _REC_axis_limits *lim;
     _REC_device_limits *dev;
 
@@ -2159,8 +2159,7 @@ set_axis(void)
     PLOTLIMIT[1].plotmax = PLOTLIMIT[1].titlemax - titlechar.height * 2;
 
 
-    limit = num_axes;
-    for (i = 1; i <= limit; i++)
+    for (i = 1; i <= num_axes; i++)
 	define_axis(i);
 
 
@@ -2181,8 +2180,7 @@ set_axis(void)
     PLOTLIMIT[0].plotmin +=
 	    axischar.height * 3 + (ndigs + 4) * labelchar.width + TICKFRAC;
 
-    limit = num_axes;
-    for (i = 1; i <= limit; i++)
+    for (i = 1; i <= num_axes; i++)
     {
 	lim = &DATALIMIT[i - 1];
 	if (i == 1)

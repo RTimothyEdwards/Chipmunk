@@ -50,14 +50,11 @@ Clear_Array(void)
 {
     long Row, Col;
     AnaMatRec *mat;
-    long limit, limit2;
 
     mat = AnaSystem;
-    limit = AnaSysRow;
-    for (Row = 0; Row <= limit; Row++)
+    for (Row = 0; Row <= AnaSysRow; Row++)
     {
-	limit2 = AnaSysCol;
-	for (Col = 0; Col <= limit2; Col++)
+	for (Col = 0; Col <= AnaSysCol; Col++)
 	{
 	    mat->Mat[Row][Col] = 0.0;
 	    mat->MatNZ[Row][Col] = false;
@@ -1948,12 +1945,10 @@ Dimcheck(void)
     log_grec *Count;
     long Pages, Numpages;
     Anainstlist *A_Gate;
-    long limit;
     log_grec *gate;
 
     Numpages = AnaLogglobals->numpages;
-    limit = Numpages;
-    for (Pages = 0; Pages < limit; Pages++)
+    for (Pages = 0; Pages < Numpages; Pages++)
     {
 	Count = AnaLogglobals->gbase[Pages];
 	while (Count != NULL)
@@ -1986,12 +1981,10 @@ UnDim(void)
     log_grec *Count;
     long Pages, Numpages;
     Anainstlist *A_Gate;
-    long limit;
     log_grec *gate;
 
     Numpages = AnaLogglobals->numpages;
-    limit = Numpages;
-    for (Pages = 0; Pages < limit; Pages++)
+    for (Pages = 0; Pages < Numpages; Pages++)
     {
 	Count = AnaLogglobals->gbase[Pages];
 	while (Count != NULL)

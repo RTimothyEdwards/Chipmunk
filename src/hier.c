@@ -425,7 +425,7 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
     short xx1, xx2;
     short *numrefs;
     log_krec *kind;
-    long numpins, limit;
+    long numpins;
 
     kind = g->kind;
     xx1 = (kind->x1 + 1) / log_scale0;
@@ -433,11 +433,9 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
     if (*pnum == NULL)
 	*pnum = Malloc(kind->numpins * 2);
     numrefs = (short *)Malloc(kind->numpins * 2);
-    numpins = kind->numpins;
-    for (i = 0; i < numpins; i++)
+    for (i = 0; i < kind->numpins; i++)
 	numrefs[i] = 1;
-    numpins = kind->numpins;
-    for (i = 0; i < numpins; i++)
+    for (i = 0; i < kind->numpins; i++)
     {
 	if (numrefs[i] == 1)
 	{
@@ -543,8 +541,7 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
     }
     if (pp != NULL)
     {
-	limit = P_imin2(*lastwest, ppsize);
-	for (i = 0; i < limit; i++)
+	for (i = 0; i < P_imin2(*lastwest, ppsize); i++)
 	    pp[i] = g->pin[(*pnum)[i] - 1];
     }
     Free(numrefs);

@@ -92,7 +92,6 @@ BestRow(long Col)
     double Greatest, Temp;
     boolean BTemp;
     AnaMatRec *mat;
-    long limit;
 
     mat = AnaSystem;
     Gr_index = Col;
@@ -100,8 +99,7 @@ BestRow(long Col)
 	Greatest = fabs(mat->Mat[Col][Col]);
     else
 	Greatest = 0.0;
-    limit = AnaSysRow;
-    for (I = Col + 1; I <= limit; I++)
+    for (I = Col + 1; I <= AnaSysRow; I++)
     { /*Make Gr_Index Point to Pivot*/
 	if (mat->MatNZ[I][Col])
 	{
@@ -120,8 +118,7 @@ BestRow(long Col)
     }
     if (Gr_index == Col)
 	return;
-    limit = AnaSysCol;
-    for (I = Col; I <= limit; I++)
+    for (I = Col; I <= AnaSysCol; I++)
     {
 	Temp = mat->Mat[Col][I];
 	BTemp = mat->MatNZ[Col][I];
@@ -148,7 +145,6 @@ Solve(void)
     long I, J, K;
     double Temp;
     AnaMatRec *mat;
-    long limit, limit2;
 
     mat = AnaSystem;
     if (AnaEpoch != AnaE_Solve || AnaQuit())
@@ -181,8 +177,7 @@ Solve(void)
 	    }
 	    if (AnaS_Section == AnaS_Divide && !AnaQuit())
 	    {
-		limit = AnaSysRow;
-		for (I = J; I <= limit; I++)
+		for (I = J; I <= AnaSysRow; I++)
 		{                         /*Divide Throught to get one's*/
 		    if (mat->MatNZ[I][J]) /*Worst case J=1 : sysrow^2 Mult*/
 		    {                     /*Best case j=Sysrow: 1 Mult*/
@@ -190,8 +185,7 @@ Solve(void)
 			if (fabs(Temp) > AnaEqn_Epsilon)
 			{
 			    Temp = 1 / Temp;
-			    limit2 = AnaSysCol;
-			    for (K = J + 1; K <= limit2; K++)
+			    for (K = J + 1; K <= AnaSysCol; K++)
 			    {
 				if (mat->MatNZ[I][K])
 				    mat->Mat[I][K] *= Temp;
@@ -203,13 +197,11 @@ Solve(void)
 	    }
 	    if (AnaS_Section != AnaS_Subtract || AnaQuit())
 		continue;
-	    limit = AnaSysRow;
-	    for (I = J + 1; I <= limit; I++)
+	    for (I = J + 1; I <= AnaSysRow; I++)
 	    {
 		if (mat->MatNZ[I][J] && fabs(mat->Mat[I][J]) > AnaEqn_Epsilon)
 		{
-		    limit2 = AnaSysCol;
-		    for (K = J + 1; K <= limit2; K++)
+		    for (K = J + 1; K <= AnaSysCol; K++)
 		    {
 			if (mat->MatNZ[J][K])     /*Subtract*/
 			{                         /*Bestcase j=Sysrow:1*/
@@ -228,8 +220,7 @@ Solve(void)
 	    {
 		mat->Mat[J][J] = 1.0;
 		mat->MatNZ[J][J] = true;
-		limit = AnaSysRow;
-		for (I = J + 1; I <= limit; I++)
+		for (I = J + 1; I <= AnaSysRow; I++)
 		{
 		    mat->Mat[I][J] = 0.0;
 		    mat->MatNZ[I][J] = false;
@@ -265,8 +256,7 @@ Solve(void)
     {
 	for (I = AnaSysRow - 1; I >= 1; I--)
 	{ /*Total of N^2/2 Multiplies*/
-	    limit2 = AnaSysRow;
-	    for (J = I + 1; J <= limit2; J++)
+	    for (J = I + 1; J <= AnaSysRow; J++)
 	    {
 		if (mat->MatNZ[J][AnaSysCol] && mat->MatNZ[I][J])
 		{

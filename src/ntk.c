@@ -546,14 +546,13 @@ namenode(log_nrec *n, struct Log_logntk_proc_ctx *ctx)
 {
     char buf[256], buf2[256];
     na_strlist *l1;
-    long i, lastsignal;
+    long i;
 
     if ((char *)n->temp != NULL)
 	return;
     *buf = '\0';
     *buf2 = '\0';
-    lastsignal = ctx->act->lastsignal;
-    for (i = 0; i < lastsignal; i++)
+    for (i = 0; i < ctx->act->lastsignal; i++)
     {
 	if (ctx->act->signaltab[i].np == n)
 	{
@@ -1316,7 +1315,6 @@ writefile(struct dologntk_ctx *outer)
     char STR1[256], STR2[256];
     char STR3[110];
     char STR4[112];
-    long numpins;
 
     ctx.outer = outer;
     if (ports != NULL)
@@ -1577,8 +1575,7 @@ writefile(struct dologntk_ctx *outer)
 		ctx.linelen = 1;
 		writeword(s, &ctx);
 		writeword((char *)g->temp, &ctx);
-		numpins = g->kind->numpins;
-		for (i = 0; i < numpins; i++)
+		for (i = 0; i < g->kind->numpins; i++)
 		    writeword((char *)g->pin[i]->temp, &ctx);
 		fprintf(outer->outf, " ;\n");
 		handled = true;
@@ -1786,7 +1783,7 @@ probecommand(struct Log_logntk_proc_ctx *ctx)
     log_grec *probegate, *redgate, *g;
     log_nrec *probenode, *rednode;
     log_brec *curbox;
-    long i, xpos, ypos, numpins;
+    long i, xpos, ypos;
 
     (*ctx->act->hook.clearfunc)();
     defndir = mydefndirectory((int)ctx->act->curpage, ctx);
@@ -1867,8 +1864,7 @@ probecommand(struct Log_logntk_proc_ctx *ctx)
 		    {
 			if (gateinbox(mybox, g))
 			{
-			    numpins = g->kind->numpins;
-			    for (i = 0; i < numpins; i++)
+			    for (i = 0; i < g->kind->numpins; i++)
 			    {
 				if (g->pinpos[i].x == ctx->act->gridx &&
 				    g->pinpos[i].y == ctx->act->gridy)

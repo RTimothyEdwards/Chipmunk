@@ -1440,7 +1440,7 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
     char *buf;
     long i, j, savepc;
     char *STR2;
-    long limit, len;
+    long len;
 
 
     buf = strdup(buf_);
@@ -1482,8 +1482,7 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
 	}
 	Result = i;
 	j = savepc;
-	limit = *ctx.pc;
-	for (i = savepc; i < limit; i++)
+	for (i = savepc; i < *ctx.pc; i++)
 	{
 	    if (ctx.proc[i] != '\001')
 	    {
@@ -1681,7 +1680,7 @@ deleteinst(long p, long n, struct edit_16_ctx *ctx)
 static long
 doassem(char *s, boolean repl, struct edit_16_ctx *ctx)
 {
-    long Result, i, instrptr;
+    long Result, i;
 
     ctx->instrptr = 1;
     Result = assem_16(s, ctx->instr, &ctx->instrptr);
@@ -1691,8 +1690,7 @@ doassem(char *s, boolean repl, struct edit_16_ctx *ctx)
 	deleteinst(ctx->pc, length_16(*ctx->proc, ctx->pc), ctx);
     if (insertinst(ctx->pc, ctx->instrptr, ctx))
     {
-	instrptr = ctx->instrptr;
-	for (i = 1; i <= instrptr; i++)
+	for (i = 1; i <= ctx->instrptr; i++)
 	    (*ctx->proc)[i + ctx->pc - 2] = ctx->instr[i - 1];
     }
     return Result;

@@ -80,7 +80,6 @@ parsebunch(char *rval, struct compile_ctx *ctx)
     char ch;
     boolean inverted, flag;
     char s[256];
-    long limit;
     int TEMP;
 
     inverted = (ctx->ex[ctx->i - 1] == ctx->chars[invert - 1] &&
@@ -100,8 +99,7 @@ parsebunch(char *rval, struct compile_ctx *ctx)
 	if (ctx->ex[ctx->i - 1] == ctx->chars[through - 1] &&
 	    ctx->ex[ctx->i - 1] != ' ' && ctx->ex[ctx->i] >= ch)
 	{
-	    limit = ctx->ex[ctx->i];
-	    for (j = ch; j <= limit; j++)
+	    for (j = ch; j <= ctx->ex[ctx->i]; j++)
 	    {
 		P_clrbits_B(a, j, 0, 3);
 		P_putbits_UB(a, j, (int)(!inverted), 0, 3);
@@ -1031,7 +1029,6 @@ getrepl(struct replace_ctx *ctx)
     char ch;
     long j, n;
     char STR1[256], STR2[256], STR3[256];
-    char limit;
 
     while (strcmp(
 	    (sprintf(STR1, "%c", ctx->outer->rpl[ctx->outer->i - 1]), STR1),
@@ -1058,9 +1055,8 @@ getrepl(struct replace_ctx *ctx)
 		ctx->outer->i++;
 		while (n > 0)
 		{
-		    limit = ctx->outer->rpl[ctx->outer->i];
-		    for (ch = ctx->outer->rpl[ctx->outer->i - 1]; ch <= limit;
-			 ch++)
+		    for (ch = ctx->outer->rpl[ctx->outer->i - 1];
+			 ch <= ctx->outer->rpl[ctx->outer->i]; ch++)
 			sprintf(ctx->temps + strlen(ctx->temps), "%c", ch);
 		    ctx->outer->i += 2;
 		    n--;

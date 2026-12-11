@@ -712,7 +712,6 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
     char size;
     char fn[256];
     log_action *act;
-    long limit;
     char STR2[256];
 
     *ctx->pspipe = '\0';
@@ -744,8 +743,9 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 	case lplot_screen:
 	    plot_warminitscreen(0L, (long)baselineoff, m_across, m_down);
 	    (*act->hook.clearscreen)();
-	    limit = P_imin2((long)numscreenpens, (long)plot_numscreenpens);
-	    for (i = 0; i < limit; i++)
+	    for (i = 0;
+		 i < P_imin2((long)numscreenpens, (long)plot_numscreenpens);
+		 i++)
 		plot_screenpen[i] = screenpen[i];
 	    ctx->baseline = m_down - baselineoff;
 	    ctx->menuy1 = ctx->baseline + 5;
@@ -2675,7 +2675,6 @@ computedata(struct doplotdata_ctx *ctx)
     boolean nogood, nofuncs;
     long xerr, yerr;
     ne_errorkind err;
-    long numsigs;
     char STR1[256], STR4[256];
 
     nogood = false;
@@ -2773,8 +2772,7 @@ computedata(struct doplotdata_ctx *ctx)
 	while (ht != NULL)
 	{
 	    ctx->time = ht->time;
-	    numsigs = ctx->numsigs;
-	    for (i = 0; i < numsigs; i++)
+	    for (i = 0; i < ctx->numsigs; i++)
 		ctx->sigs[i] = na_srtor(ht->val[i]);
 	    TRY(try8);
 		xval = ne_revaluate(xnex, &nedesc);

@@ -753,14 +753,13 @@ namenode(log_nrec *n, struct Log_logspc_proc_ctx *ctx)
 {
     char buf[256], buf2[256];
     na_strlist *l1;
-    long i, lastsignal;
+    long i;
 
     if ((char *)n->temp != NULL)
 	return;
     *buf = '\0';
     *buf2 = '\0';
-    lastsignal = ctx->act->lastsignal;
-    for (i = 0; i < lastsignal; i++)
+    for (i = 0; i < ctx->act->lastsignal; i++)
     {
 	if (ctx->act->signaltab[i].np == n)
 	{
@@ -1586,7 +1585,6 @@ writefile(struct dologspc_ctx *outer)
     char STR1[256], STR2[256];
     char STR3[110];
     char STR4[112];
-    long numpins;
 
     long split; /* for numbers of transistors in parallel */
 
@@ -2215,8 +2213,7 @@ writefile(struct dologspc_ctx *outer)
 		fprintf(outer->outf, "%s", STR1); /* primitive subcircuits */
 		x_ctr++;
 		ctx.linelen = strlen(STR1);
-		numpins = g->kind->numpins;
-		for (i = 0; i < numpins; i++)
+		for (i = 0; i < g->kind->numpins; i++)
 		    writeword((char *)g->pin[i]->temp, &ctx);
 		writeword(s, &ctx);
 		fprintf(outer->outf, "\n");
@@ -2539,7 +2536,7 @@ probecommand(struct Log_logspc_proc_ctx *ctx)
     log_grec *probegate, *redgate, *g;
     log_nrec *probenode, *rednode;
     log_brec *curbox;
-    long i, xpos, ypos, numpins;
+    long i, xpos, ypos;
 
     (*ctx->act->hook.clearfunc)();
     defndir = mydefndirectory((int)ctx->act->curpage, ctx);
@@ -2614,8 +2611,7 @@ probecommand(struct Log_logspc_proc_ctx *ctx)
 		    {
 			if (gateinbox(mybox, g))
 			{
-			    numpins = g->kind->numpins;
-			    for (i = 0; i < numpins; i++)
+			    for (i = 0; i < g->kind->numpins; i++)
 			    {
 				if (g->pinpos[i].x == ctx->act->gridx &&
 				    g->pinpos[i].y == ctx->act->gridy)
