@@ -160,20 +160,18 @@ ICResfloat *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICResfloat *ic;
   char *STR1;
 
-  ic = NewIC;
   do {
     AnaGetcommand("RESFLOAT", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "RES")) {
 	TRY(try1);
-	  ic->ICRes = strtod(Arg, &STR1);
+	  NewIC->ICRes = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->ICRes = 1000.0;
+	  NewIC->ICRes = 1000.0;
 	ENDTRY(try1);
       }
     }

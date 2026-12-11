@@ -181,56 +181,54 @@ ICMoscap *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICMoscap *ic;
   char *STR1;
 
-  ic = NewIC;
   do {
     AnaGetcommand("MOSCAP", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "NONLINEAR"))
-	ic->InitModel = NonLinear;
+	NewIC->InitModel = NonLinear;
       if (!strcmp(Keyword, "LINEAR"))
-	ic->InitModel = Linear;
+	NewIC->InitModel = Linear;
       if (!strcmp(Keyword, "LINCAP")) {
 	TRY(try1);
-	  ic->InitLinCap = strtod(Arg, &STR1);
+	  NewIC->InitLinCap = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->InitLinCap = 2e-12;
+	  NewIC->InitLinCap = 2e-12;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "NONLINCAP")) {
 	TRY(try2);
-	  ic->InitNonCap = strtod(Arg, &STR1);
+	  NewIC->InitNonCap = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try2);
-	  ic->InitNonCap = 2e-12;
+	  NewIC->InitNonCap = 2e-12;
 	ENDTRY(try2);
       }
       if (!strcmp(Keyword, "VTN")) {
 	TRY(try3);
-	  ic->InitVtn = strtod(Arg, &STR1);
+	  NewIC->InitVtn = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try3);
-	  ic->InitVtn = 0.9;
+	  NewIC->InitVtn = 0.9;
 	ENDTRY(try3);
       }
       if (!strcmp(Keyword, "VTP")) {
 	TRY(try4);
-	  ic->InitVtp = strtod(Arg, &STR1);
+	  NewIC->InitVtp = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try4);
-	  ic->InitVtp = 0.9;
+	  NewIC->InitVtp = 0.9;
 	ENDTRY(try4);
       }
       if (!strcmp(Keyword, "KT/QN")) {
 	TRY(try5);
-	  ic->InitKtqn = strtod(Arg, &STR1);
+	  NewIC->InitKtqn = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try5);
-	  ic->InitKtqn = 0.04;
+	  NewIC->InitKtqn = 0.04;
 	ENDTRY(try5);
       }
     }

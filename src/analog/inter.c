@@ -647,62 +647,60 @@ boolean Voltage;
 {
   double Temp;
   char Unit[4];
-  log_action *act;
 
-  act = Globals;
-  if (!act->actgattr[AnaH_PhosVis - 1].b)
+  if (!Globals->actgattr[AnaH_PhosVis - 1].b)
     return;
   if (Voltage)
     strcpy(Unit, "V");
   else
     strcpy(Unit, "A");
-  switch (act->actgattr[AnaH_Method - 1].nv) {
+  switch (Globals->actgattr[AnaH_Method - 1].nv) {
 
   case AnaLinear:
-    switch (act->acty) {
+    switch (Globals->acty) {
 
     case Delta:
     case Slope:
-      Temp = act->actval * act->actgattr[AnaH_Scale - 1].r;
+      Temp = Globals->actval * Globals->actgattr[AnaH_Scale - 1].r;
       break;
 
     case Absolute:
     case Value:
-      Temp = act->actval * act->actgattr[AnaH_Scale - 1].r +
-	     act->actgattr[AnaH_LinOffset - 1].r;
+      Temp = Globals->actval * Globals->actgattr[AnaH_Scale - 1].r +
+	     Globals->actgattr[AnaH_LinOffset - 1].r;
       break;
     }
     (*Globals->hook.realunit)(Temp,
-			      (int)act->actgattr[AnaH_Sigdig - 1].i1,
-			      Unit, act->actstr);
+			      (int)Globals->actgattr[AnaH_Sigdig - 1].i1,
+			      Unit, Globals->actstr);
     break;
 
   case AnaLog:
-    switch (act->acty) {
+    switch (Globals->acty) {
 
     case Delta:
-      Temp = AnaExpo(AnaLn10 * act->actval);
+      Temp = AnaExpo(AnaLn10 * Globals->actval);
       (*Globals->hook.realunit)(Temp,
-	(int)act->actgattr[AnaH_Sigdig - 1].i1, "", act->actstr);
-      strcat(act->actstr, " Ratio");
+	(int)Globals->actgattr[AnaH_Sigdig - 1].i1, "", Globals->actstr);
+      strcat(Globals->actstr, " Ratio");
       break;
 
     case Absolute:
     case Value:
-      if (act->actval <= -act->actgattr[AnaH_LogOffset - 1].r)
-	Temp = act->actgattr[AnaH_Vzero - 1].r;
+      if (Globals->actval <= -Globals->actgattr[AnaH_LogOffset - 1].r)
+	Temp = Globals->actgattr[AnaH_Vzero - 1].r;
       else
-	Temp = act->actgattr[AnaH_Vzero - 1].r * AnaExpo(
-	      AnaLn10 * (act->actval + act->actgattr[AnaH_LogOffset - 1].r));
+	Temp = Globals->actgattr[AnaH_Vzero - 1].r * AnaExpo(
+	      AnaLn10 * (Globals->actval + Globals->actgattr[AnaH_LogOffset - 1].r));
       (*Globals->hook.realunit)(Temp,
-	(int)act->actgattr[AnaH_Sigdig - 1].i1, Unit, act->actstr);
+	(int)Globals->actgattr[AnaH_Sigdig - 1].i1, Unit, Globals->actstr);
       break;
 
     case Slope:
-      Temp = AnaExpo(AnaLn10 * act->actval * act->actval2) / act->actval2;
+      Temp = AnaExpo(AnaLn10 * Globals->actval * Globals->actval2) / Globals->actval2;
       (*Globals->hook.realunit)(Temp,
-	(int)act->actgattr[AnaH_Sigdig - 1].i1, "", act->actstr);
-      strcat(act->actstr, " Ratio");
+	(int)Globals->actgattr[AnaH_Sigdig - 1].i1, "", Globals->actstr);
+      strcat(Globals->actstr, " Ratio");
       break;
     }
     break;

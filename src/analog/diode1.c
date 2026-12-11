@@ -224,52 +224,50 @@ ICDiode1 *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICDiode1 *ic;
   char *STR1;
 
-  ic = NewIC;
   do {
     AnaGetcommand("DIODE1", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "IS")) {
 	TRY(try1);
-	  ic->ICIs = strtod(Arg, &STR1);
+	  NewIC->ICIs = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->ICIs = 1e-15;
+	  NewIC->ICIs = 1e-15;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "KT/QN")) {
 	TRY(try2);
-	  ic->ICKtqn = strtod(Arg, &STR1);
+	  NewIC->ICKtqn = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try2);
-	  ic->ICKtqn = 0.04;
+	  NewIC->ICKtqn = 0.04;
 	ENDTRY(try2);
       }
       if (!strcmp(Keyword, "VCROW")) {
 	TRY(try3);
-	  ic->ICVcrow = strtod(Arg, &STR1);
+	  NewIC->ICVcrow = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try3);
-	  ic->ICVcrow = 0.8;
+	  NewIC->ICVcrow = 0.8;
 	ENDTRY(try3);
       }
       if (!strcmp(Keyword, "CCSUB")) {
 	TRY(try4);
-	  ic->InitCcb = strtod(Arg, &STR1);
+	  NewIC->InitCcb = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try4);
-	  ic->InitCcb = 10e-15;
+	  NewIC->InitCcb = 10e-15;
 	ENDTRY(try4);
       }
       if (!strcmp(Keyword, "CASUB")) {
 	TRY(try5);
-	  ic->InitCab = strtod(Arg, &STR1);
+	  NewIC->InitCab = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try5);
-	  ic->InitCab = 10e-15;
+	  NewIC->InitCab = 10e-15;
 	ENDTRY(try5);
       }
     }

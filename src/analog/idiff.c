@@ -401,88 +401,86 @@ ICIDiff *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICIDiff *ic;
   char *STR1;
 
-  ic = NewIC;
   do {
     AnaGetcommand("IDIFF", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "FREEZE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
-	ic->ICFreeze = false;
+	NewIC->ICFreeze = false;
 	if (!strcmp(Keyword, "ON"))
-	  ic->ICFreeze = true;
+	  NewIC->ICFreeze = true;
       }
       if (!strcmp(Keyword, "CROWBAR")) {
 	TRY(try1);
-	  ic->ICCrowbar = strtod(Arg, &STR1);
+	  NewIC->ICCrowbar = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->ICCrowbar = 0.1;
+	  NewIC->ICCrowbar = 0.1;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "TYPE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "SINE"))
-	  ic->ICType = 2;
+	  NewIC->ICType = 2;
 	else {
 	  if (!strcmp(Keyword, "PULSE"))
-	    ic->ICType = 1;
+	    NewIC->ICType = 1;
 	  else
-	    ic->ICType = 0;
+	    NewIC->ICType = 0;
 	}
 	strcpy(Keyword, "  ");
       }
       if (!strcmp(Keyword, "DC")) {
 	TRY(try2);
-	  ic->ICdc = strtod(Arg, &STR1);
+	  NewIC->ICdc = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try2);
-	  ic->ICdc = 1e-9;
+	  NewIC->ICdc = 1e-9;
 	ENDTRY(try2);
       }
       if (!strcmp(Keyword, "SINE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "OFFSET")) {
 	  TRY(try3);
-	    ic->ICsOffset = strtod(Arg, &STR1);
+	    NewIC->ICsOffset = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try3);
-	    ic->ICsOffset = 5e-9;
+	    NewIC->ICsOffset = 5e-9;
 	  ENDTRY(try3);
 	}
 	if (!strcmp(Keyword, "AMP")) {
 	  TRY(try4);
-	    ic->ICsAmp = strtod(Arg, &STR1);
+	    NewIC->ICsAmp = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try4);
-	    ic->ICsAmp = 1e-9;
+	    NewIC->ICsAmp = 1e-9;
 	  ENDTRY(try4);
 	}
 	if (!strcmp(Keyword, "FREQ")) {
 	  TRY(try5);
-	    ic->ICsFreq = strtod(Arg, &STR1);
+	    NewIC->ICsFreq = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try5);
-	    ic->ICsFreq = 1 / (AnaDtmax * 10);
+	    NewIC->ICsFreq = 1 / (AnaDtmax * 10);
 	  ENDTRY(try5);
 	}
 	if (!strcmp(Keyword, "PHASE")) {
 	  TRY(try6);
-	    ic->ICsPhase = strtod(Arg, &STR1);
+	    NewIC->ICsPhase = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try6);
-	    ic->ICsPhase = 0.0;
+	    NewIC->ICsPhase = 0.0;
 	  ENDTRY(try6);
 	}
 	if (!strcmp(Keyword, "DELAY")) {
 	  TRY(try7);
-	    ic->ICsDelay = strtod(Arg, &STR1);
+	    NewIC->ICsDelay = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try7);
-	    ic->ICsDelay = 0.0;
+	    NewIC->ICsDelay = 0.0;
 	  ENDTRY(try7);
 	}
       }
@@ -490,66 +488,66 @@ ICIDiff *NewIC;
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "IINIT")) {
 	  TRY(try8);
-	    ic->ICpIinit = strtod(Arg, &STR1);
+	    NewIC->ICpIinit = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try8);
-	    ic->ICpIinit = 0.0;
+	    NewIC->ICpIinit = 0.0;
 	  ENDTRY(try8);
 	}
 	if (!strcmp(Keyword, "IPULSE")) {
 	  TRY(try9);
-	    ic->ICpIpulse = strtod(Arg, &STR1);
+	    NewIC->ICpIpulse = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try9);
-	    ic->ICpIpulse = 100e-9;
+	    NewIC->ICpIpulse = 100e-9;
 	  ENDTRY(try9);
 	}
 	if (!strcmp(Keyword, "DELAY")) {
 	  TRY(try10);
-	    ic->ICpDelay = strtod(Arg, &STR1);
+	    NewIC->ICpDelay = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try10);
-	    ic->ICpDelay = 6 * AnaDtmax;
+	    NewIC->ICpDelay = 6 * AnaDtmax;
 	  ENDTRY(try10);
 	}
 	if (!strcmp(Keyword, "RISE")) {
 	  TRY(try11);
-	    ic->ICpRise = strtod(Arg, &STR1);
+	    NewIC->ICpRise = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try11);
-	    ic->ICpRise = AnaDtmax * 3;
+	    NewIC->ICpRise = AnaDtmax * 3;
 	  ENDTRY(try11);
 	}
 	if (!strcmp(Keyword, "FALL")) {
 	  TRY(try12);
-	    ic->ICpFall = strtod(Arg, &STR1);
+	    NewIC->ICpFall = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try12);
-	    ic->ICpFall = AnaDtmax * 3;
+	    NewIC->ICpFall = AnaDtmax * 3;
 	  ENDTRY(try12);
 	}
 	if (!strcmp(Keyword, "WIDTH")) {
 	  TRY(try13);
-	    ic->ICpWidth = strtod(Arg, &STR1);
+	    NewIC->ICpWidth = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try13);
-	    ic->ICpWidth = 6 * AnaDtmax;
+	    NewIC->ICpWidth = 6 * AnaDtmax;
 	  ENDTRY(try13);
 	}
 	if (!strcmp(Keyword, "PERIOD")) {
 	  TRY(try14);
-	    ic->ICpPeriod = strtod(Arg, &STR1);
+	    NewIC->ICpPeriod = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try14);
-	    ic->ICpPeriod = 20 * AnaDtmax;
+	    NewIC->ICpPeriod = 20 * AnaDtmax;
 	  ENDTRY(try14);
 	}
 	if (!strcmp(Keyword, "RDELAY")) {
 	  TRY(try15);
-	    ic->ICpRDelay = strtod(Arg, &STR1);
+	    NewIC->ICpRDelay = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try15);
-	    ic->ICpRDelay = 0.0;
+	    NewIC->ICpRDelay = 0.0;
 	  ENDTRY(try15);
 	}
       }

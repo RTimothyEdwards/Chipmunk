@@ -308,83 +308,81 @@ ICStairs *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICStairs *ic;
   char *STR1;
 
-  ic = NewIC;
   do {
     AnaGetcommand("STAIRS", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "FREEZE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
-	ic->ICFreeze = false;
+	NewIC->ICFreeze = false;
 	if (!strcmp(Keyword, "ON"))
-	  ic->ICFreeze = true;
+	  NewIC->ICFreeze = true;
       }
       if (!strcmp(Keyword, "RES")) {
 	TRY(try1);
-	  ic->ICRes = strtod(Arg, &STR1);
+	  NewIC->ICRes = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->ICRes = 50.0;
+	  NewIC->ICRes = 50.0;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "TYPE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "STAIRS"))
-	  ic->ICType = 0;
+	  NewIC->ICType = 0;
 	else
-	  ic->ICType = 0;
+	  NewIC->ICType = 0;
       }
       if (!strcmp(Keyword, "STAIRSTEP")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "VSTART")) {
 	  TRY(try2);
-	    ic->ICtVstart = strtod(Arg, &STR1);
+	    NewIC->ICtVstart = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try2);
-	    ic->ICtVstart = 0.0;
+	    NewIC->ICtVstart = 0.0;
 	  ENDTRY(try2);
 	}
 	if (!strcmp(Keyword, "VEND")) {
 	  TRY(try3);
-	    ic->ICtVend = strtod(Arg, &STR1);
+	    NewIC->ICtVend = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try3);
-	    ic->ICtVend = AnaVdd;
+	    NewIC->ICtVend = AnaVdd;
 	  ENDTRY(try3);
 	}
 	if (!strcmp(Keyword, "NUMSTEPS")) {
 	  TRY(try4);
-	    ic->ICtNumsteps = strtol(Arg, &STR1, 10);
+	    NewIC->ICtNumsteps = strtol(Arg, &STR1, 10);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try4);
-	    ic->ICtNumsteps = 5;
+	    NewIC->ICtNumsteps = 5;
 	  ENDTRY(try4);
 	}
 	if (!strcmp(Keyword, "STEPTIME")) {
 	  TRY(try5);
-	    ic->ICtSteptime = strtod(Arg, &STR1);
+	    NewIC->ICtSteptime = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try5);
-	    ic->ICtSteptime = AnaDtmax * 10;
+	    NewIC->ICtSteptime = AnaDtmax * 10;
 	  ENDTRY(try5);
 	}
 	if (!strcmp(Keyword, "TRAN")) {
 	  TRY(try6);
-	    ic->ICtTrantime = strtod(Arg, &STR1);
+	    NewIC->ICtTrantime = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try6);
-	    ic->ICtTrantime = AnaDtmax * 2;
+	    NewIC->ICtTrantime = AnaDtmax * 2;
 	  ENDTRY(try6);
 	}
 	if (!strcmp(Keyword, "RDELAY")) {
 	  TRY(try7);
-	    ic->ICtRdelay = strtod(Arg, &STR1);
+	    NewIC->ICtRdelay = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try7);
-	    ic->ICtRdelay = 0.0;
+	    NewIC->ICtRdelay = 0.0;
 	  ENDTRY(try7);
 	}
       }

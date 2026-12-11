@@ -63,9 +63,7 @@ ICThermal *NewIC;
 {
   boolean Found;
   char Arg[256], Keyword[256];
-  ICThermal *ic;
 
-  ic = NewIC;
   do {
     AnaGetcommand("THERMAL", Arg, &Found);
     if (Found) {
@@ -75,22 +73,22 @@ ICThermal *NewIC;
 	   (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	 if (!strcmp(Keyword, "CELSIUS")) 
 	   {
-	     ic->InitUnits = Cdisplay;
+	     NewIC->InitUnits = Cdisplay;
 	   }
 	 else
 	   {
 	     if (!strcmp(Keyword, "FAHRENHEIT")) 
 	       {
-		 ic->InitUnits = Fdisplay;
+		 NewIC->InitUnits = Fdisplay;
 	       }
 	     else
 	       {
-		 ic->InitUnits = Kdisplay;
+		 NewIC->InitUnits = Kdisplay;
 	       }
 	   }
 	RECOVER(try1);
 	   {
-	     ic->InitUnits = Kdisplay;
+	     NewIC->InitUnits = Kdisplay;
            }
 	ENDTRY(try1);
       }
@@ -202,7 +200,6 @@ Analog_32_action *act;
 {
   long Attrnum;
   log_grec *inst;
-  log_gattrrec *gattr;
   ThermalConst *ThermalVar;
   Anainstlist *A_Gate;
 

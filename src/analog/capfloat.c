@@ -165,20 +165,18 @@ ICCapfloat *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICCapfloat *ic;
   char *STR1;
 
-  ic = NewIC;
   do {
     AnaGetcommand("CAPFLOAT", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "CAP")) {
 	TRY(try1);
-	  ic->ICCap = strtod(Arg, &STR1);
+	  NewIC->ICCap = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->ICCap = 1e-12;
+	  NewIC->ICCap = 1e-12;
 	ENDTRY(try1);
       }
     }

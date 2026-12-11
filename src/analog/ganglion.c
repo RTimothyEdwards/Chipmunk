@@ -147,116 +147,114 @@ ICGanglion *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICGanglion *ic;
   char *STR1;
 
-  ic = NewIC;
   do {
     AnaGetcommand("GANGLION", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "CAPVINGND")) {
 	TRY(try1);
-	  ic->InitCapVinGnd = strtod(Arg, &STR1);
+	  NewIC->InitCapVinGnd = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->InitCapVinGnd = 4e-12;
+	  NewIC->InitCapVinGnd = 4e-12;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "CAPVINVOUT")) {
 	TRY(try2);
-	  ic->InitCapVinVout = strtod(Arg, &STR1);
+	  NewIC->InitCapVinVout = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try2);
-	  ic->InitCapVinVout = 1e-12;
+	  NewIC->InitCapVinVout = 1e-12;
 	ENDTRY(try2);
       }
       if (!strcmp(Keyword, "THRESHOLD")) {
 	TRY(try3);
-	  ic->InitThreshold = strtod(Arg, &STR1);
+	  NewIC->InitThreshold = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try3);
-	  ic->InitThreshold = 1.7;
+	  NewIC->InitThreshold = 1.7;
 	ENDTRY(try3);
       }
       if (!strcmp(Keyword, "OUTRES")) {
 	TRY(try4);
-	  ic->InitOutRes = strtod(Arg, &STR1);
+	  NewIC->InitOutRes = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try4);
-	  ic->InitOutRes = 50.0;
+	  NewIC->InitOutRes = 50.0;
 	ENDTRY(try4);
       }
       if (!strcmp(Keyword, "CAPVLEAK")) {
 	TRY(try5);
-	  ic->InitCapVleak = strtod(Arg, &STR1);
+	  NewIC->InitCapVleak = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try5);
-	  ic->InitCapVleak = 10e-15;
+	  NewIC->InitCapVleak = 10e-15;
 	ENDTRY(try5);
       }
       if (!strcmp(Keyword, "STEEPNESS")) {
 	TRY(try6);
-	  ic->InitSteepness = strtod(Arg, &STR1);
+	  NewIC->InitSteepness = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try6);
-	  ic->InitSteepness = 25.0;
+	  NewIC->InitSteepness = 25.0;
 	ENDTRY(try6);
       }
       if (!strcmp(Keyword, "I0")) {
 	TRY(try7);
-	  ic->InitLeakage = strtod(Arg, &STR1);
+	  NewIC->InitLeakage = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try7);
-	  ic->InitLeakage = 5e-17;
+	  NewIC->InitLeakage = 5e-17;
 	ENDTRY(try7);
       }
       if (!strcmp(Keyword, "VT")) {
 	TRY(try8);
-	  ic->InitVt = strtod(Arg, &STR1);
+	  NewIC->InitVt = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try8);
-	  ic->InitVt = 0.9;
+	  NewIC->InitVt = 0.9;
 	ENDTRY(try8);
       }
       if (!strcmp(Keyword, "EARLY")) {
 	TRY(try9);
-	  ic->InitEarly = strtod(Arg, &STR1);
+	  NewIC->InitEarly = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try9);
-	  ic->InitEarly = 50.0;
+	  NewIC->InitEarly = 50.0;
 	ENDTRY(try9);
       }
       if (!strcmp(Keyword, "KT/QN")) {
 	TRY(try10);
-	  ic->InitKtqn = strtod(Arg, &STR1);
+	  NewIC->InitKtqn = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try10);
-	  ic->InitKtqn = 0.04;
+	  NewIC->InitKtqn = 0.04;
 	ENDTRY(try10);
       }
       if (!strcmp(Keyword, "CBVIN")) {
 	TRY(try11);
-	  ic->InitCbVin = strtod(Arg, &STR1);
+	  NewIC->InitCbVin = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try11);
-	  ic->InitCbVin = 10e-15;
+	  NewIC->InitCbVin = 10e-15;
 	ENDTRY(try11);
       }
       if (!strcmp(Keyword, "CBVOUT")) {
 	TRY(try12);
-	  ic->InitCbVout = strtod(Arg, &STR1);
+	  NewIC->InitCbVout = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try12);
-	  ic->InitCbVout = 10e-15;
+	  NewIC->InitCbVout = 10e-15;
 	ENDTRY(try12);
       }
       if (!strcmp(Keyword, "CBVLEAK")) {
 	TRY(try13);
-	  ic->InitCbVleak = strtod(Arg, &STR1);
+	  NewIC->InitCbVleak = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try13);
-	  ic->InitCbVleak = 10e-15;
+	  NewIC->InitCbVleak = 10e-15;
 	ENDTRY(try13);
       }
     }

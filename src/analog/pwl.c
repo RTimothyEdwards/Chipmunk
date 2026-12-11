@@ -565,7 +565,6 @@ ICPWL *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICPWL *ic;
   char *STR1;
 
   FILE		*datafile;
@@ -573,7 +572,6 @@ ICPWL *NewIC;
 
 /* Read in defaults from models.cnf */
 
-  ic = NewIC;
   do {
     AnaGetcommand("PWL", Arg, &Found);
     if (Found)
@@ -584,28 +582,28 @@ ICPWL *NewIC;
       {
 	TRY(try1);
 	  if (!strcmp (Arg, D_NoDataFile))
-	    strcpy (ic->ICDataFile, D_NoDataFile);
+	    strcpy (NewIC->ICDataFile, D_NoDataFile);
 	  else
 	  {
 	    datafile = fopen (Arg, "r");
             if (datafile && CheckPWLFile (datafile))
 	    {
-	      strcpy (ic->ICDataFile, Arg);
+	      strcpy (NewIC->ICDataFile, Arg);
             }
 	    if (datafile) fclose (datafile);
 	  }
 	RECOVER(try1);
-	  strcpy (ic->ICDataFile, D_NoDataFile);
+	  strcpy (NewIC->ICDataFile, D_NoDataFile);
 	ENDTRY(try1);
       }
 
       if (!strcmp(Keyword, "RADIUS"))
       {
         TRY(try1);
-	  ic->ICRadius = strtod(Arg, &STR1);
+	  NewIC->ICRadius = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->ICRadius = D_Radius;
+	  NewIC->ICRadius = D_Radius;
 	ENDTRY(try1);
       }
     }

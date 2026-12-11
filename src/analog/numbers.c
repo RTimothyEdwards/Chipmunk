@@ -71,19 +71,17 @@ ICNumbers *NewIC;
 {
   boolean Found;
   char Arg[256], Keyword[256];
-  ICNumbers *ic;
 
-  ic = NewIC;
   do {
     AnaGetcommand("NUMBERS", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "MESSAGE")) {
 	TRY(try1);
-	  strcpy(ic->InitMessScoreboard, Arg);
+	  strcpy(NewIC->InitMessScoreboard, Arg);
 	RECOVER(try1);
 	  /* Strread(Arg,1,Dummy,InitMessScoreboard); */
-	  strcpy(ic->InitMessScoreboard, "Welcome To anaLOG");
+	  strcpy(NewIC->InitMessScoreboard, "Welcome To anaLOG");
 	ENDTRY(try1);
       }
     }

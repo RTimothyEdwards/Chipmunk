@@ -567,68 +567,66 @@ ICNfet *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICNfet *ic;
   char *STR1;
 
-  ic = NewIC;
   do {
     AnaGetcommand("NFET7T", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "WDRAWN")) {
 	TRY(try1);
-	  ic->InitWdrawn = strtod(Arg, &STR1);
+	  NewIC->InitWdrawn = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->InitWdrawn = 28;
+	  NewIC->InitWdrawn = 28;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "LDRAWN")) {
 	TRY(try2);
-	  ic->InitLdrawn = strtod(Arg, &STR1);
+	  NewIC->InitLdrawn = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try2);
-	  ic->InitLdrawn = 14;
+	  NewIC->InitLdrawn = 14;
 	ENDTRY(try2);
       }
       if (!strcmp(Keyword, "SAREA")) {
 	TRY(try3);
-	  ic->InitSArea = strtod(Arg, &STR1);
+	  NewIC->InitSArea = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try3);
-	  ic->InitSArea = 36e-6;
+	  NewIC->InitSArea = 36e-6;
 	ENDTRY(try3);
       }
       if (!strcmp(Keyword, "DAREA")) {
 	TRY(try4);
-	  ic->InitDArea = strtod(Arg, &STR1);
+	  NewIC->InitDArea = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try4);
-	  ic->InitDArea = 36e-6;
+	  NewIC->InitDArea = 36e-6;
 	ENDTRY(try4);
       }
       if (!strcmp(Keyword, "NAOFFSET")) {
 	TRY(try5);
-	  ic->InitNaOffset = strtod(Arg, &STR1);
+	  NewIC->InitNaOffset = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try5);
-	  ic->InitNaOffset = 1;
+	  NewIC->InitNaOffset = 1;
 	ENDTRY(try5);
       }
       if (!strcmp(Keyword, "MUOFFSET")) {
 	TRY(try5);
-	  ic->InitMuOffset = strtod(Arg, &STR1);
+	  NewIC->InitMuOffset = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try5);
-	  ic->InitMuOffset = 1;
+	  NewIC->InitMuOffset = 1;
 	ENDTRY(try5);
       }
       if (!strcmp(Keyword, "QSSOFFSET")) {
 	TRY(try5);
-	  ic->InitQssOffset = strtod(Arg, &STR1);
+	  NewIC->InitQssOffset = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try5);
-	  ic->InitQssOffset = 0;
+	  NewIC->InitQssOffset = 0;
 	ENDTRY(try5);
       }
     }

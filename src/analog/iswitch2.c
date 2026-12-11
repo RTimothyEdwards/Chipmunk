@@ -323,111 +323,109 @@ ICIswitch2 *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICIswitch2 *ic;
   char *STR1;
 
-  ic = NewIC;
   do {
     AnaGetcommand("ISWITCH2", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "CROWBAR")) {
 	TRY(try1);
-	  ic->ICCrowbar = strtod(Arg, &STR1);
+	  NewIC->ICCrowbar = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->ICCrowbar = 0.1;
+	  NewIC->ICCrowbar = 0.1;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "TYPE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "MONOSTABLE"))
-	  ic->ICType = 1;
+	  NewIC->ICType = 1;
 	else
-	  ic->ICType = 0;
+	  NewIC->ICType = 0;
       }
       if (!strcmp(Keyword, "BISTABLE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "IINIT")) {
 	  TRY(try2);
-	    ic->ICbIinit = strtod(Arg, &STR1);
+	    NewIC->ICbIinit = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try2);
-	    ic->ICbIinit = 0.0;
+	    NewIC->ICbIinit = 0.0;
 	  ENDTRY(try2);
 	}
 	if (!strcmp(Keyword, "IPULSE")) {
 	  TRY(try3);
-	    ic->ICbIpulse = strtod(Arg, &STR1);
+	    NewIC->ICbIpulse = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try3);
-	    ic->ICbIpulse = 10e-9;
+	    NewIC->ICbIpulse = 10e-9;
 	  ENDTRY(try3);
 	}
 	if (!strcmp(Keyword, "RISE")) {
 	  TRY(try4);
-	    ic->ICbRise = strtod(Arg, &STR1);
+	    NewIC->ICbRise = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try4);
-	    ic->ICbRise = 3 * AnaDtmax;
+	    NewIC->ICbRise = 3 * AnaDtmax;
 	  ENDTRY(try4);
 	}
 	if (!strcmp(Keyword, "FALL")) {
 	  TRY(try5);
-	    ic->ICbFall = strtod(Arg, &STR1);
+	    NewIC->ICbFall = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try5);
-	    ic->ICbFall = 3 * AnaDtmax;
+	    NewIC->ICbFall = 3 * AnaDtmax;
 	  ENDTRY(try5);
 	}
 	if (!strcmp(Keyword, "STATE")) {
 	  (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	  if (!strcmp(Keyword, "ON"))
-	    ic->ICbState = On;
+	    NewIC->ICbState = On;
 	  else
-	    ic->ICbState = Off;
+	    NewIC->ICbState = Off;
 	}
       }
       if (!strcmp(Keyword, "MONOSTABLE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "IINIT")) {
 	  TRY(try6);
-	    ic->ICmIinit = strtod(Arg, &STR1);
+	    NewIC->ICmIinit = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try6);
-	    ic->ICmIinit = 0.0;
+	    NewIC->ICmIinit = 0.0;
 	  ENDTRY(try6);
 	}
 	if (!strcmp(Keyword, "IPULSE")) {
 	  TRY(try7);
-	    ic->ICmIpulse = strtod(Arg, &STR1);
+	    NewIC->ICmIpulse = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try7);
-	    ic->ICmIpulse = 10e-9;
+	    NewIC->ICmIpulse = 10e-9;
 	  ENDTRY(try7);
 	}
 	if (!strcmp(Keyword, "RISE")) {
 	  TRY(try8);
-	    ic->ICmRise = strtod(Arg, &STR1);
+	    NewIC->ICmRise = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try8);
-	    ic->ICmRise = 3 * AnaDtmax;
+	    NewIC->ICmRise = 3 * AnaDtmax;
 	  ENDTRY(try8);
 	}
 	if (!strcmp(Keyword, "FALL")) {
 	  TRY(try9);
-	    ic->ICmFall = strtod(Arg, &STR1);
+	    NewIC->ICmFall = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try9);
-	    ic->ICmFall = 3 * AnaDtmax;
+	    NewIC->ICmFall = 3 * AnaDtmax;
 	  ENDTRY(try9);
 	}
 	if (!strcmp(Keyword, "WIDTH")) {
 	  TRY(try10);
-	    ic->ICmWidth = strtod(Arg, &STR1);
+	    NewIC->ICmWidth = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try10);
-	    ic->ICmWidth = 6 * AnaDtmax;
+	    NewIC->ICmWidth = 6 * AnaDtmax;
 	  ENDTRY(try10);
 	}
       }

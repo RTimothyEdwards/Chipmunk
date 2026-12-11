@@ -404,12 +404,10 @@ ICIscope *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICIscope *ic;
   char STR1[256];
   char STR2[256];
   char *STR3;
 
-  ic = NewIC;
   do {
     AnaGetcommand("ISCOPE", Arg, &Found);
     if (Found) {
@@ -421,7 +419,7 @@ ICIscope *NewIC;
 	/* Strread(Arg,1,Dummy,KeyWord); */
 	if (strlen(Keyword) > 32)
 	  Keyword[32] = '\0';
-	strcpy(ic->InitVsymbol, Keyword);
+	strcpy(NewIC->InitVsymbol, Keyword);
 	strcpy(Keyword, "  ");
       }
       if (!strcmp(Keyword, "INULL")) {
@@ -431,15 +429,15 @@ ICIscope *NewIC;
 	/* Strread(Arg,1,Dummy,KeyWord); */
 	if (strlen(Keyword) > 32)
 	  Keyword[32] = '\0';
-	strcpy(ic->InitIsymbol, Keyword);
+	strcpy(NewIC->InitIsymbol, Keyword);
 	strcpy(Keyword, "  ");
       }
       if (!strcmp(Keyword, "PREC")) {
 	TRY(try1);
-	  ic->Initprec = strtol(Arg, &STR3, 10);
+	  NewIC->Initprec = strtol(Arg, &STR3, 10);
 	  Dummy = STR3 - Arg + 1;
 	RECOVER(try1);
-	  ic->Initprec = 3;
+	  NewIC->Initprec = 3;
 	ENDTRY(try1);
       }
     }
@@ -488,7 +486,6 @@ Analog_32_action *act;
   ICIscope *ICptr;
   Imeterrec *Intptr;
   Anainstlist *A_Gate;
-  Analog_32_action *act2;
   ICIscope *ic;
   log_grec *inst;
   log_gattrrec *gattr;
@@ -497,20 +494,19 @@ Analog_32_action *act;
   ICptr = (ICIscope *)Cellptr->Ainfo;
   A_Gate = (Anainstlist *)act->inst->info;
   Intptr = (Imeterrec *)A_Gate->InstVar;
-  act2 = act;
   ic = ICptr;
-  Attrnum = act2->pin;
+  Attrnum = act->pin;
   if ((unsigned long)Attrnum < 32 &&
       ((1L << Attrnum) & ((1L << N_Present) | (1L << N_Format))) != 0) {
-    act2->ok = false;
+    act->ok = false;
     return;
   }
   if (Attrnum != N_Prec)
     return;
-  act2->ok = AnaDisplayrange(act2->inst, Attrnum);
-  if (!act2->ok || act2->inst->attr[N_Present - 1].blnk)
+  act->ok = AnaDisplayrange(act->inst, Attrnum);
+  if (!act->ok || act->inst->attr[N_Present - 1].blnk)
     return;
-  inst = act2->inst;
+  inst = act->inst;
   Lastval = inst->attr[N_Present - 1].r;
   if (fabs(Lastval) < 1e-15)
     Lastval = 0.0;
@@ -524,11 +520,11 @@ Analog_32_action *act;
   gattr = &inst->attr[N_Format - 1];
   strcpy(gattr->c, Newout);
   gattr->changed = true;
-  if (!AnaGate_On_Display(act2->inst))
+  if (!AnaGate_On_Display(act->inst))
     return;
   (*AnaLogglobals->hook.hidecursor)();
   Iscope_Locate((long)inst->rot, &tx, &ty, &Left);
-  (*AnaLogglobals->hook.xform)(act2->inst, &tx, &ty);
+  (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
   m_color((long)AnaLogglobals->color.backgr);
   if (Left)
     m_drawstr((long)tx, (long)ty, NULL, Oldout);

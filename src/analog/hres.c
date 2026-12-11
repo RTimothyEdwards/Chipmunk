@@ -155,132 +155,130 @@ ICHres *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICHres *ic;
   char *STR1;
 
-  ic = NewIC;
   do {
     AnaGetcommand("HRES", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "VOFFSET")) {
 	TRY(try1);
-	  ic->InitVoffset = strtod(Arg, &STR1);
+	  NewIC->InitVoffset = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->InitVoffset = 0.0;
+	  NewIC->InitVoffset = 0.0;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "IPOS")) {
 	TRY(try2);
-	  ic->InitIpos = strtod(Arg, &STR1);
+	  NewIC->InitIpos = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try2);
-	  ic->InitIpos = 1.0;
+	  NewIC->InitIpos = 1.0;
 	ENDTRY(try2);
       }
       if (!strcmp(Keyword, "INEG")) {
 	TRY(try3);
-	  ic->InitIneg = strtod(Arg, &STR1);
+	  NewIC->InitIneg = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try3);
-	  ic->InitIneg = 1.0;
+	  NewIC->InitIneg = 1.0;
 	ENDTRY(try3);
       }
       if (!strcmp(Keyword, "IKT/QN")) {
 	TRY(try4);
-	  ic->InitIKtqn = strtod(Arg, &STR1);
+	  NewIC->InitIKtqn = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try4);
-	  ic->InitIKtqn = 0.04;
+	  NewIC->InitIKtqn = 0.04;
 	ENDTRY(try4);
       }
       if (!strcmp(Keyword, "I0")) {
 	TRY(try5);
-	  ic->InitLeakage = strtod(Arg, &STR1);
+	  NewIC->InitLeakage = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try5);
-	  ic->InitLeakage = 5e-17;
+	  NewIC->InitLeakage = 5e-17;
 	ENDTRY(try5);
       }
       if (!strcmp(Keyword, "VT")) {
 	TRY(try6);
-	  ic->InitVt = strtod(Arg, &STR1);
+	  NewIC->InitVt = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try6);
-	  ic->InitVt = 0.9;
+	  NewIC->InitVt = 0.9;
 	ENDTRY(try6);
       }
       if (!strcmp(Keyword, "EARLY")) {
 	TRY(try7);
-	  ic->InitEarly = strtod(Arg, &STR1);
+	  NewIC->InitEarly = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try7);
-	  ic->InitEarly = 50.0;
+	  NewIC->InitEarly = 50.0;
 	ENDTRY(try7);
       }
       if (!strcmp(Keyword, "KT/QN")) {
 	TRY(try8);
-	  ic->InitKtqn = strtod(Arg, &STR1);
+	  NewIC->InitKtqn = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try8);
-	  ic->InitKtqn = 0.04;
+	  NewIC->InitKtqn = 0.04;
 	ENDTRY(try8);
       }
       if (!strcmp(Keyword, "CAPVLOW")) {
 	TRY(try9);
-	  ic->InitCapVlow = strtod(Arg, &STR1);
+	  NewIC->InitCapVlow = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try9);
-	  ic->InitCapVlow = 10e-15;
+	  NewIC->InitCapVlow = 10e-15;
 	ENDTRY(try9);
       }
       if (!strcmp(Keyword, "CAPVHIGH")) {
 	TRY(try10);
-	  ic->InitCapVhigh = strtod(Arg, &STR1);
+	  NewIC->InitCapVhigh = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try10);
-	  ic->InitCapVhigh = 10e-15;
+	  NewIC->InitCapVhigh = 10e-15;
 	ENDTRY(try10);
       }
       if (!strcmp(Keyword, "CAPVDIFF")) {
 	TRY(try11);
-	  ic->InitCapVdiff = strtod(Arg, &STR1);
+	  NewIC->InitCapVdiff = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try11);
-	  ic->InitCapVdiff = 10e-15;
+	  NewIC->InitCapVdiff = 10e-15;
 	ENDTRY(try11);
       }
       if (!strcmp(Keyword, "CGBVIN")) {
 	TRY(try12);
-	  ic->InitCgbVin = strtod(Arg, &STR1);
+	  NewIC->InitCgbVin = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try12);
-	  ic->InitCgbVin = 10e-15;
+	  NewIC->InitCgbVin = 10e-15;
 	ENDTRY(try12);
       }
       if (!strcmp(Keyword, "CGBVOUT")) {
 	TRY(try13);
-	  ic->InitCgbVout = strtod(Arg, &STR1);
+	  NewIC->InitCgbVout = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try13);
-	  ic->InitCgbVout = 10e-15;
+	  NewIC->InitCgbVout = 10e-15;
 	ENDTRY(try13);
       }
       if (!strcmp(Keyword, "CDBVLOW")) {
 	TRY(try14);
-	  ic->InitCdbVlow = strtod(Arg, &STR1);
+	  NewIC->InitCdbVlow = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try14);
-	  ic->InitCdbVlow = 10e-15;
+	  NewIC->InitCdbVlow = 10e-15;
 	ENDTRY(try14);
       }
       if (!strcmp(Keyword, "CGBVHIGH")) {
 	TRY(try15);
-	  ic->InitCgbVhigh = strtod(Arg, &STR1);
+	  NewIC->InitCgbVhigh = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try15);
-	  ic->InitCgbVhigh = 10e-15;
+	  NewIC->InitCgbVhigh = 10e-15;
 	ENDTRY(try15);
       }
     }

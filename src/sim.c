@@ -1276,41 +1276,39 @@ static void parseicommand(lact)
 log_action *lact;
 {
   boolean flag;
-  log_action *act;
 
-  act = lact;
-  if (!strcmp(act->func, "DIGON")) {
-    (*act->hook.clearfunc)();
+  if (!strcmp(lact->func, "DIGON")) {
+    (*lact->hook.clearfunc)();
     diggattr[digonoff - 1].nv = 1;
-    (*act->hook.vmessage)("Digital simulation is ON");
+    (*lact->hook.vmessage)("Digital simulation is ON");
     return;
   }
-  if (!strcmp(act->func, "DIGOFF")) {
-    (*act->hook.clearfunc)();
+  if (!strcmp(lact->func, "DIGOFF")) {
+    (*lact->hook.clearfunc)();
     diggattr[digonoff - 1].nv = 0;
-    (*act->hook.vmessage)("Digital simulation is OFF");
+    (*lact->hook.vmessage)("Digital simulation is OFF");
     return;
   }
-  if (!strcmp(act->func, "DIGONOFF")) {
+  if (!strcmp(lact->func, "DIGONOFF")) {
     flag = (diggattr[digonoff - 1].nv != 0);
-    (*act->hook.getbool)(act->funcarg, &flag);
+    (*lact->hook.getbool)(lact->funcarg, &flag);
     diggattr[digonoff - 1].nv = flag;
-    (*act->hook.clearfunc)();
-    (*act->hook.vmessageflag)("Digital simulation is ",
+    (*lact->hook.clearfunc)();
+    (*lact->hook.vmessageflag)("Digital simulation is ",
 			       diggattr[digonoff - 1].nv != 0);
     return;
   }
-  if (!strcmp(act->func, "STABILIZE")) {
-    (*act->hook.clearfunc)();
+  if (!strcmp(lact->func, "STABILIZE")) {
+    (*lact->hook.clearfunc)();
     stabtime = timers_sysclock() +
 	       (long)floor(diggattr[stabdelay - 1].r * 100 + 0.5);
     stabilizing = true;
     return;
   }
-  if (!strcmp(act->func, "DIGSTEP")) {
-    (*act->hook.getreal)(act->funcarg, &diggattr[digtimestep - 1].r,
+  if (!strcmp(lact->func, "DIGSTEP")) {
+    (*lact->hook.getreal)(lact->funcarg, &diggattr[digtimestep - 1].r,
 			  1e-8);
-    (*act->hook.clearfunc)();
+    (*lact->hook.clearfunc)();
   }
 }
 
@@ -1318,12 +1316,10 @@ log_action *lact;
 static void parsecommand(lact)
 log_action *lact;
 {
-  log_action *act;
 
-  act = lact;
-  if (!strcmp(act->func, "STABDELAY")) {
-    (*act->hook.getreal)(act->funcarg, &diggattr[stabdelay - 1].r, 5.0);
-    (*act->hook.clearfunc)();
+  if (!strcmp(lact->func, "STABDELAY")) {
+    (*lact->hook.getreal)(lact->funcarg, &diggattr[stabdelay - 1].r, 5.0);
+    (*lact->hook.clearfunc)();
   }
 }
 
@@ -1390,10 +1386,8 @@ static void newnode_16(lact, n)
 log_action *lact;
 log_nrec **n;
 {
-  log_action *act;
 
-  act = lact;
-  (*act->hook.newnode)(n, log_16_simtype);
+  (*lact->hook.newnode)(n, log_16_simtype);
   (*n)->keep = true;
   (*n)->ref = 1;
 }
@@ -1403,11 +1397,9 @@ static void disposenode_16(lact, n)
 log_action *lact;
 log_nrec **n;
 {
-  log_action *act;
 
-  act = lact;
   (*n)->keep = false;
-  (*act->hook.switchnode)(n, NULL);
+  (*lact->hook.switchnode)(n, NULL);
 }
 
 
@@ -1487,7 +1479,6 @@ log_action *lact;
   char STR1[33];
   char STR2[46];
   char STR3[40];
-  log_action *act;
   void (*TEMP) (void);
   void (*TEMP1) (void);
   void (*TEMP2) (void);
@@ -1500,18 +1491,17 @@ log_action *lact;
     sprintf(STR2, "log_16 gets %s", actionname(STR1, lact->action));
     (*lact->hook.trace)(STR2);
   }
-  act = lact;
-  switch (act->action) {
+  switch (lact->action) {
 
   case act_init:
-    logsima_tool_16 = act->acttool;
-    act->acttool->ready = true;
-    act->acttool->simulator = true;
-    strcpy(act->acttool->shortname, "Digital");
-    if (*act->acttool->comment == '\0')
-      strcpy(act->acttool->comment, "Digital simulator");
+    logsima_tool_16 = lact->acttool;
+    lact->acttool->ready = true;
+    lact->acttool->simulator = true;
+    strcpy(lact->acttool->shortname, "Digital");
+    if (*lact->acttool->comment == '\0')
+      strcpy(lact->acttool->comment, "Digital simulator");
     logsima_init();
-    act->rndseed = timers_sysclock();
+    lact->rndseed = timers_sysclock();
     newsystime = 0;
     vddsig = NULL;
     gndsig = NULL;
@@ -1529,13 +1519,13 @@ log_action *lact;
     logsima_action.hook_led = log_16_led;
     logsima_action.hook_eraled = log_16_eraled;
     logsima_action.hook_plotled = log_16_plotled;
-    l1 = strlist_append(&act->acttool->hlbl, "Digital signal trace");
-    l1 = strlist_append(&act->acttool->hlbl, "");
-    l1 = strlist_append(&act->acttool->hlbl,
+    l1 = strlist_append(&lact->acttool->hlbl, "Digital signal trace");
+    l1 = strlist_append(&lact->acttool->hlbl, "");
+    l1 = strlist_append(&lact->acttool->hlbl,
 	"2VCyan,Orange,Yellow,Pink,Green,Red,White,Medium Red,Light Gray,Dark Cyan,Dark Yellow,Dark Red:Color:");
-    l1 = strlist_append(&act->acttool->hlbl, "BY:Phosphor visible:");
-    l1 = strlist_append(&act->acttool->hlbl, "");
-    l1 = strlist_append(&act->acttool->hlbl, "R.8:Signal height:");
+    l1 = strlist_append(&lact->acttool->hlbl, "BY:Phosphor visible:");
+    l1 = strlist_append(&lact->acttool->hlbl, "");
+    l1 = strlist_append(&lact->acttool->hlbl, "R.8:Signal height:");
     strlist_init(&diglbl);
     l1 = strlist_append(&diglbl, "Digital simulator");
     l1 = strlist_append(&diglbl, "");
@@ -1544,8 +1534,8 @@ log_action *lact;
     l1 = strlist_append(&diglbl, "2R5:Stabilize time:");
     l1 = strlist_append(&diglbl, "");
     l1 = strlist_append(&diglbl, "1VOff,On:Digital simulation:");
-    (*act->hook.parselabel)(&diglbl, &dignumattrs, &digkattr);
-    (*act->hook.newattrs)(&diggattr, dignumattrs, digkattr);
+    (*lact->hook.parselabel)(&diglbl, &dignumattrs, &digkattr);
+    (*lact->hook.newattrs)(&diggattr, dignumattrs, digkattr);
     break;
 
   case act_clearmsg:
@@ -1574,20 +1564,20 @@ log_action *lact;
     TEMP = digproc1;
     TEMP1 = digproc2;
     TEMP2 = digproc3;
-    (*act->hook.editattrs)(diggattr, dignumattrs, digkattr, diglbl,
+    (*lact->hook.editattrs)(diggattr, dignumattrs, digkattr, diglbl,
 			    "Digital", TEMP, TEMP1, TEMP2);
     break;
 
   case act_status:
-    status_16(&act->actflag);
+    status_16(&lact->actflag);
     break;
 
   case act_color:
-    backgrcolor = act->color.backgr;
-    (*act->hook.getcolor)("ONLED", &ledoncolor, log_red);
-    (*act->hook.getcolor)("OFFLED", &ledoffcolor, log_black);
-    (*act->hook.getcolor)("SCOPE", &scopecolor, log_yellow);
-    (*act->hook.getcolor)("SCOPESCAN", &scopescancolor, log_white);
+    backgrcolor = lact->color.backgr;
+    (*lact->hook.getcolor)("ONLED", &ledoncolor, log_red);
+    (*lact->hook.getcolor)("OFFLED", &ledoffcolor, log_black);
+    (*lact->hook.getcolor)("SCOPE", &scopecolor, log_yellow);
+    (*lact->hook.getcolor)("SCOPESCAN", &scopescancolor, log_white);
     break;
 
   case act_newkind:
@@ -1595,30 +1585,30 @@ log_action *lact;
     V.ki->info = NULL;
     V.ki->numppins = 0;
     V.ki->numpvars = 0;
-    if (act->actkind->proc[0] == '\027') {
+    if (lact->actkind->proc[0] == '\027') {
       V.ki->instance = true;
-      if (act->actkind->proc[1] > '"')
-	V.ki->numppins = (act->actkind->proc[3] - 32) * 128 +
-			 act->actkind->proc[2] - 64;
-      if (act->actkind->proc[1] > '$')
-	V.ki->numpvars = (act->actkind->proc[5] - 32) * 128 +
-			 act->actkind->proc[4] - 64;
+      if (lact->actkind->proc[1] > '"')
+	V.ki->numppins = (lact->actkind->proc[3] - 32) * 128 +
+			 lact->actkind->proc[2] - 64;
+      if (lact->actkind->proc[1] > '$')
+	V.ki->numpvars = (lact->actkind->proc[5] - 32) * 128 +
+			 lact->actkind->proc[4] - 64;
     } else
       V.ki->instance = false;
     setupkindproc(&V);
     V.ki->knext = kbase_16;
-    kbase_16 = act->actkind;
-    act->actkind->info = (void *)V.ki;
+    kbase_16 = lact->actkind;
+    lact->actkind->info = (void *)V.ki;
     callkind(act_16_newkind);
     break;
 
   case act_disposekind:
-    V.ki = (kindinfo *)act->actkind->info;
-    if (act->actkind == kbase_16)
+    V.ki = (kindinfo *)lact->actkind->info;
+    if (lact->actkind == kbase_16)
       kbase_16 = ((kindinfo *)kbase_16->info)->knext;
     else {
       k2 = kbase_16;
-      while (k2 != NULL && ((kindinfo *)k2->info)->knext != act->actkind)
+      while (k2 != NULL && ((kindinfo *)k2->info)->knext != lact->actkind)
 	k2 = ((kindinfo *)k2->info)->knext;
       if (k2 != NULL)
 	((kindinfo *)k2->info)->knext = V.ki->knext;
@@ -1628,19 +1618,19 @@ log_action *lact;
     break;
 
   case act_edit:
-    switch (act->acty) {
+    switch (lact->acty) {
 
     case 0:
-      edit_16(&act->actproc, &act->actx, act->actstr);
+      edit_16(&lact->actproc, &lact->actx, lact->actstr);
       break;
 
     case 1:
     case 2:
-      dump_16(&act->actproc, &act->actstrlist, act->acty == 1);
+      dump_16(&lact->actproc, &lact->actstrlist, lact->acty == 1);
       break;
 
     case 3:
-      read_16(&act->actproc, &act->actx, act->actstrlist);
+      read_16(&lact->actproc, &lact->actx, lact->actstrlist);
       break;
     }
     break;
@@ -1658,29 +1648,29 @@ log_action *lact;
     break;
 
   case act_glowcol:
-    act->actx = digglowcol(act->actnode, (int)act->actx);
+    lact->actx = digglowcol(lact->actnode, (int)lact->actx);
     break;
 
   case act_trigger:
-    act->actflag = digtrigger(act->actnode);
+    lact->actflag = digtrigger(lact->actnode);
     break;
 
   case act_history:
   case act_nodeval:
-    ni = (nodeinfo *)act->actnode->info;
-    if (ni->v == ni->v00 || logsima_tool_16->deltatime == 0.0 || !act->pwrflag) {
+    ni = (nodeinfo *)lact->actnode->info;
+    if (ni->v == ni->v00 || logsima_tool_16->deltatime == 0.0 || !lact->pwrflag) {
       switch (ni->v00) {
 
       case log_none:
-	act->actval = 0.0;
+	lact->actval = 0.0;
 	break;
 
       case log_zero:
-	act->actval = -0.5;
+	lact->actval = -0.5;
 	break;
 
       case log_one:
-	act->actval = 0.5;
+	lact->actval = 0.5;
 	break;
       }
     } else {
@@ -1712,30 +1702,30 @@ log_action *lact;
 	val2 = 0.5;
 	break;
       }
-      act->actval = val2 +
+      lact->actval = val2 +
 		     (val1 - val2) * logsima_tool_16->deltatime / nexttimebid;
     }
-    if (act->action == act_nodeval)
-      act->actval += 0.5;
+    if (lact->action == act_nodeval)
+      lact->actval += 0.5;
     break;
 
   case act_histval:
-    act->actval *= act->actgattr[histsize - 1].r;
-    if (!act->actgattr[histvis - 1].b)
-      act->acty = -1;
+    lact->actval *= lact->actgattr[histsize - 1].r;
+    if (!lact->actgattr[histvis - 1].b)
+      lact->acty = -1;
     else
-      act->acty = histcolortable[act->actgattr[histcolor - 1].nv];
+      lact->acty = histcolortable[lact->actgattr[histcolor - 1].nv];
     break;
 
   case act_histstr:
-    if ((unsigned long)act->acty < 32 && ((1L << act->acty) & 0x6) != 0 &&
-	act->actval > -1 && act->actval < 1) {
-      if (act->actval > 0.2)
-	strcpy(act->actstr, "One");
-      else if (act->actval < -0.2)
-	strcpy(act->actstr, "Zero");
+    if ((unsigned long)lact->acty < 32 && ((1L << lact->acty) & 0x6) != 0 &&
+	lact->actval > -1 && lact->actval < 1) {
+      if (lact->actval > 0.2)
+	strcpy(lact->actstr, "One");
+      else if (lact->actval < -0.2)
+	strcpy(lact->actstr, "Zero");
       else
-	strcpy(act->actstr, "Not driven");
+	strcpy(lact->actstr, "Not driven");
     }
     break;
 
@@ -1744,7 +1734,7 @@ log_action *lact;
     break;
 
   case act_newgate:
-    V.ki = (kindinfo *)act->actgate->kind->info;
+    V.ki = (kindinfo *)lact->actgate->kind->info;
     if (V.ki->instance) {
       gi = (gateinfo *)Malloc(sizeof(gateinfo));
       gi->ppins = (log_nrec **)Malloc(V.ki->numppins * sizeof(log_nrec *));
@@ -1754,16 +1744,16 @@ log_action *lact;
       gi->pvars = (char *)Malloc((long)V.ki->numpvars);
       if (V.ki->numpvars != 0)
 	memset((void *)gi->pvars, 0, (long)V.ki->numpvars);
-      act->actgate->info = (void *)gi;
+      lact->actgate->info = (void *)gi;
 
     }
     callgate(act_16_new);
     break;
 
   case act_disposegate:
-    V.ki = (kindinfo *)act->actgate->kind->info;
+    V.ki = (kindinfo *)lact->actgate->kind->info;
     if (V.ki->instance) {
-      gi = (gateinfo *)act->actgate->info;
+      gi = (gateinfo *)lact->actgate->info;
 
       /* code disposing ppins should go here */
 
@@ -1775,10 +1765,10 @@ log_action *lact;
     break;
 
   case act_copygate:
-    V.ki = (kindinfo *)act->actgate->kind->info;
+    V.ki = (kindinfo *)lact->actgate->kind->info;
     if (V.ki->instance) {
       gi = (gateinfo *)Malloc(sizeof(gateinfo));
-      gi2 = (gateinfo *)act->actgate2->info;
+      gi2 = (gateinfo *)lact->actgate2->info;
       gi->ppins = (log_nrec **)Malloc(V.ki->numppins * sizeof(log_nrec *));
 
       /* code initializing ppins should go here */
@@ -1786,7 +1776,7 @@ log_action *lact;
       gi->pvars = (char *)Malloc((long)V.ki->numpvars);
       if (V.ki->numpvars != 0)
 	memmove((void *)gi2->pvars, (void *)gi->pvars, (long)V.ki->numpvars);
-      act->actgate->info = (void *)gi;
+      lact->actgate->info = (void *)gi;
     }
     callgate(act_16_copy);
     break;
@@ -1801,9 +1791,9 @@ log_action *lact;
 
   case act_connectgate:
     callgate(act_16_connect);
-    V.ki = (kindinfo *)act->actgate->kind->info;
+    V.ki = (kindinfo *)lact->actgate->kind->info;
     if (V.ki->instance) {
-      gi = (gateinfo *)act->actgate->info;
+      gi = (gateinfo *)lact->actgate->info;
       FORLIM = V.ki->numppins;
       for (i = 0; i < FORLIM; i++)   /*this calls Log_16_proc recursively*/
 	newnode_16(lact, &gi->ppins[i]);
@@ -1812,9 +1802,9 @@ log_action *lact;
 
   case act_disconnectgate:
     callgate(act_16_disconnect);
-    V.ki = (kindinfo *)act->actgate->kind->info;
+    V.ki = (kindinfo *)lact->actgate->kind->info;
     if (V.ki->instance) {
-      gi = (gateinfo *)act->actgate->info;
+      gi = (gateinfo *)lact->actgate->info;
       FORLIM = V.ki->numppins;
       for (i = 0; i < FORLIM; i++)   /*this calls Log_16_proc recursively*/
 	disposenode_16(lact, &gi->ppins[i]);
@@ -1839,7 +1829,7 @@ log_action *lact;
 
   case act_newnode:
     ni = (nodeinfo *)Malloc(sizeof(nodeinfo));
-    act->actnode->info = (void *)ni;
+    lact->actnode->info = (void *)ni;
     ni->v = log_none;
     ni->v0 = log_none;
     ni->v00 = log_none;
@@ -1848,15 +1838,15 @@ log_action *lact;
     break;
 
   case act_disposenode:
-    ni = (nodeinfo *)act->actnode->info;
+    ni = (nodeinfo *)lact->actnode->info;
     Free(ni);
     break;
 
   case act_copynode:
     ni = (nodeinfo *)Malloc(sizeof(nodeinfo));
-    ni2 = (nodeinfo *)act->actnode2->info;
+    ni2 = (nodeinfo *)lact->actnode2->info;
     *ni = *ni2;
-    act->actnode->info = (void *)ni;
+    lact->actnode->info = (void *)ni;
     break;
 
   case act_combineintonode:
@@ -1864,21 +1854,21 @@ log_action *lact;
     break;
 
   case act_combinenodes:
-    ni = (nodeinfo *)act->actnode->info;
-    ni2 = (nodeinfo *)act->actnode2->info;
+    ni = (nodeinfo *)lact->actnode->info;
+    ni2 = (nodeinfo *)lact->actnode2->info;
     ni->v = bcomb[(long)ni->v - (long)log_none][(long)ni2->v - (long)log_none];
     ni->v00 = ni->v;
     break;
 
   case act_writenode:
-    ni = (nodeinfo *)act->actnode->info;
-    fprintf(*act->actfile, "%d\n", (int)ni->v);
+    ni = (nodeinfo *)lact->actnode->info;
+    fprintf(*lact->actfile, "%d\n", (int)ni->v);
     break;
 
   case act_readnode:
-    ni = (nodeinfo *)act->actnode->info;
-    fscanf(*act->actfile, "%hd%*[^\n]", &i);
-    getc(*act->actfile);
+    ni = (nodeinfo *)lact->actnode->info;
+    fscanf(*lact->actfile, "%hd%*[^\n]", &i);
+    getc(*lact->actfile);
     ni->v = log_16_iv[i];
     ni->v00 = ni->v;
     break;
@@ -1897,27 +1887,27 @@ log_action *lact;
 
   /* nothing to do */
   case act_genkind:
-    if (act->actkind == NULL)
+    if (lact->actkind == NULL)
       callallkinds(act_16_genkind);
-    else if (!strcmp(act->genfunc, "DUMPKIND")) {
+    else if (!strcmp(lact->genfunc, "DUMPKIND")) {
       callkind(act_16_genkind);
-      if (act->actstrlist == NULL) {
-	sprintf(STR3, "Definition for digital gate %s:", act->actkind->name);
-	l1 = strlist_insert(&act->actstrlist, STR3);
-	dump_16(&act->actkind->proc, &l1->next, true);
+      if (lact->actstrlist == NULL) {
+	sprintf(STR3, "Definition for digital gate %s:", lact->actkind->name);
+	l1 = strlist_insert(&lact->actstrlist, STR3);
+	dump_16(&lact->actkind->proc, &l1->next, true);
       }
     } else
       callkind(act_16_genkind);
     break;
 
   case act_gengate:   /*ignore*/
-    if (act->actgate == NULL)
+    if (lact->actgate == NULL)
       callallgates(act_16_gengate);
-    else if (!strcmp(act->genfunc, "SHOWPINS")) {
+    else if (!strcmp(lact->genfunc, "SHOWPINS")) {
       callgate(act_16_gengate);
-      if (!act->actflag) {
-	showgatepins(act->actgate);
-	act->actflag = true;
+      if (!lact->actflag) {
+	showgatepins(lact->actgate);
+	lact->actflag = true;
       }
     } else
       callgate(act_16_gengate);

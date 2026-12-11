@@ -2999,45 +2999,43 @@ log_action *lact;
   char buf[256];
   char STR1[33];
   char STR2[44];
-  log_action *act;
 
 
 
   V.outf = NULL;
   sprintf(STR2, "LPLOT got %s", actionname(STR1, lact->action, &V));
   (*lact->hook.trace)(STR2);
-  act = lact;
-  switch (act->action) {
+  switch (lact->action) {
 
   case act_init:
-    (*act->hook.trace)("LPLOT entered INIT");
+    (*lact->hook.trace)("LPLOT entered INIT");
     lp_gg = lact;
 
     ne_init(&nedesc);
 
     plot_initfonts();
-    act->acttool->ready = true;
-    act->acttool->keep = true;
-    strcpy(act->acttool->shortname, "LPLOT");
-    if (*act->acttool->comment == '\0')
-      strcpy(act->acttool->comment, "LOG plotting tool");
-    (*act->hook.trace)("LPLOT calling init_lplot");
+    lact->acttool->ready = true;
+    lact->acttool->keep = true;
+    strcpy(lact->acttool->shortname, "LPLOT");
+    if (*lact->acttool->comment == '\0')
+      strcpy(lact->acttool->comment, "LOG plotting tool");
+    (*lact->hook.trace)("LPLOT calling init_lplot");
     init_lplot(&V);
-    (*act->hook.trace)("LPLOT back from init_lplot");
+    (*lact->hook.trace)("LPLOT back from init_lplot");
     break;
 
   case act_func:
-    if (!strcmp(act->func, "PLOT")) {
-      doit(act->funcarg, &V);
-      (*act->hook.clearfunc)();
-    } else if (!strcmp(act->func, "LPLOT") || !strcmp(act->func, "LPLOT:")) {
-      (*act->hook.getword)(act->funcarg, buf);
-      parsecommand(buf, act->funcarg, &V);
+    if (!strcmp(lact->func, "PLOT")) {
+      doit(lact->funcarg, &V);
+      (*lact->hook.clearfunc)();
+    } else if (!strcmp(lact->func, "LPLOT") || !strcmp(lact->func, "LPLOT:")) {
+      (*lact->hook.getword)(lact->funcarg, buf);
+      parsecommand(buf, lact->funcarg, &V);
     }
     break;
 
   case act_cnf:
-    parsecommand(act->func, act->funcarg, &V);
+    parsecommand(lact->func, lact->funcarg, &V);
     break;
 
   case act_status:
@@ -3045,12 +3043,12 @@ log_action *lact;
     break;
 
   case act_color:   /*log_red*/
-    (*act->hook.getcolor)("PEN1", screenpen, log_white);   /*log_green*/
-    (*act->hook.getcolor)("PEN2", &screenpen[1], log_red);   /*log_dyellow*/
-    (*act->hook.getcolor)("PEN3", &screenpen[2], log_green);   /*log_cyan*/
-    (*act->hook.getcolor)("PEN4", &screenpen[3], log_orange);   /*log_pink*/
-    (*act->hook.getcolor)("PEN5", &screenpen[4], log_cyan);   /*log_lgray*/
-    (*act->hook.getcolor)("PEN6", &screenpen[5], log_yellow);
+    (*lact->hook.getcolor)("PEN1", screenpen, log_white);   /*log_green*/
+    (*lact->hook.getcolor)("PEN2", &screenpen[1], log_red);   /*log_dyellow*/
+    (*lact->hook.getcolor)("PEN3", &screenpen[2], log_green);   /*log_cyan*/
+    (*lact->hook.getcolor)("PEN4", &screenpen[3], log_orange);   /*log_pink*/
+    (*lact->hook.getcolor)("PEN5", &screenpen[4], log_cyan);   /*log_lgray*/
+    (*lact->hook.getcolor)("PEN6", &screenpen[5], log_yellow);
     break;
   }
   if (V.outf != NULL)

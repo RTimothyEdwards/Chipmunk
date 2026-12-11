@@ -422,100 +422,98 @@ ICPNP2 *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICPNP2 *ic;
   char *STR1;
 
-  ic = NewIC;
   do {
     AnaGetcommand("PNP2", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "BETAF")) {
 	TRY(try1);
-	  ic->ICbetaF = strtod(Arg, &STR1);
+	  NewIC->ICbetaF = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  ic->ICbetaF = 100.0;
+	  NewIC->ICbetaF = 100.0;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "VCROW")) {
 	TRY(try2);
-	  ic->ICVcrow = strtod(Arg, &STR1);
+	  NewIC->ICVcrow = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try2);
-	  ic->ICVcrow = 0.8;
+	  NewIC->ICVcrow = 0.8;
 	ENDTRY(try2);
       }
       if (!strcmp(Keyword, "BETAR")) {
 	TRY(try3);
-	  ic->ICbetaR = strtod(Arg, &STR1);
+	  NewIC->ICbetaR = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try3);
-	  ic->ICbetaR = 0.25;
+	  NewIC->ICbetaR = 0.25;
 	ENDTRY(try3);
       }
       if (!strcmp(Keyword, "IS")) {
 	TRY(try4);
-	  ic->ICIs = strtod(Arg, &STR1);
+	  NewIC->ICIs = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try4);
-	  ic->ICIs = 1e-14;
+	  NewIC->ICIs = 1e-14;
 	ENDTRY(try4);
       }
       if (!strcmp(Keyword, "KT/Q")) {
 	TRY(try5);
-	  ic->ICKtq = strtod(Arg, &STR1);
+	  NewIC->ICKtq = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try5);
-	  ic->ICKtq = 0.025;
+	  NewIC->ICKtq = 0.025;
 	ENDTRY(try5);
       }
       if (!strcmp(Keyword, "VA")) {
         TRY(try6);
-          ic->ICVa = strtod(Arg, &STR1);
+          NewIC->ICVa = strtod(Arg, &STR1);
           Dummy = STR1 - Arg + 1;
         RECOVER(try6);
-          ic->ICVa = 6.0;
+          NewIC->ICVa = 6.0;
         ENDTRY(try6);
       }
       if (!strcmp(Keyword, "CBE")) {
 	TRY(try7);
-	  ic->InitCbe = strtod(Arg, &STR1);
+	  NewIC->InitCbe = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try7);
-	  ic->InitCbe = 10e-15;
+	  NewIC->InitCbe = 10e-15;
 	ENDTRY(try7);
       }
       if (!strcmp(Keyword, "CBC")) {
 	TRY(try8);
-	  ic->InitCbc = strtod(Arg, &STR1);
+	  NewIC->InitCbc = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try8);
-	  ic->InitCbc = 10e-15;
+	  NewIC->InitCbc = 10e-15;
 	ENDTRY(try8);
       }
       if (!strcmp(Keyword, "CBSUB")) {
 	TRY(try9);
-	  ic->InitCgb = strtod(Arg, &STR1);
+	  NewIC->InitCgb = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try9);
-	  ic->InitCgb = 10e-15;
+	  NewIC->InitCgb = 10e-15;
 	ENDTRY(try9);
       }
       if (!strcmp(Keyword, "CCSUB")) {
 	TRY(try10);
-	  ic->InitCdb = strtod(Arg, &STR1);
+	  NewIC->InitCdb = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try10);
-	  ic->InitCdb = 10e-15;
+	  NewIC->InitCdb = 10e-15;
 	ENDTRY(try10);
       }
       if (!strcmp(Keyword, "CESUB")) {
 	TRY(try11);
-	  ic->InitCsb = strtod(Arg, &STR1);
+	  NewIC->InitCsb = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try11);
-	  ic->InitCsb = 10e-15;
+	  NewIC->InitCsb = 10e-15;
 	ENDTRY(try11);
       }
     }

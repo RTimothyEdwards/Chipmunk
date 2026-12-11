@@ -723,17 +723,15 @@ log_action *act;
   log_grec *g;
   void (*myproc) (log_action *act);
   log_krec *unfound;
-  log_action *act2;
   char STR1[42];
   long FORLIM;
 
-  act2 = act;
-  switch (act2->action) {
+  switch (act->action) {
 
   case act_init:
-    act2->acttool->simulator = true;
-    act2->acttool->ready = true;
-    act2->acttool->nostatus = true;
+    act->acttool->simulator = true;
+    act->acttool->ready = true;
+    act->acttool->nostatus = true;
     procs_7 = (void(**) (log_action *act))Malloc(sizeof(procarray));
     procs_7[0] = nullproc;
     procs_7[1] = nullproc;
@@ -743,12 +741,12 @@ log_action *act;
     break;
 
   case act_edit:
-    edit_7(act2->actproc, &act2->actx, &act2->actstrlist, act2->acty);
+    edit_7(act->actproc, &act->actx, &act->actstrlist, act->acty);
     break;
 
   case act_newkind:
-    if (act2->actkind->proc[0] != '\0') {
-      proc_name_7(buf, act2->actkind->proc);
+    if (act->actkind->proc[0] != '\0') {
+      proc_name_7(buf, act->actkind->proc);
       if (*buf == '\0' || !newci_findprocedure(buf, (void(**) (void))(&myproc)))
 	myproc = nullproc;
       i = 1;
@@ -756,21 +754,21 @@ log_action *act;
 	i++;
       if (i == 256)
 	i = 1;
-      act2->actkind->proc[0] = (char)i;
+      act->actkind->proc[0] = (char)i;
       if (i > numprocs_7) {
 	procs_7[i] = myproc;
 	numprocs_7 = i;
-	act2->actflag = true;
+	act->actflag = true;
       } else
-	act2->actflag = false;
-      act2->actx = i;
+	act->actflag = false;
+      act->actx = i;
       (*procs_7[i])(act);
     }
     break;
 
   case act_disposekind:
-    (*procs_7[act2->actkind->proc[0]])(act);
-    if (act2->actkind == unfoundkind)
+    (*procs_7[act->actkind->proc[0]])(act);
+    if (act->actkind == unfoundkind)
       unfoundkind = NULL;
     break;
 
@@ -794,20 +792,20 @@ log_action *act;
     break;
 
   case act_pass:
-    act2->actgate = NULL;
+    act->actgate = NULL;
     FORLIM = numprocs_7;
     for (i = 2; i <= FORLIM; i++)
       (*procs_7[i])(act);
     unfound = unfoundkind;
     unfoundkind = NULL;
-    FORLIM = act2->numpages;
+    FORLIM = act->numpages;
     for (i = 1; i <= FORLIM; i++) {
-      g = act2->gbase[i - 1];
+      g = act->gbase[i - 1];
       while (g != NULL) {
-	if (g->kind->simtype == act2->acttool) {
-	  act2->actgate = g;
-	  act2->action = act_pass;
-	  act2->actflag = (i == act2->showpage);
+	if (g->kind->simtype == act->acttool) {
+	  act->actgate = g;
+	  act->action = act_pass;
+	  act->actflag = (i == act->showpage);
 	  (*procs_7[g->kind->proc[0]])(act);
 	}
 	g = g->next;
@@ -816,7 +814,7 @@ log_action *act;
     if (unfoundkind != NULL) {
       if (unfoundkind != unfound || !unfoundshown) {
 	sprintf(STR1, "Unable to find program for gate %s", unfoundkind->name);
-	(*act2->hook.message)(STR1);
+	(*act->hook.message)(STR1);
 	unfoundshown = true;
       }
     } else
@@ -835,12 +833,12 @@ log_action *act;
   case act_configgate:
   case act_configchgate:
   case act_configrelgate:
-    (*procs_7[act2->actgate->kind->proc[0]])(act);
+    (*procs_7[act->actgate->kind->proc[0]])(act);
     break;
 
   case act_genkind:
-    if (act2->actkind != NULL)
-      (*procs_7[act2->actkind->proc[0]])(act);
+    if (act->actkind != NULL)
+      (*procs_7[act->actkind->proc[0]])(act);
     else {
       FORLIM = numprocs_7;
       for (i = 2; i <= FORLIM; i++)
@@ -849,19 +847,19 @@ log_action *act;
     break;
 
   case act_gengate:
-    if (act2->actgate != NULL)
-      (*procs_7[act2->actgate->kind->proc[0]])(act);
+    if (act->actgate != NULL)
+      (*procs_7[act->actgate->kind->proc[0]])(act);
     else {
       FORLIM = numprocs_7;
       for (i = 2; i <= FORLIM; i++)
 	(*procs_7[i])(act);
-      FORLIM = act2->numpages;
+      FORLIM = act->numpages;
       for (i = 0; i < FORLIM; i++) {
-	g = act2->gbase[i];
+	g = act->gbase[i];
 	while (g != NULL) {
-	  if (g->kind->simtype == act2->acttool) {
-	    act2->actgate = g;
-	    act2->action = act_gengate;
+	  if (g->kind->simtype == act->acttool) {
+	    act->actgate = g;
+	    act->action = act_gengate;
 	    (*procs_7[g->kind->proc[0]])(act);
 	  }
 	  g = g->next;

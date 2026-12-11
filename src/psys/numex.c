@@ -2568,33 +2568,31 @@ ne_nexrec *nex;
 {
   long Result, i1;
   na_quadword *saveargarr;
-  ne_nexrec *nex2;
   char STR1[256], STR2[256];
 
-  nex2 = nex;
   switch ((ne_opkind)nex->op) {
 
   case ne_ic:
-    Result = nex2->i;
+    Result = nex->i;
     break;
 
   case ne_ip:
-    Result = *nex2->ip;
+    Result = *nex->ip;
     break;
 
   case ne_if:
-    if (nex2->fp->subnex) {
+    if (nex->fp->subnex) {
       saveargarr = ne_argarray;
       TRY(try3);
 	evalargs(nex);
-	switch ((int)types[(*nex2->fp->nexp)->op]) {
+	switch ((int)types[(*nex->fp->nexp)->op]) {
 
 	case ne_integer:
-	  Result = ne_ieval(*nex2->fp->nexp);
+	  Result = ne_ieval(*nex->fp->nexp);
 	  break;
 
 	case ne_real:   /*in case of $range off$*/
-	  Result = (long)floor(ne_reval(*nex2->fp->nexp) + 0.5);
+	  Result = (long)floor(ne_reval(*nex->fp->nexp) + 0.5);
 	  break;
 
 	default:
@@ -2608,13 +2606,13 @@ ne_nexrec *nex;
 	_Escape(P_escapecode);
       ENDTRY(try3);
     } else {
-      if (nex2->fp->ipr.link != NULL)
+      if (nex->fp->ipr.link != NULL)
 	(*(void(*) (ne_nexrec *nex, long *res, void * _link))
-	  nex2->fp->ipr.proc)(nex, &i1,
-					   nex2->fp->ipr.link);
+	  nex->fp->ipr.proc)(nex, &i1,
+					   nex->fp->ipr.link);
       else
 	(*(void(*) (ne_nexrec *nex, long *res))
-	  nex2->fp->ipr.proc)(nex, &i1);
+	  nex->fp->ipr.proc)(nex, &i1);
       Result = i1;
     }
     break;
@@ -2623,38 +2621,38 @@ ne_nexrec *nex;
     if (ne_argarray == NULL)
       Result = 0;
     else
-      Result = ne_argarray[nex2->i - 1].i1;
+      Result = ne_argarray[nex->i - 1].i1;
     break;
 
   case ne_iadd:
-    Result = ne_ieval(nex2->p1) + ne_ieval(nex2->p2);
+    Result = ne_ieval(nex->p1) + ne_ieval(nex->p2);
     break;
 
   case ne_isub:
-    Result = ne_ieval(nex2->p1) - ne_ieval(nex2->p2);
+    Result = ne_ieval(nex->p1) - ne_ieval(nex->p2);
     break;
 
   case ne_imul:
-    Result = ne_ieval(nex2->p1) * ne_ieval(nex2->p2);
+    Result = ne_ieval(nex->p1) * ne_ieval(nex->p2);
     break;
 
   case ne_idiv:
-    Result = ne_ieval(nex2->p1) / ne_ieval(nex2->p2);
+    Result = ne_ieval(nex->p1) / ne_ieval(nex->p2);
     break;
 
   case ne_ineg:
-    Result = -ne_ieval(nex2->p1);
+    Result = -ne_ieval(nex->p1);
     break;
 
   case ne_imod:
-    Result = ne_ieval(nex2->p1) % ne_ieval(nex2->p2);
+    Result = ne_ieval(nex->p1) % ne_ieval(nex->p2);
 /* p2c: numex.text, line 2289:
  * Note: Using % for possibly-negative arguments [317] */
     break;
 
   case ne_rbool:
     TRY(try4);
-      Result = (ne_reval(nex2->p1) != 0);
+      Result = (ne_reval(nex->p1) != 0);
     RECOVER(try4);
       if (P_escapecode != ne_badescape)
 	_Escape(P_escapecode);
@@ -2664,7 +2662,7 @@ ne_nexrec *nex;
 
   case ne_sbool:
     TRY(try5);
-      Result = (*ne_seval(STR1, nex2->p1) != '\0');
+      Result = (*ne_seval(STR1, nex->p1) != '\0');
     RECOVER(try5);
       if (P_escapecode != ne_badescape)
 	_Escape(P_escapecode);
@@ -2673,107 +2671,107 @@ ne_nexrec *nex;
     break;
 
   case ne_ieq:
-    Result = (ne_ieval(nex2->p1) == ne_ieval(nex2->p2));
+    Result = (ne_ieval(nex->p1) == ne_ieval(nex->p2));
     break;
 
   case ne_ine:
-    Result = (ne_ieval(nex2->p1) != ne_ieval(nex2->p2));
+    Result = (ne_ieval(nex->p1) != ne_ieval(nex->p2));
     break;
 
   case ne_ilt:
-    Result = (ne_ieval(nex2->p1) < ne_ieval(nex2->p2));
+    Result = (ne_ieval(nex->p1) < ne_ieval(nex->p2));
     break;
 
   case ne_ile:
-    Result = (ne_ieval(nex2->p1) <= ne_ieval(nex2->p2));
+    Result = (ne_ieval(nex->p1) <= ne_ieval(nex->p2));
     break;
 
   case ne_igt:
-    Result = (ne_ieval(nex2->p1) > ne_ieval(nex2->p2));
+    Result = (ne_ieval(nex->p1) > ne_ieval(nex->p2));
     break;
 
   case ne_ige:
-    Result = (ne_ieval(nex2->p1) >= ne_ieval(nex2->p2));
+    Result = (ne_ieval(nex->p1) >= ne_ieval(nex->p2));
     break;
 
   case ne_req:
-    Result = (ne_reval(nex2->p1) == ne_reval(nex2->p2));
+    Result = (ne_reval(nex->p1) == ne_reval(nex->p2));
     break;
 
   case ne_rne:
-    Result = (ne_reval(nex2->p1) != ne_reval(nex2->p2));
+    Result = (ne_reval(nex->p1) != ne_reval(nex->p2));
     break;
 
   case ne_rlt:
-    Result = (ne_reval(nex2->p1) < ne_reval(nex2->p2));
+    Result = (ne_reval(nex->p1) < ne_reval(nex->p2));
     break;
 
   case ne_rle:
-    Result = (ne_reval(nex2->p1) <= ne_reval(nex2->p2));
+    Result = (ne_reval(nex->p1) <= ne_reval(nex->p2));
     break;
 
   case ne_rgt:
-    Result = (ne_reval(nex2->p1) > ne_reval(nex2->p2));
+    Result = (ne_reval(nex->p1) > ne_reval(nex->p2));
     break;
 
   case ne_rge:
-    Result = (ne_reval(nex2->p1) >= ne_reval(nex2->p2));
+    Result = (ne_reval(nex->p1) >= ne_reval(nex->p2));
     break;
 
   case ne_seq:
-    Result = (strcmp(ne_seval(STR1, nex2->p1),
-		     ne_seval(STR2, nex2->p2)) == 0);
+    Result = (strcmp(ne_seval(STR1, nex->p1),
+		     ne_seval(STR2, nex->p2)) == 0);
     break;
 
   case ne_sne:
-    Result = (strcmp(ne_seval(STR1, nex2->p1),
-		     ne_seval(STR2, nex2->p2)) != 0);
+    Result = (strcmp(ne_seval(STR1, nex->p1),
+		     ne_seval(STR2, nex->p2)) != 0);
     break;
 
   case ne_slt:
-    Result = (strcmp(ne_seval(STR1, nex2->p1),
-		     ne_seval(STR2, nex2->p2)) < 0);
+    Result = (strcmp(ne_seval(STR1, nex->p1),
+		     ne_seval(STR2, nex->p2)) < 0);
     break;
 
   case ne_sle:
-    Result = (strcmp(ne_seval(STR1, nex2->p1),
-		     ne_seval(STR2, nex2->p2)) <= 0);
+    Result = (strcmp(ne_seval(STR1, nex->p1),
+		     ne_seval(STR2, nex->p2)) <= 0);
     break;
 
   case ne_sgt:
-    Result = (strcmp(ne_seval(STR1, nex2->p1),
-		     ne_seval(STR2, nex2->p2)) > 0);
+    Result = (strcmp(ne_seval(STR1, nex->p1),
+		     ne_seval(STR2, nex->p2)) > 0);
     break;
 
   case ne_sge:
-    Result = (strcmp(ne_seval(STR1, nex2->p1),
-		     ne_seval(STR2, nex2->p2)) >= 0);
+    Result = (strcmp(ne_seval(STR1, nex->p1),
+		     ne_seval(STR2, nex->p2)) >= 0);
     break;
 
   case ne_not:
-    Result = ~ne_ieval(nex2->p1);
+    Result = ~ne_ieval(nex->p1);
     break;
 
   case ne_and:
-    Result = ne_ieval(nex2->p1) & ne_ieval(nex2->p2);
+    Result = ne_ieval(nex->p1) & ne_ieval(nex->p2);
     break;
 
   case ne_or:
-    Result = ne_ieval(nex2->p1) | ne_ieval(nex2->p2);
+    Result = ne_ieval(nex->p1) | ne_ieval(nex->p2);
     break;
 
   case ne_xor:
-    Result = ne_ieval(nex2->p1) ^ ne_ieval(nex2->p2);
+    Result = ne_ieval(nex->p1) ^ ne_ieval(nex->p2);
     break;
 
   case ne_lsh:
-    Result = ne_ieval(nex2->p1) << ne_ieval(nex2->p2);
+    Result = ne_ieval(nex->p1) << ne_ieval(nex->p2);
 /* p2c: numex.text, line 2351:
  * Note: Assuming count for NA_ASL is positive [504] */
     break;
 
   case ne_rsh:
-    Result = ne_ieval(nex2->p1) >> ne_ieval(nex2->p2);
+    Result = ne_ieval(nex->p1) >> ne_ieval(nex->p2);
 /* p2c: numex.text, line 2353:
  * Note: Assuming count for NA_ASL is negative [504] */
 /* p2c: numex.text, line 2353:
@@ -2781,47 +2779,47 @@ ne_nexrec *nex;
     break;
 
   case ne_lnot:
-    Result = !ne_condeval(nex2->p1);
+    Result = !ne_condeval(nex->p1);
     break;
 
   case ne_iand:
-    if (ne_condeval(nex2->p1))
-      Result = ne_ieval(nex2->p2);
+    if (ne_condeval(nex->p1))
+      Result = ne_ieval(nex->p2);
     else
       Result = 0;
     break;
 
   case ne_ior:
     TRY(try6);
-      i1 = ne_ieval(nex2->p1);
+      i1 = ne_ieval(nex->p1);
     RECOVER(try6);
       if (P_escapecode != ne_badescape)
 	_Escape(P_escapecode);
       i1 = 0;
     ENDTRY(try6);
     if (i1 == 0)
-      Result = ne_ieval(nex2->p2);
+      Result = ne_ieval(nex->p2);
     else
       Result = i1;
     break;
 
   case ne_icond:
-    if (ne_condeval(nex2->p1))
-      Result = ne_ieval(nex2->p2);
+    if (ne_condeval(nex->p1))
+      Result = ne_ieval(nex->p2);
     else
-      Result = ne_ieval(nex2->p3);
+      Result = ne_ieval(nex->p3);
     break;
 
   case ne_round:
-    Result = (long)floor(ne_reval(nex2->p1) + 0.5);
+    Result = (long)floor(ne_reval(nex->p1) + 0.5);
     break;
 
   case ne_trunc:
-    Result = (long)ne_reval(nex2->p1);
+    Result = (long)ne_reval(nex->p1);
     break;
 
   case ne_iabs:
-    Result = labs(ne_ieval(nex2->p1));
+    Result = labs(ne_ieval(nex->p1));
     break;
 
   default:
@@ -2837,38 +2835,36 @@ ne_nexrec *nex;
 {
   double Result, r1;
   na_quadword *saveargarr;
-  ne_nexrec *nex2;
 
-  nex2 = nex;
   switch ((ne_opkind)nex->op) {
 
   case ne_rc:
-    Result = nex2->r;
+    Result = nex->r;
     break;
 
   case ne_rp:
-    Result = *nex2->rp;
+    Result = *nex->rp;
     break;
 
   case ne_rxp:
-    if (*nex2->rp == ne_badvalue)
+    if (*nex->rp == ne_badvalue)
       _Escape(ne_badescape);
-    Result = *nex2->rp;
+    Result = *nex->rp;
     break;
 
   case ne_rf:
-    if (nex2->fp->subnex) {
+    if (nex->fp->subnex) {
       saveargarr = ne_argarray;
       TRY(try7);
 	evalargs(nex);
-	switch ((int)types[(*nex2->fp->nexp)->op]) {
+	switch ((int)types[(*nex->fp->nexp)->op]) {
 
 	case ne_integer:
-	  Result = ne_ieval(*nex2->fp->nexp);
+	  Result = ne_ieval(*nex->fp->nexp);
 	  break;
 
 	case ne_real:   /*in case of $range off$*/
-	  Result = ne_reval(*nex2->fp->nexp);
+	  Result = ne_reval(*nex->fp->nexp);
 	  break;
 
 	default:
@@ -2882,13 +2878,13 @@ ne_nexrec *nex;
 	_Escape(P_escapecode);
       ENDTRY(try7);
     } else {
-      if (nex2->fp->rpr.link != NULL)
+      if (nex->fp->rpr.link != NULL)
 	(*(void(*) (ne_nexrec *nex, double *res, void * _link))
-	  nex2->fp->rpr.proc)(nex, &r1,
-					nex2->fp->rpr.link);
+	  nex->fp->rpr.proc)(nex, &r1,
+					nex->fp->rpr.link);
       else
 	(*(void(*) (ne_nexrec *nex, double *res))
-	  nex2->fp->rpr.proc)(nex, &r1);
+	  nex->fp->rpr.proc)(nex, &r1);
       Result = r1;
     }
     break;
@@ -2897,112 +2893,112 @@ ne_nexrec *nex;
     if (ne_argarray == NULL)
       Result = 0.0;
     else
-      Result = ne_argarray[nex2->i - 1].r;
+      Result = ne_argarray[nex->i - 1].r;
     break;
 
   case ne_radd:
-    Result = ne_reval(nex2->p1) + ne_reval(nex2->p2);
+    Result = ne_reval(nex->p1) + ne_reval(nex->p2);
     break;
 
   case ne_rsub:
-    Result = ne_reval(nex2->p1) - ne_reval(nex2->p2);
+    Result = ne_reval(nex->p1) - ne_reval(nex->p2);
     break;
 
   case ne_rmul:
-    Result = ne_reval(nex2->p1) * ne_reval(nex2->p2);
+    Result = ne_reval(nex->p1) * ne_reval(nex->p2);
     break;
 
   case ne_rdiv:
-    Result = ne_reval(nex2->p1) / ne_reval(nex2->p2);
+    Result = ne_reval(nex->p1) / ne_reval(nex->p2);
     break;
 
   case ne_rneg:
-    Result = -ne_reval(nex2->p1);
+    Result = -ne_reval(nex->p1);
     break;
 
   case ne_rpow:
-    Result = ma_ytox(ne_reval(nex2->p1), ne_reval(nex2->p2));
+    Result = ma_ytox(ne_reval(nex->p1), ne_reval(nex->p2));
     break;
 
   case ne_itor:
-    Result = ne_ieval(nex2->p1);
+    Result = ne_ieval(nex->p1);
     break;
 
   case ne_ln:
-    Result = log(ne_reval(nex2->p1));
+    Result = log(ne_reval(nex->p1));
     break;
 
   case ne_exp:
-    Result = exp(ne_reval(nex2->p1));
+    Result = exp(ne_reval(nex->p1));
     break;
 
   case ne_rabs:
-    Result = fabs(ne_reval(nex2->p1));
+    Result = fabs(ne_reval(nex->p1));
     break;
 
   case ne_sqrt:
-    Result = sqrt(ne_reval(nex2->p1));
+    Result = sqrt(ne_reval(nex->p1));
     break;
 
   case ne_sin:
-    Result = sin(ne_reval(nex2->p1));
+    Result = sin(ne_reval(nex->p1));
     break;
 
   case ne_cos:
-    Result = cos(ne_reval(nex2->p1));
+    Result = cos(ne_reval(nex->p1));
     break;
 
   case ne_tan:
-    Result = ma_tan(ne_reval(nex2->p1));
+    Result = ma_tan(ne_reval(nex->p1));
     break;
 
   case ne_arctan:
-    Result = atan(ne_reval(nex2->p1));
+    Result = atan(ne_reval(nex->p1));
     break;
 
   case ne_rand:
     TRY(try8);
-      r1 = ne_reval(nex2->p1);
+      r1 = ne_reval(nex->p1);
     RECOVER(try8);
       if (P_escapecode != ne_badescape)
 	_Escape(P_escapecode);
       r1 = 0.0;
     ENDTRY(try8);
     if (r1 != 0)
-      Result = ne_reval(nex2->p2);
+      Result = ne_reval(nex->p2);
     else
       Result = 0.0;
     break;
 
   case ne_ror:
     TRY(try9);
-      r1 = ne_reval(nex2->p1);
+      r1 = ne_reval(nex->p1);
     RECOVER(try9);
       if (P_escapecode != ne_badescape)
 	_Escape(P_escapecode);
       r1 = 0.0;
     ENDTRY(try9);
     if (r1 == 0)
-      Result = ne_reval(nex2->p2);
+      Result = ne_reval(nex->p2);
     else
       Result = r1;
     break;
 
   case ne_rxor:
     TRY(try10);
-      Result = ne_reval(nex2->p1);
+      Result = ne_reval(nex->p1);
     RECOVER(try10);
       if (P_escapecode != ne_badescape)
 	_Escape(P_escapecode);
-      Result = ne_reval(nex2->p2);
+      Result = ne_reval(nex->p2);
     ENDTRY(try10);
     break;
 
   case ne_rcond:
-    if (ne_condeval(nex2->p1))
-      Result = ne_reval(nex2->p2);
+    if (ne_condeval(nex->p1))
+      Result = ne_reval(nex->p2);
     else
-      Result = ne_reval(nex2->p3);
+      Result = ne_reval(nex->p3);
     break;
 
   default:
@@ -3019,38 +3015,36 @@ ne_nexrec *nex;
 {
   char s1[256];
   na_quadword *saveargarr;
-  ne_nexrec *nex2;
   char STR1[256], STR2[256];
 
-  nex2 = nex;
   switch ((ne_opkind)nex->op) {
 
   case ne_sc:
-    strcpy(Result, nex2->s);
+    strcpy(Result, nex->s);
     break;
 
   case ne_sp:
-    strcpy(Result, *nex2->sp);
+    strcpy(Result, *nex->sp);
     break;
 
   case ne_sf:
-    if (nex2->fp->subnex) {
+    if (nex->fp->subnex) {
       saveargarr = ne_argarray;
       TRY(try11);
 	evalargs(nex);
-	ne_seval(Result, *nex2->fp->nexp);
+	ne_seval(Result, *nex->fp->nexp);
 	ne_argarray = saveargarr;
       RECOVER(try11);
 	ne_argarray = saveargarr;
 	_Escape(P_escapecode);
       ENDTRY(try11);
     } else {
-      if (nex2->fp->spr.link != NULL)
+      if (nex->fp->spr.link != NULL)
 	(*(void(*) (ne_nexrec *nex, char *res, void * _link))
-	  nex2->fp->spr.proc)(nex, s1, nex2->fp->spr.link);
+	  nex->fp->spr.proc)(nex, s1, nex->fp->spr.link);
       else
 	(*(void(*) (ne_nexrec *nex, char *res))
-	  nex2->fp->spr.proc)(nex, s1);
+	  nex->fp->spr.proc)(nex, s1);
       strcpy(Result, s1);
     }
     break;
@@ -3059,47 +3053,47 @@ ne_nexrec *nex;
     if (ne_argarray == NULL)
       strcpy(Result, "");
     else
-      strcpy(Result, ne_argarray[nex2->i - 1].sp1);
+      strcpy(Result, ne_argarray[nex->i - 1].sp1);
     break;
 
   case ne_sadd:
     sprintf(Result, "%s%s",
-	    ne_seval(STR1, nex2->p1), ne_seval(STR2, nex2->p2));
+	    ne_seval(STR1, nex->p1), ne_seval(STR2, nex->p2));
     break;
 
   case ne_sand:
     TRY(try12);
-      ne_seval(s1, nex2->p1);
+      ne_seval(s1, nex->p1);
     RECOVER(try12);
       if (P_escapecode != ne_badescape)
 	_Escape(P_escapecode);
       *s1 = '\0';
     ENDTRY(try12);
     if (*s1 != '\0')
-      ne_seval(Result, nex2->p2);
+      ne_seval(Result, nex->p2);
     else
       strcpy(Result, "");
     break;
 
   case ne_sor:
     TRY(try13);
-      ne_seval(s1, nex2->p1);
+      ne_seval(s1, nex->p1);
     RECOVER(try13);
       if (P_escapecode != ne_badescape)
 	_Escape(P_escapecode);
       *s1 = '\0';
     ENDTRY(try13);
     if (*s1 == '\0')
-      ne_seval(Result, nex2->p2);
+      ne_seval(Result, nex->p2);
     else
       strcpy(Result, s1);
     break;
 
   case ne_scond:
-    if (ne_condeval(nex2->p1))
-      ne_seval(Result, nex2->p2);
+    if (ne_condeval(nex->p1))
+      ne_seval(Result, nex->p2);
     else
-      ne_seval(Result, nex2->p3);
+      ne_seval(Result, nex->p3);
     break;
 
   default:
