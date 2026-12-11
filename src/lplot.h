@@ -58,7 +58,7 @@
 
 
 
-extern Void Log_lplot_proc PP((log_action *lact));
+extern void Log_lplot_proc (log_action *lact);
 
 
 

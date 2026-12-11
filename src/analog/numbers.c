@@ -47,7 +47,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 typedef struct NumbersConst {
-  Char OldMessScoreboard[256], OldMessNode[256], OldMessGate1[256],
+  char OldMessScoreboard[256], OldMessNode[256], OldMessGate1[256],
        OldMessGate2[256], OldMessGate3[256], OldMessGate4[256],
        OldMessGate5[256];
   boolean OldErase, OldExact, OldProbeOn;
@@ -55,7 +55,7 @@ typedef struct NumbersConst {
 
 
 typedef struct ICNumbers {
-  Char InitMessScoreboard[256], InitMessNode[256], InitMessGate1[256],
+  char InitMessScoreboard[256], InitMessNode[256], InitMessGate1[256],
        InitMessGate2[256], InitMessGate3[256], InitMessGate4[256],
        InitMessGate5[256];
 } ICNumbers;
@@ -66,11 +66,11 @@ typedef struct ICNumbers {
 /****************************************************************************/
 
 
-Local Void GetCnf_Numbers(NewIC)
+static void GetCnf_Numbers(NewIC)
 ICNumbers *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   ICNumbers *WITH;
 
   WITH = NewIC;
@@ -90,7 +90,7 @@ ICNumbers *NewIC;
   } while (Found);
 }
 
-Local Void initlib_NUMBERS(act)
+static void initlib_NUMBERS(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -111,15 +111,15 @@ Analog_32_action *act;
   strcpy(NewIC->InitMessGate4, "  ");
   strcpy(NewIC->InitMessGate5, "  ");
   GetCnf_Numbers(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
   act->kind->x1 = -60;
   act->kind->x2 = 60;
   act->kind->y1 = -20;
   act->kind->y2 = 35;
 }  /*NFET4_Initlib*/
 
-Local Void Attr_Numbers(act)
+static void Attr_Numbers(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -274,7 +274,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Openconfig_Numbers(act)
+static void Openconfig_Numbers(act)
 Analog_32_action *act;
 {
   long Index;
@@ -305,11 +305,11 @@ Analog_32_action *act;
   }
 }
 
-Local Void Readgate_Numbers(act)
+static void Readgate_Numbers(act)
 Analog_32_action *act;
 {
   log_grec *WITH;
-  Char STR1[256];
+  char STR1[256];
 
   WITH = act->inst;
   if (AnaOldmodel && !WITH->attr[0].blnk) {
@@ -341,7 +341,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Writegate_Numbers(act)
+static void Writegate_Numbers(act)
 Analog_32_action *act;
 {
   fprintf(*AnaLogglobals->actfile, "%s\n", AnaErase ? " TRUE" : "FALSE");
@@ -350,7 +350,7 @@ Analog_32_action *act;
 
 
 
-Local Void Message_Numbers(act)
+static void Message_Numbers(act)
 Analog_32_action *act;
 {
   short Tx, Ty;
@@ -705,7 +705,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Refresh_Numbers(act)
+static void Refresh_Numbers(act)
 Analog_32_action *act;
 {
   short Tx, Ty;
@@ -809,7 +809,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Erase_Numbers(act)
+static void Erase_Numbers(act)
 Analog_32_action *act;
 {
   short Tx, Ty;
@@ -891,7 +891,7 @@ Analog_32_action *act;
 
 
 
-Local Void Newgate_Numbers(act)
+static void Newgate_Numbers(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
@@ -914,13 +914,13 @@ Analog_32_action *act;
   NumbersVar->OldExact = AnaExact;
   NumbersVar->OldProbeOn = AnaProbeOn;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)NumbersVar;
+  A_Gate->InstVar = (void *)NumbersVar;
   Newact.inst = act->inst;
   Newact.ok = true;
   Openconfig_Numbers(&Newact);
 }
 
-Local Void Copygate_Numbers(act)
+static void Copygate_Numbers(act)
 Analog_32_action *act;
 {
   NumbersConst *NumbersVar, *Old_NumbersVar;
@@ -932,10 +932,10 @@ Analog_32_action *act;
   NumbersVar = (NumbersConst *)Malloc(sizeof(NumbersConst));
   *NumbersVar = *Old_NumbersVar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)NumbersVar;
+  A_Gate->InstVar = (void *)NumbersVar;
 }
 
-Local Void Dispose_Numbers(act)
+static void Dispose_Numbers(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
@@ -947,7 +947,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Touch_Numbers(act)
+static void Touch_Numbers(act)
 Analog_32_action *act;
 {
   log_action *WITH;
@@ -985,11 +985,11 @@ Analog_32_action *act;
 
 
 
-Local Void Probe_Numbers(act)
+static void Probe_Numbers(act)
 Analog_32_action *act;
 {
-  Char dtstr[256];
-  Char STR2[256];
+  char dtstr[256];
+  char STR2[256];
 
   AnaScoreboard(GateName, (long)AnaMessGate1);
   if (AnaChanged) {
@@ -1082,7 +1082,7 @@ Analog_32_action *act;
 /*                 Library Listing For Cell Numbers                    */
 /*==========================================================================*/
 
-Void Log_numbers_initlib_32(act)
+void Log_numbers_initlib_32(act)
 Analog_32_action *act;
 {
   /*Body of procedure*/

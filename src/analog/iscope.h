@@ -48,7 +48,7 @@ $End$*/
 
 
 
-extern Void Log_iscope_initlib_32 PP((Analog_32_action *act));
+extern void Log_iscope_initlib_32 (Analog_32_action *act);
 
 
 #undef vextern

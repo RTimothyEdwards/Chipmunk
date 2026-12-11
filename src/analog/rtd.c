@@ -122,7 +122,7 @@ typedef struct ICRTD {
 /*            Procedure To Simulate Cell In Algorithm                        */
 /****************************************************************************/
 
-Local double SafeExp (x)
+static double SafeExp (x)
 double	x;
 {
   if (x < -700.0)
@@ -133,7 +133,7 @@ double	x;
     return (exp (x));
 }
 
-Local Void Ex_RTD(act)
+static void Ex_RTD(act)
 Analog_32_action *act;
 {
   double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
@@ -280,7 +280,7 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-Local Void Iin_RTD(act)
+static void Iin_RTD(act)
 Analog_32_action *act;
 {
   AnaExt_rec *Pin1Ptr;
@@ -439,14 +439,14 @@ Analog_32_action *act;
 }  /*Iin_RTD*/
 
 
-Local Void GetCnf_RTD(NewIC)
+static void GetCnf_RTD(NewIC)
 ICRTD *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICRTD *WITH;
-  Char *STR1;
+  char *STR1;
 
   WITH = NewIC;
   do {
@@ -573,7 +573,7 @@ ICRTD *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-Local Void initlib_RTD(act)
+static void initlib_RTD(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -604,13 +604,13 @@ Analog_32_action *act;
   NewIC->ICaOnsV = D_aOnsV;
 
   GetCnf_RTD(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*RTD_Initlib*/
 
 
 
-Local boolean RTDcheck(Inst, Attrnum)
+static boolean RTDcheck(Inst, Attrnum)
 log_grec *Inst;
 long Attrnum;
 {
@@ -736,7 +736,7 @@ long Attrnum;
 }
 
 
-Local Void Attr_RTD(act)
+static void Attr_RTD(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -749,7 +749,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_RTD(act)
+static void Newgate_RTD(act)
 Analog_32_action *act;
 {
   RTDConst *RTDVar;
@@ -785,7 +785,7 @@ Analog_32_action *act;
   RTDVar->b = y1 - (RTDVar->g1 * x1);
 
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)RTDVar;
+  A_Gate->InstVar = (void *)RTDVar;
   AnaCapInit(act->inst);
   WITH = act->inst;
 
@@ -806,7 +806,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Copygate_RTD(act)
+static void Copygate_RTD(act)
 Analog_32_action *act;
 {
   RTDConst *RTDVar, *Old_RTDvar;
@@ -818,12 +818,12 @@ Analog_32_action *act;
   RTDVar = (RTDConst *)Malloc(sizeof(RTDConst));
   *RTDVar = *Old_RTDvar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)RTDVar;
+  A_Gate->InstVar = (void *)RTDVar;
   /*Always Do*/
   AnaCapCopy(act->inst);
 }
 
-Local Void Dispose_RTD(act)
+static void Dispose_RTD(act)
 Analog_32_action *act;
 {
   RTDConst *RTDVar;
@@ -835,7 +835,7 @@ Analog_32_action *act;
   AnaCapDispose(act->inst);   /*7*/
 }
 
-Local Void Readgate_RTD(act)
+static void Readgate_RTD(act)
 Analog_32_action *act;
 {
   RTDConst *RTDVar;
@@ -873,17 +873,17 @@ Analog_32_action *act;
 }
 
 
-Local Void Probe_RTD(act)
+static void Probe_RTD(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
   AnaExt_rec *Node1Ptr, *Node2Ptr;
   double Node1, Node2, Pin1, Pin2, d;
-  Char Name1[256], Name2[256];
+  char Name1[256], Name2[256];
   log_grec *WITH;
-  Char STR1[22];
-  Char STR2[256];
-  Char STR3[256];
+  char STR1[22];
+  char STR2[256];
+  char STR3[256];
 
   WITH = act->inst;
   A_Gate = (Anainstlist *)WITH->info;
@@ -934,7 +934,7 @@ Analog_32_action *act;
 /*==========================================================================*/
 
 
-Void Log_rtd_initlib_32(act)
+void Log_rtd_initlib_32(act)
 Analog_32_action *act;
 {
   /*Main Procedure*/

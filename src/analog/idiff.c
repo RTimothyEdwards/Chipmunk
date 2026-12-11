@@ -89,7 +89,7 @@ typedef struct ICIDiff {
 
 
 
-Local Void Switchfill(Inst, Erase)
+static void Switchfill(Inst, Erase)
 log_grec *Inst;
 boolean Erase;
 {
@@ -114,7 +114,7 @@ boolean Erase;
   (*AnaLogglobals->hook.unhidecursor)();
 }
 
-Local Void Limitfill(Inst, Limitflag, Erase)
+static void Limitfill(Inst, Limitflag, Erase)
 log_grec *Inst;
 boolean Limitflag, Erase;
 {
@@ -139,7 +139,7 @@ boolean Limitflag, Erase;
   (*AnaLogglobals->hook.unhidecursor)();
 }
 
-Local double Pulsemaker(Inst, Ftime, First)
+static double Pulsemaker(Inst, Ftime, First)
 log_grec *Inst;
 double Ftime;
 boolean First;
@@ -198,7 +198,7 @@ boolean First;
 /*            Procedure To Simulate Cell In Algorithm                        */
 /****************************************************************************/
 
-Local Void Ex_IDiff(act)
+static void Ex_IDiff(act)
 Analog_32_action *act;
 {
   /*IDifferent*/
@@ -289,7 +289,7 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-Local Void Iin_IDiff(act)
+static void Iin_IDiff(act)
 Analog_32_action *act;
 {
   /*IDifferent*/
@@ -395,14 +395,14 @@ Analog_32_action *act;
 }  /*Iin_IDiff*/
 
 
-Local Void GetCnf_IDiff(NewIC)
+static void GetCnf_IDiff(NewIC)
 ICIDiff *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICIDiff *WITH;
-  Char *STR1;
+  char *STR1;
 
   WITH = NewIC;
   do {
@@ -562,7 +562,7 @@ ICIDiff *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-Local Void initlib_IDiff(act)
+static void initlib_IDiff(act)
 Analog_32_action *act;
 {
   /*IDifferent*/
@@ -598,13 +598,13 @@ Analog_32_action *act;
   NewIC->ICpPeriod = 20 * AnaDtmax;
   NewIC->ICpRDelay = 0.0;
   GetCnf_IDiff(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*IDiff_Initlib*/
 
 
 
-Local boolean IDiffcheck(Inst, Attrnum)
+static boolean IDiffcheck(Inst, Attrnum)
 log_grec *Inst;
 long Attrnum;
 {
@@ -710,7 +710,7 @@ long Attrnum;
 }
 
 
-Local Void Attr_IDiff(act)
+static void Attr_IDiff(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -723,7 +723,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_IDiff(act)
+static void Newgate_IDiff(act)
 Analog_32_action *act;
 {
   IDiffConst *IDiffVar;
@@ -745,7 +745,7 @@ Analog_32_action *act;
   IDiffVar->OldLimit = false;
   IDiffVar->NewLimit = false;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)IDiffVar;
+  A_Gate->InstVar = (void *)IDiffVar;
   AnaCapInit(act->inst);
   WITH = act->inst;
   WITH->attr[N_Freeze - 1].b = ICptr->ICFreeze;
@@ -771,7 +771,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Copygate_IDiff(act)
+static void Copygate_IDiff(act)
 Analog_32_action *act;
 {
   IDiffConst *IDiffVar, *Old_IDiffvar;
@@ -782,12 +782,12 @@ Analog_32_action *act;
   IDiffVar = (IDiffConst *)Malloc(sizeof(IDiffConst));
   *IDiffVar = *Old_IDiffvar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)IDiffVar;
+  A_Gate->InstVar = (void *)IDiffVar;
   AnaCapCopy(act->inst);
 }
 
 
-Local Void Dispose_IDiff(act)
+static void Dispose_IDiff(act)
 Analog_32_action *act;
 {
   IDiffConst *IDiffVar;
@@ -799,13 +799,13 @@ Analog_32_action *act;
   AnaCapDispose(act->inst);   /*7*/
 }
 
-Local Void Readgate_IDiff(act)
+static void Readgate_IDiff(act)
 Analog_32_action *act;
 {
   IDiffConst *IDiffVar;
   Anainstlist *A_Gate;
   log_grec *WITH1;
-  Char STR1[256];
+  char STR1[256];
 
   AnaCapattrread((long)Cstart, act->inst);   /*Read capacitors*/
   A_Gate = (Anainstlist *)act->inst->info;
@@ -829,7 +829,7 @@ Analog_32_action *act;
   IDiffVar->Reset_Freeze = (*STR1 == 'T' || *STR1 == 't');
 }
 
-Local Void Writegate_IDiff(act)
+static void Writegate_IDiff(act)
 Analog_32_action *act;
 {
   IDiffConst *IDiffVar;
@@ -852,7 +852,7 @@ Analog_32_action *act;
 
 
 
-Local Void Reset_IDiff(act)
+static void Reset_IDiff(act)
 Analog_32_action *act;
 {
   IDiffConst *IDiffVar;
@@ -873,7 +873,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Set_Idiff(act)
+static void Set_Idiff(act)
 Analog_32_action *act;
 {
   IDiffConst *IdiffVar;
@@ -886,7 +886,7 @@ Analog_32_action *act;
   IdiffVar->Reset_Freeze = act->inst->attr[N_Freeze - 1].b;
 }
 
-Local Void Clear_Idiff(act)
+static void Clear_Idiff(act)
 Analog_32_action *act;
 {
   IDiffConst *IdiffVar;
@@ -903,7 +903,7 @@ Analog_32_action *act;
   IdiffVar->Reset_Freeze = ICptr->ICFreeze;
 }
 
-Local Void PreUpdate_IDiff(act)
+static void PreUpdate_IDiff(act)
 Analog_32_action *act;
 {
   IDiffConst *IDiffVar;
@@ -922,7 +922,7 @@ Analog_32_action *act;
   IDiffVar->NewLimit = (VPin2 - VPin1 + WITH->attr[N_Crowbar - 1].r > -0.0004);
 }
 
-Local Void Update_IDiff(act)
+static void Update_IDiff(act)
 Analog_32_action *act;
 {
   IDiffConst *IDiffVar;
@@ -939,7 +939,7 @@ Analog_32_action *act;
     IDiffVar->Time += AnaDtlast;
 }
 
-Local Void Display_IDiff(act)
+static void Display_IDiff(act)
 Analog_32_action *act;
 {
   IDiffConst *IDiffVar;
@@ -969,7 +969,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Touch_IDiff(act)
+static void Touch_IDiff(act)
 Analog_32_action *act;
 {
   log_action *WITH;
@@ -986,7 +986,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Erase_Idiff(Inst)
+static void Erase_Idiff(Inst)
 log_grec *Inst;
 {
   IDiffConst *IDiffVar;
@@ -998,7 +998,7 @@ log_grec *Inst;
   Limitfill(Inst, IDiffVar->Limit, true);
 }
 
-Local Void Refresh_Idiff(Inst)
+static void Refresh_Idiff(Inst)
 log_grec *Inst;
 {
   IDiffConst *IDiffVar;
@@ -1012,7 +1012,7 @@ log_grec *Inst;
 
 
 
-Local Void Probe_Idiff(act)
+static void Probe_Idiff(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
@@ -1020,11 +1020,11 @@ Analog_32_action *act;
   AnaExt_rec *Node1Ptr, *Node2Ptr;
   double Node1, Node2, Pin1, Pin2;
   log_grec *WITH;
-  Char STR1[20];
-  Char STR2[24];
-  Char STR3[22];
-  Char STR4[256];
-  Char STR6[256];
+  char STR1[20];
+  char STR2[24];
+  char STR3[22];
+  char STR4[256];
+  char STR6[256];
 
   WITH = act->inst;
   A_Gate = (Anainstlist *)WITH->info;
@@ -1076,7 +1076,7 @@ Analog_32_action *act;
 /*=============================================================================*/
 
 
-Void Log_idiff_initlib_32(act)
+void Log_idiff_initlib_32(act)
 Analog_32_action *act;
 {
   /*Main Procedure*/

@@ -141,7 +141,7 @@ char *my_strdup();
 #undef strdup
 #define strdup my_strdup
 #define newci_findprocedure2  findprocedure
-extern boolean findprocedure PP((Char *name, Void (**start)()));
+extern boolean findprocedure (char *name, void (**start)());
 
 
 #define debuglog        false
@@ -273,7 +273,7 @@ typedef struct ovectorrec {
 typedef union filerec {
   uchar b[256];
   schar sb[256];
-  Char c[256];
+  char c[256];
   short sh[128];
   int32_t i[64];
   log_pac8 ix[32];
@@ -305,14 +305,14 @@ typedef short kindgrouptype[kindgroupmaxsize];
 typedef log_gattrrec *kindattrtype[kindgroupmaxsize];
 
 typedef uchar loadedgatesarray[(log_million + 7) / 8];
-typedef Char indexarray[log_million][9];
+typedef char indexarray[log_million][9];
 typedef short ioffsetarray[log_million];
 typedef uchar igrouparray[log_million];
 /* Index to gate library */
 
 typedef struct logmenurec {
-  Char name[17];
-  Char cmd[33];
+  char name[17];
+  char cmd[33];
   boolean *bool;
 } logmenurec;   /* Pop-up menu options */
 
@@ -344,16 +344,16 @@ typedef struct blobrec {
 
 
 typedef struct cnfrec {
-  Char tool[17];
+  char tool[17];
   struct cnfrec *next;
-  Char s[256];   /*not fully allocated*/
+  char s[256];   /*not fully allocated*/
 } cnfrec;   /* Tool configuration record */
 
 
 typedef struct macrorec {
-  Char key;
+  char key;
   struct macrorec *next;
-  Char *name;
+  char *name;
 } macrorec;   /* Macro key */
 
 
@@ -364,8 +364,8 @@ typedef struct catboxrec {
 
 
 typedef struct librstrrec {
-  Char name[9];
-  Char *str;
+  char name[9];
+  char *str;
   struct librstrrec *left, *right;
 } librstrrec;
 
@@ -414,7 +414,7 @@ typedef struct baseptrs {
 /*22*/
 /*23*/
 
-static Const rablisttype rablist = {
+static const rablisttype rablist = {
   { 0, 0, 1 },
   { 0, 4, 2 },
   { 0, 3, 3 },
@@ -441,7 +441,7 @@ static Const rablisttype rablist = {
   { 4, 4, 42 }
 };
 
-static Const rabmustype discomadness = {
+static const rabmustype discomadness = {
   { 3, 46 },
   { 0, 8 },
   { 4, 10 },
@@ -481,187 +481,187 @@ static Const rabmustype discomadness = {
 
 
 
-Static log_action gg;   /* External global variables */
+static log_action gg;   /* External global variables */
 
-Static short cursx, cursy;   /* Current position of cursor */
-Static short cursx1, cursy1;   /* Wire starting point */
-Static short cursx2, cursy2;   /* Wire ending point */
-Static short chairx, chairy;   /* Current position of crosshair */
+static short cursx, cursy;   /* Current position of cursor */
+static short cursx1, cursy1;   /* Wire starting point */
+static short cursx2, cursy2;   /* Wire ending point */
+static short chairx, chairy;   /* Current position of crosshair */
 
-Static boolean cursorflag;   /* Cursor is displayed */
-Static boolean prevcursorflag;
+static boolean cursorflag;   /* Cursor is displayed */
+static boolean prevcursorflag;
     /* Cursor was displayed before operation began */
-Static boolean chairflag;   /* Crosshair is on screen */
-Static boolean chairflag2;   /* Crosshair will be on screen */
-Static boolean rbandflag;   /* Rubber-band wire is on screen */
-Static boolean rabbits, rabflag;   /* Rabbit mode */
-Static boolean avoidrabbits;
+static boolean chairflag;   /* Crosshair is on screen */
+static boolean chairflag2;   /* Crosshair will be on screen */
+static boolean rbandflag;   /* Rubber-band wire is on screen */
+static boolean rabbits, rabflag;   /* Rabbit mode */
+static boolean avoidrabbits;
 
-Static short txacross, txdown, across, down, baseline, line1, line2,
+static short txacross, txdown, across, down, baseline, line1, line2,
 	     kindgroupbase, kindgroupleft, kindgroupright, kindgroupstart,
 	     kindgroupsize, histdown;
 
-Static boolean entrycapslock;   /* Capslock status on entry */
-Static boolean oldcapslock;   /* Previous capslock status */
+static boolean entrycapslock;   /* Capslock status on entry */
+static boolean oldcapslock;   /* Previous capslock status */
 
-Static boolean signalcaps;   /* Capslock flag for signal-name entry */
-Static boolean labelcaps;   /* Capslock flag for label entry */
+static boolean signalcaps;   /* Capslock flag for signal-name entry */
+static boolean labelcaps;   /* Capslock flag for label entry */
 
-Static Char (*index_)[9];   /* Index into gate library */
-Static short *indexoffset;   /* Offset of each gate */
-Static uchar *indexfile;   /* File number of each gate */
-Static uchar *indexgroup;   /* Group number of each gate */
-Static uchar *loadedgates;   /* Tells whether a gate is in the catalog */
-Static log_krec *kind[maxmaxkinds];   /* Kind of gate in each catalog space */
-Static kindgrouptype kindgroup;   /* Kind of gate in each menu-area space */
-Static kindgrouptype kindsig;
-Static kindattrtype kindattr;
-Static na_strlist *gatefilenames;
-Static short maxkinds, catwidth;
-Static catboxrec *catboxes;
-Static librstrrec *librstrs;
+static char (*index_)[9];   /* Index into gate library */
+static short *indexoffset;   /* Offset of each gate */
+static uchar *indexfile;   /* File number of each gate */
+static uchar *indexgroup;   /* Group number of each gate */
+static uchar *loadedgates;   /* Tells whether a gate is in the catalog */
+static log_krec *kind[maxmaxkinds];   /* Kind of gate in each catalog space */
+static kindgrouptype kindgroup;   /* Kind of gate in each menu-area space */
+static kindgrouptype kindsig;
+static kindattrtype kindattr;
+static na_strlist *gatefilenames;
+static short maxkinds, catwidth;
+static catboxrec *catboxes;
+static librstrrec *librstrs;
 
-Static Char *gatesname[maxgatesfiles];
-Static Char *loghelpname, *lognewsname;   /* Names of system files */
+static char *gatesname[maxgatesfiles];
+static char *loghelpname, *lognewsname;   /* Names of system files */
 
-Static long temp1, temp2, temp3, temp4;   /* For use by main program */
-Static Char tempch;
+static long temp1, temp2, temp3, temp4;   /* For use by main program */
+static char tempch;
 
-Static short zoom;   /* Zooming level */
-Static boolean ospointflag;   /* Starting point was touched */
+static short zoom;   /* Zooming level */
+static boolean ospointflag;   /* Starting point was touched */
 
-Static long xoff0, yoff0;   /* Old XOFF, YOFF */
+static long xoff0, yoff0;   /* Old XOFF, YOFF */
 
-Static short curwcolor;   /* Current VLSI wire color */
-Static char cureditmode;   /* Current editing (gate-tapping) mode */
-Static short curlistgroup;   /* Current group in library list */
+static short curwcolor;   /* Current VLSI wire color */
+static char cureditmode;   /* Current editing (gate-tapping) mode */
+static short curlistgroup;   /* Current group in library list */
 
-Static boolean vlsimode[log_maxpages];   /* Page contains VLSI circuits */
-Static long xoffp[log_maxpages], yoffp[log_maxpages];
+static boolean vlsimode[log_maxpages];   /* Page contains VLSI circuits */
+static long xoffp[log_maxpages], yoffp[log_maxpages];
     /* XOFF, YOFF for non-current pages */
-Static short gatecount[log_maxpages];   /* Highest used gate-ID number */
-Static Char *curfilename[log_maxpages];   /* Name of last-loaded file */
-Static long realcurpage;
+static short gatecount[log_maxpages];   /* Highest used gate-ID number */
+static char *curfilename[log_maxpages];   /* Name of last-loaded file */
+static long realcurpage;
 
-Static log_nrec *freenode;   /* Node "free" list */
-Static log_grec *freegate;   /* Gate "free" list */
+static log_nrec *freenode;   /* Node "free" list */
+static log_grec *freegate;   /* Gate "free" list */
 
-Static baseptrs copybuf;   /* Del/Copy/Paste buffer */
+static baseptrs copybuf;   /* Del/Copy/Paste buffer */
 
-Static long htcount;   /* Number of timesteps in list */
-Static short hncount;   /* Number of names in list */
-Static short hnocount;   /* Old number of names in list */
-Static short histtrig;   /* Number of signal which triggers history */
-Static na_strlist *histlbl;
-Static short histnumattrs;
-Static log_kattrrec *histkattr;
-Static log_gattrrec *histgattr;
-Static short histgridmode, histgridwhich;
-Static log_hnrec *histgridhn;
-Static double histvalrange, histdivsacross;
-Static boolean histonscreen;   /* Leading edge of trace is visible */
-Static boolean histreset;   /* Clear the history memory */
-Static double histtime;   /* Current time for history mode */
+static long htcount;   /* Number of timesteps in list */
+static short hncount;   /* Number of names in list */
+static short hnocount;   /* Old number of names in list */
+static short histtrig;   /* Number of signal which triggers history */
+static na_strlist *histlbl;
+static short histnumattrs;
+static log_kattrrec *histkattr;
+static log_gattrrec *histgattr;
+static short histgridmode, histgridwhich;
+static log_hnrec *histgridhn;
+static double histvalrange, histdivsacross;
+static boolean histonscreen;   /* Leading edge of trace is visible */
+static boolean histreset;   /* Clear the history memory */
+static double histtime;   /* Current time for history mode */
 
-Static boolean probeflag;   /* Has the probe been checked? */
+static boolean probeflag;   /* Has the probe been checked? */
 
-Static log_nrec *nodeconflictbase;   /* Node conflict list */
-Static log_grec *gateconflictbase;   /* Gate conflict list */
+static log_nrec *nodeconflictbase;   /* Node conflict list */
+static log_grec *gateconflictbase;   /* Gate conflict list */
 
-Static cnfrec *cnfbase;   /* List of tool configuration lines */
-Static na_strlist *colorbase;   /* List of configured colors */
-Static macrorec *macrobase;   /* List of macro keys */
-Static na_strlist *thingstodo, *nexttodo;   /* List of delayed commands */
-Static na_strlist *messages;   /* List of delayed messages */
-Static na_strlist *commandlist;   /* List of tool-activation commands */
+static cnfrec *cnfbase;   /* List of tool configuration lines */
+static na_strlist *colorbase;   /* List of configured colors */
+static macrorec *macrobase;   /* List of macro keys */
+static na_strlist *thingstodo, *nexttodo;   /* List of delayed commands */
+static na_strlist *messages;   /* List of delayed messages */
+static na_strlist *commandlist;   /* List of tool-activation commands */
 
-Static Char modename[9];   /* Word in 'mode' area of menu */
-Static boolean modeflag;   /* Mode area contains a word */
-Static long modetime;   /* Time (in minutes) in mode display */
-Static log_krec *modeprobekind;
+static char modename[9];   /* Word in 'mode' area of menu */
+static boolean modeflag;   /* Mode area contains a word */
+static long modetime;   /* Time (in minutes) in mode display */
+static log_krec *modeprobekind;
 
-Static nk_keytransinfo *curkeytrans;   /* Current keyboard definitions */
+static nk_keytransinfo *curkeytrans;   /* Current keyboard definitions */
 
-Static enum {
+static enum {
   normal, grid, delete__, copy_, paste, boxcursor
 } cursortype, oldcursortype;
 /* Type of cursor */
 
 /*  menupicture, errorpicture : m_picturevar;              { Various saved images */
-Static short bottomcount;   /* How many nested BEGINBOTTOMs */
+static short bottomcount;   /* How many nested BEGINBOTTOMs */
 
-Static uchar rcolormap[16], gcolormap[16], bcolormap[16];
+static uchar rcolormap[16], gcolormap[16], bcolormap[16];
 
-Static short gategreen, gateyellow, gatered, gateorange, gateblack, gatewhite;
+static short gategreen, gateyellow, gatered, gateorange, gateblack, gatewhite;
 
-Static short defineboxcolor, definebackcolor, definetextcolor, catboxcolor;
+static short defineboxcolor, definebackcolor, definetextcolor, catboxcolor;
 
-Static short messagepos;   /* Position of next message */
-Static short messageright;   /* Maximum width of messages */
+static short messagepos;   /* Position of next message */
+static short messageright;   /* Maximum width of messages */
 
-Static long fastsavetime;
+static long fastsavetime;
 
-Static long watchdog, rabtime;   /* Miscellaneous timers */
+static long watchdog, rabtime;   /* Miscellaneous timers */
 
-Static log_tool *simtype_ignore;   /* Non-simulated type */
-Static log_tool *simtype_common;   /* Common-pin type */
+static log_tool *simtype_ignore;   /* Non-simulated type */
+static log_tool *simtype_common;   /* Common-pin type */
 
-Static double status_oldtime, status_oldtstep;
-Static long status_oldmem;
+static double status_oldtime, status_oldtstep;
+static long status_oldmem;
 
-Static rablistrec rabtable[rabtabsize];   /* Positions of rabbits */
-Static short rabstate;   /* Rabbit recognizer state */
+static rablistrec rabtable[rabtabsize];   /* Positions of rabbits */
+static short rabstate;   /* Rabbit recognizer state */
 
-Static long helpptr;   /* Help descriptor */
+static long helpptr;   /* Help descriptor */
 
-Static boolean popup_grid;   /* Pop-up menus */
-Static logmenurec *popupmenus[4];
+static boolean popup_grid;   /* Pop-up menus */
+static logmenurec *popupmenus[4];
 
-Static filerecfilerec *libf1[maxgatesfiles];   /* Library files */
-Static short libfstart[maxgatesfiles];
+static filerecfilerec *libf1[maxgatesfiles];   /* Library files */
+static short libfstart[maxgatesfiles];
     /* First descriptor record in LIBF1 */
-Static short libptr;   /* Most recently replaced catalog item */
-Static short idxsize;   /* Number of gates in library */
-Static Char *librgroupnames[9];
+static short libptr;   /* Most recently replaced catalog item */
+static short idxsize;   /* Number of gates in library */
+static char *librgroupnames[9];
 
-Static short refrtimer, refrtimer0;   /* Time until screen is refreshed */
+static short refrtimer, refrtimer0;   /* Time until screen is refreshed */
 
-Static long tabletaddr;
+static long tabletaddr;
 
-Static Char *dumpfname, *tracefname;
-Static FILE *dumpfile, *tracefile;
+static char *dumpfname, *tracefname;
+static FILE *dumpfile, *tracefile;
 
-Static long programmark;
+static long programmark;
 
-Static Char pushedbackkey, realkey;
+static char pushedbackkey, realkey;
 
 extern long EXCP_LINE;   /* Line number of last error */
-Static long excpline;
+static long excpline;
 
-Static short conflictdelay;
+static short conflictdelay;
 
-Static boolean eightcolors;   /* Has only 8 colors */
-Static boolean onescreen;   /* Has only one screen */
-Static boolean doingcnffunction;   /* This is an ACT_CNF, not an ACT_FUNC */
-Static boolean justonecommand;   /* LOG -R mode, so exit after first cmd */
-Static boolean displaynews;   /* LOGNEWS has not yet been displayed */
-Static boolean immedscroll;   /* Don't need to defer 'REFR' function */
-Static boolean tempverbose;   /* Verbose mode temporarily on */
-Static boolean commandfound;   /* Function name was acknowledged */
-Static boolean cursorhide;   /* Cursor is hidden */
-Static boolean reportnowait;   /* Don't wait for key on bug reports */
-Static boolean firsttraining;   /* Training used for first time */
-Static boolean training;   /* Training mode for Help command */
-Static boolean snapflag;   /* Snap-to-grid cursor */
-Static boolean showsolder;   /* Display solder points */
-Static boolean briefprobe;   /* Temporary probe mode */
-Static boolean conflictenbl;   /* Conflict checking enabled */
-Static boolean conflictstop;   /* Conflict stopping mode */
-Static boolean anyconflicts;   /* Any active, reported conflicts? */
-Static boolean steppingoff;   /* Single-step is turning simulation off */
-Static boolean suppressdots;   /* Temporarily suppressing red dots */
-Static boolean glowsolder;   /* Display solder dots in Glow mode */
-Static boolean vlsi;   /* Current page is VLSI mode */
+static boolean eightcolors;   /* Has only 8 colors */
+static boolean onescreen;   /* Has only one screen */
+static boolean doingcnffunction;   /* This is an ACT_CNF, not an ACT_FUNC */
+static boolean justonecommand;   /* LOG -R mode, so exit after first cmd */
+static boolean displaynews;   /* LOGNEWS has not yet been displayed */
+static boolean immedscroll;   /* Don't need to defer 'REFR' function */
+static boolean tempverbose;   /* Verbose mode temporarily on */
+static boolean commandfound;   /* Function name was acknowledged */
+static boolean cursorhide;   /* Cursor is hidden */
+static boolean reportnowait;   /* Don't wait for key on bug reports */
+static boolean firsttraining;   /* Training used for first time */
+static boolean training;   /* Training mode for Help command */
+static boolean snapflag;   /* Snap-to-grid cursor */
+static boolean showsolder;   /* Display solder points */
+static boolean briefprobe;   /* Temporary probe mode */
+static boolean conflictenbl;   /* Conflict checking enabled */
+static boolean conflictstop;   /* Conflict stopping mode */
+static boolean anyconflicts;   /* Any active, reported conflicts? */
+static boolean steppingoff;   /* Single-step is turning simulation off */
+static boolean suppressdots;   /* Temporarily suppressing red dots */
+static boolean glowsolder;   /* Display solder dots in Glow mode */
+static boolean vlsi;   /* Current page is VLSI mode */
 
 
 
@@ -680,11 +680,11 @@ $ end $*/
 
 
 
-extern Void m_saveclip PV();
+extern void m_saveclip (void);
 
-extern Void nc_cursor_on PV();
+extern void nc_cursor_on (void);
 
-extern Void nc_cursor_off PV();
+extern void nc_cursor_off (void);
 
 
 
@@ -696,7 +696,7 @@ extern Void nc_cursor_off PV();
 /*=                                              =*/
 /*================================================*/
 
-Static Void initcolormap()
+static void initcolormap()
 {
   m_setcolor((long)log_gray, 4L, 4L, 4L);
   m_setcolor((long)log_red, 15L, 0L, 0L);
@@ -723,7 +723,7 @@ Static Void initcolormap()
 }
 
 
-Static Void fixcolormap()
+static void fixcolormap()
 {
   m_vsetcolors(0L, 16L, rcolormap, gcolormap, bcolormap);
   recolor_log_cursors(gg.color.cursor, true);
@@ -731,7 +731,7 @@ Static Void fixcolormap()
 
 
 
-Static Void initscreen()
+static void initscreen()
 {
   m_init_screen();
   m_upside_down();
@@ -771,7 +771,7 @@ Static Void initscreen()
 }
 
 
-Static Void initscreen2()
+static void initscreen2()
 {
   initscreen();
   m_clear();
@@ -780,11 +780,11 @@ Static Void initscreen2()
 
 
 
-Static Char *ioresult_message(Result, iores)
-Char *Result;
+static char *ioresult_message(Result, iores)
+char *Result;
 long iores;
 {
-  Char s[81];
+  char s[81];
 
   misc_getioerrmsg(s, iores);   /* MISC */
   return strcpy(Result, s);
@@ -799,7 +799,7 @@ long iores;
 /*=                                              =*/
 /*================================================*/
 
-Static Void working()
+static void working()
 {
 }
 
@@ -812,7 +812,7 @@ Static Void working()
 /*=                                              =*/
 /*================================================*/
 
-Static Void alert()
+static void alert()
 {
   if (!gg.quiet)
     BEEPER(17, 10);
@@ -827,7 +827,7 @@ Static Void alert()
 /*=                                              =*/
 /*================================================*/
 
-Static Void warning()
+static void warning()
 {
   if (!gg.quiet)
     BEEPER(4, 10);
@@ -843,7 +843,7 @@ Static Void warning()
 /*=                                              =*/
 /*================================================*/
 
-Static Void noblink()
+static void noblink()
 {
   nc_cursXY(-1, -1);
   /*  oldx := xpos;
@@ -858,7 +858,7 @@ Static Void noblink()
 
 
 
-Static Void clearalpha()
+static void clearalpha()
 {
   if (!onescreen) {
     printf("\f");
@@ -870,7 +870,7 @@ Static Void clearalpha()
 
 
 
-Static Void showalpha()
+static void showalpha()
 {
   m_graphics_off();
   m_alpha_on();
@@ -878,7 +878,7 @@ Static Void showalpha()
 
 
 
-Static Void clearshowalpha PV();
+static void clearshowalpha (void);
 
 
 
@@ -890,15 +890,15 @@ Static Void clearshowalpha PV();
 /*=                                              =*/
 /*================================================*/
 
-Static Void message PP((Char *msg));
+static void message (char *msg);
 
 
-Static Void report(num, s)
+static void report(num, s)
 short num;
-Char *s;
+char *s;
 {
-  Char ch;
-  Char STR2[256];
+  char ch;
+  char STR2[256];
 
   if (reportnowait) {
     sprintf(STR2, "Internal error %d in %s", num, s);
@@ -934,7 +934,7 @@ Char *s;
 /*=                                              =*/
 /*================================================*/
 
-Static Void line(x1, y1, x2, y2)
+static void line(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   m_drawline(x1 * gg.scale - gg.xoff, y1 * gg.scale - gg.yoff,
@@ -950,7 +950,7 @@ short x1, y1, x2, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void hline(x1, x2, y)
+static void hline(x1, x2, y)
 short x1, x2, y;
 {
   short yy;
@@ -969,7 +969,7 @@ short x1, x2, y;
 /*=                                              =*/
 /*================================================*/
 
-Static Void vline(x, y1, y2)
+static void vline(x, y1, y2)
 short x, y1, y2;
 {
   short xx;
@@ -987,7 +987,7 @@ short x, y1, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void point(x, y)
+static void point(x, y)
 short x, y;
 {
   m_drawpoint(x * gg.scale - gg.xoff, y * gg.scale - gg.yoff);
@@ -1001,7 +1001,7 @@ short x, y;
 /*=                                              =*/
 /*================================================*/
 
-Static Void rect(x1, y1, x2, y2)
+static void rect(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   m_drawrect(x1 * gg.scale - gg.xoff, y1 * gg.scale - gg.yoff,
@@ -1016,7 +1016,7 @@ short x1, y1, x2, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void box(x1, y1, x2, y2)
+static void box(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   m_fillrect(x1 * gg.scale - gg.xoff, y1 * gg.scale - gg.yoff,
@@ -1031,9 +1031,9 @@ short x1, y1, x2, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawstr2(x, y, s)
+static void drawstr2(x, y, s)
 short x, y;
-Char *s;
+char *s;
 {
   long save;
 
@@ -1050,9 +1050,9 @@ Char *s;
 }
 
 
-Static Void rightstr2(x, y, s)
+static void rightstr2(x, y, s)
 short x, y;
-Char *s;
+char *s;
 {
   long save;
 
@@ -1070,9 +1070,9 @@ Char *s;
 }
 
 
-Static Void centerstr2(x, y, s)
+static void centerstr2(x, y, s)
 short x, y;
-Char *s;
+char *s;
 {
   short w;
   long save;
@@ -1100,10 +1100,10 @@ Char *s;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawnum1(x, y, n)
+static void drawnum1(x, y, n)
 short x, y, n;
 {
-  Char s[2];
+  char s[2];
 
   m_move((long)x, (long)y);
   strcpy(s, " ");
@@ -1120,10 +1120,10 @@ short x, y, n;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawnum2(x, y, n)
+static void drawnum2(x, y, n)
 short x, y, n;
 {
-  Char s[3];
+  char s[3];
 
   m_move((long)x, (long)y);
   strcpy(s, "  ");
@@ -1139,7 +1139,7 @@ short x, y, n;
 
 
 
-Static Void xformcoords(g, x, y)
+static void xformcoords(g, x, y)
 log_grec *g;
 short *x, *y;
 {
@@ -1160,7 +1160,7 @@ short *x, *y;
 
 
 
-Static Void plainxformcoords(g, x, y)
+static void plainxformcoords(g, x, y)
 log_grec *g;
 short *x, *y;
 {
@@ -1187,7 +1187,7 @@ short *x, *y;
 /*=                                              =*/
 /*================================================*/
 
-Static Void clipon()
+static void clipon()
 {
   m_clip(0L, 0L, (long)across, baseline - 1L);
 }
@@ -1200,7 +1200,7 @@ Static Void clipon()
 /*=                                              =*/
 /*================================================*/
 
-Static Void clipoff()
+static void clipoff()
 {
   m_noclip();
 }
@@ -1214,7 +1214,7 @@ Static Void clipoff()
 /*=                                              =*/
 /*================================================*/
 
-Static Void uerase(x1, y1, x2, y2)
+static void uerase(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   m_color((long)gg.color.backgr);
@@ -1230,7 +1230,7 @@ short x1, y1, x2, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void erase(x1, y1, x2, y2)
+static void erase(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   m_color((long)gg.color.backgr);
@@ -1246,7 +1246,7 @@ short x1, y1, x2, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void norabbits()
+static void norabbits()
 {
   short i;
 
@@ -1267,7 +1267,7 @@ Static Void norabbits()
 /*=                                              =*/
 /*================================================*/
 
-Static Void addrabbit()
+static void addrabbit()
 {
   short i, j, rx, ry;
   boolean nogood;
@@ -1318,7 +1318,7 @@ Static Void addrabbit()
 /*=                                              =*/
 /*================================================*/
 
-Static boolean hvline(x1, y1, x2, y2)
+static boolean hvline(x1, y1, x2, y2)
 short x1, y1, *x2, *y2;
 {
   boolean Result;
@@ -1348,7 +1348,7 @@ short x1, y1, *x2, *y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void fixxy(x, y)
+static void fixxy(x, y)
 short *x, *y;
 {
   *x = (*x + gg.xoff + gg.hscale) / gg.scale * gg.scale - gg.xoff;
@@ -1364,7 +1364,7 @@ short *x, *y;
 /*=                                              =*/
 /*================================================*/
 
-Static Void nocrosshair()
+static void nocrosshair()
 {
   chairflag2 = false;
 }
@@ -1378,7 +1378,7 @@ Static Void nocrosshair()
 /*=                                              =*/
 /*================================================*/
 
-Static Void crosshair(x, y)
+static void crosshair(x, y)
 short x, y;
 {
   chairx = x * gg.scale - gg.xoff;
@@ -1408,7 +1408,7 @@ short x, y;
 /*=                                              =*/
 /*================================================*/
 
-Static Void xorcursor()
+static void xorcursor()
 {
   long curcm;
   short cx0, cy0;
@@ -1523,7 +1523,7 @@ Static Void xorcursor()
 /*=                                              =*/
 /*================================================*/
 
-Static Void hidecursor()
+static void hidecursor()
 {
   if (cursorflag)
     xorcursor();
@@ -1532,7 +1532,7 @@ Static Void hidecursor()
 
 
 
-Static Void hidecursor_hook()
+static void hidecursor_hook()
 {
   if (!cursorhide)
     hidecursor();
@@ -1540,7 +1540,7 @@ Static Void hidecursor_hook()
 }
 
 
-Static Void unhidecursor_hook()
+static void unhidecursor_hook()
 {
   if (cursorhide)
     hidecursor();
@@ -1548,7 +1548,7 @@ Static Void unhidecursor_hook()
 }
 
 
-Static Void hidecursorrect_hook(x1, y1, x2, y2)
+static void hidecursorrect_hook(x1, y1, x2, y2)
 long x1, y1, x2, y2;
 {
   if (!cursorhide && x1 <= gg.cx_max && x2 >= gg.cx_min && y1 <= gg.cy_max &&
@@ -1569,7 +1569,7 @@ long x1, y1, x2, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawcursor(x, y)
+static void drawcursor(x, y)
 short x, y;
 {
   if (x != cursx || y != cursy || !cursorflag || cursortype != oldcursortype) {
@@ -1605,7 +1605,7 @@ short x, y;
 /*=                                              =*/
 /*================================================*/
 
-Static Void remcursor()
+static void remcursor()
 {
   prevcursorflag = cursorflag;
   if (cursorflag)
@@ -1623,7 +1623,7 @@ Static Void remcursor()
 /*=                                              =*/
 /*================================================*/
 
-Static Void restorecursor()
+static void restorecursor()
 {
   if (prevcursorflag != cursorflag)
     xorcursor();
@@ -1641,10 +1641,10 @@ Static Void restorecursor()
 /*=                                              =*/
 /*================================================*/
 
-Static Void refreditmode PV();
+static void refreditmode (void);
 
-Static Void log_setmode(s)
-Const Char *s;
+static void log_setmode(s)
+const char *s;
 
 
 {
@@ -1687,11 +1687,11 @@ Const Char *s;
 
 
 
-Static Void dounits(s, r)
-Char *s;
+static void dounits(s, r)
+char *s;
 double *r;
 {
-  Char ch;
+  char ch;
 
   if (*s == '\0')
     return;
@@ -1737,14 +1737,14 @@ double *r;
 
 
 
-Static Void readreal(s_, r)
-Char *s_;
+static void readreal(s_, r)
+char *s_;
 double *r;
 {
-  Char s[256];
+  char s[256];
   long i;
-  Char *STR1;
-  Char STR2[256];
+  char *STR1;
+  char STR2[256];
 
   strcpy(s, s_);
   if (!(*s != '\0' &&
@@ -1762,12 +1762,12 @@ double *r;
 
 
 
-Static Void strwordx(buf, wrd)
-Char *buf, *wrd;
+static void strwordx(buf, wrd)
+char *buf, *wrd;
 {
   short i;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
 
   strcpy(STR1, strltrim(strrtrim(strcpy(STR2, buf))));
   strcpy(buf, STR1);
@@ -1784,11 +1784,11 @@ Char *buf, *wrd;
 
 
 
-Static Void getword(buf, wrd)
-Char *buf, *wrd;
+static void getword(buf, wrd)
+char *buf, *wrd;
 {
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
 
   strcpy(STR1, strltrim(strrtrim(strcpy(STR2, buf))));
   strcpy(buf, STR1);
@@ -1802,11 +1802,11 @@ Char *buf, *wrd;
 
 
 
-Static long getint(s, def)
-Char *s;
+static long getint(s, def)
+char *s;
 long def;
 {
-  Char w[10];
+  char w[10];
   long i, j, sign;
   boolean valid;
   long FORLIM;
@@ -1834,8 +1834,8 @@ long def;
 
 
 
-Static Void pgetint(buf, i, def)
-Char *buf;
+static void pgetint(buf, i, def)
+char *buf;
 long *i, def;
 {
   *i = getint(buf, def);
@@ -1843,11 +1843,11 @@ long *i, def;
 
 
 
-Static double getreal(s, def)
-Char *s;
+static double getreal(s, def)
+char *s;
 double def;
 {
-  Char w[81];
+  char w[81];
   double r;
 
   getword(s, w);
@@ -1864,8 +1864,8 @@ double def;
 
 
 
-Static Void pgetreal(buf, r, def)
-Char *buf;
+static void pgetreal(buf, r, def)
+char *buf;
 double *r, def;
 {
   *r = getreal(buf, def);
@@ -1873,11 +1873,11 @@ double *r, def;
 
 
 
-Static Void getbool(buf, b)
-Char *buf;
+static void getbool(buf, b)
+char *buf;
 boolean *b;
 {
-  Char w[17];
+  char w[17];
 
   getword(buf, w);
   if (!strcmp(w, "ON") || !strcmp(w, "YES") || !strcmp(w, "Y") ||
@@ -1908,7 +1908,7 @@ boolean *b;
 /*=                                              =*/
 /*================================================*/
 
-Static Void sortshints(x, y)
+static void sortshints(x, y)
 short *x, *y;
 {
   short temp;
@@ -1930,7 +1930,7 @@ short *x, *y;
 
 /* new version by Tim Edwards, Dec 1996 */
 
-Static boolean insidegate(g, x, y)
+static boolean insidegate(g, x, y)
 log_grec *g;
 short x, y;
 {
@@ -1947,7 +1947,7 @@ short x, y;
   /* Modify x1 position for length of text on TO/FROM-type gates */
 
   if (WITH->flag.named && g->sig > 0) {
-     Char STR1[256];
+     char STR1[256];
      short xwid = m_strwidth(NULL, strrtrim(strcpy(STR1,
 	    gg.signaltab[g->sig - 1].name))) - NAMEGAP;
 
@@ -1984,7 +1984,7 @@ short x, y;
 /*=                                              =*/
 /*================================================*/
 
-Static Void unprobe()
+static void unprobe()
 {
   gg.probenode = NULL;
   gg.probegate = NULL;
@@ -2000,7 +2000,7 @@ Static Void unprobe()
 
 
 
-Static log_krec *peninkind(xx, yy)
+static log_krec *peninkind(xx, yy)
 short xx, yy;
 {
   log_krec *Result;
@@ -2019,7 +2019,7 @@ short xx, yy;
 
 
 
-Static Void testprobe(xx, yy)
+static void testprobe(xx, yy)
 short xx, yy;
 {
   log_grec *g;
@@ -2084,7 +2084,7 @@ short xx, yy;
 
 
 
-Static Void checkprobe(xx, yy)
+static void checkprobe(xx, yy)
 short xx, yy;
 {
   short x, y;
@@ -2120,18 +2120,18 @@ short xx, yy;
 
 
 
-Static Void parselabel(lbl, numattrs, attr)
+static void parselabel(lbl, numattrs, attr)
 na_strlist **lbl;
 short *numattrs;
 log_kattrrec **attr;
 {
   short j, j1, j2, j3, yy, maxx;
   na_strlist *l1, *l2, *l3, *attrnames;
-  Char buf[256];
+  char buf[256];
   boolean haveprec;
   log_kattrrec *WITH;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
   short FORLIM;
 
   j = 1;
@@ -2283,7 +2283,7 @@ log_kattrrec **attr;
 /* p2c: log.text, line 2200:
  * Note: Modification of string length may translate incorrectly [146] */
 	}
-	WITH->c = (Char *)Malloc(WITH->prec + 1L);
+	WITH->c = (char *)Malloc(WITH->prec + 1L);
 	strcpy(WITH->c, buf);
 	WITH->blnk = (*buf == '\0');
       } else if (WITH->dtype == 'A') {
@@ -2362,7 +2362,7 @@ log_kattrrec **attr;
   if (attrnames != NULL) {
     l1 = strlist_insert(lbl, "");
     l1->kind = '\001';
-    l1->value = (Anyptr)attrnames;
+    l1->value = (void *)attrnames;
   }
   FORLIM = *numattrs;
   for (j = 0; j < FORLIM; j++)
@@ -2374,7 +2374,7 @@ log_kattrrec **attr;
 
 
 
-Static Void stamp(i)
+static void stamp(i)
 long *i;
 {
   gg.curstamp++;
@@ -2384,9 +2384,9 @@ long *i;
 
 
 
-Static Void newtool(t, name)
+static void newtool(t, name)
 log_tool **t;
-Char *name;
+char *name;
 {
   log_tool *t2;
 
@@ -2397,12 +2397,12 @@ Char *name;
   (*t)->keep = false;
   (*t)->nostatus = false;
   (*t)->fname = NULL;
-  (*t)->comment = (Char *)Malloc(256);
+  (*t)->comment = (char *)Malloc(256);
   *(*t)->comment = '\0';
   (*t)->info = (na_long)0;
   (*t)->nlbl = NULL;
   (*t)->hlbl = NULL;
-  (*t)->shortname = (Char *)Malloc(33);
+  (*t)->shortname = (char *)Malloc(33);
   strcpy((*t)->shortname, name);
   stamp(&(*t)->netstamp);
   (*t)->deltatime = 0.0;
@@ -2419,16 +2419,16 @@ Char *name;
 
 
 
-Static log_tool *findtool(name_)
-Char *name_;
+static log_tool *findtool(name_)
+char *name_;
 {
   log_tool *Result;
-  Char name[17];
+  char name[17];
   log_tool *lp;
-  Char savefunc[17];
-  Char saveargs[256];
-  Char suffix[51];
-  Void (*proc) PP((log_action *act));
+  char savefunc[17];
+  char saveargs[256];
+  char suffix[51];
+  void (*proc) (log_action *act);
   boolean ready;
   cnfrec *cnfp;
 
@@ -2442,7 +2442,7 @@ Char *name_;
     newtool(&lp, name);
   if (!lp->ready) {
     sprintf(suffix, "LOG_%s_PROC", name);
-    ready = newci_findprocedure2(suffix, (Void(**) PV())(&proc));
+    ready = newci_findprocedure2(suffix, (void(**) (void))(&proc));
     if (gg.traceflag)
       fprintf(tracefile, "Findtool to load: %s -  %s.\n", suffix, lp->fname);
     if (!ready && lp->fname != NULL) {
@@ -2455,7 +2455,7 @@ Char *name_;
 	if (P_escapecode == -20)
 	  _Escape(P_escapecode);
       ENDTRY(try2);
-      ready = newci_findprocedure2(suffix, (Void(**) PV())(&proc));
+      ready = newci_findprocedure2(suffix, (void(**) (void))(&proc));
       if (gg.traceflag)
 	fprintf(tracefile, "Findtool, ready=%s\n", ready ? " TRUE" : "FALSE");
     }
@@ -2501,7 +2501,7 @@ Char *name_;
 
 
 
-Static Void calltool(t, act)
+static void calltool(t, act)
 log_tool *t;
 log_actionkinds act;
 {
@@ -2516,7 +2516,7 @@ log_actionkinds act;
 
 
 
-Static Void calltoolgate(g, act)
+static void calltoolgate(g, act)
 log_grec *g;
 log_actionkinds act;
 {
@@ -2526,7 +2526,7 @@ log_actionkinds act;
 
 
 
-Static Void calltoolnode(n, act)
+static void calltoolnode(n, act)
 log_nrec *n;
 log_actionkinds act;
 {
@@ -2536,7 +2536,7 @@ log_actionkinds act;
 
 
 
-Static Void calltoolkind(k, act)
+static void calltoolkind(k, act)
 log_krec *k;
 log_actionkinds act;
 {
@@ -2546,7 +2546,7 @@ log_actionkinds act;
 
 
 
-Static Void calltools(act)
+static void calltools(act)
 log_actionkinds act;
 {
   log_tool *tp;
@@ -2560,7 +2560,7 @@ log_actionkinds act;
 }
 
 
-Static Void callsimtools(act)
+static void callsimtools(act)
 log_actionkinds act;
 {
   log_tool *tp;
@@ -2576,11 +2576,11 @@ log_actionkinds act;
 
 
 
-Static Void send_general(sim, act)
+static void send_general(sim, act)
 log_tool *sim;
-Char *act;
+char *act;
 {
-  Char savefunc[17];
+  char savefunc[17];
 
   strcpy(savefunc, gg.genfunc);
   strcpy(gg.genfunc, act);
@@ -2590,11 +2590,11 @@ Char *act;
 
 
 
-Static Void send_gennode(n, act)
+static void send_gennode(n, act)
 log_nrec *n;
-Char *act;
+char *act;
 {
-  Char savefunc[17];
+  char savefunc[17];
 
   strcpy(savefunc, gg.genfunc);
   strcpy(gg.genfunc, act);
@@ -2603,11 +2603,11 @@ Char *act;
 }
 
 
-Static Void send_genkind(k, act)
+static void send_genkind(k, act)
 log_krec *k;
-Char *act;
+char *act;
 {
-  Char savefunc[17];
+  char savefunc[17];
 
   strcpy(savefunc, gg.genfunc);
   strcpy(gg.genfunc, act);
@@ -2616,11 +2616,11 @@ Char *act;
 }
 
 
-Static Void send_gengate(g, act)
+static void send_gengate(g, act)
 log_grec *g;
-Char *act;
+char *act;
 {
-  Char savefunc[17];
+  char savefunc[17];
 
   strcpy(savefunc, gg.genfunc);
   strcpy(gg.genfunc, act);
@@ -2630,11 +2630,11 @@ Char *act;
 
 
 
-Static Void send_all(act)
-Char *act;
+static void send_all(act)
+char *act;
 {
   log_tool *tp;
-  Char savefunc[17];
+  char savefunc[17];
 
   strcpy(savefunc, gg.genfunc);
   tp = gg.toolbase;
@@ -2649,11 +2649,11 @@ Char *act;
 }
 
 
-Static Void send_allnodes(act)
-Char *act;
+static void send_allnodes(act)
+char *act;
 {
   log_tool *tp;
-  Char savefunc[17];
+  char savefunc[17];
 
   strcpy(savefunc, gg.genfunc);
   tp = gg.toolbase;
@@ -2669,11 +2669,11 @@ Char *act;
 }
 
 
-Static Void send_allkinds(act)
-Char *act;
+static void send_allkinds(act)
+char *act;
 {
   log_tool *tp;
-  Char savefunc[17];
+  char savefunc[17];
 
   strcpy(savefunc, gg.genfunc);
   tp = gg.toolbase;
@@ -2689,11 +2689,11 @@ Char *act;
 }
 
 
-Static Void send_allgates(act)
-Char *act;
+static void send_allgates(act)
+char *act;
 {
   log_tool *tp;
-  Char savefunc[17];
+  char savefunc[17];
 
   strcpy(savefunc, gg.genfunc);
   tp = gg.toolbase;
@@ -2713,7 +2713,7 @@ Char *act;
 
 
 
-Static Void closetool(tp)
+static void closetool(tp)
 log_tool *tp;
 {
   if (tp->ready)
@@ -2723,7 +2723,7 @@ log_tool *tp;
 
 
 
-Static Void closetools()
+static void closetools()
 {
   log_tool *tp;
 
@@ -2736,7 +2736,7 @@ Static Void closetools()
 
 
 
-Static long glowcol(n, def)
+static long glowcol(n, def)
 log_nrec *n;
 long def;
 {
@@ -2749,7 +2749,7 @@ long def;
 
 
 
-Static Void resetmessages()
+static void resetmessages()
 {
   short opos;
 
@@ -2772,7 +2772,7 @@ Static Void resetmessages()
 /*=                                              =*/
 /*================================================*/
 
-Static Void clearscreen()
+static void clearscreen()
 {
   remcursor();
   m_noclip();
@@ -2789,7 +2789,7 @@ Static Void clearscreen()
 
 
 
-Static Void clearshowalpha()
+static void clearshowalpha()
 {
   if (onescreen)
     clearscreen();
@@ -2823,7 +2823,7 @@ Static Void clearshowalpha()
 /*=                                              =*/
 /*================================================*/
 
-Static Void show_events()
+static void show_events()
 {
   /*zEMBED
      char buf[30];
@@ -2851,13 +2851,13 @@ Static Void show_events()
 /*=                                              =*/
 /*================================================*/
 
-Static boolean pollkbd2()
+static boolean pollkbd2()
 {
   return (nk_keybufsize() != 0 || pushedbackkey != '\0');
 }
 
 
-Static Void pen()
+static void pen()
 {
 
 #define ALERTNESS 2 /* Time to get bored (in cs) */
@@ -2869,7 +2869,7 @@ Static Void pen()
   static int oldx, oldy;
   static long awake;
   long now; 
-  Char rval, gval, bval;
+  char rval, gval, bval;
 
 
   /* the following section improves idling behavior       */
@@ -2980,9 +2980,9 @@ Static Void pen()
     x = timers_sysclock() * 6 % 137 + 119;
 /* p2c: log.text, line 2863:
  * Note: Using % for possibly-negative arguments [317] */
-    rval = (Char)(x * rcolormap[cred] / 255);
-    gval = (Char)(x * gcolormap[cred] / 255);
-    bval = (Char)(x * bcolormap[cred] / 255);
+    rval = (char)(x * rcolormap[cred] / 255);
+    gval = (char)(x * gcolormap[cred] / 255);
+    bval = (char)(x * bcolormap[cred] / 255);
     m_vsetcolors((long)cred, 1L, (unsigned char *) &rval, 
 		 (unsigned char *) &gval, (unsigned char *) &bval);
   }
@@ -3007,7 +3007,7 @@ Static Void pen()
 /*=                                              =*/
 /*================================================*/
 
-Static boolean justtap()
+static boolean justtap()
 {
   long t0;
   short tx, ty;
@@ -3033,7 +3033,7 @@ Static boolean justtap()
 /*=                                              =*/
 /*================================================*/
 
-Static Char testkey2()
+static char testkey2()
 {
   if (pushedbackkey != '\0')
     return pushedbackkey;
@@ -3052,9 +3052,9 @@ Static Char testkey2()
 /*=                                              =*/
 /*================================================*/
 
-Static Char inkey2()
+static char inkey2()
 {
-  Char ch;
+  char ch;
 
   do {
   } while (!pollkbd2());
@@ -3080,17 +3080,17 @@ Static Char inkey2()
 }
 
 
-Static Void inkey3(ch)
-Char *ch;
+static void inkey3(ch)
+char *ch;
 {
   *ch = inkey2();
 }
 
 
-Static Char inkey4()
+static char inkey4()
 {
   /* undo CAPSLOCK key */
-  Char ch;
+  char ch;
 
   ch = inkey2();
   if (!nk_capslock)
@@ -3103,8 +3103,8 @@ Static Char inkey4()
 }
 
 
-Static Void ungetkey2(ch)
-Char ch;
+static void ungetkey2(ch)
+char ch;
 {
   pushedbackkey = ch;
 }
@@ -3117,9 +3117,9 @@ Char ch;
 /*=                                              =*/
 /*================================================*/
 
-Static Void waitforkey()
+static void waitforkey()
 {
-  Char ch;
+  char ch;
 
   while (pollkbd2())
     ch = inkey2();
@@ -3141,7 +3141,7 @@ Static Void waitforkey()
 /*=                                              =*/
 /*================================================*/
 
-Static boolean inbox(x, y, x1, y1)
+static boolean inbox(x, y, x1, y1)
 short x, y, x1, y1;
 {
   return (gg.t.x >= x && gg.t.y >= y && gg.t.x <= x + x1 && gg.t.y <= y + y1);
@@ -3156,7 +3156,7 @@ short x, y, x1, y1;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawvector2(v, x1, y1, x2, y2)
+static void drawvector2(v, x1, y1, x2, y2)
 log_vectorrec *v;
 long x1, y1, x2, y2;
 {
@@ -3244,7 +3244,7 @@ long x1, y1, x2, y2;
 }
 
 
-Static Void drawvector4(v, x1, y1, x2, y2, x3, y3, x4, y4)
+static void drawvector4(v, x1, y1, x2, y2, x3, y3, x4, y4)
 log_vectorrec *v;
 long x1, y1, x2, y2, x3, y3, x4, y4;
 {
@@ -3275,13 +3275,13 @@ long x1, y1, x2, y2, x3, y3, x4, y4;
 #define big2            "0.,\000123-456\000789 "
 
 
-Static Void drawtext(v, scale, rot, xx, yy)
+static void drawtext(v, scale, rot, xx, yy)
 log_vectorrec *v;
 long scale, rot, xx, yy;
 {
   long sc, i, j, tx, ty;
-  Char mode;
-  Char buf[256];
+  char mode;
+  char buf[256];
   long FORLIM;
 
   sc = v->tsize * scale;
@@ -3322,23 +3322,23 @@ long scale, rot, xx, yy;
 	case 'P':
 	  j = strposc("0.,+123-456*789/E()^", buf[i - 1], 1L);
 	  if (j > 0)
-	    buf[i - 1] = (Char)(j + 147);
+	    buf[i - 1] = (char)(j + 147);
 	  break;
 
 	case 'B':
 	  j = strposc("0.,+123-456*789/\0()^ABCDEFGHIJKLMNOPQRSTUVWXYZ",
 		      toupper(buf[i - 1]), 1L);
 	  if (j > 20)
-	    buf[i - 1] = (Char)(j + 147);
+	    buf[i - 1] = (char)(j + 147);
 	  else if (j > 0)
-	    buf[i - 1] = (Char)(j + 127);
+	    buf[i - 1] = (char)(j + 127);
 	  break;
 
 	case 'O':
 	  j = strposc("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
 		      toupper(buf[i - 1]), 1L);
 	  if (j > 0)
-	    buf[i - 1] = (Char)(j + 213);
+	    buf[i - 1] = (char)(j + 213);
 	  break;
 	}
 	i++;
@@ -3387,11 +3387,11 @@ long scale, rot, xx, yy;
     for (i = 0; i < FORLIM; i++) {
       j = strposc(big1, v->sp[i], 1L);
       if (j <= 20)
-	buf[i] = (Char)(j + 127);
+	buf[i] = (char)(j + 127);
       else if (j <= 46)
-	buf[i] = (Char)(j + 147);
+	buf[i] = (char)(j + 147);
       else if (j <= 72)
-	buf[i] = (Char)(j + 121);
+	buf[i] = (char)(j + 121);
       else
 	buf[i] = ' ';
     }
@@ -3424,7 +3424,7 @@ long scale, rot, xx, yy;
   for (i = 0; i < FORLIM; i++) {
     j = strposc(big2, v->sp[i], 1L);
     if (j <= 15)
-      buf[i] = (Char)(j + 193);
+      buf[i] = (char)(j + 193);
     else
       buf[i] = ' ';
   }
@@ -3453,7 +3453,7 @@ long scale, rot, xx, yy;
 
 
 
-Static Void plaindrawgatec(x, y, g, c)
+static void plaindrawgatec(x, y, g, c)
 short x, y, g, c;
 {
   short i, z, rxx, rxy, ryx, ryy;
@@ -3619,7 +3619,7 @@ short x, y, g, c;
 
 
 
-Static Void udrawgatec(x, y, g, c)
+static void udrawgatec(x, y, g, c)
 short x, y, g, c;
 {
   short i, z, rxx, rxy, ryx, ryy;
@@ -3737,7 +3737,7 @@ short x, y, g, c;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawgatedotsc(x, y, g, c)
+static void drawgatedotsc(x, y, g, c)
 short x, y, g, c;
 {
   short i, z, rxx, rxy, ryx, ryy;
@@ -3767,7 +3767,7 @@ short x, y, g, c;
 }
 
 
-Static Void drawgatec(x, y, g, c)
+static void drawgatec(x, y, g, c)
 short x, y, g, c;
 {
   short i, xx, yy, z, rxx, rxy, ryx, ryy;
@@ -3932,11 +3932,11 @@ short x, y, g, c;
 
 
 
-Static Void signallabel(x, y, gtype, sig, c)
+static void signallabel(x, y, gtype, sig, c)
 short x, y, gtype, sig, c;
 {
   log_krec *k;
-  Char STR1[256];
+  char STR1[256];
 
   k = kind[(gtype & (log_kindoffset - 1)) - 1];
   if (!(sig != 0 && k->flag.named))
@@ -3953,7 +3953,7 @@ short x, y, gtype, sig, c;
 
 
 
-Static Void gsignallabel(x, y, g, c)
+static void gsignallabel(x, y, g, c)
 short x, y;
 log_grec *g;
 short c;
@@ -3966,12 +3966,12 @@ short c;
 typedef enum {inside,north,east,south,west} placement;
 
 
-Static Void drawpnums(g, c)
+static void drawpnums(g, c)
 log_grec *g;
 short c;
 {
   short rxx, rxy, ryx, ryy, i, j, k;
-  Char s[7];
+  char s[7];
   log_krec *WITH;
   short FORLIM, FORLIM1;
   int tx,ty,ex,ey;
@@ -4040,10 +4040,10 @@ short c;
 #undef totab
 
 
-Static Void setscale PP((short s));
+static void setscale (short s);
 
 
-Static Void kdrawgatec(i, c)
+static void kdrawgatec(i, c)
 short i, c;
 {
   short x, y;
@@ -4073,7 +4073,7 @@ short i, c;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawgatexc(g, c)
+static void drawgatexc(g, c)
 log_grec *g;
 short c;
 {
@@ -4087,7 +4087,7 @@ short c;
 }
 
 
-Static Void drawgatex(g)
+static void drawgatex(g)
 log_grec *g;
 {
   drawgatexc(g, gg.color.gate);
@@ -4095,7 +4095,7 @@ log_grec *g;
 
 
 
-Static Void setdimgate(g, dim)
+static void setdimgate(g, dim)
 log_grec *g;
 boolean dim;
 {
@@ -4130,7 +4130,7 @@ boolean dim;
 /*=                                              =*/
 /*================================================*/
 
-Static Void eragate(g)
+static void eragate(g)
 log_grec *g;
 {
   log_grec *g1, *g2;
@@ -4172,7 +4172,7 @@ log_grec *g;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawsolderc(x, y, c)
+static void drawsolderc(x, y, c)
 short x, y, c;
 {
   if (!showsolder)
@@ -4209,7 +4209,7 @@ short x, y, c;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawtransc(x, y, c)
+static void drawtransc(x, y, c)
 short x, y, c;
 {
   if (!vlsi)
@@ -4231,7 +4231,7 @@ short x, y, c;
 /*=                                              =*/
 /*================================================*/
 
-Static Void eralabel(l)
+static void eralabel(l)
 log_lrec *l;
 {
   m_color((long)gg.color.backgr);
@@ -4249,7 +4249,7 @@ log_lrec *l;
 /*=                                              =*/
 /*================================================*/
 
-Static Void xorlabel(x, y, l)
+static void xorlabel(x, y, l)
 short x, y;
 log_lrec *l;
 {
@@ -4270,7 +4270,7 @@ log_lrec *l;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawboxc0(x1, y1, x2, y2, c)
+static void drawboxc0(x1, y1, x2, y2, c)
 short x1, y1, x2, y2, c;
 {
   m_color((long)c);
@@ -4280,7 +4280,7 @@ short x1, y1, x2, y2, c;
 }
 
 
-Static Void drawboxc(b, c)
+static void drawboxc(b, c)
 log_brec *b;
 short c;
 {
@@ -4295,7 +4295,7 @@ short c;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawmarkersc(c)
+static void drawmarkersc(c)
 short c;
 {
   clipon();
@@ -4319,7 +4319,7 @@ short c;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawnodec(n, c)
+static void drawnodec(n, c)
 log_nrec *n;
 short c;
 {
@@ -4391,7 +4391,7 @@ short c;
 /*=                                              =*/
 /*================================================*/
 
-Static Void drawnode(n)
+static void drawnode(n)
 log_nrec *n;
 {
   drawnodec(n, -1);
@@ -4405,10 +4405,10 @@ log_nrec *n;
 /*=                                              =*/
 /*================================================*/
 
-Static boolean pageempty PP((int pg));
+static boolean pageempty (int pg);
 
 
-Static Void refrpagedisp()
+static void refrpagedisp()
 {
   short num;
 
@@ -4433,7 +4433,7 @@ Static Void refrpagedisp()
 /*=                                              =*/
 /*================================================*/
 
-Static Void refreditmode()
+static void refreditmode()
 {
   hidecursor();
   m_color((long)gg.color.backgr);
@@ -4472,7 +4472,7 @@ Static Void refreditmode()
 /*=                                              =*/
 /*================================================*/
 
-Static Void refrbaseline(always)
+static void refrbaseline(always)
 boolean always;
 {
   short c;
@@ -4506,7 +4506,7 @@ boolean always;
 /*=                                              =*/
 /*================================================*/
 
-Static Void refresh()
+static void refresh()
 {
   long x1, y1, x2, y2;
   log_grec *g;
@@ -4663,7 +4663,7 @@ Static Void refresh()
 /*=                                              =*/
 /*================================================*/
 
-Static Void refreshsoon()
+static void refreshsoon()
 {
   refrtimer0 = refrdelay;
   refrtimer = refrdelay;
@@ -4679,8 +4679,8 @@ Static Void refreshsoon()
 
 
 
-Static Void message(msg)
-Char *msg;
+static void message(msg)
+char *msg;
 {
   na_strlist *l1;
 
@@ -4709,8 +4709,8 @@ Char *msg;
 
 
 
-Static Void vmessage(msg)
-Char *msg;
+static void vmessage(msg)
+char *msg;
 {
   na_strlist *l1;
 
@@ -4729,11 +4729,11 @@ Char *msg;
 
 
 
-Static Void vmessageflag(msg, b)
-Char *msg;
+static void vmessageflag(msg, b)
+char *msg;
 boolean b;
 {
-  Char STR1[256];
+  char STR1[256];
 
   if (b) {
     sprintf(STR1, "%sON", msg);
@@ -4746,8 +4746,8 @@ boolean b;
 
 
 
-Static Void tracemessage(msg)
-Char *msg;
+static void tracemessage(msg)
+char *msg;
 {
   if (!gg.traceflag)
     return;
@@ -4773,8 +4773,8 @@ Char *msg;
 
 
 
-Static Void dumpmessage(msg)
-Char *msg;
+static void dumpmessage(msg)
+char *msg;
 {
   if (*dumpfname == '\0')
     return;
@@ -4792,7 +4792,7 @@ Char *msg;
 
 
 
-Static Void closedump()
+static void closedump()
 {
   if (gg.dumpopen) {
     TRY(try4);
@@ -4809,7 +4809,7 @@ Static Void closedump()
 
 
 
-Static Void closetrace()
+static void closetrace()
 {
   if (gg.traceopen) {
     TRY(try5);
@@ -4826,10 +4826,10 @@ Static Void closetrace()
 
 
 
-Static Void setdumpname(name_)
-Char *name_;
+static void setdumpname(name_)
+char *name_;
 {
-  Char name[256];
+  char name[256];
 
   strcpy(name, name_);
   newci_fixfname(name, "text", "");
@@ -4839,10 +4839,10 @@ Char *name_;
 
 
 
-Static Void settracename(name_)
-Char *name_;
+static void settracename(name_)
+char *name_;
 {
-  Char name[256];
+  char name[256];
 
   strcpy(name, name_);
   newci_fixfname(name, "text", "");
@@ -4854,7 +4854,7 @@ Char *name_;
 
 
 
-Static Void closedumpfiles()
+static void closedumpfiles()
 {
   closedump();
   closetrace();
@@ -4870,7 +4870,7 @@ Static Void closedumpfiles()
 /*=                                              =*/
 /*================================================*/
 
-Static Void refrmenu()
+static void refrmenu()
 {
   short i, FORLIM;
 
@@ -4902,7 +4902,7 @@ Static Void refrmenu()
 
 
 
-Static Void beginbottom()
+static void beginbottom()
 {
   remcursor();
   clipoff();
@@ -4920,7 +4920,7 @@ Static Void beginbottom()
 
 
 
-Static Void endbottom()
+static void endbottom()
 {
   remcursor();
   bottomcount--;
@@ -4949,7 +4949,7 @@ Static Void endbottom()
 /*=                                              =*/
 /*================================================*/
 
-Static Void beginerror()
+static void beginerror()
 {
   beginbottom();
   strlist_empty(&thingstodo);
@@ -4965,7 +4965,7 @@ Static Void beginerror()
 /*=                                              =*/
 /*================================================*/
 
-Static Void enderror()
+static void enderror()
 {
   printf("  Press any key to continue.");
   m_alpha_on();
@@ -4982,7 +4982,7 @@ Static Void enderror()
 /*=                                              =*/
 /*================================================*/
 
-Static Void refrscreen1()
+static void refrscreen1()
 {
   m_colormode((long)m_normal);
   m_noclip();
@@ -5004,7 +5004,7 @@ Static Void refrscreen1()
 /*=                                              =*/
 /*================================================*/
 
-Static Void refrscreen()
+static void refrscreen()
 {
   gg.showpage = gg.curpage;
   bottomcount = 0;
@@ -5019,7 +5019,7 @@ Static Void refrscreen()
 
 
 
-Static Void resize_screen()
+static void resize_screen()
 {
   initscreen2();
   refrscreen();
@@ -5031,7 +5031,7 @@ Static Void resize_screen()
 
 
 
-Static Void chpage(pg)
+static void chpage(pg)
 short pg;
 {
   log_regrec *r;
@@ -5046,7 +5046,7 @@ short pg;
 }
 
 
-Static Void chpageplace(pg, x1, y1, x2, y2)
+static void chpageplace(pg, x1, y1, x2, y2)
 short pg, x1, y1, x2, y2;
 {
   log_regrec *r;
@@ -5067,7 +5067,7 @@ short pg, x1, y1, x2, y2;
 
 
 
-Static boolean pageempty(pg)
+static boolean pageempty(pg)
 short pg;
 {
   return (gg.gbase[pg - 1] == NULL && gg.hwbase[pg - 1] == NULL &&
@@ -5076,14 +5076,14 @@ short pg;
 }
 
 
-Static boolean pagenull(pg)
+static boolean pagenull(pg)
 short pg;
 {
   return (pageempty(pg) && gg.pageregions[pg - 1] == NULL);
 }
 
 
-Static boolean pagechanged(pg)
+static boolean pagechanged(pg)
 short pg;
 {
   return (gg.pagechanged[pg - 1] && !pageempty(pg));
@@ -5091,7 +5091,7 @@ short pg;
 
 
 
-Static boolean anychanged()
+static boolean anychanged()
 {
   short i;
 
@@ -5107,7 +5107,7 @@ Static boolean anychanged()
 
 
 
-Static Void reportnodeconflict(n)
+static void reportnodeconflict(n)
 log_nrec *n;
 {
   if (n->conflict || !conflictenbl)
@@ -5123,7 +5123,7 @@ log_nrec *n;
 
 
 
-Static Void reportgateconflict(g)
+static void reportgateconflict(g)
 log_grec *g;
 {
   if (g->conflict || !conflictenbl)
@@ -5143,7 +5143,7 @@ log_grec *g;
 
 
 
-Static Void drawhistdivisions(x1, x2)
+static void drawhistdivisions(x1, x2)
 short x1, x2;
 {
   short x, y;
@@ -5164,7 +5164,7 @@ short x1, x2;
 
 
 
-Static Void historypointx(ht, x)
+static void historypointx(ht, x)
 log_htrec *ht;
 short *x;
 {
@@ -5182,7 +5182,7 @@ short *x;
 
 
 
-Static Void historyvaluey(hn, value, outval, y)
+static void historyvaluey(hn, value, outval, y)
 log_hnrec *hn;
 double value, *outval;
 short *y;
@@ -5202,7 +5202,7 @@ short *y;
 
 
 
-Static Void historypointy(hn, ht, y)
+static void historypointy(hn, ht, y)
 log_hnrec *hn;
 log_htrec *ht;
 short *y;
@@ -5215,10 +5215,10 @@ short *y;
 
 
 
-Static Void getnodeval(n, val, opts)
+static void getnodeval(n, val, opts)
 log_nrec *n;
 double *val;
-Char *opts;
+char *opts;
 {
   gg.actval = 0.0;
   strcpy(gg.actstr, opts);
@@ -5240,7 +5240,7 @@ Char *opts;
 /*=                                              =*/
 /*================================================*/
 
-Static Void pass()
+static void pass()
 {
   log_grec *g, *g1, *g2;
   log_nrec *n, *n1, *n2;
@@ -5446,8 +5446,8 @@ Static Void pass()
  * Note: Suspicious mixture of sizes in NA_NEW [173] */
 
           ht = (log_htrec *)Malloc(sizeof(log_htrec) -
-                                  log_million * sizeof(Anyptr) +
-                                  hncount * sizeof(Anyptr));
+                                  log_million * sizeof(void *) +
+                                  hncount * sizeof(void *));
 
 	  ht->next = NULL;
 	  ht->time = gg.time;
@@ -5648,7 +5648,7 @@ Static Void pass()
 
 
 
-Static Void clearconflicts(tool)
+static void clearconflicts(tool)
 log_tool *tool;
 {
   log_grec *g;
@@ -5673,7 +5673,7 @@ log_tool *tool;
 
 
 
-Static short getsignal PP((int d, Char *n));
+static short getsignal (int d, char *n);
 
 
 
@@ -5685,7 +5685,7 @@ Static short getsignal PP((int d, Char *n));
 /*=                                              =*/
 /*================================================*/
 
-Static Void newhw(hw)
+static void newhw(hw)
 log_hwrec **hw;
 {
   *hw = (log_hwrec *)Malloc(sizeof(log_hwrec));
@@ -5705,7 +5705,7 @@ log_hwrec **hw;
 /*=                                              =*/
 /*================================================*/
 
-Static Void disphw(hw)
+static void disphw(hw)
 log_hwrec **hw;
 {
   log_hwrec *hw1;
@@ -5739,7 +5739,7 @@ log_hwrec **hw;
 /*=                                              =*/
 /*================================================*/
 
-Static Void newvw(vw)
+static void newvw(vw)
 log_vwrec **vw;
 {
   *vw = (log_vwrec *)Malloc(sizeof(log_vwrec));
@@ -5759,7 +5759,7 @@ log_vwrec **vw;
 /*=                                              =*/
 /*================================================*/
 
-Static Void dispvw(vw)
+static void dispvw(vw)
 log_vwrec **vw;
 {
   log_vwrec *vw1;
@@ -5793,7 +5793,7 @@ log_vwrec **vw;
 /*=                                              =*/
 /*================================================*/
 
-Static Void newsolder(s)
+static void newsolder(s)
 log_srec **s;
 {
   *s = (log_srec *)Malloc(sizeof(log_srec));
@@ -5817,7 +5817,7 @@ log_srec **s;
 /*=                                              =*/
 /*================================================*/
 
-Static Void dispsolder(s)
+static void dispsolder(s)
 log_srec **s;
 {
   log_srec *s1;
@@ -5851,7 +5851,7 @@ log_srec **s;
 /*=                                              =*/
 /*================================================*/
 
-Static Void linkgate(g)
+static void linkgate(g)
 log_grec **g;
 {
   (*g)->next = gg.gbase[gg.curpage - 1];
@@ -5865,7 +5865,7 @@ log_grec **g;
 
 
 
-Static Void newattrs(gattr, numattrs, kattr)
+static void newattrs(gattr, numattrs, kattr)
 log_gattrrec **gattr;
 short numattrs;
 log_kattrrec *kattr;
@@ -5889,7 +5889,7 @@ log_kattrrec *kattr;
       break;
 
     case 'C':
-      (*gattr)[i].c = (Char *)Malloc(kattr[i].prec + 1L);
+      (*gattr)[i].c = (char *)Malloc(kattr[i].prec + 1L);
       strcpy((*gattr)[i].c, kattr[i].c);
       break;
 
@@ -5912,7 +5912,7 @@ log_kattrrec *kattr;
 
 
 
-Static Void disposeattrs(gattr, numattrs, kattr)
+static void disposeattrs(gattr, numattrs, kattr)
 log_gattrrec **gattr;
 short numattrs;
 log_kattrrec *kattr;
@@ -5936,7 +5936,7 @@ log_kattrrec *kattr;
 
 
 
-Static Void copyattrs(gattr, oldattr, numattrs, kattr)
+static void copyattrs(gattr, oldattr, numattrs, kattr)
 log_gattrrec **gattr, *oldattr;
 short numattrs;
 log_kattrrec *kattr;
@@ -5950,7 +5950,7 @@ log_kattrrec *kattr;
     switch (kattr[i].dtype) {
 
     case 'C':
-      (*gattr)[i].c = (Char *)Malloc(kattr[i].prec + 1L);
+      (*gattr)[i].c = (char *)Malloc(kattr[i].prec + 1L);
       strcpy((*gattr)[i].c, oldattr[i].c);
       break;
 
@@ -5971,7 +5971,7 @@ log_kattrrec *kattr;
 /*=                                              =*/
 /*================================================*/
 
-Static Void newgptr(g)
+static void newgptr(g)
 log_grec **g;
 {
   if (freegate == NULL)
@@ -5983,13 +5983,13 @@ log_grec **g;
 }
 
 
-Static Void newgate2(g, gt, sig, attrs)
+static void newgate2(g, gt, sig, attrs)
 log_grec **g;
 short gt, sig;
 log_gattrrec *attrs;
 {
   short i;
-  Char name[256];
+  char name[256];
 
   newgptr(g);
   (*g)->g = gt;
@@ -6028,7 +6028,7 @@ log_gattrrec *attrs;
 
 
 
-Static Void newgate(g, gt)
+static void newgate(g, gt)
 log_grec **g;
 short gt;
 {
@@ -6045,7 +6045,7 @@ short gt;
 /*=                                              =*/
 /*================================================*/
 
-Static Void copygate(old, g)
+static void copygate(old, g)
 log_grec *old, **g;
 {
   long i, FORLIM;
@@ -6081,7 +6081,7 @@ log_grec *old, **g;
 /*=                                              =*/
 /*================================================*/
 
-Static Void unlkgate(g)
+static void unlkgate(g)
 log_grec **g;
 {
   log_grec *g1;
@@ -6106,7 +6106,7 @@ log_grec **g;
 /*=                                              =*/
 /*================================================*/
 
-Static Void disposegptr(g)
+static void disposegptr(g)
 log_grec **g;
 {
   (*g)->next = freegate;
@@ -6117,7 +6117,7 @@ log_grec **g;
 #define rtn             "DISPOSEGATE"
 
 
-Static Void disposegate(g)
+static void disposegate(g)
 log_grec **g;
 {
   log_grec *g1, *g2;
@@ -6155,7 +6155,7 @@ log_grec **g;
 /*=                                              =*/
 /*================================================*/
 
-Static Void linklabel(l)
+static void linklabel(l)
 log_lrec *l;
 {
   l->next = gg.lbase[gg.curpage - 1];
@@ -6164,7 +6164,7 @@ log_lrec *l;
 }
 
 
-Static Void newlabel(l)
+static void newlabel(l)
 log_lrec **l;
 {
   *l = (log_lrec *)Malloc(sizeof(log_lrec));
@@ -6180,7 +6180,7 @@ log_lrec **l;
 /*=                                              =*/
 /*================================================*/
 
-Static Void unlinklabel(l)
+static void unlinklabel(l)
 log_lrec *l;
 {
   log_lrec *l1;
@@ -6197,7 +6197,7 @@ log_lrec *l;
 }
 
 
-Static Void displabel(l)
+static void displabel(l)
 log_lrec **l;
 {
   unlinklabel(*l);
@@ -6212,7 +6212,7 @@ log_lrec **l;
 /*=                                              =*/
 /*================================================*/
 
-Static Void linkbox(b)
+static void linkbox(b)
 log_brec *b;
 {
   b->next = gg.bbase[gg.curpage - 1];
@@ -6221,7 +6221,7 @@ log_brec *b;
 }
 
 
-Static Void newbox(b)
+static void newbox(b)
 log_brec **b;
 {
   *b = (log_brec *)Malloc(sizeof(log_brec));
@@ -6237,7 +6237,7 @@ log_brec **b;
 /*=                                              =*/
 /*================================================*/
 
-Static Void unlinkbox(b)
+static void unlinkbox(b)
 log_brec *b;
 {
   log_brec *b1;
@@ -6254,7 +6254,7 @@ log_brec *b;
 }
 
 
-Static Void dispbox(b)
+static void dispbox(b)
 log_brec **b;
 {
   unlinkbox(*b);
@@ -6267,7 +6267,7 @@ log_brec **b;
 
 
 
-Static Void defsimulator(act)
+static void defsimulator(act)
 log_action *act;
 {
   switch (act->action) {
@@ -6282,10 +6282,10 @@ log_action *act;
 
 
 
-Static log_tool *findsimtype(st)
+static log_tool *findsimtype(st)
 uchar st;
 {
-  Char simname[17];
+  char simname[17];
   log_tool *stp;
   boolean rdy;
 
@@ -6329,7 +6329,7 @@ uchar st;
 /*=                                              =*/
 /*================================================*/
 
-Static Void newnptr(n)
+static void newnptr(n)
 log_nrec **n;
 {
   if (freenode == NULL)
@@ -6341,7 +6341,7 @@ log_nrec **n;
 }
 
 
-Static Void newnode(n, st)
+static void newnode(n, st)
 log_nrec **n;
 uchar st;
 {
@@ -6370,7 +6370,7 @@ uchar st;
 
 
 
-Static Void dumpconflicts()
+static void dumpconflicts()
 {
   /*no longer needed (I hope!)*/
   log_grec *g;
@@ -6407,7 +6407,7 @@ Static Void dumpconflicts()
 /*=                                              =*/
 /*================================================*/
 
-Static Void copynode(old, n)
+static void copynode(old, n)
 log_nrec *old, **n;
 {
   newnptr(n);
@@ -6435,7 +6435,7 @@ log_nrec *old, **n;
 /*=                                              =*/
 /*================================================*/
 
-Static Void disposenptr(n)
+static void disposenptr(n)
 log_nrec **n;
 {
   (*n)->next = freenode;
@@ -6446,7 +6446,7 @@ log_nrec **n;
 #define rtn             "DISPNODE"
 
 
-Static Void disposenode(n)
+static void disposenode(n)
 log_nrec **n;
 {
   log_nrec *n1, *n2;
@@ -6493,7 +6493,7 @@ log_nrec **n;
 
 
 
-Static boolean nodeexists(n)
+static boolean nodeexists(n)
 log_nrec *n;
 {
   log_nrec *n1;
@@ -6506,7 +6506,7 @@ log_nrec *n;
 
 
 
-Static Void newnoderef(n, st, ref)
+static void newnoderef(n, st, ref)
 log_nrec **n;
 uchar st;
 long ref;
@@ -6517,7 +6517,7 @@ long ref;
 
 
 
-Static log_nrec *refnode(n)
+static log_nrec *refnode(n)
 log_nrec *n;
 {
   if (n == NULL)
@@ -6533,7 +6533,7 @@ log_nrec *n;
 
 
 
-Static Void unrefnode(n)
+static void unrefnode(n)
 log_nrec **n;
 {
   if (*n == NULL)
@@ -6555,7 +6555,7 @@ log_nrec **n;
 
 
 
-Static Void switchnode(n, n2)
+static void switchnode(n, n2)
 log_nrec **n, *n2;
 {
   if (*n != n2) {
@@ -6565,7 +6565,7 @@ log_nrec **n, *n2;
 }
 
 
-Static Void purgesignaltab()
+static void purgesignaltab()
 {
   short i, pg;
   log_nrec *n1;
@@ -6643,7 +6643,7 @@ Static Void purgesignaltab()
 /*=                                              =*/
 /*================================================*/
 
-Static Void garbagecoll()
+static void garbagecoll()
 {
   log_nrec *n, *n1;
   log_grec *g;
@@ -6709,13 +6709,13 @@ Static Void garbagecoll()
 /*=                                              =*/
 /*================================================*/
 
-Static short getsignal(d, n_)
+static short getsignal(d, n_)
 short d;
-Char *n_;
+char *n_;
 {
-  Char n[256];
+  char n[256];
   short i;
-  Char STR1[256], STR2[256];
+  char STR1[256], STR2[256];
   short FORLIM;
   log_sigrec *WITH;
 
@@ -6758,8 +6758,8 @@ Char *n_;
 
 
 
-Static Void getsigname(name, sig)
-Char *name;
+static void getsigname(name, sig)
+char *name;
 log_sigrec **sig;
 {
   short i;
@@ -6782,7 +6782,7 @@ log_sigrec **sig;
 /*=                                              =*/
 /*================================================*/
 
-Static Void setscale(s)
+static void setscale(s)
 short s;
 {
   zoom = s;
@@ -6799,7 +6799,7 @@ short s;
 /*=                                              =*/
 /*================================================*/
 
-Static Void newpage(p)
+static void newpage(p)
 short p;
 {
   short i;
@@ -6839,7 +6839,7 @@ short p;
 
 
 
-Static Void setupregion(r, pagenum)
+static void setupregion(r, pagenum)
 log_regrec **r;
 short pagenum;
 {
@@ -6885,8 +6885,8 @@ short pagenum;
 /*=                                              =*/
 /*================================================*/
 
-Static Char *colorname(Result, c)
-Char *Result;
+static char *colorname(Result, c)
+char *Result;
 short c;
 {
   if (c == log_wcol_normal)
@@ -6914,7 +6914,7 @@ short c;
 /*=                                              =*/
 /*================================================*/
 
-Static Void dumpnodes()
+static void dumpnodes()
 {
   log_nrec *n, *n1;
   log_hwrec *hw;
@@ -6925,7 +6925,7 @@ Static Void dumpnodes()
   timerec timevar;
   daterec datevar;
   boolean savebool;
-  Char STR3[9];
+  char STR3[9];
   short FORLIM;
   log_krec *WITH;
 
@@ -7079,10 +7079,10 @@ Static Void dumpnodes()
 /*=                                              =*/
 /*================================================*/
 
-Static Void gethelp(s)
-Char *s;
+static void gethelp(s)
+char *s;
 {  
-   Char cmdline[256];
+   char cmdline[256];
    char *pager;
   
    vmessage("Starting an xterm for help");
@@ -7108,15 +7108,15 @@ Char *s;
 /*=                                              =*/
 /*================================================*/
 
-Static Void readlnpass(s, mode)
-Char *s;
+static void readlnpass(s, mode)
+char *s;
 short mode;
 {
   uchar ch;
   short i, xleft, oxleft;
   long x, y;
   boolean redraw, starting;
-  Char STR1[256];
+  char STR1[256];
 
   m_alpha_on();
   if (mode != 3)   /*mode 0: normal*/
@@ -7199,14 +7199,14 @@ short mode;
 
 
 
-Static Void dofunction PV();
+static void dofunction (void);
 
 
-Static Void assertfunc PP((Char *name));
+static void assertfunc (char *name);
 
 
 
-Static Void clearfunc()
+static void clearfunc()
 {
   if (doingcnffunction)
     *gg.func = '\0';
@@ -7216,7 +7216,7 @@ Static Void clearfunc()
 
 
 
-Static Void refrfunc()
+static void refrfunc()
 {
   if (gg.initdone && !doingcnffunction)
     assertfunc("REFR");
@@ -7226,7 +7226,7 @@ Static Void refrfunc()
 
 
 
-Static Void zoomto(z)
+static void zoomto(z)
 short z;
 {
   short s0, i, FORLIM;
@@ -7249,9 +7249,9 @@ short z;
 
 
 
-Static Void scroll()
+static void scroll()
 {
-  Char ch, TEMP;
+  char ch, TEMP;
 
   if (strcmp(gg.func, "REFR"))
     return;
@@ -7272,9 +7272,9 @@ Static Void scroll()
 
 
 
-Static Void doimmedcnffunction()
+static void doimmedcnffunction()
 {
-  Char STR1[256], STR2[256];
+  char STR1[256], STR2[256];
 
   if (*gg.func == '\0')
     return;
@@ -7434,17 +7434,17 @@ Static Void doimmedcnffunction()
 
 
 
-Static Void doimmedfunction()
+static void doimmedfunction()
 {
   log_tool *tp;
-  Char cmd[256];
+  char cmd[256];
   na_strlist *l1;
 
   if (*gg.func != '\0') {
     l1 = strlist_find(commandlist, gg.func);
     if (l1 != NULL) {
-      if (*(Char *)l1->value != '\0') {
-	tp = findtool((Char *)l1->value);
+      if (*(char *)l1->value != '\0') {
+	tp = findtool((char *)l1->value);
 	if (tp->ready)
 	  strlist_delete(&commandlist, l1);
       }
@@ -7580,11 +7580,11 @@ Static Void doimmedfunction()
 
 
 
-Static Void assertfunc(name_)
-Char *name_;
+static void assertfunc(name_)
+char *name_;
 {
-  Char name[256];
-  Char cmd[17];
+  char name[256];
+  char cmd[17];
 
   strcpy(name, name_);
   remcursor();
@@ -7617,14 +7617,14 @@ Char *name_;
 /*=                                              =*/
 /*================================================*/
 
-Static Void trykbd()
+static void trykbd()
 {
   long t;
   boolean moving;
-  Char ch;
+  char ch;
   macrorec *mp;
   na_strlist *todo;
-  Char TEMP;
+  char TEMP;
 
   if (gg.t.near_ && !gg.t0.near_ && gg.showpage >= 0) {
     m_graphics_on();
@@ -7722,7 +7722,7 @@ Static Void trykbd()
 
 
 
-Static Void trykbdscroll()
+static void trykbdscroll()
 {
   immedscroll = true;
   trykbd();
@@ -7742,7 +7742,7 @@ Static Void trykbdscroll()
 /*=                                              =*/
 /*================================================*/
 
-Static Void closergate(x, y)
+static void closergate(x, y)
 short x, y;
 {
   if (gg.textinvisible)
@@ -7792,7 +7792,7 @@ short x, y;
 /*=                                              =*/
 /*================================================*/
 
-Static Void closerwire(x, y)
+static void closerwire(x, y)
 short x, y;
 {
   if (gg.invisible || gg.showconflicts) {
@@ -7825,7 +7825,7 @@ short x, y;
 /*=                                              =*/
 /*================================================*/
 
-Static Void addsolder(x, y, hw, hw2, vw, vw2)
+static void addsolder(x, y, hw, hw2, vw, vw2)
 short x, y;
 log_hwrec *hw, *hw2;
 log_vwrec *vw, *vw2;
@@ -7899,7 +7899,7 @@ log_vwrec *vw, *vw2;
 /*=                                              =*/
 /*================================================*/
 
-Static log_srec *findsolder(x, y)
+static log_srec *findsolder(x, y)
 short x, y;
 {
   log_srec *s;
@@ -7919,7 +7919,7 @@ short x, y;
 /*=                                              =*/
 /*================================================*/
 
-Static Void addsoldert(hw, vw)
+static void addsoldert(hw, vw)
 log_hwrec *hw;
 log_vwrec *vw;
 {
@@ -7949,15 +7949,15 @@ log_vwrec *vw;
 /*=                                              =*/
 /*================================================*/
 
-Static Void chggate PP((log_grec *g, int i, log_nrec *oldnode, log_nrec *n));
+static void chggate (log_grec *g, int i, log_nrec *oldnode, log_nrec *n);
 
-Static Void chgvw PP((log_vwrec *vw, log_nrec *oldnode, log_nrec *n));
+static void chgvw (log_vwrec *vw, log_nrec *oldnode, log_nrec *n);
 
 
 #define rtn             "CHGHW"
 
 
-Static Void chghw(hw, oldnode, n)
+static void chghw(hw, oldnode, n)
 log_hwrec *hw;
 log_nrec *oldnode, *n;
 {
@@ -8020,7 +8020,7 @@ log_nrec *oldnode, *n;
 #define rtn             "CHGVW"
 
 
-Static Void chgvw(vw, oldnode, n)
+static void chgvw(vw, oldnode, n)
 log_vwrec *vw;
 log_nrec *oldnode, *n;
 {
@@ -8081,7 +8081,7 @@ log_nrec *oldnode, *n;
 #define rtn             "CHGGATE"
 
 
-Static Void chggate(g, i, oldnode, n)
+static void chggate(g, i, oldnode, n)
 log_grec *g;
 short i;
 log_nrec *oldnode, *n;
@@ -8157,7 +8157,7 @@ struct LOC_wantsolder {
   boolean hasred, hasgreen, hasyellow, hasblue;
 } ;
 
-Local Void markcolor(hw, LINK)
+static void markcolor(hw, LINK)
 log_hwrec **hw;
 struct LOC_wantsolder *LINK;
 {
@@ -8193,7 +8193,7 @@ struct LOC_wantsolder *LINK;
 /*=                                              =*/
 /*================================================*/
 
-Static boolean wantsolder(s)
+static boolean wantsolder(s)
 log_srec *s;
 {
   struct LOC_wantsolder V;
@@ -8211,7 +8211,7 @@ log_srec *s;
 
 
 
-Static Void delgetnode(save, old, n)
+static void delgetnode(save, old, n)
 log_nrec **save, **old, **n;
 {
   /*     if save <> nil then
@@ -8226,7 +8226,7 @@ log_nrec **save, **old, **n;
 
 
 
-Static Void delhwire(hw)
+static void delhwire(hw)
 log_hwrec *hw;
 {
   log_vwrec *vw;
@@ -8309,7 +8309,7 @@ log_hwrec *hw;
 
 
 
-Static Void delvwire(vw)
+static void delvwire(vw)
 log_vwrec *vw;
 {
   log_hwrec *hw;
@@ -8393,7 +8393,7 @@ log_vwrec *vw;
 
 
 
-Static Void chggatepin(g, i, oldnode, savenode)
+static void chggatepin(g, i, oldnode, savenode)
 log_grec *g;
 short i;
 log_nrec **oldnode, **savenode;
@@ -8447,7 +8447,7 @@ log_nrec **oldnode, **savenode;
 
 
 
-Static Void disconnectgate(g)
+static void disconnectgate(g)
 log_grec *g;
 {
   log_nrec *savenode;
@@ -8489,7 +8489,7 @@ log_grec *g;
 
 
 
-Static Void delgate(g)
+static void delgate(g)
 log_grec *g;
 {
   clipon();
@@ -8509,7 +8509,7 @@ log_grec *g;
 
 
 
-Static Void confirmsimtype(n)
+static void confirmsimtype(n)
 log_nrec *n;
 {
   log_grec *g;
@@ -8567,7 +8567,7 @@ log_nrec *n;
 /*=                                              =*/
 /*================================================*/
 
-Static Void combinenodes(n2, n1, cnbase)
+static void combinenodes(n2, n1, cnbase)
 log_nrec **n2, **n1;
 cnrec *cnbase;
 {
@@ -8677,7 +8677,7 @@ cnrec *cnbase;
    that N2 must be assigned a node, but we don't have anything to connect
    to it yet. */
 
-Static Void queuecombine(cnbase, n, n2)
+static void queuecombine(cnbase, n, n2)
 cnrec **cnbase;
 log_nrec **n, **n2;
 {
@@ -8704,14 +8704,14 @@ struct LOC_checkcombine {
   log_tool *cursimtype;
 } ;
 
-Local Void scancn PP((cnrec *cn, struct LOC_checkcombine *LINK));
+static void scancn (cnrec *cn, struct LOC_checkcombine *LINK);
 
-Local Void checknode(n, LINK)
+static void checknode(n, LINK)
 log_nrec *n;
 struct LOC_checkcombine *LINK;
 {
   log_tool *newsimtype;
-  Char STR1[94];
+  char STR1[94];
 
   newsimtype = n->simtype;
   if (newsimtype->simtype < 8)
@@ -8735,7 +8735,7 @@ struct LOC_scancn {
   struct LOC_checkcombine *LINK;
 } ;
 
-Local Void scan(n, LINK)
+static void scan(n, LINK)
 log_nrec **n;
 struct LOC_scancn *LINK;
 {
@@ -8753,7 +8753,7 @@ struct LOC_scancn *LINK;
   }
 }
 
-Local Void scancn(cn, LINK)
+static void scancn(cn, LINK)
 cnrec *cn;
 struct LOC_checkcombine *LINK;
 {
@@ -8773,7 +8773,7 @@ struct LOC_checkcombine *LINK;
    merge any nodes.  If a node doesn't have anything merged into it, make
    a new node. */
 
-Static boolean checkcombine(cnbase_)
+static boolean checkcombine(cnbase_)
 cnrec **cnbase_;
 {
   struct LOC_checkcombine V;
@@ -8824,7 +8824,7 @@ cnrec **cnbase_;
 
 
 
-Static boolean trycombinenodes(n1, n2)
+static boolean trycombinenodes(n1, n2)
 log_nrec **n1, **n2;
 {
   cnrec *cnbase;
@@ -8838,7 +8838,7 @@ log_nrec **n1, **n2;
 
 
 
-Static Void fryhwire(hw)
+static void fryhwire(hw)
 log_hwrec *hw;
 {
   long t0;
@@ -8857,7 +8857,7 @@ log_hwrec *hw;
 }
 
 
-Static Void fryvwire(vw)
+static void fryvwire(vw)
 log_vwrec *vw;
 {
   long t0;
@@ -8876,7 +8876,7 @@ log_vwrec *vw;
 }
 
 
-Static Void frygate(g)
+static void frygate(g)
 log_grec *g;
 {
   long t0;
@@ -8893,7 +8893,7 @@ log_grec *g;
 }
 
 
-Static Void frysolder(x, y)
+static void frysolder(x, y)
 short x, y;
 {
   long t0;
@@ -8913,7 +8913,7 @@ short x, y;
 
 
 
-Static Void addblobs(blbase, x1, y1, x2, y2)
+static void addblobs(blbase, x1, y1, x2, y2)
 blobrec **blbase;
 short x1, y1, x2, y2;
 {
@@ -8935,7 +8935,7 @@ short x1, y1, x2, y2;
 }
 
 
-Static Void doblobs(blp)
+static void doblobs(blp)
 blobrec *blp;
 {
   log_hwrec *hw;
@@ -8965,7 +8965,7 @@ blobrec *blp;
 }
 
 
-Static Void dispblobs(blbase)
+static void dispblobs(blbase)
 blobrec **blbase;
 {
   blobrec *blp;
@@ -8997,7 +8997,7 @@ blobrec **blbase;
 /*=                                              =*/
 /*================================================*/
 
-Static Void addhwire(x1, x2, y, colr)
+static void addhwire(x1, x2, y, colr)
 short x1, x2, y, colr;
 {
   cnrec *cnbase;
@@ -9123,7 +9123,7 @@ _L1:
 #undef rtn
 
 
-Static Void addhwire2(x1, x2, y)
+static void addhwire2(x1, x2, y)
 short x1, x2, y;
 {
   addhwire(x1, x2, y, log_wcol_normal);
@@ -9134,7 +9134,7 @@ short x1, x2, y;
 
 
 
-Static Void addvwire(x, y1, y2, colr)
+static void addvwire(x, y1, y2, colr)
 short x, y1, y2, colr;
 {
   cnrec *cnbase;
@@ -9260,7 +9260,7 @@ _L1:
 #undef rtn
 
 
-Static Void addvwire2(x, y1, y2)
+static void addvwire2(x, y1, y2)
 short x, y1, y2;
 {
   addvwire(x, y1, y2, log_wcol_normal);
@@ -9276,7 +9276,7 @@ short x, y1, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void initpinpos(g)
+static void initpinpos(g)
 log_grec *g;
 {
   short i, rxx, rxy, ryx, ryy;
@@ -9296,7 +9296,7 @@ log_grec *g;
 }
 
 
-Static boolean connectgate(g)
+static boolean connectgate(g)
 log_grec *g;
 {
   boolean Result;
@@ -9397,7 +9397,7 @@ _L1:
 
 
 
-Static Void pconnectgate(g, success)
+static void pconnectgate(g, success)
 log_grec *g;
 boolean *success;
 {
@@ -9416,7 +9416,7 @@ boolean *success;
 /*=                                              =*/
 /*================================================*/
 
-Static Void initbuf(bases)
+static void initbuf(bases)
 baseptrs *bases;
 {
   bases->gcopy = NULL;
@@ -9430,7 +9430,7 @@ baseptrs *bases;
 }
 
 
-Static Void clearbuf(bases)
+static void clearbuf(bases)
 baseptrs *bases;
 {
   log_grec *g;
@@ -9476,7 +9476,7 @@ baseptrs *bases;
 
 
 
-Static boolean bufempty(bases)
+static boolean bufempty(bases)
 baseptrs *bases;
 {
   return (bases->gcopy == NULL && bases->scopy == NULL &&
@@ -9486,7 +9486,7 @@ baseptrs *bases;
 
 
 
-Static boolean bufissmall(bases)
+static boolean bufissmall(bases)
 baseptrs *bases;
 {
   return ((bases->gcopy == NULL || bases->gcopy->next == NULL ||
@@ -9517,7 +9517,7 @@ baseptrs *bases;
 /*=                                              =*/
 /*================================================*/
 
-Static Void cutcopy(bases, x1, y1, x2, y2, cut, tap)
+static void cutcopy(bases, x1, y1, x2, y2, cut, tap)
 baseptrs *bases;
 short x1, y1, x2, y2;
 boolean cut, tap;
@@ -9739,7 +9739,7 @@ boolean cut, tap;
 
 
 
-Static Void checkabort()
+static void checkabort()
 {
   if (!gg.stillnear || gg.t.dn && !gg.incircuit || *gg.func != '\0')
     _Escape(5);
@@ -9748,7 +9748,7 @@ Static Void checkabort()
 
 
 
-Static Void waitnear()
+static void waitnear()
 {
   do {
     gg.stillnear = true;
@@ -9762,7 +9762,7 @@ Static Void waitnear()
 
 
 
-Static Void getfirstpoint()
+static void getfirstpoint()
 {
   checkabort();
   do {
@@ -9778,7 +9778,7 @@ Static Void getfirstpoint()
 
 
 
-Static boolean getrectangle(x1, y1, x2, y2, first)
+static boolean getrectangle(x1, y1, x2, y2, first)
 short *x1, *y1, *x2, *y2;
 boolean first;
 {
@@ -9833,7 +9833,7 @@ boolean first;
 /*=                                              =*/
 /*================================================*/
 
-Static Void delcommand()
+static void delcommand()
 {
   short x1, y1, x2, y2;
   boolean flag;
@@ -9852,7 +9852,7 @@ Static Void delcommand()
 
 
 
-Static boolean pagembb(pg, x1, y1, x2, y2)
+static boolean pagembb(pg, x1, y1, x2, y2)
 short pg, *x1, *y1, *x2, *y2;
 {
   short max;
@@ -9939,7 +9939,7 @@ short pg, *x1, *y1, *x2, *y2;
 
 
 
-Static Void deleverything()
+static void deleverything()
 {
   short x1, y1, x2, y2;
 
@@ -9960,7 +9960,7 @@ Static Void deleverything()
 /*=                                              =*/
 /*================================================*/
 
-Static Void changekind2(i, gtype, sig, attrs)
+static void changekind2(i, gtype, sig, attrs)
 short i, gtype, sig;
 log_gattrrec *attrs;
 {
@@ -9985,7 +9985,7 @@ log_gattrrec *attrs;
 
 
 
-Static Void changekind(gtype, sig, attrs)
+static void changekind(gtype, sig, attrs)
 short gtype, sig;
 log_gattrrec *attrs;
 {
@@ -9998,7 +9998,7 @@ log_gattrrec *attrs;
 }
 
 
-Local Void showstick(x1, y1, x2, y2, mode)
+static void showstick(x1, y1, x2, y2, mode)
 long x1, y1, x2, y2, mode;
 {
   m_colormode(mode);
@@ -10020,7 +10020,7 @@ long x1, y1, x2, y2, mode;
 
 
 
-Static Void yardstick()
+static void yardstick()
 {
   long x1, y1, x2, y2;
 
@@ -10062,7 +10062,7 @@ Static Void yardstick()
 
 
 
-Static Void yardstickcommand()
+static void yardstickcommand()
 {
   log_setmode("YARD");
   clearfunc();
@@ -10085,7 +10085,7 @@ Static Void yardstickcommand()
 /*=                                              =*/
 /*================================================*/
 
-Static Void addgate2(x, y, gtype, sig, attrs)
+static void addgate2(x, y, gtype, sig, attrs)
 short x, y, gtype, sig;
 log_gattrrec *attrs;
 {
@@ -10128,7 +10128,7 @@ log_gattrrec *attrs;
 
 
 
-Static Void addgate1(x, y, gtype)
+static void addgate1(x, y, gtype)
 short x, y, gtype;
 {
   addgate2(x, y, gtype, 0, NULL);
@@ -10136,7 +10136,7 @@ short x, y, gtype;
 
 
 
-Static Void uaddgate(x, y, gtype)
+static void uaddgate(x, y, gtype)
 short x, y, gtype;
 {
   short xx, yy;
@@ -10176,7 +10176,7 @@ short x, y, gtype;
 /*=                                              =*/
 /*================================================*/
 
-Static Void movexorgate(x, y, g, sig, yy)
+static void movexorgate(x, y, g, sig, yy)
 short x, y, g, sig, yy;
 {
   clipoff();
@@ -10196,7 +10196,7 @@ short x, y, g, sig, yy;
 }
 
 
-Static boolean addgate(gtype, sig, attrs)
+static boolean addgate(gtype, sig, attrs)
 short gtype, sig;
 log_gattrrec *attrs;
 {
@@ -10239,12 +10239,12 @@ log_gattrrec *attrs;
 
 
 
-Static Void nextkindsig(i)
+static void nextkindsig(i)
 short i;
 {
-  Char buf[256];
+  char buf[256];
   short j;
-  Char STR1[256];
+  char STR1[256];
 
   if (kindsig[i - 1] == 0)
     return;
@@ -10274,7 +10274,7 @@ struct LOC_xorcopybuf {
   boolean aborting;
 } ;
 
-Local boolean abortit(LINK)
+static boolean abortit(LINK)
 struct LOC_xorcopybuf *LINK;
 {
   if (LINK->max == LONG_MAX) {
@@ -10304,7 +10304,7 @@ struct LOC_xorcopybuf *LINK;
 /*=                                              =*/
 /*================================================*/
 
-Static Void xorcopybuf(bases, x, y, count_)
+static void xorcopybuf(bases, x, y, count_)
 baseptrs *bases;
 short x, y;
 long *count_;
@@ -10370,7 +10370,7 @@ long *count_;
 /*=                                              =*/
 /*================================================*/
 
-Static Void pastebuf(bases, x, y)
+static void pastebuf(bases, x, y)
 baseptrs *bases;
 short x, y;
 {
@@ -10466,7 +10466,7 @@ short x, y;
 }
 
 
-Local Void xororiginal()
+static void xororiginal()
 {
   remcursor();
   clipon();
@@ -10491,7 +10491,7 @@ Local Void xororiginal()
 /*=                                              =*/
 /*================================================*/
 
-Static Void pastecommand(movemode)
+static void pastecommand(movemode)
 long movemode;
 {
   short thepage;
@@ -10596,7 +10596,7 @@ long movemode;
 
 
 
-Static Void extract()
+static void extract()
 {
   boolean okay;
   short x1, y1, x2, y2;
@@ -10621,7 +10621,7 @@ Static Void extract()
 /*=                                              =*/
 /*================================================*/
 
-Static Void copycommand()
+static void copycommand()
 {
   short x1, y1, x2, y2;
   boolean flag;
@@ -10650,7 +10650,7 @@ Static Void copycommand()
 /*=                                              =*/
 /*================================================*/
 
-Static Void movecommand(waitflag)
+static void movecommand(waitflag)
 boolean waitflag;
 {
   short x1, y1, x2, y2;
@@ -10677,7 +10677,7 @@ boolean waitflag;
 
 
 
-Static Void OLDmovecommand()
+static void OLDmovecommand()
 {
   short x1, y1, oldpg, stillhere;
   baseptrs buf;
@@ -10796,7 +10796,7 @@ Static Void OLDmovecommand()
 }
 
 
-Local boolean near_(x, y)
+static boolean near_(x, y)
 short x, y;
 {
   return (abs(x - y) < 2);
@@ -10813,7 +10813,7 @@ short x, y;
 /*=                                              =*/
 /*================================================*/
 
-Static Void moveobject()
+static void moveobject()
 {
   short gtype, x1, y1, yy, hx1, hx2, hy, vx, vy1, vy2, hc, vc, oldpg, newpg,
 	oldx1, oldy1, oldx2, oldy2;
@@ -11261,7 +11261,7 @@ Static Void moveobject()
 
 
 
-Static Void shiftgate(g, dx, dy)
+static void shiftgate(g, dx, dy)
 log_grec *g;
 short dx, dy;
 {
@@ -11279,7 +11279,7 @@ short dx, dy;
 }
 
 
-Local Void xorrect(x1, y1, x2, y2)
+static void xorrect(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   short y3;
@@ -11307,7 +11307,7 @@ short x1, y1, x2, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void openhoriz()
+static void openhoriz()
 {
   log_grec *g;
   log_hwrec *hw;
@@ -11428,7 +11428,7 @@ Static Void openhoriz()
 }
 
 
-Local Void xorrect_(x1, y1, x2, y2)
+static void xorrect_(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   short x3;
@@ -11453,7 +11453,7 @@ short x1, y1, x2, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void openvert()
+static void openvert()
 {
   log_grec *g;
   log_hwrec *hw;
@@ -11573,7 +11573,7 @@ Static Void openvert()
 }
 
 
-Local Void xorrect__(x1, y1, x2, y2)
+static void xorrect__(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   short y3;
@@ -11598,7 +11598,7 @@ short x1, y1, x2, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void closehoriz()
+static void closehoriz()
 {
   log_grec *g, *g1;
   log_hwrec *hw, *hw1;
@@ -11766,7 +11766,7 @@ Static Void closehoriz()
 }
 
 
-Local Void xorrect___(x1, y1, x2, y2)
+static void xorrect___(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   short x3;
@@ -11791,7 +11791,7 @@ short x1, y1, x2, y2;
 /*=                                              =*/
 /*================================================*/
 
-Static Void closevert()
+static void closevert()
 {
   log_grec *g, *g1;
   log_hwrec *hw, *hw1;
@@ -11963,7 +11963,7 @@ Static Void closevert()
 
 
 
-Static Void centercommand()
+static void centercommand()
 {
   log_grec *g;
   log_hwrec *hw;
@@ -12036,7 +12036,7 @@ Static Void centercommand()
 /*=                                              =*/
 /*================================================*/
 
-Static Void showcatalog()
+static void showcatalog()
 {
   short i;
   catboxrec *cb;
@@ -12092,14 +12092,14 @@ Static Void showcatalog()
 /*=                                              =*/
 /*================================================*/
 
-Static boolean comparestr(s_, g, t_)
-Char *s_;
+static boolean comparestr(s_, g, t_)
+char *s_;
 short g;
-Char *t_;
+char *t_;
 {
   boolean Result;
-  Char s[9], t[9];
-  Char ch;
+  char s[9], t[9];
+  char ch;
   short i;
   boolean match;
   short FORLIM;
@@ -12148,7 +12148,7 @@ struct LOC_readlibrary_at {
   long dist;
 } ;
 
-Local Void readint(LINK)
+static void readint(LINK)
 struct LOC_readlibrary_at *LINK;
 {
   if (LINK->p >= 64) {
@@ -12157,7 +12157,7 @@ struct LOC_readlibrary_at *LINK;
   }
 }
 
-Local long readnum(LINK)
+static long readnum(LINK)
 struct LOC_readlibrary_at *LINK;
 {
   long Result;
@@ -12172,7 +12172,7 @@ struct LOC_readlibrary_at *LINK;
   return Result;
 }
 
-Local long readcoord(LINK)
+static long readcoord(LINK)
 struct LOC_readlibrary_at *LINK;
 {
   long i;
@@ -12186,7 +12186,7 @@ struct LOC_readlibrary_at *LINK;
     return (i - 256);
 }
 
-Local Void bound(k, x, y, LINK)
+static void bound(k, x, y, LINK)
 log_krec *k;
 long x, y;
 struct LOC_readlibrary_at *LINK;
@@ -12201,7 +12201,7 @@ struct LOC_readlibrary_at *LINK;
     k->bby2 = y;
 }
 
-Local long uncompress(i, LINK)
+static long uncompress(i, LINK)
 long i;
 struct LOC_readlibrary_at *LINK;
 {
@@ -12214,7 +12214,7 @@ struct LOC_readlibrary_at *LINK;
 }
 
 
-Local descrec *readdesc(rec)
+static descrec *readdesc(rec)
 char *rec;
 {
        unsigned short i,j1,j2,s1,s2;
@@ -12241,7 +12241,7 @@ char *rec;
 }
 
 
-Local log_pnumrec readpnum(rec)
+static log_pnumrec readpnum(rec)
  char *rec;
 {
        static log_pnumrec p;
@@ -12262,23 +12262,23 @@ Local log_pnumrec readpnum(rec)
 /*=                                              =*/
 /*================================================*/
 
-Static short readlibrary_at(n_, where, loadit)
-Char *n_;
+static short readlibrary_at(n_, where, loadit)
+char *n_;
 short where;
 boolean loadit;
 {
   struct LOC_readlibrary_at V;
   short Result;
-  Char n[9];
+  char n[9];
   short i, i0, i00, j, j0, j00, j000, count;
   long j1;
   na_strlist *l2;
   log_grec *g;
-  Char buf[256];
-  Char ch, ch2, curcol;
+  char buf[256];
+  char ch, ch2, curcol;
   boolean found, flag;
   log_vectorrec *tempvects;
-  Char STR1[256];
+  char STR1[256];
   short FORLIM, FORLIM1;
   long TEMP;
   log_krec *WITH;
@@ -12431,11 +12431,11 @@ boolean loadit;
 	    V.p *= 4;
 	    FORLIM1 = WITH->numvects;
 	    for (j0 = 1; j0 <= FORLIM1; j0++) {
-	      ch = (Char)readnum(&V);
+	      ch = (char)readnum(&V);
 	      if (ch >= '1' && ch <= '7') {
 		do {
 		  ch2 = ch;
-		  ch = (Char)readnum(&V);
+		  ch = (char)readnum(&V);
 		} while (ch >= '1' && ch <= '7');
 		if (ch2 != curcol) {
 		  j++;
@@ -12527,7 +12527,7 @@ boolean loadit;
 /* p2c: log.text, line 12128:
  * Note: Modification of string length may translate incorrectly [146] */
 		for (j00 = 0; j00 < j000; j00++)
-		  buf[j00] = (Char)readnum(&V);
+		  buf[j00] = (char)readnum(&V);
 		WITH2->sp = strdup(buf);
 		break;
 
@@ -12539,7 +12539,7 @@ boolean loadit;
 	    WITH->numvects = j;
 	    WITH->vector = (log_vectorrec *)
 			   Malloc(WITH->numvects * sizeof(log_vectorrec));
-	    memmove((Anyptr)WITH->vector, (Anyptr)tempvects,
+	    memmove((void *)WITH->vector, (void *)tempvects,
 		    WITH->numvects * sizeof(log_vectorrec));
 	    while (V.dist < WITH->bigvectsize)
 	      j0 = readnum(&V);
@@ -12713,22 +12713,22 @@ _L1:
 
 
 
-Static short readlibrary(n)
-Char *n;
+static short readlibrary(n)
+char *n;
 {
   return (readlibrary_at(n, 1, true));
 }
 
 
-Static Void getgate(name, gtype)
-Char *name;
+static void getgate(name, gtype)
+char *name;
 short *gtype;
 {
   *gtype = readlibrary(name);
 }
 
 
-Static Void getgategroup(grp)
+static void getgategroup(grp)
 na_strlist *grp;
 {
   na_strlist *l1;
@@ -12788,14 +12788,14 @@ na_strlist *grp;
 
 
 
-Static Void showpinname(g, i, c, name)
+static void showpinname(g, i, c, name)
 log_grec *g;
 short i, c;
-Char *name;
+char *name;
 {
   short j, j2, x, y, w, y0, y1, y2;
   boolean small;
-  Char buf[256];
+  char buf[256];
   short FORLIM;
 
   if (zoom < 2) {
@@ -12848,7 +12848,7 @@ Char *name;
 
 
 
-Static Void showgateinfo(info, g)
+static void showgateinfo(info, g)
 na_strlist *info;
 log_grec *g;
 {
@@ -12966,12 +12966,12 @@ log_grec *g;
 
 
 
-Static Void showgatedef(k, g)
+static void showgatedef(k, g)
 log_krec *k;
 log_grec *g;
 {
   na_strlist *l1;
-  Char STR1[42];
+  char STR1[42];
 
   gg.actstrlist = NULL;
   if (g != NULL) {
@@ -12991,10 +12991,10 @@ log_grec *g;
 
 
 
-Static Void gatedefinitioncommand()
+static void gatedefinitioncommand()
 {
   long i;
-  Char STR1[256];
+  char STR1[256];
 
   if (*gg.funcarg == '\0') {
     clearfunc();
@@ -13044,11 +13044,11 @@ Static Void gatedefinitioncommand()
 /*=                                              =*/
 /*================================================*/
 
-Static Char *strreverse(Result, s)
-Char *Result, *s;
+static char *strreverse(Result, s)
+char *Result, *s;
 {
   long i;
-  Char s2[256];
+  char s2[256];
 
   *s2 = '\0';
   for (i = strlen(s) - 1; i >= 0; i--)
@@ -13057,12 +13057,12 @@ Char *Result, *s;
 }
 
 
-Static librstrrec *findlibrstr(name_)
-Char *name_;
+static librstrrec *findlibrstr(name_)
+char *name_;
 {
-  Char name[9];
+  char name[9];
   librstrrec *lsp;
-  Char STR1[256];
+  char STR1[256];
 
   strcpy(name, name_);
   lsp = librstrs;
@@ -13088,7 +13088,7 @@ struct LOC_listlibrary {
   short karr[maxmaxi + 1][maxmaxj];
 } ;
 
-Local short kfunc(i, j, LINK)
+static short kfunc(i, j, LINK)
 short *i, *j;
 struct LOC_listlibrary *LINK;
 {
@@ -13113,14 +13113,14 @@ struct LOC_listlibrary *LINK;
 }
 
 
-Static Void listlibrary()
+static void listlibrary()
 {
   struct LOC_listlibrary V;
   short i, j, ii, jj, k, nn0, nn;
   librstrrec *lsp;
-  Char ch;
+  char ch;
   boolean exitflag;
-  Char STR1[256];
+  char STR1[256];
   short FORLIM, FORLIM1;
 
   V.maxi = P_imin2((txacross - 9L) / 10, (long)maxmaxi);
@@ -13309,15 +13309,15 @@ Static Void listlibrary()
 /*=                                              =*/
 /*================================================*/
 
-Static Void gatecatalog(librmode)
+static void gatecatalog(librmode)
 boolean librmode;
 {
   short x, y, x0, y0, x00, y00, w, x1, y1;
-  Char nm[9];
+  char nm[9];
   /*  pic : m_picturevar;  */
   uchar ch;
   log_krec *k;
-  Char bot1[256], bot2[256], bot3[256];
+  char bot1[256], bot2[256], bot3[256];
   na_strlist *lp;
   boolean flag, oo, done, botflag, refrflag;
   long bottime;
@@ -13475,7 +13475,7 @@ boolean librmode;
 /*=                                              =*/
 /*================================================*/
 
-Static Void setvlsimode(flag)
+static void setvlsimode(flag)
 boolean flag;
 {
   if (flag) {
@@ -13533,13 +13533,13 @@ $end$*/
 /*=                                              =*/
 /*================================================*/
 
-Static Char *realstr(Result, r, p)
-Char *Result;
+static char *realstr(Result, r, p)
+char *Result;
 double r;
 short p;
 {
   long i, j;
-  Char s[81];
+  char s[81];
 
   s[80] = '\0';
   if ((fabs(r) < 1e-2 || fabs(r) >= 1e6) && r != 0) {
@@ -13594,15 +13594,15 @@ short p;
 /*=                                              =*/
 /*================================================*/
 
-Static Char *realunit(Result, r, p, u, mu)
-Char *Result;
+static char *realunit(Result, r, p, u, mu)
+char *Result;
 double r;
 short p;
-Char *u;
+char *u;
 boolean mu;
 {
-  Char s[81], STR1[81];
-  Char STR2[162];
+  char s[81], STR1[81];
+  char STR2[162];
 
 /* zfprintf(stdout, "Realunit r: %le\n ", r);  ***MDG** */
   *s = '\0';
@@ -13649,8 +13649,8 @@ boolean mu;
 extern void prealunit(r, p, u, s)
 double r;
 short p;
-Char *u;
-Char *s;
+char *u;
+char *s;
 {
   realunit(s, r, p, u, false);
 }
@@ -13660,8 +13660,8 @@ Char *s;
 extern void prealunit2(r, p, u, s)
 double r;
 short p;
-Char *u;
-Char *s;
+char *u;
+char *s;
 {
   realunit(s, r, p, u, true);
 }
@@ -13673,15 +13673,15 @@ struct LOC_editattrs {
   short numattrs;
   log_kattrrec *kattr;
   na_strlist *lbl;
-  Char name[256];
-  Void (*chproc) PV();
+  char name[256];
+  void (*chproc) (void);
   log_tool *tool;
   log_grec *gate;
   log_nrec *node;
   short acty, p, ybase;
 } ;
 
-Local Void drawlabelline(i, LINK)
+static void drawlabelline(i, LINK)
 long i;
 struct LOC_editattrs *LINK;
 {
@@ -13701,7 +13701,7 @@ struct LOC_editattrs *LINK;
     nc_putStr(0, (int)i, l1->s);
 }
 
-Local Void eraselabelline(i, LINK)
+static void eraselabelline(i, LINK)
 long i;
 struct LOC_editattrs *LINK;
 {
@@ -13710,7 +13710,7 @@ struct LOC_editattrs *LINK;
   putchar('\t');
 }
 
-Local Void drawlabel(LINK)
+static void drawlabel(LINK)
 struct LOC_editattrs *LINK;
 {
   short i, FORLIM;
@@ -13722,15 +13722,15 @@ struct LOC_editattrs *LINK;
     drawlabelline((long)i, LINK);
 }
 
-Local Void drawvalue(i, highlight, LINK)
+static void drawvalue(i, highlight, LINK)
 short i;
 boolean highlight;
 struct LOC_editattrs *LINK;
 {
   na_strlist *l1;
   log_kattrrec *WITH;
-  Char STR1[81];
-  Char STR4[256];
+  char STR1[81];
+  char STR4[256];
 
   WITH = &LINK->kattr[i - 1];
   if (WITH->y < LINK->ybase || WITH->y > LINK->ybase + txdown)
@@ -13813,7 +13813,7 @@ struct LOC_editattrs *LINK;
   LINK->gattr[i - 1].changed = false;
 }
 
-Local Void maskvalues(LINK)
+static void maskvalues(LINK)
 struct LOC_editattrs *LINK;
 {
   short i, FORLIM;
@@ -13835,13 +13835,13 @@ struct LOC_editattrs *LINK;
   }
 }
 
-Local double cleanup(r, r1, LINK)
+static double cleanup(r, r1, LINK)
 double r, r1;
 struct LOC_editattrs *LINK;
 {
   long i;
-  Char s[81];
-  Char *STR1;
+  char s[81];
+  char *STR1;
 
   if (fabs(r) * 2 < r1)
     return 0.0;
@@ -13858,13 +13858,13 @@ struct LOC_editattrs *LINK;
     return r;
 }
 
-Local double scrnincr(p, LINK)
+static double scrnincr(p, LINK)
 short p;
 struct LOC_editattrs *LINK;
 {
   long i;
   double r1;
-  Char s[81];
+  char s[81];
   log_kattrrec *WITH;
 
   WITH = &LINK->kattr[p - 1];
@@ -13898,8 +13898,8 @@ struct LOC_editattrs *LINK;
   return r1;
 }
 
-Local Void callconfig(proc, LINK)
-Void (*proc) PV();
+static void callconfig(proc, LINK)
+void (*proc) (void);
 struct LOC_editattrs *LINK;
 {
   gg.actx = LINK->p;
@@ -13912,7 +13912,7 @@ struct LOC_editattrs *LINK;
   (*proc)();
 }
 
-Local boolean tryconfig(LINK)
+static boolean tryconfig(LINK)
 struct LOC_editattrs *LINK;
 {
   gg.actflag = true;
@@ -13924,14 +13924,14 @@ struct LOC_editattrs *LINK;
 
 
 
-Static Void editattrs(gattr_, numattrs_, kattr_, lbl_, name_, proc, chproc_,
+static void editattrs(gattr_, numattrs_, kattr_, lbl_, name_, proc, chproc_,
 		      relproc, attrstamp)
 log_gattrrec *gattr_;
 short numattrs_;
 log_kattrrec *kattr_;
 na_strlist *lbl_;
-Char *name_;
-Void (*proc) PV(), (*chproc_) PV(), (*relproc) PV();
+char *name_;
+void (*proc) (void), (*chproc_) (void), (*relproc) (void);
 long *attrstamp;
 {
   struct LOC_editattrs V;
@@ -13939,14 +13939,14 @@ long *attrstamp;
   na_strlist *l1;
   long j, j1, savei;
   double r1, saver;
-  Char ch;
-  Char buf[256], savebuf[256];
+  char ch;
+  char buf[256], savebuf[256];
   boolean exitflag, saveb, saveb2, touched, understood;
   short FORLIM;
   log_gattrrec *WITH;
-  Char STR1[256];
-  Char *STR2;
-  Char STR3[256];
+  char STR1[256];
+  char *STR2;
+  char STR3[256];
 
   V.gattr = gattr_;
   V.numattrs = numattrs_;
@@ -14443,14 +14443,14 @@ long *attrstamp;
 
 
 
-Static Void editattrsx(gattr, numattrs, kattr, lbl, name, proc, chproc,
+static void editattrsx(gattr, numattrs, kattr, lbl, name, proc, chproc,
 		       relproc)
 log_gattrrec *gattr;
 short numattrs;
 log_kattrrec *kattr;
 na_strlist *lbl;
-Char *name;
-Void (*proc) PV(), (*chproc) PV(), (*relproc) PV();
+char *name;
+void (*proc) (void), (*chproc) (void), (*relproc) (void);
 {
   long stamp;
 
@@ -14459,30 +14459,30 @@ Void (*proc) PV(), (*chproc) PV(), (*relproc) PV();
 
 
 
-Static Void gproc1()
+static void gproc1()
 {
   calltool(gg.acttool, act_configgate);
 }
 
 
-Static Void gproc2()
+static void gproc2()
 {
   calltool(gg.acttool, act_configchgate);
 }
 
 
-Static Void gproc3()
+static void gproc3()
 {
   calltool(gg.acttool, act_configrelgate);
 }
 
 
-Static Void configgate(g)
+static void configgate(g)
 log_grec *g;
 {
-  Void (*TEMP) PV();
-  Void (*TEMP5) PV();
-  Void (*TEMP6) PV();
+  void (*TEMP) (void);
+  void (*TEMP5) (void);
+  void (*TEMP6) (void);
 
   gg.actgate = g;
   gg.acttool = g->kind->simtype;
@@ -14496,31 +14496,31 @@ log_grec *g;
 
 
 
-Static Void nproc1()
+static void nproc1()
 {
   calltool(gg.acttool, act_confignode);
 }
 
 
-Static Void nproc2()
+static void nproc2()
 {
   calltool(gg.acttool, act_configchnode);
 }
 
 
-Static Void nproc3()
+static void nproc3()
 {
   calltool(gg.acttool, act_configrelnode);
 }
 
 
-Static Void confignode(n, name)
+static void confignode(n, name)
 log_nrec *n;
-Char *name;
+char *name;
 {
-  Void (*TEMP) PV();
-  Void (*TEMP5) PV();
-  Void (*TEMP6) PV();
+  void (*TEMP) (void);
+  void (*TEMP5) (void);
+  void (*TEMP6) (void);
 
   gg.actnode = n;
   gg.acttool = n->simtype;
@@ -14534,7 +14534,7 @@ Char *name;
 
 
 
-Static Void configkind(i)
+static void configkind(i)
 short i;
 {
   log_krec *k;
@@ -14563,7 +14563,7 @@ struct LOC_setattr {
   short p;
 } ;
 
-Local boolean tryconfig_(LINK)
+static boolean tryconfig_(LINK)
 struct LOC_setattr *LINK;
 {
   gg.actflag = true;
@@ -14578,24 +14578,24 @@ struct LOC_setattr *LINK;
 
 
 
-Static boolean setattr(gattr_, kattr_, p_, buf)
+static boolean setattr(gattr_, kattr_, p_, buf)
 log_gattrrec *gattr_;
 log_kattrrec *kattr_;
 short p_;
-Char *buf;
+char *buf;
 {
   struct LOC_setattr V;
   boolean touched;
   long savei;
   double r1, saver;
   boolean saveb, saveb2;
-  Char savebuf[256];
+  char savebuf[256];
   long j, j1;
   na_strlist *l1;
   log_gattrrec *WITH;
-  Char STR1[256];
-  Char *STR2;
-  Char STR3[256];
+  char STR1[256];
+  char *STR2;
+  char STR3[256];
 
   V.gattr = gattr_;
   V.kattr = kattr_;
@@ -14786,12 +14786,12 @@ Char *buf;
 
 
 
-Static Void setgattr(g, num, value_)
+static void setgattr(g, num, value_)
 log_grec *g;
 short num;
-Char *value_;
+char *value_;
 {
-  Char value[256];
+  char value[256];
   log_grec *g1;
   short pg;
   log_tool *saveacttool;
@@ -14822,12 +14822,12 @@ Char *value_;
 
 
 
-Static Void setnattr(n, num, value_)
+static void setnattr(n, num, value_)
 log_nrec *n;
 short num;
-Char *value_;
+char *value_;
 {
-  Char value[256];
+  char value[256];
   log_tool *saveacttool;
 
   strcpy(value, value_);
@@ -14848,7 +14848,7 @@ typedef short flipvec[8];
 typedef flipvec fliparr[4];
 
 
-Const fliparr flips = {
+const fliparr flips = {
   { 4, 5, 6, 7, 0, 1, 2, 3 },
   { 1, 2, 3, 0, 5, 6, 7, 4 },
   { 4, 7, 6, 5, 0, 3, 2, 1 },
@@ -14865,7 +14865,7 @@ Const fliparr flips = {
 
 
 
-Static short doflip(rot, mode)
+static short doflip(rot, mode)
 short rot, mode;
 {
   return (flips[mode][rot]);
@@ -14880,7 +14880,7 @@ short rot, mode;
 /*=                                              =*/
 /*================================================*/
 
-Static Void flipgate(g)
+static void flipgate(g)
 log_grec *g;
 {
   short i;
@@ -14931,7 +14931,7 @@ log_grec *g;
 /*=                                              =*/
 /*================================================*/
 
-Static Void flipkind()
+static void flipkind()
 {
   short i, z, k;
 
@@ -14973,9 +14973,9 @@ Static Void flipkind()
 /*=                                              =*/
 /*================================================*/
 
-Static Void settofrom(g, name)
+static void settofrom(g, name)
 log_grec **g;
-Char *name;
+char *name;
 {
   if (!(*g)->kind->flag.named)
     return;
@@ -14996,13 +14996,13 @@ Char *name;
 }
 
 
-Static Void adjustsignal(g)
+static void adjustsignal(g)
 log_grec *g;
 {
-  Char n[256];
+  char n[256];
   uchar ch;
   boolean savecaps, rightface;
-  Char STR1[256], STR2[256];
+  char STR1[256], STR2[256];
 
   alert();
   savecaps = nk_setcapslock(signalcaps);
@@ -15076,7 +15076,7 @@ log_grec *g;
 
 
 
-Static Void touchgate(g)
+static void touchgate(g)
 log_grec *g;
 {
   short xx, yy;
@@ -15106,7 +15106,7 @@ log_grec *g;
 
 
 
-Static Void unsoldernear()
+static void unsoldernear()
 {
   short oldx, oldy1, oldy2, oldcolr;
   blobrec *blbase;
@@ -15129,7 +15129,7 @@ Static Void unsoldernear()
 }
 
 
-Static Void unsolderwires(hw, vw)
+static void unsolderwires(hw, vw)
 log_hwrec *hw;
 log_vwrec *vw;
 {
@@ -15142,7 +15142,7 @@ log_vwrec *vw;
 
 
 
-Static Void soldernear()
+static void soldernear()
 {
   if (!trycombinenodes(&gg.nearvw->node, &gg.nearhw->node)) {
     frysolder(gg.nearvw->x, gg.nearhw->y);
@@ -15154,7 +15154,7 @@ Static Void soldernear()
 }
 
 
-Static Void solderat(x, y)
+static void solderat(x, y)
 short x, y;
 {
   if (findsolder(x, y) != NULL)
@@ -15169,11 +15169,11 @@ short x, y;
 
 
 
-Static Void findattrnum2(numattrs, kattr, lbl, name, kinds, num)
+static void findattrnum2(numattrs, kattr, lbl, name, kinds, num)
 short numattrs;
 log_kattrrec *kattr;
 na_strlist *lbl;
-Char *name, *kinds;
+char *name, *kinds;
 short *num;
 {
   na_strlist *l1;
@@ -15200,9 +15200,9 @@ short *num;
 }
 
 
-Static Void findattrnum(k, name, kinds, num)
+static void findattrnum(k, name, kinds, num)
 log_krec *k;
-Char *name, *kinds;
+char *name, *kinds;
 short *num;
 {
   findattrnum2(k->numattrs, k->attr, k->lbl, name, kinds, num);
@@ -15210,12 +15210,12 @@ short *num;
 
 
 
-Static Void findattrname2(numattrs, kattr, lbl, num, name)
+static void findattrname2(numattrs, kattr, lbl, num, name)
 short numattrs;
 log_kattrrec *kattr;
 na_strlist *lbl;
 short num;
-Char *name;
+char *name;
 {
   na_strlist *l1;
 
@@ -15238,10 +15238,10 @@ Char *name;
 }
 
 
-Static Void findattrname(k, num, name)
+static void findattrname(k, num, name)
 log_krec *k;
 short num;
-Char *name;
+char *name;
 {
   findattrname2(k->numattrs, k->attr, k->lbl, num, name);
 }
@@ -15249,12 +15249,12 @@ Char *name;
 
 
 
-Static Void findpinnum(k, name_, num)
+static void findpinnum(k, name_, num)
 log_krec *k;
-Char *name_;
+char *name_;
 short *num;
 {
-  Char name[256];
+  char name[256];
 
   strcpy(name, name_);
   if (*name == '#')
@@ -15279,10 +15279,10 @@ short *num;
 
 
 
-Static Void findpinname(k, num, name)
+static void findpinname(k, num, name)
 log_krec *k;
 short num;
-Char *name;
+char *name;
 {
   if (num >= 1 && num <= k->numpins && k->pinnames[num - 1] != NULL) {
     strcpy(name, k->pinnames[num - 1]->s);
@@ -15297,7 +15297,7 @@ Char *name;
 
 
 
-Static Void findpointmarker(k, num, x, y)
+static void findpointmarker(k, num, x, y)
 log_krec *k;
 short num, *x, *y;
 {
@@ -15315,7 +15315,7 @@ short num, *x, *y;
 
 
 
-Static Void findboxmarker(k, num, x1, y1, x2, y2)
+static void findboxmarker(k, num, x1, y1, x2, y2)
 log_krec *k;
 short num, *x1, *y1, *x2, *y2;
 {
@@ -15341,9 +15341,9 @@ short num, *x1, *y1, *x2, *y2;
 
 
 
-Static Void addlabelat(x, y, s)
+static void addlabelat(x, y, s)
 short x, y;
-Char *s;
+char *s;
 {
   log_lrec *l;
 
@@ -15368,9 +15368,9 @@ Char *s;
 
 
 
-Static Void addlabel(l, s)
+static void addlabel(l, s)
 log_lrec **l;
-Char *s;
+char *s;
 {
   boolean conflict;
   log_lrec *l1;
@@ -15417,15 +15417,15 @@ Char *s;
 /*=                                              =*/
 /*================================================*/
 
-Static Void editlabel(l)
+static void editlabel(l)
 log_lrec *l;
 {
   short i, x1, y1;
   long j;
   uchar ch;
   boolean savecaps, redraw, touching;
-  Char name[log_lablen + 1];
-  Char STR1[256];
+  char name[log_lablen + 1];
+  char STR1[256];
 
   m_graphics_on();
   clearalpha();
@@ -15576,7 +15576,7 @@ log_lrec *l;
 /*=                                              =*/
 /*================================================*/
 
-Static Void addboxat(x1, y1, x2, y2)
+static void addboxat(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   log_brec *b;
@@ -15598,7 +15598,7 @@ short x1, y1, x2, y2;
 
 
 
-Static Void addbox()
+static void addbox()
 {
   short x1, y1;
 
@@ -15663,14 +15663,14 @@ Static Void addbox()
 
 
 
-Static Void initcolors PV();
+static void initcolors (void);
 
 /* Local variables for doshellescape: */
 struct LOC_doshellescape {
   long oldc;
 } ;
 
-Local Void recov(LINK)
+static void recov(LINK)
 struct LOC_doshellescape *LINK;
 {
   nk_settransarray(nk_ktsupplied, &curkeytrans);
@@ -15683,13 +15683,13 @@ struct LOC_doshellescape *LINK;
 }
 
 
-Static Void doshellescape(arg)
-Char *arg;
+static void doshellescape(arg)
+char *arg;
 {
   struct LOC_doshellescape V;
   nk_keytransinfo *ktemp;
   long i, j;
-  Char STR1[256];
+  char STR1[256];
 
   m_graphics_off();
   m_alpha_on();
@@ -15717,7 +15717,7 @@ Char *arg;
 
 
 
-Static Void dumphistory()
+static void dumphistory()
 {
   log_htrec *ht;
   log_hnrec *hn;
@@ -15762,7 +15762,7 @@ Static Void dumphistory()
 /*================================================*/
 
 
-Static Void reshuffle()
+static void reshuffle()
 {
   log_hnrec *hn;
   short i;
@@ -15779,7 +15779,7 @@ Static Void reshuffle()
 }
 
 
-Static Void histdelsignals()
+static void histdelsignals()
 {
   log_hnrec *hn;
   log_tool *tool;
@@ -15801,7 +15801,7 @@ Static Void histdelsignals()
 #define unit            (histdivision / 2)
 
 
-Static Void alignsigname(y)
+static void alignsigname(y)
 short *y;
 {
   if (histgattr[histalignsigs - 1].b)
@@ -15811,7 +15811,7 @@ short *y;
 #undef unit
 
 
-Static short histaddsignalpos()
+static short histaddsignalpos()
 {
   log_hnrec *hn;
   short y;
@@ -15830,7 +15830,7 @@ Static short histaddsignalpos()
 }
 
 
-Static Void histaddsignal(hn, sig, y)
+static void histaddsignal(hn, sig, y)
 log_hnrec **hn;
 short sig, y;
 {
@@ -15851,25 +15851,25 @@ short sig, y;
 
 
 
-Static Void hnproc1()
+static void hnproc1()
 {
   calltool(gg.acttool, act_confighist);
 }
 
 
-Static Void hnproc2()
+static void hnproc2()
 {
   calltool(gg.acttool, act_configchhist);
 }
 
 
-Static Void hnproc3()
+static void hnproc3()
 {
   calltool(gg.acttool, act_configrelhist);
 }
 
 
-Static Void haproc1()
+static void haproc1()
 {
   log_gattrrec *WITH;
 
@@ -15894,7 +15894,7 @@ Static Void haproc1()
 }
 
 
-Static Void haproc2()
+static void haproc2()
 {
   log_gattrrec *WITH;
 
@@ -15951,7 +15951,7 @@ Static Void haproc2()
 }
 
 
-Static Void haproc3()
+static void haproc3()
 {
   /* nothing at all! */
 }
@@ -15997,13 +15997,13 @@ struct LOC_historycommand {
   short oldgridmode, oldgridwhich, gridx1, gridy1, gridx2, gridy2, valuey,
 	whichmenu, vmenu1, vmenu2;
   boolean xactive, yactive;
-  Char xexpr[256], yexpr[256];
+  char xexpr[256], yexpr[256];
   double gridval, gridval2, gridtime;
-  Char gridstr[81];
+  char gridstr[81];
   long stamp;
 } ;
 
-Local double valueattime(hn, time, LINK)
+static double valueattime(hn, time, LINK)
 log_hnrec *hn;
 double time;
 struct LOC_historycommand *LINK;
@@ -16027,7 +16027,7 @@ struct LOC_historycommand *LINK;
   }
 }
 
-Local log_hnrec *findtrace(x, y, LINK)
+static log_hnrec *findtrace(x, y, LINK)
 short x, y;
 struct LOC_historycommand *LINK;
 {
@@ -16070,7 +16070,7 @@ struct LOC_historycommand *LINK;
 
 #undef tolerance
 
-Local Void refrtrigger(LINK)
+static void refrtrigger(LINK)
 struct LOC_historycommand *LINK;
 {
   if (gg.histactive == LINK->oldtrigger || LINK->whichmenu != 0)
@@ -16085,7 +16085,7 @@ struct LOC_historycommand *LINK;
   LINK->oldtrigger = gg.histactive;
 }
 
-Local Void refrreset(LINK)
+static void refrreset(LINK)
 struct LOC_historycommand *LINK;
 {
   if (gg.resetflag == LINK->oldreset || LINK->whichmenu != 0)
@@ -16100,7 +16100,7 @@ struct LOC_historycommand *LINK;
   LINK->oldreset = gg.resetflag;
 }
 
-Local Void refronoff(LINK)
+static void refronoff(LINK)
 struct LOC_historycommand *LINK;
 {
   if (gg.pwrflag == LINK->oldonoff || LINK->whichmenu != 0)
@@ -16117,7 +16117,7 @@ struct LOC_historycommand *LINK;
   LINK->oldonoff = gg.pwrflag;
 }
 
-Local Void refrgridmode(LINK)
+static void refrgridmode(LINK)
 struct LOC_historycommand *LINK;
 {
   if (histgridmode != LINK->oldgridmode && LINK->whichmenu == 0) {
@@ -16168,7 +16168,7 @@ struct LOC_historycommand *LINK;
   LINK->oldgridwhich = histgridwhich;
 }
 
-Local Void refrfast(LINK)
+static void refrfast(LINK)
 struct LOC_historycommand *LINK;
 {
   boolean fast;
@@ -16186,7 +16186,7 @@ struct LOC_historycommand *LINK;
   LINK->oldfast = fast;
 }
 
-Local Void drawsigname(hn, opt, LINK)
+static void drawsigname(hn, opt, LINK)
 log_hnrec *hn;
 short opt;
 struct LOC_historycommand *LINK;
@@ -16215,7 +16215,7 @@ struct LOC_drawhistory {
   short *ar;
 } ;
 
-Local Void drawtrace(hn, i, LINK)
+static void drawtrace(hn, i, LINK)
 log_hnrec *hn;
 short i;
 struct LOC_drawhistory *LINK;
@@ -16233,7 +16233,7 @@ struct LOC_drawhistory *LINK;
   LINK->ar[i - 1] = LINK->y;
 }
 
-Local Void drawhistory(LINK)
+static void drawhistory(LINK)
 struct LOC_historycommand *LINK;
 {
   struct LOC_drawhistory V;
@@ -16285,7 +16285,7 @@ struct LOC_historycommand *LINK;
   Free(V.ar);
 }
 
-Local Void setgridwhich(hn, LINK)
+static void setgridwhich(hn, LINK)
 log_hnrec *hn;
 struct LOC_historycommand *LINK;
 {
@@ -16300,7 +16300,7 @@ struct LOC_historycommand *LINK;
     drawsigname(histgridhn, 0, LINK);
 }
 
-Local Void nextgridwhich(LINK)
+static void nextgridwhich(LINK)
 struct LOC_historycommand *LINK;
 {
   log_hnrec *nexthn;
@@ -16333,7 +16333,7 @@ struct LOC_historycommand *LINK;
     drawsigname(histgridhn, 0, LINK);
 }
 
-Local Void nextgridmode(LINK)
+static void nextgridmode(LINK)
 struct LOC_historycommand *LINK;
 {
   if (histgridmode == 0)
@@ -16342,14 +16342,14 @@ struct LOC_historycommand *LINK;
     histgridmode--;
 }
 
-Local Void confighistmode(LINK)
+static void confighistmode(LINK)
 struct LOC_historycommand *LINK;
 {
   boolean flag;
   log_hnrec *hn;
-  Void (*TEMP) PV();
-  Void (*TEMP5) PV();
-  Void (*TEMP6) PV();
+  void (*TEMP) (void);
+  void (*TEMP5) (void);
+  void (*TEMP6) (void);
 
   flag = histgattr[histalignsigs - 1].b;
   TEMP = haproc1;
@@ -16366,7 +16366,7 @@ struct LOC_historycommand *LINK;
   }
 }
 
-Local Void passetc(LINK)
+static void passetc(LINK)
 struct LOC_historycommand *LINK;
 {
   m_noclip();
@@ -16378,7 +16378,7 @@ struct LOC_historycommand *LINK;
   pen();
 }
 
-Local Void fastmode(LINK)
+static void fastmode(LINK)
 struct LOC_historycommand *LINK;
 {
   long t0;
@@ -16391,15 +16391,15 @@ struct LOC_historycommand *LINK;
   gg.fastspeed = gg.fastmax;
 }
 
-Local Void dumpcmd(LINK)
+static void dumpcmd(LINK)
 struct LOC_historycommand *LINK;
 {
-  Char fn[256];
+  char fn[256];
   log_htrec *ht;
   log_hnrec *hn;
   short i;
   long j;
-  Char STR2[256], STR3[256];
+  char STR2[256], STR3[256];
   short FORLIM;
 
   if (gg.htbase == NULL)
@@ -16482,9 +16482,9 @@ struct LOC_historycommand *LINK;
   LINK->rflag = true;
 }
 
-Local Void refraxis(pos, name, expr, flag, LINK)
+static void refraxis(pos, name, expr, flag, LINK)
 long pos;
-Char *name, *expr;
+char *name, *expr;
 boolean flag;
 struct LOC_historycommand *LINK;
 {
@@ -16501,15 +16501,15 @@ struct LOC_historycommand *LINK;
   m_noclip();
 }
 
-Local Void refraxes(LINK)
+static void refraxes(LINK)
 struct LOC_historycommand *LINK;
 {
   refraxis(xaxispos, "X-axis", LINK->xexpr, LINK->xactive, LINK);
   refraxis(yaxispos, "Y-axis", LINK->yexpr, LINK->yactive, LINK);
 }
 
-Local Void setaxis(expr, LINK)
-Char *expr;
+static void setaxis(expr, LINK)
+char *expr;
 struct LOC_historycommand *LINK;
 {
   if (LINK->xactive) {
@@ -16529,10 +16529,10 @@ struct LOC_historycommand *LINK;
   refraxes(LINK);
 }
 
-Local Void getexpr(LINK)
+static void getexpr(LINK)
 struct LOC_historycommand *LINK;
 {
-  Char expr[256];
+  char expr[256];
 
   if (!(LINK->xactive || LINK->yactive))
     return;
@@ -16546,10 +16546,10 @@ struct LOC_historycommand *LINK;
     setaxis(expr, LINK);
 }
 
-Local Void plotcmd(LINK)
+static void plotcmd(LINK)
 struct LOC_historycommand *LINK;
 {
-  Char STR1[256];
+  char STR1[256];
 
   if (*LINK->xexpr == '\0' || *LINK->yexpr == '\0')
     return;
@@ -16560,10 +16560,10 @@ struct LOC_historycommand *LINK;
   LINK->rflag = true;
 }
 
-Local Void measurecmd(LINK)
+static void measurecmd(LINK)
 struct LOC_historycommand *LINK;
 {
-  Char STR1[81];
+  char STR1[81];
 
   do {
     while ((gg.t.x < histleft || gg.t.y > histdown) && gg.t.depressed)
@@ -16739,25 +16739,25 @@ struct LOC_historycommand *LINK;
 }
 
 
-Static Void historycommand()
+static void historycommand()
 {
   struct LOC_historycommand V;
   short y, i;
   long t;
   log_hnrec *hn, *hn0, *hn1, *hn2, *hn1a, *hn2a, *movinghn;
   uchar ch;
-  Char name[256];
+  char name[256];
   log_tool *tool;
   boolean flag, rmflag, keyflag, savecaps;
   short scrollpos, scrollmin;
   double newhistfirsttime;
   boolean gridflag;
-  Void (*TEMP) PV();
-  Void (*TEMP5) PV();
-  Void (*TEMP6) PV();
-  Char STR2[256];
-  Char STR3[256];
-  Char TEMP7;
+  void (*TEMP) (void);
+  void (*TEMP5) (void);
+  void (*TEMP6) (void);
+  char STR2[256];
+  char STR3[256];
+  char TEMP7;
 
   savecaps = nk_setcapslock(signalcaps);
   remcursor();
@@ -17182,7 +17182,7 @@ struct LOC_savepage {
   short numhw, maxunat;
 } ;
 
-Local short countnode(n, LINK)
+static short countnode(n, LINK)
 log_nrec *n;
 struct LOC_savepage *LINK;
 {
@@ -17198,7 +17198,7 @@ struct LOC_savepage *LINK;
   return i;
 }
 
-Local short counthw(hw, LINK)
+static short counthw(hw, LINK)
 log_hwrec *hw;
 struct LOC_savepage *LINK;
 {
@@ -17216,7 +17216,7 @@ struct LOC_savepage *LINK;
   return i;
 }
 
-Local short countvw(vw, LINK)
+static short countvw(vw, LINK)
 log_vwrec *vw;
 struct LOC_savepage *LINK;
 {
@@ -17234,7 +17234,7 @@ struct LOC_savepage *LINK;
   return (i + LINK->numhw);
 }
 
-Local boolean eqattr(ka, ga, LINK)
+static boolean eqattr(ka, ga, LINK)
 log_kattrrec *ka;
 log_gattrrec *ga;
 struct LOC_savepage *LINK;
@@ -17273,7 +17273,7 @@ struct LOC_savepage *LINK;
   return Result;
 }
 
-Local na_strlist *attrname(i, lbl, LINK)
+static na_strlist *attrname(i, lbl, LINK)
 short i;
 na_strlist *lbl;
 struct LOC_savepage *LINK;
@@ -17291,7 +17291,7 @@ struct LOC_savepage *LINK;
   return l1;
 }
 
-Local short countattrs(gattr, numattrs, kattr, lbl, LINK)
+static short countattrs(gattr, numattrs, kattr, lbl, LINK)
 log_gattrrec *gattr;
 short numattrs;
 log_kattrrec *kattr;
@@ -17314,7 +17314,7 @@ struct LOC_savepage *LINK;
   return j;
 }
 
-Local Void writeattrs(f, gattr, numattrs, kattr, lbl, LINK)
+static void writeattrs(f, gattr, numattrs, kattr, lbl, LINK)
 FILE **f;
 log_gattrrec *gattr;
 short numattrs;
@@ -17324,7 +17324,7 @@ struct LOC_savepage *LINK;
 {
   short num, i;   /*reads maxunat from last call to countattrs*/
   na_strlist *l1;
-  Char STR2[81];
+  char STR2[81];
 
   num = countattrs(gattr, numattrs, kattr, lbl, LINK);
   for (i = 1; i <= numattrs; i++) {
@@ -17379,12 +17379,12 @@ struct LOC_savepage *LINK;
 
 
 
-Static Void savepage(pgnum, filename_)
+static void savepage(pgnum, filename_)
 short pgnum;
-Char *filename_;
+char *filename_;
 {
   struct LOC_savepage V;
-  Char filename[256];
+  char filename[256];
   FILE *f;
   log_grec *g;
   log_srec *s, *firstsolder;
@@ -17394,11 +17394,11 @@ Char *filename_;
   log_brec *b, *firstbox;
   log_krec *k;
   log_hnrec *hn;
-  Char buf[256];
+  char buf[256];
   log_nrec *n1, *lastnode;
   short i, j, count, numvw, numnodes;
-  Char STR1[9];
-  Char STR2[256];
+  char STR1[9];
+  char STR2[256];
   short FORLIM;
 
   strcpy(filename, filename_);
@@ -17461,7 +17461,7 @@ Char *filename_;
 	/* n1^.temp.p := firstnode;
 	 firstnode := n1; */
 	if (lastnode != NULL)
-	  lastnode->temp = (Anyptr)n1;
+	  lastnode->temp = (void *)n1;
 	else
 	  V.firstnode = n1;
 	n1->temp = NULL;
@@ -17516,7 +17516,7 @@ Char *filename_;
     V.firsthwire = NULL;
     while (hw != NULL) {
       V.numhw++;
-      hw->temp = (Anyptr)V.firsthwire;
+      hw->temp = (void *)V.firsthwire;
       V.firsthwire = hw;
       hw = hw->next;
     }
@@ -17525,7 +17525,7 @@ Char *filename_;
     V.firstvwire = NULL;
     while (vw != NULL) {
       numvw++;
-      vw->temp = (Anyptr)V.firstvwire;
+      vw->temp = (void *)V.firstvwire;
       V.firstvwire = vw;
       vw = vw->next;
     }
@@ -17549,7 +17549,7 @@ Char *filename_;
     firstsolder = NULL;
     while (s != NULL) {
       count++;
-      s->temp = (Anyptr)firstsolder;
+      s->temp = (void *)firstsolder;
       firstsolder = s;
       s = s->next;
     }
@@ -17573,7 +17573,7 @@ Char *filename_;
     firstlabel = NULL;
     while (l != NULL) {
       count++;
-      l->temp = (Anyptr)firstlabel;
+      l->temp = (void *)firstlabel;
       firstlabel = l;
       l = l->next;
     }
@@ -17592,7 +17592,7 @@ Char *filename_;
     firstbox = NULL;
     while (b != NULL) {
       count++;
-      b->temp = (Anyptr)firstbox;
+      b->temp = (void *)firstbox;
       firstbox = b;
       b = b->next;
     }
@@ -17657,7 +17657,7 @@ Char *filename_;
     f = NULL;
     gg.pagechanged[pgnum - 1] = false;
     if (curfilename[pgnum - 1] == NULL)
-      curfilename[pgnum - 1] = (Char *)Malloc(256);
+      curfilename[pgnum - 1] = (char *)Malloc(256);
     strcpy(curfilename[pgnum - 1], filename);
   }
   if (f != NULL)
@@ -17667,10 +17667,10 @@ Char *filename_;
 
 
 
-Static Void emergencysave(pgnum)
+static void emergencysave(pgnum)
 short pgnum;
 {
-  Char filename[256];
+  char filename[256];
 
   TRY(try25);
     printf("File name");
@@ -17688,9 +17688,9 @@ short pgnum;
 }
 
 
-Local Void safesavepage(pgnum, fn)
+static void safesavepage(pgnum, fn)
 short pgnum;
-Char *fn;
+char *fn;
 {
   long i, j;
 
@@ -17717,13 +17717,13 @@ Char *fn;
 
 
 
-Static Void savecommand()
+static void savecommand()
 {
   short pgnum;
-  Char filename[256];
+  char filename[256];
   short FORLIM;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
 
   garbagecoll();
   if (*gg.funcarg == '\0') {
@@ -17760,10 +17760,10 @@ Static Void savecommand()
 
 
 
-Static Void namecommand()
+static void namecommand()
 {
-  Char filename[256];
-  Char STR2[256], STR3[256];
+  char filename[256];
+  char STR2[256], STR3[256];
 
   if (*gg.funcarg == '\0') {
     beginbottom();
@@ -17783,7 +17783,7 @@ Static Void namecommand()
     else {
       newci_fixfname(filename, "lgf", "");
       if (curfilename[gg.curpage - 1] == NULL)
-	curfilename[gg.curpage - 1] = (Char *)Malloc(256);
+	curfilename[gg.curpage - 1] = (char *)Malloc(256);
       strcpy(curfilename[gg.curpage - 1], filename);
     }
   }
@@ -17806,16 +17806,16 @@ Static Void namecommand()
 
 
 
-Static Void loadlog30(f, ver)
+static void loadlog30(f, ver)
 FILE **f;
 short ver;
 {
   short i, j, x, y, x1, y1, x2, y2;
-  Char nam[81];
-  Char ch;
+  char nam[81];
+  char ch;
   log_lrec *l;
   log_brec *b;
-  Char *TEMP;
+  char *TEMP;
 
   fscanf(*f, "%*[^\n]");   /*version number*/
   getc(*f);
@@ -17981,7 +17981,7 @@ short ver;
 
 
 
-Static Void readattrs(f, gattr, numattrs, kattr, lbl, count)
+static void readattrs(f, gattr, numattrs, kattr, lbl, count)
 FILE **f;
 log_gattrrec **gattr;
 short numattrs;
@@ -17990,8 +17990,8 @@ na_strlist *lbl;
 short count;
 {
   short j, jj;
-  Char ch;
-  Char buf[256];
+  char ch;
+  char buf[256];
   na_strlist *l1, *names;
 
   l1 = lbl;
@@ -18123,15 +18123,15 @@ typedef long intarray[log_million];
 
 /* Local variables for loadpage: */
 struct LOC_loadpage {
-  Char *reason;
+  char *reason;
   FILE *f;
   long *ip;
   short numnodes;
   log_nrec **np;
 } ;
 
-Local Void loadfail(msg, LINK)
-Char *msg;
+static void loadfail(msg, LINK)
+char *msg;
 struct LOC_loadpage *LINK;
 {
   if (LINK->f)
@@ -18144,11 +18144,11 @@ struct LOC_loadpage *LINK;
   _Escape(1);
 }
 
-Local log_nrec *countnode_(i, LINK)
+static log_nrec *countnode_(i, LINK)
 short i;
 struct LOC_loadpage *LINK;
 {
-  Char STR2[256];
+  char STR2[256];
 
   if (i >= 1 && i <= LINK->numnodes)
     return (refnode(LINK->np[i - 1]));
@@ -18156,15 +18156,15 @@ struct LOC_loadpage *LINK;
   loadfail(STR2, LINK);
 }
 
-Local boolean tryfindfile(name, path, LINK)
-Char *name;
-Char *path;
+static boolean tryfindfile(name, path, LINK)
+char *name;
+char *path;
 struct LOC_initialize *LINK;
 {
   boolean Result;
-  Char fname[256];
+  char fname[256];
   FILE *f;
-  Char *ep;
+  char *ep;
 
   f = NULL;
   Result = false;
@@ -18200,11 +18200,11 @@ struct LOC_initialize *LINK;
   return Result;
 }
 
-Local boolean locatefile(name, LINK)
-Char *name;
+static boolean locatefile(name, LINK)
+char *name;
 struct LOC_initialize *LINK;
 {
-  Char path[256];
+  char path[256];
 
   sprintf(path, "%s/", GetChipmunkPath("LOGLIB", LOGLIB));
   return (tryfindfile(name, "", LINK) ||
@@ -18214,12 +18214,12 @@ struct LOC_initialize *LINK;
 
 
 
-Static Void loadpage(filename_, reason_)
-Char *filename_;
-Char *reason_;
+static void loadpage(filename_, reason_)
+char *filename_;
+char *reason_;
 {
   struct LOC_loadpage V;
-  Char filename[256];
+  char filename[256];
   log_nrec *n, *n1;
   log_grec *g, *g1;
   log_srec *s;
@@ -18231,14 +18231,14 @@ Char *reason_;
   short i, j, k, x, y, x1, y1, x2, y2, numwires, count, ver;
   long ii;
   cnrec *cnbase;
-  Char tempname[256];
-  Char labelname[log_lablen + 1];
-  Char ch, ch1, ch2;
+  char tempname[256];
+  char labelname[log_lablen + 1];
+  char ch, ch1, ch2;
   wirerec *wp;
-  Char STR2[20];
-  Char STR3[18];
+  char STR2[20];
+  char STR3[18];
   short FORLIM;
-  Char *TEMP;
+  char *TEMP;
 
   strcpy(filename, filename_);
   V.reason = reason_;
@@ -18629,7 +18629,7 @@ Char *reason_;
     chpage((int)gg.curpage);
     gg.pagechanged[gg.curpage - 1] = false;
     if (curfilename[gg.curpage - 1] == NULL)
-      curfilename[gg.curpage - 1] = (Char *)Malloc(256);
+      curfilename[gg.curpage - 1] = (char *)Malloc(256);
     strcpy(curfilename[gg.curpage - 1], filename);
   }
 }
@@ -18643,7 +18643,7 @@ Char *reason_;
 
 
 typedef misc_catentry catarray[catsize];
-typedef Char dirarray[maxdirmax + 1][fidleng + 1];
+typedef char dirarray[maxdirmax + 1][fidleng + 1];
 
 
 
@@ -18657,15 +18657,15 @@ typedef Char dirarray[maxdirmax + 1][fidleng + 1];
 /*=                                              =*/
 /*================================================*/
 
-Static Void loadcommand()
+static void loadcommand()
 {
   short i, j, x, y, x1, y1, dirmax, dircol;
-  Char filename[256];
-  Char ch;
-  Char name[fidleng + 1];
+  char filename[256];
+  char ch;
+  char name[fidleng + 1];
   misc_catentry *cat;
-  Char (*dirs[maxdircol + 1])[fidleng + 1];
-  Char STR3[256];
+  char (*dirs[maxdircol + 1])[fidleng + 1];
+  char STR3[256];
 
   dircol = P_imin2((txacross - 14L) / 15, (long)maxdircol);
   dirmax = -1;
@@ -18803,13 +18803,13 @@ typedef long intarray_[log_million];
 
 /* Local variables for readlgf: */
 struct LOC_readlgf {
-  Char *reason;
+  char *reason;
   FILE **f;
   long *ip;
 } ;
 
-Local Void loadfail_(msg, LINK)
-Char *msg;
+static void loadfail_(msg, LINK)
+char *msg;
 struct LOC_readlgf *LINK;
 {
   if (*LINK->f)
@@ -18826,20 +18826,20 @@ struct LOC_readlgf *LINK;
 
 
 
-Static Void readlgf(f, reason_)
+static void readlgf(f, reason_)
 FILE **f;
-Char *reason_;
+char *reason_;
 {
   struct LOC_readlgf V;
-  Char buf[256];
-  Char ch;
+  char buf[256];
+  char ch;
   long i, j, k, m, n, ii;
   short x1, y1, x2, y2;
   log_grec *g;
   log_hnrec *hn;
   log_nrec *n1;
-  Char *TEMP;
-  Char STR2[38];
+  char *TEMP;
+  char STR2[38];
 
   V.reason = reason_;
   V.f = f;
@@ -19035,11 +19035,11 @@ Char *reason_;
 
 /* Local variables for readpage: */
 struct LOC_readpage {
-  Char *reason;
+  char *reason;
 } ;
 
-Local Void loadfail__(msg, LINK)
-Char *msg;
+static void loadfail__(msg, LINK)
+char *msg;
 struct LOC_readpage *LINK;
 {
   strcpy(LINK->reason, msg);
@@ -19048,15 +19048,15 @@ struct LOC_readpage *LINK;
 
 
 
-Static Void readpage(filename_, reason_)
-Char *filename_;
-Char *reason_;
+static void readpage(filename_, reason_)
+char *filename_;
+char *reason_;
 {
   struct LOC_readpage V;
-  Char filename[256];
+  char filename[256];
   FILE *f;
-  Char buf[256];
-  Char *TEMP;
+  char buf[256];
+  char *TEMP;
 
   strcpy(filename, filename_);
   V.reason = reason_;
@@ -19085,7 +19085,7 @@ Char *reason_;
   chpage((int)gg.curpage);
   gg.pagechanged[gg.curpage - 1] = false;
   if (curfilename[gg.curpage - 1] == NULL)
-    curfilename[gg.curpage - 1] = (Char *)Malloc(256);
+    curfilename[gg.curpage - 1] = (char *)Malloc(256);
   strcpy(curfilename[gg.curpage - 1], filename);
   if (f != NULL)
     fclose(f);
@@ -19093,9 +19093,9 @@ Char *reason_;
 
 
 
-Static Void readcommand()
+static void readcommand()
 {
-  Char filename[256], reason[256];
+  char filename[256], reason[256];
   long i, j;
 
   if (*gg.funcarg == '\0' || !strcmp(gg.funcarg, "*")) {
@@ -19139,7 +19139,7 @@ Static Void readcommand()
 
 
 
-Static Void singlestep()
+static void singlestep()
 {
   gg.singlestepcount = getint(gg.funcarg, 1L);
   steppingoff = gg.pwrflag;
@@ -19151,10 +19151,10 @@ Static Void singlestep()
 
 
 
-Static Void getgatecmd()
+static void getgatecmd()
 {
   short i;
-  Char name[9];
+  char name[9];
 
   do {
     getword(gg.funcarg, name);
@@ -19167,10 +19167,10 @@ Static Void getgatecmd()
 
 
 
-Static Void makegatecmd()
+static void makegatecmd()
 {
   short i;
-  Char name[9];
+  char name[9];
 
   do {
     getword(gg.funcarg, name);
@@ -19193,7 +19193,7 @@ struct LOC_toolcommand {
   boolean refrflag, wasselected;
 } ;
 
-Local Void describe(i, LINK)
+static void describe(i, LINK)
 long i;
 struct LOC_toolcommand *LINK;
 {
@@ -19208,7 +19208,7 @@ struct LOC_toolcommand *LINK;
   printf("%c\n", chrgreen);
 }
 
-Local long which(LINK)
+static long which(LINK)
 struct LOC_toolcommand *LINK;
 {
   if (gg.t.near_ && gg.t.ay >= 1 && gg.t.ay <= maxtools)
@@ -19217,8 +19217,8 @@ struct LOC_toolcommand *LINK;
     return -1;
 }
 
-Local Void selecttool(name, LINK)
-Char *name;
+static void selecttool(name, LINK)
+char *name;
 struct LOC_toolcommand *LINK;
 {
   log_tool *tp;
@@ -19239,13 +19239,13 @@ struct LOC_toolcommand *LINK;
 
 
 
-Static Void toolcommand()
+static void toolcommand()
 {
   struct LOC_toolcommand V;
   log_tool *tp;
   long i, j, numtools;
   boolean exitflag;
-  Char ch;
+  char ch;
 
   V.wasselected = false;
   if (*gg.funcarg != '\0')
@@ -19301,7 +19301,7 @@ Static Void toolcommand()
 	    break;
 
 	  default:
-	    ch = (Char)(j + 64);
+	    ch = (char)(j + 64);
 	    if (V.ta[ch - 64] == NULL)
 	      ch = '\003';
 	    break;
@@ -19335,7 +19335,7 @@ Static Void toolcommand()
 #define months          "JanFebMarAprMayJunJulAugSepOctNovDec"
 
 
-Local log_tool *counttool(i)
+static log_tool *counttool(i)
 long i;
 {
   log_tool *tp;
@@ -19351,8 +19351,8 @@ long i;
   return tp;
 }
 
-Local Char *onoff(Result, b)
-Char *Result;
+static char *onoff(Result, b)
+char *Result;
 boolean b;
 {
   if (b)
@@ -19361,12 +19361,12 @@ boolean b;
     return strcpy(Result, "OFF");
 }
 
-Local Void status_log()
+static void status_log()
 {
   timerec time;
   daterec date;
-  Char STR2[9];
-  Char STR3[81];
+  char STR2[9];
+  char STR3[81];
 
   if (gg.actflag) {
     sysdate(&date);
@@ -19440,7 +19440,7 @@ Local Void status_log()
 
 #undef months
 
-Local Void status_mem()
+static void status_mem()
 {
   long i, j;
   log_grec *g;
@@ -19556,10 +19556,10 @@ Local Void status_mem()
   printf("Total signal names:  %12ld\n", j);
 }
 
-Local Void status_macro(int v)
+static void status_macro(int v)
 {
   macrorec *mp;
-  Char ch;
+  char ch;
   long i, j;
   int half;
   int k;
@@ -19606,7 +19606,7 @@ Local Void status_macro(int v)
 	else if (ch == ' ')
 	  printf("sp ");
 	else if ((ch & 255) >= 168 && (ch & 255) <= 193)
-	  printf("^%c ", (Char)((uchar)ch - 'g'));
+	  printf("^%c ", (char)((uchar)ch - 'g'));
 	else if (ch <= '\037' || (ch & (~127)) != 0)
 	  printf("%3d", ch);
 	else
@@ -19639,16 +19639,16 @@ Local Void status_macro(int v)
 
 
 
-Static Void statusdisplay(name_)
-Char *name_;
+static void statusdisplay(name_)
+char *name_;
 {
-  Char name[256];
-  Char ch;
+  char name[256];
+  char ch;
   short which, whichmax;
   long savex, savey;
   boolean refrflag, exitflag;
   log_tool *tp;
-  Char STR2[256], STR3[256];
+  char STR2[256], STR3[256];
   int n = 0;
 
   strcpy(name, name_);
@@ -19813,12 +19813,12 @@ Char *name_;
 /*=                                              =*/
 /*================================================*/
 
-Static Void popupmenu(num)
+static void popupmenu(num)
 short num;
 {
   short i, j, x, y, xx, x0, y0, x1, y1, x00, y00;
   logmenurec *menu;
-  Char STR1[256];
+  char STR1[256];
 
   menu = popupmenus[num - 1];
   popup_grid = (cursortype == grid);
@@ -19917,7 +19917,7 @@ short num;
 
 
 
-Static short reducecolor8(c)
+static short reducecolor8(c)
 short c;
 {
   short Result;
@@ -19975,7 +19975,7 @@ short c;
 
 
 
-Static Void setcmap(n, r, g, b)
+static void setcmap(n, r, g, b)
 short n, r, g, b;
 {
   n = reducecolor8(n);
@@ -19987,14 +19987,14 @@ short n, r, g, b;
 
 
 
-Static Void getcolor(name_, val, def)
-Char *name_;
+static void getcolor(name_, val, def)
+char *name_;
 short *val, def;
 {
-  Char name[256];
+  char name[256];
   na_strlist *cp;
-  Char STR2[256];
-  Char STR3[256];
+  char STR2[256];
+  char STR3[256];
 
   strcpy(name, name_);
   strupper(name, strcpy(STR2, strltrim(strrtrim(strcpy(STR3, name)))));
@@ -20008,7 +20008,7 @@ short *val, def;
 
 
 
-Static Void initcolors()
+static void initcolors()
 {
   getcolor("BACKGR", &gg.color.backgr, log_gray);   /* Color of background */
   getcolor("CURSOR", &gg.color.cursor, log_white);   /* Color of cursors */
@@ -20100,12 +20100,12 @@ Static Void initcolors()
 
 
 
-Static Void echomacro(key)
-Char key;
+static void echomacro(key)
+char key;
 {
   macrorec *mp;
-  Char name[256];
-  Char STR1[256];
+  char name[256];
+  char STR1[256];
 
   if (isupper(key))
     sprintf(name, "Shift-%c key", key);
@@ -20136,9 +20136,9 @@ Char key;
 
 
 
-Static Void definemacro(key, name)
-Char key;
-Char *name;
+static void definemacro(key, name)
+char key;
+char *name;
 {
   macrorec *mp, *mp2, *mp3;
 
@@ -20151,7 +20151,7 @@ Char *name;
 /* p2c: log.text, line 18951:
  * Note: Suspicious mixture of sizes in NA_NEW [173] */
   mp3 = (macrorec *)Malloc(sizeof(macrorec));
-  mp3->name = (Char *)Malloc(strlen(name) + 1);
+  mp3->name = (char *)Malloc(strlen(name) + 1);
   if (mp != NULL && mp->key == key) {
     mp3->next = mp->next;
     Free(mp->name);
@@ -20169,9 +20169,9 @@ Char *name;
 
 
 
-Static Void definemenu(num, part, name, cmd, bool)
+static void definemenu(num, part, name, cmd, bool)
 short num, part;
-Char *name, *cmd;
+char *name, *cmd;
 short bool;
 {
   logmenurec *menu;
@@ -20224,23 +20224,23 @@ short bool;
 }
 
 
-typedef Char cnamearray[16][8];
+typedef char cnamearray[16][8];
 
 
-Const cnamearray cnames = {
+const cnamearray cnames = {
   "GRAY", "RED", "GREEN", "YELLOW", "MRED", "ORANGE", "CYAN", "WHITE",
   "BLACK", "PINK", "DYELLOW", "XGREEN", "DCYAN", "DRED", "LGRAY", "CRED"
 };
 
 
-Local long getcolorname(w_)
-Char *w_;
+static long getcolorname(w_)
+char *w_;
 {
   long Result;
-  Char w[256];
+  char w[256];
   short i;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
 
   strcpy(w, w_);
   strcpy(STR1, strltrim(strrtrim(strupper(STR2, w))));
@@ -20269,16 +20269,16 @@ Char *w_;
 
 
 
-Static Void docnffunction()
+static void docnffunction()
 {
-  Char arg[256];
+  char arg[256];
   long i, j, k;
-  Char ch;
+  char ch;
   na_strlist *cp;
   long clrarr[3];
   boolean flag;
   librstrrec *lsp, **lspp;
-  Char STR2[256];
+  char STR2[256];
 
   if (*gg.func == '\0')
     return;
@@ -20337,7 +20337,7 @@ Static Void docnffunction()
 	else if (strlen(arg) == 2 && arg[0] == '^')
 	  ch = (arg[1] & 31) + 167;
 	else
-	  ch = (Char)getint(arg, 32L);
+	  ch = (char)getint(arg, 32L);
       } else
 	ch = arg[0];
       if (*gg.funcarg == '\0')
@@ -20411,13 +20411,13 @@ Static Void docnffunction()
 
 
 
-Static Void dofunction()
+static void dofunction()
 {
   log_tool *tp;
-  Char cmd[17];
+  char cmd[17];
   short i;
   boolean oflag;
-  Char STR2[256];
+  char STR2[256];
   short FORLIM;
   unsigned char TEMP;
 
@@ -20667,7 +20667,7 @@ Static Void dofunction()
 
 
 
-Static Void initmacros()
+static void initmacros()
 {
   definemacro(171, "EXIT *");   /*control-D*/
   definemacro(':', "DO");
@@ -20733,7 +20733,7 @@ Static Void initmacros()
 }
 
 
-Local Void newmenu(menu)
+static void newmenu(menu)
 logmenurec **menu;
 {
   short i;
@@ -20745,7 +20745,7 @@ logmenurec **menu;
 
 
 
-Static Void initmenus()
+static void initmenus()
 {
   short i;
 
@@ -20785,7 +20785,7 @@ Static Void initmenus()
 
 
 
-Static Void inithooks()
+static void inithooks()
 {
   gg.hook.hidecursor = hidecursor_hook;
   gg.hook.unhidecursor = unhidecursor_hook;
@@ -20916,11 +20916,11 @@ Static Void inithooks()
 struct LOC_initialize {
   short j;
   na_strlist *loadgates, *logmenu;
-  Char cmdbuf[81];
+  char cmdbuf[81];
   cnfrec *cnflast;
 } ;
 
-Local Void beginfatal(LINK)
+static void beginfatal(LINK)
 struct LOC_initialize *LINK;
 {
   if (P_escapecode == -20)
@@ -20930,18 +20930,18 @@ struct LOC_initialize *LINK;
   printf("\n\n%c", chryellow);
 }
 
-Local Void endfatal(LINK)
+static void endfatal(LINK)
 struct LOC_initialize *LINK;
 {
   printf("%c  Program aborted.\n", chrgreen);
   _Escape(0);
 }
 
-Local Void addgatesfile(fn_, LINK)
-Char *fn_;
+static void addgatesfile(fn_, LINK)
+char *fn_;
 struct LOC_initialize *LINK;
 {
-  Char fn[256];
+  char fn[256];
   na_strlist *l1;
 
   strcpy(fn, fn_);
@@ -20952,12 +20952,12 @@ struct LOC_initialize *LINK;
     l1 = strlist_append(&gatefilenames, fn);
 }
 
-Local Void sethomedirname(dir_, LINK)
-Char *dir_;
+static void sethomedirname(dir_, LINK)
+char *dir_;
 struct LOC_initialize *LINK;
 {
-  Char dir[256], buf[256];
-  Char *ep;
+  char dir[256], buf[256];
+  char *ep;
 
   if (dir_[0] == '~') {
     ep = tilde_expand(dir_);
@@ -20971,28 +20971,28 @@ struct LOC_initialize *LINK;
     strcat(gg.homedirname, "/");
 }
 
-Local Void removepath(name)
-Char *name;
+static void removepath(name)
+char *name;
 {
   char *cp = (char *)strrchr(name, '/');
   if (cp)
      strcpy(name, cp + 1);
 }
 
-Local Void readcnf(fn_, LINK)
-Char *fn_;
+static void readcnf(fn_, LINK)
+char *fn_;
 struct LOC_initialize *LINK;
 {
-  Char fn[256];
+  char fn[256];
   boolean flag;
   long cnflin;
   FILE *tx;
-  Char txbuf[256], txarg[256], txarg2[256];
+  char txbuf[256], txarg[256], txarg2[256];
   boolean erasegates, eraseload, erasemenu;
   na_strlist *l1, *l2;
   log_tool *tp;
   cnfrec *cnfp;
-  Char *TEMP;
+  char *TEMP;
 
   strcpy(fn, fn_);
   tx = NULL;
@@ -21194,7 +21194,7 @@ struct LOC_initialize *LINK;
 	    getword(txbuf, txarg);
 	    if (*txarg != '\0') {
 	      l1 = strlist_add(&commandlist, txarg);
-	      *(Char **)((Char **)(&l1->value)) = strdup(txarg2);
+	      *(char **)((char **)(&l1->value)) = strdup(txarg2);
 	    }
 	  } while (*txarg != '\0');
 	  continue;
@@ -21256,19 +21256,19 @@ struct LOC_initialize *LINK;
 /*=                                              =*/
 /*================================================*/
 
-Static Void initialize()
+static void initialize()
 {
   struct LOC_initialize V;
   newci_parserec swtab[10];
   short i, k, curgate;
   short gptr[maxgatesfiles], ggroup[maxgatesfiles], gsize[maxgatesfiles];
-  Char gname[maxgatesfiles][9];
+  char gname[maxgatesfiles][9];
   na_strlist *l1, *l2;
-  Char s[256];
+  char s[256];
   boolean flag;
-  Char cnfname[256];
+  char cnfname[256];
   nk_keytransinfo *keytrans;
-  Char STR2[256], STR3[256];
+  char STR2[256], STR3[256];
   short FORLIM;
   nk_keytransinfo *WITH;
   log_sigrec *WITH1;
@@ -21353,7 +21353,7 @@ Static Void initialize()
   conflictstop = false;
   conflictdelay = 1;
   anyconflicts = false;
-  gg.actstr = (Char *)Malloc(256);
+  gg.actstr = (char *)Malloc(256);
   *gg.actstr = '\0';
   gg.maxsignal = defmaxsignal;
   freenode = NULL;
@@ -21389,11 +21389,11 @@ Static Void initialize()
   vlsi = false;
   gg.dumpopen = false;
   gg.dumpfile = &dumpfile;
-  dumpfname = (Char *)Malloc(256);
+  dumpfname = (char *)Malloc(256);
   *dumpfname = '\0';
   gg.traceopen = false;
   gg.tracefile = &tracefile;
-  tracefname = (Char *)Malloc(256);
+  tracefname = (char *)Malloc(256);
   *tracefname = '\0';
   if (swtab[3].used > 0)
     strcpy(dumpfname, swtab[3].s);
@@ -21407,7 +21407,7 @@ Static Void initialize()
   if (gg.traceflag)
     tracemessage("Trace mode ON");
 
-  gg.homedirname = (Char *)Malloc(256);
+  gg.homedirname = (char *)Malloc(256);
   if (swtab[5].used > 0) {
     if (*swtab[5].s == '\0')
       sethomedirname("", &V);
@@ -21417,7 +21417,7 @@ Static Void initialize()
     sethomedirname("~/log", &V);
   cursorhide = false;
   initmenus();
-  gg.funcarg = (Char *)Malloc(256);
+  gg.funcarg = (char *)Malloc(256);
   *gg.funcarg = '\0';
   gg.host = log_host_log;
   gg.toolbase = NULL;
@@ -21429,9 +21429,9 @@ Static Void initialize()
     gatesname[i] = NULL;
   for (i = 0; i <= 8; i++)
     librgroupnames[i] = NULL;
-  loghelpname = (Char *)Malloc(256);
+  loghelpname = (char *)Malloc(256);
   strcpy(loghelpname, "chipmunk.doc");
-  lognewsname = (Char *)Malloc(256);
+  lognewsname = (char *)Malloc(256);
   strcpy(lognewsname, "news.text");
   gg.fastmin = deffastmin;
   gg.fastmax = deffastmax;
@@ -21515,7 +21515,7 @@ Static Void initialize()
     *gname[k] = '\0';
     if (gatefilenames != NULL) {
       TRY(try35);
-	gatesname[k] = (Char *)Malloc(256);
+	gatesname[k] = (char *)Malloc(256);
 	strcpy(gatesname[k], gatefilenames->s);
 	gatefilenames = gatefilenames->next;
 	libf1[k] = (filerecfilerec *)Malloc(sizeof(filerecfilerec));
@@ -21599,7 +21599,7 @@ Static Void initialize()
     printf("No gates files!\n");
     endfatal(&V);
   }
-  index_ = (Char(*)[9])Malloc(idxsize * 10L);
+  index_ = (char(*)[9])Malloc(idxsize * 10L);
 /* p2c: log.text, line 20391: Note: Can't interpret size in NA_NEW [174] */
   indexfile = (uchar *)Malloc(idxsize);
   indexoffset = (short *)Malloc(idxsize * sizeof(short));
@@ -21628,7 +21628,7 @@ Static Void initialize()
 	    if ((gname[i][V.j - 1] & (~127)) != 0) {
 /* p2c: log.text, line 20412: Note: Character >= 128 encountered [281] */
 	      ggroup[i] = V.j;
-	      gname[i][V.j - 1] = (Char)((uchar)gname[i][V.j - 1] - 128);
+	      gname[i][V.j - 1] = (char)((uchar)gname[i][V.j - 1] - 128);
 	    }
 	  }
 	RECOVER(try38);
@@ -21823,11 +21823,11 @@ Static Void initialize()
 
 
 
-Static Void shownews()
+static void shownews()
 {
   FILE *f;
-  Char s[256];
-  Char *TEMP;
+  char s[256];
+  char *TEMP;
 
   f = NULL;
   TRY(try39);
@@ -21872,10 +21872,10 @@ Static Void shownews()
 
 int main(argc, argv)
 int argc;
-Char *argv[];
+char *argv[];
 {
   long FORLIM;
-  Char STR1[81];
+  char STR1[81];
 
   nc_text_in_window = 1;  
   PASCAL_MAIN(argc, argv);

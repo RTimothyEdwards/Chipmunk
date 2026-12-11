@@ -69,13 +69,13 @@ typedef struct instinfo {
   gateinfo ginfo;
   long recstamp, oldattrstamp;
   short instattr, nameattr, dispattr;
-  Char *wasdrawn;
+  char *wasdrawn;
 } instinfo;
 
 typedef struct controlinfo {
   struct hdefrec *hdef;
   short pgnum;
-  Char message[81], oldmessage[81], message2[81], oldmessage2[81];
+  char message[81], oldmessage[81], message2[81], oldmessage2[81];
   boolean welcomeflag;
   short oldoptcolor, olddumpcolor;
   dumpmodes olddumpmode;
@@ -88,7 +88,7 @@ typedef struct pdrec {
 typedef pdrec pdarray[log_million];
 
 typedef struct hdefrec {
-  Char *name;
+  char *name;
   struct hdefrec *next;
   short pgnum;
   long oldlabelstamp, oldboxstamp, oldpagestamp, curstamp, clearstamp,
@@ -109,7 +109,7 @@ typedef struct hdefrec {
   boolean optflag, nextoptflag, dumphighlight, optdelay;
   dumpmodes dumpmode;
   optmodes optmode;
-  Char *writefile;
+  char *writefile;
 } hdefrec;
 
 typedef struct dependrec {
@@ -147,31 +147,31 @@ typedef struct instrrec {
 typedef log_16_value unarytype[3];
 
 
-static Const unarytype unarynot = {
+static const unarytype unarynot = {
   log_none, log_one, log_zero
 };
 
 
 
-Static long currunstamp;
+static long currunstamp;
 
-Static log_sigrec *vddsig, *gndsig;
-Static long curstamp, currecstamp, viserrorstamp;
-Static na_strlist *viserrors;
-Static long oldcolorstamp, showstamp;
+static log_sigrec *vddsig, *gndsig;
+static long curstamp, currecstamp, viserrorstamp;
+static na_strlist *viserrors;
+static long oldcolorstamp, showstamp;
 
-Static short templatecolor, kindcolor, darkwordcolor;
+static short templatecolor, kindcolor, darkwordcolor;
 
-Static hdefrec *hdefbase;
-
-
+static hdefrec *hdefbase;
 
 
 
 
-Static short findgattr(g, name, kinds, def)
+
+
+static short findgattr(g, name, kinds, def)
 log_grec *g;
-Char *name, *kinds;
+char *name, *kinds;
 short def;
 {
   na_strlist *l1;
@@ -193,8 +193,8 @@ short def;
 
 
 
-Static Char *namegattr(Result, g, i)
-Char *Result;
+static char *namegattr(Result, g, i)
+char *Result;
 log_grec *g;
 short i;
 {
@@ -224,7 +224,7 @@ short i;
 
 
 
-Static Void refrcontrol(g, force)
+static void refrcontrol(g, force)
 log_grec *g;
 short force;
 {
@@ -332,9 +332,9 @@ short force;
 #undef messagespc
 
 
-Static Void showcontrol(hdef, msg)
+static void showcontrol(hdef, msg)
 hdefrec *hdef;
-Char *msg;
+char *msg;
 {
   controlinfo *cip;
   long i, j, limit;
@@ -373,11 +373,11 @@ Char *msg;
 
 
 
-Static Void showerrormsg(hdef, msg_)
+static void showerrormsg(hdef, msg_)
 hdefrec *hdef;
-Char *msg_;
+char *msg_;
 {
-  Char msg[256];
+  char msg[256];
   na_strlist *l1;
 
   strcpy(msg, msg_);
@@ -397,12 +397,12 @@ Char *msg_;
 
 
 
-Static Void dasmhdef(f, hdef, incldef)
+static void dasmhdef(f, hdef, incldef)
 FILE *f;
 hdefrec *hdef;
 boolean incldef;
 {
-  Char *buf;
+  char *buf;
   long pc, indent;
 
   pc = 1;
@@ -430,8 +430,8 @@ boolean incldef;
 
 
 
-Static hdefrec *findhdef(name, make)
-Char *name;
+static hdefrec *findhdef(name, make)
+char *name;
 boolean make;
 {
   hdefrec *hdef;
@@ -478,7 +478,7 @@ boolean make;
 
 
 
-Static Void grabcontrolattrs(hdef, g)
+static void grabcontrolattrs(hdef, g)
 hdefrec *hdef;
 log_grec *g;
 {
@@ -545,7 +545,7 @@ log_grec *g;
 
 
 
-Static Void storecontrolattrs(hdef, g)
+static void storecontrolattrs(hdef, g)
 hdefrec *hdef;
 log_grec *g;
 {
@@ -629,11 +629,11 @@ log_grec *g;
 
 
 
-Static hdefrec *isinstance(g)
+static hdefrec *isinstance(g)
 log_grec *g;
 {
   long i;
-  Char STR2[12];
+  char STR2[12];
 
   if (g->kind->simtype != logsima_tool_16 || g->kind->proc[0] != '\022' ||
       g->kind->proc[2] != strlen(want) + 128)
@@ -661,7 +661,7 @@ log_grec *g;
 
 
 
-Static Void updateinstance PP((log_grec *g));
+static void updateinstance (log_grec *g);
 
 
 #define setmax          200000L   /*was 8000*/
@@ -688,7 +688,7 @@ typedef struct trailrec {
 } trailrec;
 
 
-Static Char *instrops_NAMES[] = {
+static char *instrops_NAMES[] = {
   "OP_IF", "OP_IFNONE", "OP_IFZERO", "OP_IFONE", "OP_IFCONN", "OP_IFZN",
   "OP_PINEQ", "OP_PINOC", "OP_VAREQ", "OP_PULLUP", "OP_PULLDN", "OP_IFTRUE",
   "OP_IFFALSE", "OP_AND", "OP_NAND", "OP_OR", "OP_NOR", "OP_XOR", "OP_SAME",
@@ -730,10 +730,10 @@ struct LOC_compilepage {
   boolean changed;
 } ;
 
-Local instrrec *parseterm PP((struct LOC_compilepage *LINK));
+static instrrec *parseterm (struct LOC_compilepage *LINK);
 
-Local Void error(msg, LINK)
-Char *msg;
+static void error(msg, LINK)
+char *msg;
 struct LOC_compilepage *LINK;
 {
   /* if act.lact^.curpage = act.lact^.showpage then */
@@ -741,7 +741,7 @@ struct LOC_compilepage *LINK;
   LINK->okay = false;
 }
 
-Local Void newinstr(ip, LINK)
+static void newinstr(ip, LINK)
 instrrec **ip;
 struct LOC_compilepage *LINK;
 {
@@ -753,7 +753,7 @@ struct LOC_compilepage *LINK;
   (*ip)->next = NULL;
 }
 
-Local Void disposetree(ip, LINK)
+static void disposetree(ip, LINK)
 instrrec **ip;
 struct LOC_compilepage *LINK;
 {
@@ -771,11 +771,11 @@ struct LOC_dumptree {
   struct LOC_compilepage *LINK;
   FILE *f;
   instrrec *iphigh;
-  Char buf[256];
+  char buf[256];
   long i;
 } ;
 
-Local Void dump(ip, indent, LINK)
+static void dump(ip, indent, LINK)
 instrrec *ip;
 long indent;
 struct LOC_dumptree *LINK;
@@ -829,7 +829,7 @@ struct LOC_dumptree *LINK;
   }
 }
 
-Local Void dumptree(f_, ip, iphigh_, LINK)
+static void dumptree(f_, ip, iphigh_, LINK)
 FILE *f_;
 instrrec *ip, *iphigh_;
 struct LOC_compilepage *LINK;
@@ -843,7 +843,7 @@ struct LOC_compilepage *LINK;
   putc('\n', V.f);
 }
 
-Local Void debugtree(ip, iphigh, LINK)
+static void debugtree(ip, iphigh, LINK)
 instrrec *ip, *iphigh;
 struct LOC_compilepage *LINK;
 {
@@ -853,7 +853,7 @@ struct LOC_compilepage *LINK;
 }
 
 
-Local boolean isinert(g, LINK)
+static boolean isinert(g, LINK)
 log_grec *g;
 struct LOC_compilepage *LINK;
 {
@@ -869,17 +869,17 @@ struct LOC_parseterm {
   boolean done;
 } ;
 
-Local Void badop(LINK)
+static void badop(LINK)
 struct LOC_parseterm *LINK;
 {
-  Char STR2[256];
+  char STR2[256];
 
   sprintf(STR2, "%s: bad opcode (%.2lX)",
 	  LINK->LINK->g->kind->name, LINK->ins & 0xff);
   error(STR2, LINK->LINK);
 }
 
-Local instrrec *parsepin(LINK)
+static instrrec *parsepin(LINK)
 struct LOC_parseterm *LINK;
 {
   instrrec *ip;
@@ -892,7 +892,7 @@ struct LOC_parseterm *LINK;
   return ip;
 }
 
-Local long getpnum(LINK)
+static long getpnum(LINK)
 struct LOC_parseterm *LINK;
 {
   long Result;
@@ -909,14 +909,14 @@ struct LOC_parseterm *LINK;
   return Result;
 }
 
-Local long findpin(i, LINK)
+static long findpin(i, LINK)
 long i;
 struct LOC_parseterm *LINK;
 {
   return ((long)LINK->LINK->gpins[i - 1]->temp);
 }
 
-Local long findvar(i, LINK)
+static long findvar(i, LINK)
 long i;
 struct LOC_parseterm *LINK;
 {
@@ -928,12 +928,12 @@ struct LOC_parseterm *LINK;
   return Result;
 }
 
-Local Void checkcomment(LINK)
+static void checkcomment(LINK)
 struct LOC_parseterm *LINK;
 {
-  Char s[256];
+  char s[256];
   long i, FORLIM;
-  Char STR1[256], STR2[256];
+  char STR1[256], STR2[256];
 
   s[LINK->LINK->proc[LINK->LINK->pc - 1] - 32] = '\0';
   FORLIM = strlen(s);
@@ -954,14 +954,14 @@ struct LOC_parseterm *LINK;
 
 /* Parse a GDL definition into a tree */
 
-Local instrrec *parseterm(LINK)
+static instrrec *parseterm(LINK)
 struct LOC_compilepage *LINK;
 {
   struct LOC_parseterm V;
   instrrec *ip1, **ipp;
   long i;
   na_long tempvars;
-  Char STR1[54];
+  char STR1[54];
 
   V.LINK = LINK;
   newinstr(&V.ip, LINK);
@@ -1075,7 +1075,7 @@ struct LOC_compilepage *LINK;
 	    V.ip->opcode = op_iftrue;
 	    ipp = &V.ip->arg2;
 	    for (i = 0; i <= 15; i++) {   /*ord('P') - i*/
-	      if (strposc(logsima_action.lact->actstr, (Char)(i + 'A'), 1L) !=
+	      if (strposc(logsima_action.lact->actstr, (char)(i + 'A'), 1L) !=
 		  0) {
 		LINK->oldinstrcount++;
 		newinstr(ipp, LINK);
@@ -1365,7 +1365,7 @@ struct LOC_compilepage *LINK;
 
 
 /* Find out which pins are inputs and which are outputs */
-Local Void getpindata(pindata, numpins, proc, LINK)
+static void getpindata(pindata, numpins, proc, LINK)
 pdrec **pindata;
 long numpins;
 uchar *proc;
@@ -1448,7 +1448,7 @@ struct LOC_compilepage *LINK;
 }
 
 
-Local long setbytes(bits, LINK)
+static long setbytes(bits, LINK)
 long bits;
 struct LOC_compilepage *LINK;
 {
@@ -1460,7 +1460,7 @@ struct LOC_parsegates {
   struct LOC_compilepage *LINK;
 } ;
 
-Local Void subupdate(g1, LINK)
+static void subupdate(g1, LINK)
 log_grec *g1;
 struct LOC_parsegates *LINK;
 {
@@ -1490,7 +1490,7 @@ struct LOC_parsegates *LINK;
 }
 
 
-Local Void parsegates(LINK)
+static void parsegates(LINK)
 struct LOC_compilepage *LINK;
 {
   struct LOC_parsegates V;
@@ -1504,7 +1504,7 @@ struct LOC_compilepage *LINK;
   log_16_kindinfo *ki;
   boolean any;
   gaterec *WITH;
-  Char STR2[256];
+  char STR2[256];
   long FORLIM, FORLIM1;
   long SET[257];
   long SET1[257];
@@ -1643,7 +1643,7 @@ struct LOC_compilepage *LINK;
 	if (i == first)
 	  i++;
 	else
-	  na_exch((Anyptr)(&glist[i - 1]), (Anyptr)(&glist[first - 1]),
+	  na_exch((void *)(&glist[i - 1]), (void *)(&glist[first - 1]),
 		  sizeof(gaterec));
 	P_setunion(defs, defs, glist[first - 1].outs);
 	first++;
@@ -1660,7 +1660,7 @@ struct LOC_compilepage *LINK;
 	  j = i;
 	}
       }
-      na_exch((Anyptr)(&glist[j - 1]), (Anyptr)(&glist[first - 1]),
+      na_exch((void *)(&glist[j - 1]), (void *)(&glist[first - 1]),
 	      sizeof(gaterec));
       P_setunion(defs, defs, glist[first - 1].outs);
       first++;
@@ -1730,7 +1730,7 @@ struct LOC_compilepage *LINK;
 
 /* Simplify a procedure tree */
 
-Local boolean checkconn(ip, LINK)
+static boolean checkconn(ip, LINK)
 instrrec *ip;
 struct LOC_compilepage *LINK;
 {
@@ -1773,7 +1773,7 @@ struct LOC_compilepage *LINK;
   return Result;
 }
 
-Local boolean cmptrees(ip1, ip2, LINK)
+static boolean cmptrees(ip1, ip2, LINK)
 instrrec *ip1, *ip2;
 struct LOC_compilepage *LINK;
 {
@@ -1801,7 +1801,7 @@ struct LOC_compilepage *LINK;
     return true;
 }
 
-Local boolean treecontains(ip1, ip2, LINK)
+static boolean treecontains(ip1, ip2, LINK)
 instrrec *ip1, *ip2;
 struct LOC_compilepage *LINK;
 {
@@ -1814,7 +1814,7 @@ struct LOC_compilepage *LINK;
 	    treecontains(ip1->arg3, ip2, LINK));
 }
 
-Local boolean treerefers(ip, num, LINK)
+static boolean treerefers(ip, num, LINK)
 instrrec *ip;
 long num;
 struct LOC_compilepage *LINK;
@@ -1867,7 +1867,7 @@ $end$*/
   return Result;
 }
 
-Local boolean cyclicdefn(ip, num, inside, LINK)
+static boolean cyclicdefn(ip, num, inside, LINK)
 instrrec *ip;
 long num;
 boolean inside;
@@ -1906,7 +1906,7 @@ struct LOC_compilepage *LINK;
   return Result;
 }
 
-Local Void swapinstrs(ip1, ip2, LINK)
+static void swapinstrs(ip1, ip2, LINK)
 instrrec **ip1, **ip2;
 struct LOC_compilepage *LINK;
 {
@@ -1918,7 +1918,7 @@ struct LOC_compilepage *LINK;
   LINK->changed = true;
 }
 
-Local instrrec *makeinstr0(code, LINK)
+static instrrec *makeinstr0(code, LINK)
 instrops code;
 struct LOC_compilepage *LINK;
 {
@@ -1934,7 +1934,7 @@ struct LOC_compilepage *LINK;
   return ip;
 }
 
-Local instrrec *makeinstr1(code, a1, LINK)
+static instrrec *makeinstr1(code, a1, LINK)
 instrops code;
 instrrec *a1;
 struct LOC_compilepage *LINK;
@@ -1951,7 +1951,7 @@ struct LOC_compilepage *LINK;
   return ip;
 }
 
-Local instrrec *makeinstr2(code, a1, a2, LINK)
+static instrrec *makeinstr2(code, a1, a2, LINK)
 instrops code;
 instrrec *a1, *a2;
 struct LOC_compilepage *LINK;
@@ -1968,7 +1968,7 @@ struct LOC_compilepage *LINK;
   return ip;
 }
 
-Local instrrec *makeinstr3(code, a1, a2, a3, LINK)
+static instrrec *makeinstr3(code, a1, a2, a3, LINK)
 instrops code;
 instrrec *a1, *a2, *a3;
 struct LOC_compilepage *LINK;
@@ -1985,21 +1985,21 @@ struct LOC_compilepage *LINK;
   return ip;
 }
 
-Local instrrec *makefix0(arg, LINK)
+static instrrec *makefix0(arg, LINK)
 instrrec *arg;
 struct LOC_compilepage *LINK;
 {
   return (makeinstr1(op_fix0, arg, LINK));
 }
 
-Local instrrec *makefix1(arg, LINK)
+static instrrec *makefix1(arg, LINK)
 instrrec *arg;
 struct LOC_compilepage *LINK;
 {
   return (makeinstr1(op_fix1, arg, LINK));
 }
 
-Local instrrec *copytree(ip, LINK)
+static instrrec *copytree(ip, LINK)
 instrrec *ip;
 struct LOC_compilepage *LINK;
 {
@@ -2032,7 +2032,7 @@ struct LOC_compilepage *LINK;
   return Result;
 }
 
-Local Void replacetree(ip, ip2, LINK)
+static void replacetree(ip, ip2, LINK)
 instrrec **ip, *ip2;
 struct LOC_compilepage *LINK;
 {
@@ -2041,7 +2041,7 @@ struct LOC_compilepage *LINK;
   LINK->changed = true;
 }
 
-Local Void chgop(ip, opc, LINK)
+static void chgop(ip, opc, LINK)
 instrrec *ip;
 instrops opc;
 struct LOC_compilepage *LINK;
@@ -2052,7 +2052,7 @@ struct LOC_compilepage *LINK;
   }
 }
 
-Local Void killstmt(ip, LINK)
+static void killstmt(ip, LINK)
 instrrec *ip;
 struct LOC_compilepage *LINK;
 {
@@ -2064,7 +2064,7 @@ struct LOC_compilepage *LINK;
 }
 
 /* Change in "goodness" if we did makenot(arg) */
-Local long invertable(arg, LINK)
+static long invertable(arg, LINK)
 instrrec *arg;
 struct LOC_compilepage *LINK;
 {
@@ -2108,7 +2108,7 @@ struct LOC_compilepage *LINK;
   return Result;
 }
 
-Local instrrec *makenot(arg, LINK)
+static instrrec *makenot(arg, LINK)
 instrrec *arg;
 struct LOC_compilepage *LINK;
 {
@@ -2140,7 +2140,7 @@ struct LOC_compilepage *LINK;
   return Result;
 }
 
-Local long exprcost(ip, LINK)
+static long exprcost(ip, LINK)
 instrrec *ip;
 struct LOC_compilepage *LINK;
 {
@@ -2161,7 +2161,7 @@ struct LOC_compilepage *LINK;
   return Result;
 }
 
-Local long expansioncost(ip, LINK)
+static long expansioncost(ip, LINK)
 instrrec *ip;
 struct LOC_compilepage *LINK;
 {
@@ -2199,7 +2199,7 @@ struct LOC_simplify {
   trailrec *tbase;
 } ;
 
-Local Void chgposs2(i, newposs, newstrong, LINK)
+static void chgposs2(i, newposs, newstrong, LINK)
 long i;
 long newposs;
 boolean newstrong;
@@ -2228,7 +2228,7 @@ struct LOC_simplify *LINK;
   WITH->strong = newstrong;
 }
 
-Local Void chgposs(i, newposs, LINK)
+static void chgposs(i, newposs, LINK)
 long i;
 long newposs;
 struct LOC_simplify *LINK;
@@ -2236,7 +2236,7 @@ struct LOC_simplify *LINK;
   chgposs2(i, newposs, LINK->LINK->things[i].strong, LINK);
 }
 
-Local Void arith(ip, ident, LINK)
+static void arith(ip, ident, LINK)
 instrrec **ip;
 instrops ident;
 struct LOC_simplify *LINK;
@@ -2248,7 +2248,7 @@ struct LOC_simplify *LINK;
 
 }
 
-Local Void simplexpr(ip, nonelike, LINK)
+static void simplexpr(ip, nonelike, LINK)
 instrrec **ip;
 log_16_value nonelike;
 struct LOC_simplify *LINK;
@@ -2654,7 +2654,7 @@ struct LOC_simplstmt {
   instrrec **ipbase, *ip, **ipp;
 } ;
 
-Local long iftonumber(ip, LINK)
+static long iftonumber(ip, LINK)
 instrrec *ip;
 struct LOC_simplstmt *LINK;
 {
@@ -2697,7 +2697,7 @@ struct LOC_simplstmt *LINK;
   return Result;
 }
 
-Local instrops numbertoif(i, LINK)
+static instrops numbertoif(i, LINK)
 long i;
 struct LOC_simplstmt *LINK;
 {
@@ -2740,7 +2740,7 @@ struct LOC_simplstmt *LINK;
   return Result;
 }
 
-Local Void untrail(tp, LINK)
+static void untrail(tp, LINK)
 trailrec *tp;
 struct LOC_simplstmt *LINK;
 {
@@ -2749,7 +2749,7 @@ struct LOC_simplstmt *LINK;
 
   while (tp != NULL) {
     WITH = &LINK->LINK->LINK->things[tp->num];
-    na_exch((Anyptr)(&WITH->poss), (Anyptr)(&tp->oldposs), sizeof(long));
+    na_exch((void *)(&WITH->poss), (void *)(&tp->oldposs), sizeof(long));
     tflag = WITH->strong;
     WITH->strong = tp->oldstrong;
     tp->oldstrong = tflag;
@@ -2759,7 +2759,7 @@ struct LOC_simplstmt *LINK;
   }
 }
 
-Local Void eattrail(tb, LINK)
+static void eattrail(tb, LINK)
 trailrec **tb;
 struct LOC_simplstmt *LINK;
 {
@@ -2771,7 +2771,7 @@ struct LOC_simplstmt *LINK;
 }
 
 /* Append list ip2 to end of list ip */
-Local Void appendlist(ip, ip2, LINK)
+static void appendlist(ip, ip2, LINK)
 instrrec **ip, *ip2;
 struct LOC_simplstmt *LINK;
 {
@@ -2790,7 +2790,7 @@ struct LOC_simplstmt *LINK;
 }
 
 /* Insert list ip2 at front of list ip */
-Local Void insertlist(ip, ip2, LINK)
+static void insertlist(ip, ip2, LINK)
 instrrec **ip, *ip2;
 struct LOC_simplstmt *LINK;
 {
@@ -2805,7 +2805,7 @@ struct LOC_simplstmt *LINK;
   *ip = ip2;
 }
 
-Local Void cleanpineq(ip, ival, LINK)
+static void cleanpineq(ip, ival, LINK)
 instrrec *ip;
 long ival;
 struct LOC_simplstmt *LINK;
@@ -2817,7 +2817,7 @@ struct LOC_simplstmt *LINK;
   }
 }
 
-Local Void builddefvusev(ip, defv, usev, LINK)
+static void builddefvusev(ip, defv, usev, LINK)
 instrrec *ip;
 long *defv, *usev;
 struct LOC_simplstmt *LINK;
@@ -2846,7 +2846,7 @@ struct LOC_simplstmt *LINK;
   }
 }
 
-Local Void checkdefvusev(ip, defv, usev, good, LINK)
+static void checkdefvusev(ip, defv, usev, good, LINK)
 instrrec *ip;
 long *defv, *usev;
 boolean *good;
@@ -2879,7 +2879,7 @@ struct LOC_simplstmt *LINK;
 }
 
 /*try to combine two "if x"'s into one*/
-Local Void trymoveif(LINK)
+static void trymoveif(LINK)
 struct LOC_simplstmt *LINK;
 {
   instrrec *ip2, *ip3, **ipp2;
@@ -2958,7 +2958,7 @@ struct LOC_simplstmt *LINK;
 }
 
 /*try to factor common statements out of "if" and "else" branches*/
-Local Void tryfactorif(LINK)
+static void tryfactorif(LINK)
 struct LOC_simplstmt *LINK;
 {
   instrrec *ip2, *ip3, *ip4;
@@ -2982,7 +2982,7 @@ struct LOC_simplstmt *LINK;
   killstmt(ip3, LINK->LINK->LINK);
 }
 
-Local Void simplstmt(ipbase_, LINK)
+static void simplstmt(ipbase_, LINK)
 instrrec **ipbase_;
 struct LOC_simplify *LINK;
 {
@@ -3407,12 +3407,12 @@ struct LOC_simplify *LINK;
   /*both parts*/
 }
 
-Local Void simplify(ipbase, LINK)
+static void simplify(ipbase, LINK)
 instrrec **ipbase;
 struct LOC_compilepage *LINK;
 {
   struct LOC_simplify V;
-  Char STR2[256];
+  char STR2[256];
 
   V.LINK = LINK;
   LINK->simppasscount++;
@@ -3427,7 +3427,7 @@ struct LOC_compilepage *LINK;
 
 
 /* Scan to find usage of variables and nodes */
-Local Void scan(ip, scanlevel, LINK)
+static void scan(ip, scanlevel, LINK)
 instrrec *ip;
 long scanlevel;
 struct LOC_compilepage *LINK;
@@ -3508,7 +3508,7 @@ struct LOC_compilepage *LINK;
 
 /* Assign optimal variable names; also assign internal node numbers */
 /* Concentrates most often-used variables in the faster A through P */
-Local Void assignvars(LINK)
+static void assignvars(LINK)
 struct LOC_compilepage *LINK;
 {
   long i, max, done, FORLIM;
@@ -3557,7 +3557,7 @@ struct LOC_compilepage *LINK;
 
 /* Clean up node and variable numbers */
 
-Local Void clean(ip, LINK)
+static void clean(ip, LINK)
 instrrec *ip;
 struct LOC_compilepage *LINK;
 {
@@ -3602,16 +3602,16 @@ struct LOC_codegen {
   uchar *proc;
 } ;
 
-Local Void store(b, LINK)
+static void store(b, LINK)
 long b;
 struct LOC_codegen *LINK;
 {
   LINK->LINK->pc++;
   if (LINK->genflag)
-    LINK->proc[LINK->LINK->pc - 1] = (Char)b;
+    LINK->proc[LINK->LINK->pc - 1] = (char)b;
 }
 
-Local Void storepnum(i, twobytes, LINK)
+static void storepnum(i, twobytes, LINK)
 long i;
 boolean twobytes;
 struct LOC_codegen *LINK;
@@ -3626,11 +3626,11 @@ struct LOC_codegen *LINK;
     store(32L, LINK);
 }
 
-Local Void genlist(ip, LINK)
+static void genlist(ip, LINK)
 instrrec *ip;
 struct LOC_codegen *LINK;
 {
-  Char STR2[256];
+  char STR2[256];
 
   while (ip != NULL) {
     switch (ip->opcode) {
@@ -3871,7 +3871,7 @@ struct LOC_codegen *LINK;
 
 /* Generate a GDL definition from a tree */
 
-Local Void codegen(genflag_, LINK)
+static void codegen(genflag_, LINK)
 boolean genflag_;
 struct LOC_compilepage *LINK;
 {
@@ -3902,12 +3902,12 @@ struct LOC_compilepage *LINK;
 }  /*codegen*/
 
 
-Local Void writestats(f, pref, LINK)
+static void writestats(f, pref, LINK)
 FILE *f;
-Char *pref;
+char *pref;
 struct LOC_compilepage *LINK;
 {
-  Char STR2[256];
+  char STR2[256];
 
   fprintf(f, "%sDump of %s on %s by %s\n",
 	  pref, LINK->hdef->name, strdate(STR2, "$X"), P_citinfo->username);
@@ -3936,7 +3936,7 @@ struct LOC_compilepage *LINK;
     if (LINK->curpvar > 17)
       fprintf(f, "-V%ld", LINK->curpvar - 17);
   } else if (LINK->curpvar > 1)
-    fprintf(f, "A-%c", (Char)(LINK->curpvar + 64));
+    fprintf(f, "A-%c", (char)(LINK->curpvar + 64));
   else if (LINK->curpvar == 1)
     putc('A', f);
   else
@@ -3953,12 +3953,12 @@ struct LOC_compilepage *LINK;
 }
 
 
-Local Void dodump(LINK)
+static void dodump(LINK)
 struct LOC_compilepage *LINK;
 {
   FILE *f;
-  Char buf[256];
-  Char STR2[256];
+  char buf[256];
+  char STR2[256];
 
   f = NULL;
   sprintf(buf, "/spool/apple.text/dig%ld", ma_rand2(1000L, 9999L));
@@ -3985,13 +3985,13 @@ struct LOC_compilepage *LINK;
 }
 
 
-Local Void dowritefile(fn_, LINK)
-Char *fn_;
+static void dowritefile(fn_, LINK)
+char *fn_;
 struct LOC_compilepage *LINK;
 {
-  Char fn[256];
+  char fn[256];
   FILE *f;
-  Char STR1[256];
+  char STR1[256];
 
   strcpy(fn, fn_);
   f = NULL;
@@ -4016,13 +4016,13 @@ struct LOC_compilepage *LINK;
 }
 
 
-Local Void showstats(LINK)
+static void showstats(LINK)
 struct LOC_compilepage *LINK;
 {
-  Char buf[256];
+  char buf[256];
   log_action *WITH;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
 
   WITH = logsima_action.lact;
   sprintf(buf, "Compilation of %s took %s seconds",
@@ -4052,25 +4052,25 @@ struct LOC_compilepage *LINK;
    It works by converting each GDL procedure into tree form, combining the
    trees, simplifying, then converting the resulting tree back into GDL. */
 
-Static Void compilepage(hdef_)
+static void compilepage(hdef_)
 hdefrec *hdef_;
 {
   struct LOC_compilepage V;
   controlinfo *cip;
   boolean wantstats, dumpflag;
-  Char writefile[256];
+  char writefile[256];
   long i, extrarpt;
   log_nrec **templs;
   short *pnumlist;
   na_strlist *l1;
   dependrec *dep;
   log_lrec *lp;
-  Char buf[256], wrd[256];
+  char buf[256], wrd[256];
   log_sigrec *sig;
   log_action *WITH;
-  Char STR1[256];
-  Char STR2[256];
-  Char STR3[256];
+  char STR1[256];
+  char STR2[256];
+  char STR3[256];
   long FORLIM;
   noderec *WITH1;
 
@@ -4489,10 +4489,10 @@ hdefrec *hdef_;
 
 /* Make sure hdef's compiled information is up-to-date */
 
-Static Void updatehdef(hdef)
+static void updatehdef(hdef)
 hdefrec *hdef;
 {
-  Char buf[256], wrd[256];
+  char buf[256], wrd[256];
   long i, j, newstamp;
   dependrec *dep;
   log_lrec *lp, *mylabel;
@@ -4502,7 +4502,7 @@ hdefrec *hdef;
   instinfo *ii1;
   log_action *WITH;
   long FORLIM;
-  Char STR1[256], STR2[256];
+  char STR1[256], STR2[256];
 
   WITH = logsima_action.lact;
   chglabels = (WITH->labelstamp != hdef->oldlabelstamp ||
@@ -4596,8 +4596,8 @@ hdefrec *hdef;
 
 /* Reallocate if necessary a gate's ports, internal nodes, and internal variables */
 
-Static Char *instname(Result, g)
-Char *Result;
+static char *instname(Result, g)
+char *Result;
 log_grec *g;
 {
   short i;
@@ -4612,7 +4612,7 @@ log_grec *g;
 }
 
 
-Static Void reallocgate(g, clearit)
+static void reallocgate(g, clearit)
 log_grec *g;
 boolean clearit;
 {
@@ -4622,8 +4622,8 @@ boolean clearit;
   log_nrec **newpins;
   log_action *WITH;
   long FORLIM;
-  Char STR1[256];
-  Char STR4[256];
+  char STR1[256];
+  char STR4[256];
 
   WITH = logsima_action.lact;
   ii = (instinfo *)g->info;
@@ -4656,14 +4656,14 @@ boolean clearit;
     if (ii->numpvars > 0)
       Free(ii->ginfo.pvars);
     if (hdef->numpvars > 0) {
-      ii->ginfo.pvars = (Char *)Malloc(hdef->numpvars);
+      ii->ginfo.pvars = (char *)Malloc(hdef->numpvars);
       clearit = true;
     }
     ii->numpvars = hdef->numpvars;
     g->vars = (na_long)0;   /*just to be consistent*/
   }
   if (clearit && hdef->numpvars > 0)
-    memset((Anyptr)ii->ginfo.pvars, 0, hdef->numpvars);
+    memset((void *)ii->ginfo.pvars, 0, hdef->numpvars);
   if (hdef->gtempl == NULL) {  /*defined by port list*/
     if (ii->numpins > 0)
       Free(ii->pins);
@@ -4697,12 +4697,12 @@ struct LOC_reconnectgate {
   long lastwest;
 } ;
 
-Local Void check(dir, conn, port, LINK)
-Char *dir;
+static void check(dir, conn, port, LINK)
+char *dir;
 long conn, port;
 struct LOC_reconnectgate *LINK;
 {
-  Char buf[256], STR1[256];
+  char buf[256], STR1[256];
 
   if (conn == port)
     return;
@@ -4726,7 +4726,7 @@ struct LOC_reconnectgate *LINK;
 
 /* Reconnect a gate's ports to its pins */
 
-Static Void reconnectgate(g_)
+static void reconnectgate(g_)
 log_grec *g_;
 {
   struct LOC_reconnectgate V;
@@ -4759,15 +4759,15 @@ log_grec *g_;
 
 /* Make sure an instance gate is up-to-date */
 
-Static Void updateinstance(g)
+static void updateinstance(g)
 log_grec *g;
 {
   instinfo *ii;
   hdefrec *hdef;
   long i;
   log_action *WITH;
-  Char STR2[12];
-  Char STR3[38];
+  char STR2[12];
+  char STR3[38];
 
   WITH = logsima_action.lact;
   ii = (instinfo *)g->info;
@@ -4825,7 +4825,7 @@ log_grec *g;
 
 
 
-Static Void initcolors_h()
+static void initcolors_h()
 {
   log_action *WITH;
 
@@ -4843,7 +4843,7 @@ Static Void initcolors_h()
 
 
 
-Static Void showinstpins(g)
+static void showinstpins(g)
 log_grec *g;
 {
   instinfo *ii;
@@ -4852,7 +4852,7 @@ log_grec *g;
   short *pnum;
   long lastnorth, lasteast, lastsouth, numports;
   short FORLIM;
-  Char STR1[256];
+  char STR1[256];
 
   k = g->kind;
   ii = (instinfo *)g->info;
@@ -4879,7 +4879,7 @@ log_grec *g;
 
 
 
-Void Log_16_inst(act)
+void Log_16_inst(act)
 log_16_action *act;
 {
   log_grec *curgate;
@@ -4887,17 +4887,17 @@ log_16_action *act;
   long i, j;
   short drawx, drawy;
   boolean drawflag, attr2;
-  Char attr1[256];
+  char attr1[256];
   hdefrec *hdef;
   na_strlist *sl1;
   log_action *WITH;
   log_grec *WITH1;
   log_gattrrec *WITH2;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
   long FORLIM;
   log_nrec *WITH3;
-  Char STR3[256];
+  char STR3[256];
 
   WITH = act->lact;
   WITH1 = WITH->actgate;
@@ -4940,14 +4940,14 @@ log_16_action *act;
       ii2 = (instinfo *)WITH->actgate2->info;
       ii->numpvars = ii2->numpvars;
       if (ii->numpvars > 0) {
-	ii->ginfo.pvars = (Char *)Malloc(ii->numpvars);
-	memmove((Anyptr)ii->ginfo.pvars, (Anyptr)ii2->ginfo.pvars,
+	ii->ginfo.pvars = (char *)Malloc(ii->numpvars);
+	memmove((void *)ii->ginfo.pvars, (void *)ii2->ginfo.pvars,
 		ii->numpvars);
       }
     } else
       ii->numpvars = 0;
     ii->recstamp = 0;
-    WITH1->info = (Anyptr)ii;
+    WITH1->info = (void *)ii;
     initcolors_h();
     break;
 
@@ -5135,22 +5135,22 @@ log_16_action *act;
 
 
 
-Void Log_dig_inst(act)
+void Log_dig_inst(act)
 log_16_action *act;
 {
   Log_16_inst(act);
 }
 
 
-Void Log_16_digh(act)
+void Log_16_digh(act)
 log_16_action *act;
 {
   controlinfo *cip;
-  Char aname[256];
+  char aname[256];
   log_action *WITH;
   log_grec *WITH1;
   log_gattrrec *WITH2;
-  Char STR1[256];
+  char STR1[256];
 
   WITH = act->lact;
   WITH1 = WITH->actgate;
@@ -5163,7 +5163,7 @@ log_16_action *act;
   case act_16_new:
   case act_16_copy:
     cip = (controlinfo *)Malloc(sizeof(controlinfo));
-    WITH1->info = (Anyptr)cip;
+    WITH1->info = (void *)cip;
     cip->hdef = NULL;
     cip->pgnum = -99;
     *cip->message = '\0';

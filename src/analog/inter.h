@@ -57,10 +57,10 @@ $Debug$
 $End$*/
 
 
-extern Void Log_32_proc PP((log_action *act));
+extern void Log_32_proc (log_action *act);
 
 
-extern Void Log_33_proc PP((log_action *act));
+extern void Log_33_proc (log_action *act);
 
 
 #undef vextern

@@ -5,7 +5,7 @@
 #include <p2c/asm.h>
 
 void asm_newbytes(p, n)
-Anyptr *p;
+void * *p;
 long n;
 {
   *p = malloc(n);

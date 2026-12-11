@@ -222,7 +222,7 @@ char *my_strdup(char *s)
 
 extern struct ext_proc ext_proc_table[];
 
-boolean findprocedure(char *name, Void (**proc)())
+boolean findprocedure(char *name, void (**proc)())
 {
   int i;
 

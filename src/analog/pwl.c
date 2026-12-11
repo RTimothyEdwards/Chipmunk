@@ -129,7 +129,7 @@ typedef struct ICPWL {
 /****************************************************************************/
 
 
-Local Void Limitfill(Inst, Limitflag, Erase)
+static void Limitfill(Inst, Limitflag, Erase)
 log_grec *Inst;
 char Limitflag;
 boolean Erase;
@@ -193,7 +193,7 @@ boolean Erase;
 /*            Procedure To Simulate Cell In Algorithm                        */
 /****************************************************************************/
 
-Local void locate (x, n, v, j)
+static void locate (x, n, v, j)
 double  x[], v;
 int     n, *j;
 {
@@ -214,7 +214,7 @@ int     n, *j;
 }
 
 
-Local void interp (v, j, PWLVar, i, didv)
+static void interp (v, j, PWLVar, i, didv)
   double        v, *i, *didv;
   int           j;
   PWLConst	*PWLVar;
@@ -245,7 +245,7 @@ Local void interp (v, j, PWLVar, i, didv)
 }
 
 
-Local Void Ex_PWL(act)
+static void Ex_PWL(act)
 Analog_32_action *act;
 {
   double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
@@ -320,7 +320,7 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-Local Void Iin_PWL(act)
+static void Iin_PWL(act)
 Analog_32_action *act;
 {
   AnaExt_rec *Pin1Ptr;
@@ -387,7 +387,7 @@ Analog_32_action *act;
 }  /*Iin_PWL*/
 
 
-Local void findcircle (x1, y1, x2, y2, x3, y3, rd,
+static void findcircle (x1, y1, x2, y2, x3, y3, rd,
                        xc, yc, xl, xr, sd, ml, mr, bl, br)
   double        x1, y1, x2, y2, x3, y3, *rd;
   double        *xc, *yc, *xl, *xr, *sd, *ml, *mr, *bl, *br;
@@ -455,7 +455,7 @@ retry:
 }
 
 
-Local void pwl2c (x, y, n, radius, PWLVar)
+static void pwl2c (x, y, n, radius, PWLVar)
   double        x[], y[], radius;
   int           n;
   PWLConst      *PWLVar;
@@ -502,7 +502,7 @@ Local void pwl2c (x, y, n, radius, PWLVar)
 }
 
 
-Local char CheckPWLFile (datafile)
+static char CheckPWLFile (datafile)
   FILE		*datafile;
 {
   int		n;
@@ -528,7 +528,7 @@ Local char CheckPWLFile (datafile)
 }
 
 
-Local void LoadPWLVar (PWLVar, datafileName, radius)
+static void LoadPWLVar (PWLVar, datafileName, radius)
   PWLConst	*PWLVar;
   char		*datafileName;
   double	radius;
@@ -559,14 +559,14 @@ Local void LoadPWLVar (PWLVar, datafileName, radius)
 }
 
 
-Local Void GetCnf_PWL(NewIC)
+static void GetCnf_PWL(NewIC)
 ICPWL *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICPWL *WITH;
-  Char *STR1;
+  char *STR1;
 
   FILE		*datafile;
   char		badPWLFile = 0;
@@ -617,7 +617,7 @@ ICPWL *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-Local Void initlib_PWL(act)
+static void initlib_PWL(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -639,13 +639,13 @@ Analog_32_action *act;
   NewIC->ICRadius = D_Radius;
 
   GetCnf_PWL(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*PWL_Initlib*/
 
 
 
-Local boolean PWLcheck(Inst, Attrnum)
+static boolean PWLcheck(Inst, Attrnum)
 log_grec *Inst;
 long Attrnum;
 {
@@ -690,7 +690,7 @@ long Attrnum;
 }
 
 
-Local Void Attr_PWL(act)
+static void Attr_PWL(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -703,7 +703,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_PWL(act)
+static void Newgate_PWL(act)
 Analog_32_action *act;
 {
   PWLConst *PWLVar;
@@ -732,7 +732,7 @@ Analog_32_action *act;
   PWLVar->NewLimit = 0;
 
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)PWLVar;
+  A_Gate->InstVar = (void *)PWLVar;
   AnaCapInit(act->inst);
   WITH = act->inst;
 
@@ -746,7 +746,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Copygate_PWL(act)
+static void Copygate_PWL(act)
 Analog_32_action *act;
 {
   PWLConst *PWLVar, *Old_PWLvar;
@@ -758,12 +758,12 @@ Analog_32_action *act;
   PWLVar = (PWLConst *)Malloc(sizeof(PWLConst));
   *PWLVar = *Old_PWLvar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)PWLVar;
+  A_Gate->InstVar = (void *)PWLVar;
   /*Always Do*/
   AnaCapCopy(act->inst);
 }
 
-Local Void Dispose_PWL(act)
+static void Dispose_PWL(act)
 Analog_32_action *act;
 {
   PWLConst *PWLVar;
@@ -775,7 +775,7 @@ Analog_32_action *act;
   AnaCapDispose(act->inst);   /*7*/
 }
 
-Local Void Readgate_PWL(act)
+static void Readgate_PWL(act)
 Analog_32_action *act;
 {
   PWLConst *PWLVar;
@@ -792,17 +792,17 @@ Analog_32_action *act;
 }
 
 
-Local Void Probe_PWL(act)
+static void Probe_PWL(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
   AnaExt_rec *Node1Ptr, *Node2Ptr;
   double Node1, Node2, Pin1, Pin2, d;
-  Char Name1[256], Name2[256];
+  char Name1[256], Name2[256];
   log_grec *WITH;
-  Char STR1[22];
-  Char STR2[256];
-  Char STR3[256];
+  char STR1[22];
+  char STR2[256];
+  char STR3[256];
 
   WITH = act->inst;
   A_Gate = (Anainstlist *)WITH->info;
@@ -848,7 +848,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Reset_PWL(act)
+static void Reset_PWL(act)
 Analog_32_action *act;
 {
   PWLConst *PWLVar;
@@ -865,7 +865,7 @@ Analog_32_action *act;
 }
 
 
-Local Void PreUpdate_PWL(act)
+static void PreUpdate_PWL(act)
 Analog_32_action *act;
 {
   PWLConst *PWLVar;
@@ -891,7 +891,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Update_PWL(act)
+static void Update_PWL(act)
 Analog_32_action *act;
 {
   PWLConst *PWLVar;
@@ -905,7 +905,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Display_PWL(act)
+static void Display_PWL(act)
 Analog_32_action *act;
 {
   PWLConst *PWLVar;
@@ -922,7 +922,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Refresh_PWL(act)
+static void Refresh_PWL(act)
 Analog_32_action *act;
 {
   PWLConst *PWLVar;
@@ -933,7 +933,7 @@ Analog_32_action *act;
   Limitfill(act->inst, PWLVar->Limit, false);
 }
 
-Local Void Erase_PWL(act)
+static void Erase_PWL(act)
 Analog_32_action *act;
 {
   PWLConst *PWLVar;
@@ -950,7 +950,7 @@ Analog_32_action *act;
 /*==========================================================================*/
 
 
-Void Log_PWL_INITLIB_32(act)
+void Log_PWL_INITLIB_32(act)
 Analog_32_action *act;
 {
   /*Main Procedure*/

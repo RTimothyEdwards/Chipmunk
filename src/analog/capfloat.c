@@ -59,7 +59,7 @@ typedef struct ICCapfloat {
 /****************************************************************************/
 
 
-Local Void Ex_Capfloat(act)
+static void Ex_Capfloat(act)
 Analog_32_action *act;
 {
   double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
@@ -117,7 +117,7 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-Local Void Iin_Capfloat(act)
+static void Iin_Capfloat(act)
 Analog_32_action *act;
 {
   AnaExt_rec *Pin1Ptr;
@@ -159,14 +159,14 @@ Analog_32_action *act;
 }  /*Iin_Capfloat*/
 
 
-Local Void GetCnf_Capfloat(NewIC)
+static void GetCnf_Capfloat(NewIC)
 ICCapfloat *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICCapfloat *WITH;
-  Char *STR1;
+  char *STR1;
 
   WITH = NewIC;
   do {
@@ -190,7 +190,7 @@ ICCapfloat *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-Local Void initlib_Capfloat(act)
+static void initlib_Capfloat(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -209,13 +209,13 @@ Analog_32_action *act;
   NewIC = (ICCapfloat *)Malloc(sizeof(ICCapfloat));
   NewIC->ICCap = 1e-12;
   GetCnf_Capfloat(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*Capfloat_Initlib*/
 
 
 
-Local boolean Capfloatcheck(Inst, Attrnum)
+static boolean Capfloatcheck(Inst, Attrnum)
 log_grec *Inst;
 long Attrnum;
 {
@@ -240,7 +240,7 @@ long Attrnum;
 }
 
 
-Local Void Attr_Capfloat(act)
+static void Attr_Capfloat(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -253,7 +253,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_Capfloat(act)
+static void Newgate_Capfloat(act)
 Analog_32_action *act;
 {
   CapfloatConst *CapfloatVar;
@@ -267,7 +267,7 @@ Analog_32_action *act;
   CapfloatVar = (CapfloatConst *)Malloc(sizeof(CapfloatConst));
   /*Give all internal variables values derived from initial attribute values*/
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)CapfloatVar;
+  A_Gate->InstVar = (void *)CapfloatVar;
   AnaCapInit(act->inst);
   WITH = act->inst;
   WITH->attr[N_Cap - 1].r = ICptr->ICCap;
@@ -275,7 +275,7 @@ Analog_32_action *act;
   WITH->attr[N_Cap - 1].changed = true;
 }
 
-Local Void Copygate_Capfloat(act)
+static void Copygate_Capfloat(act)
 Analog_32_action *act;
 {
   CapfloatConst *CapfloatVar, *Old_Capfloatvar;
@@ -287,12 +287,12 @@ Analog_32_action *act;
   CapfloatVar = (CapfloatConst *)Malloc(sizeof(CapfloatConst));
   *CapfloatVar = *Old_Capfloatvar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)CapfloatVar;
+  A_Gate->InstVar = (void *)CapfloatVar;
   /*Always Do*/
   AnaCapCopy(act->inst);
 }
 
-Local Void Dispose_Capfloat(act)
+static void Dispose_Capfloat(act)
 Analog_32_action *act;
 {
   CapfloatConst *CapfloatVar;
@@ -304,7 +304,7 @@ Analog_32_action *act;
   AnaCapDispose(act->inst);   /*7*/
 }
 
-Local Void Readgate_Capfloat(act)
+static void Readgate_Capfloat(act)
 Analog_32_action *act;
 {
   CapfloatConst *CapfloatVar;
@@ -318,17 +318,17 @@ Analog_32_action *act;
   WITH1 = act->inst;
 }
 
-Local Void Probe_Capfloat(act)
+static void Probe_Capfloat(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
   AnaExt_rec *Node1Ptr, *Node2Ptr;
   double Node1, Node2, Pin1, Pin2, d;
-  Char Name1[256], Name2[256];
+  char Name1[256], Name2[256];
   log_grec *WITH;
-  Char STR1[22];
-  Char STR2[256];
-  Char STR3[256];
+  char STR1[22];
+  char STR2[256];
+  char STR3[256];
 
   WITH = act->inst;
   A_Gate = (Anainstlist *)WITH->info;
@@ -379,7 +379,7 @@ Analog_32_action *act;
 /*==========================================================================*/
 
 
-Void Log_capfloat_initlib_32(act)
+void Log_capfloat_initlib_32(act)
 Analog_32_action *act;
 {
   /*Main Procedure*/

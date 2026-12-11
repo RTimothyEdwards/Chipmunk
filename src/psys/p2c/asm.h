@@ -18,37 +18,37 @@
 
 
 
-extern Void asm_moveleft PP((long *s, long *d, long z));
-extern Void asm_moveright PP((long *s, long *d, long z));
-extern Void asm_fastmove PP((Anyptr s, Anyptr d, long z));
-extern Void asm_newbytes PP((Anyptr *p, long z));
-extern Void asm_powerup PV();
-extern Void asm_errmsg PV();
-extern Void asm_findroms PV();
-extern Void asm_f_pwr_on PV();
-extern Void asm_flpyread PP((long sector, long *buffer));
-extern Void asm_flpy_wrt PP((long sector, long *buffer));
-extern Void asm_flpymread PP((long sector_count, long sector, long *buffer));
-extern Void asm_flpymwrite PP((long sector_count, long sector, long *buffer));
-extern Void asm_flpyinit PP((Anyptr ptr, int i));
-extern Void asm_setintlevel PP((long level));
-extern long asm_intlevel PV();
-extern Void asm_newwords PP((Anyptr *p, long wordsize));
-extern Void asm_userprogram PP((long execloc, long initsp));
-extern Void asm_sappend PP((Char *dest, int MAX_dest, Char *src));
-extern long asm_iand PP((long a, long b));
-extern long asm_ior PP((long a, long b));
-extern Void asm_ci_switch PV();
-extern Void asm_initvects PV();
-extern Void asm_cpymsg PP((Char *msg));
+extern void asm_moveleft (long *s, long *d, long z);
+extern void asm_moveright (long *s, long *d, long z);
+extern void asm_fastmove (void * s, void * d, long z);
+extern void asm_newbytes (void * *p, long z);
+extern void asm_powerup (void);
+extern void asm_errmsg (void);
+extern void asm_findroms (void);
+extern void asm_f_pwr_on (void);
+extern void asm_flpyread (long sector, long *buffer);
+extern void asm_flpy_wrt (long sector, long *buffer);
+extern void asm_flpymread (long sector_count, long sector, long *buffer);
+extern void asm_flpymwrite (long sector_count, long sector, long *buffer);
+extern void asm_flpyinit (void * ptr, int i);
+extern void asm_setintlevel (long level);
+extern long asm_intlevel (void);
+extern void asm_newwords (void * *p, long wordsize);
+extern void asm_userprogram (long execloc, long initsp);
+extern void asm_sappend (char *dest, int MAX_dest, char *src);
+extern long asm_iand (long a, long b);
+extern long asm_ior (long a, long b);
+extern void asm_ci_switch (void);
+extern void asm_initvects (void);
+extern void asm_cpymsg (char *msg);
 #define asm_memavail()        10000000
-/*  extern long asm_memavail PV();  */
-extern long asm_ticker PV();
-extern Void asm_cache_on PV();
-extern Void asm_cache_off PV();
-extern Void asm_icache_off PV();
-extern Void asm_icache_on PV();
-extern Void asm_flush_icache PV();
+/*  extern long asm_memavail (void);  */
+extern long asm_ticker (void);
+extern void asm_cache_on (void);
+extern void asm_cache_off (void);
+extern void asm_icache_off (void);
+extern void asm_icache_on (void);
+extern void asm_flush_icache (void);
 
 
 

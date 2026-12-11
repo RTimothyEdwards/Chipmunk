@@ -24,20 +24,20 @@
 #else
 # define vextern extern
 #endif
-extern Void abort_hpib PP((int select_code));
-extern Void P_clear PP((long device));
-extern Void P_listen PP((int select_code, int address));
-extern Void P_local PP((long device));
-extern Void local_lockout PP((int select_code));
-extern Void pass_control PP((long device));
-extern Void ppoll_configure PP((long device, long mask));
-extern Void ppoll_unconfigure PP((long device));
-extern Void P_remote PP((long device));
-extern Void P_secondary PP((int select_code, int address));
-extern Void P_talk PP((int select_code, int address));
-extern Void P_trigger PP((long device));
-extern Void P_unlisten PP((int select_code));
-extern Void P_untalk PP((int select_code));
+extern void abort_hpib (int select_code);
+extern void P_clear (long device);
+extern void P_listen (int select_code, int address);
+extern void P_local (long device);
+extern void local_lockout (int select_code);
+extern void pass_control (long device);
+extern void ppoll_configure (long device, long mask);
+extern void ppoll_unconfigure (long device);
+extern void P_remote (long device);
+extern void P_secondary (int select_code, int address);
+extern void P_talk (int select_code, int address);
+extern void P_trigger (long device);
+extern void P_unlisten (int select_code);
+extern void P_untalk (int select_code);
 
 
 

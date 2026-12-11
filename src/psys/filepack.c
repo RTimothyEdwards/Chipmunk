@@ -30,7 +30,7 @@ fib *dfib;
 void fp_cat_dir(dfib, numfiles, where)
 fib *dfib;
 short *numfiles;
-Anyptr *where;
+void * *where;
 {
   fprintf(stderr, "FILEPACK kluge: fp_cat_dir not yet supported\n");
   *numfiles = 0;

@@ -148,52 +148,52 @@ typedef struct drv_table_type {
 typedef union io_funny_proc {
     _PROCEDURE real_proc;
     struct {
-	Anyptr *dummy_pr, *dummy_sl;
+	void **dummy_pr, **dummy_sl;
     } ;
 } io_funny_proc;
 
 typedef struct io_temp_type {
     isrib myisrib;
     io_funny_proc user_isr;
-    Anyptr *user_parm, *card_addr, *in_bufptr, *out_bufptr;
-    Char eirbyte;
+    void **user_parm, **card_addr, **in_bufptr, **out_bufptr;
+    char eirbyte;
     uchar my_isc;
     long timeout;
     short addressed;
-    Char drv_misc[32];
+    char drv_misc[32];
 } io_temp_type;
 
 typedef struct io_temp_type2 {
     isrib myisrib;
     io_funny_proc user_isr;
-    Anyptr *user_parm, *card_addr, *in_bufptr, *out_bufptr;
-    Char eirbyte;
+    void **user_parm, **card_addr, **in_bufptr, **out_bufptr;
+    char eirbyte;
     uchar my_isc;
     long timeout;
     short addressed;
-    Char drv_misc[128];
+    char drv_misc[128];
 } io_temp_type2;
 
 typedef struct io_temp_type3 {
     isrib myisrib;
     io_funny_proc user_isr;
-    Anyptr *user_parm, *card_addr, *in_bufptr, *out_bufptr;
-    Char eirbyte;
+    void **user_parm, **card_addr, **in_bufptr, **out_bufptr;
+    char eirbyte;
     uchar my_isc;
     long timeout;
     short addressed;
-    Char drv_misc[160];
+    char drv_misc[160];
 } io_temp_type3;
 
 typedef struct io_temp_type4 {
     isrib myisrib;
     io_funny_proc user_isr;
-    Anyptr *user_parm, *card_addr, *in_bufptr, *out_bufptr;
-    Char eirbyte;
+    void **user_parm, **card_addr, **in_bufptr, **out_bufptr;
+    char eirbyte;
     uchar my_isc;
     long timeout;
     short addressed;
-    Char drv_misc[164];
+    char drv_misc[164];
 } io_temp_type4;
 
 typedef struct isc_table_type {
@@ -202,7 +202,7 @@ typedef struct isc_table_type {
     short card_type;
     long user_time;
     short card_id;
-    Anyptr *card_ptr;
+    void * *card_ptr;
 } isc_table_type;
 
 typedef enum {
@@ -218,7 +218,7 @@ typedef enum {
     to_memory, from_memory
 } dir_of_tfr;
 
-typedef Char buf_type[];
+typedef char buf_type[];
 
 typedef struct buf_info_type {
     io_temp_type *drv_tmp_ptr;
@@ -229,11 +229,11 @@ typedef struct buf_info_type {
     dir_of_tfr direction;
     short term_char;
     long term_count;
-    Char *buf_ptr;
+    char *buf_ptr;
     long buf_size;
-    Anyptr *buf_empty, *buf_fill;
+    void **buf_empty, **buf_fill;
     io_funny_proc eot_proc;
-    Anyptr *eot_parm;
+    void * *eot_parm;
     boolean dma_priority;
 } buf_info_type;
 
@@ -245,16 +245,16 @@ vextern io_funny_proc dma_ch_1;
 vextern uchar dma_isc_1;
 vextern isrib dma_isrib0, dma_isrib1;
 vextern boolean dma_here;
-vextern Char io_work_char;
+vextern char io_work_char;
 vextern long ioe_result, ioe_isc;
 vextern isc_table_type isc_table[P_iomaxisc - P_iominisc + 1];
-vextern Char io_revid[97];
+vextern char io_revid[97];
 vextern _PROCEDURE io_error_link;
 
 
 
-extern Void io_escape PP((long my_code, long select_code));
-extern uchar io_find_isc PP((Anyptr *iod_temp));
+extern void io_escape (long my_code, long select_code);
+extern uchar io_find_isc (void * *iod_temp);
 
 
 

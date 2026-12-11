@@ -6,6 +6,6 @@ extern void init_X_screen(void);
 
 struct ext_proc {
   char *name;
-  Void (*proc)();
+  void (*proc)();
 };
 

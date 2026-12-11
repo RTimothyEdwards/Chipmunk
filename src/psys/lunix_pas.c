@@ -9,7 +9,7 @@
 
 
 
-Void lunix_intToDate (long idate, daterec *date, timerec *time)
+void lunix_intToDate (long idate, daterec *date, timerec *time)
 {
   struct tm *temp_tm;
 

@@ -47,35 +47,35 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 /* Local variables for dasm_16: */
 struct LOC_dasm_16 {
-  Char *buf;
+  char *buf;
   int bufsiz;
   uchar *proc;
   long *pc;
 } ;
 
-Local Void dasmop PP((struct LOC_dasm_16 *LINK));
+static void dasmop (struct LOC_dasm_16 *LINK);
 
 /* Local variables for dasmop: */
 struct LOC_dasmop {
   struct LOC_dasm_16 *LINK;
 } ;
 
-Local Void append PP((struct LOC_dasm_16 *LINK, Char *s));
+static void append (struct LOC_dasm_16 *LINK, char *s);
 
 /* append to the local buffer. */
 /* the buf and bufsiz are initialized in dasm_16() */
-Local Void append(LINK, s)
+static void append(LINK, s)
 struct LOC_dasm_16 *LINK;
-Char *s;
+char *s;
 {
 #define GROW_SIZE 1024
-Char *tmp;
+char *tmp;
 
   if (strlen(LINK->buf) + strlen(s) + 1 > LINK->bufsiz) {
     tmp = strdup(LINK->buf);
     Free(LINK->buf);
     LINK->bufsiz = strlen(tmp) + strlen(s) + 1 + GROW_SIZE;  
-    LINK->buf = (Char*)Malloc(LINK->bufsiz);
+    LINK->buf = (char*)Malloc(LINK->bufsiz);
     strcpy(LINK->buf, tmp);
     Free(tmp);
   }
@@ -85,14 +85,14 @@ Char *tmp;
 }
 
 
-Local Char vr(i, LINK)
+static char vr(i, LINK)
 long i;
 struct LOC_dasmop *LINK;
 {
-  return ((Char)((i & 15) + 65));
+  return ((char)((i & 15) + 65));
 }
 
-Local long getpseudo(LINK)
+static long getpseudo(LINK)
 struct LOC_dasmop *LINK;
 {
   long Result;
@@ -109,7 +109,7 @@ struct LOC_dasmop *LINK;
   return Result;
 }
 
-Local Void dasmoppar(z, LINK)
+static void dasmoppar(z, LINK)
 uchar z;
 struct LOC_dasmop *LINK;
 {
@@ -127,13 +127,13 @@ struct LOC_dasmop *LINK;
   append(LINK->LINK, ")");
 }
 
-Local Void dasmop(LINK)
+static void dasmop(LINK)
 struct LOC_dasm_16 *LINK;
 {
   struct LOC_dasmop V;
   uchar ch;
   long i;
-  Char STR1[256];
+  char STR1[256];
 
   V.LINK = LINK;
   ch = LINK->proc[*LINK->pc - 1];
@@ -648,14 +648,14 @@ struct LOC_dasm_16 *LINK;
 
 /* dasm_16() returns a pointer to allocated memory. */
 /* the caller must ensure it is freed. */
-Char *dasm_16(proc_, pc_)
+char *dasm_16(proc_, pc_)
 uchar *proc_;
 long *pc_;
 {
   struct LOC_dasm_16 V;
 
   V.bufsiz = 256;
-  V.buf = (Char*)Malloc(V.bufsiz);
+  V.buf = (char*)Malloc(V.bufsiz);
   V.proc = proc_;
   V.pc = pc_;
   *V.buf = '\0';
@@ -704,7 +704,7 @@ struct LOC_length_16 {
   long pc;
 } ;
 
-Local Void instlen(LINK)
+static void instlen(LINK)
 struct LOC_length_16 *LINK;
 {
   uchar ch;
@@ -859,14 +859,14 @@ long pc_;
 struct LOC_assem_16 {
   uchar *proc;
   long *pc;
-  Char *s;
+  char *s;
   boolean snerr;
   long procsiz;
 } ;
 
-Local Void assem PP((struct LOC_assem_16 *LINK));
+static void assem (struct LOC_assem_16 *LINK);
 
-Local Void store(b, LINK)
+static void store(b, LINK)
 short b;
 struct LOC_assem_16 *LINK;
 {
@@ -874,9 +874,9 @@ struct LOC_assem_16 *LINK;
   LINK->proc[*LINK->pc - 1] = b;
 }
 
-Local boolean strcheck(s, pref, LINK)
-Char *s;
-Char *pref;
+static boolean strcheck(s, pref, LINK)
+char *s;
+char *pref;
 struct LOC_assem_16 *LINK;
 {
   if (strbegins(s, pref)) {
@@ -891,12 +891,12 @@ struct LOC_assem {
   struct LOC_assem_16 *LINK;
 } ;
 
-Local Void factor(LINK)
+static void factor(LINK)
 struct LOC_assem *LINK;
 {
   long i, j, FORLIM;
-  Char STR2[6];
-  Char STR3[256];
+  char STR2[6];
+  char STR3[256];
 
   if (LINK->LINK->s[0] == '\0') {
     LINK->LINK->snerr = true;
@@ -1163,7 +1163,7 @@ struct LOC_assem *LINK;
       store((int)(i + 224), LINK->LINK);
       return;
     }
-    sprintf(STR2, "NOT%c", (Char)(i + 65));
+    sprintf(STR2, "NOT%c", (char)(i + 65));
     if (strcheck(LINK->LINK->s, STR2, LINK->LINK)) {
       store((int)(i + 112), LINK->LINK);
       return;
@@ -1226,7 +1226,7 @@ struct LOC_assem *LINK;
   }
 }
 
-Local Void assem(LINK)
+static void assem(LINK)
 struct LOC_assem_16 *LINK;
 {
   struct LOC_assem V;
@@ -1259,7 +1259,7 @@ struct LOC_assem_16 *LINK;
 	if (j == 1 || j == 3)
 	  j--;
       }
-      LINK->proc[i - 1] = (Char)(j + 160);
+      LINK->proc[i - 1] = (char)(j + 160);
     }
   } while (j != -1);
 }
@@ -1267,15 +1267,15 @@ struct LOC_assem_16 *LINK;
 
 
 long assem_16(buf_, proc_, pc_)
-Char *buf_;
+char *buf_;
 uchar *proc_;
 long *pc_;
 {
   struct LOC_assem_16 V;
   long Result;
-  Char *buf;
+  char *buf;
   long i, j, savepc;
-  Char *STR2;
+  char *STR2;
   long FORLIM;
 
 
@@ -1345,13 +1345,13 @@ long *pc_;
 struct LOC_edit_16 {
    uchar **proc;
    long *proclen;
-   Char name[9];
+   char name[9];
    long x, y, pc, pctop, indtop, indent, instrptr, height;
    uchar instr[1023];
    uchar ch;
 } ;
 
-Local Void resizeproc(len, LINK)
+static void resizeproc(len, LINK)
 long len;
 struct LOC_edit_16 *LINK;
 {
@@ -1364,17 +1364,17 @@ struct LOC_edit_16 *LINK;
   while (newlen < len)
     newlen *= 2;
   newproc = (uchar *)Malloc(newlen);
-  memmove((Anyptr)newproc, (Anyptr)(*LINK->proc), *LINK->proclen);
+  memmove((void *)newproc, (void *)(*LINK->proc), *LINK->proclen);
   Free(*LINK->proc);
   *LINK->proclen = newlen;
   *LINK->proc = newproc;
 }
 
-Local Void dasminst(LINK)
+static void dasminst(LINK)
 struct LOC_edit_16 *LINK;
 {
   long ind;
-  Char *buf;
+  char *buf;
 
   ind = indent_16(*LINK->proc, LINK->pc);
   if (ind < 0) {
@@ -1391,7 +1391,7 @@ struct LOC_edit_16 *LINK;
   Free(buf);
 }
 
-Local Void showdef(LINK)
+static void showdef(LINK)
 struct LOC_edit_16 *LINK;
 {
   long i, pc0, FORLIM;
@@ -1427,7 +1427,7 @@ struct LOC_edit_16 *LINK;
   LINK->pc = pc0;
 }
 
-Local boolean insertinst(p, n, LINK)
+static boolean insertinst(p, n, LINK)
 long p, n;
 struct LOC_edit_16 *LINK;
 {
@@ -1447,7 +1447,7 @@ struct LOC_edit_16 *LINK;
     return false;
 }
 
-Local Void deleteinst(p, n, LINK)
+static void deleteinst(p, n, LINK)
 long p, n;
 struct LOC_edit_16 *LINK;
 {
@@ -1460,8 +1460,8 @@ struct LOC_edit_16 *LINK;
   } while ((*LINK->proc)[i - 2] != '\0');
 }
 
-Local long doassem(s, repl, LINK)
-Char *s;
+static long doassem(s, repl, LINK)
+char *s;
 boolean repl;
 struct LOC_edit_16 *LINK;
 {
@@ -1481,8 +1481,8 @@ struct LOC_edit_16 *LINK;
   return Result;
 }
 
-Local Void bogusreadln(s, hasdef, LINK)
-Char *s;
+static void bogusreadln(s, hasdef, LINK)
+char *s;
 boolean hasdef;
 struct LOC_edit_16 *LINK;
 {
@@ -1496,24 +1496,24 @@ struct LOC_edit_16 *LINK;
 /* p2c: logsimed.text, line 1282:
  * Warning: Type mismatch in VAR parameter term [295] */
   newci_inputstring(s, im_keep, "\015\n\037\003\004", 
-		    (Char *)&LINK->ch, false, &pos);
+		    (char *)&LINK->ch, false, &pos);
 }
 
 
 
-Void edit_16(proc_, proclen_, name_)
+void edit_16(proc_, proclen_, name_)
 uchar **proc_;
 long *proclen_;
-Char *name_;
+char *name_;
 {
   struct LOC_edit_16 V;
   long x1, y1, sx, sy;
   long pc0, pc1;
-  Char *sbuf=NULL;
-  Char *recallbuf=NULL;
+  char *sbuf=NULL;
+  char *recallbuf=NULL;
   boolean editing;
-  Char *STR1;
-  Char *STR2;
+  char *STR1;
+  char *STR2;
 
   V.proc = proc_;
   V.proclen = proclen_;
@@ -1577,7 +1577,7 @@ Char *name_;
       showdef(&V);              /* was 152 */
     } else if (V.ch == 25) {  /* changed to 25 for recall buffer == ^Y */
       if (recallbuf && *recallbuf != '\0') {
-	STR2 = (Char*)Malloc(strlen(recallbuf));
+	STR2 = (char*)Malloc(strlen(recallbuf));
 	x1 = strposb(recallbuf, "\0", strlen(recallbuf) - 1L);
 	y1 = doassem(strpart(STR2, recallbuf, (int)(x1 + 1),
 			     (int)(strlen(recallbuf) - 1L)), false, &V);
@@ -1624,13 +1624,13 @@ Char *name_;
 	nc_insLine((int)sy, 1); 
       }
       if (sbuf == NULL) {
-        sbuf = (Char*)Malloc(1024);
+        sbuf = (char*)Malloc(1024);
       }
       bogusreadln(sbuf, editing, &V);
       y1 = doassem(sbuf, editing, &V);
       if (y1 == 0) {
 	putchar('\007');
-        STR1 = (Char*)Malloc(strlen(sbuf) + strlen("# ") + 1);
+        STR1 = (char*)Malloc(strlen(sbuf) + strlen("# ") + 1);
 	sprintf(STR1, "# %s", sbuf);
 	y1 = doassem(STR1, false, &V);
         Free(STR1);
@@ -1736,7 +1736,7 @@ Char *name_;
         } else {
           STR2 = strdup(recallbuf);
           Free(recallbuf);
-	  recallbuf = (Char*)Malloc(strlen(STR2) + strlen(sbuf) + 1 );  
+	  recallbuf = (char*)Malloc(strlen(STR2) + strlen(sbuf) + 1 );  
 	  strcpy(recallbuf,STR2);
 	  strcat(recallbuf, sbuf);
           Free(STR2);
@@ -1766,16 +1766,16 @@ Char *name_;
 
 
 
-Void dump_16(proc, sl, indenting)
+void dump_16(proc, sl, indenting)
 uchar **proc;
 na_strlist **sl;
 boolean indenting;
 {
   long pc, indent, oindent, proclen;
   na_strlist *l1;
-  Char *buf;
-  Char *STR1;
-  Char STR2[256];
+  char *buf;
+  char *STR1;
+  char STR2[256];
 
   proclen = 1;
   while ((*proc)[proclen - 1] != '\0')
@@ -1791,7 +1791,7 @@ boolean indenting;
     if ((*proc)[pc - 1] < 32 && ((1L << (*proc)[pc - 1]) & 0xfff8L) != 0)
       indent += 3;
     buf = dasm_16(*proc, &pc);
-    STR1 = (Char*)Malloc(strlen(buf) + oindent +1);
+    STR1 = (char*)Malloc(strlen(buf) + oindent +1);
     sprintf(STR1, "%*s%s", (int)oindent, "", buf);
     l1 = strlist_append(sl, STR1);
     Free(STR1);
@@ -1809,7 +1809,7 @@ boolean indenting;
 
 
 
-Void read_16(proc, proclen, sl)
+void read_16(proc, proclen, sl)
 uchar **proc;
 long *proclen;
 na_strlist *sl;
@@ -1817,7 +1817,7 @@ na_strlist *sl;
   long pc, instrptr, i, newlen;
   uchar instr[1023];
   na_strlist *l1;
-  Char *STR1;
+  char *STR1;
 
   pc = 1;
   l1 = sl;
@@ -1828,7 +1828,7 @@ na_strlist *sl;
       pc += instrptr;
     else {
       instrptr = 1;
-      STR1 = (Char*)Malloc(strlen(l1->s) + strlen("# ") + 1);
+      STR1 = (char*)Malloc(strlen(l1->s) + strlen("# ") + 1);
       sprintf(STR1, "# %s", l1->s);
       i = assem_16(STR1, instr, &instrptr);
       pc += instrptr;
@@ -1852,7 +1852,7 @@ na_strlist *sl;
     i = assem_16(l1->s, *proc, &instrptr);
     if (instrptr < pc) {
       instrptr = pc;
-      STR1 = (Char*)Malloc(strlen(l1->s) +2 +1);
+      STR1 = (char*)Malloc(strlen(l1->s) +2 +1);
       sprintf(STR1, "# %s", l1->s);
       i = assem_16(STR1, *proc, &instrptr);
       Free(STR1);

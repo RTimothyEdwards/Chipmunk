@@ -30,27 +30,27 @@
 typedef short log_shintarray[log_million];
 
 
-extern Void hier_init PP((log_action *act));
-extern boolean commandlabel PP((log_lrec *lp, Char *cmd, Char *args));
-extern log_brec *labelbox PP((log_lrec *lp, int pg));
-extern boolean pointinbox PP((log_brec *bp, int x, int y));
-extern boolean gateinbox PP((log_brec *bp, log_grec *g));
-extern boolean labelinbox PP((log_brec *bp, log_lrec *l));
-extern boolean boxinbox PP((log_brec *bp, log_brec *bp2));
-extern boolean boxtouchbox PP((log_brec *bp, log_brec *bp2));
-extern boolean isinstgate PP((log_grec *g));
-extern boolean isgenericinstgate PP((log_grec *g));
-extern Char *gateinstof PP((Char *Result, log_grec *g));
-extern Char *gateinstname PP((Char *Result, log_grec *g));
-extern na_strlist *defndirectory PP((int pg));
-extern Void examinetemplate PP((log_grec *g, log_nrec **pp, long ppsize,
+extern void hier_init (log_action *act);
+extern boolean commandlabel (log_lrec *lp, char *cmd, char *args);
+extern log_brec *labelbox (log_lrec *lp, int pg);
+extern boolean pointinbox (log_brec *bp, int x, int y);
+extern boolean gateinbox (log_brec *bp, log_grec *g);
+extern boolean labelinbox (log_brec *bp, log_lrec *l);
+extern boolean boxinbox (log_brec *bp, log_brec *bp2);
+extern boolean boxtouchbox (log_brec *bp, log_brec *bp2);
+extern boolean isinstgate (log_grec *g);
+extern boolean isgenericinstgate (log_grec *g);
+extern char *gateinstof (char *Result, log_grec *g);
+extern char *gateinstname (char *Result, log_grec *g);
+extern na_strlist *defndirectory (int pg);
+extern void examinetemplate (log_grec *g, log_nrec **pp, long ppsize,
 				int isgeneric, short **pnum, long *lastnorth,
 				long *lasteast, long *lastsouth,
-				long *lastwest));
+				long *lastwest);
 
 
 
-extern Void Log_7_ginst PP((log_action *act));
+extern void Log_7_ginst (log_action *act);
 
 
 #undef vextern

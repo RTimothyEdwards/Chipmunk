@@ -62,23 +62,23 @@
 
 /* Local variables for compile: */
 struct LOC_compile {
-  Char *ex, *rex;
-  Char chars[256];
+  char *ex, *rex;
+  char chars[256];
   boolean cimode;
   long i, parcnt;
 } ;
 
-Local Void expr PP((int parenflag, struct LOC_compile *link));
+static void expr (int parenflag, struct LOC_compile *link);
 
-Local Char *parsebunch(rval, link)
-Char *rval;
+static char *parsebunch(rval, link)
+char *rval;
 struct LOC_compile *link;
 {
   uchar a[32];
   long j;
-  Char ch;
+  char ch;
   boolean inverted, flag;
-  Char s[256];
+  char s[256];
   long FORLIM;
   int TEMP;
 
@@ -122,26 +122,26 @@ struct LOC_compile *link;
   for (j = 0; j <= 255; j++) {
     if (P_getbits_UB(a, j, 0, 3) != flag) {
       if (flag)
-	sprintf(s + strlen(s), "%c", (Char)(j - 1));
+	sprintf(s + strlen(s), "%c", (char)(j - 1));
       else
-	sprintf(s + strlen(s), "%c", (Char)j);
+	sprintf(s + strlen(s), "%c", (char)j);
       flag = P_getbits_UB(a, j, 0, 3);
     }
   }
   if (flag)
     strcat(s, "\377");
-  sprintf(rval, "%c%s", (Char)(strlen(s) / 2), s);
+  sprintf(rval, "%c%s", (char)(strlen(s) / 2), s);
 /* p2c: regex.text, line 140: Note: Character >= 128 encountered [281] */
   return rval;
 }
 
-Local Char *parsecount(rval, link)
-Char *rval;
+static char *parsecount(rval, link)
+char *rval;
 struct LOC_compile *link;
 {
   long min, max;
-  Char STR1[2];
-  Char *STR2;
+  char STR1[2];
+  char *STR2;
 
   min = 0;
   max = 255;
@@ -167,7 +167,7 @@ struct LOC_compile *link;
     max = 255;
   if (min > max)
     min = max;
-  sprintf(rval, "%s%c%c", count_, (Char)min, (Char)max);
+  sprintf(rval, "%s%c%c", count_, (char)min, (char)max);
   return rval;
 }
 
@@ -181,13 +181,13 @@ struct LOC_term {
   struct LOC_expr *link;
 } ;
 
-Local Void factor(parenflag, link)
+static void factor(parenflag, link)
 boolean parenflag;
 struct LOC_term *link;
 {
   long save;
-  Char ch;
-  Char STR1[256];
+  char ch;
+  char STR1[256];
 
   if (link->link->link->i > strlen(link->link->link->ex))
     return;
@@ -255,11 +255,11 @@ struct LOC_term *link;
       save = link->link->link->parcnt;
       strcat(link->link->link->rex, "\f");
       sprintf(link->link->link->rex + strlen(link->link->link->rex), "%c",
-	      (Char)save);
+	      (char)save);
       expr(true, link->link->link);
       strcat(link->link->link->rex, "\015");
       sprintf(link->link->link->rex + strlen(link->link->link->rex), "%c",
-	      (Char)save);
+	      (char)save);
     }
     if (link->link->link->i <= strlen(link->link->link->ex) &&
 	link->link->link->ex[link->link->link->i - 1] == link->link->link->
@@ -280,16 +280,16 @@ struct LOC_term *link;
   /*end of line*/
 }  /*factor*/
 
-Local Void term(parenflag, link)
+static void term(parenflag, link)
 boolean parenflag;
 struct LOC_expr *link;
 {
   struct LOC_term V;
   long save;
-  Char ch;
+  char ch;
   boolean notflag;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
 
   V.link = link;
   while (link->link->i <= strlen(link->link->ex) &&
@@ -347,13 +347,13 @@ struct LOC_expr *link;
   /*count*/
 }  /*term*/
 
-Local Void expr(parenflag, link)
+static void expr(parenflag, link)
 boolean parenflag;
 struct LOC_compile *link;
 {
   struct LOC_expr V;
   long save;
-  Char STR1[256];
+  char STR1[256];
 
   V.link = link;
   save = strlen(link->rex) + 1;
@@ -377,9 +377,9 @@ struct LOC_compile *link;
 
 
 
-Static Void compile(ex_, rex_, chars_, cimode_)
-Char *ex_, *rex_;
-Char *chars_;
+static void compile(ex_, rex_, chars_, cimode_)
+char *ex_, *rex_;
+char *chars_;
 boolean cimode_;
 {
   struct LOC_compile V;
@@ -404,12 +404,12 @@ boolean cimode_;
 
 
 
-Void re_compile(ex_, rex, chars)
-Char *ex_;
-Char *rex;
-Char *chars;
+void re_compile(ex_, rex, chars)
+char *ex_;
+char *rex;
+char *chars;
 {
-  Char ex[256];
+  char ex[256];
 
   strcpy(ex, ex_);
   compile(ex, rex, chars, false);
@@ -417,21 +417,21 @@ Char *chars;
 
 
 
-Void re_cicompile(ex_, rex, chars)
-Char *ex_;
-Char *rex;
-Char *chars;
+void re_cicompile(ex_, rex, chars)
+char *ex_;
+char *rex;
+char *chars;
 {
-  Char ex[256];
+  char ex[256];
 
   strcpy(ex, ex_);
   compile(ex, rex, chars, true);
 }
 
 
-Local Char *charconv(rval, ch)
-Char *rval;
-Char ch;
+static char *charconv(rval, ch)
+char *rval;
+char ch;
 {
   if (ch > ' ' && (ch & (~127)) == 0) {
     sprintf(rval, "%c", ch);
@@ -449,11 +449,11 @@ Char ch;
 
 
 
-Void re_dump(rex)
-Char *rex;
+void re_dump(rex)
+char *rex;
 {
   long i, n;
-  Char STR2[256], STR3[256];
+  char STR2[256], STR3[256];
 
   if (*rex == '\0')
     printf("<null>");
@@ -570,23 +570,23 @@ Char *rex;
 
 /* Local variables for compare: */
 struct LOC_compare {
-  Char *s, *rex, *rpl;
+  char *s, *rex, *rpl;
   long *p, i, savep, countleft, countright;
   long par[2][10];
   boolean parflag, cimode;
-  Char matchchar;
+  char matchchar;
 } ;
 
-Local boolean comp PP((struct LOC_compare *link));
+static boolean comp (struct LOC_compare *link);
 
 /* p2c: regex.text, line 462: Note: Range checking is OFF [216] */
 /* p2c: regex.text, line 463: Note: Overflow checking is OFF [219] */
 
-Local Void skiprex(rex, link)
-Char *rex;
+static void skiprex(rex, link)
+char *rex;
 struct LOC_compare *link;
 {
-  Char STR1[256];
+  char STR1[256];
 
   while (strcmp((sprintf(STR1, "%c", rex[link->i - 1]), STR1), end_)) {
     switch (rex[link->i - 1]) {
@@ -638,7 +638,7 @@ struct LOC_count__ {
   boolean flag;
 } ;
 
-Local boolean subcount(num, link)
+static boolean subcount(num, link)
 long num;
 struct LOC_count__ *link;
 {
@@ -663,7 +663,7 @@ struct LOC_count__ *link;
   return link->flag;
 }  /*subcount*/
 
-Local Void count__(min_, max_, link)
+static void count__(min_, max_, link)
 long min_, max_;
 struct LOC_comp *link;
 {
@@ -685,15 +685,15 @@ struct LOC_comp *link;
     link->link->countright = link->tempright;
 }  /*count*/
 
-Local boolean comp(link)
+static boolean comp(link)
 struct LOC_compare *link;
 {
   struct LOC_comp V;
   boolean flag;
-  Char ch, ch1;
+  char ch, ch1;
   long j, n, savei, savep;
-  Char STR1[256], STR2[256];
-  Char STR3[256], STR4[256];
+  char STR1[256], STR2[256];
+  char STR3[256], STR4[256];
 
   V.link = link;
   /*      write('Comp "', strsub(s,p,999), '" against "'); re_dump(strsub(rex,i,999)); writeln('"'); {****/
@@ -876,17 +876,17 @@ struct LOC_compare *link;
 /* Local variables for replace: */
 struct LOC_replace {
   struct LOC_compare *link;
-  Char temps[256];
+  char temps[256];
   long notnum;
 } ;
 
-Local Void getrepl(link)
+static void getrepl(link)
 struct LOC_replace *link;
 {
-  Char ch;
+  char ch;
   long j, n;
-  Char STR1[256], STR2[256], STR3[256];
-  Char FORLIM;
+  char STR1[256], STR2[256], STR3[256];
+  char FORLIM;
 
   while (strcmp((sprintf(STR1, "%c", link->link->rpl[link->link->i - 1]),
 		 STR1), end_)) {
@@ -981,12 +981,12 @@ struct LOC_replace *link;
 
 
 
-Local Void replace(link)
+static void replace(link)
 struct LOC_compare *link;
 {
   struct LOC_replace V;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
 
   V.link = link;
   link->i = 1;
@@ -1012,8 +1012,8 @@ struct LOC_compare *link;
 
 
 
-Static Void compare(s_, rex_, rpl_, p_, found)
-Char *s_, *rex_, *rpl_;
+static void compare(s_, rex_, rpl_, p_, found)
+char *s_, *rex_, *rpl_;
 long *p_;
 boolean *found;
 {
@@ -1045,12 +1045,12 @@ boolean *found;
 
 
 
-Void re_search(s, rex, pos, last, dir)
-Char *s, *rex;
+void re_search(s, rex, pos, last, dir)
+char *s, *rex;
 long *pos, *last, dir;
 {
   boolean found, fast, vfast;
-  Char rpl[2];
+  char rpl[2];
 
   found = false;
   fast = (rex[0] >= ' ');
@@ -1080,11 +1080,11 @@ long *pos, *last, dir;
 
 
 boolean re_compare(s, rex)
-Char *s, *rex;
+char *s, *rex;
 {
   long p;
   boolean found;
-  Char rpl[2];
+  char rpl[2];
 
   p = 1;
   rpl[0] = '\0';
@@ -1094,8 +1094,8 @@ Char *s, *rex;
 
 
 
-Void re_replace(s, rex, rpl, pos, last)
-Char *s, *rex, *rpl;
+void re_replace(s, rex, rpl, pos, last)
+char *s, *rex, *rpl;
 long *pos, *last;
 {
   boolean found;
@@ -1113,9 +1113,9 @@ long *pos, *last;
 
 
 boolean re_matchstr(s_, pat)
-Char *s_, *pat;
+char *s_, *pat;
 {
-  Char s[256], rex[256];
+  char s[256], rex[256];
 
   strcpy(s, s_);
   re_compile(pat, rex, "");
@@ -1125,10 +1125,10 @@ Char *s_, *pat;
 
 
 boolean re_matchsubstr(s_, pat, start, last)
-Char *s_, *pat;
+char *s_, *pat;
 long start, *last;
 {
-  Char s[256], rex[256], rpl[256];
+  char s[256], rex[256], rpl[256];
 
   strcpy(s, s_);
   re_compile(pat, rex, "");
@@ -1139,11 +1139,11 @@ long start, *last;
 
 
 
-Void re_grepl(s, pat, rpl)
-Char *s;
-Char *pat, *rpl;
+void re_grepl(s, pat, rpl)
+char *s;
+char *pat, *rpl;
 {
-  Char srex[256], rrex[256];
+  char srex[256], rrex[256];
   long pos, last;
 
   pos = 1;

@@ -33,7 +33,7 @@
 
 #define lunix_lunix_date lunix_lunix_date0
 
-vextern Const datetimerec lunix_null_dt;
+vextern const datetimerec lunix_null_dt;
 
 
 
@@ -57,29 +57,29 @@ typedef struct lunix_fasttimerec {
 
 
 
-extern boolean lunix_willprompt PV( );
-extern Void lunix_getargs PP((Char *p, _PROCEDURE main));
-extern Void lunix_getEscErrMsg PP((Char *s, long e));
-extern Void lunix_fperror PP((FILE *out, Char *s));
-extern Void lunix_perror PP((Char *s));
-extern Void lunix_xbomb PP((Char *s, int esc));
-extern Void lunix_bomb PP((Char *s));
-extern Void lunix_setlog PP((Char *fname));
-extern Void lunix_dolog PP((Char *s));
-extern Void lunix_dologerr PP((Char *s));
-extern Char *lunix_spoolname PP((Char *lunix_Result, Char *directory,
-				 Char *extension));
-extern long lunix_datetoint PP((daterec date, timerec time));
-extern Void lunix_intToDate (long idate, daterec *date, timerec *time);
-extern Void lunix_fasttime PP((lunix_fasttimerec *f));
-extern Void lunix_datetostr PP((datetimerec datetime, Char *s));
-extern Void lunix_qsort PP((Char *a, int n, int es, _PROCEDURE fc));
-extern Void lunix_xfixname PP((Char *name, Char *ext));
-extern Void lunix_moreln PV( );
-extern Void lunix_morestart PV( );
-extern Void lunix_moreend PV( );
-extern Char *lunix_depasswd PP((Char *lunix_Result, Char *s));
-extern Char *lunix_hexout PP((Char *lunix_Result, long value, long size));
+extern boolean lunix_willprompt (void);
+extern void lunix_getargs (char *p, _PROCEDURE main);
+extern void lunix_getEscErrMsg (char *s, long e);
+extern void lunix_fperror (FILE *out, char *s);
+extern void lunix_perror (char *s);
+extern void lunix_xbomb (char *s, int esc);
+extern void lunix_bomb (char *s);
+extern void lunix_setlog (char *fname);
+extern void lunix_dolog (char *s);
+extern void lunix_dologerr (char *s);
+extern char *lunix_spoolname (char *lunix_Result, char *directory,
+				 char *extension);
+extern long lunix_datetoint (daterec date, timerec time);
+extern void lunix_intToDate (long idate, daterec *date, timerec *time);
+extern void lunix_fasttime (lunix_fasttimerec *f);
+extern void lunix_datetostr (datetimerec datetime, char *s);
+extern void lunix_qsort (char *a, int n, int es, _PROCEDURE fc);
+extern void lunix_xfixname (char *name, char *ext);
+extern void lunix_moreln (void);
+extern void lunix_morestart (void);
+extern void lunix_moreend (void);
+extern char *lunix_depasswd (char *lunix_Result, char *s);
+extern char *lunix_hexout (char *lunix_Result, long value, long size);
 
 
 

@@ -34,7 +34,7 @@ typedef log_16_value log_16_bvarr[2 - false];
 
 typedef struct log_16_kindinfo {
   na_long info;
-  Char internally_defined_stuff;
+  char internally_defined_stuff;
 } log_16_kindinfo;
 
 typedef enum {
@@ -49,18 +49,18 @@ typedef enum {
 typedef struct log_16_action {
   log_16_actionkinds action;
   log_action *lact;
-  Void (*hook_input) PP((log_action *lact, log_nrec *n, log_16_value *v));
-  Void (*hook_output) PP((log_action *lact, log_nrec *n, log_16_value v));
-  Void (*hook_ocoutput) PP((log_action *lact, log_nrec *n, log_16_value v));
-  Void (*hook_led) PP((log_action *lact, int x, int y, log_16_value v));
-  Void (*hook_eraled) PP((log_action *lact, int x, int y));
-  Void (*hook_plotled) PP((log_action *lact, int x, int y, log_16_value v));
+  void (*hook_input) (log_action *lact, log_nrec *n, log_16_value *v);
+  void (*hook_output) (log_action *lact, log_nrec *n, log_16_value v);
+  void (*hook_ocoutput) (log_action *lact, log_nrec *n, log_16_value v);
+  void (*hook_led) (log_action *lact, int x, int y, log_16_value v);
+  void (*hook_eraled) (log_action *lact, int x, int y);
+  void (*hook_plotled) (log_action *lact, int x, int y, log_16_value v);
 } log_16_action;
 
-vextern Const log_16_viarr log_16_vi;
-vextern Const log_16_ivarr log_16_iv;
-vextern Const log_16_vbarr log_16_vb;
-vextern Const log_16_bvarr log_16_bv;
+vextern const log_16_viarr log_16_vi;
+vextern const log_16_ivarr log_16_iv;
+vextern const log_16_vbarr log_16_vb;
+vextern const log_16_bvarr log_16_bv;
 
 #undef vextern
 

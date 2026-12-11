@@ -37,17 +37,17 @@
 
 
 
-extern Void Log_0_proc PP((log_action *act));
-extern Void Log_1_proc PP((log_action *act));
+extern void Log_0_proc (log_action *act);
+extern void Log_1_proc (log_action *act);
 /*obsolete*/
-extern Void Log_2_proc PP((log_action *act));
-extern Void Log_7_proc PP((log_action *act));
+extern void Log_2_proc (log_action *act);
+extern void Log_7_proc (log_action *act);
 
-extern Void Log_17_proc PP((log_action *act));
+extern void Log_17_proc (log_action *act);
 
 
 
-extern Void Log_7_time PP((log_action *act));
+extern void Log_7_time (log_action *act);
 
 
 #undef vextern

@@ -43,19 +43,19 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "dig.h"
 
 
-Const log_16_viarr log_16_vi = {
+const log_16_viarr log_16_vi = {
   0, 1, 3
 };
 
-Const log_16_ivarr log_16_iv = {
+const log_16_ivarr log_16_iv = {
   log_none, log_zero, log_one, log_one
 };
 
-Const log_16_vbarr log_16_vb = {
+const log_16_vbarr log_16_vb = {
   false, false, true
 };
 
-Const log_16_bvarr log_16_bv = {
+const log_16_bvarr log_16_bv = {
   log_zero, log_one
 };
 

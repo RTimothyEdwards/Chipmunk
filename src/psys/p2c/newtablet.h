@@ -16,7 +16,7 @@ typedef enum {
     nt_none, nt_tablet, nt_mouse, nt_dials, nt_knob
 } nt_dev;
 
-typedef Char nt_mkeytype[4][1 - 0 + 1];
+typedef char nt_mkeytype[4][1 - 0 + 1];
 
 
 
@@ -36,21 +36,21 @@ vextern nt_dev nt_PreferredTablet;
 
 
 
-extern boolean nt_install PV( );
-extern boolean nt_init PP((long device));
-extern boolean nt_read PP((long *x, long *y, long *status));
-extern Void nt_info PP((Char *s, long *xl, long *yl, long *xh, long *yh));
-extern Void nt_devname PP((Char *s, int dev));
-extern nt_dev nt_devtype PP((Char *s));
-extern boolean nt_HasDevice PP((int dev));
-extern Void nt_ReadDevice PP((int dev, long *x, long *y, long *status));
-extern Void nt_DevChange PP((int dev, long *dx, long *dy, long *status));
-extern Void nt_SetDevice PP((int dev, long x, long y));
-extern Void nt_ReadMouse PP((long *x, long *y, long *mstatus));
-extern Void nt_cleardials PV( );
-extern long nt_dialchange PP((long dial));
-extern Void nt_setdial PP((long dial, long val));
-extern Void nt_ResetMouseButtons PV( );
+extern boolean nt_install (void);
+extern boolean nt_init (long device);
+extern boolean nt_read (long *x, long *y, long *status);
+extern void nt_info (char *s, long *xl, long *yl, long *xh, long *yh);
+extern void nt_devname (char *s, int dev);
+extern nt_dev nt_devtype (char *s);
+extern boolean nt_HasDevice (int dev);
+extern void nt_ReadDevice (int dev, long *x, long *y, long *status);
+extern void nt_DevChange (int dev, long *dx, long *dy, long *status);
+extern void nt_SetDevice (int dev, long x, long y);
+extern void nt_ReadMouse (long *x, long *y, long *mstatus);
+extern void nt_cleardials (void);
+extern long nt_dialchange (long dial);
+extern void nt_setdial (long dial, long val);
+extern void nt_ResetMouseButtons (void);
 
 
 

@@ -46,7 +46,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 typedef struct ThermalConst {
-  Char OldDisplay[256], Display[256];
+  char OldDisplay[256], Display[256];
   boolean Changed;
 } ThermalConst;
 
@@ -58,11 +58,11 @@ typedef struct ICThermal {
 
 
 
-Local Void GetCnf_Thermal(NewIC)
+static void GetCnf_Thermal(NewIC)
 ICThermal *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   ICThermal *WITH;
 
   WITH = NewIC;
@@ -104,7 +104,7 @@ ICThermal *NewIC;
 /****************************************************************************/
 
 
-Local Void initlib_Thermal(act)
+static void initlib_Thermal(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -119,17 +119,17 @@ Analog_32_action *act;
   NewIC = (ICThermal *)Malloc(sizeof(ICThermal));
   NewIC->InitUnits = Kdisplay;
   GetCnf_Thermal(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*NFET4_Initlib*/
 
-Local Void Refresh_Thermal(act)
+static void Refresh_Thermal(act)
 Analog_32_action *act;
 {
   short Tx, Ty;
   Anainstlist *A_Gate;
   ThermalConst *ThermalVar, *WITH;
-  Char Newout[256];
+  char Newout[256];
 
   A_Gate = (Anainstlist *)act->inst->info;
   ThermalVar = (ThermalConst *)A_Gate->InstVar;
@@ -173,7 +173,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Erase_Thermal(act)
+static void Erase_Thermal(act)
 Analog_32_action *act;
 {
   short Tx, Ty;
@@ -197,7 +197,7 @@ Analog_32_action *act;
 
 
  
-Local Void Attr_Thermal(act)
+static void Attr_Thermal(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -293,7 +293,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Openconfig_Thermal(act)
+static void Openconfig_Thermal(act)
 Analog_32_action *act;
 {
   long Index;
@@ -313,11 +313,11 @@ Analog_32_action *act;
   WITH->attr[N_Celsius - 1].changed = true;
 }
 
-Local Void Readgate_Thermal(act)
+static void Readgate_Thermal(act)
 Analog_32_action *act;
 {
   log_grec *WITH;
-  Char STR1[256];
+  char STR1[256];
 
   WITH = act->inst;
   if (AnaOldmodel && !WITH->attr[0].blnk) {
@@ -328,7 +328,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_Thermal(act)
+static void Newgate_Thermal(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
@@ -336,7 +336,7 @@ Analog_32_action *act;
   ICThermal *ICptr;
   ThermalConst *ThermalVar;
   Analog_32_action Newact;
-  Char Newout[256];
+  char Newout[256];
 
   ThermalVar = (ThermalConst *)Malloc(sizeof(ThermalConst));
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
@@ -349,7 +349,7 @@ Analog_32_action *act;
   /*ThermalVar->OldErase = AnaErase;*/
 
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)ThermalVar;
+  A_Gate->InstVar = (void *)ThermalVar;
   Newact.inst = act->inst;
   Newact.ok = true;
   Openconfig_Thermal(&Newact);
@@ -379,7 +379,7 @@ Analog_32_action *act;
     }
 }
 
-Local Void Copygate_Thermal(act)
+static void Copygate_Thermal(act)
 Analog_32_action *act;
 {
   ThermalConst *ThermalVar, *Old_ThermalVar;
@@ -390,10 +390,10 @@ Analog_32_action *act;
   ThermalVar = (ThermalConst *)Malloc(sizeof(ThermalConst));
   *ThermalVar = *Old_ThermalVar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)ThermalVar;
+  A_Gate->InstVar = (void *)ThermalVar;
 }
 
-Local Void Dispose_Thermal(act)
+static void Dispose_Thermal(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
@@ -410,7 +410,7 @@ Analog_32_action *act;
 /*                 Library Listing For Cell Thermal                    */
 /*==========================================================================*/
 
-Void Log_THERMAL_initlib_32(act)
+void Log_THERMAL_initlib_32(act)
 Analog_32_action *act;
 {
   /*Body of procedure*/

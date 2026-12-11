@@ -32,7 +32,7 @@ typedef struct nc_windowRec {
     short font, gcolor, gtop, gheight, gleft, gwidth, gminx, gmaxx, gminy,
 	  gmaxy, goffx, goffy, savex, savey, saveHigh;
     long saveSize;
-    Anyptr *saveArea;
+    void * *saveArea;
 } nc_windowRec;
 
 
@@ -93,7 +93,7 @@ typedef struct nc_fontRec {
 
 /* Command translation */
 
-typedef Char nc_commandArray[256];
+typedef char nc_commandArray[256];
 
 
 
@@ -110,7 +110,7 @@ typedef Char nc_commandArray[256];
 
 typedef union nc_crtword {
     struct {
-      Char h, c;
+      char h, c;
     } ;
     short i;
 } nc_crtword;
@@ -137,7 +137,7 @@ vextern GC nc_gc;
 vextern short nc_highlight, nc_defaultHighlight;
 vextern nc_windowRec *nc_tempWindow;
 vextern nc_fontRec nc_fonts[nc_maxFonts + 1];
-vextern Char *nc_commands;
+vextern char *nc_commands;
 vextern _PROCEDURE nc_startAlphaHook, nc_endAlphaHook;
 vextern struct {
     short left, top, xincr, yincr, width, height, colors, gColors;
@@ -148,93 +148,93 @@ vextern uchar (*nc_colors)[256];
 
 
 /* Simulation routines.  Should GO AWAY. */
-extern Void nc_scrollDown PV();
-extern Void nc_scrollUp PV();
-extern Void nc_setWindow PP((int s, int l));
-extern Void nc_revCheck PP((Char *rev));
-extern Void nc_setbeep PP((int b));
-extern short nc_getNumPlanes PV();
-extern short nc_getAlphaPlanes PV();
-extern Void nc_setAlphaPlanes PP((int num));
-extern short nc_getGraphicsPlanes PV();
-extern Void nc_setGraphicsPlanes PP((int num));
-extern boolean nc_alphashared PV();
-extern Void nc_sharealpha PP((int b));
-extern Void nc_setAlpha PP((int on));
-extern Void nc_setGraphics PP((int on));
-extern short nc_getPlanes PV();
-extern Void nc_setPlanes PP((int mask));
-extern Void nc_putChar PP((int x, int y, int c));
-extern Void nc_putChars PP((int x, int y, int len, Char *c));
-extern Void nc_putStr PP((int x, int y, Char *s));
-extern Void nc_writeStr PP((int x, int y, Char *s));
-extern Char nc_getChar PP((int x, int y));
-extern Void nc_getChars PP((int x, int y, int len, Char *c));
-extern Void nc_getStr PP((int x, int y, Char *s));
-extern short nc_getHighlight PP((int x, int y));
-extern Void nc_setHighlight PP((int high));
-extern Void nc_writeHighlight PP((int x, int y, int len, int newhigh));
-extern Void nc_orHighlight PP((int x, int y, int len, int newhigh));
-extern Void nc_andnotHighlight PP((int x, int y, int len, int newhigh));
-extern Void nc_putWord PP((int x, int y, int w));
-extern Void nc_putWords PP((int x, int y, int len, short *w));
-extern short nc_getWord PP((int x, int y));
-extern Void nc_getWords PP((int x, int y, int len, short *w));
-extern Void nc_makeWindow PP((nc_windowRec *w, int ptop, int pheight,
-			      int pleft, int pwidth));
-extern Void nc_setWindow_ PP((nc_windowRec *w));
-extern Void nc_saveWindow PV();
-extern Void nc_restoreWindow PV();
-extern Void nc_exchangeWindow PV();
-extern Void nc_refreshON PV();
-extern Void nc_refreshOFF PV();
-extern Void nc_refreshXY PP((int x, int y, int dx, int dy));
-extern Void nc_refreshWindow PV();
-extern Void nc_refreshScreenXY PP((int x, int y, int dx, int dy));
-extern Void nc_refreshScreen PV();
-extern short nc_gType PV();
-extern Void nc_aCMap PP((int col, int r, int g, int b));
-extern Void nc_defaCMap PV();
-extern Void nc_gCMap PP((int col, int r, int g, int b));
-extern Void nc_defgCMap PV();
-extern Void nc_gColor PP((int col));
-extern Void nc_gLine PP((int x1, int y1, int x2, int y2));
-extern Void nc_gFillRect PP((int x1, int y1, int x2, int y2));
-extern Void nc_gBlit PP((int repl_rule, int dox, int doy, int sox, int soy,
-			 int width, int height));
-extern Void nc_gClear PV();
-extern Void nc_gClipToWindow PP((int x1, int y1, int x2, int y2));
-extern Void nc_gClipToHardware PP((int x1, int y1, int x2, int y2));
-extern Void nc_clearXY PP((int x, int y, int dx, int dy));
-extern Void nc_clear PV();
-extern Void nc_scrollUp_ PV();
-extern Void nc_scrollDown_ PV();
-extern Void nc_scrollLeft PV();
-extern Void nc_scrollRight PV();
-extern Void nc_scrollXY PP((int dx, int dy));
-extern Void nc_insChar PP((int x, int y, int numChars));
-extern Void nc_insLine PP((int y, int numLines));
-extern Void nc_getXY PP((long *x, long *y));
-extern Void nc_setXY PP((int x, int y));
-extern Void nc_gotoXY PP((int x, int y));
-extern Void nc_cursXY PP((int x, int y));
-extern Void nc_cursorOn PV();
-extern Void nc_cursorOff PV();
-extern Void nc_nothing PV();
-extern Void nc_unInit PV();
-extern Void nc_init PV();
-extern Void nc_setDevice PP((long newDevice));
+extern void nc_scrollDown (void);
+extern void nc_scrollUp (void);
+extern void nc_setWindow (int s, int l);
+extern void nc_revCheck (char *rev);
+extern void nc_setbeep (int b);
+extern short nc_getNumPlanes (void);
+extern short nc_getAlphaPlanes (void);
+extern void nc_setAlphaPlanes (int num);
+extern short nc_getGraphicsPlanes (void);
+extern void nc_setGraphicsPlanes (int num);
+extern boolean nc_alphashared (void);
+extern void nc_sharealpha (int b);
+extern void nc_setAlpha (int on);
+extern void nc_setGraphics (int on);
+extern short nc_getPlanes (void);
+extern void nc_setPlanes (int mask);
+extern void nc_putChar (int x, int y, int c);
+extern void nc_putChars (int x, int y, int len, char *c);
+extern void nc_putStr (int x, int y, char *s);
+extern void nc_writeStr (int x, int y, char *s);
+extern char nc_getChar (int x, int y);
+extern void nc_getChars (int x, int y, int len, char *c);
+extern void nc_getStr (int x, int y, char *s);
+extern short nc_getHighlight (int x, int y);
+extern void nc_setHighlight (int high);
+extern void nc_writeHighlight (int x, int y, int len, int newhigh);
+extern void nc_orHighlight (int x, int y, int len, int newhigh);
+extern void nc_andnotHighlight (int x, int y, int len, int newhigh);
+extern void nc_putWord (int x, int y, int w);
+extern void nc_putWords (int x, int y, int len, short *w);
+extern short nc_getWord (int x, int y);
+extern void nc_getWords (int x, int y, int len, short *w);
+extern void nc_makeWindow (nc_windowRec *w, int ptop, int pheight,
+			      int pleft, int pwidth);
+extern void nc_setWindow_ (nc_windowRec *w);
+extern void nc_saveWindow (void);
+extern void nc_restoreWindow (void);
+extern void nc_exchangeWindow (void);
+extern void nc_refreshON (void);
+extern void nc_refreshOFF (void);
+extern void nc_refreshXY (int x, int y, int dx, int dy);
+extern void nc_refreshWindow (void);
+extern void nc_refreshScreenXY (int x, int y, int dx, int dy);
+extern void nc_refreshScreen (void);
+extern short nc_gType (void);
+extern void nc_aCMap (int col, int r, int g, int b);
+extern void nc_defaCMap (void);
+extern void nc_gCMap (int col, int r, int g, int b);
+extern void nc_defgCMap (void);
+extern void nc_gColor (int col);
+extern void nc_gLine (int x1, int y1, int x2, int y2);
+extern void nc_gFillRect (int x1, int y1, int x2, int y2);
+extern void nc_gBlit (int repl_rule, int dox, int doy, int sox, int soy,
+			 int width, int height);
+extern void nc_gClear (void);
+extern void nc_gClipToWindow (int x1, int y1, int x2, int y2);
+extern void nc_gClipToHardware (int x1, int y1, int x2, int y2);
+extern void nc_clearXY (int x, int y, int dx, int dy);
+extern void nc_clear (void);
+extern void nc_scrollUp_ (void);
+extern void nc_scrollDown_ (void);
+extern void nc_scrollLeft (void);
+extern void nc_scrollRight (void);
+extern void nc_scrollXY (int dx, int dy);
+extern void nc_insChar (int x, int y, int numChars);
+extern void nc_insLine (int y, int numLines);
+extern void nc_getXY (long *x, long *y);
+extern void nc_setXY (int x, int y);
+extern void nc_gotoXY (int x, int y);
+extern void nc_cursXY (int x, int y);
+extern void nc_cursorOn (void);
+extern void nc_cursorOff (void);
+extern void nc_nothing (void);
+extern void nc_unInit (void);
+extern void nc_init (void);
+extern void nc_setDevice (long newDevice);
 
-extern Void nc_cursor_on PV();
-extern Void nc_cursor_off PV();
-extern Void nc_fprintf PP((FILE *outfile, Char *fmt, ...));
-extern Void nc_printf PP((Char *fmt, ...));
-extern Void nc_puts PP((Char *s));
-extern Void nc_fputs PP((Char *s, FILE *outfile));
-extern Void nc_putchar PP((int c));
-extern Void nc_putc PP((int c, FILE *outfile));
-char *nc_fgets PP((char *s, int n, FILE *stream));
-char *nc_gets PP((char *s));
+extern void nc_cursor_on (void);
+extern void nc_cursor_off (void);
+extern void nc_fprintf (FILE *outfile, char *fmt, ...);
+extern void nc_printf (char *fmt, ...);
+extern void nc_puts (char *s);
+extern void nc_fputs (char *s, FILE *outfile);
+extern void nc_putchar (int c);
+extern void nc_putc (int c, FILE *outfile);
+char *nc_fgets (char *s, int n, FILE *stream);
+char *nc_gets (char *s);
 
 #define printf nc_printf 
 #define fprintf nc_fprintf 

@@ -12,7 +12,7 @@
 
 
 
-typedef Char fsidctype[20];
+typedef char fsidctype[20];
 
 
 
@@ -164,7 +164,7 @@ typedef enum {
     lastfkind
 } filekind;
 
-typedef Char window[];
+typedef char window[];
 
 typedef enum {
     readbytes, writebytes, flush, writeeol, readtoeol, clearunit, setcursor,
@@ -172,7 +172,7 @@ typedef enum {
 } amrequesttype;
 
 typedef struct fib {
-    Char *fwindow;
+    char *fwindow;
     struct fib *flistptr;
     long frecsize;
     short feft;
@@ -184,12 +184,12 @@ typedef struct fib {
     short freptcnt;
     _PROCEDURE am;
     long fstartaddress;
-    Char fvid[vidleng + 1];
-    Char ffpw[passleng + 1];
-    Char ftid[tidleng + 1];
+    char fvid[vidleng + 1];
+    char ffpw[passleng + 1];
+    char ftid[tidleng + 1];
     long pathid;
     short fanonctr;
-    Char *foptstring;
+    char *foptstring;
     long fileid;
     unsigned fb0 : 1, fb1 : 1, fnosrmtemp : 1, fwaitonlock : 1,
 	     fpurgeoldlink : 1, foverwritten : 1, fsavepathid : 1,
@@ -199,8 +199,8 @@ typedef struct fib {
     long fextra[3];
     short fextra2;
     union {
-	Char ftitle[fidleng + 1];
-	Char fbuffer[fblksize];
+	char ftitle[fidleng + 1];
+	char fbuffer[fblksize];
     } ;
 } fib;
 
@@ -217,10 +217,10 @@ typedef struct unitentry {
     _PROCEDURE tm;
     uchar sc, ba, du, dv;
     long byteoffset, devid;
-    Char uvid[vidleng + 1];
+    char uvid[vidleng + 1];
     long dvrtemp;
     short dvrtemp2;
-    Char letter;
+    char letter;
     unsigned offline : 1, uisinteractive : 1, umediavalid : 1, uuppercase : 1,
 	     uisfixed : 1, ureportchange : 1, pad : 1, uisblkd : 1;
     union {
@@ -232,7 +232,7 @@ typedef unitentry unitabletype[maxunit + 1];
 
 typedef _PROCEDURE amtabletype[16];
 
-typedef Char suftabletype[16][6];
+typedef char suftabletype[16][6];
 
 typedef short efttabletype[16];
 
@@ -250,7 +250,7 @@ typedef enum {
 } iorsltwd;
 
 typedef struct isrib {
-    Char *intregaddr;
+    char *intregaddr;
     uchar intregmask, intregvalue;
     unsigned chainflag : 1;
     _PROCEDURE proc;
@@ -276,24 +276,24 @@ typedef struct datetimerec {
 
 
 vextern short sysescapecode;
-vextern Anyptr *openfileptr, *recoverblock, *heapmax, *heapbase;
+vextern void **openfileptr, **recoverblock, **heapmax, **heapbase;
 vextern long sysioresult, hardwarestatus, locklevel;
 vextern unitentry *unitable;
 vextern inttabletype interrupttable;
 vextern long endisrhook, actionspending;
 vextern FILE **gfiles[6];
 vextern _PROCEDURE *amtable;
-vextern Char (*suffixtable)[6];
+vextern char (*suffixtable)[6];
 vextern short *efttable;
 vextern long sysunit;
-vextern Char syvid[vidleng + 1], dkvid[vidleng + 1];
-vextern Char syslibrary[fidleng + 1];
+vextern char syvid[vidleng + 1], dkvid[vidleng + 1];
+vextern char syslibrary[fidleng + 1];
 vextern _PROCEDURE debugger;
 vextern _PROCEDURE cleariohook;
 vextern inttabletype perminttable;
 vextern _PROCEDURE deferredaction[10];
 vextern _PROCEDURE serialtextamhook;
-vextern Char sysname[10];
+vextern char sysname[10];
 vextern struct {
     unsigned reserved1 : 1, reserved2 : 1, nointhpib : 1, crtconfigreg : 1,
 	     nokeyboard : 1, highlightsxorbiggraphics : 1, biggraphics : 1,

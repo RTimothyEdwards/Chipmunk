@@ -299,7 +299,7 @@ uchar c;
   }
 }
 
-extern void nc_fprintf(FILE * outfile, Char * fmt, ...);
+extern void nc_fprintf(FILE * outfile, char * fmt, ...);
 
 static void show_string(str)
 char *str;
@@ -491,7 +491,7 @@ int newhighlight;
 
 void nc_putStr(x, y, str)
 int x, y;
-Char *str;
+char *str;
 {
   if (! nc_text_in_window) {
     fprintf(stderr, "Warning!  nc_putStr(%d,%d,'", x, y);
@@ -530,7 +530,7 @@ Char *str;
 
 void nc_writeStr(x, y, str_)
 int x, y;
-Char *str_;
+char *str_;
 {
   int i, len;
   unsigned char *str = (unsigned char *)str_;
@@ -831,13 +831,13 @@ unsigned char *str, *buf;
 }
 
 
-void nc_printf(Char * fmt, ...)
+void nc_printf(char * fmt, ...)
 
 {
   va_list args;
-  Char fmt2[1024];
-  Char printbuffer[2000], printbuffer2[2000];
-  Char *p1, *p2;
+  char fmt2[1024];
+  char printbuffer[2000], printbuffer2[2000];
+  char *p1, *p2;
 
 /*  fprintf(stderr, "nc_printf() called, cursor at (%d,%d)\n", XPOS, YPOS);  */
 
@@ -863,13 +863,13 @@ void nc_printf(Char * fmt, ...)
 
 
 
-void zfprintf(FILE * outfile, Char * fmt, ...)
+void zfprintf(FILE * outfile, char * fmt, ...)
 
 {
   va_list args;
-  Char fmt2[1024];
-  Char printbuffer[2000], printbuffer2[2000];
-  Char *p1, *p2;
+  char fmt2[1024];
+  char printbuffer[2000], printbuffer2[2000];
+  char *p1, *p2;
 
   va_start(args, fmt);
 /* This leaves OS2 a no-op  */
@@ -877,13 +877,13 @@ void zfprintf(FILE * outfile, Char * fmt, ...)
 
 
 
-void nc_fprintf(FILE * outfile, Char * fmt, ...)
+void nc_fprintf(FILE * outfile, char * fmt, ...)
 
 {
   va_list args;
-  Char fmt2[1024];
-  Char printbuffer[2000], printbuffer2[2000];
-  Char *p1, *p2;
+  char fmt2[1024];
+  char printbuffer[2000], printbuffer2[2000];
+  char *p1, *p2;
 
   va_start(args, fmt);
 
@@ -905,7 +905,7 @@ void nc_fprintf(FILE * outfile, Char * fmt, ...)
 
 
 void nc_puts(s)
-Char *s;
+char *s;
 {
   char str2[1024];
 
@@ -923,12 +923,12 @@ Char *s;
 }
   
 void nc_fputs(s, outfile)
-Char *s;
+char *s;
 FILE *outfile;
 {
-  Char printbuffer[2000];
-  Char *p;
-  Char str2[1024];
+  char printbuffer[2000];
+  char *p;
+  char str2[1024];
 
   if (nc_text_in_window && ((outfile == stdout) || (outfile == stderr))) {
     for (p = printbuffer; *s != '\0'; s++, p++)
@@ -951,7 +951,7 @@ extern void nc_putc();
 void nc_putchar(c)
 uchar c;
 {
-  Char buffer[2];
+  char buffer[2];
 
   if (! nc_text_in_window) {
     if (c <= 127)

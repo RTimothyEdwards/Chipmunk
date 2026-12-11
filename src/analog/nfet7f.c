@@ -90,7 +90,7 @@ typedef struct ICNfet {
 /****************************************************************************/
 
 
-Local boolean Nfetconsts(Inst)
+static boolean Nfetconsts(Inst)
 log_grec *Inst;
 
 {
@@ -171,7 +171,7 @@ log_grec *Inst;
 /****************************************************************************/
 
 
-Local Void Ex_NFET7F(act)
+static void Ex_NFET7F(act)
 Analog_32_action *act;
 {
   log_grec *WITH;
@@ -451,7 +451,7 @@ Analog_32_action *act;
 /*          Procedure To Supply Current  Out of a Cell To Current Meters    */
 /****************************************************************************/
 
-Local Void Iin_NFET7F(act)
+static void Iin_NFET7F(act)
 Analog_32_action *act;
 {
   AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr, *Pin4Ptr;
@@ -628,14 +628,14 @@ Analog_32_action *act;
 }  /*Iin_NFET7F*/
 
 
-Local Void GetCnf_Nfet7F(NewIC)
+static void GetCnf_Nfet7F(NewIC)
 ICNfet *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICNfet *WITH;
-  Char *STR1;
+  char *STR1;
 
   WITH = NewIC;
   do {
@@ -715,7 +715,7 @@ ICNfet *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-Local Void initlib_NFET7F(act)
+static void initlib_NFET7F(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -746,13 +746,13 @@ Analog_32_action *act;
   NewIC->InitMuOffset = 1.0;
   NewIC->InitQssOffset = 0.0;
   GetCnf_Nfet7F(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*NFET7F_Initlib*/
 
 
 
-Local boolean Nfetcheck(Inst, Attrnum)
+static boolean Nfetcheck(Inst, Attrnum)
 log_grec *Inst;
 long Attrnum;
 {
@@ -852,7 +852,7 @@ long Attrnum;
 }
 
 
-Local Void Attr_Nfet7F(act)
+static void Attr_Nfet7F(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -875,7 +875,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_Nfet7F(act)
+static void Newgate_Nfet7F(act)
 Analog_32_action *act;
 {
   NfetConst *NfetVar;
@@ -890,7 +890,7 @@ Analog_32_action *act;
   NfetVar->TauCgd = 0.0;
   NfetVar->TauCgs = 0.0;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)NfetVar;
+  A_Gate->InstVar = (void *)NfetVar;
   AnaCapInit(act->inst);   /*6*/
   WITH = act->inst;
   WITH->attr[N_Wdrawn - 1].r = ICptr->InitWdrawn;   /**/
@@ -926,7 +926,7 @@ Analog_32_action *act;
   Nfetconsts(WITH);
 }
 
-Local Void Copygate_Nfet7F(act)
+static void Copygate_Nfet7F(act)
 Analog_32_action *act;
 {
   NfetConst *NfetVar, *Old_Nfetvar;
@@ -937,11 +937,11 @@ Analog_32_action *act;
   NfetVar = (NfetConst *)Malloc(sizeof(NfetConst));
   *NfetVar = *Old_Nfetvar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)NfetVar;
+  A_Gate->InstVar = (void *)NfetVar;
   AnaCapCopy(act->inst);   /*6*/
 }
 
-Local Void Dispose_Nfet7F(act)
+static void Dispose_Nfet7F(act)
 Analog_32_action *act;
 {
   NfetConst *NfetVar;
@@ -953,7 +953,7 @@ Analog_32_action *act;
   AnaCapDispose(act->inst);   /*7*/
 }
 
-Local Void Readgate_Nfet7F(act)
+static void Readgate_Nfet7F(act)
 Analog_32_action *act;
 {
   NfetConst *NfetVar;
@@ -1006,18 +1006,18 @@ Analog_32_action *act;
   NfetVar->TauCgs = 0.0;
 }
 
-Local Void Probe_Nfet7F(act)
+static void Probe_Nfet7F(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
   AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr, *Node4Ptr;
   double Node1, Node2, Node3, Node4, Pin1, Pin2, Pin3, Pin4, d1, d2;
-  Char Name2[256], Name3[256];
+  char Name2[256], Name3[256];
   log_grec *WITH;
-  Char STR1[18];
-  Char STR2[14];
-  Char STR3[256];
-  Char STR4[256];
+  char STR1[18];
+  char STR2[14];
+  char STR3[256];
+  char STR4[256];
 
   WITH = act->inst;
   A_Gate = (Anainstlist *)WITH->info;
@@ -1087,7 +1087,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Update_Nfet7F(act)
+static void Update_Nfet7F(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
@@ -1112,7 +1112,7 @@ Analog_32_action *act;
 /*==========================================================================*/
 
 
-Void Log_NFET7F_INITLIB_32(act)
+void Log_NFET7F_INITLIB_32(act)
 Analog_32_action *act;
 {
   /*Main Procedure*/

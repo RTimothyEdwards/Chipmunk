@@ -66,7 +66,7 @@ typedef struct ICNPN1 {
 /****************************************************************************/
 
 
-Local Void Limitfill(Inst, Limitflag, Erase)
+static void Limitfill(Inst, Limitflag, Erase)
 log_grec *Inst;
 boolean Limitflag, Erase;
 {
@@ -110,7 +110,7 @@ boolean Limitflag, Erase;
 
 
 
-Local Void Ex_NPN1(act)
+static void Ex_NPN1(act)
 Analog_32_action *act;
 {
   double MinI1, MinI2, MinI3, dI1dV1, dI1dV2, dI1dV3, dI2dV1, dI2dV2, dI2dV3,
@@ -282,7 +282,7 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-Local Void Iin_NPN1(act)
+static void Iin_NPN1(act)
 Analog_32_action *act;
 {
   AnaExt_rec *Pin1Ptr;
@@ -394,14 +394,14 @@ Analog_32_action *act;
   }
 }  /*Iin_NPN1*/
 
-Local Void GetCnf_NPN1(NewIC)
+static void GetCnf_NPN1(NewIC)
 ICNPN1 *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICNPN1 *WITH;
-  Char *STR1;
+  char *STR1;
 
   WITH = NewIC;
   do {
@@ -497,7 +497,7 @@ ICNPN1 *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-Local Void initlib_NPN1(act)
+static void initlib_NPN1(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -527,8 +527,8 @@ Analog_32_action *act;
   NewIC->InitCdb = 10e-15;
   NewIC->InitCsb = 10e-15;
   GetCnf_NPN1(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*NPN1_Initlib*/
 
 #define MAKE_ICEO(n)	((n)->ICEO=(n)->Is/(n)->betaR)
@@ -538,7 +538,7 @@ Analog_32_action *act;
    #define MAKE_IECO(n)	((n)->IECO=(n)->Is*(n)->betaR/((n)->betaR+(n)->betaF))
 */
 
-Local boolean NPN1check(Inst, Attrnum)
+static boolean NPN1check(Inst, Attrnum)
 log_grec *Inst;
 long Attrnum;
 {
@@ -639,7 +639,7 @@ long Attrnum;
 }
 
 
-Local Void Attr_NPN1(act)
+static void Attr_NPN1(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -657,7 +657,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_NPN1(act)
+static void Newgate_NPN1(act)
 Analog_32_action *act;
 {
   NPN1Const *NPN1Var;
@@ -687,7 +687,7 @@ Analog_32_action *act;
   NPN1Var->TauCbc = 0.0;
   NPN1Var->TauCbe = 0.0;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)NPN1Var;
+  A_Gate->InstVar = (void *)NPN1Var;
   AnaCapInit(act->inst);
   A_Gate->Pininfo[0].Cap = ICptr->InitCgb;
   A_Gate->Pininfo[1].Cap = ICptr->InitCdb;
@@ -716,7 +716,7 @@ Analog_32_action *act;
   WITH->attr[N_Vcrow - 1].changed = true;
 }
 
-Local Void Copygate_NPN1(act)
+static void Copygate_NPN1(act)
 Analog_32_action *act;
 {
   NPN1Const *NPN1Var, *Old_NPN1var;
@@ -728,12 +728,12 @@ Analog_32_action *act;
   NPN1Var = (NPN1Const *)Malloc(sizeof(NPN1Const));
   *NPN1Var = *Old_NPN1var;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)NPN1Var;
+  A_Gate->InstVar = (void *)NPN1Var;
   /*Always Do*/
   AnaCapCopy(act->inst);
 }
 
-Local Void Dispose_NPN1(act)
+static void Dispose_NPN1(act)
 Analog_32_action *act;
 {
   NPN1Const *NPN1Var;
@@ -745,7 +745,7 @@ Analog_32_action *act;
   AnaCapDispose(act->inst);   /*7*/
 }
 
-Local Void Readgate_Npn1(act)
+static void Readgate_Npn1(act)
 Analog_32_action *act;
 {
   NPN1Const *Npn1Var;
@@ -805,18 +805,18 @@ Analog_32_action *act;
   Npn1Var->TauCbe = 0.0;
 }
 
-Local Void Probe_Npn1(act)
+static void Probe_Npn1(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
   AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr;
   double Node1, Node2, Node3, Pin1, Pin2, Pin3, d1, d2;
   log_grec *WITH;
-  Char STR1[18];
-  Char STR2[12];
-  Char STR3[16];
-  Char STR4[256];
-  Char STR5[256];
+  char STR1[18];
+  char STR2[12];
+  char STR3[16];
+  char STR4[256];
+  char STR5[256];
 
   WITH = act->inst;
   A_Gate = (Anainstlist *)WITH->info;
@@ -871,7 +871,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Reset_NPN1(act)
+static void Reset_NPN1(act)
 Analog_32_action *act;
 {
   NPN1Const *NPN1Var;
@@ -887,7 +887,7 @@ Analog_32_action *act;
     Limitfill(act->inst, NPN1Var->Limit, false);
 }
 
-Local Void PreUpdate_NPN1(act)
+static void PreUpdate_NPN1(act)
 Analog_32_action *act;
 {
   NPN1Const *NPN1Var;
@@ -909,7 +909,7 @@ Analog_32_action *act;
 		       VPin1 - Vpin2 >= WITH1->attr[N_Vcrow - 1].r);
 }
 
-Local Void Update_NPN1(act)
+static void Update_NPN1(act)
 Analog_32_action *act;
 {
   NPN1Const *NPN1Var;
@@ -922,7 +922,7 @@ Analog_32_action *act;
   NPN1Var->Limit = NPN1Var->NewLimit;
 }
 
-Local Void Display_NPN1(act)
+static void Display_NPN1(act)
 Analog_32_action *act;
 {
   NPN1Const *NPN1Var;
@@ -939,7 +939,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Refresh_NPN1(act)
+static void Refresh_NPN1(act)
 Analog_32_action *act;
 {
   NPN1Const *NPN1Var;
@@ -950,7 +950,7 @@ Analog_32_action *act;
   Limitfill(act->inst, NPN1Var->Limit, false);
 }
 
-Local Void Erase_NPN1(act)
+static void Erase_NPN1(act)
 Analog_32_action *act;
 {
   NPN1Const *NPN1Var;
@@ -967,7 +967,7 @@ Analog_32_action *act;
 /*==========================================================================*/
 
 
-Void Log_NPN1_INITLIB_32(act)
+void Log_NPN1_INITLIB_32(act)
 Analog_32_action *act;
 {
   /*Main Procedure*/

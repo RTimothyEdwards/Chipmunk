@@ -130,7 +130,7 @@ typedef enum {
 } Deltasign;
 
 
-Static long AmpRange;
+static long AmpRange;
 
 
 /*The library of shared procedures among all four gates*/
@@ -141,7 +141,7 @@ Static long AmpRange;
 /****************************************************************************/
 
 
-Static Void Limitfill(Inst, Limitflag, Erase)
+static void Limitfill(Inst, Limitflag, Erase)
 log_grec *Inst;
 boolean Limitflag, Erase;
 {
@@ -171,14 +171,14 @@ boolean Limitflag, Erase;
 /*                   Cell Installation Procedures                           */
 /****************************************************************************/
 
-Static Void GetCnf_TCAmp(NewIC)
+static void GetCnf_TCAmp(NewIC)
 ICTCAmp *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICTCAmp *WITH;
-  Char *STR1;
+  char *STR1;
 
   WITH = NewIC;
   do {
@@ -327,7 +327,7 @@ ICTCAmp *NewIC;
 }
 
 
-Static Void INITLIB_TCAMP(act)
+static void INITLIB_TCAMP(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -382,8 +382,8 @@ Analog_32_action *act;
   NewIC->InitCdbVout = 10e-15;
   NewIC->InitCgbVset = 10e-15;
   GetCnf_TCAmp(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*TCAmp_Initlib*/
 
 
@@ -402,7 +402,7 @@ Analog_32_action *act;
       TimeTooSmall=1e-60;*/
 
 
-Static boolean TCAmpcheck(Inst, Attrnum)
+static boolean TCAmpcheck(Inst, Attrnum)
 log_grec *Inst;
 long Attrnum;
 {
@@ -510,7 +510,7 @@ long Attrnum;
 }
 
 
-Static Void Attr_TCAmp(act)
+static void Attr_TCAmp(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -528,7 +528,7 @@ Analog_32_action *act;
 }
 
 
-Static Void Newgate_TCAmp(act)
+static void Newgate_TCAmp(act)
 Analog_32_action *act;
 {
   TCAmpConst *TCAmpVar;
@@ -565,7 +565,7 @@ Analog_32_action *act;
   TCAmpVar->NewLimit = false;
   /*Give internal variables values derived from initial attribute values*/
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)TCAmpVar;
+  A_Gate->InstVar = (void *)TCAmpVar;
   AnaCapInit(act->inst);   /*Initialize attributes of Cstart*/
   switch (AmpRange) {
 
@@ -625,7 +625,7 @@ Analog_32_action *act;
 }
 
 
-Static Void Copygate_TCAmp(act)
+static void Copygate_TCAmp(act)
 Analog_32_action *act;
 {
   TCAmpConst *TCAmpVar, *Old_TCAmpvar;
@@ -636,12 +636,12 @@ Analog_32_action *act;
   TCAmpVar = (TCAmpConst *)Malloc(sizeof(TCAmpConst));
   *TCAmpVar = *Old_TCAmpvar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)TCAmpVar;
+  A_Gate->InstVar = (void *)TCAmpVar;
   AnaCapCopy(act->inst);
 }
 
 
-Static Void Dispose_TCAmp(act)
+static void Dispose_TCAmp(act)
 Analog_32_action *act;
 {
   TCAmpConst *TCAmpVar;
@@ -654,7 +654,7 @@ Analog_32_action *act;
 }
 
 
-Static Void Readgate_TCAmp(act)
+static void Readgate_TCAmp(act)
 Analog_32_action *act;
 {
   TCAmpConst *TCAmpVar;
@@ -751,7 +751,7 @@ Analog_32_action *act;
 }
 
 
-Static Void Reset_TCAmp(act)
+static void Reset_TCAmp(act)
 Analog_32_action *act;
 {
   TCAmpConst *TCAmpVar;
@@ -768,7 +768,7 @@ Analog_32_action *act;
 }
 
 
-Static Void PreUpdate_TCAmp(act)
+static void PreUpdate_TCAmp(act)
 Analog_32_action *act;
 {
   TCAmpConst *TCAmpVar;
@@ -817,7 +817,7 @@ Analog_32_action *act;
 }
 
 
-Static Void Update_TCAmp(act)
+static void Update_TCAmp(act)
 Analog_32_action *act;
 {
   TCAmpConst *TCAmpVar;
@@ -831,7 +831,7 @@ Analog_32_action *act;
 }
 
 
-Static Void Display_TCAmp(act)
+static void Display_TCAmp(act)
 Analog_32_action *act;
 {
   TCAmpConst *TCAmpVar;
@@ -848,7 +848,7 @@ Analog_32_action *act;
 }
 
 
-Static Void Refresh_TCAmp(act)
+static void Refresh_TCAmp(act)
 Analog_32_action *act;
 {
   TCAmpConst *TCAmpVar;
@@ -861,7 +861,7 @@ Analog_32_action *act;
 
 
 
-Static Void Erase_TCAmp(act)
+static void Erase_TCAmp(act)
 Analog_32_action *act;
 {
   TCAmpConst *TCAmpVar;
@@ -874,7 +874,7 @@ Analog_32_action *act;
 
 
 
-Static Void Probe_TCAmp(act)
+static void Probe_TCAmp(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
@@ -885,8 +885,8 @@ Analog_32_action *act;
   boolean Outhigh, Outlow;
   long IntAmp;
   log_grec *WITH;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
 
   WITH = act->inst;
   IntAmp = AmpRange;
@@ -1012,7 +1012,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Ex_TCAmp(act)
+static void Ex_TCAmp(act)
 Analog_32_action *act;
 {
   double MinI1, dI1dV1, dI1dV2, dI1dV3, dI1dV4, MinI2, dI2dV1, dI2dV2, dI2dV3,
@@ -1581,7 +1581,7 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-Local Void Iin_TCAmp(act)
+static void Iin_TCAmp(act)
 Analog_32_action *act;
 {
   AnaExt_rec *Pin1Ptr;
@@ -1811,7 +1811,7 @@ Analog_32_action *act;
 /*==========================================================================*/
 
 
-Static Void TC_System(act)
+static void TC_System(act)
 Analog_32_action *act;
 {
 
@@ -1905,7 +1905,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Ex_Abs(act)
+static void Ex_Abs(act)
 Analog_32_action *act;
 {
   double MinI1, dI1dV1, dI1dV2, dI1dV3, dI1dV4, MinI2, dI2dV1, dI2dV2, dI2dV3,
@@ -2302,7 +2302,7 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-Local Void Iin_Abs(act)
+static void Iin_Abs(act)
 Analog_32_action *act;
 {
   AnaExt_rec *Pin1Ptr;
@@ -2478,7 +2478,7 @@ Analog_32_action *act;
 /*==========================================================================*/
 
 
-Static Void Abs_System(act)
+static void Abs_System(act)
 Analog_32_action *act;
 {
 
@@ -2573,7 +2573,7 @@ Analog_32_action *act;
 }
 
 
-Void Log_opamp_initlib_32(act)
+void Log_opamp_initlib_32(act)
 Analog_32_action *act;
 {
   AmpRange = Normal;
@@ -2581,7 +2581,7 @@ Analog_32_action *act;
 }
 
 
-Void Log_wramp_initlib_32(act)
+void Log_wramp_initlib_32(act)
 Analog_32_action *act;
 {
   AmpRange = Wide;
@@ -2589,7 +2589,7 @@ Analog_32_action *act;
 }
 
 
-Void Log_hwr_initlib_32(act)
+void Log_hwr_initlib_32(act)
 Analog_32_action *act;
 {
   AmpRange = Hwr;
@@ -2597,7 +2597,7 @@ Analog_32_action *act;
 }
 
 
-Void Log_fwr_initlib_32(act)
+void Log_fwr_initlib_32(act)
 Analog_32_action *act;
 {
   AmpRange = Fwr;

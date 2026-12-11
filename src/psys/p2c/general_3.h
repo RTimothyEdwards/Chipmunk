@@ -15,7 +15,7 @@
 #else
 # define vextern extern
 #endif
-extern Char *ioerror_message PP((Char *P_Result, long ioerror));
+extern char *ioerror_message (char *P_Result, long ioerror);
 
 
 

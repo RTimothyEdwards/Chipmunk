@@ -41,11 +41,11 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #endif
 
 
-Char *AnaProbeVoltStr(AnaResult, Val)
-Char *AnaResult;
+char *AnaProbeVoltStr(AnaResult, Val)
+char *AnaResult;
 double Val;
 {
-  Char Outstr[256];
+  char Outstr[256];
 
   if (fabs(Val) < AnaVardone_Epsilon)
     (*AnaLogglobals->hook.realunit)(0.0, (int)AnaProbeprec, "V", Outstr);
@@ -55,11 +55,11 @@ double Val;
 }
 
 
-Char *AnaProbeAmpStr(AnaResult, Val)
-Char *AnaResult;
+char *AnaProbeAmpStr(AnaResult, Val)
+char *AnaResult;
 double Val;
 {
-  Char Outstr[256];
+  char Outstr[256];
 
   if (fabs(Val) < 1e-15)
     (*AnaLogglobals->hook.realunit)(0.0, (int)AnaProbeprec, "A", Outstr);
@@ -95,7 +95,7 @@ long Intensity;
 
 
 
-Void AnaTimeReset()
+void AnaTimeReset()
 {
 
   /*Should be called whenever: 1)Resetting simulation.
@@ -123,7 +123,7 @@ Void AnaTimeReset()
 /*Execution procedure for analog gates that cannot presently simulate*/
 
 
-Void AnaDummyGate(act)
+void AnaDummyGate(act)
 Analog_32_action *act;
 {
   switch (act->action) {
@@ -147,7 +147,7 @@ Analog_32_action *act;
 }
 
 
-Void AnaDummyInit(dummykindptr)
+void AnaDummyInit(dummykindptr)
 log_krec *dummykindptr;
 {
   AnaCell_rec *NewCell;
@@ -167,14 +167,14 @@ log_krec *dummykindptr;
     NewCell->plist_cell[Index].active = true;
   }
   NewCell->Ainfo = NULL;
-  dummykindptr->info = (Anyptr)NewCell;
+  dummykindptr->info = (void *)NewCell;
 }
 
 
 /********************************************************************************/
 /*                   Procedure to set/clear reset memory                        */
 
-Void AnaAnalog_ChangeReset(Erase)
+void AnaAnalog_ChangeReset(Erase)
 boolean Erase;
 {
 
@@ -226,13 +226,13 @@ boolean Erase;
 /*******************************************************************************/
 /*            Procedure For Changing Scoreboard Message                        */
 
-Void AnaScoreboard(Newmessage_, purpose)
-Char *Newmessage_;
+void AnaScoreboard(Newmessage_, purpose)
+char *Newmessage_;
 long purpose;
 {
 
   /*******************************************************************************/
-  Char Newmessage[256];
+  char Newmessage[256];
   Analog_32_action Act;
   AnaCell_rec *A_Kind;
   log_grec *GCount;
@@ -265,9 +265,9 @@ long purpose;
 /********************************************************************************/
 /*     Procedure for handling LOG.CNF calls                                     */
 
-Void AnaGetcommand(Keyword, Arg, Found)
-Char *Keyword;
-Char *Arg;
+void AnaGetcommand(Keyword, Arg, Found)
+char *Keyword;
+char *Arg;
 boolean *Found;
 {
   /*Key to search under*/
@@ -295,9 +295,9 @@ boolean *Found;
 }
 
 
-Void AnaAddcommand(Keyword, Arg)
-Char *Keyword;
-Char *Arg;
+void AnaAddcommand(Keyword, Arg)
+char *Keyword;
+char *Arg;
 {
   /*Key to search under*/
   /*command if found*/
@@ -312,7 +312,7 @@ Char *Arg;
 }
 
 
-Void AnaPopcommand()
+void AnaPopcommand()
 {
   AnaCommand_rec *Temp;
 
@@ -328,14 +328,14 @@ Void AnaPopcommand()
 /*         Utility procedure for data input                                   */
 /******************************************************************************/
 
-Void AnaGetvar(Varname, Value)
-Char *Varname;
+void AnaGetvar(Varname, Value)
+char *Varname;
 double *Value;
 {
   long Temp;
-  Char Name[256];
+  char Name[256];
   double Newval;
-  Char *STR3;
+  char *STR3;
 
   m_alpha_on();
   m_graphics_on();
@@ -519,7 +519,7 @@ log_grec *Inst;
 /*        General purpose library to handle pin to ground capacitance          */
 /*=============================================================================*/
 
-Void AnaCapInit(inst)
+void AnaCapInit(inst)
 log_grec *inst;
 {
   Anainstlist *A_Gate;
@@ -540,7 +540,7 @@ log_grec *inst;
 
 
 
-Void AnaCapCopy(inst)
+void AnaCapCopy(inst)
 log_grec *inst;
 {
   Anainstlist *A_Gate, *A_Oldgate;
@@ -561,7 +561,7 @@ log_grec *inst;
 }
 
 
-Void AnaCapDispose(inst)
+void AnaCapDispose(inst)
 log_grec *inst;
 {
   Anainstlist *A_Gate;
@@ -573,7 +573,7 @@ log_grec *inst;
 }
 
 
-Void AnaCapReset(inst)
+void AnaCapReset(inst)
 log_grec *inst;
 {
   Anainstlist *A_Gate;
@@ -589,7 +589,7 @@ log_grec *inst;
 }
 
 
-Void AnaCappass1(inst)
+void AnaCappass1(inst)
 log_grec *inst;
 {
   Anainstlist *A_Gate;
@@ -610,7 +610,7 @@ log_grec *inst;
 }
 
 
-Void AnaCappass2(inst)
+void AnaCappass2(inst)
 log_grec *inst;
 {
   Anainstlist *A_Gate;
@@ -638,7 +638,7 @@ log_grec *inst;
 }
 
 
-Void AnaCapUpdate(inst)
+void AnaCapUpdate(inst)
 log_grec *inst;
 {
   Anainstlist *A_Gate;
@@ -654,7 +654,7 @@ log_grec *inst;
 }
 
 
-Void AnaCapex(inst)
+void AnaCapex(inst)
 log_grec *inst;
 {
   Anainstlist *A_Gate;
@@ -684,7 +684,7 @@ log_grec *inst;
 }
 
 
-Void AnaCapIin(act)
+void AnaCapIin(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
@@ -698,7 +698,7 @@ Analog_32_action *act;
 }
 
 
-Void AnaCapattrload(base, inst, first)
+void AnaCapattrload(base, inst, first)
 long base;
 log_grec *inst;
 boolean first;
@@ -732,7 +732,7 @@ boolean first;
 }
 
 
-Void AnaCapattrwrite(base, inst)
+void AnaCapattrwrite(base, inst)
 long base;
 log_grec *inst;
 {
@@ -751,7 +751,7 @@ log_grec *inst;
 }
 
 
-Void AnaCapattrread(base, inst)
+void AnaCapattrread(base, inst)
 long base;
 log_grec *inst;
 {
@@ -773,7 +773,7 @@ log_grec *inst;
 }
 
 
-Static Void NodevalSet(Setnode, Value, ResetVal)
+static void NodevalSet(Setnode, Value, ResetVal)
 log_nrec *Setnode;
 double Value;
 boolean ResetVal;
@@ -822,7 +822,7 @@ boolean ResetVal;
 
 
 
-Void AnaCapattrinsert(base, attrnum, inst, Ok)
+void AnaCapattrinsert(base, attrnum, inst, Ok)
 long base, attrnum;
 log_grec *inst;
 boolean *Ok;
@@ -889,33 +889,33 @@ boolean *Ok;
 }
 
 
-Static Void Dataout(data)
-Char *data;
+static void Dataout(data)
+char *data;
 {
   if (AnaLogglobals->traceflag)
     fputs(data, *AnaLogglobals->tracefile);
 }
 
 
-Static Void Linefeed()
+static void Linefeed()
 {
   if (AnaLogglobals->traceflag)
     putc('\n', *AnaLogglobals->tracefile);
 }
 
 
-Static Void Openfiles()
+static void Openfiles()
 {
   if (!AnaLogglobals->traceopen)
     (*AnaLogglobals->hook.trace)("anaLOG opening tracefile");
 }
 
 
-Void AnaMatdump()
+void AnaMatdump()
 {
   long Row, Col, Dump;
-  Char Newdata[256];
-  Char STR3[256];
+  char Newdata[256];
+  char STR3[256];
   long FORLIM, FORLIM1;
   AnaMatRec *WITH;
 
@@ -967,7 +967,7 @@ Void AnaMatdump()
 }
 
 
-Static Void PrintResult(Rownum)
+static void PrintResult(Rownum)
 long Rownum;
 {
   log_nrec *Ext_Count;
@@ -975,7 +975,7 @@ long Rownum;
   AnaInt_rec *Int_Count;
   boolean Found;
   long Dump;
-  Char Newdata[256];
+  char Newdata[256];
   AnaMatRec *WITH1;
 
   Ext_Count = AnaLogglobals->nbase;
@@ -1027,10 +1027,10 @@ long Rownum;
 }
 
 
-Void AnaDiffdump()
+void AnaDiffdump()
 {
   long Row, Col, Dump;
-  Char Newdata[256];
+  char Newdata[256];
   long FORLIM, FORLIM1;
   AnaMatRec *WITH;
 
@@ -1124,7 +1124,7 @@ boolean AnaQuit()
 /********************************************************************************/
 
 
-Void AnaTimeinit()
+void AnaTimeinit()
 {
   AnaLogglobals->acttool->nexttstep = 0.0;
   AnaStoptime = timers_sysclock() + AnaLogglobals->fastspeed;
@@ -1135,7 +1135,7 @@ Void AnaTimeinit()
 /*         Updates calculated parameters after changes                          */
 /********************************************************************************/
 
-Void AnaParamUpdate()
+void AnaParamUpdate()
 {
   AnaPhysical.Ut = (AnaPhysical.k*AnaPhysical.T)/AnaPhysical.q;
 

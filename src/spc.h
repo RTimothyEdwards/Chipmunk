@@ -49,7 +49,7 @@
 
 
 
-extern Void Log_logspc_proc PP((log_action *act));
+extern void Log_logspc_proc (log_action *act);
 
 
 #undef vextern

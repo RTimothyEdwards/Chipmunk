@@ -86,7 +86,7 @@ typedef struct ICIswitch1 {
 
 
 
-Local Void Iswitch1fill(Inst, State, Erase)
+static void Iswitch1fill(Inst, State, Erase)
 log_grec *Inst;
 boolean State, Erase;
 {
@@ -111,7 +111,7 @@ boolean State, Erase;
   (*AnaLogglobals->hook.unhidecursor)();
 }
 
-Local Void Limitfill(Inst, Limitflag, Erase)
+static void Limitfill(Inst, Limitflag, Erase)
 log_grec *Inst;
 boolean Limitflag, Erase;
 {
@@ -137,7 +137,7 @@ boolean Limitflag, Erase;
 }
 
 
-Local double Bistablemaker(Inst, time, State, Ex, OldIideal)
+static double Bistablemaker(Inst, time, State, Ex, OldIideal)
 log_grec *Inst;
 double time;
 boolean State, Ex;
@@ -167,7 +167,7 @@ double OldIideal;
 }
 
 
-Local double Monostablemaker(Inst, time, State, Ex, OldIideal)
+static double Monostablemaker(Inst, time, State, Ex, OldIideal)
 log_grec *Inst;
 double time;
 boolean State, Ex;
@@ -207,7 +207,7 @@ double OldIideal;
 /*            Procedure To Simulate Cell In Algorithm                        */
 /****************************************************************************/
 
-Local Void Ex_Iswitch1(act)
+static void Ex_Iswitch1(act)
 Analog_32_action *act;
 {
   double MinI1, dI1dV1;
@@ -268,7 +268,7 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-Local Void Iin_Iswitch1(act)
+static void Iin_Iswitch1(act)
 Analog_32_action *act;
 {
   AnaExt_rec *Pin1Ptr;
@@ -317,14 +317,14 @@ Analog_32_action *act;
 }  /*Iin_Iswitch1*/
 
 
-Local Void GetCnf_Iswitch1(NewIC)
+static void GetCnf_Iswitch1(NewIC)
 ICIswitch1 *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICIswitch1 *WITH;
-  Char *STR1;
+  char *STR1;
 
   WITH = NewIC;
   do {
@@ -440,7 +440,7 @@ ICIswitch1 *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-Local Void initlib_Iswitch1(act)
+static void initlib_Iswitch1(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -468,12 +468,12 @@ Analog_32_action *act;
   NewIC->ICmFall = 3 * AnaDtmax;
   NewIC->ICmWidth = 6 * AnaDtmax;
   GetCnf_Iswitch1(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*Iswitch1_Initlib*/
 
 
-Local Void ResetInit_Iswitch1(act)
+static void ResetInit_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -499,7 +499,7 @@ Analog_32_action *act;
 }
 
 
-Local boolean Iswitch1check(Inst, Attrnum, act)
+static boolean Iswitch1check(Inst, Attrnum, act)
 log_grec *Inst;
 long Attrnum;
 Analog_32_action *act;
@@ -568,7 +568,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Attr_Iswitch1(act)
+static void Attr_Iswitch1(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -581,7 +581,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_Iswitch1(act)
+static void Newgate_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -595,7 +595,7 @@ Analog_32_action *act;
   ICptr = (ICIswitch1 *)Cellptr->Ainfo;
   Iswitch1Var = (Iswitch1Const *)Malloc(sizeof(Iswitch1Const));
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)Iswitch1Var;
+  A_Gate->InstVar = (void *)Iswitch1Var;
   ResetInit_Iswitch1(act);
   Iswitch1Var->Limit = false;
   Iswitch1Var->OldLimit = false;
@@ -624,7 +624,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Copygate_Iswitch1(act)
+static void Copygate_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var, *Old_Iswitch1var;
@@ -635,12 +635,12 @@ Analog_32_action *act;
   Iswitch1Var = (Iswitch1Const *)Malloc(sizeof(Iswitch1Const));
   *Iswitch1Var = *Old_Iswitch1var;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)Iswitch1Var;
+  A_Gate->InstVar = (void *)Iswitch1Var;
   AnaCapCopy(act->inst);
 }
 
 
-Local Void Dispose_Iswitch1(act)
+static void Dispose_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -652,13 +652,13 @@ Analog_32_action *act;
   AnaCapDispose(act->inst);   /*7*/
 }
 
-Local Void Readgate_Iswitch1(act)
+static void Readgate_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
   Anainstlist *A_Gate;
   log_grec *WITH1;
-  Char STR1[256];
+  char STR1[256];
 
   AnaCapattrread((long)Cstart, act->inst);   /*Read capacitors*/
   A_Gate = (Anainstlist *)act->inst->info;
@@ -686,7 +686,7 @@ Analog_32_action *act;
   Iswitch1Var->Iideal = Iswitch1Var->OldIideal;
 }
 
-Local Void Writegate_Iswitch1(act)
+static void Writegate_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -709,7 +709,7 @@ Analog_32_action *act;
 
 
 
-Local Void Reset_Iswitch1(act)
+static void Reset_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -731,7 +731,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Set_Iswitch1(act)
+static void Set_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -747,7 +747,7 @@ Analog_32_action *act;
 }
 
 
-Local Void PreUpdate_Iswitch1(act)
+static void PreUpdate_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -774,7 +774,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Update_Iswitch1(act)
+static void Update_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -793,7 +793,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Display_Iswitch1(act)
+static void Display_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -814,7 +814,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Touch_Iswitch1(act)
+static void Touch_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -844,7 +844,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Refresh_Iswitch1(act)
+static void Refresh_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -856,7 +856,7 @@ Analog_32_action *act;
   Limitfill(act->inst, Iswitch1Var->Limit, false);
 }
 
-Local Void Erase_Iswitch1(act)
+static void Erase_Iswitch1(act)
 Analog_32_action *act;
 {
   Iswitch1Const *Iswitch1Var;
@@ -868,7 +868,7 @@ Analog_32_action *act;
   Limitfill(act->inst, Iswitch1Var->Limit, true);
 }
 
-Local Void Probe_Iswitch1(act)
+static void Probe_Iswitch1(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
@@ -876,8 +876,8 @@ Analog_32_action *act;
   AnaExt_rec *Node1Ptr;
   double Node1, Pin1;
   log_grec *WITH;
-  Char STR1[256];
-  Char STR3[256];
+  char STR1[256];
+  char STR3[256];
 
   WITH = act->inst;
   A_Gate = (Anainstlist *)WITH->info;
@@ -918,7 +918,7 @@ Analog_32_action *act;
 /*=============================================================================*/
 
 
-Void Log_iswitch1_initlib_32(act)
+void Log_iswitch1_initlib_32(act)
 Analog_32_action *act;
 {
   /*Main Procedure*/

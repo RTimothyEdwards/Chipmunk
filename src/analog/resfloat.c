@@ -59,7 +59,7 @@ typedef struct ICResfloat {
 /****************************************************************************/
 
 
-Local Void Ex_Resfloat(act)
+static void Ex_Resfloat(act)
 Analog_32_action *act;
 {
   double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
@@ -112,7 +112,7 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-Local Void Iin_Resfloat(act)
+static void Iin_Resfloat(act)
 Analog_32_action *act;
 {
   AnaExt_rec *Pin1Ptr;
@@ -154,14 +154,14 @@ Analog_32_action *act;
 }  /*Iin_Resfloat*/
 
 
-Local Void GetCnf_Resfloat(NewIC)
+static void GetCnf_Resfloat(NewIC)
 ICResfloat *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICResfloat *WITH;
-  Char *STR1;
+  char *STR1;
 
   WITH = NewIC;
   do {
@@ -185,7 +185,7 @@ ICResfloat *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-Local Void initlib_Resfloat(act)
+static void initlib_Resfloat(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -204,13 +204,13 @@ Analog_32_action *act;
   NewIC = (ICResfloat *)Malloc(sizeof(ICResfloat));
   NewIC->ICRes = 1000.0;
   GetCnf_Resfloat(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*Resfloat_Initlib*/
 
 
 
-Local boolean Resfloatcheck(Inst, Attrnum)
+static boolean Resfloatcheck(Inst, Attrnum)
 log_grec *Inst;
 long Attrnum;
 {
@@ -235,7 +235,7 @@ long Attrnum;
 }
 
 
-Local Void Attr_Resfloat(act)
+static void Attr_Resfloat(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -248,7 +248,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_Resfloat(act)
+static void Newgate_Resfloat(act)
 Analog_32_action *act;
 {
   ResfloatConst *ResfloatVar;
@@ -262,7 +262,7 @@ Analog_32_action *act;
   ResfloatVar = (ResfloatConst *)Malloc(sizeof(ResfloatConst));
   ResfloatVar->Conductance = 1 / ICptr->ICRes;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)ResfloatVar;
+  A_Gate->InstVar = (void *)ResfloatVar;
   AnaCapInit(act->inst);
   WITH = act->inst;
   WITH->attr[N_Res - 1].r = ICptr->ICRes;
@@ -270,7 +270,7 @@ Analog_32_action *act;
   WITH->attr[N_Res - 1].changed = true;
 }
 
-Local Void Copygate_Resfloat(act)
+static void Copygate_Resfloat(act)
 Analog_32_action *act;
 {
   ResfloatConst *ResfloatVar, *Old_Resfloatvar;
@@ -282,12 +282,12 @@ Analog_32_action *act;
   ResfloatVar = (ResfloatConst *)Malloc(sizeof(ResfloatConst));
   *ResfloatVar = *Old_Resfloatvar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)ResfloatVar;
+  A_Gate->InstVar = (void *)ResfloatVar;
   /*Always Do*/
   AnaCapCopy(act->inst);
 }
 
-Local Void Dispose_Resfloat(act)
+static void Dispose_Resfloat(act)
 Analog_32_action *act;
 {
   ResfloatConst *ResfloatVar;
@@ -299,7 +299,7 @@ Analog_32_action *act;
   AnaCapDispose(act->inst);   /*7*/
 }
 
-Local Void Readgate_Resfloat(act)
+static void Readgate_Resfloat(act)
 Analog_32_action *act;
 {
   ResfloatConst *ResfloatVar;
@@ -314,17 +314,17 @@ Analog_32_action *act;
 }
 
 
-Local Void Probe_Resfloat(act)
+static void Probe_Resfloat(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
   AnaExt_rec *Node1Ptr, *Node2Ptr;
   double Node1, Node2, Pin1, Pin2, d;
-  Char Name1[256], Name2[256];
+  char Name1[256], Name2[256];
   log_grec *WITH;
-  Char STR1[22];
-  Char STR2[256];
-  Char STR3[256];
+  char STR1[22];
+  char STR2[256];
+  char STR3[256];
 
   WITH = act->inst;
   A_Gate = (Anainstlist *)WITH->info;
@@ -375,7 +375,7 @@ Analog_32_action *act;
 /*==========================================================================*/
 
 
-Void Log_resfloat_initlib_32(act)
+void Log_resfloat_initlib_32(act)
 Analog_32_action *act;
 {
   /*Main Procedure*/

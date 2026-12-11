@@ -150,15 +150,15 @@ typedef enum {
 } topnesskind;
 
 typedef struct transrec {
-  Char name[82];
-  Char kind;
+  char name[82];
+  char kind;
   signed char strength;
   struct transrec *next;
 } transrec;
 
 typedef struct cellrec {
-  Char name[82], cname[82];
-  Char fname[256];
+  char name[82], cname[82];
+  char fname[256];
   na_strlist *port;
   long ccount;
   unsigned loaded : 1, complain1 : 1;
@@ -166,36 +166,36 @@ typedef struct cellrec {
 } cellrec;
 
 typedef struct primrec {
-  Char name[82], cname[82];
+  char name[82], cname[82];
   long ccount;
   struct primrec *next;
 } primrec;
 
 
-Static transrec *transbase, *savetransbase;
-Static cellrec *cellbase, *savecellbase;
-Static primrec *primbase, *saveprimbase;
-Static na_strlist *filebase, *filecellbase;
-Static boolean autotop, maincell;
-Static long default_size, default_strength;
-Static na_strlist *saveglobals, *saveorphans, *saveignored, *saveprims,
+static transrec *transbase, *savetransbase;
+static cellrec *cellbase, *savecellbase;
+static primrec *primbase, *saveprimbase;
+static na_strlist *filebase, *filecellbase;
+static boolean autotop, maincell;
+static long default_size, default_strength;
+static na_strlist *saveglobals, *saveorphans, *saveignored, *saveprims,
 		  *savetrans, *savelibdirs, *ports, *globals, *orphans,
 		  *ignored, *prims, *trans, *libdirs, *notfoundlist,
 		  *wignlist;
-Static log_grec *gtempl;
-Static log_brec *mybox;
-Static topnesskind topness, savetopness;
-Static boolean john_L_mode, savejohn;
-Static short identifycolor, nodecount;
-Static Char *filename, *cellname;
-Static Char nodeprefix[11];
+static log_grec *gtempl;
+static log_brec *mybox;
+static topnesskind topness, savetopness;
+static boolean john_L_mode, savejohn;
+static short identifycolor, nodecount;
+static char *filename, *cellname;
+static char nodeprefix[11];
 
 
-Static na_strlist *strlist_find_r(l1, wrd_)
+static na_strlist *strlist_find_r(l1, wrd_)
 na_strlist *l1;
-Char *wrd_;
+char *wrd_;
 {
-  Char wrd[256];
+  char wrd[256];
 
   strcpy(wrd, wrd_);
   while (l1 != NULL && !re_compare(wrd, l1->s))
@@ -204,12 +204,12 @@ Char *wrd_;
 }
 
 
-Static boolean tryreset(f, fn)
+static boolean tryreset(f, fn)
 FILE **f;
-Char *fn;
+char *fn;
 {
   na_strlist *l1;
-  Char buf[256];
+  char buf[256];
   boolean found;
 
   if (strlist_find(notfoundlist, fn) != NULL) {
@@ -252,12 +252,12 @@ struct LOC_Log_logspc_proc {
 } ;
 
 
-Local Void message(s_, LINK)
-Char *s_;
+static void message(s_, LINK)
+char *s_;
 struct LOC_Log_logspc_proc *LINK;
 {
-  Char s[256];
-  Char STR1[256];
+  char s[256];
+  char STR1[256];
 
   strcpy(s, s_);
   sprintf(STR1, "LOGSPC:  %s", s);
@@ -265,12 +265,12 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void emessage(s_, LINK)
-Char *s_;
+static void emessage(s_, LINK)
+char *s_;
 struct LOC_Log_logspc_proc *LINK;
 {
-  Char s[256];
-  Char STR1[256];
+  char s[256];
+  char STR1[256];
 
   strcpy(s, s_);
   sprintf(STR1, "LOGSPC:  %s", s);
@@ -279,12 +279,12 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void vmessage(s_, LINK)
-Char *s_;
+static void vmessage(s_, LINK)
+char *s_;
 struct LOC_Log_logspc_proc *LINK;
 {
-  Char s[256];
-  Char STR1[256];
+  char s[256];
+  char STR1[256];
 
   strcpy(s, s_);
   sprintf(STR1, "LOGSPC:  %s", s);
@@ -292,11 +292,11 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void addlabel(s_, LINK)
-Char *s_;
+static void addlabel(s_, LINK)
+char *s_;
 struct LOC_Log_logspc_proc *LINK;
 {
-  Char s[256];
+  char s[256];
   log_lrec *l1;
 
   strcpy(s, s_);
@@ -304,20 +304,20 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void getword(buf, w, LINK)
-Char *buf, *w;
+static void getword(buf, w, LINK)
+char *buf, *w;
 struct LOC_Log_logspc_proc *LINK;
 {
   (*LINK->act->hook.getword)(buf, w);   /*converts to upper case*/
 }
 
 
-Local Void spice_strword(s, word, filePtr)
-register Char *s, *word;
+static void spice_strword(s, word, filePtr)
+register char *s, *word;
 FILE *filePtr;
 {
-    register Char *s1 = s;
-    register Char *s2 = s;
+    register char *s1 = s;
+    register char *s2 = s;
     long curPos;
 
     while (isspace(*s1))	/* skip leading spaces */
@@ -351,8 +351,8 @@ FILE *filePtr;
 }
 
 
-Local Void getint(buf, i, def, LINK)
-Char *buf;
+static void getint(buf, i, def, LINK)
+char *buf;
 long *i, def;
 struct LOC_Log_logspc_proc *LINK;
 {
@@ -360,13 +360,13 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void readstrlist(buf, l1, LINK)
-Char *buf;
+static void readstrlist(buf, l1, LINK)
+char *buf;
 na_strlist **l1;
 struct LOC_Log_logspc_proc *LINK;
 {
   na_strlist *l2;
-  Char arg[256];
+  char arg[256];
 
   do {
     strword(buf, arg);
@@ -376,13 +376,13 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void readstrlista(buf, l1, LINK)
-Char *buf;
+static void readstrlista(buf, l1, LINK)
+char *buf;
 na_strlist **l1;
 struct LOC_Log_logspc_proc *LINK;
 {
   na_strlist *l2;
-  Char arg[256];
+  char arg[256];
 
   do {
     strword(buf, arg);
@@ -394,14 +394,14 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void readstrlistr(buf, l1, named, LINK)
-Char *buf;
+static void readstrlistr(buf, l1, named, LINK)
+char *buf;
 na_strlist **l1;
 boolean named;
 struct LOC_Log_logspc_proc *LINK;
 {
   na_strlist *l2;
-  Char arg[256], rex[256];
+  char arg[256], rex[256];
 
   do {
     strword(buf, arg);
@@ -410,16 +410,16 @@ struct LOC_Log_logspc_proc *LINK;
       if (strlist_find(*l1, rex) == NULL) {
 	l2 = strlist_append(l1, rex);
 	if (named)
-	  *(Char **)((Char **)(&l2->value)) = strdup(arg);
+	  *(char **)((char **)(&l2->value)) = strdup(arg);
       }
     }
   } while (*buf != '\0');
 }
 
 
-Local Void addcell(c1, name, cname, fname, LINK)
+static void addcell(c1, name, cname, fname, LINK)
 cellrec **c1;
-Char *name, *cname, *fname;
+char *name, *cname, *fname;
 struct LOC_Log_logspc_proc *LINK;
 {
   *c1 = (cellrec *)Malloc(sizeof(cellrec));
@@ -435,19 +435,19 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void docommand(buf1_, buf_, complain, LINK)
-Char *buf1_, *buf_;
+static void docommand(buf1_, buf_, complain, LINK)
+char *buf1_, *buf_;
 boolean complain;
 struct LOC_Log_logspc_proc *LINK;
 {
-  Char buf1[256], buf[256], buf2[256], buf3[256];
+  char buf1[256], buf[256], buf2[256], buf3[256];
   cellrec *c1;
   transrec *t1;
   primrec *p1;
   na_strlist *l1;
   long i;
-  Char STR1[256];
-  Char STR3[256];
+  char STR1[256];
+  char STR3[256];
 
   strcpy(buf1, buf1_);
   strcpy(buf, buf_);
@@ -635,15 +635,15 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void namenode(n, LINK)
+static void namenode(n, LINK)
 log_nrec *n;
 struct LOC_Log_logspc_proc *LINK;
 {
-  Char buf[256], buf2[256];
+  char buf[256], buf2[256];
   na_strlist *l1;
   long i, FORLIM;
 
-  if ((Char *)n->temp != NULL)
+  if ((char *)n->temp != NULL)
     return;
   *buf = '\0';
   *buf2 = '\0';
@@ -657,11 +657,11 @@ struct LOC_Log_logspc_proc *LINK;
     }
   }
   if (*buf2 != '\0') {
-    *(Char **)((Char **)(&n->temp)) = strdup(buf2);
+    *(char **)((char **)(&n->temp)) = strdup(buf2);
     return;
   }
   if (*buf != '\0') {
-    *(Char **)((Char **)(&n->temp)) = strdup(buf);
+    *(char **)((char **)(&n->temp)) = strdup(buf);
     return;
   }
   nodecount++;
@@ -675,22 +675,22 @@ struct LOC_Log_logspc_proc *LINK;
 /* p2c: logspc.text, line 408:
  * Note: Using % for possibly-negative arguments [317] */
   }
-  *(Char **)((Char **)(&n->temp)) = strdup(buf);
+  *(char **)((char **)(&n->temp)) = strdup(buf);
 }
 
 
-Local boolean trynamegate(g, LINK)
+static boolean trynamegate(g, LINK)
 log_grec *g;
 struct LOC_Log_logspc_proc *LINK;
 {
-  Char name[256];
+  char name[256];
 
-  if ((Char *)g->temp != NULL)
+  if ((char *)g->temp != NULL)
     return true;
   else {
     gateinstname(name, g);
     if (*name != '\0') {
-      *(Char **)((Char **)(&g->temp)) = strdup(name);
+      *(char **)((char **)(&g->temp)) = strdup(name);
       return true;
     } else
       return false;
@@ -698,7 +698,7 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void namecellgates(c, LINK)
+static void namecellgates(c, LINK)
 cellrec *c;
 struct LOC_Log_logspc_proc *LINK;
 {
@@ -707,8 +707,8 @@ struct LOC_Log_logspc_proc *LINK;
   long lastn, laste, lasts, lastw;
   short *pnumlist;
   short i;
-  Char STR1[256];
-  Char STR3[256];
+  char STR1[256];
+  char STR3[256];
 
   g = LINK->act->gbase[LINK->act->curpage - 1];
   while (g != NULL) {
@@ -716,7 +716,7 @@ struct LOC_Log_logspc_proc *LINK;
       if (!trynamegate(g, LINK)) {
 	c->ccount++;
 	sprintf(STR3, "%s%ld", c->cname, c->ccount);
-	*(Char **)((Char **)(&g->temp)) = strdup(STR3);
+	*(char **)((char **)(&g->temp)) = strdup(STR3);
       }
       portlist = (log_nrec **)Malloc(g->kind->numpins * sizeof(log_nrec *));
       pnumlist = NULL;
@@ -732,15 +732,15 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void nameprimgates(p, LINK)
+static void nameprimgates(p, LINK)
 primrec *p;
 struct LOC_Log_logspc_proc *LINK;
 {
-  Char buf[256];
+  char buf[256];
   log_grec *g;
   short i;
   long pos, last;
-  Char STR3[256];
+  char STR3[256];
   short FORLIM;
 
   g = LINK->act->gbase[LINK->act->curpage - 1];
@@ -754,7 +754,7 @@ struct LOC_Log_logspc_proc *LINK;
 	}
 	p->ccount++;
 	sprintf(STR3, "%s_%ld", buf, p->ccount);
-	*(Char **)((Char **)(&g->temp)) = strdup(STR3);
+	*(char **)((char **)(&g->temp)) = strdup(STR3);
       }
       FORLIM = g->kind->numpins;
       for (i = 0; i < FORLIM; i++)
@@ -765,17 +765,17 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void prolog(args_, bp, LINK)
-Char *args_;
+static void prolog(args_, bp, LINK)
+char *args_;
 log_brec *bp;
 struct LOC_Log_logspc_proc *LINK;
 {
-  Char args[256];
+  char args[256];
   log_lrec *lb1;
   cellrec *c;
   transrec *t;
   primrec *p;
-  Char buf[256], buf2[256];
+  char buf[256], buf2[256];
   log_nrec **portlist;
   na_strlist *l1;
   long i, tcount, lastn, laste, lasts, lastw;
@@ -783,8 +783,8 @@ struct LOC_Log_logspc_proc *LINK;
   short *pnumlist;
   log_nrec *n;
   log_grec *g;
-  Char STR1[256];
-  Char STR3[256];
+  char STR1[256];
+  char STR3[256];
   long FORLIM;
 
   strcpy(args, args_);
@@ -856,11 +856,11 @@ struct LOC_Log_logspc_proc *LINK;
 	    examinetemplate(g, portlist, (long)g->kind->numpins, true,
 			    &pnumlist, &lastn, &laste, &lasts, &lastw);
 	    for (i = 0; i < lastw; i++) {
-	      if ((Char *)portlist[i]->temp != NULL)
+	      if ((char *)portlist[i]->temp != NULL)
 		emessage("Template has pins shorted together", LINK);
 	      else {
 		namenode(portlist[i], LINK);
-		l1 = strlist_append(&ports, (Char *)portlist[i]->temp);
+		l1 = strlist_append(&ports, (char *)portlist[i]->temp);
 	      }
 	    }
 	    Free(portlist);
@@ -896,7 +896,7 @@ struct LOC_Log_logspc_proc *LINK;
       if (t != NULL) {
 	tcount++;
 	sprintf(STR3, "Transistor-#%ld", tcount);
-	*(Char **)((Char **)(&g->temp)) = strdup(STR3);
+	*(char **)((char **)(&g->temp)) = strdup(STR3);
 	FORLIM = g->kind->numpins;
 	for (i = 0; i < FORLIM; i++)
 	  namenode(g->pin[i], LINK);
@@ -921,7 +921,7 @@ struct LOC_Log_logspc_proc *LINK;
       LINK->act->actflag = false;
       (*LINK->act->hook2->send_gengate)(g, "CONSTPINS");
       if (LINK->act->actstrlist != NULL || LINK->act->actflag) {
-	if ((Char *)g->temp == NULL &&
+	if ((char *)g->temp == NULL &&
 	    strlist_find_r(orphans, g->kind->name) == NULL &&
 	    strlist_find_r(ignored, g->kind->name) == NULL)
 	      /*suppress "gate was ignored" message*/
@@ -932,7 +932,7 @@ struct LOC_Log_logspc_proc *LINK;
 	  if (pnum != 0) {
 	    n = (log_nrec *)l1->value;
 	    namenode(n, LINK);
-	    *(Char **)((Char **)(&g->pin[pnum - 1]->temp)) = strdup((Char *)n->temp);
+	    *(char **)((char **)(&g->pin[pnum - 1]->temp)) = strdup((char *)n->temp);
 	  }
 	  l1 = l1->next;
 	}
@@ -945,16 +945,16 @@ struct LOC_Log_logspc_proc *LINK;
     return;
   n = LINK->act->nbase;
   while (n != NULL) {
-    if ((Char *)n->temp != NULL &&
-	strlist_find_r(globals, (Char *)n->temp) != NULL &&
-	strlist_cifind(ports, (Char *)n->temp) == NULL)
-      l1 = strlist_append(&ports, (Char *)n->temp);
+    if ((char *)n->temp != NULL &&
+	strlist_find_r(globals, (char *)n->temp) != NULL &&
+	strlist_cifind(ports, (char *)n->temp) == NULL)
+      l1 = strlist_append(&ports, (char *)n->temp);
     n = n->next;
   }
 }
 
 
-Local Void epilog(LINK)
+static void epilog(LINK)
 struct LOC_Log_logspc_proc *LINK;
 {
   cellrec *c;
@@ -965,12 +965,12 @@ struct LOC_Log_logspc_proc *LINK;
 
   n = LINK->act->nbase;
   while (n != NULL) {
-    strdispose((Char **)((Char **)(&n->temp)));
+    strdispose((char **)((char **)(&n->temp)));
     n = n->next;
   }
   g = LINK->act->gbase[LINK->act->curpage - 1];
   while (g != NULL) {
-    strdispose((Char **)((Char **)(&g->temp)));
+    strdispose((char **)((char **)(&g->temp)));
     g = g->next;
   }
   c = cellbase;
@@ -1015,13 +1015,13 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void addbogusname(newcmd, newthing, LINK)
-Char *newcmd, *newthing;
+static void addbogusname(newcmd, newthing, LINK)
+char *newcmd, *newthing;
 struct LOC_Log_logspc_proc *LINK;
 {
   log_lrec *l1;
-  Char cmd[256], args[256];
-  Char STR2[256];
+  char cmd[256], args[256];
+  char STR2[256];
 
   l1 = LINK->act->lbase[LINK->act->curpage - 1];
   while (l1 != NULL && !(commandlabel(l1, cmd, args) &&
@@ -1034,7 +1034,7 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local na_strlist *mydefndirectory(pg, LINK)
+static na_strlist *mydefndirectory(pg, LINK)
 short pg;
 struct LOC_Log_logspc_proc *LINK;
 {
@@ -1063,18 +1063,18 @@ struct LOC_dologspc {
 struct LOC_readcells {
   struct LOC_dologspc *LINK;
   FILE *f2;
-  Char s[256], s2[256], name[256];
+  char s[256], s2[256], name[256];
 } ;
 
 
-Local Void readcellfile(fn, LINK)
-Char *fn;
+static void readcellfile(fn, LINK)
+char *fn;
 struct LOC_readcells *LINK;
 {
   na_strlist *l1;
   boolean done, copying, prewarp;
-  Char *TEMP;
-  Char spcstring[256], spcword[256], endsubckt[256];
+  char *TEMP;
+  char spcstring[256], spcword[256], endsubckt[256];
 
   if (strlist_find(filebase, fn) != NULL)
     return;
@@ -1147,7 +1147,7 @@ struct LOC_readcells *LINK;
 }
 
 
-Local Void readcells(LINK)
+static void readcells(LINK)
 struct LOC_dologspc *LINK;
 {
   struct LOC_readcells V;
@@ -1155,11 +1155,11 @@ struct LOC_dologspc *LINK;
   cellrec *c;
   na_strlist *p, *l1;
   boolean found;
-  Char STR1[256];
-  Char STR2[256];
-  Char STR3[256];
-  Char STR4[256];
-  Char *TEMP;
+  char STR1[256];
+  char STR2[256];
+  char STR3[256];
+  char STR4[256];
+  char *TEMP;
 
   V.LINK = LINK;
   V.f2 = NULL;
@@ -1283,8 +1283,8 @@ struct LOC_writefile {
 } ;
 
 
-Local Void writeword(w, LINK)
-Char *w;
+static void writeword(w, LINK)
+char *w;
 struct LOC_writefile *LINK;
 {
   if (LINK->linelen + strlen(w) > 77)
@@ -1301,7 +1301,7 @@ struct LOC_writefile *LINK;
 }
 
 
-Local Void writefile(LINK)
+static void writefile(LINK)
 struct LOC_dologspc *LINK;
 {
   struct LOC_writefile V;
@@ -1311,16 +1311,16 @@ struct LOC_dologspc *LINK;
   cellrec *c;
   primrec *p;
   na_strlist *havedone, *l1;
-  Char s[256], w[256], ginstname[256];
+  char s[256], w[256], ginstname[256];
   log_nrec **portlist;
   long lastn, laste, lasts, lastw;
   short *pnumlist, pinCount, attrCount, strCount;
   na_strlistrec *na_slr;
   boolean handled;
   long i, j;
-  Char STR1[256], STR2[256];
-  Char STR3[110];
-  Char STR4[112];
+  char STR1[256], STR2[256];
+  char STR3[110];
+  char STR4[112];
   long FORLIM;
 
   long	split;		/* for numbers of transistors in parallel */
@@ -1385,10 +1385,10 @@ struct LOC_dologspc *LINK;
   havedone = NULL;
   n = LINK->LINK->act->nbase;
   while (n != NULL) {
-    if ((Char *)n->temp != NULL &&
-	strlist_cifind(havedone, (Char *)n->temp) == NULL &&
-	(maincell || strlist_cifind(ports, (Char *)n->temp) == NULL))
-      l1 = strlist_add(&havedone, (Char *)n->temp);
+    if ((char *)n->temp != NULL &&
+	strlist_cifind(havedone, (char *)n->temp) == NULL &&
+	(maincell || strlist_cifind(ports, (char *)n->temp) == NULL))
+      l1 = strlist_add(&havedone, (char *)n->temp);
     n = n->next;
   }
   l1 = havedone;
@@ -1450,7 +1450,7 @@ struct LOC_dologspc *LINK;
 	      s_ctr[t->strength-65]);
             pinCount = 0;
             while (pinCount < g->kind->numpins) {
-              fprintf (LINK->outf, " %s", (Char *)g->pin[pinCount]->temp);
+              fprintf (LINK->outf, " %s", (char *)g->pin[pinCount]->temp);
               pinCount ++;
             }
             attrCount = 0;
@@ -1513,49 +1513,49 @@ struct LOC_dologspc *LINK;
 	    fprintf (LINK->outf, "X%ld", x_ctr);
             pinCount = 0;
 	    while (pinCount < g->kind->numpins) {
-	      fprintf (LINK->outf, " %s", (Char *)g->pin[pinCount]->temp);
+	      fprintf (LINK->outf, " %s", (char *)g->pin[pinCount]->temp);
 	      pinCount ++;
 	    }
-            fprintf (LINK->outf, " %s %s\n", nBulk, (Char *)g->kind->name);
+            fprintf (LINK->outf, " %s %s\n", nBulk, (char *)g->kind->name);
 	    x_ctr ++;
 	    break;
 	  case 'g':	/* primitive subcircuit with PBULK appendage */
 	    fprintf (LINK->outf, "X%ld", x_ctr);
 	    pinCount = 0;
 	    while (pinCount < g->kind->numpins) {
-              fprintf (LINK->outf, " %s", (Char *)g->pin[pinCount]->temp);
+              fprintf (LINK->outf, " %s", (char *)g->pin[pinCount]->temp);
 	      pinCount ++;
             }
-	    fprintf (LINK->outf, " %s %s\n", pBulk, (Char *)g->kind->name);
+	    fprintf (LINK->outf, " %s %s\n", pBulk, (char *)g->kind->name);
 	    x_ctr ++;
 	    break;
 	  case 'a':	/* 3-pin NPN bipolar with implicit 4th pin */
 	    fprintf (LINK->outf, "Q%ld %s %s %s %s NPN1\n", npn_ctr,
-	      (Char *)g->pin[1]->temp,		/* collector */
-	      (Char *)g->pin[0]->temp,		/* base */
-	      (Char *)g->pin[2]->temp,		/* emitter */
+	      (char *)g->pin[1]->temp,		/* collector */
+	      (char *)g->pin[0]->temp,		/* base */
+	      (char *)g->pin[2]->temp,		/* emitter */
 	      pBulk);				/* externally-defined p-bulk */
 	    npn_ctr ++;
 	    break;
 	  case 'b':	/* 3-pin PNP bipolar with implicit 4th pin */
             fprintf (LINK->outf, "Q%ld %s %s %s %s PNP1\n", pnp_ctr,
-              (Char *)g->pin[1]->temp,          /* collector */
-              (Char *)g->pin[0]->temp,          /* base */
-              (Char *)g->pin[2]->temp,          /* emitter */
+              (char *)g->pin[1]->temp,          /* collector */
+              (char *)g->pin[0]->temp,          /* base */
+              (char *)g->pin[2]->temp,          /* emitter */
 	      nBulk);				/* externally-defined n-bulk */
             pnp_ctr ++;
             break;
 	  case 'e':	/* 2-pin diode */
             fprintf (LINK->outf, "D%ld %s %s DIODE1\n", d_ctr,
-              (Char *)g->pin[0]->temp,          /* positive node */
-              (Char *)g->pin[1]->temp);         /* negative node */
+              (char *)g->pin[0]->temp,          /* positive node */
+              (char *)g->pin[1]->temp);         /* negative node */
             d_ctr ++;
             break;
 	  case 'p':	/* 3-pin PFET with implicit 4th pin and geometry */
 	    fprintf (LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
-	      (Char *)g->pin[2]->temp,		/* p-source */
-	      (Char *)g->pin[0]->temp,		/* gate */
-	      (Char *)g->pin[1]->temp,		/* p-drain */
+	      (char *)g->pin[2]->temp,		/* p-source */
+	      (char *)g->pin[0]->temp,		/* gate */
+	      (char *)g->pin[1]->temp,		/* p-drain */
 	      nBulk);				/* n-bulk */
 	    m_ctr ++;
 	    fprintf (LINK->outf, "L=%gUM W=%gUM\n",
@@ -1563,9 +1563,9 @@ struct LOC_dologspc *LINK;
 	    break;
 	  case 'j':	/* 3-pin PFET7T */
 	    fprintf (LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
-	      (Char *)g->pin[2]->temp,		/* p-source */
-	      (Char *)g->pin[0]->temp,		/* gate */
-	      (Char *)g->pin[1]->temp,		/* p-drain */
+	      (char *)g->pin[2]->temp,		/* p-source */
+	      (char *)g->pin[0]->temp,		/* gate */
+	      (char *)g->pin[1]->temp,		/* p-drain */
 	      nBulk);				/* n-bulk */
 	    m_ctr ++;
 	    fprintf (LINK->outf, "L=%gUM W=%gUM\n",
@@ -1573,9 +1573,9 @@ struct LOC_dologspc *LINK;
 	    break;
 	  case 'n':	/* 3-pin NFET with implicit 4th pin and geometry */
 	    fprintf (LINK->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr, 
-              (Char *)g->pin[1]->temp,          /* n-source */
-              (Char *)g->pin[0]->temp,          /* gate */
-              (Char *)g->pin[2]->temp,          /* n-drain */
+              (char *)g->pin[1]->temp,          /* n-source */
+              (char *)g->pin[0]->temp,          /* gate */
+              (char *)g->pin[2]->temp,          /* n-drain */
 	      pBulk);				/* p-bulk */
             m_ctr ++;
 	    fprintf (LINK->outf, "L=%gUM W=%gUM\n",
@@ -1583,9 +1583,9 @@ struct LOC_dologspc *LINK;
 	    break;
 	  case 'i':	/* 3-pin NFET7T */
 	    fprintf (LINK->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr, 
-              (Char *)g->pin[1]->temp,          /* n-source */
-              (Char *)g->pin[0]->temp,          /* gate */
-              (Char *)g->pin[2]->temp,          /* n-drain */
+              (char *)g->pin[1]->temp,          /* n-source */
+              (char *)g->pin[0]->temp,          /* gate */
+              (char *)g->pin[2]->temp,          /* n-drain */
 	      pBulk);				/* p-bulk */
             m_ctr ++;
 	    fprintf (LINK->outf, "L=%gUM W=%gUM\n",
@@ -1596,10 +1596,10 @@ struct LOC_dologspc *LINK;
 		 split++)
 	    {
 	      fprintf (LINK->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr,
-                (Char *)g->pin[1]->temp,          /* n-source */
-                (Char *)g->pin[0]->temp,          /* gate */
-                (Char *)g->pin[2]->temp,          /* n-drain */
-                (Char *)g->pin[3]->temp);         /* p-bulk */
+                (char *)g->pin[1]->temp,          /* n-source */
+                (char *)g->pin[0]->temp,          /* gate */
+                (char *)g->pin[2]->temp,          /* n-drain */
+                (char *)g->pin[3]->temp);         /* p-bulk */
 	      m_ctr ++;
               fprintf (LINK->outf, "L=%gUM W=%gUM\n",
                 g->attr[N_L - 1].r,
@@ -1608,10 +1608,10 @@ struct LOC_dologspc *LINK;
             break;
 	  case 'k':	/* 4-pin NFET7F */
 	      fprintf (LINK->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr,
-                (Char *)g->pin[1]->temp,          /* n-source */
-                (Char *)g->pin[0]->temp,          /* gate */
-                (Char *)g->pin[2]->temp,          /* n-drain */
-                (Char *)g->pin[3]->temp);         /* p-bulk */
+                (char *)g->pin[1]->temp,          /* n-source */
+                (char *)g->pin[0]->temp,          /* gate */
+                (char *)g->pin[2]->temp,          /* n-drain */
+                (char *)g->pin[3]->temp);         /* p-bulk */
 	      m_ctr ++;
               fprintf (LINK->outf, "L=%gUM W=%gUM\n",
                 lambda*g->attr[13].r, lambda*g->attr[12].r);
@@ -1621,10 +1621,10 @@ struct LOC_dologspc *LINK;
 		 split++)
             {
 	      fprintf (LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
-                (Char *)g->pin[2]->temp,          /* p-source */
-                (Char *)g->pin[0]->temp,          /* gate */
-                (Char *)g->pin[1]->temp,          /* p-drain */
-                (Char *)g->pin[3]->temp);         /* n-bulk */
+                (char *)g->pin[2]->temp,          /* p-source */
+                (char *)g->pin[0]->temp,          /* gate */
+                (char *)g->pin[1]->temp,          /* p-drain */
+                (char *)g->pin[3]->temp);         /* n-bulk */
               m_ctr ++;
 	      fprintf (LINK->outf, "L=%gUM W=%gUM\n",
                 g->attr[N_L - 1].r,
@@ -1633,35 +1633,35 @@ struct LOC_dologspc *LINK;
             break;
 	  case 'l':	/* 4-pin PFET7F */
 	      fprintf (LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
-                (Char *)g->pin[2]->temp,          /* p-source */
-                (Char *)g->pin[0]->temp,          /* gate */
-                (Char *)g->pin[1]->temp,          /* p-drain */
-                (Char *)g->pin[3]->temp);         /* n-bulk */
+                (char *)g->pin[2]->temp,          /* p-source */
+                (char *)g->pin[0]->temp,          /* gate */
+                (char *)g->pin[1]->temp,          /* p-drain */
+                (char *)g->pin[3]->temp);         /* n-bulk */
               m_ctr ++;
 	      fprintf (LINK->outf, "L=%gUM W=%gUM\n",
                 lambda*g->attr[13].r, lambda*g->attr[12].r);
             break;
 	  case 'z':	/* 4-pin PFET with implicit geometry */
 	    fprintf (LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
-              (Char *)g->pin[2]->temp,          /* p-source */
-              (Char *)g->pin[0]->temp,          /* gate */
-              (Char *)g->pin[1]->temp,          /* p-drain */
-              (Char *)g->pin[3]->temp);         /* n-bulk */
+              (char *)g->pin[2]->temp,          /* p-source */
+              (char *)g->pin[0]->temp,          /* gate */
+              (char *)g->pin[1]->temp,          /* p-drain */
+              (char *)g->pin[3]->temp);         /* n-bulk */
             m_ctr ++;
             fprintf (LINK->outf, "L=%gUM W=%gUM\n",
               default_L, g->attr[N_Ratio_6 - 1].r * default_L);
             break;
 	  case 'r':	/* 2-pin floating resistor */
 	    fprintf (LINK->outf, "R%ld %s %s %g\n", r_ctr,
-	      (Char *)g->pin[0]->temp,
-	      (Char *)g->pin[1]->temp,
+	      (char *)g->pin[0]->temp,
+	      (char *)g->pin[1]->temp,
 	      g->attr[N_Res - 1].r);
 	    r_ctr ++;
 	    break;
 	  case 'c':	/* 2-pin floating capacitor */
             fprintf (LINK->outf, "C%ld %s %s %g\n", c_ctr,
-              (Char *)g->pin[0]->temp,
-              (Char *)g->pin[1]->temp,
+              (char *)g->pin[0]->temp,
+              (char *)g->pin[1]->temp,
               g->attr[N_Cap - 1].r);
 	    c_ctr ++;
             break;
@@ -1670,16 +1670,16 @@ struct LOC_dologspc *LINK;
             {
               case 0:   /* dc mode */
                 fprintf (LINK->outf, "I%ld %s %s %g\n", i_ctr,
-                  (Char *)g->pin[0]->temp,
-                  (Char *)g->pin[1]->temp,
+                  (char *)g->pin[0]->temp,
+                  (char *)g->pin[1]->temp,
                   g->attr[N_Dc - 1].r);
                 i_ctr ++;
                 break;
               case 1:
                 fprintf(LINK->outf,
                   "I%ld %s %s PULSE (%g %g %g %g %g %g %g)\n", i_ctr,
-                  (Char *)g->pin[0]->temp,
-                  (Char *)g->pin[1]->temp,
+                  (char *)g->pin[0]->temp,
+                  (char *)g->pin[1]->temp,
                   g->attr[N_pIinit - 1].r,
                   g->attr[N_pIpulse - 1].r,
                   g->attr[N_pDelay - 1].r,
@@ -1692,8 +1692,8 @@ struct LOC_dologspc *LINK;
               case 2:
                 fprintf (LINK->outf,
                   "I%ld %s %s SIN (%g %g %g %g 0.0 %g)\n", i_ctr,
-                  (Char *)g->pin[0]->temp,
-                  (Char *)g->pin[1]->temp,
+                  (char *)g->pin[0]->temp,
+                  (char *)g->pin[1]->temp,
                   g->attr[N_sOffset - 1].r,
                   g->attr[N_sAmp - 1].r,
                   g->attr[N_sFreq - 1].r,
@@ -1709,12 +1709,12 @@ struct LOC_dologspc *LINK;
               case 0:   /* dc mode */
                 fprintf (LINK->outf, "R%ld %s vNode%ld %g\n",
                   r_ctr,
-                  (Char *)g->pin[0]->temp,
+                  (char *)g->pin[0]->temp,
                   v_ctr,
                   g->attr[N_VRes - 1].r);
                 fprintf (LINK->outf, "V%ld vNode%ld %s %g\n", v_ctr,
                   v_ctr,
-                  (Char *)g->pin[1]->temp,
+                  (char *)g->pin[1]->temp,
                   g->attr[N_Dc - 1].r);
                 r_ctr ++;
                 v_ctr ++;
@@ -1722,13 +1722,13 @@ struct LOC_dologspc *LINK;
               case 1:
                 fprintf (LINK->outf, "R%ld %s vNode%ld %g\n",
                   r_ctr,
-                  (Char *)g->pin[0]->temp,
+                  (char *)g->pin[0]->temp,
                   v_ctr,
                   g->attr[N_VRes - 1].r);
                 fprintf(LINK->outf,
                   "V%ld vNode%ld %s PULSE (%g %g %g %g %g %g %g)\n", v_ctr,
                   v_ctr,
-                  (Char *)g->pin[1]->temp,
+                  (char *)g->pin[1]->temp,
                   g->attr[N_pVinit - 1].r,
                   g->attr[N_pVpulse - 1].r,
                   g->attr[N_pDelay - 1].r,
@@ -1742,13 +1742,13 @@ struct LOC_dologspc *LINK;
               case 2:
                 fprintf (LINK->outf, "R%ld %s vNode%ld %g\n",
                   r_ctr,
-                  (Char *)g->pin[0]->temp,
+                  (char *)g->pin[0]->temp,
                   v_ctr,
                   g->attr[N_VRes - 1].r);
                 fprintf (LINK->outf,
                   "V%ld vNode%ld %s SIN (%g %g %g %g 0.0 %g)\n", v_ctr,
                   v_ctr,
-                  (Char *)g->pin[1]->temp,
+                  (char *)g->pin[1]->temp,
                   g->attr[N_sOffset - 1].r,
                   g->attr[N_sAmp - 1].r,
                   g->attr[N_sFreq - 1].r,
@@ -1789,15 +1789,15 @@ struct LOC_dologspc *LINK;
 	    i++;
 	    if (i <= lastw)
 	    {
-	      if ((Char *)portlist[i - 1]->temp == NULL)
+	      if ((char *)portlist[i - 1]->temp == NULL)
 	      {
 		sprintf(STR1, "Internal error: node on %s was never named",
-			(Char *)g->temp);
+			(char *)g->temp);
 		emessage(STR1, LINK->LINK);
 	      }
 	      else
 	      {
-		writeword((Char *)portlist[i - 1]->temp, &V);
+		writeword((char *)portlist[i - 1]->temp, &V);
 	      }
 	    }
 	  }
@@ -1809,9 +1809,9 @@ struct LOC_dologspc *LINK;
 	        j++;
 
 	    if (j <= LINK->LINK->act->lastsignal &&
-		(Char *)LINK->LINK->act->signaltab[j - 1].np->temp != NULL)
+		(char *)LINK->LINK->act->signaltab[j - 1].np->temp != NULL)
 	    {
-	      writeword((Char *)LINK->LINK->act->signaltab[j - 1].np->temp, &V);
+	      writeword((char *)LINK->LINK->act->signaltab[j - 1].np->temp, &V);
             }
 	    else
 	    {
@@ -1878,7 +1878,7 @@ struct LOC_dologspc *LINK;
 	V.linelen = strlen(STR1);
 	FORLIM = g->kind->numpins;
 	for (i = 0; i < FORLIM; i++)
-          writeword((Char *)g->pin[i]->temp, &V);
+          writeword((char *)g->pin[i]->temp, &V);
 	writeword(s, &V);
 	fprintf(LINK->outf, "\n");
 	handled = true;
@@ -1919,12 +1919,12 @@ struct LOC_dologspc *LINK;
 }
 
 
-Local Void showports(LINK)
+static void showports(LINK)
 struct LOC_dologspc *LINK;
 {
-  Char buf[256];
+  char buf[256];
   na_strlist *l1;
-  Char STR1[256];
+  char STR1[256];
 
   strcpy(buf, "Using port list:");
   l1 = ports;
@@ -1937,19 +1937,19 @@ struct LOC_dologspc *LINK;
 }
 
 
-Local Void dologspc(args_, LINK)
-Char *args_;
+static void dologspc(args_, LINK)
+char *args_;
 struct LOC_Log_logspc_proc *LINK;
 {
   struct LOC_dologspc V;
-  Char args[256];
+  char args[256];
   na_strlist *l1, *defndir, *argslist, *libpath;
   FILE *incfp;
   log_nrec *n1;   /*pointer to "node" record*/
   log_grec *g1;   /*pointer to "gate instance" record*/
   log_krec *k1;   /*pointer to "gate kind" record*/
-  Char STR1[256], STR2[256];
-  Char STR3[256];
+  char STR1[256], STR2[256];
+  char STR3[256];
   int s_ctr_index;
 
   m_ctr = x_ctr = 1;	/* initialize spice counters */
@@ -1969,7 +1969,7 @@ struct LOC_Log_logspc_proc *LINK;
     l1 = strlist_find_r(argslist, defndir->s);
     if (argslist == NULL || l1 != NULL) {
       if (l1 != NULL)
-	strdispose((Char **)((Char **)(&l1->value)));
+	strdispose((char **)((char **)(&l1->value)));
       prolog(defndir->s, (log_brec *)defndir->value, LINK);
       autotop = false;
       if (*filename == '\0' && strcmp(cellname, main_name)) {
@@ -2121,10 +2121,10 @@ struct LOC_Log_logspc_proc *LINK;
   }
   l1 = argslist;
   while (l1 != NULL) {
-    if ((Char *)l1->value != NULL) {
-      sprintf(STR2, "Unable to find cell %s", (Char *)l1->value);
+    if ((char *)l1->value != NULL) {
+      sprintf(STR2, "Unable to find cell %s", (char *)l1->value);
       message(STR2, LINK);
-      strdispose((Char **)((Char **)(&l1->value)));
+      strdispose((char **)((char **)(&l1->value)));
     }
     l1 = l1->next;
   }
@@ -2134,12 +2134,12 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void probecommand(LINK)
+static void probecommand(LINK)
 struct LOC_Log_logspc_proc *LINK;
 {
   na_strlist *defndir, *l1, *curdef;
   boolean exitflag, boxed;
-  Char buf[256], obuf[256], temp[256];
+  char buf[256], obuf[256], temp[256];
   log_grec *probegate, *redgate, *g;
   log_nrec *probenode, *rednode;
   log_brec *curbox;
@@ -2244,23 +2244,23 @@ struct LOC_Log_logspc_proc *LINK;
 	  "Gate:                                   Node:                                 ");
 	strcpy(temp, "---");
 	if (probegate != NULL) {
-	  if ((Char *)probegate->temp == NULL) {
+	  if ((char *)probegate->temp == NULL) {
 	    if (probegate == gtempl)
 	      strcpy(temp, "(template)");
 	    else
 	      strcpy(temp, "(unnamed)");
 	  } else
-	    strcpy(temp, (Char *)(probegate->temp));
+	    strcpy(temp, (char *)(probegate->temp));
 	}
 	if (strlen(temp) > 30)
 	  temp[30] = '\0';
 	strmove(strlen(temp), temp, 1, buf, 7);
 	strcpy(temp, "---");
 	if (probenode != NULL) {
-	  if ((Char *)probenode->temp == NULL)
+	  if ((char *)probenode->temp == NULL)
 	    strcpy(temp, "(unnamed)");
 	  else
-	    strcpy(temp, (Char *)(probenode->temp));
+	    strcpy(temp, (char *)(probenode->temp));
 	}
 	if (strlen(temp) > 30)
 	  temp[30] = '\0';
@@ -2279,17 +2279,17 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Local Void identifycommand(args_, LINK)
-Char *args_;
+static void identifycommand(args_, LINK)
+char *args_;
 struct LOC_Log_logspc_proc *LINK;
 {
-  Char args[256];
+  char args[256];
   na_strlist *defndir, *arglist, *argl;
-  Char buf[256];
+  char buf[256];
   log_grec *g;
   log_nrec *n;
   boolean first;
-  Char STR1[256];
+  char STR1[256];
 
   strcpy(args, args_);
   (*LINK->act->hook.clearfunc)();
@@ -2307,11 +2307,11 @@ struct LOC_Log_logspc_proc *LINK;
     while (argl != NULL) {
       strcpy(buf, argl->s);
       g = LINK->act->gbase[LINK->act->curpage - 1];
-      while (g != NULL && (!gateinbox(mybox, g) || (Char *)g->temp == NULL ||
-			   strcicmp((Char *)g->temp, buf) != 0))
+      while (g != NULL && (!gateinbox(mybox, g) || (char *)g->temp == NULL ||
+			   strcicmp((char *)g->temp, buf) != 0))
 	g = g->next;
       if (g != NULL) {
-	sprintf(STR1, "Identifying gate %s", (Char *)g->temp);
+	sprintf(STR1, "Identifying gate %s", (char *)g->temp);
 	vmessage(STR1, LINK);
 	argl->value = (na_long)1;
 	(*LINK->act->hook.clip)();
@@ -2319,11 +2319,11 @@ struct LOC_Log_logspc_proc *LINK;
 	(*LINK->act->hook.noclip)();
       } else {
 	n = LINK->act->nbase;
-	while (n != NULL && ((Char *)n->temp == NULL ||
-			     strcicmp((Char *)n->temp, buf) != 0))
+	while (n != NULL && ((char *)n->temp == NULL ||
+			     strcicmp((char *)n->temp, buf) != 0))
 	  n = n->next;
 	if (n != NULL) {
-	  sprintf(STR1, "Identifying node %s", (Char *)n->temp);
+	  sprintf(STR1, "Identifying node %s", (char *)n->temp);
 	  vmessage(STR1, LINK);
 	  argl->value = (na_long)1;
 	  (*LINK->act->hook.clip)();
@@ -2347,13 +2347,13 @@ struct LOC_Log_logspc_proc *LINK;
 }
 
 
-Void Log_logspc_proc(act_)
+void Log_logspc_proc(act_)
 log_action *act_;
 {
   struct LOC_Log_logspc_proc V;
   long esc, ior;
   log_action *WITH;
-  Char STR1[256];
+  char STR1[256];
 
   V.act = act_;
   WITH = V.act;
@@ -2365,9 +2365,9 @@ log_action *act_;
     strcpy(WITH->acttool->shortname, "LOGSPC");   /*this is my brief name*/
     if (*WITH->acttool->comment == '\0')   /*this is my long name*/
       strcpy(WITH->acttool->comment, "LOG-to-SPC converter");
-    filename = (Char *)Malloc(256);
+    filename = (char *)Malloc(256);
     *filename = '\0';
-    cellname = (Char *)Malloc(256);
+    cellname = (char *)Malloc(256);
     *cellname = '\0';
     ports = NULL;
     globals = NULL;

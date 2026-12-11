@@ -24,14 +24,14 @@
 #else
 # define vextern extern
 #endif
-extern boolean P_requested PP((int select_code));
-extern long P_ppoll PP((int select_code));
-extern long P_spoll PP((long device));
-extern Void request_service PP((int select_code, long response));
-extern boolean P_listener PP((int select_code));
-extern boolean P_talker PP((int select_code));
-extern boolean P_remoted PP((int select_code));
-extern boolean locked_out PP((int select_code));
+extern boolean P_requested (int select_code);
+extern long P_ppoll (int select_code);
+extern long P_spoll (long device);
+extern void request_service (int select_code, long response);
+extern boolean P_listener (int select_code);
+extern boolean P_talker (int select_code);
+extern boolean P_remoted (int select_code);
+extern boolean locked_out (int select_code);
 
 
 

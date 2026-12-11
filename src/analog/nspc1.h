@@ -48,7 +48,7 @@ $End$*/
 
 
 
-extern Void Log_NSPC1_INITLIB_32 PP((Analog_32_action *act));
+extern void Log_NSPC1_INITLIB_32 (Analog_32_action *act);
 
 
 #undef vextern

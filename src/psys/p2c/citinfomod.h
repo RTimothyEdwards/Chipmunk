@@ -26,11 +26,11 @@
 
 
 typedef struct P_citinforec {
-    Char username[31];
-    Char homepath[fidleng + 1];
+    char username[31];
+    char homepath[fidleng + 1];
     datetimerec loginat;
     short node, userid, groupid;
-    Char machine[20];
+    char machine[20];
     boolean novice;
 } P_citinforec;
 

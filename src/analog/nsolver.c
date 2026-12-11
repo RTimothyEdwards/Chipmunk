@@ -82,7 +82,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 If no row >= col has a non-zero col value, then the system is
   insolvable and Abort:=True.*/
 
-Static Void BestRow(Col)
+static void BestRow(Col)
 long Col;
 {
   long I, Gr_index;
@@ -127,7 +127,7 @@ long Col;
 
 /********************************************************************************/
 
-Void Solve()
+void Solve()
 {
 
   /********************************************************************************/

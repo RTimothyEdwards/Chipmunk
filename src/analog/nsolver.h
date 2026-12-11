@@ -31,7 +31,7 @@
 
 
 
-extern Void Solve PV();
+extern void Solve (void);
 
 
 #undef vextern

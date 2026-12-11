@@ -56,22 +56,22 @@
 
 
 
-extern Void Log_16_proc PP((log_action *lact));
-extern Void Log_16_7seg PP((log_16_action *act));
-extern Void Log_16_break PP((log_16_action *act));
-extern Void Log_16_clock PP((log_16_action *act));
-extern Void Log_16_keypad PP((log_16_action *act));
-extern Void Log_16_ledgate PP((log_16_action *act));
-extern Void Log_16_ledgate2 PP((log_16_action *act));
-extern Void Log_16_pulse PP((log_16_action *act));
-extern Void Log_16_scope PP((log_16_action *act));
+extern void Log_16_proc (log_action *lact);
+extern void Log_16_7seg (log_16_action *act);
+extern void Log_16_break (log_16_action *act);
+extern void Log_16_clock (log_16_action *act);
+extern void Log_16_keypad (log_16_action *act);
+extern void Log_16_ledgate (log_16_action *act);
+extern void Log_16_ledgate2 (log_16_action *act);
+extern void Log_16_pulse (log_16_action *act);
+extern void Log_16_scope (log_16_action *act);
 
-extern Void Log_16_switch PP((log_16_action *act));
-extern Void log_16_conf PP((log_16_action *act, log_nrec *n));
+extern void Log_16_switch (log_16_action *act);
+extern void log_16_conf (log_16_action *act, log_nrec *n);
 
 
 
-extern Void log_16_noprog PP((log_16_action *act));
+extern void log_16_noprog (log_16_action *act);
 
 
 #undef vextern

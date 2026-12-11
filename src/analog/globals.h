@@ -241,7 +241,7 @@ typedef struct Analog_32_action {
   double Iin;   /*Current of pin of interest*/
   boolean ok;   /*An error flag*/
   boolean accepted;   /*Another error flag*/
-  Char message[256];   /*A scoreboard message*/
+  char message[256];   /*A scoreboard message*/
   long messagenum;   /*purpose of message*/
 } Analog_32_action;
 
@@ -304,12 +304,12 @@ typedef enum {
 
 typedef struct AnaCell_rec {
   boolean simulatable;   /*Can this gate be simulated?*/
-  Void (*proc_cell) PP((Analog_32_action *act));
+  void (*proc_cell) (Analog_32_action *act);
       /*Procedure for cell execution*/
   long intr_cell;   /*Number of internal variables in cell*/
   Anaupdate_phase phase;   /*Phase of update*/
   Anapinrec *plist_cell;   /*Pin description array of length:pins_cell*/
-  Anyptr Ainfo;
+  void * Ainfo;
 } AnaCell_rec;
 
 /******************************************************************************/
@@ -382,7 +382,7 @@ typedef AnaInstpinrec Anapininstarray[AnaLarge];
 
 typedef struct Anainstlist {
   AnaGate_intnoderec *Gate_nodelist;
-  Anyptr InstVar;
+  void * InstVar;
   AnaInstpinrec *Pininfo;
   boolean NotReady;
 } Anainstlist;
@@ -437,8 +437,8 @@ typedef AnaLimcheck AnaCheckarray[AnaParamnum][2];
 
 
 typedef struct AnaCommand_rec {
-  Char Command[17];
-  Char Arguments[256];
+  char Command[17];
+  char Arguments[256];
   struct AnaCommand_rec *Next;
 } AnaCommand_rec;
 
@@ -488,7 +488,7 @@ vextern log_nrec *AnaVddnode, *Anagndnode;
 
 
 /*******************************************************************************/
-vextern Char AnaCh;   /*Used for 'press any key' debugging*/
+vextern char AnaCh;   /*Used for 'press any key' debugging*/
 /*******************************************************************************/
 
 
@@ -532,12 +532,12 @@ vextern double AnaVshift;   /*Smallest voltage not requiring a gearshift*/
 vextern boolean AnaDimgate;   /*Switch for dimming unconnected gates*/
 
 vextern boolean AnaProbeOn;   /*State of probe mode*/
-vextern Char AnaLastnodeStr[256];   /*last node voltage displayed*/
-vextern Char AnaLastGate1Str[256];   /*last gate1 message displayed*/
-vextern Char AnaLastGate2Str[256];   /*last gate2 message displayed*/
-vextern Char AnaLastGate3Str[256];   /*last gate3 message displayed*/
-vextern Char AnaLastGate4Str[256];   /*last gate3 message displayed*/
-vextern Char AnaLastGate5Str[256];   /*last gate3 message displayed*/
+vextern char AnaLastnodeStr[256];   /*last node voltage displayed*/
+vextern char AnaLastGate1Str[256];   /*last gate1 message displayed*/
+vextern char AnaLastGate2Str[256];   /*last gate2 message displayed*/
+vextern char AnaLastGate3Str[256];   /*last gate3 message displayed*/
+vextern char AnaLastGate4Str[256];   /*last gate3 message displayed*/
+vextern char AnaLastGate5Str[256];   /*last gate3 message displayed*/
 
 vextern long AnaGateHystercount;   /*Hysteresis counter for probemode*/
 vextern long AnaNodeHystercount;   /*Hysteresis counter for probemode*/
@@ -608,47 +608,47 @@ vextern long AnaLastJ;
 
 
 
-extern Void AnaAddcommand PP((Char *Keyword, Char *Arg));
-extern Void AnaAnalog_ChangeReset PP((int Erase));
-extern Void AnaCapattrinsert PP((long base, long attrnum, log_grec *inst,
-				 boolean *Ok));
-extern Void AnaCapattrload PP((long base, log_grec *inst, int first));
-extern Void AnaCapattrread PP((long base, log_grec *inst));
-extern Void AnaCapattrwrite PP((long base, log_grec *inst));
-extern Void AnaCapCopy PP((log_grec *inst));
-extern Void AnaCapDispose PP((log_grec *inst));
-extern Void AnaCapex PP((log_grec *inst));
-extern Void AnaCapIin PP((Analog_32_action *act));
-extern Void AnaCapInit PP((log_grec *inst));
-extern Void AnaCappass1 PP((log_grec *inst));
-extern Void AnaCappass2 PP((log_grec *inst));
-extern Void AnaCapReset PP((log_grec *inst));
-extern Void AnaCapUpdate PP((log_grec *inst));
-extern Void AnaDiffdump PV();
-extern Void AnaDummyGate PP((Analog_32_action *act));
-extern Void AnaDummyInit PP((log_krec *dummykindptr));
-extern Void AnaGetcommand PP((Char *Keyword, Char *Arg, boolean *Found));
-extern Void AnaGetvar PP((Char *Varname, double *Value));
-extern Void AnaMatdump PV();
-extern Void AnaPopcommand PV();
-extern Void AnaTimeinit PV();
-extern Void AnaTimeReset PV();
-extern Void AnaParamUpdate PV();
+extern void AnaAddcommand (char *Keyword, char *Arg);
+extern void AnaAnalog_ChangeReset (int Erase);
+extern void AnaCapattrinsert (long base, long attrnum, log_grec *inst,
+				 boolean *Ok);
+extern void AnaCapattrload (long base, log_grec *inst, int first);
+extern void AnaCapattrread (long base, log_grec *inst);
+extern void AnaCapattrwrite (long base, log_grec *inst);
+extern void AnaCapCopy (log_grec *inst);
+extern void AnaCapDispose (log_grec *inst);
+extern void AnaCapex (log_grec *inst);
+extern void AnaCapIin (Analog_32_action *act);
+extern void AnaCapInit (log_grec *inst);
+extern void AnaCappass1 (log_grec *inst);
+extern void AnaCappass2 (log_grec *inst);
+extern void AnaCapReset (log_grec *inst);
+extern void AnaCapUpdate (log_grec *inst);
+extern void AnaDiffdump (void);
+extern void AnaDummyGate (Analog_32_action *act);
+extern void AnaDummyInit (log_krec *dummykindptr);
+extern void AnaGetcommand (char *Keyword, char *Arg, boolean *Found);
+extern void AnaGetvar (char *Varname, double *Value);
+extern void AnaMatdump (void);
+extern void AnaPopcommand (void);
+extern void AnaTimeinit (void);
+extern void AnaTimeReset (void);
+extern void AnaParamUpdate (void);
 
-extern Void AnaScoreboard PP((Char *Newmessage, long purpose));
-extern boolean AnaCrange PP((log_grec *Inst, long Attrnum, int OkZero));
-extern boolean AnaDisplayrange PP((log_grec *Inst, long Attrnum));
-extern double AnaExpo PP((double V));
-extern double AnaSqrt PP((double V));
-extern boolean AnaGate_On_Display PP((log_grec *Inst));
-extern long AnaGlowVal PP((long Intensity));
-extern boolean AnaQuit PV();
-extern Char *AnaProbeAmpStr PP((Char *AnaResult, double Val));
-extern Char *AnaProbeVoltStr PP((Char *AnaResult, double Val));
-extern double AnaTanch PP((double V));
+extern void AnaScoreboard (char *Newmessage, long purpose);
+extern boolean AnaCrange (log_grec *Inst, long Attrnum, int OkZero);
+extern boolean AnaDisplayrange (log_grec *Inst, long Attrnum);
+extern double AnaExpo (double V);
+extern double AnaSqrt (double V);
+extern boolean AnaGate_On_Display (log_grec *Inst);
+extern long AnaGlowVal (long Intensity);
+extern boolean AnaQuit (void);
+extern char *AnaProbeAmpStr (char *AnaResult, double Val);
+extern char *AnaProbeVoltStr (char *AnaResult, double Val);
+extern double AnaTanch (double V);
 
 
-extern boolean AnaVrange PP((log_grec *Inst, long Attrnum));
+extern boolean AnaVrange (log_grec *Inst, long Attrnum);
 
 /*=========================================================================*/
 /* These structures, and variables, hold physical and fab constants for    */
@@ -675,8 +675,8 @@ typedef struct AnaFabParameters {
   double     Eg;     /* Bandgap voltage, temperature-dependent  */
   double     ni;     /* ni, temperature-dependent               */
   double lambda;     /* lithography scaling factor              */
-  Char fabrun[256];  /* name of fabrication run                 */
-  Char process[256]; /* name of fabrication process             */
+  char fabrun[256];  /* name of fabrication run                 */
+  char process[256]; /* name of fabrication process             */
 
 }AnaFabParameters;
 

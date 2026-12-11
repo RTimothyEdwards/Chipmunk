@@ -43,15 +43,15 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 
-Static log_action *lact;
+static log_action *lact;
 
-Static log_krec *attrkind;
-Static short attrinstof, attrinstname;
-
-
+static log_krec *attrkind;
+static short attrinstof, attrinstname;
 
 
-Void hier_init(act)
+
+
+void hier_init(act)
 log_action *act;
 {
   lact = act;
@@ -61,7 +61,7 @@ log_action *act;
 
 boolean commandlabel(lp, cmd, args)
 log_lrec *lp;
-Char *cmd, *args;
+char *cmd, *args;
 {
   boolean Result;
   long i, j;
@@ -113,7 +113,7 @@ log_lrec *lp;
 short pg;
 {
   log_brec *bp, *bp2;
-  Char STR2[256];
+  char STR2[256];
 
   bp2 = NULL;
   bp = lact->bbase[pg - 1];
@@ -211,8 +211,8 @@ short num;
 }
 
 
-Char *gateinstof(Result, g)
-Char *Result;
+char *gateinstof(Result, g)
+char *Result;
 log_grec *g;
 {
   log_gattrrec *WITH;
@@ -230,8 +230,8 @@ log_grec *g;
 
 
 
-Char *gateinstname(Result, g)
-Char *Result;
+char *gateinstname(Result, g)
+char *Result;
 log_grec *g;
 {
   if (g->kind != attrkind) {
@@ -251,15 +251,15 @@ log_grec *g;
 na_strlist *defndirectory(pg)
 short pg;
 {
-  Char buf[256], buf2[256];
+  char buf[256], buf2[256];
   na_strlist *dir, *l1, *l2, **lprev;
   log_lrec *lp;
   log_brec *bp;
   log_grec *g;
   boolean boxed, boxless, errors;
   long numdefs;
-  Char STR1[256];
-  Char STR3[256];
+  char STR1[256];
+  char STR3[256];
 
   dir = NULL;
   errors = false;
@@ -294,7 +294,7 @@ short pg;
 	  g = g->next;
 	}
 	l1 = strlist_insert(lprev, buf2);
-	l1->value = (Anyptr)bp;
+	l1->value = (void *)bp;
 	numdefs++;
       }
     }
@@ -330,7 +330,7 @@ short pg;
 
 
 
-Void examinetemplate(g, pp, ppsize, isgeneric, pnum, lastnorth, lasteast,
+void examinetemplate(g, pp, ppsize, isgeneric, pnum, lastnorth, lasteast,
 		     lastsouth, lastwest)
 log_grec *g;
 log_nrec **pp;
@@ -450,27 +450,27 @@ long *lastnorth, *lasteast, *lastsouth, *lastwest;
 typedef struct ginstinfo {
   short instattr, nameattr, dispattr;
   long oldgattrstamp;
-  Char *wasdrawn;
+  char *wasdrawn;
 } ginstinfo;
 
 
 
 
 
-Void Log_7_ginst(act)
+void Log_7_ginst(act)
 log_action *act;
 {
   ginstinfo *ii;
-  Char newname[256];
+  char newname[256];
   boolean drawflag;
   short drawx, drawy;
   na_strlist *sl1;
   log_action *WITH;
   log_gattrrec *WITH1;
-  Char STR2[256];
+  char STR2[256];
   log_grec *WITH2;
   ginstinfo *WITH3;
-  Char STR3[256];
+  char STR3[256];
 
   WITH = act;
   switch (WITH->action) {
@@ -486,7 +486,7 @@ log_action *act;
 				&ii->dispattr);
     ii->wasdrawn = NULL;
     ii->oldgattrstamp = 0;
-    WITH->actgate->info = (Anyptr)ii;
+    WITH->actgate->info = (void *)ii;
     break;
 
   case act_disposegate:

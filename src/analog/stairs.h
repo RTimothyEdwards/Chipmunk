@@ -41,7 +41,7 @@
 
 
 
-extern Void Log_stairs_initlib_32 PP((Analog_32_action *act));
+extern void Log_stairs_initlib_32 (Analog_32_action *act);
 
 
 #undef vextern

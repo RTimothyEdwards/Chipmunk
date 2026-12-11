@@ -32,28 +32,28 @@ typedef struct kindinfo {
   na_long info;
   boolean hasproc, instance;
   short numppins, numpvars;
-  Void (*kindproc) PP((log_16_action *act));
+  void (*kindproc) (log_16_action *act);
   log_krec *knext;
 } kindinfo;
 
 typedef struct gateinfo {
   log_nrec **ppins;
-  Char *pvars;
+  char *pvars;
 } gateinfo;
 
 
 vextern log_tool *logsima_tool_16;
 vextern log_16_action logsima_action;
-vextern Void (*logsima_dig_inst) PP((log_16_action *act));
+vextern void (*logsima_dig_inst) (log_16_action *act);
 
 
-extern Void logsima_init PV();
-extern Void executegates PP((boolean *active, log_grec *g));
-extern Void executeprog PP((uchar *pr, log_nrec **pins, gateinfo *ginfo,
-			    na_long *vars));
-extern Void clearnodes PP((log_nrec *n));
-extern Void copynodes PP((log_nrec *n, boolean *stable));
-extern Void callgate PP((log_16_actionkinds action));
+extern void logsima_init (void);
+extern void executegates (boolean *active, log_grec *g);
+extern void executeprog (uchar *pr, log_nrec **pins, gateinfo *ginfo,
+			    na_long *vars);
+extern void clearnodes (log_nrec *n);
+extern void copynodes (log_nrec *n, boolean *stable);
+extern void callgate (log_16_actionkinds action);
 
 
 #undef vextern

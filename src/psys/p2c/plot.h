@@ -28,7 +28,7 @@
 typedef long plot_coordarray[100000L];
 
 typedef struct plot_namerec {
-    Char s[9];
+    char s[9];
     short num;
     struct plot_namerec *next;
 } plot_namerec;
@@ -62,98 +62,98 @@ vextern long plot_screenpen[plot_numscreenpens];
 
 
 
-extern Void plot_p1p2 PP((long x1, long y1, long x2, long y2));
-extern Void plot_init PP((long addr, int sizecode));
-extern Void plot_initscreen PP((long x1, long y1, long x2, long y2));
-extern Void plot_warminitscreen PP((long x1, long y1, long x2, long y2));
-extern Void plot_initgen PP((Char *fn));
-extern Void plot_initfile PP((FILE **f, int sizecode, int hascircles));
-extern Void plot_initps PP((FILE **f));
-extern Void plot_initff PP((FILE **f));
-extern Void plot_init_fast PV();
-extern Void plot_initscreen_fast PV();
-extern Void plot_initgen_fast PP((Char *fn));
-extern Void plot_initfile_fast PP((Char *fn));
-extern Void plot_initps_fast PP((Char *fn));
-extern Void plot_inituser PP((_PROCEDURE devproc));
-extern Void plot_window PP((long x1, long y1, long x2, long y2));
-extern Void plot_nrwindow PP((long x1, long y1, long x2, long y2));
-extern Void plot_pwindow PP((long x1, long y1, long x2, long y2));
-extern Void plot_lwindow PP((long x1, long y1, long x2, long y2));
-extern Void plot_getwindow PP((long *x1, long *y1, long *x2, long *y2));
-extern Void plot_figtitle PP((Char *title));
-extern Void plot_out PP((Char *s));
+extern void plot_p1p2 (long x1, long y1, long x2, long y2);
+extern void plot_init (long addr, int sizecode);
+extern void plot_initscreen (long x1, long y1, long x2, long y2);
+extern void plot_warminitscreen (long x1, long y1, long x2, long y2);
+extern void plot_initgen (char *fn);
+extern void plot_initfile (FILE **f, int sizecode, int hascircles);
+extern void plot_initps (FILE **f);
+extern void plot_initff (FILE **f);
+extern void plot_init_fast (void);
+extern void plot_initscreen_fast (void);
+extern void plot_initgen_fast (char *fn);
+extern void plot_initfile_fast (char *fn);
+extern void plot_initps_fast (char *fn);
+extern void plot_inituser (_PROCEDURE devproc);
+extern void plot_window (long x1, long y1, long x2, long y2);
+extern void plot_nrwindow (long x1, long y1, long x2, long y2);
+extern void plot_pwindow (long x1, long y1, long x2, long y2);
+extern void plot_lwindow (long x1, long y1, long x2, long y2);
+extern void plot_getwindow (long *x1, long *y1, long *x2, long *y2);
+extern void plot_figtitle (char *title);
+extern void plot_out (char *s);
 
 /*no longer supported*/
-extern Void plot_in PP((Char *s));
+extern void plot_in (char *s);
 
 /*no longer supported*/
-extern Void plot_lift PV();
-extern Void plot_view PV();
-extern Void plot_finish PV();
-extern Void plot_quality PV();
-extern Void plot_fast PV();
-extern Void plot_velocity PP((double vel));
-extern Void plot_color PP((long c));
-extern Void plot_prepare PV();
-extern Void plot_clip PV();
-extern Void plot_noclip PV();
-extern long plot_cm PP((double cm));
-extern Void plot_xform PP((long x, long y, long *xx, long *yy));
-extern Void plot_rxform PP((double x, double y, long *xx, long *yy));
-extern Void plot_unxform PP((long xx, long yy, long *x, long *y));
-extern Void plot_relxform PP((long x, long y, long *xx, long *yy));
-extern Void plot_rrelxform PP((double x, double y, long *xx, long *yy));
-extern Void plot_relunxform PP((long xx, long yy, long *x, long *y));
-extern Void plot_linestyle PP((long num));
-extern Void plot_linewidth PP((double num));
-extern Void plot_move PP((long x, long y));
-extern Void plot_draw PP((long x, long y));
-extern Void plot_rmove PP((double x, double y));
-extern Void plot_rdraw PP((double x, double y));
-extern Void plot_moverel PP((long dx, long dy));
-extern Void plot_drawrel PP((long dx, long dy));
-extern Void plot_line PP((long x1, long y1, long x2, long y2));
-extern Void plot_box PP((long x1, long y1, long x2, long y2, long pat));
-extern Void plot_circle PP((long x1, long y1, long r, long pat));
-extern Void plot_rellipse PP((long x1, long y1, double rx, double ry,
-			      long pat));
-extern Void plot_rrellipse PP((double x1, double y1, double rx, double ry,
-			       long pat));
-extern Void plot_bezier PP((long x1, long y1, long x2, long y2, long x3,
-			    long y3, long x4, long y4, long epsilon));
-extern Void plot_rbezier PP((double x1, double y1, double x2, double y2,
+extern void plot_lift (void);
+extern void plot_view (void);
+extern void plot_finish (void);
+extern void plot_quality (void);
+extern void plot_fast (void);
+extern void plot_velocity (double vel);
+extern void plot_color (long c);
+extern void plot_prepare (void);
+extern void plot_clip (void);
+extern void plot_noclip (void);
+extern long plot_cm (double cm);
+extern void plot_xform (long x, long y, long *xx, long *yy);
+extern void plot_rxform (double x, double y, long *xx, long *yy);
+extern void plot_unxform (long xx, long yy, long *x, long *y);
+extern void plot_relxform (long x, long y, long *xx, long *yy);
+extern void plot_rrelxform (double x, double y, long *xx, long *yy);
+extern void plot_relunxform (long xx, long yy, long *x, long *y);
+extern void plot_linestyle (long num);
+extern void plot_linewidth (double num);
+extern void plot_move (long x, long y);
+extern void plot_draw (long x, long y);
+extern void plot_rmove (double x, double y);
+extern void plot_rdraw (double x, double y);
+extern void plot_moverel (long dx, long dy);
+extern void plot_drawrel (long dx, long dy);
+extern void plot_line (long x1, long y1, long x2, long y2);
+extern void plot_box (long x1, long y1, long x2, long y2, long pat);
+extern void plot_circle (long x1, long y1, long r, long pat);
+extern void plot_rellipse (long x1, long y1, double rx, double ry,
+			      long pat);
+extern void plot_rrellipse (double x1, double y1, double rx, double ry,
+			       long pat);
+extern void plot_bezier (long x1, long y1, long x2, long y2, long x3,
+			    long y3, long x4, long y4, long epsilon);
+extern void plot_rbezier (double x1, double y1, double x2, double y2,
 			     double x3, double y3, double x4, double y4,
-			     long epsilon));
-extern Void plot_polygon PP((long n, long *x, long *y, long pat));
-extern Void plot_roundbox PP((long x1, long y1, long x2, long y2, long rx,
-			      long ry, long pat));
-extern Void plot_rroundbox PP((double x1, double y1, double x2, double y2,
-			       double rx, double ry, long pat));
-extern Void plot_readfont PP((Char *fn));
-extern Void plot_readfontset PP((Char *fn, long *which));
-extern Void plot_morefontset PP((Char *fn, long *which));
-extern Void plot_initfonts PV();
-extern Void plot_fontfile PP((Char *fn));
-extern Void plot_loadfonts PP((long *which));
-extern Void plot_ctrlchars PP((Char *pref, Char *chrs));
-extern Void plot_selfont PP((long num));
-extern long plot_height PV();
-extern Void plot_charsize PP((long num, long den, long scale));
-extern Void plot_charscale PP((long scale));
-extern Void plot_charorient PP((double theta, int mirrorx));
-extern Void plot_charaspect PP((long horiz, long vert, long den));
-extern long plot_charnum PP((int ch));
-extern long plot_charname PP((Char *s));
-extern Void plot_ssoffset PP((long sub, long sup, long den));
-extern Void plot_char PP((long x, long y, long num));
-extern Void plot_string PP((long x, long y, Char *s));
-extern Void plot_rightstring PP((long x, long y, Char *s));
-extern Void plot_centerstring PP((long x, long y, Char *s));
-extern Void plot_genstring PP((long x, long y, Char *orient, Char *s));
-extern Void plot_stringrel PP((Char *s));
-extern long plot_stringwidth PP((Char *s));
-extern Void plot_headerfile PP((Char *fn, boolean incflag));
+			     long epsilon);
+extern void plot_polygon (long n, long *x, long *y, long pat);
+extern void plot_roundbox (long x1, long y1, long x2, long y2, long rx,
+			      long ry, long pat);
+extern void plot_rroundbox (double x1, double y1, double x2, double y2,
+			       double rx, double ry, long pat);
+extern void plot_readfont (char *fn);
+extern void plot_readfontset (char *fn, long *which);
+extern void plot_morefontset (char *fn, long *which);
+extern void plot_initfonts (void);
+extern void plot_fontfile (char *fn);
+extern void plot_loadfonts (long *which);
+extern void plot_ctrlchars (char *pref, char *chrs);
+extern void plot_selfont (long num);
+extern long plot_height (void);
+extern void plot_charsize (long num, long den, long scale);
+extern void plot_charscale (long scale);
+extern void plot_charorient (double theta, int mirrorx);
+extern void plot_charaspect (long horiz, long vert, long den);
+extern long plot_charnum (int ch);
+extern long plot_charname (char *s);
+extern void plot_ssoffset (long sub, long sup, long den);
+extern void plot_char (long x, long y, long num);
+extern void plot_string (long x, long y, char *s);
+extern void plot_rightstring (long x, long y, char *s);
+extern void plot_centerstring (long x, long y, char *s);
+extern void plot_genstring (long x, long y, char *orient, char *s);
+extern void plot_stringrel (char *s);
+extern long plot_stringwidth (char *s);
+extern void plot_headerfile (char *fn, boolean incflag);
 
 
 

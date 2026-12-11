@@ -104,7 +104,7 @@ char *my_strdup(char *);
 #undef strdup
 #define strdup my_strdup
 #define newci_findprocedure2 findprocedure
-extern boolean findprocedure PP((Char *name, Void (**start)()));
+extern boolean findprocedure (char *name, void (**start)());
 extern short getshortsw(char *);
 
 
@@ -136,16 +136,16 @@ extern short getshortsw(char *);
 
 
 /* horizontal positions of menu components */
-Static short msg_name, msg_veckindmenu, msg_veckindname,
+static short msg_name, msg_veckindmenu, msg_veckindname,
              msg_color, msg_torg, msg_end;
 
 /*-32768..32767*/
 /*0 .. 255*/
 /*-128 .. 127*/
 
-typedef Char gatename[8];
+typedef char gatename[8];
 
-typedef Char pac4[4];
+typedef char pac4[4];
 
 typedef struct descrec {
   int32_t ptr;
@@ -159,7 +159,7 @@ typedef struct ovectorrec {
 } ovectorrec;
 
 typedef struct vectorrec {
-  Char kind;
+  char kind;
   schar col, x1, y1;
   union {
     struct {
@@ -170,7 +170,7 @@ typedef struct vectorrec {
     } ;
     struct {
       uchar tsize, torg;
-      Char *sp;
+      char *sp;
     } ;
   } ;
 } vectorrec;
@@ -218,7 +218,7 @@ typedef struct oldrec {
 } oldrec;
 
 
-typedef Char lblarray[log_million];
+typedef char lblarray[log_million];
 
 typedef struct _REC_pin_ {
   schar x, y;
@@ -229,9 +229,9 @@ typedef struct _REC_pinoff {
 } _REC_pinoff;
 
 typedef struct krec {
-  Char name[9];
+  char name[9];
   uchar *proc;
-  Char *lbl;
+  char *lbl;
   long proclen, lbllen;
   schar xx1, yy1, xx2, yy2;
   uchar numpins, numpnums, group, simtype;
@@ -517,56 +517,56 @@ typedef union swap4 {
 
 
 
-Static short msgwidth = 256;
-Static short msgheight = 25;
-Static short numspc = 12;
-Static short defgridspc = 6;
-Static short defmargin = 20;
-Static short numright = 30;
-Static uchar torgkind = 4;            /* default = center,center */
-Static boolean show_preview = false;    /* toggle: false=grid, true=small */
+static short msgwidth = 256;
+static short msgheight = 25;
+static short numspc = 12;
+static short defgridspc = 6;
+static short defmargin = 20;
+static short numright = 30;
+static uchar torgkind = 4;            /* default = center,center */
+static boolean show_preview = false;    /* toggle: false=grid, true=small */
 
-Static m_chpicrec *chair;
-Static m_tablet_info pen;
+static m_chpicrec *chair;
+static m_tablet_info pen;
 
-Static long scrwidth, scrheight, chx, chy, esc, iores;
+static long scrwidth, scrheight, chx, chy, esc, iores;
 
-Static long helpdsc;
+static long helpdsc;
 
 
-Static short defgridspc, gridspc, gridleft, gridx, gridright, gridy, gridbot;
-Static short smallx, smally, smallxmin, smallxmax, smallymin, smallymax;
-Static short msgx, msgy;
-Static long firstpin, scrpins;
-Static short gridxmin, gridxmax, gridymin, gridymax, gridmax, gridscale;
-Static short gridtop, gridlimit;
-Static long colortrans[7];
+static short defgridspc, gridspc, gridleft, gridx, gridright, gridy, gridbot;
+static short smallx, smally, smallxmin, smallxmax, smallymin, smallymax;
+static short msgx, msgy;
+static long firstpin, scrpins;
+static short gridxmin, gridxmax, gridymin, gridymax, gridmax, gridscale;
+static short gridtop, gridlimit;
+static long colortrans[7];
 
-Static log_action gg;
-Static krec kind, *kbase, *curkind, *shadowkind;
-Static long newsimtype;
-Static Char veckind;
-Static long curcolor, regionstyle;
-Static Char command[256], argument[256], filename[256];
-Static boolean onescreen, fullcolor;   /*updated 7/12/88*/
+static log_action gg;
+static krec kind, *kbase, *curkind, *shadowkind;
+static long newsimtype;
+static char veckind;
+static long curcolor, regionstyle;
+static char command[256], argument[256], filename[256];
+static boolean onescreen, fullcolor;   /*updated 7/12/88*/
 extern char *GetChipmunkPath();
 
 /* The Log library directory (where gate files live), with a trailing '/'.
    The LOGLIB environment variable overrides the compiled-in location. */
-Static Char *loglibdir()
+static char *loglibdir()
 {
-  static Char dir[256];
+  static char dir[256];
 
   sprintf(dir, "%s/", GetChipmunkPath("LOGLIB", LOGLIB));
   return dir;
 }
 
-Static boolean firsttime, menuflag, refrkind, needrefr, firsthelp,
+static boolean firsttime, menuflag, refrkind, needrefr, firsthelp,
 	       savedflag, errorflag, exitflag;
-Static pnumrec pn;
+static pnumrec pn;
 
 
-Static Void writedesc(rec,d)
+static void writedesc(rec,d)
    char *rec;
    descrec *d;
    {
@@ -600,7 +600,7 @@ Static Void writedesc(rec,d)
        rec[15] = d->yy2;
    }
 
-   Local descrec *readdesc(rec)
+   static descrec *readdesc(rec)
    char *rec;
    {
        unsigned short i,j1,j2,s1,s2;
@@ -628,7 +628,7 @@ Static Void writedesc(rec,d)
        return &d;
    }
 
-   Local pnumrec readpnum(rec)
+   static pnumrec readpnum(rec)
    char *rec;
    {
        static pnumrec p;
@@ -643,7 +643,7 @@ Static Void writedesc(rec,d)
 
 
 
-Static Void docolors(lo, hi)
+static void docolors(lo, hi)
 long lo, hi;
 {
   m_setcolor((long)black, 0L, 0L, 0L);
@@ -662,7 +662,7 @@ long lo, hi;
 }
 
 
-Static Void dim()
+static void dim()
 {
 #if 0
   if (onescreen)
@@ -673,7 +673,7 @@ Static Void dim()
 }
 
 
-Static Void bright()
+static void bright()
 {
   if (nc_gType() == nc_g300)   /*bobcat monitors aren't as bright*/
     docolors(11L, 15L);
@@ -683,7 +683,7 @@ Static Void bright()
 
 
 
-Static Void setscale(sc)
+static void setscale(sc)
 long sc;
 {
 short w,h;
@@ -736,14 +736,14 @@ short stepsiz = m_across / 3L - 40;
 
 
 
-Static Void initscreen()
+static void initscreen()
 {
   m_init_graphics();
   m_upside_down();
   onescreen = nc_alphashared();
-  m_makechar((Anyptr *)(&chair), 11L, 11L, -5L, -5L, 0L, 0L);
-  m_changechar((Anyptr)chair, 1L, 5L, 0L, 5L, 11L);
-  m_changechar((Anyptr)chair, 1L, 0L, 5L, 11L, 5L);
+  m_makechar((void * *)(&chair), 11L, 11L, -5L, -5L, 0L, 0L);
+  m_changechar((void *)chair, 1L, 5L, 0L, 5L, 11L);
+  m_changechar((void *)chair, 1L, 0L, 5L, 11L, 5L);
   m_choosecursor(1L);
   m_setlinestyle(1L, 0x8888L);
   m_setlinestyle(2L, 0xaaaaL);
@@ -771,10 +771,10 @@ Static Void initscreen()
 }
 
 
-Static boolean comparestr(s_, t_)
-Char *s_, *t_;
+static boolean comparestr(s_, t_)
+char *s_, *t_;
 {
-  Char s[256], t[256];
+  char s[256], t[256];
 
   strcpy(s, s_);
   strcpy(t, t_);
@@ -785,9 +785,9 @@ Char *s_, *t_;
 }
 
 
-Static boolean comparegroup(gn, g)
+static boolean comparegroup(gn, g)
 short gn;
-Char *g;
+char *g;
 {
   if (*g == '\0')
     return true;
@@ -796,12 +796,12 @@ Char *g;
 }
 
 
-Static Void wildcards(s, g, verify)
-Char *s, *g;
+static void wildcards(s, g, verify)
+char *s, *g;
 boolean *verify;
 {
   long i, gi;
-  Char STR1[256];
+  char STR1[256];
 
   strupper(s, s);
   *verify = false;
@@ -849,10 +849,10 @@ boolean *verify;
 
 
 
-Static Char readyn(s)
-Char *s;
+static char readyn(s)
+char *s;
 {
-  Char ch;
+  char ch;
 
   do {
     ch = toupper(nk_getkey());
@@ -863,7 +863,7 @@ Char *s;
 
 
 
-Static Void crosshair(x, y)
+static void crosshair(x, y)
 short x, y;
 {
   if (x == chx && y == chy)
@@ -871,52 +871,52 @@ short x, y;
   m_colormode((long)m_xor);
   m_color((long)white);
   m_move(chx, chy);
-  m_drawchar((Anyptr)chair);
+  m_drawchar((void *)chair);
   chx = x;
   chy = y;
   m_move(chx, chy);
-  m_drawchar((Anyptr)chair);
+  m_drawchar((void *)chair);
   m_colormode((long)m_normal);
 }
 
 
-Static Void nocrosshair()
+static void nocrosshair()
 {
   crosshair(-10, -10);
 }
 
 
-Static Void drawnum(x, y, n)
+static void drawnum(x, y, n)
 short x, y, n;
 {
-  Char STR1[256];
+  char STR1[256];
 
   sprintf(STR1, "%d", n);
   m_drawstr((long)x, (long)y, NULL, STR1);
 }
 
 
-Static Void drawnum2(x, y, n)
+static void drawnum2(x, y, n)
 short x, y, n;
 {
-  Char STR1[256];
+  char STR1[256];
 
   sprintf(STR1, "%2d", n);
   m_drawstr((long)x, (long)y, NULL, STR1);
 }
 
 
-Static Void drawnum3(x, y, n)
+static void drawnum3(x, y, n)
 short x, y, n;
 {
-  Char STR1[256];
+  char STR1[256];
 
   sprintf(STR1, "%3d", n);
   m_drawstr((long)x, (long)y, NULL, STR1);
 }
 
 
-Static Void erase(x1, y1, x2, y2)
+static void erase(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   m_color((long)black);
@@ -924,7 +924,7 @@ short x1, y1, x2, y2;
 }
 
 
-Static Void diamond(x, y)
+static void diamond(x, y)
 short x, y;
 {
   m_move(x - 3L, (long)y);
@@ -940,7 +940,7 @@ short x, y;
 /*$ if debugloged $ $ debug $ $ end $*/
 
 
-Static Void growkind(k)
+static void growkind(k)
 krec *k;
 {
   long i, FORLIM;
@@ -1009,7 +1009,7 @@ krec *k;
 
 
 
-Static Void autoscale(sc)
+static void autoscale(sc)
 long sc;
 {
   setscale(sc);
@@ -1022,8 +1022,8 @@ long sc;
 
 
 
-Static boolean before(n1, n2)
-Char *n1, *n2;
+static boolean before(n1, n2)
+char *n1, *n2;
 {
   long i, j;
 
@@ -1048,11 +1048,11 @@ Char *n1, *n2;
 
 
 
-Static boolean addkind(n_)
-Char *n_;
+static boolean addkind(n_)
+char *n_;
 {
   boolean Result;
-  Char n[9];
+  char n[9];
   krec *k, *k1;
 
   strncpy(n, n_, 8);
@@ -1087,7 +1087,7 @@ Char *n_;
 }
 
 
-Static Void reallocproc(k, len)
+static void reallocproc(k, len)
 krec *k;
 long len;
 {
@@ -1107,25 +1107,25 @@ long len;
   while (newlen < len)
     newlen *= 2;
   newproc = (uchar *)Malloc(newlen);
-  memmove((Anyptr)newproc, (Anyptr)k->proc, k->proclen);
+  memmove((void *)newproc, (void *)k->proc, k->proclen);
   Free(k->proc);
   k->proclen = newlen;
   k->proc = newproc;
 }
 
 
-Static Void realloclbl(k, len)
+static void realloclbl(k, len)
 krec *k;
 long len;
 {
   long newlen;
-  Char *newlbl;
+  char *newlbl;
 
   if (k->lbllen == 0) {
     k->lbllen = 32;
     while (k->lbllen < len)
       k->lbllen *= 2;
-    k->lbl = (Char *)Malloc(k->lbllen);
+    k->lbl = (char *)Malloc(k->lbllen);
     return;
   }
   if (k->lbllen >= len)
@@ -1133,15 +1133,15 @@ long len;
   newlen = k->lbllen;
   while (newlen < len)
     newlen *= 2;
-  newlbl = (Char *)Malloc(newlen);
-  memmove((Anyptr)newlbl, (Anyptr)k->lbl, k->lbllen);
+  newlbl = (char *)Malloc(newlen);
+  memmove((void *)newlbl, (void *)k->lbl, k->lbllen);
   Free(k->lbl);
   k->lbllen = newlen;
   k->lbl = newlbl;
 }
 
 
-Static Void reallocvects(k, len)
+static void reallocvects(k, len)
 krec *k;
 long len;
 {
@@ -1161,7 +1161,7 @@ long len;
   while (newlen < len)
     newlen *= 2;
   newvects = (vectorrec *)Malloc(newlen * sizeof(vectorrec));
-  memmove((Anyptr)newvects, (Anyptr)k->vector,
+  memmove((void *)newvects, (void *)k->vector,
 	  k->allocvects * sizeof(vectorrec));
   Free(k->vector);
   k->allocvects = newlen;
@@ -1170,7 +1170,7 @@ long len;
 
 
 
-Static Void flushcurkind()
+static void flushcurkind()
 {
   if (curkind != NULL) {
     kind.next = curkind->next;
@@ -1179,8 +1179,8 @@ Static Void flushcurkind()
 }
 
 
-Static Void makekind(n)
-Char *n;
+static void makekind(n)
+char *n;
 {
   flushcurkind();
   if (!addkind(n)) {
@@ -1209,8 +1209,8 @@ Char *n;
 }
 
 
-Static Void wrmsg(s)
-Char *s;
+static void wrmsg(s)
+char *s;
 {
   nc_gotoXY(0, (int)(scrheight - 5));
   printf("%s\007", s);
@@ -1219,7 +1219,7 @@ Char *s;
 }
 
 
-Static long compress(i)
+static long compress(i)
 long i;
 {
   long j, k;
@@ -1241,7 +1241,7 @@ long i;
 }
 
 
-Static long uncompress(i)
+static long uncompress(i)
 long i;
 {
   if (i < 0)
@@ -1261,7 +1261,7 @@ struct LOC_wshapes {
   FILEBUFNC(f,filerec);
 } ;
 
-Local Void writeint(LINK)
+static void writeint(LINK)
 struct LOC_wshapes *LINK;
 {
   if (LINK->p != 64)
@@ -1271,7 +1271,7 @@ struct LOC_wshapes *LINK;
   LINK->p = 0;
 }
 
-Local Void writechar(val, LINK)
+static void writechar(val, LINK)
 long val;
 struct LOC_wshapes *LINK;
 {
@@ -1295,11 +1295,11 @@ struct LOC_wshapes *LINK;
 
 
 
-Static Void wshapes(s_)
-Char *s_;
+static void wshapes(s_)
+char *s_;
 {
   struct LOC_wshapes V;
-  Char s[256], s1[256];
+  char s[256], s1[256];
   krec *k;
   short ng, ii;
   int i, j;
@@ -1308,8 +1308,8 @@ Char *s_;
   short FORLIM;
   vectorrec *WITH;
   short FORLIM1;
-  Char STR1[256];
-  Char STR3[256];
+  char STR1[256];
+  char STR3[256];
   descrec *WITH1;
 
   strcpy(s, s_);
@@ -1688,7 +1688,7 @@ Char *s_;
 }
 
 
-Local Void copykind(k, o)
+static void copykind(k, o)
 krec *k;
 oldrec *o;
 {
@@ -1731,18 +1731,18 @@ oldrec *o;
 }
 
 
-Static Void roshapes(s_, gname_)
-Char *s_, *gname_;
+static void roshapes(s_, gname_)
+char *s_, *gname_;
 {
-  Char s[256], gname[256], ggroup[256];
+  char s[256], gname[256], ggroup[256];
   FILE *f;
-  Char name[9];
+  char name[9];
   krec *k1;
-  Char ch;
+  char ch;
   boolean verify, useit;
-  Char STR1[256];
-  Char STR3[256];
-  Char *TEMP;
+  char STR1[256];
+  char STR3[256];
+  char *TEMP;
   FILEBUFNC(f,oldrec);
 
   strcpy(s, s_);
@@ -1857,7 +1857,7 @@ struct LOC_rshapes {
   FILEBUFNC(f,filerec);
 } ;
 
-Local Void readint(LINK)
+static void readint(LINK)
 struct LOC_rshapes *LINK;
 {
   if (LINK->p == 64) {
@@ -1866,7 +1866,7 @@ struct LOC_rshapes *LINK;
   }
 }
 
-Local long readnum(LINK)
+static long readnum(LINK)
 struct LOC_rshapes *LINK;
 {
   long Result;
@@ -1876,7 +1876,7 @@ struct LOC_rshapes *LINK;
   return Result;
 }
 
-Local long readcoord(LINK)
+static long readcoord(LINK)
 struct LOC_rshapes *LINK;
 {
   long Result;
@@ -1893,13 +1893,13 @@ struct LOC_rshapes *LINK;
   return Result;
 }
 
-Local Void parsepinnames(kind, LINK)
+static void parsepinnames(kind, LINK)
 krec *kind;
 struct LOC_rshapes *LINK;
 {
   long i, j, num;
   na_strlist *l1;
-  Char buf[256];
+  char buf[256];
 
   num = 0;
   i = 1;
@@ -1922,34 +1922,34 @@ struct LOC_rshapes *LINK;
   j = i;
   while (kind->lbl[j - 1] != '\0')
     j++;
-  memmove((Anyptr)kind->lbl, (Anyptr)(&kind->lbl[i - 1]), j - i + 1);
+  memmove((void *)kind->lbl, (void *)(&kind->lbl[i - 1]), j - i + 1);
 }
 
 
 
-Static boolean rshapes(s_, gname_)
-Char *s_, *gname_;
+static boolean rshapes(s_, gname_)
+char *s_, *gname_;
 {
   struct LOC_rshapes V;
   boolean Result;
-  Char s[256], gname[256];
+  char s[256], gname[256];
   krec **li;
-  Char s0[256], s1[256], ggroup[256], tbuf[256];
-  Char name[9];
+  char s0[256], s1[256], ggroup[256], tbuf[256];
+  char name[9];
   krec *k, *k0, *k1;
   long i, j0, j1, curcol, r, gr;
   short ng;
-  Char ch;
+  char ch;
   boolean verify, useit, loadany, flag;
-  Char STR1[256];
-  Char STR2[256];
-  Char STR3[32];
+  char STR1[256];
+  char STR2[256];
+  char STR3[32];
   long FORLIM;
-  Char STR4[40];
-  Char *TEMP;
+  char STR4[40];
+  char *TEMP;
   descrec *WITH;
   vectorrec *WITH2;
-  Char STR5[256];
+  char STR5[256];
 
   strcpy(s, s_);
   strcpy(gname, gname_);
@@ -2057,7 +2057,7 @@ Char *s_, *gname_;
 	  if ((name[V.j - 1] & (~127)) != 0) {
 /* p2c: loged.text, line 1723: Note: Character >= 128 encountered [281] */
 	    gr = V.j;
-	    name[V.j - 1] = (Char)((uchar)name[V.j - 1] - 128);
+	    name[V.j - 1] = (char)((uchar)name[V.j - 1] - 128);
 	  }
 	}
 	strcpy(name, strrtrim(strcpy(STR2, name)));
@@ -2275,7 +2275,7 @@ Char *s_, *gname_;
 /* p2c: loged.text, line 1952:
  * Note: Modification of string length may translate incorrectly [146] */
 		for (j0 = 0; j0 < j1; j0++)
-		  tbuf[j0] = (Char)readnum(&V);
+		  tbuf[j0] = (char)readnum(&V);
 		WITH2->sp = strdup(tbuf);
 		break;
 
@@ -2378,7 +2378,7 @@ Char *s_, *gname_;
 
 
 
-Static Void clearalpha()
+static void clearalpha()
 {
   if (onescreen)
     m_nocursor();
@@ -2388,7 +2388,7 @@ Static Void clearalpha()
 }
 
 
-Static Void crosshairx(x, y)
+static void crosshairx(x, y)
 short x, y;
 {
   crosshair(gridx + x * gridspc, gridy + y * gridspc);
@@ -2396,7 +2396,7 @@ short x, y;
 
 
 
-Static Void roundrect(x1, y1, x2, y2, r, col, shadow)
+static void roundrect(x1, y1, x2, y2, r, col, shadow)
 long x1, y1, x2, y2, r, col;
 boolean shadow;
 {
@@ -2414,12 +2414,12 @@ boolean shadow;
 }
 
 
-Static Void grgridvector(v)
+static void grgridvector(v)
 vectorrec *v;
 {
   long xarr[4], yarr[4];
   long xx, yy, len;
-  Char STR1[256];
+  char STR1[256];
 
   switch (v->kind) {
 
@@ -2588,12 +2588,12 @@ vectorrec *v;
 
 
 /* draw vector in the small picture */
-Static Void grsmallvector(v)
+static void grsmallvector(v)
 vectorrec *v;
 {
   long xarr[4], yarr[4];
   long xx, yy, len;
-  Char STR1[256];
+  char STR1[256];
 
   switch (v->kind) {
 
@@ -2694,7 +2694,7 @@ vectorrec *v;
   }
 }
 
-Static Void grvector(v)
+static void grvector(v)
 vectorrec *v;
 {
   if (show_preview)
@@ -2704,7 +2704,7 @@ vectorrec *v;
 }
 
 
-Static Void grregion(x1, y1, x2, y2)
+static void grregion(x1, y1, x2, y2)
 short x1, y1, x2, y2;
 {
   if (fullcolor)
@@ -2718,7 +2718,7 @@ short x1, y1, x2, y2;
 }
 
 
-Static Void grpinz(x, y, n)
+static void grpinz(x, y, n)
 short x, y, n;
 {
   m_color((long)red);
@@ -2728,12 +2728,12 @@ short x, y, n;
 }
 
 
-Static Char *getpinname(Result, num)
-Char *Result;
+static char *getpinname(Result, num)
+char *Result;
 long num;
 {
   na_strlist *l1;
-  Char name[256];
+  char name[256];
 
   sprintf(name, "%ld", num);
   l1 = kind.pinnames;
@@ -2748,13 +2748,13 @@ long num;
 
 /* drpin() functions as both grpin() and erpin(), using the 'visible' arg. */
 /* it can place the pin number north or south in addition to east or west. */ 
-Static Void drpin(x, y, n, visible)
+static void drpin(x, y, n, visible)
 short x,y,n;
 boolean visible;
 {
 typedef enum {inside,north,east,south,west} placement;
   placement p = inside;
-  Char STR1[256];
+  char STR1[256];
   long hw = m_strwidth(NULL, getpinname(STR1, (long)n)) / 2;
 
   /* use the grab rectangle to determine which edge this pin is attached to. */
@@ -2791,10 +2791,10 @@ typedef enum {inside,north,east,south,west} placement;
     m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, STR1);
 }
 
-Static Void grpin(x, y, n)
+static void grpin(x, y, n)
 short x, y, n;
 {
-  Char STR1[256];
+  char STR1[256];
 
   x = gridx + x * gridspc;
   y = gridy + y * gridspc;
@@ -2808,10 +2808,10 @@ short x, y, n;
 }
 
 
-Static Void erpin(x, y, n)
+static void erpin(x, y, n)
 short x, y, n;
 {
-  Char STR1[256];
+  char STR1[256];
 
   x = gridx + x * gridspc;
   y = gridy + y * gridspc;
@@ -2825,7 +2825,7 @@ short x, y, n;
 }
 
 
-Static Void grpinnum(x, y, n)
+static void grpinnum(x, y, n)
 short x, y, n;
 {
   m_color((long)yellow);
@@ -2835,7 +2835,7 @@ short x, y, n;
 }
 
 
-Static Void erpinnum(x, y, n)
+static void erpinnum(x, y, n)
 short x, y, n;
 {
   m_color((long)black);
@@ -2844,7 +2844,7 @@ short x, y, n;
 }
 
 
-Static Void grrefr()
+static void grrefr()
 {
   if (show_preview)
     return;
@@ -2866,7 +2866,7 @@ Static Void grrefr()
 }
 
 
-Static Void refrpinnums()
+static void refrpinnums()
 {
   long i, FORLIM;
 
@@ -2880,9 +2880,9 @@ Static Void refrpinnums()
 }
 
 
-Static Void refrname()
+static void refrname()
 {
-Char *sp;
+char *sp;
 
   erase((long)msg_name, msgy+5, msg_veckindmenu, msgy+msgheight);
   m_color((long)green);
@@ -2903,11 +2903,11 @@ Char *sp;
   }
 }
 
-Static Void refrtorgmenu()
+static void refrtorgmenu()
 {
 
   long i, FORLIM;
-  Char STR1[256], STR2[256];
+  char STR1[256], STR2[256];
   long lx, ly;
 
   FORLIM = strlen(torgkindmenu);
@@ -2922,10 +2922,10 @@ Static Void refrtorgmenu()
 }
 
 
-Static Void refrveckindmenu()
+static void refrveckindmenu()
 {
   long i, FORLIM;
-  Char STR1[256], STR2[256];
+  char STR1[256], STR2[256];
 
   FORLIM = strlen(veckindmenu);
   for (i = 1; i <= FORLIM; i++) {
@@ -2983,7 +2983,7 @@ Static Void refrveckindmenu()
 }
 
 
-Static Void refrcolormenu()
+static void refrcolormenu()
 {
 
   m_color(colortrans[curcolor - 1]);
@@ -3019,7 +3019,7 @@ Static Void refrcolormenu()
   }
 }
 
-Static Void refrmenus()
+static void refrmenus()
 {
   refrname();
   refrveckindmenu();
@@ -3027,7 +3027,7 @@ Static Void refrmenus()
 }
 
 
-Static Void grid()
+static void grid()
 {
   m_nocursor();
   m_linestyle(0L);
@@ -3043,7 +3043,7 @@ Static Void grid()
 }
 
 
-Static Void refresh1()
+static void refresh1()
 {
   short i;
   krec *WITH;
@@ -3150,7 +3150,7 @@ Static Void refresh1()
 }
 
 
-Static Void refresh()
+static void refresh()
 {
   if (nc_gType() != nc_g300) {
     nocrosshair();
@@ -3172,7 +3172,7 @@ Static Void refresh()
 
 
 
-Static Void gatecmd()
+static void gatecmd()
 {
   if (*argument != '\0') {
     makekind(argument);
@@ -3182,10 +3182,10 @@ Static Void gatecmd()
 }
 
 
-Static Void nextcmd(indraw)
+static void nextcmd(indraw)
 boolean indraw;
 {
-  Char arg[256], ggroup[256];
+  char arg[256], ggroup[256];
   krec *k;
   short count;
   boolean flag;
@@ -3224,10 +3224,10 @@ boolean indraw;
 }
 
 
-Static Void prevcmd(indraw)
+static void prevcmd(indraw)
 boolean indraw;
 {
-  Char arg[256], ggroup[256];
+  char arg[256], ggroup[256];
   krec *k, *k1;
   boolean flag;
 
@@ -3274,11 +3274,11 @@ boolean indraw;
 
 
 
-Static Void editcmd PP((Char *argument));
+static void editcmd (char *argument);
 
 
 
-Static Void fixnumpins(num)
+static void fixnumpins(num)
 long num;
 {
   long i;
@@ -3297,7 +3297,7 @@ long num;
 }
 
 
-Static Void deletepin(num)
+static void deletepin(num)
 long num;
 {
   long i, j;
@@ -3330,8 +3330,8 @@ long num;
 
 
 
-Static krec *findkind(n)
-Char *n;
+static krec *findkind(n)
+char *n;
 {
   krec *k;
 
@@ -3342,13 +3342,13 @@ Char *n;
 }
 
 
-Static Void cpyfunc()
+static void cpyfunc()
 {
   krec *k;
-  Char n[9];
+  char n[9];
   long i;
-  Char STR1[256];
-  Char *TEMP;
+  char STR1[256];
+  char *TEMP;
   long FORLIM;
 
   m_nocursor();
@@ -3381,7 +3381,7 @@ Static Void cpyfunc()
     kind.numvects = k->numvects;
     kind.allocvects = k->allocvects;
     kind.vector = (vectorrec *)Malloc(k->allocvects * sizeof(vectorrec));
-    memmove((Anyptr)kind.vector, (Anyptr)k->vector,
+    memmove((void *)kind.vector, (void *)k->vector,
 	    k->allocvects * sizeof(vectorrec));
     bright();
     needrefr = true;
@@ -3397,11 +3397,11 @@ Static Void cpyfunc()
 }
 
 
-Static Void shadowfunc()
+static void shadowfunc()
 {
-  Char n[9];
-  Char STR1[256];
-  Char *TEMP;
+  char n[9];
+  char STR1[256];
+  char *TEMP;
 
   m_nocursor();
   clearalpha();
@@ -3421,7 +3421,7 @@ Static Void shadowfunc()
 
 
 
-Static Void delfunc(x, y)
+static void delfunc(x, y)
 short *x, *y;
 {
   short i, j, FORLIM;
@@ -3477,7 +3477,7 @@ struct LOC_drawcmd {
   long nearpin, nearregion;
 } ;
 
-Local Void fixscale(LINK)
+static void fixscale(LINK)
 struct LOC_drawcmd *LINK;
 {
   long savescale;
@@ -3488,7 +3488,7 @@ struct LOC_drawcmd *LINK;
     grid();
 }
 
-Local boolean checktap(LINK)
+static boolean checktap(LINK)
 struct LOC_drawcmd *LINK;
 {
   long t, x0, y0;
@@ -3503,7 +3503,7 @@ struct LOC_drawcmd *LINK;
   return (!pen.depressed);
 }
 
-Local Void getgrid(px, py, x, y, LINK)
+static void getgrid(px, py, x, y, LINK)
 long px, py, *x, *y;
 struct LOC_drawcmd *LINK;
 {
@@ -3517,8 +3517,8 @@ struct LOC_drawcmd *LINK;
   }
 }
 
-Local Void addvector(knd, LINK)
-Char knd;
+static void addvector(knd, LINK)
+char knd;
 struct LOC_drawcmd *LINK;
 {
   vectorrec *WITH;
@@ -3531,7 +3531,7 @@ struct LOC_drawcmd *LINK;
   savedflag = false;
 }
 
-Local Void flipX(v, LINK)
+static void flipX(v, LINK)
 vectorrec *v;
 struct LOC_drawcmd *LINK;
 {
@@ -3542,7 +3542,7 @@ struct LOC_drawcmd *LINK;
   v->x2 = t;
 }
 
-Local boolean checknear(px, py, LINK)
+static boolean checknear(px, py, LINK)
 long px, py;
 struct LOC_drawcmd *LINK;
 {
@@ -3648,7 +3648,7 @@ struct LOC_drawcmd *LINK;
   }
 }
 
-Local Void checkoverpin(num, LINK)
+static void checkoverpin(num, LINK)
 long num;
 struct LOC_drawcmd *LINK;
 {
@@ -3663,7 +3663,7 @@ struct LOC_drawcmd *LINK;
   }
 }
 
-Local Void purgeoutside(LINK)
+static void purgeoutside(LINK)
 struct LOC_drawcmd *LINK;
 {
   long i, j, FORLIM;
@@ -3712,7 +3712,7 @@ struct LOC_drawcmd *LINK;
   }
 }
 
-Local Void fixpin(i, LINK)
+static void fixpin(i, LINK)
 long i;
 struct LOC_drawcmd *LINK;
 {
@@ -3736,7 +3736,7 @@ struct LOC_movepoint {
   boolean done;
 } ;
 
-Local Void drawthem(LINK)
+static void drawthem(LINK)
 struct LOC_movepoint *LINK;
 {
   long i, FORLIM;
@@ -3756,7 +3756,7 @@ struct LOC_movepoint *LINK;
     grregion(kind.xx1, kind.yy1, kind.xx2, kind.yy2);
 }
 
-Local Void checkdone(LINK)
+static void checkdone(LINK)
 struct LOC_movepoint *LINK;
 {
   if (!LINK->waitdn) {
@@ -3771,7 +3771,7 @@ struct LOC_movepoint *LINK;
 }
 
 
-Local Void movepoint(waitdn_, LINK)
+static void movepoint(waitdn_, LINK)
 boolean waitdn_;
 struct LOC_drawcmd *LINK;
 {
@@ -3890,7 +3890,7 @@ struct LOC_drawcmd *LINK;
 }
 
 
-Local Void movesel(LINK)
+static void movesel(LINK)
 struct LOC_drawcmd *LINK;
 {
   long x1, y1, x2, y2, i;
@@ -3964,12 +3964,12 @@ struct LOC_drawcmd *LINK;
 }
 
 
-Local Void addobject(LINK)
+static void addobject(LINK)
 struct LOC_drawcmd *LINK;
 {
   long x1, y1, x2, y2, x3, y3, x4, y4, num;
   boolean good;
-  Char buf[256];
+  char buf[256];
 
   m_color(colortrans[curcolor - 1]);
   switch (veckind) {
@@ -4159,8 +4159,8 @@ struct LOC_drawcmd *LINK;
 }
 
 
-Local Void setmodes(vk, col, LINK)
-Char vk;
+static void setmodes(vk, col, LINK)
+char vk;
 long col;
 struct LOC_drawcmd *LINK;
 {
@@ -4173,7 +4173,7 @@ struct LOC_drawcmd *LINK;
 }
 
 
-Local Void instructions(LINK)
+static void instructions(LINK)
 struct LOC_drawcmd *LINK;
 {
   clearalpha();
@@ -4200,7 +4200,7 @@ struct LOC_drawcmd *LINK;
 
 
 
-Static Void drawcmd()
+static void drawcmd()
 {
   struct LOC_drawcmd V;
   boolean exitflag;
@@ -4500,13 +4500,13 @@ Static Void drawcmd()
 
 
 
-Static Void libcmd()
+static void libcmd()
 {
   krec *k;
-  Char ggroup[256];
+  char ggroup[256];
   short i, j, pg;
   boolean flag;
-  Char ch;
+  char ch;
 
   flushcurkind();
   wildcards(argument, ggroup, &flag);
@@ -4549,11 +4549,11 @@ Static Void libcmd()
 
 
 
-Static Void defcmd()
+static void defcmd()
 {
-  Void (*proc) PP((log_action *act));
-  Char name[256];
-  Char STR1[256];
+  void (*proc) (log_action *act);
+  char name[256];
+  char STR1[256];
 
   if (*argument != '\0') {
     makekind(argument);
@@ -4569,7 +4569,7 @@ Static Void defcmd()
     return;
   }
   sprintf(name, "LOG_%d_PROC", kind.simtype);
-  if (!newci_findprocedure2(name, (Void(**) PV())(&proc))) {
+  if (!newci_findprocedure2(name, (void(**) (void))(&proc))) {
     sprintf(STR1, "Simulator for type %d not loaded", kind.simtype);
     wrmsg(STR1);
     return;
@@ -4593,11 +4593,11 @@ Static Void defcmd()
 
 
 
-Static Void simtypecmd()
+static void simtypecmd()
 {
   long i, j, k;
   boolean flag;
-  Char *STR1;
+  char *STR1;
   long FORLIM;
 
   if (curkind != NULL) {
@@ -4662,11 +4662,11 @@ Static Void simtypecmd()
 
 
 
-Static Void connectcmd()
+static void connectcmd()
 {
   long i, j, k, n, n0;
   long st[log_maxpins / 32 + 2];
-  Char *STR1;
+  char *STR1;
   long SET[257];
   long FORLIM;
 
@@ -4750,13 +4750,13 @@ Static Void connectcmd()
 
 
 
-Static Void labelcmd()
+static void labelcmd()
 {
   short i, i1, p, x, y, xx, yy, len;
-  Char snail[5];
+  char snail[5];
   boolean refr;
   nk_keytransinfo *keytrans, *keytrans2;
-  Char ch;
+  char ch;
 
   if (*argument != '\0') {
     makekind(argument);
@@ -4974,10 +4974,10 @@ Static Void labelcmd()
 
 
 
-Static Void groupcmd()
+static void groupcmd()
 {
   long i, j;
-  Char *STR1;
+  char *STR1;
 
   if (curkind == NULL) {
     wrmsg("No current gate!");
@@ -5003,7 +5003,7 @@ Static Void groupcmd()
 }
 
 
-typedef Char narr[16][9];
+typedef char narr[16][9];
 
 narr names = {
   "NOFLIP", "TOGGLE", "VISIBLE", "NAMED", "NRIGHT", "NOSOLDER", "Z", "Z", "Z",
@@ -5011,9 +5011,9 @@ narr names = {
   };
 
 
-Static Void flagcmd(kind, buf, mode)
+static void flagcmd(kind, buf, mode)
 krec *kind;
-Char *buf;
+char *buf;
 long mode;
 {
   long i;
@@ -5074,14 +5074,14 @@ long mode;
 
 
 
-Static Void copycmd()
+static void copycmd()
 {
-  Char n[9];
+  char n[9];
   krec *k, *k1;
   uchar *newproc;
-  Char *newlbl;
+  char *newlbl;
   vectorrec *newvects;
-  Char ch;
+  char ch;
 
   if (*argument == '\0' || curkind == NULL)
     return;
@@ -5102,13 +5102,13 @@ Static Void copycmd()
   strcpy(n, curkind->name);
   *curkind = *k1;
   newproc = (uchar *)Malloc(k1->proclen);
-  memmove((Anyptr)newproc, (Anyptr)k1->proc, k1->proclen);
+  memmove((void *)newproc, (void *)k1->proc, k1->proclen);
   curkind->proc = newproc;
-  newlbl = (Char *)Malloc(k1->lbllen);
-  memmove((Anyptr)newlbl, (Anyptr)k1->lbl, k1->lbllen);
+  newlbl = (char *)Malloc(k1->lbllen);
+  memmove((void *)newlbl, (void *)k1->lbl, k1->lbllen);
   curkind->lbl = newlbl;
   newvects = (vectorrec *)Malloc(k1->allocvects * sizeof(vectorrec));
-  memmove((Anyptr)newvects, (Anyptr)k1->vector,
+  memmove((void *)newvects, (void *)k1->vector,
 	  k1->allocvects * sizeof(vectorrec));
   curkind->vector = newvects;
   strlist_copy(&curkind->pinnames, k1->pinnames);
@@ -5122,11 +5122,11 @@ Static Void copycmd()
 
 
 
-Static Void renamecmd()
+static void renamecmd()
 {
-  Char n[9];
+  char n[9];
   krec *k, *k1, *k2;
-  Char STR2[256];
+  char STR2[256];
 
   if (*argument == '\0' || curkind == NULL)
     return;
@@ -5171,7 +5171,7 @@ Static Void renamecmd()
 
 
 
-Static Void dispcurkind()
+static void dispcurkind()
 {
   Free(kind.proc);
   Free(kind.lbl);
@@ -5181,11 +5181,11 @@ Static Void dispcurkind()
 }
 
 
-Static Void deletecmd()
+static void deletecmd()
 {
-  Char ch;
+  char ch;
   krec *k, *k1, *k2;
-  Char ggroup[256];
+  char ggroup[256];
   boolean current, verf, found, anyfound;
 
   flushcurkind();
@@ -5277,20 +5277,20 @@ Static Void deletecmd()
 
 
 
-Static Void getdefn(kind, def, mode)
+static void getdefn(kind, def, mode)
 krec *kind;
 na_strlist **def;
 long mode;
 {
-  Char name[256];
-  Void (*proc) PP((log_action *act));
+  char name[256];
+  void (*proc) (log_action *act);
 
   if (mode != 3)
     *def = NULL;
   if (kind->simtype == 0)
     return;
   sprintf(name, "LOG_%d_PROC", kind->simtype);
-  if (!newci_findprocedure2(name, (Void(**) PV())(&proc)))
+  if (!newci_findprocedure2(name, (void(**) (void))(&proc)))
     return;
   gg.action = act_edit;
   gg.acttool = NULL;
@@ -5324,13 +5324,13 @@ struct LOC_dumpcmd {
   FILE *f;
 } ;
 
-Local Void writestr(s_, LINK)
-Char *s_;
+static void writestr(s_, LINK)
+char *s_;
 struct LOC_dumpcmd *LINK;
 {
-  Char s[256];
+  char s[256];
   long i;
-  Char STR1[256];
+  char STR1[256];
 
   strcpy(s, s_);
   i = 1;
@@ -5355,7 +5355,7 @@ struct LOC_dumpcmd *LINK;
 
 
 
-Static Void dumpcmd()
+static void dumpcmd()
 {
   struct LOC_dumpcmd V;
   long i, n, curcol;
@@ -5363,16 +5363,16 @@ Static Void dumpcmd()
   na_strlist *def, *fonts, *l1;
   boolean markerfont;
   double x, y, dx, dy, norm;
-  Char name[256], STR1[256], STR2[256];
-  Char STR3[256];
+  char name[256], STR1[256], STR2[256];
+  char STR3[256];
   long FORLIM;
   vectorrec *WITH;
   long SET[257];
   FILE *preamble;
   int predata;
-  Char prefile[1024];
+  char prefile[1024];
   int spool = 0;
-  Char	unixCommand[256];
+  char	unixCommand[256];
 
   V.f = NULL;
   if (curkind == NULL)
@@ -5756,9 +5756,9 @@ Static Void dumpcmd()
 
 
 
-Static Void addpinname(num, name)
+static void addpinname(num, name)
 long num;
-Char *name;
+char *name;
 {
   na_strlist *l1, **prev;
 
@@ -5777,8 +5777,8 @@ struct LOC_readfile {
   boolean defining, hasdef, haslabels;
 } ;
 
-Local Void addvector_(knd, LINK)
-Char knd;
+static void addvector_(knd, LINK)
+char knd;
 struct LOC_readfile *LINK;
 {
   vectorrec *WITH;
@@ -5790,7 +5790,7 @@ struct LOC_readfile *LINK;
   WITH->col = LINK->curcol;
 }
 
-Local Void endkind(LINK)
+static void endkind(LINK)
 struct LOC_readfile *LINK;
 {
   long i;
@@ -5812,7 +5812,7 @@ struct LOC_readfile *LINK;
     l1 = LINK->labels;
     while (l1 != NULL) {
       if (*l1->s != '\0')
-	memmove((Anyptr)(&kind.lbl[i - 1]), (Anyptr)l1->s,
+	memmove((void *)(&kind.lbl[i - 1]), (void *)l1->s,
 		(long)strlen(l1->s));
       i += strlen(l1->s);
       kind.lbl[i - 1] = '\001';
@@ -5831,30 +5831,30 @@ struct LOC_readfile *LINK;
 
 
 
-Static Void readfile(filename_, gname_)
-Char *filename_, *gname_;
+static void readfile(filename_, gname_)
+char *filename_, *gname_;
 {
   struct LOC_readfile V;
-  Char filename[256], gname[256];
+  char filename[256], gname[256];
   FILE *f;
-  Char ggroup[256], *buf, wrd[256];
+  char ggroup[256], *buf, wrd[256];
   boolean verify;
   na_strlist *l1;
   long i, num, x, y, sim, lnum, savenumv;
   boolean okay, wasempty;
-  Char STR1[256];
-  Char STR2[256];
-  Char *STR3;
-  Char *TEMP;
-  Char *STR4;
+  char STR1[256];
+  char STR2[256];
+  char *STR3;
+  char *TEMP;
+  char *STR4;
   long FORLIM;
   int TEMP1, TEMP2, TEMP3, TEMP4;
   vectorrec *WITH;
   int TEMP5, TEMP6, TEMP7, TEMP8;
   long TEMP9;
-  Char *STR5, STR6[256];
-  Char *holdbuf;
-  Char *copybuf;
+  char *STR5, STR6[256];
+  char *holdbuf;
+  char *copybuf;
 
   strcpy(filename, filename_);
   strcpy(gname, gname_);
@@ -5889,7 +5889,7 @@ Char *filename_, *gname_;
     V.hasdef = false;
     V.haslabels = false;
     V.curcol = 1;
-    buf = (Char *)Malloc(256);
+    buf = (char *)Malloc(256);
     while (okay && !P_eof(f)) {
       lnum++;
       fgets(buf, 256, f);
@@ -5898,7 +5898,7 @@ Char *filename_, *gname_;
         holdbuf = strdup(buf);
         do {
           if (fgets(buf, 256, f)) {
-            copybuf = (Char*)Malloc( strlen(holdbuf) + strlen(buf) +1 );
+            copybuf = (char*)Malloc( strlen(holdbuf) + strlen(buf) +1 );
             strcpy(copybuf, holdbuf);
             strcat(copybuf, buf);
             Free(holdbuf);
@@ -5914,7 +5914,7 @@ Char *filename_, *gname_;
       TEMP = (char *) strchr(buf, '\n');
       if (TEMP != NULL)
 	*TEMP = 0;
-      STR4 = (Char*)Malloc(strlen(buf) +1);
+      STR4 = (char*)Malloc(strlen(buf) +1);
       savenumv = kind.numvects;
       TRY(try14);
 	strword(buf, wrd);
@@ -6192,15 +6192,15 @@ struct LOC_writefile {
   FILE *f;
 } ;
 
-Local Void writeit(k, LINK)
+static void writeit(k, LINK)
 krec *k;
 struct LOC_writefile *LINK;
 {
   short i, n, curcol;
   na_strlist *def, *l1;
-  Char buf[256];
+  char buf[256];
   long st[log_maxpins / 32 + 2];
-  Char STR2[256];
+  char STR2[256];
   short FORLIM;
   vectorrec *WITH;
   long SET[257];
@@ -6374,14 +6374,14 @@ struct LOC_writefile *LINK;
 
 
 
-Static Void writefile(filename_, gname_)
-Char *filename_, *gname_;
+static void writefile(filename_, gname_)
+char *filename_, *gname_;
 {
   struct LOC_writefile V;
-  Char filename[256], gname[256], ggroup[256];
+  char filename[256], gname[256], ggroup[256];
   krec *k;
   boolean verify;
-  Char STR2[256];
+  char STR2[256];
 
   strcpy(filename, filename_);
   strcpy(gname, gname_);
@@ -6419,12 +6419,12 @@ Char *filename_, *gname_;
 
 
 
-Static Void parse(s1, s2)
-Char *s1, *s2;
+static void parse(s1, s2)
+char *s1, *s2;
 {
   short i;
-  Char *STR1;
-  Char *STR3;
+  char *STR1;
+  char *STR3;
 
   STR1 = strdup(s1);
   strcpy(s1, strltrim(strrtrim(STR1)));
@@ -6432,7 +6432,7 @@ Char *s1, *s2;
   if (i == 0)
     *s2 = '\0';
   else {
-    STR3 = (Char*)Malloc(strlen(s1) -i +2);
+    STR3 = (char*)Malloc(strlen(s1) -i +2);
     sprintf(STR3, "%.*s", (int)(strlen(s1) - i + 1L), s1 + i - 1);
     strcpy(s2, strltrim(STR3));
     s1[i - 1] = '\0';
@@ -6444,9 +6444,9 @@ Char *s1, *s2;
 }
 
 
-Static Void load20cmd()
+static void load20cmd()
 {
-  Char gname[256];
+  char gname[256];
 
   savedflag = (kbase == NULL);
   parse(argument, gname);
@@ -6466,9 +6466,9 @@ Static Void load20cmd()
 }
 
 
-Static Void loadcmd()
+static void loadcmd()
 {
-  Char gname[256];
+  char gname[256];
 
   savedflag = (kbase == NULL);
   parse(argument, gname);
@@ -6488,9 +6488,9 @@ Static Void loadcmd()
 }
 
 
-Static Void readcmd()
+static void readcmd()
 {
-  Char fname[256], gname[256];
+  char fname[256], gname[256];
 
   savedflag = (kbase == NULL);
   parse(argument, gname);
@@ -6511,10 +6511,10 @@ Static Void readcmd()
 
 
 
-Static Void savecmd()
+static void savecmd()
 {
-  Char gname[256];
-  Char ch;
+  char gname[256];
+  char ch;
 
   flushcurkind();
   ch = 'Y';
@@ -6532,9 +6532,9 @@ Static Void savecmd()
 }
 
 
-Static Void writecmd()
+static void writecmd()
 {
-  Char buf[256], gname[256];
+  char buf[256], gname[256];
 
   flushcurkind();
   parse(argument, gname);
@@ -6555,10 +6555,10 @@ Static Void writecmd()
 
 
 
-Static Void editcmd(argument_)
-Char *argument_;
+static void editcmd(argument_)
+char *argument_;
 {
-  Char argument[256], fn[256];
+  char argument[256], fn[256];
 
   strcpy(argument, argument_);
   sprintf(fn, "/tmp/loged%03ld.text", ma_rand2(0L, 999L));
@@ -6580,7 +6580,7 @@ Char *argument_;
 
 
 
-Static Void helpcmd()
+static void helpcmd()
 {
   TRY(try16);
     if (helpdsc == 0) {
@@ -6600,9 +6600,9 @@ Static Void helpcmd()
 }
 
 
-Static Void memorycmd()
+static void memorycmd()
 {
-  Char STR2[256];
+  char STR2[256];
 
   nc_gotoXY(0, (int)(scrheight - 5));
   TRY(try17);
@@ -6613,11 +6613,11 @@ Static Void memorycmd()
 }
 
 
-Static Void docommand PP((Char *command));
+static void docommand (char *command);
 
-Local Void docmd()
+static void docmd()
 {
-  Char savecmd[256], gname[256], ggroup[256];
+  char savecmd[256], gname[256], ggroup[256];
   krec *k, *k2;
   short i;
   boolean flag;
@@ -6649,10 +6649,10 @@ Local Void docmd()
 
 
 
-Static Void docommand(command_)
-Char *command_;
+static void docommand(command_)
+char *command_;
 {
-  Char command[256];
+  char command[256];
 
   strcpy(command, command_);
   parse(command, argument);
@@ -6767,13 +6767,13 @@ Char *command_;
 
 
 
-Static Void commandline()
+static void commandline()
 {
   long i;
-  Char s[256];
+  char s[256];
   long FORLIM;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
 
   if (P_argc < 2)
     return;
@@ -6793,10 +6793,10 @@ Static Void commandline()
 
 int main(argc, argv)
 int argc;
-Char *argv[];
+char *argv[];
 {  /*main*/
-  Char STR2[256];
-  Char STR3[256];
+  char STR2[256];
+  char STR3[256];
 
   nc_text_in_window = 1;
   PASCAL_MAIN(argc, argv);
@@ -6829,7 +6829,7 @@ Char *argv[];
   gg.time = 0.0;
   gg.simstate = simst_null;
   gg.homedirname = NULL;
-  gg.actstr = (Char *)Malloc(256);
+  gg.actstr = (char *)Malloc(256);
   clearalpha();
   curkind = NULL;
   shadowkind = NULL;

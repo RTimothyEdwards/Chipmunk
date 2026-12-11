@@ -45,7 +45,7 @@
 
 
 
-extern Void Log_NPN2_INITLIB_32 PP((Analog_32_action *act));
+extern void Log_NPN2_INITLIB_32 (Analog_32_action *act);
 
 
 #undef vextern

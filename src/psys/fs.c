@@ -6,7 +6,7 @@
 
 
 
-Void fs_zapspaces(Char *s)
+void fs_zapspaces(char *s)
 {
   char *cp1 = s;
   char *cp2 = s;
@@ -20,7 +20,7 @@ Void fs_zapspaces(Char *s)
 }
 
 
-Void fs_fstripname(Char *s, Char *pvname, Char *ppath, Char *pfname)
+void fs_fstripname(char *s, char *pvname, char *ppath, char *pfname)
 {
   char *cp;
 

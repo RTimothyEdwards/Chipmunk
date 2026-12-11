@@ -12,27 +12,27 @@
 #include <p2c/math.h>
 
 
-Const ma_complex ma_c0 = {
+const ma_complex ma_c0 = {
   0.0, 0.0
 };
 
-Const ma_complex ma_c1 = {
+const ma_complex ma_c1 = {
   1.0, 0.0
 };
 
-Const ma_complex ma_cm1 = {
+const ma_complex ma_cm1 = {
   -1.0, 0.0
 };
 
-Const ma_complex ma_cI = {
+const ma_complex ma_cI = {
   0.0, 1.0
 };
 
-Const ma_complex ma_cmI = {
+const ma_complex ma_cmI = {
   0.0, -1.0
 };
 
-Const ma_complex ma_cpi = {
+const ma_complex ma_cpi = {
   ma_pi, 0.0
 };
 
@@ -66,9 +66,9 @@ typedef struct rstaterec {
 } rstaterec;
 
 
-Static rstaterec sysrstaterec, *sysrstate;
-Static boolean sysrstinit;   /*will be initialized to zero by the loader*/
-Static double lnfactcache[lnfactcachesize - 1];
+static rstaterec sysrstaterec, *sysrstate;
+static boolean sysrstinit;   /*will be initialized to zero by the loader*/
+static double lnfactcache[lnfactcachesize - 1];
 
 
 
@@ -570,7 +570,7 @@ double a, b, c, d;
 
 
 
-Void ma_rswap2(a, b)
+void ma_rswap2(a, b)
 double *a, *b;
 {
   double t;
@@ -581,7 +581,7 @@ double *a, *b;
 }
 
 
-Void ma_rsort2(a, b)
+void ma_rsort2(a, b)
 double *a, *b;
 {
   double t;
@@ -594,7 +594,7 @@ double *a, *b;
 }
 
 
-Void ma_rsort3(a, b, c)
+void ma_rsort3(a, b, c)
 double *a, *b, *c;
 {
   double t;
@@ -617,7 +617,7 @@ double *a, *b, *c;
 }
 
 
-Void ma_rsort4(a, b, c, d)
+void ma_rsort4(a, b, c, d)
 double *a, *b, *c, *d;
 {
   double t;
@@ -681,7 +681,7 @@ double min, r, max, margin;
 }
 
 
-Void ma_amin(min, r)
+void ma_amin(min, r)
 double *min, r;
 {
   if (r < *min)
@@ -689,7 +689,7 @@ double *min, r;
 }
 
 
-Void ma_amax(max, r)
+void ma_amax(max, r)
 double *max, r;
 {
   if (r > *max)
@@ -697,7 +697,7 @@ double *max, r;
 }
 
 
-Void ma_aminmax(min, max, r)
+void ma_aminmax(min, max, r)
 double *min, *max, r;
 {
   if (r < *min)
@@ -773,18 +773,18 @@ double r;
 
 /* String munching */
 
-static Void formatreal(buf, r, wid, prec, flags, minv, maxv)
-Char *buf;
+static void formatreal(buf, r, wid, prec, flags, minv, maxv)
+char *buf;
 double r;
 long wid, prec, flags;
 double minv, maxv;
 {
   long i, j, pwid, maxlen, expon;
   boolean nowid, carry, minus;
-  Char *STR1;
-  Char STR2[256];
-  Char STR3[256];
-  Char STR4[256];
+  char *STR1;
+  char STR2[256];
+  char STR3[256];
+  char STR4[256];
 
   buf[0] = '\0';
   nowid = (wid < 0);
@@ -965,25 +965,25 @@ double minv, maxv;
 
 
 
-Char *ma_strfmtreal(ma_Result, r, wid, prec)
-Char *ma_Result;
+char *ma_strfmtreal(ma_Result, r, wid, prec)
+char *ma_Result;
 double r;
 long wid, prec;
 {
-  Char s[256];
+  char s[256];
 
   formatreal(s, r, wid, prec, 0L, 1e-2, 0.0);
   return strcpy(ma_Result, s);
 }
 
 
-Char *ma_strfmtreal2(ma_Result, r, wid, prec, flags, min, max)
-Char *ma_Result;
+char *ma_strfmtreal2(ma_Result, r, wid, prec, flags, min, max)
+char *ma_Result;
 double r;
 long wid, prec, flags;
 double min, max;
 {
-  Char s[256];
+  char s[256];
 
   formatreal(s, r, wid, prec, flags, min, max);
   return strcpy(ma_Result, s);
@@ -1166,7 +1166,7 @@ double a, b;
 }
 
 
-Void ma_quadrsolve(a, b, c, x1, x2)
+void ma_quadrsolve(a, b, c, x1, x2)
 double a, b, c, *x1, *x2;
 {
   double d, q;
@@ -1205,7 +1205,7 @@ double a, b, c, *x1, *x2;
 
 /* Trigonometric and inverse trigonometric functions */
 
-Void ma_sincos(r, s, c)
+void ma_sincos(r, s, c)
 double r, *s, *c;
 {
   *s = sin(r);
@@ -1268,7 +1268,7 @@ double r;
 /* Trigonometric functions in degrees */
 /* Warning: these may be slightly non-monotonic */
 
-Void ma_sincosd(r, s, c)
+void ma_sincosd(r, s, c)
 double r, *s, *c;
 {
   long i;
@@ -1633,7 +1633,7 @@ double x;
 typedef long tabletype[ifactmaxfast + 1];
 
 
-Const tabletype table = {
+const tabletype table = {
   1, 1, 2, 6, 24, 120, 720, 5040, 40320L, 362880L, 3628800L, 39916800L,
   479001600L
 };
@@ -2191,17 +2191,17 @@ ma_complex a;
 
 
 
-Char *ma_strfmtcomplex2(ma_Result, a, wid, prec, flags, min, max)
-Char *ma_Result;
+char *ma_strfmtcomplex2(ma_Result, a, wid, prec, flags, min, max)
+char *ma_Result;
 ma_complex a;
 long wid, prec, flags;
 double min, max;
 {
-  Char buf[256], buf2[256];
+  char buf[256], buf2[256];
   long i;
   boolean rz, iz, flag, usespace, useparen;
   long FORLIM;
-  Char STR1[256];
+  char STR1[256];
 
   formatreal(buf, a.re, -1L, prec, flags, min, max);
   formatreal(buf2, a.im, -1L, prec, flags, min, max);
@@ -2278,8 +2278,8 @@ double min, max;
 }
 
 
-Char *ma_strfmtcomplex(ma_Result, a, wid, prec)
-Char *ma_Result;
+char *ma_strfmtcomplex(ma_Result, a, wid, prec)
+char *ma_Result;
 ma_complex a;
 long wid, prec;
 {
@@ -2287,8 +2287,8 @@ long wid, prec;
 }
 
 
-Char *ma_strcomplex(ma_Result, a)
-Char *ma_Result;
+char *ma_strcomplex(ma_Result, a)
+char *ma_Result;
 ma_complex a;
 {
   return (ma_strfmtcomplex2(ma_Result, a, -1L, -1L, 0L, 1e-2, 0.0));
@@ -2297,19 +2297,19 @@ ma_complex a;
 
 /* Local variables for ma_strsubreadcomplex: */
 struct LOC_ma_strsubreadcomplex {
-  Char *buf;
+  char *buf;
   double sign;
   long i;
 } ;
 
-Local Void skipspc(LINK)
+static void skipspc(LINK)
 struct LOC_ma_strsubreadcomplex *LINK;
 {
   while (LINK->i <= strlen(LINK->buf) && LINK->buf[LINK->i - 1] == ' ')
     LINK->i++;
 }
 
-Local Void getsign(LINK)
+static void getsign(LINK)
 struct LOC_ma_strsubreadcomplex *LINK;
 {
   LINK->sign = 1.0;
@@ -2329,8 +2329,8 @@ struct LOC_ma_strsubreadcomplex *LINK;
 }
 
 
-Void ma_strsubreadcomplex(buf_, first, pos, a)
-Char *buf_;
+void ma_strsubreadcomplex(buf_, first, pos, a)
+char *buf_;
 long first, *pos;
 ma_complex *a;
 {
@@ -2339,7 +2339,7 @@ ma_complex *a;
   ma_complex val;
   long j;
   boolean comma, parens, hasleft;
-  Char *STR1;
+  char *STR1;
 
   V.buf = buf_;
   V.i = first;
@@ -2449,9 +2449,9 @@ _L2: ;
 
 
 ma_complex ma_strreadcomplex(buf_)
-Char *buf_;
+char *buf_;
 {
-  Char buf[256];
+  char buf[256];
   ma_complex c;
   long i;
 
@@ -2479,7 +2479,7 @@ Char *buf_;
 /* Shuffled/seeded random number generator */
 /* Various algorithms taken from chapter 7 of "Numerical Recipes" */
 
-static Void seedrand(st, seed)
+static void seedrand(st, seed)
 rstaterec *st;
 long seed;
 {
@@ -2499,34 +2499,34 @@ long seed;
 }
 
 
-Void ma_seedrandom(s, seed)
-Anyptr *s;
+void ma_seedrandom(s, seed)
+void * *s;
 long seed;
 {
   rstaterec *rs;
 
   if (*s == NULL) {
     rs = (rstaterec *)Malloc(sizeof(rstaterec));
-    *s = (Anyptr)rs;
+    *s = (void *)rs;
   } else
     rs = (rstaterec *)(*s);
   seedrand(rs, seed);
 }
 
 
-Void ma_initrandom(s)
-Anyptr *s;
+void ma_initrandom(s)
+void * *s;
 {
   rstaterec *rs;
 
   rs = (rstaterec *)Malloc(sizeof(rstaterec));
-  *s = (Anyptr)rs;
+  *s = (void *)rs;
   seedrand(rs, 0L);
 }
 
 
-Void ma_duprandom(d, s)
-Anyptr d, s;
+void ma_duprandom(d, s)
+void *d, *s;
 {
   rstaterec *rsd, *rss;
 
@@ -2537,7 +2537,7 @@ Anyptr d, s;
 
 
 double ma_urandom(s)
-Anyptr s;
+void * s;
 {
   long i;
   double v;
@@ -2558,7 +2558,7 @@ Anyptr s;
 
 
 double ma_rrandom(s, min, max)
-Anyptr s;
+void * s;
 double min, max;
 {
   if (max <= min)
@@ -2569,7 +2569,7 @@ double min, max;
 
 
 long ma_irandom(s, min, max)
-Anyptr s;
+void * s;
 long min, max;
 {
   long i, diff;
@@ -2594,7 +2594,7 @@ long min, max;
 
 
 double ma_nrandom(s, mean, sdev)
-Anyptr s;
+void * s;
 double mean, sdev;
 {
   double ma_Result, v1, v2, r, fac;
@@ -2626,7 +2626,7 @@ double mean, sdev;
 
 /* Non-seedable random number generator */
 
-static Void seedsysrand()
+static void seedsysrand()
 {
   seedrand(&sysrstaterec, 0L);
   sysrstate = &sysrstaterec;
@@ -2639,7 +2639,7 @@ long min, max;
 {
   if (!sysrstinit)
     seedsysrand();
-  return (ma_irandom((Anyptr)sysrstate, min, max));
+  return (ma_irandom((void *)sysrstate, min, max));
 }
 
 
@@ -2647,7 +2647,7 @@ double ma_rrand()
 {
   if (!sysrstinit)
     seedsysrand();
-  return (ma_urandom((Anyptr)sysrstate));
+  return (ma_urandom((void *)sysrstate));
 }
 
 
@@ -2656,7 +2656,7 @@ double min, max;
 {
   if (!sysrstinit)
     seedsysrand();
-  return (ma_rrandom((Anyptr)sysrstate, min, max));
+  return (ma_rrandom((void *)sysrstate, min, max));
 }
 
 
@@ -2665,7 +2665,7 @@ double mean, sdev;
 {
   if (!sysrstinit)
     seedsysrand();
-  return (ma_nrandom((Anyptr)sysrstate, mean, sdev));
+  return (ma_nrandom((void *)sysrstate, mean, sdev));
 }
 
 

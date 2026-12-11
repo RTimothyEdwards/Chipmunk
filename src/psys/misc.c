@@ -8,7 +8,7 @@
 #include <pwd.h>
 #endif
 
-Void misc_upc(Char *s)
+void misc_upc(char *s)
 {
   for (; *s; s++)
     if (islower(*s))
@@ -41,11 +41,11 @@ long esc, ior;
  * or, ~foo with foo's home directory, if foo is a recognised user.
  */
 
-Char *tilde_expand(s)
-Char *s;
+char *tilde_expand(s)
+char *s;
 {
-Char *name;
-Char *ret = NULL;
+char *name;
+char *ret = NULL;
 int len = 0;
 struct passwd *pw;
 
@@ -53,7 +53,7 @@ struct passwd *pw;
     if (strlen(s) > 1)
       len = strcspn(s+1, "/");
     if (len > 0) {
-      name = (Char *) Malloc(len + 1);
+      name = (char *) Malloc(len + 1);
       strncpy(name, s+1, len);
       name[len] = '\0';
       pw = getpwnam(name);
@@ -62,7 +62,7 @@ struct passwd *pw;
       pw = getpwuid( geteuid() );
     } 
     if (pw != NULL) {
-      ret = (Char *) Malloc(strlen(pw->pw_dir) + strlen(s) - len);
+      ret = (char *) Malloc(strlen(pw->pw_dir) + strlen(s) - len);
       strcpy(ret,pw->pw_dir);
       if (strlen(s) > len + 1)
         strcat(ret, s + len + 1);
@@ -78,14 +78,14 @@ struct passwd *pw;
 /* simple tilde expansion for platforms without usernames/password mechanisms.
  * replace a leading '~' with the value of the $HOME environment variable.
  */
-Char *tilde_expand(s)
-Char *s;
+char *tilde_expand(s)
+char *s;
 {
-Char *hp;
-Char *ret = NULL;
+char *hp;
+char *ret = NULL;
 
   if (*s == '~' && (hp = getenv("HOME")) != NULL) {
-    if ((ret = (Char *) Malloc(strlen(hp) + strlen(s))) != NULL) {
+    if ((ret = (char *) Malloc(strlen(hp) + strlen(s))) != NULL) {
       strcpy(ret, hp);
       if (strlen(s) > 1)
         strcat(ret, s + 1);

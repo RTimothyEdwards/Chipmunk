@@ -76,20 +76,20 @@
 typedef short log_zoomtab[5];
 typedef short log_rottab[8];
 
-vextern Const log_rottab log_rotxx;
-vextern Const log_rottab log_rotxy;
-vextern Const log_rottab log_rotyx;
-vextern Const log_rottab log_rotyy;
-vextern Const log_rottab log_irotxx;
-vextern Const log_rottab log_irotxy;
-vextern Const log_rottab log_irotyx;
-vextern Const log_rottab log_irotyy;
-vextern Const log_zoomtab zoomscales;
+vextern const log_rottab log_rotxx;
+vextern const log_rottab log_rotxy;
+vextern const log_rottab log_rotyx;
+vextern const log_rottab log_rotyy;
+vextern const log_rottab log_irotxx;
+vextern const log_rottab log_irotxy;
+vextern const log_rottab log_irotyx;
+vextern const log_rottab log_irotyy;
+vextern const log_zoomtab zoomscales;
 
-typedef Anyptr log_long;
+typedef void * log_long;
 
-typedef Char log_pac4[4];
-typedef Char log_pac8[8];
+typedef char log_pac4[4];
+typedef char log_pac8[8];
 
 typedef uchar log_procarray[log_million];
 typedef uchar log_uchararray[log_million + 1];
@@ -116,7 +116,7 @@ typedef union log_kflags {
 } log_kflags;
 
 typedef struct log_vectorrec {
-  Char vkind;
+  char vkind;
   schar numcoords, x1, y1;
   union {
     struct {
@@ -127,7 +127,7 @@ typedef struct log_vectorrec {
     } ;
     struct {
       uchar tsize, torg;
-      Char *sp;
+      char *sp;
     } ;
   } ;
 } log_vectorrec;
@@ -158,13 +158,13 @@ typedef struct log_kattrrec {
   union {
     struct {
       double r;
-      Char u[4];
+      char u[4];
     } ;
     struct {
       long i1, i2;
     } ;
-    Char *c;
-    Char *sp;
+    char *c;
+    char *sp;
     unsigned b : 1 ;
     struct {
       na_strlistrec *v;
@@ -185,8 +185,8 @@ typedef struct log_gattrrec {
     struct {
       long i1, i2;
     } ;
-    Char *c;
-    Char *sp;
+    char *c;
+    char *sp;
     unsigned b : 1 ; 
     short nv;
   } ;
@@ -214,7 +214,7 @@ typedef struct log_krec {
   uchar *proc;
   log_kattrrec *attr;
   struct log_tool *simtype;
-  Char name[9];
+  char name[9];
   uchar group;
   short dummy1, dummy2, numvects, numpins, numpnums, numattrs;
   log_kflags flag;
@@ -253,7 +253,7 @@ typedef struct log_nrec {
 } log_nrec;   /* Node */
 
 typedef struct log_sigrec {
-  Char *name;
+  char *name;
   unsigned f : 1, keep : 1, f5 : 1, f4 : 1, f3 : 1, f2 : 1, f1 : 1, f0 : 1;
   na_long temp;
   log_nrec *np;   /* Node value */
@@ -264,7 +264,7 @@ typedef log_sigrec log_sigrecs[log_million];
 typedef struct log_htrec {
   struct log_htrec *next;
   double time;
-  Anyptr val[log_million];   /*NEWFP shortreals*/
+  void * val[log_million];   /*NEWFP shortreals*/
 } log_htrec;   /* History timestep */
 
 typedef struct log_hnrec {
@@ -317,7 +317,7 @@ typedef struct log_grec {
 
 typedef struct log_lrec {
   short x, y, w;
-  Char name[log_lablen + 1];
+  char name[log_lablen + 1];
   unsigned f7 : 1, f6 : 1, f5 : 1, f4 : 1, f3 : 1, f2 : 1, f1 : 1, f0 : 1;
   struct log_lrec *next;
   na_long temp;
@@ -360,138 +360,138 @@ typedef enum {
 } log_actionkinds;
 
 typedef struct log_hooks {
-  Void (*hidecursor) PV();
-  Void (*hidecursorrect) PP((long x1, long y1, long x2, long y2));
-  Void (*unhidecursor) PV();
-  Void (*nodeconflict) PP((log_nrec *n));
-  Void (*gateconflict) PP((log_grec *g));
-  Void (*clearconflicts) PP((struct log_tool *tool));
-  Void (*setdimgate) PP((log_grec *g, int dim));
-  Void (*xform) PP((log_grec *g, short *x, short *y));
-  Void (*getsig) PP((Char *name, log_sigrec **sig));
-  Void (*report) PP((int num, Char *name));
-  Void (*alert) PV();
-  Void (*warning) PV();
-  Void (*working) PV();
-  Void (*message) PP((Char *msg));
-  Void (*vmessage) PP((Char *msg));
-  Void (*vmessageflag) PP((Char *msg, int b));
-  Void (*trace) PP((Char *msg));
-  Void (*dump) PP((Char *msg));
-  Void (*setdump) PP((Char *name));
-  Void (*closefiles) PV();
-  Void (*clearalpha) PV();
-  Void (*drawstr) PP((int x, int y, Char *s));
-  Void (*rightstr) PP((int x, int y, Char *s));
-  Void (*centerstr) PP((int x, int y, Char *s));
-  Void (*clip) PV();
-  Void (*remcursor) PV();
-  Void (*clearscreen) PV();
-  Void (*setmode) PP((Char *s));
-  Void (*getword) PP((Char *buf, Char *wrd));
-  Void (*getint) PP((Char *buf, long *i, long def));
-  Void (*getreal) PP((Char *buf, double *r, double def));
-  Void (*getbool) PP((Char *buf, boolean *b));
-  Void (*pen) PV();
-  Void (*pass) PV();
-  Void (*trykbd) PV();
-  Void (*scroll) PV();
-  Void (*trykbdscroll) PV();
-  Void (*inkey) PP((Char *ch));
-  Void (*udrawgate) PP((int x, int y, int g, int c));
-  Void (*gdrawgate) PP((int x, int y, int g, int c));
-  Void (*drawgate) PP((log_grec *g));
-  Void (*erasegate) PP((log_grec *g));
-  Void (*drawnode) PP((log_nrec *n, int c));
-  Void (*refresh) PV();   /*quietly refresh drawing area*/
-  Void (*refreshsoon) PV();
-  Void (*beginbottom) PV();
-  Void (*endbottom) PV();
-  Void (*beginerror) PV();
-  Void (*enderror) PV();
-  Void (*redraw) PV();   /*redraw drawing area*/
-  Void (*redrawscreen) PV();   /*redraw entire screen*/
-  Void (*change) PP((int pg));
-  Void (*newgate) PP((log_grec **g, int gt));
-  Void (*copygate) PP((log_grec *old, log_grec **g));
-  Void (*disposegate) PP((log_grec **g));
-  Void (*newnode) PP((log_nrec **n, int st));
-  Void (*copynode) PP((log_nrec *old, log_nrec **n));
-  Void (*disposenode) PP((log_nrec **n));
-  Void (*switchnode) PP((log_nrec **n, log_nrec *n2));
-  Void (*dumpnodes) PV();
-  Void (*readlnpass) PP((Char *s, int mode));
-  Void (*clearfunc) PV();
-  Void (*refrfunc) PV();
-  Void (*assertfunc) PP((Char *name));
-  Void (*findobject) PP((int x, int y));
-  Void (*findwire) PP((int x, int y));
-  Void (*deletehw) PP((log_hwrec *hw));
-  Void (*deletevw) PP((log_vwrec *vw));
-  Void (*disconnectgate) PP((log_grec *g));
-  Void (*deletegate) PP((log_grec *g));
-  Void (*addhw) PP((int x1, int x2, int y));
-  Void (*addvw) PP((int x, int y1, int y2));
-  Void (*connectgate) PP((log_grec *g, boolean *success));
-  Void (*waitnear) PV();
-  Void (*addgate) PP((int x, int y, int gtype));
-  Void (*uaddgate) PP((int x, int y, int gtype));
-  Void (*getgate) PP((Char *name, short *gtype));
-  Void (*realunit) PP((double r, int p, Char *u, Char *s));
-  Void (*realunit2) PP((double r, int p, Char *u, Char *s));
-  Void (*addlabel) PP((log_lrec **l, Char *s));
-  Void (*getcolor) PP((Char *name, short *val, int def));
-  Void (*setcmap) PP((int n, int r, int g, int b));
-  Void (*parselabel)
-       PP((na_strlistrec **lbl, short *numattrs, log_kattrrec **attr));
-  Void (*editattrs)
-       PP((log_gattrrec *gattr, int numattrs, log_kattrrec *kattr,
-	   na_strlistrec *lbl, Char *name, Void (*proc) PV(),
-	   Void (*chproc) PV(), Void (*relproc) PV()));
-  Void (*newattrs)
-       PP((log_gattrrec **gattr, int numattrs, log_kattrrec *kattr));
-  Void (*disposeattrs)
-       PP((log_gattrrec **gattr, int numattrs, log_kattrrec *kattr));
-  Void (*copyattrs) PP((log_gattrrec **gattr, log_gattrrec *oldattr,
-			int numattrs, log_kattrrec *kattr));
-  Void (*initscreen) PV();
-  Void (*clearshowalpha) PV();
-  Void (*setupregion) PP((log_regrec **r, int pagenum));
-  Void (*stamp) PP((long *i));
-  Void (*noclip) PV();
+  void (*hidecursor) (void);
+  void (*hidecursorrect) (long x1, long y1, long x2, long y2);
+  void (*unhidecursor) (void);
+  void (*nodeconflict) (log_nrec *n);
+  void (*gateconflict) (log_grec *g);
+  void (*clearconflicts) (struct log_tool *tool);
+  void (*setdimgate) (log_grec *g, int dim);
+  void (*xform) (log_grec *g, short *x, short *y);
+  void (*getsig) (char *name, log_sigrec **sig);
+  void (*report) (int num, char *name);
+  void (*alert) (void);
+  void (*warning) (void);
+  void (*working) (void);
+  void (*message) (char *msg);
+  void (*vmessage) (char *msg);
+  void (*vmessageflag) (char *msg, int b);
+  void (*trace) (char *msg);
+  void (*dump) (char *msg);
+  void (*setdump) (char *name);
+  void (*closefiles) (void);
+  void (*clearalpha) (void);
+  void (*drawstr) (int x, int y, char *s);
+  void (*rightstr) (int x, int y, char *s);
+  void (*centerstr) (int x, int y, char *s);
+  void (*clip) (void);
+  void (*remcursor) (void);
+  void (*clearscreen) (void);
+  void (*setmode) (char *s);
+  void (*getword) (char *buf, char *wrd);
+  void (*getint) (char *buf, long *i, long def);
+  void (*getreal) (char *buf, double *r, double def);
+  void (*getbool) (char *buf, boolean *b);
+  void (*pen) (void);
+  void (*pass) (void);
+  void (*trykbd) (void);
+  void (*scroll) (void);
+  void (*trykbdscroll) (void);
+  void (*inkey) (char *ch);
+  void (*udrawgate) (int x, int y, int g, int c);
+  void (*gdrawgate) (int x, int y, int g, int c);
+  void (*drawgate) (log_grec *g);
+  void (*erasegate) (log_grec *g);
+  void (*drawnode) (log_nrec *n, int c);
+  void (*refresh) (void);   /*quietly refresh drawing area*/
+  void (*refreshsoon) (void);
+  void (*beginbottom) (void);
+  void (*endbottom) (void);
+  void (*beginerror) (void);
+  void (*enderror) (void);
+  void (*redraw) (void);   /*redraw drawing area*/
+  void (*redrawscreen) (void);   /*redraw entire screen*/
+  void (*change) (int pg);
+  void (*newgate) (log_grec **g, int gt);
+  void (*copygate) (log_grec *old, log_grec **g);
+  void (*disposegate) (log_grec **g);
+  void (*newnode) (log_nrec **n, int st);
+  void (*copynode) (log_nrec *old, log_nrec **n);
+  void (*disposenode) (log_nrec **n);
+  void (*switchnode) (log_nrec **n, log_nrec *n2);
+  void (*dumpnodes) (void);
+  void (*readlnpass) (char *s, int mode);
+  void (*clearfunc) (void);
+  void (*refrfunc) (void);
+  void (*assertfunc) (char *name);
+  void (*findobject) (int x, int y);
+  void (*findwire) (int x, int y);
+  void (*deletehw) (log_hwrec *hw);
+  void (*deletevw) (log_vwrec *vw);
+  void (*disconnectgate) (log_grec *g);
+  void (*deletegate) (log_grec *g);
+  void (*addhw) (int x1, int x2, int y);
+  void (*addvw) (int x, int y1, int y2);
+  void (*connectgate) (log_grec *g, boolean *success);
+  void (*waitnear) (void);
+  void (*addgate) (int x, int y, int gtype);
+  void (*uaddgate) (int x, int y, int gtype);
+  void (*getgate) (char *name, short *gtype);
+  void (*realunit) (double r, int p, char *u, char *s);
+  void (*realunit2) (double r, int p, char *u, char *s);
+  void (*addlabel) (log_lrec **l, char *s);
+  void (*getcolor) (char *name, short *val, int def);
+  void (*setcmap) (int n, int r, int g, int b);
+  void (*parselabel)
+       (na_strlistrec **lbl, short *numattrs, log_kattrrec **attr);
+  void (*editattrs)
+       (log_gattrrec *gattr, int numattrs, log_kattrrec *kattr,
+	   na_strlistrec *lbl, char *name, void (*proc) (void),
+	   void (*chproc) (void), void (*relproc) (void));
+  void (*newattrs)
+       (log_gattrrec **gattr, int numattrs, log_kattrrec *kattr);
+  void (*disposeattrs)
+       (log_gattrrec **gattr, int numattrs, log_kattrrec *kattr);
+  void (*copyattrs) (log_gattrrec **gattr, log_gattrrec *oldattr,
+			int numattrs, log_kattrrec *kattr);
+  void (*initscreen) (void);
+  void (*clearshowalpha) (void);
+  void (*setupregion) (log_regrec **r, int pagenum);
+  void (*stamp) (long *i);
+  void (*noclip) (void);
 } log_hooks;
 
 typedef struct log_hook2 {
-  Void (*getnodeval) PP((log_nrec *n, double *val, Char *opts));
-  Void (*solderat) PP((int x, int y));
-  Void (*unsolderwires) PP((log_hwrec *hw, log_vwrec *vw));
-  Void (*settofrom) PP((log_grec **g, Char *name));
-  Void (*findattrnum) PP((log_krec *k, Char *name, Char *kinds, short *num));
-  Void (*findattrname) PP((log_krec *k, int num, Char *name));
-  Void (*findpinnum) PP((log_krec *k, Char *name, short *num));
-  Void (*findpinname) PP((log_krec *k, int num, Char *name));
-  Void (*setgattr) PP((log_grec *g, int num, Char *value));
-  Void (*setnattr) PP((log_nrec *n, int num, Char *value));
-  Void (*findpointmarker) PP((log_krec *k, int num, short *x, short *y));
-  Void (*findboxmarker)
-       PP((log_krec *k, int num, short *x1, short *y1, short *x2, short *y2));
-  Void (*send_general) PP((struct log_tool *sim, Char *act));
-  Void (*send_gennode) PP((log_nrec *n, Char *act));
-  Void (*send_genkind) PP((log_krec *k, Char *act));
-  Void (*send_gengate) PP((log_grec *g, Char *act));
-  Void (*send_all) PP((Char *act));
-  Void (*send_allnodes) PP((Char *act));
-  Void (*send_allkinds) PP((Char *act));
-  Void (*send_allgates) PP((Char *act));
-  Void (*addlabelat) PP((int x, int y, Char *s));
-  Void (*addboxat) PP((int x1, int y1, int x2, int y2));
-  Void (*plainxform) PP((log_grec *g, short *x, short *y));
-  Void (*findattrnum2) PP((int numattrs, log_kattrrec *kattr,
-			   na_strlistrec *lbl, Char *name, Char *kinds,
-			   short *num));
-  Void (*findattrname2) PP((int numattrs, log_kattrrec *kattr,
-			    na_strlistrec *lbl, int num, Char *name));
-  Void (*showpinname) PP((log_grec *g, int i, int c, Char *name));
+  void (*getnodeval) (log_nrec *n, double *val, char *opts);
+  void (*solderat) (int x, int y);
+  void (*unsolderwires) (log_hwrec *hw, log_vwrec *vw);
+  void (*settofrom) (log_grec **g, char *name);
+  void (*findattrnum) (log_krec *k, char *name, char *kinds, short *num);
+  void (*findattrname) (log_krec *k, int num, char *name);
+  void (*findpinnum) (log_krec *k, char *name, short *num);
+  void (*findpinname) (log_krec *k, int num, char *name);
+  void (*setgattr) (log_grec *g, int num, char *value);
+  void (*setnattr) (log_nrec *n, int num, char *value);
+  void (*findpointmarker) (log_krec *k, int num, short *x, short *y);
+  void (*findboxmarker)
+       (log_krec *k, int num, short *x1, short *y1, short *x2, short *y2);
+  void (*send_general) (struct log_tool *sim, char *act);
+  void (*send_gennode) (log_nrec *n, char *act);
+  void (*send_genkind) (log_krec *k, char *act);
+  void (*send_gengate) (log_grec *g, char *act);
+  void (*send_all) (char *act);
+  void (*send_allnodes) (char *act);
+  void (*send_allkinds) (char *act);
+  void (*send_allgates) (char *act);
+  void (*addlabelat) (int x, int y, char *s);
+  void (*addboxat) (int x1, int y1, int x2, int y2);
+  void (*plainxform) (log_grec *g, short *x, short *y);
+  void (*findattrnum2) (int numattrs, log_kattrrec *kattr,
+			   na_strlistrec *lbl, char *name, char *kinds,
+			   short *num);
+  void (*findattrname2) (int numattrs, log_kattrrec *kattr,
+			    na_strlistrec *lbl, int num, char *name);
+  void (*showpinname) (log_grec *g, int i, int c, char *name);
 } log_hook2;
 
 typedef struct log_colorrec {
@@ -512,7 +512,7 @@ typedef struct log_action {
   boolean actflag, actflag2;
   FILE **actfile;
   struct log_tool *acttool;
-  Char *actstr;
+  char *actstr;
   double actval, actval2, actval3;
   log_gattrrec *actgattr;
   log_kattrrec *actkattr;
@@ -537,8 +537,8 @@ typedef struct log_action {
   short scale, hscale;
   long xoff, yoff;   /* screen_x := grid_x * scale - xoff */
 
-  Char func[17];
-  Char *funcarg;
+  char func[17];
+  char *funcarg;
 
   log_grec *neargate;
   log_lrec *nearlabel;
@@ -596,7 +596,7 @@ typedef struct log_action {
 
   long rndseed;   /* Seed for RAND function */
 
-  Char *homedirname;
+  char *homedirname;
 
   enum {
     log_host_log, log_host_loged, log_host_3, log_host_4
@@ -626,15 +626,15 @@ typedef struct log_action {
   log_vwrec *probevwire;
   long actx2, acty2;
   na_quadword actq1, actq2;
-  Char genfunc[17];
+  char genfunc[17];
   long runstamp;
 } log_action;
 
 typedef struct log_tool {
-  Char name[17];
-  Void (*proc) PP((log_action *act));
-  Char *fname, *comment;
-  Char *shortname;
+  char name[17];
+  void (*proc) (log_action *act);
+  char *fname, *comment;
+  char *shortname;
   unsigned ready : 1, simulator : 1, keep : 1, nostatus : 1, tstepflag : 1;
   uchar simtype;
   double nexttstep;

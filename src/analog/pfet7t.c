@@ -90,7 +90,7 @@ typedef struct ICPfet {
 /****************************************************************************/
 
 
-Local boolean Pfetconsts(Inst)
+static boolean Pfetconsts(Inst)
 log_grec *Inst;
 
 {
@@ -169,7 +169,7 @@ log_grec *Inst;
 /****************************************************************************/
 
 
-Local Void Ex_PFET7T(act)
+static void Ex_PFET7T(act)
 Analog_32_action *act;
 {
   log_grec *WITH;
@@ -418,7 +418,7 @@ Analog_32_action *act;
 /*          Procedure To Supply Current  Out of a Cell To Current Meters    */
 /****************************************************************************/
 
-Local Void Iin_PFET7T(act)
+static void Iin_PFET7T(act)
 Analog_32_action *act;
 {
   AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr;
@@ -572,14 +572,14 @@ Analog_32_action *act;
 }  /*Iin_PFET7T*/
 
 
-Local Void GetCnf_Pfet7T(NewIC)
+static void GetCnf_Pfet7T(NewIC)
 ICPfet *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICPfet *WITH;
-  Char *STR1;
+  char *STR1;
 
   WITH = NewIC;
   do {
@@ -651,7 +651,7 @@ ICPfet *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-Local Void initlib_PFET7T(act)
+static void initlib_PFET7T(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -679,12 +679,12 @@ Analog_32_action *act;
   NewIC->InitMuOffset = 1.0;
   NewIC->InitQssOffset = 0;
   GetCnf_Pfet7T(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*PFET7T_Initlib*/
 
 
-Local boolean Pfetcheck(Inst, Attrnum)
+static boolean Pfetcheck(Inst, Attrnum)
 log_grec *Inst;
 long Attrnum;
 {
@@ -778,7 +778,7 @@ long Attrnum;
 }
 
 
-Local Void Attr_Pfet7T(act)
+static void Attr_Pfet7T(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -801,7 +801,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_Pfet7T(act)
+static void Newgate_Pfet7T(act)
 Analog_32_action *act;
 {
   PfetConst *PfetVar;
@@ -816,7 +816,7 @@ Analog_32_action *act;
   PfetVar->TauCgd = 0.0;
   PfetVar->TauCgs = 0.0;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)PfetVar;
+  A_Gate->InstVar = (void *)PfetVar;
   AnaCapInit(act->inst);   /*6*/
   WITH = act->inst;
   WITH->attr[N_Wdrawn - 1].r = ICptr->InitWdrawn;   /**/
@@ -852,7 +852,7 @@ Analog_32_action *act;
   Pfetconsts(WITH);
 }
 
-Local Void Copygate_Pfet7T(act)
+static void Copygate_Pfet7T(act)
 Analog_32_action *act;
 {
   PfetConst *PfetVar, *Old_Pfetvar;
@@ -863,11 +863,11 @@ Analog_32_action *act;
   PfetVar = (PfetConst *)Malloc(sizeof(PfetConst));
   *PfetVar = *Old_Pfetvar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)PfetVar;
+  A_Gate->InstVar = (void *)PfetVar;
   AnaCapCopy(act->inst);   /*6*/
 }
 
-Local Void Dispose_Pfet7T(act)
+static void Dispose_Pfet7T(act)
 Analog_32_action *act;
 {
   PfetConst *PfetVar;
@@ -879,7 +879,7 @@ Analog_32_action *act;
   AnaCapDispose(act->inst);   /*7*/
 }
 
-Local Void Readgate_Pfet7T(act)
+static void Readgate_Pfet7T(act)
 Analog_32_action *act;
 {
   PfetConst *PfetVar;
@@ -932,18 +932,18 @@ Analog_32_action *act;
   PfetVar->TauCgs = 0.0;
 }
 
-Local Void Probe_Pfet7T(act)
+static void Probe_Pfet7T(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
   AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr;
   double Node1, Node2, Node3, Pin1, Pin2, Pin3, d1, d2;
-  Char Name2[256], Name3[256];
+  char Name2[256], Name3[256];
   log_grec *WITH;
-  Char STR1[18];
-  Char STR2[14];
-  Char STR3[256];
-  Char STR4[256];
+  char STR1[18];
+  char STR2[14];
+  char STR3[256];
+  char STR4[256];
 
   WITH = act->inst;
   A_Gate = (Anainstlist *)WITH->info;
@@ -1003,7 +1003,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Update_Pfet7T(act)
+static void Update_Pfet7T(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
@@ -1031,7 +1031,7 @@ Analog_32_action *act;
 /*==========================================================================*/
 
 
-Void Log_PFET7T_INITLIB_32(act)
+void Log_PFET7T_INITLIB_32(act)
 Analog_32_action *act;
 {
   /*Main Procedure*/

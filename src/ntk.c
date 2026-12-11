@@ -63,15 +63,15 @@ typedef enum {
 
 
 typedef struct transrec {
-  Char name[82];
-  Char kind;
+  char name[82];
+  char kind;
   signed char strength;
   struct transrec *next;
 } transrec;
 
 typedef struct cellrec {
-  Char name[82], cname[82];
-  Char fname[256];
+  char name[82], cname[82];
+  char fname[256];
   na_strlist *port;
   long ccount;
   unsigned loaded : 1, complain1 : 1;
@@ -79,39 +79,39 @@ typedef struct cellrec {
 } cellrec;
 
 typedef struct primrec {
-  Char name[82], cname[82];
+  char name[82], cname[82];
   long ccount;
   struct primrec *next;
 } primrec;
 
 
-Static transrec *transbase, *savetransbase;
-Static cellrec *cellbase, *savecellbase;
-Static primrec *primbase, *saveprimbase;
-Static na_strlist *filebase, *filecellbase;
-Static boolean autotop, maincell;
-Static long default_size, default_strength;
-Static na_strlist *saveglobals, *saveorphans, *saveignored, *saveprims,
+static transrec *transbase, *savetransbase;
+static cellrec *cellbase, *savecellbase;
+static primrec *primbase, *saveprimbase;
+static na_strlist *filebase, *filecellbase;
+static boolean autotop, maincell;
+static long default_size, default_strength;
+static na_strlist *saveglobals, *saveorphans, *saveignored, *saveprims,
 		  *savetrans, *savelibdirs, *ports, *globals, *orphans,
 		  *ignored, *prims, *trans, *libdirs, *notfoundlist,
 		  *wignlist;
-Static log_grec *gtempl;
-Static log_brec *mybox;
-Static topnesskind topness, savetopness;
-Static boolean john_L_mode, savejohn;
-Static short identifycolor, nodecount;
-Static Char *filename, *cellname;
-Static Char nodeprefix[11];
+static log_grec *gtempl;
+static log_brec *mybox;
+static topnesskind topness, savetopness;
+static boolean john_L_mode, savejohn;
+static short identifycolor, nodecount;
+static char *filename, *cellname;
+static char nodeprefix[11];
 
 
 
 
 
-Static na_strlist *strlist_find_r(l1, wrd_)
+static na_strlist *strlist_find_r(l1, wrd_)
 na_strlist *l1;
-Char *wrd_;
+char *wrd_;
 {
-  Char wrd[256];
+  char wrd[256];
 
   strcpy(wrd, wrd_);
   while (l1 != NULL && !re_compare(wrd, l1->s))
@@ -125,12 +125,12 @@ Char *wrd_;
 
 
 
-Static boolean tryreset(f, fn)
+static boolean tryreset(f, fn)
 FILE **f;
-Char *fn;
+char *fn;
 {
   na_strlist *l1;
-  Char buf[256];
+  char buf[256];
   boolean found;
 
   if (strlist_find(notfoundlist, fn) != NULL) {
@@ -173,12 +173,12 @@ struct LOC_Log_logntk_proc {
 } ;
 
 
-Local Void message(s_, LINK)
-Char *s_;
+static void message(s_, LINK)
+char *s_;
 struct LOC_Log_logntk_proc *LINK;
 {
-  Char s[256];
-  Char STR1[256];
+  char s[256];
+  char STR1[256];
 
   strcpy(s, s_);
   sprintf(STR1, "LOGNTK:  %s", s);
@@ -186,12 +186,12 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void emessage(s_, LINK)
-Char *s_;
+static void emessage(s_, LINK)
+char *s_;
 struct LOC_Log_logntk_proc *LINK;
 {
-  Char s[256];
-  Char STR1[256];
+  char s[256];
+  char STR1[256];
 
   strcpy(s, s_);
   sprintf(STR1, "LOGNTK:  %s", s);
@@ -200,12 +200,12 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void vmessage(s_, LINK)
-Char *s_;
+static void vmessage(s_, LINK)
+char *s_;
 struct LOC_Log_logntk_proc *LINK;
 {
-  Char s[256];
-  Char STR1[256];
+  char s[256];
+  char STR1[256];
 
   strcpy(s, s_);
   sprintf(STR1, "LOGNTK:  %s", s);
@@ -213,11 +213,11 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void addlabel(s_, LINK)
-Char *s_;
+static void addlabel(s_, LINK)
+char *s_;
 struct LOC_Log_logntk_proc *LINK;
 {
-  Char s[256];
+  char s[256];
   log_lrec *l1;
 
   strcpy(s, s_);
@@ -225,16 +225,16 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void getword(buf, w, LINK)
-Char *buf, *w;
+static void getword(buf, w, LINK)
+char *buf, *w;
 struct LOC_Log_logntk_proc *LINK;
 {
   (*LINK->act->hook.getword)(buf, w);   /*converts to upper case*/
 }
 
 
-Local Void getint(buf, i, def, LINK)
-Char *buf;
+static void getint(buf, i, def, LINK)
+char *buf;
 long *i, def;
 struct LOC_Log_logntk_proc *LINK;
 {
@@ -242,13 +242,13 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void readstrlist(buf, l1, LINK)
-Char *buf;
+static void readstrlist(buf, l1, LINK)
+char *buf;
 na_strlist **l1;
 struct LOC_Log_logntk_proc *LINK;
 {
   na_strlist *l2;
-  Char arg[256];
+  char arg[256];
 
   do {
     strword(buf, arg);
@@ -258,13 +258,13 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void readstrlista(buf, l1, LINK)
-Char *buf;
+static void readstrlista(buf, l1, LINK)
+char *buf;
 na_strlist **l1;
 struct LOC_Log_logntk_proc *LINK;
 {
   na_strlist *l2;
-  Char arg[256];
+  char arg[256];
 
   do {
     strword(buf, arg);
@@ -276,14 +276,14 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void readstrlistr(buf, l1, named, LINK)
-Char *buf;
+static void readstrlistr(buf, l1, named, LINK)
+char *buf;
 na_strlist **l1;
 boolean named;
 struct LOC_Log_logntk_proc *LINK;
 {
   na_strlist *l2;
-  Char arg[256], rex[256];
+  char arg[256], rex[256];
 
   do {
     strword(buf, arg);
@@ -292,16 +292,16 @@ struct LOC_Log_logntk_proc *LINK;
       if (strlist_find(*l1, rex) == NULL) {
 	l2 = strlist_append(l1, rex);
 	if (named)
-	  *(Char **)((Char **)(&l2->value)) = strdup(arg);
+	  *(char **)((char **)(&l2->value)) = strdup(arg);
       }
     }
   } while (*buf != '\0');
 }
 
 
-Local Void addcell(c1, name, cname, fname, LINK)
+static void addcell(c1, name, cname, fname, LINK)
 cellrec **c1;
-Char *name, *cname, *fname;
+char *name, *cname, *fname;
 struct LOC_Log_logntk_proc *LINK;
 {
   *c1 = (cellrec *)Malloc(sizeof(cellrec));
@@ -316,19 +316,19 @@ struct LOC_Log_logntk_proc *LINK;
   cellbase = *c1;
 }
 
-Local Void docommand(buf1_, buf_, complain, LINK)
-Char *buf1_, *buf_;
+static void docommand(buf1_, buf_, complain, LINK)
+char *buf1_, *buf_;
 boolean complain;
 struct LOC_Log_logntk_proc *LINK;
 {
-  Char buf1[256], buf[256], buf2[256], buf3[256];
+  char buf1[256], buf[256], buf2[256], buf3[256];
   cellrec *c1;
   transrec *t1;
   primrec *p1;
   na_strlist *l1;
   long i;
-  Char STR1[256];
-  Char STR3[256];
+  char STR1[256];
+  char STR3[256];
 
   strcpy(buf1, buf1_);
   strcpy(buf, buf_);
@@ -453,15 +453,15 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void namenode(n, LINK)
+static void namenode(n, LINK)
 log_nrec *n;
 struct LOC_Log_logntk_proc *LINK;
 {
-  Char buf[256], buf2[256];
+  char buf[256], buf2[256];
   na_strlist *l1;
   long i, FORLIM;
 
-  if ((Char *)n->temp != NULL)
+  if ((char *)n->temp != NULL)
     return;
   *buf = '\0';
   *buf2 = '\0';
@@ -475,11 +475,11 @@ struct LOC_Log_logntk_proc *LINK;
     }
   }
   if (*buf2 != '\0') {
-    *(Char **)((Char **)(&n->temp)) = strdup(buf2);
+    *(char **)((char **)(&n->temp)) = strdup(buf2);
     return;
   }
   if (*buf != '\0') {
-    *(Char **)((Char **)(&n->temp)) = strdup(buf);
+    *(char **)((char **)(&n->temp)) = strdup(buf);
     return;
   }
   nodecount++;
@@ -493,22 +493,22 @@ struct LOC_Log_logntk_proc *LINK;
 /* p2c: logntk.text, line 408:
  * Note: Using % for possibly-negative arguments [317] */
   }
-  *(Char **)((Char **)(&n->temp)) = strdup(buf);
+  *(char **)((char **)(&n->temp)) = strdup(buf);
 }
 
 
-Local boolean trynamegate(g, LINK)
+static boolean trynamegate(g, LINK)
 log_grec *g;
 struct LOC_Log_logntk_proc *LINK;
 {
-  Char name[256];
+  char name[256];
 
-  if ((Char *)g->temp != NULL)
+  if ((char *)g->temp != NULL)
     return true;
   else {
     gateinstname(name, g);
     if (*name != '\0') {
-      *(Char **)((Char **)(&g->temp)) = strdup(name);
+      *(char **)((char **)(&g->temp)) = strdup(name);
       return true;
     } else
       return false;
@@ -516,7 +516,7 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void namecellgates(c, LINK)
+static void namecellgates(c, LINK)
 cellrec *c;
 struct LOC_Log_logntk_proc *LINK;
 {
@@ -525,8 +525,8 @@ struct LOC_Log_logntk_proc *LINK;
   long lastn, laste, lasts, lastw;
   short *pnumlist;
   short i;
-  Char STR1[256];
-  Char STR3[256];
+  char STR1[256];
+  char STR3[256];
 
   g = LINK->act->gbase[LINK->act->curpage - 1];
   while (g != NULL) {
@@ -534,7 +534,7 @@ struct LOC_Log_logntk_proc *LINK;
       if (!trynamegate(g, LINK)) {
 	c->ccount++;
 	sprintf(STR3, "%s%ld", c->cname, c->ccount);
-	*(Char **)((Char **)(&g->temp)) = strdup(STR3);
+	*(char **)((char **)(&g->temp)) = strdup(STR3);
       }
       portlist = (log_nrec **)Malloc(g->kind->numpins * sizeof(log_nrec *));
       pnumlist = NULL;
@@ -550,15 +550,15 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void nameprimgates(p, LINK)
+static void nameprimgates(p, LINK)
 primrec *p;
 struct LOC_Log_logntk_proc *LINK;
 {
-  Char buf[256];
+  char buf[256];
   log_grec *g;
   short i;
   long pos, last;
-  Char STR3[256];
+  char STR3[256];
   short FORLIM;
 
   g = LINK->act->gbase[LINK->act->curpage - 1];
@@ -572,7 +572,7 @@ struct LOC_Log_logntk_proc *LINK;
 	}
 	p->ccount++;
 	sprintf(STR3, "%s_%ld", buf, p->ccount);
-	*(Char **)((Char **)(&g->temp)) = strdup(STR3);
+	*(char **)((char **)(&g->temp)) = strdup(STR3);
       }
       FORLIM = g->kind->numpins;
       for (i = 0; i < FORLIM; i++)
@@ -583,17 +583,17 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void prolog(args_, bp, LINK)
-Char *args_;
+static void prolog(args_, bp, LINK)
+char *args_;
 log_brec *bp;
 struct LOC_Log_logntk_proc *LINK;
 {
-  Char args[256];
+  char args[256];
   log_lrec *lb1;
   cellrec *c;
   transrec *t;
   primrec *p;
-  Char buf[256], buf2[256];
+  char buf[256], buf2[256];
   log_nrec **portlist;
   na_strlist *l1;
   long i, tcount, lastn, laste, lasts, lastw;
@@ -601,8 +601,8 @@ struct LOC_Log_logntk_proc *LINK;
   short *pnumlist;
   log_nrec *n;
   log_grec *g;
-  Char STR1[256];
-  Char STR3[256];
+  char STR1[256];
+  char STR3[256];
   long FORLIM;
 
   strcpy(args, args_);
@@ -674,11 +674,11 @@ struct LOC_Log_logntk_proc *LINK;
 	    examinetemplate(g, portlist, (long)g->kind->numpins, true,
 			    &pnumlist, &lastn, &laste, &lasts, &lastw);
 	    for (i = 0; i < lastw; i++) {
-	      if ((Char *)portlist[i]->temp != NULL)
+	      if ((char *)portlist[i]->temp != NULL)
 		emessage("Template has pins shorted together", LINK);
 	      else {
 		namenode(portlist[i], LINK);
-		l1 = strlist_append(&ports, (Char *)portlist[i]->temp);
+		l1 = strlist_append(&ports, (char *)portlist[i]->temp);
 	      }
 	    }
 	    Free(portlist);
@@ -714,7 +714,7 @@ struct LOC_Log_logntk_proc *LINK;
       if (t != NULL) {
 	tcount++;
 	sprintf(STR3, "Transistor-#%ld", tcount);
-	*(Char **)((Char **)(&g->temp)) = strdup(STR3);
+	*(char **)((char **)(&g->temp)) = strdup(STR3);
 	FORLIM = g->kind->numpins;
 	for (i = 0; i < FORLIM; i++)
 	  namenode(g->pin[i], LINK);
@@ -739,7 +739,7 @@ struct LOC_Log_logntk_proc *LINK;
       LINK->act->actflag = false;
       (*LINK->act->hook2->send_gengate)(g, "CONSTPINS");
       if (LINK->act->actstrlist != NULL || LINK->act->actflag) {
-	if ((Char *)g->temp == NULL &&
+	if ((char *)g->temp == NULL &&
 	    strlist_find_r(orphans, g->kind->name) == NULL &&
 	    strlist_find_r(ignored, g->kind->name) == NULL)
 	      /*suppress "gate was ignored" message*/
@@ -750,7 +750,7 @@ struct LOC_Log_logntk_proc *LINK;
 	  if (pnum != 0) {
 	    n = (log_nrec *)l1->value;
 	    namenode(n, LINK);
-	    *(Char **)((Char **)(&g->pin[pnum - 1]->temp)) = strdup((Char *)n->temp);
+	    *(char **)((char **)(&g->pin[pnum - 1]->temp)) = strdup((char *)n->temp);
 	  }
 	  l1 = l1->next;
 	}
@@ -763,16 +763,16 @@ struct LOC_Log_logntk_proc *LINK;
     return;
   n = LINK->act->nbase;
   while (n != NULL) {
-    if ((Char *)n->temp != NULL &&
-	strlist_find_r(globals, (Char *)n->temp) != NULL &&
-	strlist_cifind(ports, (Char *)n->temp) == NULL)
-      l1 = strlist_append(&ports, (Char *)n->temp);
+    if ((char *)n->temp != NULL &&
+	strlist_find_r(globals, (char *)n->temp) != NULL &&
+	strlist_cifind(ports, (char *)n->temp) == NULL)
+      l1 = strlist_append(&ports, (char *)n->temp);
     n = n->next;
   }
 }
 
 
-Local Void epilog(LINK)
+static void epilog(LINK)
 struct LOC_Log_logntk_proc *LINK;
 {
   cellrec *c;
@@ -783,12 +783,12 @@ struct LOC_Log_logntk_proc *LINK;
 
   n = LINK->act->nbase;
   while (n != NULL) {
-    strdispose((Char **)((Char **)(&n->temp)));
+    strdispose((char **)((char **)(&n->temp)));
     n = n->next;
   }
   g = LINK->act->gbase[LINK->act->curpage - 1];
   while (g != NULL) {
-    strdispose((Char **)((Char **)(&g->temp)));
+    strdispose((char **)((char **)(&g->temp)));
     g = g->next;
   }
   c = cellbase;
@@ -835,13 +835,13 @@ struct LOC_Log_logntk_proc *LINK;
 
 
 
-Local Void addbogusname(newcmd, newthing, LINK)
-Char *newcmd, *newthing;
+static void addbogusname(newcmd, newthing, LINK)
+char *newcmd, *newthing;
 struct LOC_Log_logntk_proc *LINK;
 {
   log_lrec *l1;
-  Char cmd[256], args[256];
-  Char STR2[256];
+  char cmd[256], args[256];
+  char STR2[256];
 
   l1 = LINK->act->lbase[LINK->act->curpage - 1];
   while (l1 != NULL && !(commandlabel(l1, cmd, args) &&
@@ -854,7 +854,7 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local na_strlist *mydefndirectory(pg, LINK)
+static na_strlist *mydefndirectory(pg, LINK)
 short pg;
 struct LOC_Log_logntk_proc *LINK;
 {
@@ -881,16 +881,16 @@ struct LOC_dologntk {
 struct LOC_readcells {
   struct LOC_dologntk *LINK;
   FILE *f2;
-  Char s[256], s2[256], name[256];
+  char s[256], s2[256], name[256];
 } ;
 
-Local Void readcellfile(fn, LINK)
-Char *fn;
+static void readcellfile(fn, LINK)
+char *fn;
 struct LOC_readcells *LINK;
 {
   na_strlist *l1;
   boolean done, copying;
-  Char *TEMP;
+  char *TEMP;
 
   if (strlist_find(filebase, fn) != NULL)
     return;
@@ -940,7 +940,7 @@ struct LOC_readcells *LINK;
   }
 }
 
-Local Void readcells(LINK)
+static void readcells(LINK)
 struct LOC_dologntk *LINK;
 {
   struct LOC_readcells V;
@@ -948,11 +948,11 @@ struct LOC_dologntk *LINK;
   cellrec *c;
   na_strlist *p, *l1;
   boolean found;
-  Char STR1[256];
-  Char STR2[256];
-  Char STR3[256];
-  Char STR4[256];
-  Char *TEMP;
+  char STR1[256];
+  char STR2[256];
+  char STR3[256];
+  char STR4[256];
+  char *TEMP;
 
   V.LINK = LINK;
   V.f2 = NULL;
@@ -1056,8 +1056,8 @@ struct LOC_writefile {
   long linelen;
 } ;
 
-Local Void writeword(w, LINK)
-Char *w;
+static void writeword(w, LINK)
+char *w;
 struct LOC_writefile *LINK;
 {
   if (LINK->linelen + strlen(w) > 78) {
@@ -1068,7 +1068,7 @@ struct LOC_writefile *LINK;
   LINK->linelen += strlen(w) + 1;
 }
 
-Local Void writefile(LINK)
+static void writefile(LINK)
 struct LOC_dologntk *LINK;
 {
   struct LOC_writefile V;
@@ -1078,15 +1078,15 @@ struct LOC_dologntk *LINK;
   cellrec *c;
   primrec *p;
   na_strlist *havedone, *l1;
-  Char s[256], w[256], ginstname[256];
+  char s[256], w[256], ginstname[256];
   log_nrec **portlist;
   long lastn, laste, lasts, lastw;
   short *pnumlist;
   boolean handled;
   long i, j;
-  Char STR1[256], STR2[256];
-  Char STR3[110];
-  Char STR4[112];
+  char STR1[256], STR2[256];
+  char STR3[110];
+  char STR4[112];
   long FORLIM;
 
   V.LINK = LINK;
@@ -1142,10 +1142,10 @@ struct LOC_dologntk *LINK;
   havedone = NULL;
   n = LINK->LINK->act->nbase;
   while (n != NULL) {
-    if ((Char *)n->temp != NULL &&
-	strlist_cifind(havedone, (Char *)n->temp) == NULL &&
-	(maincell || strlist_cifind(ports, (Char *)n->temp) == NULL))
-      l1 = strlist_add(&havedone, (Char *)n->temp);
+    if ((char *)n->temp != NULL &&
+	strlist_cifind(havedone, (char *)n->temp) == NULL &&
+	(maincell || strlist_cifind(ports, (char *)n->temp) == NULL))
+      l1 = strlist_add(&havedone, (char *)n->temp);
     n = n->next;
   }
   l1 = havedone;
@@ -1189,16 +1189,16 @@ struct LOC_dologntk *LINK;
 	if ( g->kind->numpins == 3)
 	  {
 	    fprintf(LINK->outf, "%c %ld %s %s %s ;\n",
-		    tolower(t->kind), i, (Char *)g->pin[0]->temp,
-		    (Char *)g->pin[2]->temp, (Char *)g->pin[1]->temp);
+		    tolower(t->kind), i, (char *)g->pin[0]->temp,
+		    (char *)g->pin[2]->temp, (char *)g->pin[1]->temp);
 	    handled = true;
 	  } 
 	else 
 	  {
 	    fprintf(LINK->outf, "%c %ld %s %s %s %s ;\n",
-		    tolower(t->kind), i, (Char *)g->pin[0]->temp,
-		    (Char *)g->pin[2]->temp,(Char *)g->pin[1]->temp, 
-		    (Char *)g->pin[3]->temp );
+		    tolower(t->kind), i, (char *)g->pin[0]->temp,
+		    (char *)g->pin[2]->temp,(char *)g->pin[1]->temp, 
+		    (char *)g->pin[3]->temp );
 	    handled = true;
 	  }
 	handled = true;
@@ -1210,7 +1210,7 @@ struct LOC_dologntk *LINK;
 	putc('h', LINK->outf);
 	V.linelen = 1;
 	writeword(c->cname, &V);
-	writeword((Char *)g->temp, &V);
+	writeword((char *)g->temp, &V);
 	portlist = (log_nrec **)Malloc(g->kind->numpins * sizeof(log_nrec *));
 	pnumlist = NULL;
 	examinetemplate(g, portlist, (long)g->kind->numpins, isgenericinstgate(g),
@@ -1221,12 +1221,12 @@ struct LOC_dologntk *LINK;
 	  if (strlist_find_r(globals, l1->s) == NULL) {
 	    i++;
 	    if (i <= lastw) {
-	      if ((Char *)portlist[i - 1]->temp == NULL) {
+	      if ((char *)portlist[i - 1]->temp == NULL) {
 		sprintf(STR1, "Internal error: node on %s was never named",
-			(Char *)g->temp);
+			(char *)g->temp);
 		emessage(STR1, LINK->LINK);
 	      } else
-		writeword((Char *)portlist[i - 1]->temp, &V);
+		writeword((char *)portlist[i - 1]->temp, &V);
 	    }
 	  } else {
 	    j = 1;
@@ -1235,8 +1235,8 @@ struct LOC_dologntk *LINK;
 		    strcicmp(LINK->LINK->act->signaltab[j - 1].name, l1->s) != 0))
 	      j++;
 	    if (j <= LINK->LINK->act->lastsignal &&
-		(Char *)LINK->LINK->act->signaltab[j - 1].np->temp != NULL)
-	      writeword((Char *)LINK->LINK->act->signaltab[j - 1].np->temp,
+		(char *)LINK->LINK->act->signaltab[j - 1].np->temp != NULL)
+	      writeword((char *)LINK->LINK->act->signaltab[j - 1].np->temp,
 			&V);
 	    else
 	      writeword(l1->s, &V);
@@ -1285,10 +1285,10 @@ struct LOC_dologntk *LINK;
 	putc('h', LINK->outf);
 	V.linelen = 1;
 	writeword(s, &V);
-	writeword((Char *)g->temp, &V);
+	writeword((char *)g->temp, &V);
 	FORLIM = g->kind->numpins;
 	for (i = 0; i < FORLIM; i++)
-	  writeword((Char *)g->pin[i]->temp, &V);
+	  writeword((char *)g->pin[i]->temp, &V);
 	fprintf(LINK->outf, " ;\n");
 	handled = true;
       }
@@ -1325,12 +1325,12 @@ struct LOC_dologntk *LINK;
   fprintf(LINK->outf, " ;\n");
 }
 
-Local Void showports(LINK)
+static void showports(LINK)
 struct LOC_dologntk *LINK;
 {
-  Char buf[256];
+  char buf[256];
   na_strlist *l1;
-  Char STR1[256];
+  char STR1[256];
 
   strcpy(buf, "Using port list:");
   l1 = ports;
@@ -1343,18 +1343,18 @@ struct LOC_dologntk *LINK;
 }
 
 
-Local Void dologntk(args_, LINK)
-Char *args_;
+static void dologntk(args_, LINK)
+char *args_;
 struct LOC_Log_logntk_proc *LINK;
 {
   struct LOC_dologntk V;
-  Char args[256];
+  char args[256];
   na_strlist *l1, *defndir, *argslist;
   log_nrec *n1;   /*pointer to "node" record*/
   log_grec *g1;   /*pointer to "gate instance" record*/
   log_krec *k1;   /*pointer to "gate kind" record*/
-  Char STR1[256], STR2[256];
-  Char STR3[256];
+  char STR1[256], STR2[256];
+  char STR3[256];
 
   V.LINK = LINK;
   strcpy(args, args_);
@@ -1366,7 +1366,7 @@ struct LOC_Log_logntk_proc *LINK;
     l1 = strlist_find_r(argslist, defndir->s);
     if (argslist == NULL || l1 != NULL) {
       if (l1 != NULL)
-	strdispose((Char **)((Char **)(&l1->value)));
+	strdispose((char **)((char **)(&l1->value)));
       prolog(defndir->s, (log_brec *)defndir->value, LINK);
       autotop = false;
       if (*filename == '\0' && strcmp(cellname, main_name)) {
@@ -1434,10 +1434,10 @@ struct LOC_Log_logntk_proc *LINK;
   }
   l1 = argslist;
   while (l1 != NULL) {
-    if ((Char *)l1->value != NULL) {
-      sprintf(STR2, "Unable to find cell %s", (Char *)l1->value);
+    if ((char *)l1->value != NULL) {
+      sprintf(STR2, "Unable to find cell %s", (char *)l1->value);
       message(STR2, LINK);
-      strdispose((Char **)((Char **)(&l1->value)));
+      strdispose((char **)((char **)(&l1->value)));
     }
     l1 = l1->next;
   }
@@ -1447,12 +1447,12 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void probecommand(LINK)
+static void probecommand(LINK)
 struct LOC_Log_logntk_proc *LINK;
 {
   na_strlist *defndir, *l1, *curdef;
   boolean exitflag, boxed;
-  Char buf[256], obuf[256], temp[256];
+  char buf[256], obuf[256], temp[256];
   log_grec *probegate, *redgate, *g;
   log_nrec *probenode, *rednode;
   log_brec *curbox;
@@ -1561,23 +1561,23 @@ struct LOC_Log_logntk_proc *LINK;
 	  "Gate:                                   Node:                                 ");
 	strcpy(temp, "---");
 	if (probegate != NULL) {
-	  if ((Char *)probegate->temp == NULL) {
+	  if ((char *)probegate->temp == NULL) {
 	    if (probegate == gtempl)
 	      strcpy(temp, "(template)");
 	    else
 	      strcpy(temp, "(unnamed)");
 	  } else
-	    strcpy(temp, (Char *)(probegate->temp));
+	    strcpy(temp, (char *)(probegate->temp));
 	}
 	if (strlen(temp) > 30)
 	  temp[30] = '\0';
 	strmove(strlen(temp), temp, 1, buf, 7);
 	strcpy(temp, "---");
 	if (probenode != NULL) {
-	  if ((Char *)probenode->temp == NULL)
+	  if ((char *)probenode->temp == NULL)
 	    strcpy(temp, "(unnamed)");
 	  else
-	    strcpy(temp, (Char *)(probenode->temp));
+	    strcpy(temp, (char *)(probenode->temp));
 	}
 	if (strlen(temp) > 30)
 	  temp[30] = '\0';
@@ -1596,17 +1596,17 @@ struct LOC_Log_logntk_proc *LINK;
 }
 
 
-Local Void identifycommand(args_, LINK)
-Char *args_;
+static void identifycommand(args_, LINK)
+char *args_;
 struct LOC_Log_logntk_proc *LINK;
 {
-  Char args[256];
+  char args[256];
   na_strlist *defndir, *arglist, *argl;
-  Char buf[256];
+  char buf[256];
   log_grec *g;
   log_nrec *n;
   boolean first;
-  Char STR1[256];
+  char STR1[256];
 
   strcpy(args, args_);
   (*LINK->act->hook.clearfunc)();
@@ -1624,11 +1624,11 @@ struct LOC_Log_logntk_proc *LINK;
     while (argl != NULL) {
       strcpy(buf, argl->s);
       g = LINK->act->gbase[LINK->act->curpage - 1];
-      while (g != NULL && (!gateinbox(mybox, g) || (Char *)g->temp == NULL ||
-			   strcicmp((Char *)g->temp, buf) != 0))
+      while (g != NULL && (!gateinbox(mybox, g) || (char *)g->temp == NULL ||
+			   strcicmp((char *)g->temp, buf) != 0))
 	g = g->next;
       if (g != NULL) {
-	sprintf(STR1, "Identifying gate %s", (Char *)g->temp);
+	sprintf(STR1, "Identifying gate %s", (char *)g->temp);
 	vmessage(STR1, LINK);
 	argl->value = (na_long)1;
 	(*LINK->act->hook.clip)();
@@ -1636,11 +1636,11 @@ struct LOC_Log_logntk_proc *LINK;
 	(*LINK->act->hook.noclip)();
       } else {
 	n = LINK->act->nbase;
-	while (n != NULL && ((Char *)n->temp == NULL ||
-			     strcicmp((Char *)n->temp, buf) != 0))
+	while (n != NULL && ((char *)n->temp == NULL ||
+			     strcicmp((char *)n->temp, buf) != 0))
 	  n = n->next;
 	if (n != NULL) {
-	  sprintf(STR1, "Identifying node %s", (Char *)n->temp);
+	  sprintf(STR1, "Identifying node %s", (char *)n->temp);
 	  vmessage(STR1, LINK);
 	  argl->value = (na_long)1;
 	  (*LINK->act->hook.clip)();
@@ -1668,13 +1668,13 @@ struct LOC_Log_logntk_proc *LINK;
 
 
 
-Void Log_logntk_proc(act_)
+void Log_logntk_proc(act_)
 log_action *act_;
 {
   struct LOC_Log_logntk_proc V;
   long esc, ior;
   log_action *WITH;
-  Char STR1[256];
+  char STR1[256];
 
 
   V.act = act_;
@@ -1687,9 +1687,9 @@ log_action *act_;
     strcpy(WITH->acttool->shortname, "LOGNTK");   /*this is my brief name*/
     if (*WITH->acttool->comment == '\0')   /*this is my long name*/
       strcpy(WITH->acttool->comment, "LOG-to-NTK converter");
-    filename = (Char *)Malloc(256);
+    filename = (char *)Malloc(256);
     *filename = '\0';
-    cellname = (Char *)Malloc(256);
+    cellname = (char *)Malloc(256);
     *cellname = '\0';
     ports = NULL;
     globals = NULL;

@@ -23,16 +23,16 @@
 
 
 
-extern Void re_compile PP((Char *ex, Char *rex, Char *chars));
-extern Void re_cicompile PP((Char *ex, Char *rex, Char *chars));
-extern Void re_dump PP((Char *rex));
-extern Void re_search PP((Char *s, Char *rex, long *pos, long *last, long dir));
-extern boolean re_compare PP((Char *s, Char *rex));
-extern Void re_replace PP((Char *s, Char *rex, Char *rpl, long *pos,
-			   long *last));
-extern boolean re_matchstr PP((Char *s, Char *pat));
-extern boolean re_matchsubstr PP((Char *s, Char *pat, long start, long *last));
-extern Void re_grepl PP((Char *s, Char *pat, Char *rpl));
+extern void re_compile (char *ex, char *rex, char *chars);
+extern void re_cicompile (char *ex, char *rex, char *chars);
+extern void re_dump (char *rex);
+extern void re_search (char *s, char *rex, long *pos, long *last, long dir);
+extern boolean re_compare (char *s, char *rex);
+extern void re_replace (char *s, char *rex, char *rpl, long *pos,
+			   long *last);
+extern boolean re_matchstr (char *s, char *pat);
+extern boolean re_matchsubstr (char *s, char *pat, long start, long *last);
+extern void re_grepl (char *s, char *pat, char *rpl);
 
 
 

@@ -23,15 +23,15 @@
 #else
 # define vextern extern
 #endif
-extern Void send_command PP((int select_code, int command));
-extern char my_address PP((int select_code));
-extern boolean active_controller PP((int select_code));
-extern boolean system_controller PP((int select_code));
-extern char addr_to_talk PP((long device));
-extern char addr_to_listen PP((long device));
-extern char set_to_talk PP((long device));
-extern char set_to_listen PP((long device));
-extern boolean end_set PP((int select_code));
+extern void send_command (int select_code, int command);
+extern char my_address (int select_code);
+extern boolean active_controller (int select_code);
+extern boolean system_controller (int select_code);
+extern char addr_to_talk (long device);
+extern char addr_to_listen (long device);
+extern char set_to_talk (long device);
+extern char set_to_listen (long device);
+extern boolean end_set (int select_code);
 
 
 

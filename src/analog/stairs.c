@@ -71,7 +71,7 @@ typedef struct ICStairs {
 
 
 
-Local Void Switchfill(Inst, Erase)
+static void Switchfill(Inst, Erase)
 log_grec *Inst;
 boolean Erase;
 {
@@ -96,7 +96,7 @@ boolean Erase;
   (*AnaLogglobals->hook.unhidecursor)();
 }
 
-Local Void Limitfill(Inst, Limitflag, Erase)
+static void Limitfill(Inst, Limitflag, Erase)
 log_grec *Inst;
 boolean Limitflag, Erase;
 {
@@ -123,7 +123,7 @@ boolean Limitflag, Erase;
 
 
 
-Local double Stairmaker(Inst, Ftime, First)
+static double Stairmaker(Inst, Ftime, First)
 log_grec *Inst;
 double Ftime;
 boolean First;
@@ -180,7 +180,7 @@ boolean First;
 /*            Procedure To Simulate Cell In Algorithm                        */
 /****************************************************************************/
 
-Local Void Ex_Stairs(act)
+static void Ex_Stairs(act)
 Analog_32_action *act;
 {
   /*Stairserent*/
@@ -243,7 +243,7 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-Local Void Iin_Stairs(act)
+static void Iin_Stairs(act)
 Analog_32_action *act;
 {
   /*Stairserent*/
@@ -302,14 +302,14 @@ Analog_32_action *act;
   }
 }  /*Iin_Stairs*/
 
-Local Void GetCnf_Stairs(NewIC)
+static void GetCnf_Stairs(NewIC)
 ICStairs *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICStairs *WITH;
-  Char *STR1;
+  char *STR1;
 
   WITH = NewIC;
   do {
@@ -397,7 +397,7 @@ ICStairs *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-Local Void initlib_Stairs(act)
+static void initlib_Stairs(act)
 Analog_32_action *act;
 {
   /*Stairserent*/
@@ -425,12 +425,12 @@ Analog_32_action *act;
   NewIC->ICtTrantime = AnaDtmax * 2;
   NewIC->ICtRdelay = 0.0;
   GetCnf_Stairs(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*Stairs_Initlib*/
 
 
-Local boolean Stairscheck(Inst, Attrnum)
+static boolean Stairscheck(Inst, Attrnum)
 log_grec *Inst;
 long Attrnum;
 {
@@ -491,7 +491,7 @@ long Attrnum;
 
 
 
-Local Void Attr_Stairs(act)
+static void Attr_Stairs(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -504,7 +504,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_Stairs(act)
+static void Newgate_Stairs(act)
 Analog_32_action *act;
 {
   StairsConst *StairsVar;
@@ -527,7 +527,7 @@ Analog_32_action *act;
   StairsVar->OldLimit = false;
   StairsVar->NewLimit = false;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)StairsVar;
+  A_Gate->InstVar = (void *)StairsVar;
   AnaCapInit(act->inst);
   WITH = act->inst;
   WITH->attr[N_Freeze - 1].b = ICptr->ICFreeze;
@@ -545,7 +545,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Copygate_Stairs(act)
+static void Copygate_Stairs(act)
 Analog_32_action *act;
 {
   StairsConst *StairsVar, *Old_Stairsvar;
@@ -556,12 +556,12 @@ Analog_32_action *act;
   StairsVar = (StairsConst *)Malloc(sizeof(StairsConst));
   *StairsVar = *Old_Stairsvar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)StairsVar;
+  A_Gate->InstVar = (void *)StairsVar;
   AnaCapCopy(act->inst);
 }
 
 
-Local Void Dispose_Stairs(act)
+static void Dispose_Stairs(act)
 Analog_32_action *act;
 {
   StairsConst *StairsVar;
@@ -573,13 +573,13 @@ Analog_32_action *act;
   AnaCapDispose(act->inst);   /*7*/
 }
 
-Local Void Readgate_Stairs(act)
+static void Readgate_Stairs(act)
 Analog_32_action *act;
 {
   StairsConst *StairsVar;
   Anainstlist *A_Gate;
   log_grec *WITH1;
-  Char STR1[256];
+  char STR1[256];
 
   AnaCapattrread((long)Cstart, act->inst);   /*Read capacitors*/
   A_Gate = (Anainstlist *)act->inst->info;
@@ -606,7 +606,7 @@ Analog_32_action *act;
   StairsVar->Reset_Freeze = (*STR1 == 'T' || *STR1 == 't');
 }
 
-Local Void Writegate_Stairs(act)
+static void Writegate_Stairs(act)
 Analog_32_action *act;
 {
   StairsConst *StairsVar;
@@ -630,7 +630,7 @@ Analog_32_action *act;
 
 
 
-Local Void Reset_Stairs(act)
+static void Reset_Stairs(act)
 Analog_32_action *act;
 {
   StairsConst *StairsVar;
@@ -651,7 +651,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Set_Stairs(act)
+static void Set_Stairs(act)
 Analog_32_action *act;
 {
   StairsConst *StairsVar;
@@ -664,7 +664,7 @@ Analog_32_action *act;
   StairsVar->Reset_Freeze = act->inst->attr[N_Freeze - 1].b;
 }
 
-Local Void Clear_Stairs(act)
+static void Clear_Stairs(act)
 Analog_32_action *act;
 {
   StairsConst *StairsVar;
@@ -681,7 +681,7 @@ Analog_32_action *act;
   StairsVar->Reset_Freeze = ICptr->ICFreeze;
 }
 
-Local Void PreUpdate_Stairs(act)
+static void PreUpdate_Stairs(act)
 Analog_32_action *act;
 {
   StairsConst *StairsVar;
@@ -700,7 +700,7 @@ Analog_32_action *act;
   StairsVar->NewLimit = (fabs(VPin1 - VPin2 - StairsVar->Videal) > 0.1);
 }
 
-Local Void Update_Stairs(act)
+static void Update_Stairs(act)
 Analog_32_action *act;
 {
   StairsConst *StairsVar;
@@ -717,7 +717,7 @@ Analog_32_action *act;
     StairsVar->Timez += AnaDtlast;
 }
 
-Local Void Display_Stairs(act)
+static void Display_Stairs(act)
 Analog_32_action *act;
 {
   StairsConst *StairsVar;
@@ -750,7 +750,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Touch_Stairs(act)
+static void Touch_Stairs(act)
 Analog_32_action *act;
 {
   log_action *WITH;
@@ -767,7 +767,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Erase_Stairs(Inst)
+static void Erase_Stairs(Inst)
 log_grec *Inst;
 {
   StairsConst *StairsVar;
@@ -779,7 +779,7 @@ log_grec *Inst;
   Limitfill(Inst, StairsVar->Limit, true);
 }
 
-Local Void Refresh_Stairs(Inst)
+static void Refresh_Stairs(Inst)
 log_grec *Inst;
 {
   StairsConst *StairsVar;
@@ -791,7 +791,7 @@ log_grec *Inst;
   Limitfill(Inst, StairsVar->Limit, false);
 }
 
-Local Void Probe_Stairs(act)
+static void Probe_Stairs(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
@@ -799,8 +799,8 @@ Analog_32_action *act;
   AnaExt_rec *Node1Ptr, *Node2Ptr;
   double Node1, Node2, Pin1, Pin2, d;
   log_grec *WITH;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
 
   WITH = act->inst;
   A_Gate = (Anainstlist *)WITH->info;
@@ -840,7 +840,7 @@ $End$*/
 /*=============================================================================*/
 
 
-Void Log_stairs_initlib_32(act)
+void Log_stairs_initlib_32(act)
 Analog_32_action *act;
 {
   /*Main Procedure*/

@@ -29,32 +29,32 @@
 /*Max used string index (used for tables)*/
 /*Used in sorting lists*/
 
-typedef Char pstr_StrBuf[];
+typedef char pstr_StrBuf[];
 
-typedef Char *pstr_StrAdr[];
+typedef char *pstr_StrAdr[];
 
 typedef struct pstr_Buffer {
-    Char *bufp;
+    char *bufp;
     long bufsiz, buflen;
-    Char **adrp;
+    char **adrp;
     long adrsiz, adrlen;
 } pstr_Buffer;
 
 
 
-extern Void pstr_NewPAC PP((Char **bufp, long siz));
-extern Void pstr_NewBuffer PP((pstr_Buffer *buf, long bsiz, long adsiz));
-extern Void pstr_ClearBuffer PP((pstr_Buffer *buf));
-extern Char *pstr_StringAt PP((pstr_Buffer *buf, long index));
-extern boolean pstr_StringAtPut PP((pstr_Buffer *buf, long index, Char *st));
-extern Void pstr_StringDelete PP((pstr_Buffer *buf, long index));
-extern Void pstr_CopyBuffer PP((pstr_Buffer *src, pstr_Buffer *dest));
-extern long pstr_LookUp PP((pstr_Buffer buf, Char *name));
-extern boolean pstr_GetValue PP((pstr_Buffer buf, Char *name, Char **value));
-extern boolean pstr_PutValue PP((pstr_Buffer *buf, Char *name, Char *value));
-extern Void pstr_SortBuffer PP((pstr_Buffer *buf, long recsize, long max,
-				_PROCEDURE proc));
-extern Void pstr_NullSwapProc PP((long i, long j));
+extern void pstr_NewPAC (char **bufp, long siz);
+extern void pstr_NewBuffer (pstr_Buffer *buf, long bsiz, long adsiz);
+extern void pstr_ClearBuffer (pstr_Buffer *buf);
+extern char *pstr_StringAt (pstr_Buffer *buf, long index);
+extern boolean pstr_StringAtPut (pstr_Buffer *buf, long index, char *st);
+extern void pstr_StringDelete (pstr_Buffer *buf, long index);
+extern void pstr_CopyBuffer (pstr_Buffer *src, pstr_Buffer *dest);
+extern long pstr_LookUp (pstr_Buffer buf, char *name);
+extern boolean pstr_GetValue (pstr_Buffer buf, char *name, char **value);
+extern boolean pstr_PutValue (pstr_Buffer *buf, char *name, char *value);
+extern void pstr_SortBuffer (pstr_Buffer *buf, long recsize, long max,
+				_PROCEDURE proc);
+extern void pstr_NullSwapProc (long i, long j);
 
 
 

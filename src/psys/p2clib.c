@@ -27,7 +27,7 @@ int bigendian;
 
 long EXCP_LINE;    /* Used by Pascal workstation system */
 
-Anyptr __MallocTemp__;
+void * __MallocTemp__;
 
 __p2c_jmp_buf *__top_jb;
 
@@ -389,7 +389,7 @@ FILE *f;
 
 /* Read a packed array of characters from a file. */
 
-Void P_readpaoc(f, s, len)
+void P_readpaoc(f, s, len)
 FILE *f;
 char *s;
 int len;
@@ -411,7 +411,7 @@ int len;
 	ungetc(ch, f);
 }
 
-Void P_readlnpaoc(f, s, len)
+void P_readlnpaoc(f, s, len)
 FILE *f;
 char *s;
 int len;
@@ -451,12 +451,12 @@ FILE *f;
 
 /* Use packed array of char for a file name. */
 
-Char *P_trimname(fn, len)
-register Char *fn;
+char *P_trimname(fn, len)
+register char *fn;
 register int len;
 {
-    static Char fnbuf[256];
-    register Char *cp = fnbuf;
+    static char fnbuf[256];
+    register char *cp = fnbuf;
     
     while (--len >= 0 && *fn && !isspace(*fn))
 	*cp++ = *fn++;
@@ -719,7 +719,7 @@ register long *s;
 
 int P_getcmdline(l, h, line)
 int l, h;
-Char *line;
+char *line;
 {
     int i, len;
     char *s;
@@ -738,7 +738,7 @@ Char *line;
     return len;
 }
 
-Void TimeStamp(Day, Month, Year, Hour, Min, Sec)
+void TimeStamp(Day, Month, Year, Hour, Min, Sec)
 int *Day, *Month, *Year, *Hour, *Min, *Sec;
 {
 #ifndef NO_TIME
@@ -763,7 +763,7 @@ int *Day, *Month, *Year, *Hour, *Min, *Sec;
 
 /* SUN Berkeley Pascal extensions */
 
-Void P_sun_argv(s, len, n)
+void P_sun_argv(s, len, n)
 register char *s;
 register int len, n;
 {

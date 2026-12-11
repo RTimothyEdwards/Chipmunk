@@ -47,7 +47,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 #define newci_findprocedure  findprocedure
-extern boolean findprocedure PP((Char *name, Void (**start)()));
+extern boolean findprocedure (char *name, void (**start)());
 
 
 /*$ if debugging $
@@ -72,13 +72,13 @@ typedef tlist ttable[(long)log_one - (long)log_none + 1];
 typedef long histcolortabletype[12];
 
 
-static Const ttable bcomb = {
+static const ttable bcomb = {
   { log_none, log_zero, log_one },
   { log_zero, log_zero, log_one },
   { log_one, log_one, log_one }
 };
 
-static Const histcolortabletype histcolortable = {
+static const histcolortabletype histcolortable = {
   log_cyan, log_orange, log_yellow, log_pink, log_green, log_red, log_white,
   log_mred, log_lgray, log_dcyan, log_dyellow, log_dred
 };
@@ -86,19 +86,19 @@ static Const histcolortabletype histcolortable = {
 
 
 
-Static long rndseed, newsystime, oldsystime, stabtime, resetcounter;
-Static log_sigrec *vddsig, *gndsig, *resetsig;
-Static boolean isstable, stabilizing, passready, maketimebid;
-Static double nexttimebid;
-Static boolean noprogloaded;
-Static log_krec *kbase_16;
+static long rndseed, newsystime, oldsystime, stabtime, resetcounter;
+static log_sigrec *vddsig, *gndsig, *resetsig;
+static boolean isstable, stabilizing, passready, maketimebid;
+static double nexttimebid;
+static boolean noprogloaded;
+static log_krec *kbase_16;
 
-Static na_strlistrec *diglbl;
-Static short dignumattrs;
-Static log_kattrrec *digkattr;
-Static log_gattrrec *diggattr;
+static na_strlistrec *diglbl;
+static short dignumattrs;
+static log_kattrrec *digkattr;
+static log_gattrrec *diggattr;
 
-Static short backgrcolor, ledoncolor, ledoffcolor, scopecolor, scopescancolor;
+static short backgrcolor, ledoncolor, ledoffcolor, scopecolor, scopescancolor;
 
 
 
@@ -108,7 +108,7 @@ Static short backgrcolor, ledoncolor, ledoffcolor, scopecolor, scopescancolor;
 /* The following routines are exported so that users' gates can use them. */
 
 
-Static Void log_16_input(lact, n, v)
+static void log_16_input(lact, n, v)
 log_action *lact;
 log_nrec *n;
 log_16_value *v;
@@ -121,7 +121,7 @@ log_16_value *v;
 
 
 
-Static Void log_16_output(lact, n, v)
+static void log_16_output(lact, n, v)
 log_action *lact;
 log_nrec *n;
 log_16_value v;
@@ -139,7 +139,7 @@ log_16_value v;
 
 
 
-Static Void log_16_ocoutput(lact, n, v)
+static void log_16_ocoutput(lact, n, v)
 log_action *lact;
 log_nrec *n;
 log_16_value v;
@@ -157,7 +157,7 @@ log_16_value v;
 
 
 
-Static Void getpointmark(num, defx, defy, x, y)
+static void getpointmark(num, defx, defy, x, y)
 short num, defx, defy, *x, *y;
 {
   log_action *WITH;
@@ -174,7 +174,7 @@ short num, defx, defy, *x, *y;
 
 
 
-Static Void log_16_led(lact, x, y, v)
+static void log_16_led(lact, x, y, v)
 log_action *lact;
 short x, y;
 log_16_value v;
@@ -201,7 +201,7 @@ log_16_value v;
 
 
 
-Static Void log_16_eraled(lact, x, y)
+static void log_16_eraled(lact, x, y)
 log_action *lact;
 short x, y;
 {
@@ -214,13 +214,13 @@ short x, y;
 
 
 
-Static Void log_16_plotled(lact, x, y, v)
+static void log_16_plotled(lact, x, y, v)
 log_action *lact;
 short x, y;
 log_16_value v;
 {
   na_strlistrec *l1;
-  Char STR2[256];
+  char STR2[256];
 
   if (v == log_none)
     return;
@@ -247,7 +247,7 @@ log_16_value v;
 /* The following routines control LOG's standard non-GDL gates. */
 
 
-Void Log_16_ledgate(act)
+void Log_16_ledgate(act)
 log_16_action *act;
 {
   nodeinfo *pin1;
@@ -293,7 +293,7 @@ log_16_action *act;
 
 
 
-Void Log_16_ledgate2(act)
+void Log_16_ledgate2(act)
 log_16_action *act;
 {
   long i;
@@ -358,7 +358,7 @@ log_16_action *act;
 
 
 
-Void Log_16_clock(act)
+void Log_16_clock(act)
 log_16_action *act;
 {
   log_action *WITH;
@@ -497,27 +497,27 @@ log_16_action *act;
 
 
 
-Static Void makeconstpin(act, num, val)
+static void makeconstpin(act, num, val)
 log_16_action *act;
 long num;
 boolean val;
 {
   na_strlistrec *l1;
-  Char STR1[256];
+  char STR1[256];
 
   if (act->lact->actgate->pin[num - 1]->ref <= 1)
     return;
   sprintf(STR1, "%ld", num);
   l1 = strlist_append(&act->lact->actstrlist, STR1);
   if (val)
-    l1->value = (Anyptr)vddsig->np;
+    l1->value = (void *)vddsig->np;
   else
-    l1->value = (Anyptr)gndsig->np;
+    l1->value = (void *)gndsig->np;
 }
 
 
 
-Void Log_16_switch(act)
+void Log_16_switch(act)
 log_16_action *act;
 {
   short xx, yy;
@@ -569,7 +569,7 @@ log_16_action *act;
 
 
 
-Void Log_16_pulse(act)
+void Log_16_pulse(act)
 log_16_action *act;
 {
   log_action *WITH;
@@ -591,7 +591,7 @@ log_16_action *act;
 
 
 
-Void Log_16_break(act)
+void Log_16_break(act)
 log_16_action *act;
 {
   log_action *WITH;
@@ -617,7 +617,7 @@ log_16_action *act;
 
 
 
-Void Log_16_scope(act)
+void Log_16_scope(act)
 log_16_action *act;
 {
   boolean flag;
@@ -744,11 +744,11 @@ struct LOC_Log_16_7seg {
   na_strlistrec *l1;
 } ;
 
-Local Void plotline(x1, y1, x2, y2, LINK)
+static void plotline(x1, y1, x2, y2, LINK)
 short x1, y1, x2, y2;
 struct LOC_Log_16_7seg *LINK;
 {
-  Char STR2[256];
+  char STR2[256];
 
   sprintf(STR2, "line %d %d %d %d", x1, y1, x2, y2);
   LINK->l1 = strlist_append(&LINK->act->lact->actstrlist, STR2);
@@ -756,7 +756,7 @@ struct LOC_Log_16_7seg *LINK;
 
 
 
-Void Log_16_7seg(act_)
+void Log_16_7seg(act_)
 log_16_action *act_;
 {
   struct LOC_Log_16_7seg V;
@@ -878,7 +878,7 @@ log_16_action *act_;
 
 
 
-Void Log_16_keypad(act)
+void Log_16_keypad(act)
 log_16_action *act;
 {
   short x1, y1, n;
@@ -1000,7 +1000,7 @@ log_16_action *act;
 /* The following routines run the digital simulation. */
 
 
-Static short digglowcol(n, nonecolor)
+static short digglowcol(n, nonecolor)
 log_nrec *n;
 short nonecolor;
 {
@@ -1026,7 +1026,7 @@ short nonecolor;
 }
 
 
-Static boolean digtrigger(n)
+static boolean digtrigger(n)
 log_nrec *n;
 {
   boolean Result;
@@ -1041,7 +1041,7 @@ log_nrec *n;
 
 
 
-Static Void callallgates(kind)
+static void callallgates(kind)
 log_16_actionkinds kind;
 {
   short pg;
@@ -1069,7 +1069,7 @@ log_16_actionkinds kind;
 
 
 
-Static Void callkind(kind)
+static void callkind(kind)
 log_16_actionkinds kind;
 {
   kindinfo *ki;
@@ -1090,7 +1090,7 @@ log_16_actionkinds kind;
 
 
 
-Static Void callallkinds(kind)
+static void callallkinds(kind)
 log_16_actionkinds kind;
 {
   kindinfo *ki;
@@ -1111,7 +1111,7 @@ log_16_actionkinds kind;
 
 
 
-Static Void pass_16(act)
+static void pass_16(act)
 log_16_action *act;
 {
   short pg;
@@ -1178,7 +1178,7 @@ log_16_action *act;
 
 
 
-Static Void tstep_16(act)
+static void tstep_16(act)
 log_16_action *act;
 {
   log_nrec *n;
@@ -1214,7 +1214,7 @@ log_16_action *act;
 /* The following procedures are exported for the LOGSIMA module to use. */
 
 
-Void log_16_conf(act, n)
+void log_16_conf(act, n)
 log_16_action *act;
 log_nrec *n;
 {
@@ -1222,10 +1222,10 @@ log_nrec *n;
 }
 
 
-Void log_16_noprog(act)
+void log_16_noprog(act)
 log_16_action *act;
 {
-  Char STR1[44];
+  char STR1[44];
 
   if (!noprogloaded) {
     sprintf(STR1, "No program loaded for digital gate %s",
@@ -1236,7 +1236,7 @@ log_16_action *act;
 }
 
 
-Static Void nullkindproc(act)
+static void nullkindproc(act)
 log_16_action *act;
 {
   /* ignore all calls */
@@ -1250,10 +1250,10 @@ log_16_action *act;
 /* This procedure runs the "status" screen. */
 
 
-Static Void status_16(flag)
+static void status_16(flag)
 boolean *flag;
 {
-  Char s[256];
+  char s[256];
   log_action *WITH;
 
   WITH = logsima_action.lact;
@@ -1272,7 +1272,7 @@ boolean *flag;
 /* These routines handle the simtype 16 interface to LOG. */
 
 
-Static Void parseicommand(lact)
+static void parseicommand(lact)
 log_action *lact;
 {
   boolean flag;
@@ -1315,7 +1315,7 @@ log_action *lact;
 }
 
 
-Static Void parsecommand(lact)
+static void parsecommand(lact)
 log_action *lact;
 {
   log_action *WITH;
@@ -1328,7 +1328,7 @@ log_action *lact;
 }
 
 
-Static Char *log_actionkinds_NAMES[] = {
+static char *log_actionkinds_NAMES[] = {
   "ACT_INIT", "ACT_ENDINIT", "ACT_EXIT", "ACT_CLEARMSG", "ACT_STATUS",
   "ACT_CNF", "ACT_IMMED", "ACT_FUNC", "ACT_COLOR", "ACT_SELECT", "ACT_CLEAR",
   "ACT_EDIT", "ACT_PASS", "ACT_TSTEP", "ACT_ERASEGATE", "ACT_TOUCHGATE",
@@ -1345,12 +1345,12 @@ Static Char *log_actionkinds_NAMES[] = {
 
 
 
-Static Char *actionname(Result, action)
-Char *Result;
+static char *actionname(Result, action)
+char *Result;
 log_actionkinds action;
 {
   long i;
-  Char s[33];
+  char s[33];
 
 /* p2c: logsim.text, line 1069: Note:
  * Line breaker spent 0.0+2.00 seconds, 5000 tries on line 1304 [251] */
@@ -1364,11 +1364,11 @@ log_actionkinds action;
 
 
 
-Static Void showgatepins(g)
+static void showgatepins(g)
 log_grec *g;
 {
   short i, FORLIM;
-  Char STR1[256];
+  char STR1[256];
 
   FORLIM = g->kind->numpins;
   for (i = 1; i <= FORLIM; i++) {
@@ -1386,7 +1386,7 @@ log_grec *g;
 
 
 
-Static Void newnode_16(lact, n)
+static void newnode_16(lact, n)
 log_action *lact;
 log_nrec **n;
 {
@@ -1399,7 +1399,7 @@ log_nrec **n;
 }
 
 
-Static Void disposenode_16(lact, n)
+static void disposenode_16(lact, n)
 log_action *lact;
 log_nrec **n;
 {
@@ -1412,12 +1412,12 @@ log_nrec **n;
 
 
 
-Static Void digproc1()
+static void digproc1()
 {
 }
 
 
-Static Void digproc2()
+static void digproc2()
 {
   log_gattrrec *WITH;
 
@@ -1433,7 +1433,7 @@ Static Void digproc2()
 }
 
 
-Static Void digproc3()
+static void digproc3()
 {
 }
 
@@ -1443,11 +1443,11 @@ struct LOC_Log_16_proc {
   kindinfo *ki;
 } ;
 
-Local Void setupkindproc(LINK)
+static void setupkindproc(LINK)
 struct LOC_Log_16_proc *LINK;
 {
   short pc, i, len;
-  Char procname[256];
+  char procname[256];
   log_krec *WITH;
 
   WITH = logsima_action.lact->actkind;
@@ -1467,14 +1467,14 @@ struct LOC_Log_16_proc *LINK;
   for (i = 0; i < len; i++)
     procname[i] = WITH->proc[pc + i];
   LINK->ki->hasproc = newci_findprocedure(procname,
-      (Void(**) PV())(&LINK->ki->kindproc));
+      (void(**) (void))(&LINK->ki->kindproc));
   if (!LINK->ki->hasproc)
     LINK->ki->kindproc = log_16_noprog;
 }
 
 
 
-Void Log_16_proc(lact)
+void Log_16_proc(lact)
 log_action *lact;
 {
   struct LOC_Log_16_proc V;
@@ -1484,13 +1484,13 @@ log_action *lact;
   na_strlistrec *l1;
   short i;
   double val1, val2;
-  Char STR1[33];
-  Char STR2[46];
-  Char STR3[40];
+  char STR1[33];
+  char STR2[46];
+  char STR3[40];
   log_action *WITH;
-  Void (*TEMP) PV();
-  Void (*TEMP1) PV();
-  Void (*TEMP2) PV();
+  void (*TEMP) (void);
+  void (*TEMP1) (void);
+  void (*TEMP2) (void);
   short FORLIM;
 
   logsima_action.lact = lact;
@@ -1608,7 +1608,7 @@ log_action *lact;
     setupkindproc(&V);
     V.ki->knext = kbase_16;
     kbase_16 = WITH->actkind;
-    WITH->actkind->info = (Anyptr)V.ki;
+    WITH->actkind->info = (void *)V.ki;
     callkind(act_16_newkind);
     break;
 
@@ -1751,10 +1751,10 @@ log_action *lact;
 
       /* code initializing ppins should go here */
 
-      gi->pvars = (Char *)Malloc((long)V.ki->numpvars);
+      gi->pvars = (char *)Malloc((long)V.ki->numpvars);
       if (V.ki->numpvars != 0)
-	memset((Anyptr)gi->pvars, 0, (long)V.ki->numpvars);
-      WITH->actgate->info = (Anyptr)gi;
+	memset((void *)gi->pvars, 0, (long)V.ki->numpvars);
+      WITH->actgate->info = (void *)gi;
 
     }
     callgate(act_16_new);
@@ -1783,10 +1783,10 @@ log_action *lact;
 
       /* code initializing ppins should go here */
 
-      gi->pvars = (Char *)Malloc((long)V.ki->numpvars);
+      gi->pvars = (char *)Malloc((long)V.ki->numpvars);
       if (V.ki->numpvars != 0)
-	memmove((Anyptr)gi2->pvars, (Anyptr)gi->pvars, (long)V.ki->numpvars);
-      WITH->actgate->info = (Anyptr)gi;
+	memmove((void *)gi2->pvars, (void *)gi->pvars, (long)V.ki->numpvars);
+      WITH->actgate->info = (void *)gi;
     }
     callgate(act_16_copy);
     break;
@@ -1839,7 +1839,7 @@ log_action *lact;
 
   case act_newnode:
     ni = (nodeinfo *)Malloc(sizeof(nodeinfo));
-    WITH->actnode->info = (Anyptr)ni;
+    WITH->actnode->info = (void *)ni;
     ni->v = log_none;
     ni->v0 = log_none;
     ni->v00 = log_none;
@@ -1856,7 +1856,7 @@ log_action *lact;
     ni = (nodeinfo *)Malloc(sizeof(nodeinfo));
     ni2 = (nodeinfo *)WITH->actnode2->info;
     *ni = *ni2;
-    WITH->actnode->info = (Anyptr)ni;
+    WITH->actnode->info = (void *)ni;
     break;
 
   case act_combineintonode:

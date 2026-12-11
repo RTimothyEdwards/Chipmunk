@@ -53,11 +53,11 @@
 #endif
 
 
-extern Void Log_16_inst PP((log_16_action *act));
-extern Void Log_dig_inst PP((log_16_action *act));
+extern void Log_16_inst (log_16_action *act);
+extern void Log_dig_inst (log_16_action *act);
 
 
-extern Void Log_16_digh PP((log_16_action *act));
+extern void Log_16_digh (log_16_action *act);
 
 
 #undef vextern

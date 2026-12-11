@@ -43,7 +43,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 typedef struct ICIscope {
-  Char InitVsymbol[33], InitIsymbol[33];
+  char InitVsymbol[33], InitIsymbol[33];
   long Initprec;
 } ICIscope;
 
@@ -60,7 +60,7 @@ typedef struct Imeterrec {
   Inoderec *Ilist;
   double NewValue;
   boolean NewBlank;
-  Char NewOutStr[256], OldOutStr[256];
+  char NewOutStr[256], OldOutStr[256];
   boolean Valid, OldValid;
 } Imeterrec;
 
@@ -70,7 +70,7 @@ typedef struct Imeterrec {
 /*              Procedure to correctly position labels                        */
 
 
-Local Void Iscope_Locate(rot, Tx, Ty, Left)
+static void Iscope_Locate(rot, Tx, Ty, Left)
 long rot;
 short *Tx, *Ty;
 boolean *Left;
@@ -110,7 +110,7 @@ boolean *Left;
 }
 
 
-Local double Itot(act)
+static double Itot(act)
 Analog_32_action *act;
 {
   Imeterrec *Intptr;
@@ -145,7 +145,7 @@ Analog_32_action *act;
 /*                Procedure to update cell in algorithm                        */
 /*******************************************************************************/
 
-Local Void PreUpdate_Iscope(act)
+static void PreUpdate_Iscope(act)
 Analog_32_action *act;
 {
   AnaExt_rec *A_Node;
@@ -196,7 +196,7 @@ Analog_32_action *act;
 /*                Procedure to update cell in algorithm                        */
 /*******************************************************************************/
 
-Local Void Update_Iscope(act)
+static void Update_Iscope(act)
 Analog_32_action *act;
 {
   Imeterrec *Intptr;
@@ -227,7 +227,7 @@ Analog_32_action *act;
 /*                Procedure to update cell in algorithm                        */
 /*******************************************************************************/
 
-Local Void Display_Iscope(act)
+static void Display_Iscope(act)
 Analog_32_action *act;
 {
   short tx, ty;
@@ -263,7 +263,7 @@ Analog_32_action *act;
 
 
 
-Local Void Pass1_Iscope(act)
+static void Pass1_Iscope(act)
 Analog_32_action *act;
 {
   long Mx, My;
@@ -313,7 +313,7 @@ Analog_32_action *act;
 /*                Procedure to update cell in algorithm                        */
 /*******************************************************************************/
 
-Local Void Refresh_Iscope(act)
+static void Refresh_Iscope(act)
 Analog_32_action *act;
 {
   short tx, ty;
@@ -352,7 +352,7 @@ Analog_32_action *act;
 /*                Procedure to give current into cell                          */
 /*******************************************************************************/
 
-Local Void Iin_Iscope(act)
+static void Iin_Iscope(act)
 Analog_32_action *act;
 {
   log_grec *WITH;
@@ -364,7 +364,7 @@ Analog_32_action *act;
 /*                Procedure to update meter display                            */
 /*******************************************************************************/
 
-Local Void Erase_Iscope(act)
+static void Erase_Iscope(act)
 Analog_32_action *act;
 {
   short tx, ty;
@@ -398,16 +398,16 @@ Analog_32_action *act;
 }  /*Erase_Iscope*/
 
 
-Local Void GetCnf_Iscope(NewIC)
+static void GetCnf_Iscope(NewIC)
 ICIscope *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICIscope *WITH;
-  Char STR1[256];
-  Char STR2[256];
-  Char *STR3;
+  char STR1[256];
+  char STR2[256];
+  char *STR3;
 
   WITH = NewIC;
   do {
@@ -452,7 +452,7 @@ ICIscope *NewIC;
 /*******************************************************************************/
 
 
-Local Void INITLIB_ISCOPE(act)
+static void INITLIB_ISCOPE(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -471,16 +471,16 @@ Analog_32_action *act;
   strcpy(NewIC->InitIsymbol, "Not on a pin");
   NewIC->Initprec = 3;
   GetCnf_Iscope(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*Iscope_initlib*/
 
 
-Local Void Attr_Iscope(act)
+static void Attr_Iscope(act)
 Analog_32_action *act;
 {
   long Attrnum;
-  Char Oldout[256], Newout[256];
+  char Oldout[256], Newout[256];
   double Lastval;
   short tx, ty;
   boolean Left;
@@ -546,11 +546,11 @@ Analog_32_action *act;
 /*                Procedure to reset cell in algorithm                       */
 /*******************************************************************************/
 
-Local Void Reset_Iscope(act)
+static void Reset_Iscope(act)
 Analog_32_action *act;
 {
   short tx, ty;
-  Char Oldout[256];
+  char Oldout[256];
   boolean Left;
   AnaCell_rec *Cellptr;
   ICIscope *ICptr;
@@ -602,11 +602,11 @@ Analog_32_action *act;
 /*                Procedure to disconnect a Iscope                             */
 /*******************************************************************************/
 
-Local Void Disconnect_Iscope(act)
+static void Disconnect_Iscope(act)
 Analog_32_action *act;
 {
   short tx, ty;
-  Char Oldout[256];
+  char Oldout[256];
   boolean Left;
   AnaCell_rec *Cellptr;
   ICIscope *ICptr;
@@ -646,7 +646,7 @@ Analog_32_action *act;
 
 
 
-Local Void Newgate_Iscope(act)
+static void Newgate_Iscope(act)
 Analog_32_action *act;
 {
   AnaCell_rec *Cellptr;
@@ -673,10 +673,10 @@ Analog_32_action *act;
   NewIV->Valid = false;
   NewIV->OldValid = false;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)NewIV;
+  A_Gate->InstVar = (void *)NewIV;
 }
 
-Local Void Copygate_Iscope(act)
+static void Copygate_Iscope(act)
 Analog_32_action *act;
 {
   AnaCell_rec *Cellptr;
@@ -695,11 +695,11 @@ Analog_32_action *act;
   NewIV->Valid = false;
   NewIV->OldValid = false;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)NewIV;
+  A_Gate->InstVar = (void *)NewIV;
 }
 
 
-Local Void Probe_Iscope(act)
+static void Probe_Iscope(act)
 Analog_32_action *act;
 {
   AnaScoreboard(Gatename, (long)AnaMessGate1);
@@ -711,7 +711,7 @@ Analog_32_action *act;
 /*                  Cell Library Entry   Iscope                                */
 /*=============================================================================*/
 
-Void Log_iscope_initlib_32(act)
+void Log_iscope_initlib_32(act)
 Analog_32_action *act;
 {
   /*Body of procedure*/

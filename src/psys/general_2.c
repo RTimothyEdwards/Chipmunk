@@ -6,19 +6,19 @@
 
 void P_readstring(sc, s)
 long sc;
-Char *s;
+char *s;
 {
 }
 
 void P_writestring(sc, s)
 long sc;
-Char *s;
+char *s;
 {
 }
 
 void P_writestringln(sc, s)
 long sc;
-Char *s;
+char *s;
 {
 }
 

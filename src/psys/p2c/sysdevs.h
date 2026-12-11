@@ -33,7 +33,7 @@
 
 typedef union CRTWORD {
     struct {
-	Char HIGHLIGHTBYTE, CHARACTER;
+	char HIGHLIGHTBYTE, CHARACTER;
     } ;
     short WHOLEWORD;
 } CRTWORD;
@@ -48,10 +48,10 @@ typedef enum {
 } DBCRTOPS;
 
 typedef struct DBCINFO {
-    Char *SAVEAREA;
+    char *SAVEAREA;
     long SAVESIZE, DCURSORADDR;
     short XMIN, XMAX, YMIN, YMAX, CURSX, CURSY;
-    Char C;
+    char C;
     boolean AREAISDBCRT, CHARISMAPPED;
     short DEBUGHIGHLIGHT;
 } DBCINFO;
@@ -68,9 +68,9 @@ typedef unsigned short b9;
 typedef unsigned short b14;
 
 typedef struct crtcrec {
-    Char rlf, ndfs, eraseeol, eraseeos, home, escape, backspace;
+    char rlf, ndfs, eraseeol, eraseeos, home, escape, backspace;
     uchar fillcount;
-    Char clearscreen, clearline;
+    char clearscreen, clearline;
     unsigned short prefixed;
 } crtcrec;
 
@@ -79,7 +79,7 @@ typedef struct crtirec {
     long crtmemaddr, crtcontroladdr, keybufferaddr, progstateinfoaddr;
     short keybuffersize;
     crtconsttype crtcon;
-    Char right, left, down, up, badch, chardel, stop, break_, flush, eof,
+    char right, left, down, up, badch, chardel, stop, break_, flush, eof,
 	 altmode, linedel, backspace, etx, prefix;
     unsigned short prefixed;
     long cursormask, spare;
@@ -215,13 +215,13 @@ typedef enum {
     KGETCHAR, KAPPEND, KNONADVANCE, KCLEAR, KDISPLAY, KGETLAST, KPUTFIRST
 } KOPTYPE;
 
-typedef Char KBUFTYPE[KMAXBUFSIZE + 1];
+typedef char KBUFTYPE[KMAXBUFSIZE + 1];
 
 typedef struct KBUFREC {
     boolean ECHO;
-    Char NON_CHAR;
+    char NON_CHAR;
     long MAXSIZE, SIZE, INP, OUTP;
-    Char *BUFFER;
+    char *BUFFER;
 } KBUFREC;
 
 
@@ -244,7 +244,7 @@ typedef enum {
 
 typedef struct LANGCOMREC {
     uchar STATUS, DATA;
-    Char KEY;
+    char KEY;
     KEYTYPE RESULT;
     boolean SHIFT, CONTROL, EXTENSION;
 } LANGCOMREC;
@@ -252,7 +252,7 @@ typedef struct LANGCOMREC {
 typedef struct LANGKEYREC {
     boolean NO_CAPSLOCK, NO_SHIFT, NO_CONTROL, NO_EXTENSION;
     KEYTYPE KEYCLASS;
-    Char KEYS[2];
+    char KEYS[2];
 } LANGKEYREC;
 
 typedef struct LANGRECORD {
@@ -306,11 +306,11 @@ typedef union descriprec {
 	uchar id;
 	unsigned twosets : 1, abscoords : 1, size16 : 1, hasprompts : 1,
 		 ext_desc : 1, security : 1, numaxes : 2;
-	Signed int counts : 16, maxcountx : 16, maxcounty : 16,
+	signed int counts : 16, maxcountx : 16, maxcounty : 16,
 		   maxcountz : 16;
 	unsigned promptack : 1, nprompts : 3, proximity : 1, nbuttons : 3;
     } ;
-    Char darray[11];
+    char darray[11];
 } descriprec;
 
 typedef struct devicerec {
@@ -376,9 +376,9 @@ typedef union HPHIL_COMM_REC_TYPE {
 	union HPHIL_COMM_REC_TYPE *link;
 	long extend;
 	short xloc, yloc, zloc, codetype, ncodes;
-	Char codes[16];
+	char codes[16];
     } ;
-    Char barray[54];
+    char barray[54];
 } HPHIL_COMM_REC_TYPE;
 
 
@@ -405,7 +405,7 @@ vextern _PROCEDURE KBDPOLLHOOK;
 vextern KEYBOARDTYPE KBDTYPE;
 vextern uchar KBDCONFIG;
 vextern LANGTYPE KBDLANG;
-vextern Char *SYSMENU, *SYSMENUSHIFT;
+vextern char *SYSMENU, *SYSMENUSHIFT;
 vextern MENUTYPE MENUSTATE;
 vextern _PROCEDURE MASKOPSHOOK, BEEPERHOOK;
 vextern uchar BFREQUENCY, BDURATION;
@@ -421,7 +421,7 @@ vextern _PROCEDURE TIMERISRHOOK;
 vextern KBUFREC *KEYBUFFER;
 vextern _PROCEDURE KBDWAITHOOK;
 vextern _PROCEDURE KBDRELEASEHOOK;
-vextern Char STATUSLINE[8];
+vextern char STATUSLINE[8];
 vextern LANGCOMREC LANGCOM;
 vextern LANGRECORD *LANGTABLE[2];
 vextern char LANGINDEX;
@@ -439,47 +439,47 @@ vextern HPHIL_COMM_REC_TYPE *HPHIL_DATA_LINK;
 /*4/6/84 SFB*/
 /*3/13/85 SFB*/
 /*-----------------------------------------------------------------------------*/
-extern Void SYSDEV_INIT PV();
+extern void SYSDEV_INIT (void);
 
 /** BEEPER ***********************************************/
-extern Void BEEP PV();
-extern Void BEEPER PP((int FREQUENCY, int DURATION));
+extern void BEEP (void);
+extern void BEEPER (int FREQUENCY, int DURATION);
 
 /** RPG **************************************************/
-extern Void SETRPGRATE PP((int RATE));
+extern void SETRPGRATE (int RATE);
 
 /** KEYBOARD *********************************************/
-extern Void KBDSETUP PP((int CMD, int VALUE));
-extern Void KBDIO PP((fib *FP, int REQUEST, Char *BUFFER, long BUFSIZE,
-		      long POSITION));
-extern Void lockedaction PP((_PROCEDURE a));
+extern void KBDSETUP (int CMD, int VALUE);
+extern void KBDIO (fib *FP, int REQUEST, char *BUFFER, long BUFSIZE,
+		      long POSITION);
+extern void lockedaction (_PROCEDURE a);
 
 /** CRT **************************************************/
-extern Void CRTIO PP((fib *FP, int REQUEST, Char *BUFFER, long BUFSIZE,
-		      long POSITION));
-extern Void DUMMYCRTLL PP((int OP, long *POSITION, int C));
+extern void CRTIO (fib *FP, int REQUEST, char *BUFFER, long BUFSIZE,
+		      long POSITION);
+extern void DUMMYCRTLL (int OP, long *POSITION, int C);
 
 /** BATTERY **********************************************/
-extern Void BATCOMMAND PP((int CMD, long NUMDATA, int B1, int B2, int B3,
-			   int B4, int B5));
-extern uchar BATBYTERECEIVED PV();
+extern void BATCOMMAND (int CMD, long NUMDATA, int B1, int B2, int B3,
+			   int B4, int B5);
+extern uchar BATBYTERECEIVED (void);
 
 /** CLOCK ************************************************/
-extern long sysclock PV();
+extern long sysclock (void);
 
 /*centiseconds from midnight*/
-extern Void sysdate PP((daterec *thedate));
-extern Void systime PP((timerec *thetime));
-extern Void setsysdate PP((daterec thedate));
-extern Void setsystime PP((timerec thetime));
+extern void sysdate (daterec *thedate);
+extern void systime (timerec *thetime);
+extern void setsysdate (daterec thedate);
+extern void setsystime (timerec thetime);
 
 /** KEYBUFFER ********************************************/
-extern Void KEYBUFOPS PP((int OP, Char *C));
+extern void KEYBUFOPS (int OP, char *C);
 
 /** STATUSLINE *******************************************/
-extern Void SETSTATUS PP((long N, int C));
-extern Char RUNLIGHT PV();
-extern Void SETRUNLIGHT PP((int C));
+extern void SETSTATUS (long N, int C);
+extern char RUNLIGHT (void);
+extern void SETRUNLIGHT (int C);
 
 
 

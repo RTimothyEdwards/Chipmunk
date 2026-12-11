@@ -49,20 +49,20 @@ $Debug$
 $End$*/
 
 
-extern Void Analog_Cleanup PV();
-extern Void Analog_GlobalCommand PP((boolean *Found, boolean *Accepted));
-extern Void Analog_InitVar PV();
-extern Void Analog_Newkind PP((log_krec *newkindptr));
-extern Void Analog_Probemode PV();
-extern Void Analog_Refresh PV();
-extern Void Analog_Reset PV();
-extern Void Analog_Setup PV();
-extern Void Analog_Simulate PV();
-extern Void Analog_Status PV();
-extern Void Analog_Systeminit PV();
-extern Void Analog_TechnologyCnf PV();
+extern void Analog_Cleanup (void);
+extern void Analog_GlobalCommand (boolean *Found, boolean *Accepted);
+extern void Analog_InitVar (void);
+extern void Analog_Newkind (log_krec *newkindptr);
+extern void Analog_Probemode (void);
+extern void Analog_Refresh (void);
+extern void Analog_Reset (void);
+extern void Analog_Setup (void);
+extern void Analog_Simulate (void);
+extern void Analog_Status (void);
+extern void Analog_Systeminit (void);
+extern void Analog_TechnologyCnf (void);
 
-extern Void Analog_Tstep PV();
+extern void Analog_Tstep (void);
 
 
 #undef vextern

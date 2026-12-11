@@ -33,12 +33,12 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "sima.h"
 
 /* from logsim.c / logsimed.c (their headers pull in newcrt.h) */
-extern Void log_16_noprog PP((log_16_action *act));
-extern Char *dasm_16 PP((uchar *proc, long *pc));
+extern void log_16_noprog (log_16_action *act);
+extern char *dasm_16 (uchar *proc, long *pc);
 
 
 
-Static int trace_16 = 0;
+static int trace_16 = 0;
 #define trace_16  (logsima_action.lact->quiet ? -1 : 0)
 
 #define TRACE_ENBL  0
@@ -50,15 +50,15 @@ Static int trace_16 = 0;
 
 
 
-extern boolean findprocedure PP((Char *name, Void (**start)()));
+extern boolean findprocedure (char *name, void (**start)());
 
 
-Static int callcache_next;
-Static Void (*callcache[255-32])(log_16_action *);   /* first 32 are unused */
+static int callcache_next;
+static void (*callcache[255-32])(log_16_action *);   /* first 32 are unused */
 
 
 
-Static Void nullproc_16(act)
+static void nullproc_16(act)
 log_16_action *act;
 {
   /* do nothing */
@@ -73,7 +73,7 @@ void logsima_init()
 
 
 
-Void clearnodes(n)
+void clearnodes(n)
 register log_nrec *n;
 {
   register log_tool *tool16 = logsima_action.lact->acttool;
@@ -89,7 +89,7 @@ register log_nrec *n;
 }
 
 
-Void copynodes(n, stable)
+void copynodes(n, stable)
 register log_nrec *n;
 boolean *stable;
 {
@@ -117,20 +117,20 @@ boolean *stable;
 
 
 
-Static log_grec *g_gate;
-Static uchar *g_proc;
-Static long g_vars;
-Static log_nrec **g_pins;
-Static gateinfo *g_info;
+static log_grec *g_gate;
+static uchar *g_proc;
+static long g_vars;
+static log_nrec **g_pins;
+static gateinfo *g_info;
 
 
-static Void processcall(action)
+static void processcall(action)
 log_16_actionkinds action;
 {
   uchar num;
   int len;
   char namebuf[256];
-  Void (*myproc)(log_16_action *);
+  void (*myproc)(log_16_action *);
 
   logsima_action.action = action;
   logsima_action.lact->actkind = logsima_action.lact->actgate->kind;
@@ -141,7 +141,7 @@ log_16_actionkinds action;
   } else {
     namebuf[len] = 0;
     strncpy(namebuf, (char *)g_proc, len);
-    if (findprocedure(namebuf, (Void(**)())(&myproc))) {
+    if (findprocedure(namebuf, (void(**)())(&myproc))) {
       if (callcache_next < 254) {
 	num = g_proc[-2] = callcache_next++;
 	callcache[num - 32] = myproc;
@@ -160,7 +160,7 @@ log_16_actionkinds action;
 }
 
 
-Void callgate(action)
+void callgate(action)
 log_16_actionkinds action;
 {
   uchar *save_proc = g_proc;
@@ -181,7 +181,7 @@ log_16_actionkinds action;
 
 
 
-Static Void record_conflict(np)
+static void record_conflict(np)
 log_nrec *np;
 {
   (*logsima_action.lact->hook.nodeconflict)(np);
@@ -219,7 +219,7 @@ static int not_table[3] = { log_none, log_one,  log_zero };
 static int fix_table[3] = { log_zero, log_zero, log_one  };
 
 
-Static char *debug_dasm()
+static char *debug_dasm()
 {
 #define SAFETY_MARGIN 256
   long pc = 1;
@@ -232,15 +232,15 @@ Static char *debug_dasm()
     buf = NULL;
   }
   if (*g_proc) {
-    tmp = (Char*)dasm_16(g_proc, &pc);
-    buf = (Char*)Malloc(strlen(tmp) + SAFETY_MARGIN); 
+    tmp = (char*)dasm_16(g_proc, &pc);
+    buf = (char*)Malloc(strlen(tmp) + SAFETY_MARGIN); 
     strcpy(buf, "\"");
     strcat(buf, tmp);
     strcat(buf, "\"  <");
     Free(tmp);
     pc--;
   } else {
-    buf = (Char*)Malloc(SAFETY_MARGIN);
+    buf = (char*)Malloc(SAFETY_MARGIN);
     strcpy(buf, "\"<");
   }
 
@@ -255,7 +255,7 @@ Static char *debug_dasm()
 }
 
 
-Static log_nrec *g_pinnum()
+static log_nrec *g_pinnum()
 {
   register uchar ch;
 
@@ -385,7 +385,7 @@ static log_16_value g_expr()
 }
 
 
-Static Void g_stmts()
+static void g_stmts()
 {
   register uchar ch, ch2;
   register int temp;
@@ -629,7 +629,7 @@ Static Void g_stmts()
 }
 
 
-Void executeprog(pr, pins, ginfo, vars)
+void executeprog(pr, pins, ginfo, vars)
 uchar *pr;
 log_nrec **pins;
 gateinfo *ginfo;
@@ -657,7 +657,7 @@ na_long *vars;
 }
 
 
-Void executegates(active, g)
+void executegates(active, g)
 boolean *active;
 register log_grec *g;
 {

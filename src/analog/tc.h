@@ -47,11 +47,11 @@
   $End$*/
 
 
-extern Void Log_opamp_initlib_32 PP((Analog_32_action *act));
-extern Void Log_wramp_initlib_32 PP((Analog_32_action *act));
-extern Void Log_hwr_initlib_32 PP((Analog_32_action *act));
+extern void Log_opamp_initlib_32 (Analog_32_action *act);
+extern void Log_wramp_initlib_32 (Analog_32_action *act);
+extern void Log_hwr_initlib_32 (Analog_32_action *act);
 
-extern Void Log_fwr_initlib_32 PP((Analog_32_action *act));
+extern void Log_fwr_initlib_32 (Analog_32_action *act);
 
 
 #undef vextern

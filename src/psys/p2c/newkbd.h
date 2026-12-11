@@ -40,7 +40,7 @@ typedef CRTWORD nk_scrtype[];
 
 /*caged stuff has been removed*/
 
-typedef Char nk_progkeys[20][72];
+typedef char nk_progkeys[20][72];
 
 
 
@@ -100,55 +100,55 @@ typedef nk_remap_info nk_remap_array[];
 
 
 
-vextern Char nk_error_fid[fidleng + 1];
+vextern char nk_error_fid[fidleng + 1];
 vextern CRTWORD *nk_screen;
 #define nk_screenhigh        nc_highlight
 #define nk_screenwidth       (80)
 /*  vextern short nk_screenwidth, nk_screenhigh;  */
-vextern Char (*nk_k0k9)[72];
+vextern char (*nk_k0k9)[72];
 vextern boolean nk_capslock;
 
 
 
-extern Void nk_lockkeyboard PV();
-extern Void nk_unlockkeyboard PV();
+extern void nk_lockkeyboard (void);
+extern void nk_unlockkeyboard (void);
 #define nk_keybufsize m_pollkbd
-/*  extern long nk_keybufsize PV();  */
-extern long nk_keybuffree PV();
-extern long nk_keybufmax PV();
-extern Void nk_keybufclear PV();
-extern Void nk_keylastclear PV();
+/*  extern long nk_keybufsize (void);  */
+extern long nk_keybuffree (void);
+extern long nk_keybufmax (void);
+extern void nk_keybufclear (void);
+extern void nk_keylastclear (void);
 #define nk_getkey m_inkey
-/*  extern Char nk_getkey PV();  */
-extern Void nk_ungetkey PP((int c));
-extern Void nk_addkey PP((int c));
+/*  extern Char nk_getkey (void);  */
+extern void nk_ungetkey (int c);
+extern void nk_addkey (int c);
 #define nk_testkey(x)        m_testkey()
-/*  extern Char nk_testkey PP((int whichkey));  */
-extern Void nk_getstr PP((Char *s));
-extern Void nk_getstruntil PP((int c, Char *s));
-extern Void nk_ungetstr PP((Char *s));
-extern Void nk_addstr PP((Char *s));
+/*  extern Char nk_testkey (int whichkey);  */
+extern void nk_getstr (char *s);
+extern void nk_getstruntil (int c, char *s);
+extern void nk_ungetstr (char *s);
+extern void nk_addstr (char *s);
 #define nk_gotoxy(x,y)      nc_gotoXY(x,y)
 #define nk_getxy(x,y)       nc_getXY(x,y)
-/*  extern Void nk_gotoxy PP((int x, int y));  */
-/*  extern Void nk_getxy PP((long *x, long *y));  */
-extern Void nk_crtwritestr PP((int x, int y, Char *s, int field));
-extern Void nk_crtreadstr PP((int x, int y, Char *s));
-extern Void nk_getcomperr PP((long errnum, Char *errstr));
+/*  extern Void nk_gotoxy (int x, int y);  */
+/*  extern Void nk_getxy (long *x, long *y);  */
+extern void nk_crtwritestr (int x, int y, char *s, int field);
+extern void nk_crtreadstr (int x, int y, char *s);
+extern void nk_getcomperr (long errnum, char *errstr);
 #define nk_setrpgbufsize(x)     0
-/*  extern short nk_setrpgbufsize PP((int newsize));  */
-extern boolean nk_setcapslock PP((int newcaps));
-extern Void nk_settransarray PP((int opcode, nk_keytransinfo **table));
-extern Void nk_set_trans_array PP((int opcode, int rpgbuf,
-				   nk_keytransinfo **table));
-extern Void nk_adduserkey PP((int perm, int keynum, int keymod,
-			      _PROCEDURE proc, nk_userkeyrec *ukr));
-extern Void nk_deluserkey PP((nk_userkeyrec *ukr));
-extern Void nk_restoreuserkeys PV();
-extern Void nk_remap PP((int numkeys, nk_remap_info *newdefs));
-extern Void nk_unmap PP((int numkeys, nk_remap_info *newdefs));
-extern Void nk_newkbdinstall PV();
-extern Void nk_newkbdremove PV();
+/*  extern short nk_setrpgbufsize (int newsize);  */
+extern boolean nk_setcapslock (int newcaps);
+extern void nk_settransarray (int opcode, nk_keytransinfo **table);
+extern void nk_set_trans_array (int opcode, int rpgbuf,
+				   nk_keytransinfo **table);
+extern void nk_adduserkey (int perm, int keynum, int keymod,
+			      _PROCEDURE proc, nk_userkeyrec *ukr);
+extern void nk_deluserkey (nk_userkeyrec *ukr);
+extern void nk_restoreuserkeys (void);
+extern void nk_remap (int numkeys, nk_remap_info *newdefs);
+extern void nk_unmap (int numkeys, nk_remap_info *newdefs);
+extern void nk_newkbdinstall (void);
+extern void nk_newkbdremove (void);
 
 
 

@@ -84,33 +84,7 @@ typedef struct __p2c_jmp_buf {
 #define SETBITS  32
 
 
-# define Signed     signed
-# define Void       void      /* Void f() = procedure */
-# ifndef Const
-#  define Const     const
-# endif
-# ifndef Volatile
-# define Volatile  volatile
-# endif
-# define PP(x)      x         /* function prototype */
-# define PV()       (void)    /* null function prototype */
-typedef void* Anyptr;
-typedef const void* Constptr;
-
-# define Inline     inline
-
-#define Register    register  /* Register variables */
-#define Char        char      /* Characters (not bytes) */
-
-#ifndef Static
-# define Static     static    /* Private global funcs and vars */
-#endif
-
-#ifndef Local
-# define Local      static    /* Nested functions */
-#endif
-
-typedef Signed   char schar;
+typedef signed   char schar;
 typedef unsigned char uchar;
 typedef unsigned char boolean;
 
@@ -121,7 +95,7 @@ typedef unsigned char boolean;
 
 
 typedef struct {
-    Anyptr proc, link;
+    void *proc, *link;
 } _PROCEDURE;
 
 #ifndef _FNSIZE
@@ -129,8 +103,8 @@ typedef struct {
 #endif
 
 
-extern Void    PASCAL_MAIN  PP( (int, Char **) );
-extern Char    **P_argv;
+extern void    PASCAL_MAIN  (int, char **);
+extern char    **P_argv;
 extern int     P_argc;
 extern short   P_escapecode;
 extern int     P_ioresult;
@@ -138,29 +112,29 @@ extern __p2c_jmp_buf *__top_jb;
 extern int     bigendian;
 
 #ifdef P2C_H_PROTO   /* if you have Ansi C but non-prototyped header files */
-extern Char    *strcat      PP( (Char *, Const Char *) );
-extern Char    *strchr      PP( (Const Char *, int) );
-extern int      strcmp      PP( (Const Char *, Const Char *) );
-extern Char    *strcpy      PP( (Char *, Const Char *) );
-extern size_t   strlen      PP( (Const Char *) );
-extern Char    *strncat     PP( (Char *, Const Char *, size_t) );
-extern int      strncmp     PP( (Const Char *, Const Char *, size_t) );
-extern Char    *strncpy     PP( (Char *, Const Char *, size_t) );
-extern Char    *strrchr     PP( (Const Char *, int) );
+extern char    *strcat      (char *, const char *);
+extern char    *strchr      (const char *, int);
+extern int      strcmp      (const char *, const char *);
+extern char    *strcpy      (char *, const char *);
+extern size_t   strlen      (const char *);
+extern char    *strncat     (char *, const char *, size_t);
+extern int      strncmp     (const char *, const char *, size_t);
+extern char    *strncpy     (char *, const char *, size_t);
+extern char    *strrchr     (const char *, int);
 
-extern Anyptr   memchr      PP( (Constptr, int, size_t) );
-extern Anyptr   memmove     PP( (Anyptr, Constptr, size_t) );
-extern Anyptr   memset      PP( (Anyptr, int, size_t) );
+extern void *   memchr      (const void *, int, size_t);
+extern void *   memmove     (void *, const void *, size_t);
+extern void *   memset      (void *, int, size_t);
 #ifndef memcpy
-extern Anyptr   memcpy      PP( (Anyptr, Constptr, size_t) );
-extern int      memcmp      PP( (Constptr, Constptr, size_t) );
+extern void *   memcpy      (void *, const void *, size_t);
+extern int      memcmp      (const void *, const void *, size_t);
 #endif
 
-extern int      atoi        PP( (Const Char *) );
-extern double   atof        PP( (Const Char *) );
-extern long     atol        PP( (Const Char *) );
-extern double   strtod      PP( (Const Char *, Char **) );
-extern long     strtol      PP( (Const Char *, Char **, int) );
+extern int      atoi        (const char *);
+extern double   atof        (const char *);
+extern long     atol        (const char *);
+extern double   strtod      (const char *, char **);
+extern long     strtol      (const char *, char **, int);
 #endif /*P2C_H_PROTO*/
 
 /* p2c-generated code relies heavily on overlapping string copies such as
@@ -184,52 +158,52 @@ static inline char *p2c_strcat_ovl(char *d, const char *s)
 #define strcat(d, s)  p2c_strcat_ovl((d), (s))
 
 #ifndef HAS_STDLIB
-extern Anyptr   malloc      PP( (size_t) );
-extern Void     free        PP( (Anyptr) );
+extern void *   malloc      (size_t);
+extern void     free        (void *);
 #endif
 
-extern int      _OutMem     PV();
-extern int      _CaseCheck  PV();
-extern int      _NilCheck   PV();
-extern char   *_ShowEscape  PP( (char *, int, int, char *) );
-extern int	_Escape     PP( (int) );
-extern int	_EscIO      PP( (int) );
+extern int      _OutMem     (void);
+extern int      _CaseCheck  (void);
+extern int      _NilCheck   (void);
+extern char   *_ShowEscape  (char *, int, int, char *);
+extern int	_Escape     (int);
+extern int	_EscIO      (int);
 
-extern int      microsleep   PP( (long) );
-extern long     ipow        PP( (long, long) );
-extern Char    *strsub      PP( (Char *, Char *, int, int) );
-extern Char    *strltrim    PP( (Char *) );
-extern Char    *strrtrim    PP( (Char *) );
-extern Char    *strrpt      PP( (Char *, Char *, int) );
-extern Char    *strpad      PP( (Char *, Char *, int, int) );
-extern int      strpos2     PP( (Char *, Char *, int) );
-extern long     memavail    PV();
-extern int      P_peek      PP( (FILE *) );
-extern int      P_eof       PP( (FILE *) );
-extern int      P_eoln      PP( (FILE *) );
-extern Void     P_readpaoc  PP( (FILE *, Char *, int) );
-extern Void     P_readlnpaoc PP( (FILE *, Char *, int) );
-extern long     P_maxpos    PP( (FILE *) );
-extern Char    *P_trimname  PP( (Char *, int) );
-extern long    *P_setunion  PP( (long *, long *, long *) );
-extern long    *P_setint    PP( (long *, long *, long *) );
-extern long    *P_setdiff   PP( (long *, long *, long *) );
-extern long    *P_setxor    PP( (long *, long *, long *) );
-extern int      P_inset     PP( (unsigned, long *) );
-extern int      P_setequal  PP( (long *, long *) );
-extern int      P_subset    PP( (long *, long *) );
-extern long    *P_addset    PP( (long *, unsigned) );
-extern long    *P_addsetr   PP( (long *, unsigned, unsigned) );
-extern long    *P_remset    PP( (long *, unsigned) );
-extern long    *P_setcpy    PP( (long *, long *) );
-extern long    *P_expset    PP( (long *, long) );
-extern long     P_packset   PP( (long *) );
-extern int      P_getcmdline PP( (int l, int h, Char *line) );
-extern Void     TimeStamp   PP( (int *Day, int *Month, int *Year,
-				 int *Hour, int *Min, int *Sec) );
-extern Void	P_sun_argv  PP( (char *, int, int) );
-extern int      strcicmp    PP( (Char *, Char *) );
-extern Void     strmove     PP( (int, Char *, int, Char *, int) );
+extern int      microsleep   (long);
+extern long     ipow        (long, long);
+extern char    *strsub      (char *, char *, int, int);
+extern char    *strltrim    (char *);
+extern char    *strrtrim    (char *);
+extern char    *strrpt      (char *, char *, int);
+extern char    *strpad      (char *, char *, int, int);
+extern int      strpos2     (char *, char *, int);
+extern long     memavail    (void);
+extern int      P_peek      (FILE *);
+extern int      P_eof       (FILE *);
+extern int      P_eoln      (FILE *);
+extern void     P_readpaoc  (FILE *, char *, int);
+extern void     P_readlnpaoc (FILE *, char *, int);
+extern long     P_maxpos    (FILE *);
+extern char    *P_trimname  (char *, int);
+extern long    *P_setunion  (long *, long *, long *);
+extern long    *P_setint    (long *, long *, long *);
+extern long    *P_setdiff   (long *, long *, long *);
+extern long    *P_setxor    (long *, long *, long *);
+extern int      P_inset     (unsigned, long *);
+extern int      P_setequal  (long *, long *);
+extern int      P_subset    (long *, long *);
+extern long    *P_addset    (long *, unsigned);
+extern long    *P_addsetr   (long *, unsigned, unsigned);
+extern long    *P_remset    (long *, unsigned);
+extern long    *P_setcpy    (long *, long *);
+extern long    *P_expset    (long *, long);
+extern long     P_packset   (long *);
+extern int      P_getcmdline (int l, int h, char *line);
+extern void     TimeStamp   (int *Day, int *Month, int *Year,
+				 int *Hour, int *Min, int *Sec);
+extern void	P_sun_argv  (char *, int, int);
+extern int      strcicmp    (char *, char *);
+extern void     strmove     (int, char *, int, char *, int);
 
 
 
@@ -283,17 +257,17 @@ extern Void     strmove     PP( (int, Char *, int, Char *, int) );
 
 typedef struct {
     FILE *f;
-    FILEBUFNC(f,Char);
-    Char name[_FNSIZE];
+    FILEBUFNC(f,char);
+    char name[_FNSIZE];
 } _TEXT;
 
 /* Memory allocation */
 // extern Anyptr __MallocTemp__;
 // # define Malloc(n)  ((__MallocTemp__ = malloc((n) ? (n) : 1)) ? __MallocTemp__ : (Anyptr)_OutMem())
 // #define Malloc(n)  malloc(n)
-# define Malloc(n)  (malloc((n > 0) ? (n) : 1) ?: (Anyptr)(long)_OutMem())
-#define FreeR(p)    (free((Anyptr)(p)))    /* used if arg is an rvalue */
-#define Free(p)     (free((Anyptr)(p)), (p)=NULL)
+# define Malloc(n)  (malloc((n > 0) ? (n) : 1) ?: (void *)(long)_OutMem())
+#define FreeR(p)    (free((void *)(p)))    /* used if arg is an rvalue */
+#define Free(p)     (free((void *)(p)), (p)=NULL)
 
 /* sign extension */
 #define SEXT(x,n)   ((x) | -(((x) & (1L<<((n)-1))) << 1))

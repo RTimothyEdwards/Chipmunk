@@ -13,7 +13,7 @@
 
 
 boolean newci_findprocedure(name, start)
-Char *name;
+char *name;
 _PROCEDURE *start;
 {
   return(0);
@@ -21,14 +21,14 @@ _PROCEDURE *start;
 
 
 boolean newci_findprogram(name)
-Char *name;
+char *name;
 {
   return(0);
 }
 
 
 void newci_loadprogram(name)
-Char *name;
+char *name;
 {
   return;
 }
@@ -55,16 +55,16 @@ long *id;
                          possterm : newci_argstr; var term : char;
                          echoterm : boolean; var pos : integer);
 */
-extern Void newci_inputstring PP((Char *s, int mode, Char *possterm,
-				  Char *term, int echoterm, long *pos));
+extern void newci_inputstring (char *s, int mode, char *possterm,
+				  char *term, int echoterm, long *pos);
 
      
 /*  This procedure should be made to do something real.  */
 void newci_inputstring(s, mode, possterm, term, echoterm, pos)
-Char *s;
+char *s;
 int mode;
-Char *possterm;
-Char *term;
+char *possterm;
+char *term;
 int echoterm;
 long *pos;
 {
@@ -79,14 +79,14 @@ long *pos;
 }
 
 
-Static Void goodfixname(name, ext, home, force)
-Char *name;
-Char *ext, *home;
+static void goodfixname(name, ext, home, force)
+char *name;
+char *ext, *home;
 boolean force;
 {
   long i;
   boolean hassuffix;
-  Char STR1[256];
+  char STR1[256];
   long FORLIM;
 
  /* fs_zapspaces(name); */
@@ -129,14 +129,14 @@ boolean force;
 }
 
 
-Void newci_fixfname(s, ext, home)
-Char *s, *ext, *home;
+void newci_fixfname(s, ext, home)
+char *s, *ext, *home;
 {
   goodfixname(s, ext, home, 0);
 }
 
-Void newci_forcefname(s, ext, home)
-Char *s, *ext, *home;
+void newci_forcefname(s, ext, home)
+char *s, *ext, *home;
 {
   goodfixname(s, ext, home, 1);
 }

@@ -48,7 +48,7 @@
 
 
 
-extern Void Log_vswitch_initlib_32 PP((Analog_32_action *act));
+extern void Log_vswitch_initlib_32 (Analog_32_action *act);
 
 
 #undef vextern

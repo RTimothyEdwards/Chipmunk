@@ -53,7 +53,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 /****************************************************************************/
 
 
-Local Void initlib_Physical(act)
+static void initlib_Physical(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -64,11 +64,11 @@ Analog_32_action *act;
   NewCell->intr_cell = 0;
   NewCell->plist_cell = NULL;
   NewCell->phase = Anasimple;
-  act->kind->info = (Anyptr)NewCell;
+  act->kind->info = (void *)NewCell;
 }  /*NFET4_Initlib*/
 
 
-Local Void Reload_Physical(act)
+static void Reload_Physical(act)
 Analog_32_action *act;
 {
   log_grec *WITH;
@@ -115,7 +115,7 @@ Analog_32_action *act;
 
 }
 
-Local Void Attr_Physical(act)
+static void Attr_Physical(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -220,7 +220,7 @@ Analog_32_action *act;
   }
 }
 
-Local Void Openconfig_Physical(act)
+static void Openconfig_Physical(act)
 Analog_32_action *act;
 {
   long Index;
@@ -232,11 +232,11 @@ Analog_32_action *act;
   Reload_Physical(act);
 }
 
-Local Void Readgate_Physical(act)
+static void Readgate_Physical(act)
 Analog_32_action *act;
 {
   log_grec *WITH;
-  Char STR1[256];
+  char STR1[256];
 
   WITH = act->inst;
   if (AnaOldmodel && !WITH->attr[0].blnk) {
@@ -252,11 +252,11 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_Physical(act)
+static void Newgate_Physical(act)
 Analog_32_action *act;
 {
   Analog_32_action Newact;
-  Char Newout[256];
+  char Newout[256];
 
   Newact.inst = act->inst;
   Newact.ok = true;
@@ -270,7 +270,7 @@ Analog_32_action *act;
 /*                 Library Listing For Cell Physical                    */
 /*==========================================================================*/
 
-Void Log_PHYSICAL_initlib_32(act)
+void Log_PHYSICAL_initlib_32(act)
 Analog_32_action *act;
 {
   /*Body of procedure*/

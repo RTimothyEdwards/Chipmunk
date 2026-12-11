@@ -38,19 +38,19 @@
 
 
 
-extern Void edit_16 PP((uchar **proc, long *proclen, Char *name));
-extern Void dump_16 PP((uchar **proc, na_strlist **sl, int indenting));
+extern void edit_16 (uchar **proc, long *proclen, char *name);
+extern void dump_16 (uchar **proc, na_strlist **sl, int indenting);
 
-extern Void read_16 PP((uchar **proc, long *proclen, na_strlist *sl));
-extern Char *dasm_16 PP((uchar *proc, long *pc));
-extern long indent_16 PP((uchar *proc, long pc));
-extern long length_16 PP((uchar *proc, long pc));
-
-
+extern void read_16 (uchar **proc, long *proclen, na_strlist *sl);
+extern char *dasm_16 (uchar *proc, long *pc);
+extern long indent_16 (uchar *proc, long pc);
+extern long length_16 (uchar *proc, long pc);
 
 
 
-extern long assem_16 PP((Char *buf, uchar *proc, long *pc));
+
+
+extern long assem_16 (char *buf, uchar *proc, long *pc);
 
 
 #undef vextern

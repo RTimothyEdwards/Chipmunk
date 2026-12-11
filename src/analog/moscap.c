@@ -71,7 +71,7 @@ typedef struct ICMoscap {
 /****************************************************************************/
 
 
-Local Void Ex_Moscap(act)
+static void Ex_Moscap(act)
 Analog_32_action *act;
 {
   double MinI1, dI1dV1;
@@ -134,7 +134,7 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-Local Void Iin_Moscap(act)
+static void Iin_Moscap(act)
 Analog_32_action *act;
 {
   AnaExt_rec *Pin1Ptr;
@@ -175,14 +175,14 @@ Analog_32_action *act;
 }  /*Iin_Moscap*/
 
 
-Local Void GetCnf_Moscap(NewIC)
+static void GetCnf_Moscap(NewIC)
 ICMoscap *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICMoscap *WITH;
-  Char *STR1;
+  char *STR1;
 
   WITH = NewIC;
   do {
@@ -242,7 +242,7 @@ ICMoscap *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-Local Void initlib_Moscap(act)
+static void initlib_Moscap(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -264,8 +264,8 @@ Analog_32_action *act;
   NewIC->InitVtp = 0.9;
   NewIC->InitKtqn = 0.04;
   GetCnf_Moscap(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*Moscap_Initlib*/
 
 
@@ -285,7 +285,7 @@ Analog_32_action *act;
 
 
 
-Local boolean Moscapcheck(Inst, Attrnum)
+static boolean Moscapcheck(Inst, Attrnum)
 log_grec *Inst;
 long Attrnum;
 {
@@ -344,7 +344,7 @@ long Attrnum;
 }
 
 
-Local Void Attr_Moscap(act)
+static void Attr_Moscap(act)
 Analog_32_action *act;
 {
   long Attrnum;
@@ -357,7 +357,7 @@ Analog_32_action *act;
 }
 
 
-Local Void Newgate_Moscap(act)
+static void Newgate_Moscap(act)
 Analog_32_action *act;
 {
   MoscapConst *MoscapVar;
@@ -372,7 +372,7 @@ Analog_32_action *act;
   MoscapVar->HalfCap = ICptr->InitNonCap / 2;
   MoscapVar->Kn2 = 1 / ICptr->InitKtqn;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)MoscapVar;
+  A_Gate->InstVar = (void *)MoscapVar;
   AnaCapInit(act->inst);   /*Initialize attributes of Cstart*/
   WITH = act->inst;
   WITH->attr[N_Model - 1].nv = ICptr->InitModel;
@@ -395,7 +395,7 @@ Analog_32_action *act;
   WITH->attr[N_Ktqn - 1].changed = true;
 }
 
-Local Void Copygate_Moscap(act)
+static void Copygate_Moscap(act)
 Analog_32_action *act;
 {
   MoscapConst *MoscapVar, *Old_Moscapvar;
@@ -406,11 +406,11 @@ Analog_32_action *act;
   MoscapVar = (MoscapConst *)Malloc(sizeof(MoscapConst));
   *MoscapVar = *Old_Moscapvar;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)MoscapVar;
+  A_Gate->InstVar = (void *)MoscapVar;
   AnaCapCopy(act->inst);   /*Initialize attributes 1 to 3*#*/
 }
 
-Local Void Dispose_Moscap(act)
+static void Dispose_Moscap(act)
 Analog_32_action *act;
 {
   MoscapConst *MoscapVar;
@@ -422,7 +422,7 @@ Analog_32_action *act;
   AnaCapDispose(act->inst);   /*7*/
 }
 
-Local Void Readgate_Moscap(act)
+static void Readgate_Moscap(act)
 Analog_32_action *act;
 {
   MoscapConst *MoscapVar;
@@ -464,17 +464,17 @@ Analog_32_action *act;
 
 
 
-Local Void Probe_MosCap(act)
+static void Probe_MosCap(act)
 Analog_32_action *act;
 {
   Anainstlist *A_Gate;
   AnaExt_rec *Node1Ptr;
   double Node1, Pin1;
   log_grec *WITH;
-  Char STR1[14];
-  Char STR2[18];
-  Char STR3[256];
-  Char STR4[256];
+  char STR1[14];
+  char STR2[18];
+  char STR3[256];
+  char STR4[256];
 
   WITH = act->inst;
   A_Gate = (Anainstlist *)WITH->info;
@@ -517,7 +517,7 @@ Analog_32_action *act;
 /*==========================================================================*/
 
 
-Void Log_moscap_initlib_32(act)
+void Log_moscap_initlib_32(act)
 Analog_32_action *act;
 {
   /*Main Procedure*/

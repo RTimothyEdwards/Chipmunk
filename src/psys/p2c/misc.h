@@ -96,19 +96,19 @@
 /*comment or miscellaneous information*/
 
 typedef struct misc_catentry {
-    Char cname[tidleng + 1];
+    char cname[tidleng + 1];
     short ceft;
     filekind ckind;
     long cpsize, clsize, cstart, cblocksize;
     daterec ccreatedate, clastdate;
     timerec ccreatetime, clasttime;
     long cextra1, cextra2;
-    Char cinfo[21];
+    char cinfo[21];
 } misc_catentry;
 
 typedef struct misc_passentry {
     long pbits;
-    Char pword[passleng + 1];
+    char pword[passleng + 1];
 } misc_passentry;
 
 
@@ -118,16 +118,16 @@ vextern uchar misc_idle;
 
 
 /* idle character -- 3.0 bug jws 3/20/84 */
-extern Void misc_getioerrmsg PP((Char *s, long lastior));
-extern Void misc_printerror PP((long errorcode, long lastior));
-extern Void misc_upc PP((Char *s));
-extern long misc_ueovbytes PP((int unit));
-extern Void misc_unblockeddam PP((fib *f, int unum, int request));
-extern Void misc_initfilekinds PV();
-extern Void misc_lockup PV();
-extern Void misc_lockdown PV();
+extern void misc_getioerrmsg (char *s, long lastior);
+extern void misc_printerror (long errorcode, long lastior);
+extern void misc_upc (char *s);
+extern long misc_ueovbytes (int unit);
+extern void misc_unblockeddam (fib *f, int unum, int request);
+extern void misc_initfilekinds (void);
+extern void misc_lockup (void);
+extern void misc_lockdown (void);
 
-extern Char *tilde_expand PP( (Char *s) );
+extern char *tilde_expand (char *s);
 
 
 #undef vextern

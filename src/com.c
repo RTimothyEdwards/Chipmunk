@@ -114,7 +114,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 #define newci_findprocedure  findprocedure
-extern boolean findprocedure PP((Char *name, Void (**start)()));
+extern boolean findprocedure (char *name, void (**start)());
 
 #define attr_time       1
 #define attr_tstep      2
@@ -132,7 +132,7 @@ typedef struct _REC_timeinfoarr {
 typedef _REC_timeinfoarr timeinfoarr[timeattrs];
 
 typedef struct timeattrrec {
-  Char *disp, *disp0;
+  char *disp, *disp0;
   short dtype;
   union {
     struct {
@@ -146,26 +146,26 @@ typedef struct timeattrrec {
 
 typedef timeattrrec timeattrarr[timeattrs];
 
-typedef Void (*procarray[256]) PP((log_action *act));
+typedef void (*procarray[256]) (log_action *act);
 
 
 
-Static log_simstatekinds oldoldsimstate, old3simstate;
-Static short timecolor;
-Static boolean timeexists, timechanged, timeinit;
-Static timeattrarr timeattr;
-Static _REC_timeinfoarr *timeinfo;
-Static long oldperftime, perftime, watchtime;
-Static boolean watchflag, drawtime, refrtime;
+static log_simstatekinds oldoldsimstate, old3simstate;
+static short timecolor;
+static boolean timeexists, timechanged, timeinit;
+static timeattrarr timeattr;
+static _REC_timeinfoarr *timeinfo;
+static long oldperftime, perftime, watchtime;
+static boolean watchflag, drawtime, refrtime;
 
-Static long numprocs_7;
-Static Void (**procs_7) PP((log_action *act));
-Static log_krec *unfoundkind;
-Static boolean unfoundshown;
+static long numprocs_7;
+static void (**procs_7) (log_action *act);
+static log_krec *unfoundkind;
+static boolean unfoundshown;
 
 
 
-Void Log_0_proc(act)
+void Log_0_proc(act)
 log_action *act;
 {
   switch (act->action) {
@@ -182,7 +182,7 @@ log_action *act;
 
 
 
-Static Void edit_1(proc, proclen, sl, mode)
+static void edit_1(proc, proclen, sl, mode)
 uchar *proc;
 long *proclen;
 na_strlist **sl;
@@ -190,12 +190,12 @@ long mode;
 {
   long i;
   na_strlist *l1;
-  Char buf[9];
-  Char ch;
-  Char STR1[22];
-  Char STR2[256];
-  Char STR3[256];
-  Char *TEMP;
+  char buf[9];
+  char ch;
+  char STR1[22];
+  char STR2[256];
+  char STR3[256];
+  char *TEMP;
   long FORLIM;
 
   *buf = '\0';
@@ -254,7 +254,7 @@ long mode;
 
 
 
-Void Log_1_proc(act)
+void Log_1_proc(act)
 log_action *act;
 {
   switch (act->action) {
@@ -282,7 +282,7 @@ struct LOC_Log_7_time {
   short x, y;
 } ;
 
-Local Void displaystate(state, LINK)
+static void displaystate(state, LINK)
 log_simstatekinds state;
 struct LOC_Log_7_time *LINK;
 {
@@ -311,7 +311,7 @@ struct LOC_Log_7_time *LINK;
   m_fillrect(LINK->x - 3L, LINK->y - 3L, LINK->x + 3L, LINK->y + 3L);
 }
 
-Local boolean attrsame(i, LINK)
+static boolean attrsame(i, LINK)
 long i;
 struct LOC_Log_7_time *LINK;
 {
@@ -330,7 +330,7 @@ struct LOC_Log_7_time *LINK;
   return Result;
 }
 
-Local Void touchwatch(g, LINK)
+static void touchwatch(g, LINK)
 log_grec *g;
 struct LOC_Log_7_time *LINK;
 {
@@ -347,7 +347,7 @@ struct LOC_Log_7_time *LINK;
   g->vars = (na_long)(((long)g->vars) | 1);
 }
 
-Local Void checkcolors(LINK)
+static void checkcolors(LINK)
 struct LOC_Log_7_time *LINK;
 {
   (*LINK->act->hook.getcolor)("TIME", &timecolor, log_dyellow);
@@ -356,15 +356,15 @@ struct LOC_Log_7_time *LINK;
 
 
 
-Void Log_7_time(act_)
+void Log_7_time(act_)
 log_action *act_;
 {
   struct LOC_Log_7_time V;
   short i, i1, i2, i3;
   boolean refr, draw;
   log_action *WITH;
-  Char STR1[256];
-  Char STR2[256], STR3[256];
+  char STR1[256];
+  char STR2[256], STR3[256];
 
   V.act = act_;
   WITH = V.act;
@@ -384,9 +384,9 @@ log_action *act_;
       timeattr[i].i0 = 0.0;
     }
     for (i = 0; i < timeattrs; i++) {
-      timeattr[i].disp = (Char *)Malloc(81);
+      timeattr[i].disp = (char *)Malloc(81);
       *timeattr[i].disp = '\0';
-      timeattr[i].disp0 = (Char *)Malloc(81);
+      timeattr[i].disp0 = (char *)Malloc(81);
       *timeattr[i].disp0 = '\0';
     }
     watchflag = false;
@@ -539,7 +539,7 @@ log_action *act_;
   case act_newgate:
   case act_copygate:
     timeinfo = (_REC_timeinfoarr *)Malloc(sizeof(timeinfoarr));
-    WITH->actgate->info = (Anyptr)timeinfo;
+    WITH->actgate->info = (void *)timeinfo;
     for (i = 0; i < timeattrs; i++)
       timeinfo[i].y = -1;
     timeexists = true;
@@ -582,7 +582,7 @@ log_action *act_;
 
 
 
-Void Log_2_proc(act)
+void Log_2_proc(act)
 log_action *act;
 {
   log_grec *g;
@@ -616,12 +616,12 @@ log_action *act;
 
 
 
-Static Char *proc_name_7(Result, proc)
-Char *Result;
+static char *proc_name_7(Result, proc)
+char *Result;
 uchar *proc;
 {
   long i;
-  Char buf[256];
+  char buf[256];
 
   *buf = '\0';
   i = 2;
@@ -640,7 +640,7 @@ uchar *proc;
 
 
 
-Static Void edit_7(proc, proclen, sl, mode)
+static void edit_7(proc, proclen, sl, mode)
 uchar *proc;
 long *proclen;
 na_strlist **sl;
@@ -648,12 +648,12 @@ long mode;
 {
   long i;
   na_strlist *l1;
-  Char buf[101];
-  Char ch;
-  Char STR1[118];
-  Char STR2[256];
-  Char STR3[256];
-  Char *TEMP;
+  char buf[101];
+  char ch;
+  char STR1[118];
+  char STR2[256];
+  char STR3[256];
+  char *TEMP;
   long FORLIM;
 
   if (proc[0] != '\001') {
@@ -707,7 +707,7 @@ long mode;
 
 
 
-Static Void nullproc(act)
+static void nullproc(act)
 log_action *act;
 {
   if (act->action == act_pass && act->actgate != NULL)
@@ -715,16 +715,16 @@ log_action *act;
 }
 
 
-Void Log_7_proc(act)
+void Log_7_proc(act)
 log_action *act;
 {
   long i;
-  Char buf[256];
+  char buf[256];
   log_grec *g;
-  Void (*myproc) PP((log_action *act));
+  void (*myproc) (log_action *act);
   log_krec *unfound;
   log_action *WITH;
-  Char STR1[42];
+  char STR1[42];
   long FORLIM;
 
   WITH = act;
@@ -734,7 +734,7 @@ log_action *act;
     WITH->acttool->simulator = true;
     WITH->acttool->ready = true;
     WITH->acttool->nostatus = true;
-    procs_7 = (Void(**) PP((log_action *act)))Malloc(sizeof(procarray));
+    procs_7 = (void(**) (log_action *act))Malloc(sizeof(procarray));
     procs_7[0] = nullproc;
     procs_7[1] = nullproc;
     numprocs_7 = 1;
@@ -749,14 +749,14 @@ log_action *act;
   case act_newkind:
     if (WITH->actkind->proc[0] != '\0') {
       proc_name_7(buf, WITH->actkind->proc);
-      if (*buf == '\0' || !newci_findprocedure(buf, (Void(**) PV())(&myproc)))
+      if (*buf == '\0' || !newci_findprocedure(buf, (void(**) (void))(&myproc)))
 	myproc = nullproc;
       i = 1;
       while (i <= numprocs_7 && myproc != procs_7[i])
 	i++;
       if (i == 256)
 	i = 1;
-      WITH->actkind->proc[0] = (Char)i;
+      WITH->actkind->proc[0] = (char)i;
       if (i > numprocs_7) {
 	procs_7[i] = myproc;
 	numprocs_7 = i;
@@ -877,7 +877,7 @@ log_action *act;
 
 
 
-Void Log_17_proc(act)
+void Log_17_proc(act)
 log_action *act;
 {
   switch (act->action) {

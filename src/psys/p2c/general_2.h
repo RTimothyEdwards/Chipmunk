@@ -15,16 +15,16 @@
 #else
 # define vextern extern
 #endif
-extern Void P_readnumber PP((long device, double *num));
-extern Void P_writenumber PP((long device, double value));
-extern Void P_readstring PP((long device, Char *str));
-extern Void readstring_until PP((int term, long device, Char *str));
-extern Void P_writestring PP((long device, Char *str));
-extern Void P_readnumberln PP((long device, double *num));
-extern Void P_writenumberln PP((long device, double value));
-extern Void P_writestringln PP((long device, Char *str));
-extern Void P_readuntil PP((int term, long device));
-extern Void P_skipfor PP((long count, long device));
+extern void P_readnumber (long device, double *num);
+extern void P_writenumber (long device, double value);
+extern void P_readstring (long device, char *str);
+extern void readstring_until (int term, long device, char *str);
+extern void P_writestring (long device, char *str);
+extern void P_readnumberln (long device, double *num);
+extern void P_writenumberln (long device, double value);
+extern void P_writestringln (long device, char *str);
+extern void P_readuntil (int term, long device);
+extern void P_skipfor (long count, long device);
 
 
 

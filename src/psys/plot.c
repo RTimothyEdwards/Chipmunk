@@ -94,7 +94,7 @@ extern char *GetChipmunkPath();
 typedef int32_t int32;
 
 
-typedef Char pac8[8];
+typedef char pac8[8];
 
 
 typedef enum {
@@ -103,9 +103,9 @@ typedef enum {
 
 typedef struct point {
   unsigned circ : 1;
-  Signed int px : 7;
+  signed int px : 7;
   unsigned drw : 1;
-  Signed int py : 7;
+  signed int py : 7;
 } point;
 
 typedef point ptarr[1000000L];
@@ -131,7 +131,7 @@ typedef union swap4 {
 } swap4;
 
 
-Local short getshortsw(c)
+static short getshortsw(c)
   char *c;
   {
     swap2 s;
@@ -150,7 +150,7 @@ Local short getshortsw(c)
      return s.ival;
 }
 
-Local long getintsw(c)
+static long getintsw(c)
 char *c;
 {
     swap4 s;
@@ -174,32 +174,32 @@ char *c;
 }
 
 
-Static short w1x, w1y, w2x, w2y, pp1x, pp1y, pp2x, pp2y, p1x, p1y, p2x, p2y,
+static short w1x, w1y, w2x, w2y, pp1x, pp1y, pp2x, pp2y, p1x, p1y, p2x, p2y,
 	     pltc, pltcolr, pltpat, plotter;
-Static long csnum, csden, csn, csnxx, csnxy, csnyx, csnyy, sbo, spo, sod,
+static long csnum, csden, csn, csnxx, csnxy, csnyx, csnyy, sbo, spo, sod,
 	    csns, csnc, csah, csav, csad, csd, csdsc, cssc, cscsc, orgx,
             orgy, pltx, plty, xpos, ypos, sc;
-Static long b1x, b1y, b2x, b2y;
-Static double csth;
-Static boolean quality, fast, rotate, fancy, pendn, spendn, hasellipse;
-Static Char prefchar[11], ctrlchars[11], ctrllchars[11];
-Static outmodekind outmode;
+static long b1x, b1y, b2x, b2y;
+static double csth;
+static boolean quality, fast, rotate, fancy, pendn, spendn, hasellipse;
+static char prefchar[11], ctrlchars[11], ctrllchars[11];
+static outmodekind outmode;
 
-Static long ps_curx, ps_cury, ps_curstyle, ps_veccount;
-Static boolean ps_flag, ps_needinit;
-Static Char *ff_title;
+static long ps_curx, ps_cury, ps_curstyle, ps_veccount;
+static boolean ps_flag, ps_needinit;
+static char *ff_title;
 
-Static _PROCEDURE proc;
-Static plot_devrec rec;
+static _PROCEDURE proc;
+static plot_devrec rec;
 
-Static chardesc **ix;
-Static plot_fontrec *curft;
-Static long loadft[9];
-Static Char fontfn[256], headerfn[256]=PSLIB"/texstuff.ps";
-Static boolean headerincflag;
-Static FILE **outf, **foutf;
-Static boolean foutfopen;
-Static double ps_linewidth = 7.0;
+static chardesc **ix;
+static plot_fontrec *curft;
+static long loadft[9];
+static char fontfn[256], headerfn[256]=PSLIB"/texstuff.ps";
+static boolean headerincflag;
+static FILE **outf, **foutf;
+static boolean foutfopen;
+static double ps_linewidth = 7.0;
 
 
 /*$if false$
@@ -208,13 +208,13 @@ procedure graphics_crt_zlptn(c1, c2 : char; n : shortint);
 $end$*/
 
 
-Static Void copyfile(fn)
-Char *fn;
+static void copyfile(fn)
+char *fn;
 {
   FILE *f;
-  Char buf[256];
+  char buf[256];
   boolean okay;
-  Char *TEMP;
+  char *TEMP;
 
   f = NULL;
   TRY(try1);
@@ -248,10 +248,10 @@ Char *fn;
 }
 
 
-Void plot_out(s)
-Char *s;
+void plot_out(s)
+char *s;
 {
-  Char STR1[256];
+  char STR1[256];
 
   if (outf == NULL) {
     if (outmode == out_hpgl)
@@ -266,8 +266,8 @@ Char *s;
 
 
 
-Void plot_in(s)
-Char *s;
+void plot_in(s)
+char *s;
 {
 }
 
@@ -275,10 +275,10 @@ Char *s;
 
 
 
-Static Void hpgl_proc(rec)
+static void hpgl_proc(rec)
 plot_devrec *rec;
 {
-  Char s[256];
+  char s[256];
   long i;
 
   switch (rec->act) {
@@ -433,13 +433,13 @@ plot_devrec *rec;
 /* Local variables for ps_proc: */
 struct LOC_ps_proc {
 
-  Char s[256];
+  char s[256];
 } ;
 
-Local Void init(LINK)
+static void init(LINK)
 struct LOC_ps_proc *LINK;
 {
-  Char STR1[256], STR3[256];
+  char STR1[256], STR3[256];
 
   plot_out("save");
   sprintf(STR1, "%% $ Include %s", headerfn);
@@ -491,7 +491,7 @@ struct LOC_ps_proc *LINK;
   ps_needinit = false;
 }
 
-Local Void dostroke(LINK)
+static void dostroke(LINK)
 struct LOC_ps_proc *LINK;
 {
   if (ps_needinit)
@@ -502,7 +502,7 @@ struct LOC_ps_proc *LINK;
   ps_flag = true;
 }
 
-Local Void writecoord(x, LINK)
+static void writecoord(x, LINK)
 long x;
 struct LOC_ps_proc *LINK;
 {
@@ -510,7 +510,7 @@ struct LOC_ps_proc *LINK;
   strcat(LINK->s, " ");
 }
 
-Local Void writereal(x, LINK)
+static void writereal(x, LINK)
 double x;
 struct LOC_ps_proc *LINK;
 {
@@ -527,7 +527,7 @@ struct LOC_ps_proc *LINK;
 /* Local variables for showstring: */
 struct LOC_showstring {
   struct LOC_ps_proc *LINK;
-  Char msg[256];
+  char msg[256];
   boolean hassubscr;
 } ;
 
@@ -536,13 +536,13 @@ struct LOC_showstr {
   struct LOC_showstring *LINK;
   boolean showit;
   long where;
-  Char buf[256];
+  char buf[256];
 } ;
 
-Local Void dumpbuf(LINK)
+static void dumpbuf(LINK)
 struct LOC_showstr *LINK;
 {
-  Char STR1[256];
+  char STR1[256];
 
   if (*LINK->buf == '\0')
     return;
@@ -576,7 +576,7 @@ struct LOC_showstr *LINK;
   *LINK->buf = '\0';
 }
 
-Local Void showstr(showit_, LINK)
+static void showstr(showit_, LINK)
 boolean showit_;
 struct LOC_showstring *LINK;
 {
@@ -630,8 +630,8 @@ struct LOC_showstring *LINK;
   dumpbuf(&V);
 }
 
-Local Void showstring(msg_, x, y, mode, font, num, den, sc, theta, LINK)
-Char *msg_;
+static void showstring(msg_, x, y, mode, font, num, den, sc, theta, LINK)
+char *msg_;
 long x, y, mode, font, num, den, sc;
 double theta;
 struct LOC_ps_proc *LINK;
@@ -732,7 +732,7 @@ struct LOC_ps_proc *LINK;
 
 
 
-Static Void ps_proc(rec)
+static void ps_proc(rec)
 plot_devrec *rec;
 {
   struct LOC_ps_proc V;
@@ -895,15 +895,15 @@ plot_devrec *rec;
 
 /* Local variables for ff_proc: */
 struct LOC_ff_proc {
-  Char s[256];
+  char s[256];
 } ;
 
-Local Void dofigs(col, c1, c2, c3)
+static void dofigs(col, c1, c2, c3)
 long col;
-Char c1, c2, c3;
+char c1, c2, c3;
 {
-  Char STR1[12];
-  Char STR2[256];
+  char STR1[12];
+  char STR2[256];
 
   sprintf(STR1, "F ``%c` [](", c1);
   plot_out(STR1);
@@ -925,10 +925,10 @@ Char c1, c2, c3;
   plot_out(")");
 }
 
-Local Void init_(LINK)
+static void init_(LINK)
 struct LOC_ff_proc *LINK;
 {
-  Char STR2[256];
+  char STR2[256];
 
   dofigs(2L, 'A', 'C', 'E');
   dofigs(5L, 'B', 'D', 'F');
@@ -937,7 +937,7 @@ struct LOC_ff_proc *LINK;
   ps_needinit = false;
 }
 
-Local Void dostroke_(LINK)
+static void dostroke_(LINK)
 struct LOC_ff_proc *LINK;
 {
   if (ps_needinit)
@@ -947,7 +947,7 @@ struct LOC_ff_proc *LINK;
   ps_flag = true;
 }
 
-Local Void writecoord_(x, LINK)
+static void writecoord_(x, LINK)
 long x;
 struct LOC_ff_proc *LINK;
 {
@@ -955,18 +955,18 @@ struct LOC_ff_proc *LINK;
   strcat(LINK->s, " ");
 }
 
-Local Void writereal_(x, LINK)
+static void writereal_(x, LINK)
 double x;
 struct LOC_ff_proc *LINK;
 {
   writecoord_((long)floor(x + 0.5), LINK);
 }
 
-Local Void writestr(s1, LINK)
-Char *s1;
+static void writestr(s1, LINK)
+char *s1;
 struct LOC_ff_proc *LINK;
 {
-  Char ch;
+  char ch;
 
   ch = '`';
   while (strposc(s1, ch, 1L) != 0)
@@ -978,18 +978,18 @@ struct LOC_ff_proc *LINK;
 
 
 
-Static Void ff_proc(rec)
+static void ff_proc(rec)
 plot_devrec *rec;
 {
   struct LOC_ff_proc V;
-  Char STR1[256];
+  char STR1[256];
 
   switch (rec->act) {
 
   case plot_act_init:
     ps_needinit = true;
     ps_flag = true;
-    ff_title = (Char *)Malloc(256);
+    ff_title = (char *)Malloc(256);
     strcpy(ff_title, "UNTITLED");
     break;
 
@@ -1143,7 +1143,7 @@ $end$*/
 
 
 
-Static Void graphics_proc(rec)
+static void graphics_proc(rec)
 plot_devrec *rec;
 {
   long i;
@@ -1240,8 +1240,8 @@ plot_devrec *rec;
 
 
 
-Static Void ucase(s)
-Char *s;
+static void ucase(s)
+char *s;
 {
   long i, FORLIM;
 
@@ -1254,8 +1254,8 @@ Char *s;
 
 
 
-Static Void lcase(s)
-Char *s;
+static void lcase(s)
+char *s;
 {
   long i, FORLIM;
 
@@ -1268,7 +1268,7 @@ Char *s;
 
 
 
-Static Void init__()
+static void init__()
 {
   char STR1[256];
   curft = NULL;
@@ -1319,8 +1319,8 @@ Static Void init__()
 
 
 
-Static Void setsize(sizecode)
-Char sizecode;
+static void setsize(sizecode)
+char sizecode;
 {
   switch (sizecode) {
 
@@ -1354,7 +1354,7 @@ Char sizecode;
 
 
 
-Void plot_p1p2(x1, y1, x2, y2)
+void plot_p1p2(x1, y1, x2, y2)
 long x1, y1, x2, y2;
 {
   pp1x = x1;
@@ -1366,10 +1366,10 @@ long x1, y1, x2, y2;
 
 
 
-Void plot_figtitle(title_)
-Char *title_;
+void plot_figtitle(title_)
+char *title_;
 {
-  Char title[256];
+  char title[256];
   long i;
 
   strcpy(title, title_);
@@ -1394,17 +1394,17 @@ Char *title_;
 
 
 
-Void plot_init(addr, sizecode)
+void plot_init(addr, sizecode)
 long addr;
-Char sizecode;
+char sizecode;
 {
   long i;
-  Char s[256];
-  Char ch;
+  char s[256];
+  char ch;
   boolean exists;
 
-  proc.proc = (Anyptr)hpgl_proc;
-  proc.link = (Anyptr)NULL;
+  proc.proc = (void *)hpgl_proc;
+  proc.link = (void *)NULL;
   outmode = out_hpgl;
   outf = NULL;
   if (addr == 0)
@@ -1442,7 +1442,7 @@ Char sizecode;
 
 
 
-Void plot_init_fast()
+void plot_init_fast()
 {
   plot_init(0L, 'X');
   plot_initfonts();
@@ -1453,13 +1453,13 @@ Void plot_init_fast()
 
 
 
-Void plot_warminitscreen(x1, y1, x2, y2)
+void plot_warminitscreen(x1, y1, x2, y2)
 long x1, y1, x2, y2;
 {
   long i;
 
-  proc.proc = (Anyptr)graphics_proc;
-  proc.link = (Anyptr)NULL;
+  proc.proc = (void *)graphics_proc;
+  proc.link = (void *)NULL;
   outmode = out_normal;
   outf = NULL;
   pp1x = x1;
@@ -1484,7 +1484,7 @@ $end$*/
 
 
 
-Void plot_initscreen(x1, y1, x2, y2)
+void plot_initscreen(x1, y1, x2, y2)
 long x1, y1, x2, y2;
 {
   /*$if false$
@@ -1501,7 +1501,7 @@ $end$*/
 }
 
 
-Void plot_initscreen_fast()
+void plot_initscreen_fast()
 {
   plot_initscreen(0L, 0L, 0L, 0L);
   plot_initfonts();
@@ -1511,11 +1511,11 @@ Void plot_initscreen_fast()
 
 
 
-Void plot_initps(f)
+void plot_initps(f)
 FILE **f;
 {
-  proc.proc = (Anyptr)ps_proc;
-  proc.link = (Anyptr)NULL;
+  proc.proc = (void *)ps_proc;
+  proc.link = (void *)NULL;
   outmode = out_ps;
   plotter = 0;
   plot_p1p2(ps_fudge, ps_fudge, ps_maxx - ps_fudge, ps_maxy - ps_fudge);
@@ -1524,9 +1524,9 @@ FILE **f;
   fancy = false;
   rec.act = plot_act_init;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   hasellipse = true;
 }
 
@@ -1535,11 +1535,11 @@ FILE **f;
 
 
 
-Void plot_initff(f)
+void plot_initff(f)
 FILE **f;
 {
-  proc.proc = (Anyptr)ff_proc;
-  proc.link = (Anyptr)NULL;
+  proc.proc = (void *)ff_proc;
+  proc.link = (void *)NULL;
   outmode = out_ff;
   plotter = 0;
   plot_p1p2((long)(-maxz), (long)(-maxz), (long)maxz, (long)maxz);
@@ -1549,9 +1549,9 @@ FILE **f;
   fancy = false;
   rec.act = plot_act_init;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   hasellipse = true;
 }
 
@@ -1559,13 +1559,13 @@ FILE **f;
 
 
 
-Void plot_initfile(f, sizecode, hascircles)
+void plot_initfile(f, sizecode, hascircles)
 FILE **f;
-Char sizecode;
+char sizecode;
 boolean hascircles;
 {
-  proc.proc = (Anyptr)hpgl_proc;
-  proc.link = (Anyptr)NULL;
+  proc.proc = (void *)hpgl_proc;
+  proc.link = (void *)NULL;
   outmode = out_hpgl;
   plotter = 0;
   if (sizecode == 'x' || sizecode == 'X') {
@@ -1580,10 +1580,10 @@ boolean hascircles;
 }
 
 
-Void plot_initgen(fn_)
-Char *fn_;
+void plot_initgen(fn_)
+char *fn_;
 {
-  Char fn[256];
+  char fn[256];
 
   strcpy(fn, fn_);
   foutf = (FILE **)Malloc(sizeof(FILE *));
@@ -1606,8 +1606,8 @@ Char *fn_;
 }
 
 
-Void plot_initgen_fast(fn)
-Char *fn;
+void plot_initgen_fast(fn)
+char *fn;
 {
   plot_initgen(fn);
   plot_initfonts();
@@ -1615,10 +1615,10 @@ Char *fn;
 }
 
 
-Void plot_initfile_fast(fn_)
-Char *fn_;
+void plot_initfile_fast(fn_)
+char *fn_;
 {
-  Char fn[256];
+  char fn[256];
 
   strcpy(fn, fn_);
   if (*fn == '\0')
@@ -1628,10 +1628,10 @@ Char *fn_;
 }
 
 
-Void plot_initps_fast(fn_)
-Char *fn_;
+void plot_initps_fast(fn_)
+char *fn_;
 {
-  Char fn[256];
+  char fn[256];
 
   strcpy(fn, fn_);
   if (*fn == '\0') {
@@ -1645,7 +1645,7 @@ Char *fn_;
 
 
 
-Void plot_inituser(devproc)
+void plot_inituser(devproc)
 _PROCEDURE devproc;
 {
   proc = devproc;
@@ -1655,9 +1655,9 @@ _PROCEDURE devproc;
   rec.q1.i2 = 0;
   rec.act = plot_act_init;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   pp1x = rec.x1;
   pp1y = rec.y1;
   pp2x = rec.x2;
@@ -1668,7 +1668,7 @@ _PROCEDURE devproc;
 
 
 
-Static Void window_(x1, y1, x2, y2, rot)
+static void window_(x1, y1, x2, y2, rot)
 long x1, y1, x2, y2;
 boolean rot;
 {
@@ -1723,7 +1723,7 @@ boolean rot;
 
 
 
-Void plot_window(x1, y1, x2, y2)
+void plot_window(x1, y1, x2, y2)
 long x1, y1, x2, y2;
 {
   window_(x1, y1, x2, y2, labs(x2 - x1) < labs(y2 - y1));
@@ -1731,7 +1731,7 @@ long x1, y1, x2, y2;
 
 
 
-Void plot_nrwindow(x1, y1, x2, y2)
+void plot_nrwindow(x1, y1, x2, y2)
 long x1, y1, x2, y2;
 {
   window_(x1, y1, x2, y2, false);
@@ -1739,7 +1739,7 @@ long x1, y1, x2, y2;
 
 
 
-Void plot_pwindow(x1, y1, x2, y2)
+void plot_pwindow(x1, y1, x2, y2)
 long x1, y1, x2, y2;
 {
   window_(x1, y1, x2, y2, pp2x - pp1x >= pp2y - pp1y);
@@ -1747,7 +1747,7 @@ long x1, y1, x2, y2;
 
 
 
-Void plot_lwindow(x1, y1, x2, y2)
+void plot_lwindow(x1, y1, x2, y2)
 long x1, y1, x2, y2;
 {
   window_(x1, y1, x2, y2, pp2x - pp1x < pp2y - pp1y);
@@ -1756,7 +1756,7 @@ long x1, y1, x2, y2;
 
 
 
-Void plot_getwindow(x1, y1, x2, y2)
+void plot_getwindow(x1, y1, x2, y2)
 long *x1, *y1, *x2, *y2;
 {
   *x1 = w1x;
@@ -1767,37 +1767,37 @@ long *x1, *y1, *x2, *y2;
 
 
 
-Void plot_quality()
+void plot_quality()
 {
   quality = true;
   rec.act = plot_act_quality;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
 }
 
 
 
-Void plot_fast()
+void plot_fast()
 {
   fast = true;
   rec.act = plot_act_fast;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
 }
 
 
 
-Void plot_velocity(vel)
+void plot_velocity(vel)
 double vel;
 {
-  Char s[21];
+  char s[21];
   long i;
-  Char STR1[256];
-  Char STR3[256];
+  char STR1[256];
+  char STR3[256];
 
   if (outmode != out_hpgl)
     return;
@@ -1816,35 +1816,35 @@ double vel;
 
 
 
-Static Void raisepen()
+static void raisepen()
 {
   if (pendn) {
     rec.act = plot_act_raise;
     if (proc.link != NULL)
-      (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+      (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
     else
-      (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+      (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   }
   pendn = false;
 }
 
 
 
-Static Void lowerpen()
+static void lowerpen()
 {
   if (!pendn) {
     rec.act = plot_act_lower;
     if (proc.link != NULL)
-      (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+      (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
     else
-      (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+      (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   }
   pendn = true;
 }
 
 
 
-Void plot_lift()
+void plot_lift()
 {
   if (outf == NULL)
     raisepen();
@@ -1852,14 +1852,14 @@ Void plot_lift()
 
 
 
-Void plot_view()
+void plot_view()
 {
   raisepen();
   rec.act = plot_act_view;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   pltc = -1;
   pltx = LONG_MAX;
   plty = LONG_MAX;
@@ -1867,14 +1867,14 @@ Void plot_view()
 
 
 
-Void plot_finish()
+void plot_finish()
 {
   raisepen();
   rec.act = plot_act_finish;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   if (foutfopen) {
     if (*foutf != NULL)
       fclose(*foutf);
@@ -1885,20 +1885,20 @@ Void plot_finish()
 
 
 
-Static Void pattern(pat)
+static void pattern(pat)
 long pat;
 {
   rec.act = plot_act_pattern;
   rec.x1 = pat;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
 }
 
 
 
-Static Void pmove(x, y)
+static void pmove(x, y)
 long x, y;
 {
   if (x == pltx && y == plty)
@@ -1913,16 +1913,16 @@ long x, y;
   }
   rec.act = plot_act_move;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   pltx = x;
   plty = y;
 }
 
 
 
-Static Void pdraw(x, y)
+static void pdraw(x, y)
 long x, y;
 {
   lowerpen();
@@ -1935,20 +1935,20 @@ long x, y;
   }
   rec.act = plot_act_draw;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   pltx = x;
   plty = y;
 }
 
 
 
-Static Void pcircle(pat, rx, ry)
+static void pcircle(pat, rx, ry)
 long pat;
 double rx, ry;
 {
-  Char s[256];
+  char s[256];
   long nseg, i, cx, cy, r;
   double theta, dth;
 
@@ -1995,9 +1995,9 @@ double rx, ry;
     rec.x2 = pat;
     rec.act = plot_act_ellipse;
     if (proc.link != NULL)
-      (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+      (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
     else
-      (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+      (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
     return;
   }
   cx = pltx;
@@ -2014,7 +2014,7 @@ double rx, ry;
 
 
 
-Void plot_color(c)
+void plot_color(c)
 long c;
 {
   pltcolr = c;
@@ -2022,7 +2022,7 @@ long c;
 
 
 
-Static Void defpen()
+static void defpen()
 {
   if (pltc == pltcolr)
     return;
@@ -2030,21 +2030,21 @@ Static Void defpen()
   rec.act = plot_act_color;
   rec.x1 = pltcolr;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   pltc = pltcolr;
 }
 
 
-Void plot_prepare()
+void plot_prepare()
 {
   defpen();
 }
 
 
 
-Void plot_clip()
+void plot_clip()
 {
   long x1, y1, x2, y2;
 
@@ -2065,14 +2065,14 @@ Void plot_clip()
   }
   rec.act = plot_act_clip;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
 }
 
 
 
-Void plot_noclip()
+void plot_noclip()
 {
   rec.x1 = pp1y;
   rec.x2 = pp1y;
@@ -2080,9 +2080,9 @@ Void plot_noclip()
   rec.y2 = pp1x;
   rec.act = plot_act_clip;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
 }
 
 
@@ -2100,7 +2100,7 @@ double cm;
 
 
 
-Void plot_xform(x, y, xx, yy)
+void plot_xform(x, y, xx, yy)
 long x, y, *xx, *yy;
 {
   x = (x - orgx) * sc / scale_;
@@ -2115,7 +2115,7 @@ long x, y, *xx, *yy;
 }
 
 
-Void plot_rxform(x, y, xx, yy)
+void plot_rxform(x, y, xx, yy)
 double x, y;
 long *xx, *yy;
 {
@@ -2134,7 +2134,7 @@ long *xx, *yy;
 
 
 
-Void plot_unxform(xx, yy, x, y)
+void plot_unxform(xx, yy, x, y)
 long xx, yy, *x, *y;
 {
   if (rotate) {
@@ -2150,7 +2150,7 @@ long xx, yy, *x, *y;
 
 
 
-Void plot_relxform(x, y, xx, yy)
+void plot_relxform(x, y, xx, yy)
 long x, y, *xx, *yy;
 {
   x = x * sc / scale_;
@@ -2165,7 +2165,7 @@ long x, y, *xx, *yy;
 }
 
 
-Void plot_rrelxform(x, y, xx, yy)
+void plot_rrelxform(x, y, xx, yy)
 double x, y;
 long *xx, *yy;
 {
@@ -2184,7 +2184,7 @@ long *xx, *yy;
 
 
 
-Void plot_relunxform(xx, yy, x, y)
+void plot_relunxform(xx, yy, x, y)
 long xx, yy, *x, *y;
 {
   if (rotate) {
@@ -2200,20 +2200,20 @@ long xx, yy, *x, *y;
 
 
 
-Void plot_linestyle(num)
+void plot_linestyle(num)
 long num;
 {
   rec.act = plot_act_style;
   rec.x1 = num;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
 }
 
 
 
-Void plot_linewidth(n)
+void plot_linewidth(n)
 double n;
 {
   ps_linewidth = n;
@@ -2221,7 +2221,7 @@ double n;
 
 
 
-Void plot_move(x, y)
+void plot_move(x, y)
 long x, y;
 {
   xpos = x;
@@ -2230,7 +2230,7 @@ long x, y;
 }
 
 
-Void plot_rmove(x, y)
+void plot_rmove(x, y)
 double x, y;
 {
   xpos = (long)floor(x + 0.5);
@@ -2241,7 +2241,7 @@ double x, y;
 
 
 
-Void plot_draw(x, y)
+void plot_draw(x, y)
 long x, y;
 {
   defpen();
@@ -2251,7 +2251,7 @@ long x, y;
 }
 
 
-Void plot_rdraw(x, y)
+void plot_rdraw(x, y)
 double x, y;
 {
   defpen();
@@ -2263,7 +2263,7 @@ double x, y;
 
 
 
-Void plot_moverel(dx, dy)
+void plot_moverel(dx, dy)
 long dx, dy;
 {
   plot_move(xpos + dx, ypos + dy);
@@ -2271,7 +2271,7 @@ long dx, dy;
 
 
 
-Void plot_drawrel(dx, dy)
+void plot_drawrel(dx, dy)
 long dx, dy;
 {
   plot_draw(xpos + dx, ypos + dy);
@@ -2279,7 +2279,7 @@ long dx, dy;
 
 
 
-Void plot_line(x1, y1, x2, y2)
+void plot_line(x1, y1, x2, y2)
 long x1, y1, x2, y2;
 {
   defpen();
@@ -2289,7 +2289,7 @@ long x1, y1, x2, y2;
 
 
 
-Void plot_roundbox(x1, y1, x2, y2, rx, ry, pat)
+void plot_roundbox(x1, y1, x2, y2, rx, ry, pat)
 long x1, y1, x2, y2, rx, ry, pat;
 {
   defpen();
@@ -2301,9 +2301,9 @@ long x1, y1, x2, y2, rx, ry, pat;
   rec.q1.i1 = pat;
   rec.q1.i2 = 0;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   if (rec.q1.i1 != pat)
     return;
   plot_move(x1, y1);
@@ -2314,7 +2314,7 @@ long x1, y1, x2, y2, rx, ry, pat;
 }
 
 
-Void plot_rroundbox(x1, y1, x2, y2, rx, ry, pat)
+void plot_rroundbox(x1, y1, x2, y2, rx, ry, pat)
 double x1, y1, x2, y2, rx, ry;
 long pat;
 {
@@ -2327,9 +2327,9 @@ long pat;
   rec.q1.i1 = pat;
   rec.q1.i2 = 0;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   if (rec.q1.i1 != pat)
     return;
   plot_rmove(x1, y1);
@@ -2340,7 +2340,7 @@ long pat;
 }
 
 
-Void plot_box(x1, y1, x2, y2, pat)
+void plot_box(x1, y1, x2, y2, pat)
 long x1, y1, x2, y2, pat;
 {
   plot_roundbox(x1, y1, x2, y2, 0L, 0L, pat);
@@ -2348,7 +2348,7 @@ long x1, y1, x2, y2, pat;
 
 
 
-Void plot_circle(x1, y1, r, pat)
+void plot_circle(x1, y1, r, pat)
 long x1, y1, r, pat;
 {
   defpen();
@@ -2359,7 +2359,7 @@ long x1, y1, r, pat;
 
 
 
-Void plot_rellipse(x1, y1, rx, ry, pat)
+void plot_rellipse(x1, y1, rx, ry, pat)
 long x1, y1;
 double rx, ry;
 long pat;
@@ -2372,7 +2372,7 @@ long pat;
 }
 
 
-Void plot_rrellipse(x1, y1, rx, ry, pat)
+void plot_rrellipse(x1, y1, rx, ry, pat)
 double x1, y1, rx, ry;
 long pat;
 {
@@ -2389,7 +2389,7 @@ struct LOC_plot_rbezier {
   long epsilon;
 } ;
 
-Local Void bezier(x1, y1, x2, y2, x3, y3, x4, y4, LINK)
+static void bezier(x1, y1, x2, y2, x3, y3, x4, y4, LINK)
 long x1, y1, x2, y2, x3, y3, x4, y4;
 struct LOC_plot_rbezier *LINK;
 {
@@ -2426,15 +2426,15 @@ struct LOC_plot_rbezier *LINK;
 
 
 
-Void plot_rbezier(x1, y1, x2, y2, x3, y3, x4, y4, epsilon_)
+void plot_rbezier(x1, y1, x2, y2, x3, y3, x4, y4, epsilon_)
 double x1, y1, x2, y2, x3, y3, x4, y4;
 long epsilon_;
 {
   struct LOC_plot_rbezier V;
   long smalle, xx, yy, ix1, iy1, ix2, iy2, ix3, iy3, ix4, iy4;
   double reps;
-  Char STR1[256], STR2[256];
-  Char STR3[256];
+  char STR1[256], STR2[256];
+  char STR3[256];
 
   V.epsilon = epsilon_;
   defpen();
@@ -2478,7 +2478,7 @@ long epsilon_;
 
 
 
-Void plot_bezier(x1, y1, x2, y2, x3, y3, x4, y4, epsilon)
+void plot_bezier(x1, y1, x2, y2, x3, y3, x4, y4, epsilon)
 long x1, y1, x2, y2, x3, y3, x4, y4, epsilon;
 {
   plot_rbezier((double)x1, (double)y1, (double)x2, (double)y2, (double)x3,
@@ -2487,14 +2487,14 @@ long x1, y1, x2, y2, x3, y3, x4, y4, epsilon;
 
 
 
-Void plot_polygon(n, x, y, pat)
+void plot_polygon(n, x, y, pat)
 long n;
 long *x, *y;
 long pat;
 {
   long *xx, *yy;
   long i;
-  Anyptr xxptr=&xx,yyptr=&yy;
+  void *xxptr=&xx, *yyptr=&yy;
 
   if (n < 2)
     return;
@@ -2509,12 +2509,12 @@ long pat;
   rec.act = plot_act_polygon;
   rec.x1 = n;
   rec.x2 = pat;
-  rec.q1.p1 = (Anyptr)xx;
-  rec.q1.p2 = (Anyptr)yy;
+  rec.q1.p1 = (void *)xx;
+  rec.q1.p2 = (void *)yy;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   if (rec.x1 != n)
     return;
   plot_move(x[n - 1], y[n - 1]);
@@ -2526,7 +2526,7 @@ long pat;
 
 
 
-Void plot_initfonts()
+void plot_initfonts()
 {
   char STR1[256];
 
@@ -2541,15 +2541,15 @@ Void plot_initfonts()
 
 
 
-Void plot_fontfile(fn)
-Char *fn;
+void plot_fontfile(fn)
+char *fn;
 {
   strcpy(fontfn, fn);
 }
 
 
-Void plot_headerfile(fn, incflag)
-Char *fn;
+void plot_headerfile(fn, incflag)
+char *fn;
 boolean incflag;
 {
   strcpy(headerfn, fn);
@@ -2558,8 +2558,8 @@ boolean incflag;
 
 
 
-Static Void warning(msg)
-Char *msg;
+static void warning(msg)
+char *msg;
 {
   puts(msg);
   printf("\007Press return to continue.\n");
@@ -2583,7 +2583,7 @@ typedef struct fontdesc {
 typedef fontdesc ffontarr[1000000L];
 
 typedef struct fchardesc {
-  Char ch;
+  char ch;
   uchar reserved;
   short num;
 } fchardesc;
@@ -2595,7 +2595,7 @@ typedef struct fname {
 
 typedef fname fnamearr[1000000L];
 
- Void readchardesc(f,fd,siz)
+ void readchardesc(f,fd,siz)
  int f;
  chardesc *fd;
  int siz;
@@ -2612,15 +2612,15 @@ typedef fname fnamearr[1000000L];
          if (read(f, x, 2) <= 0)
              fprintf(stderr,"file read error (readchardesc)\n");
          pp1->drw = (x[1] >>7) & 1;
-         pp1->py = (Signed int)(x[1] & 0x7f);
+         pp1->py = (signed int)(x[1] & 0x7f);
    pp1->circ = (x[0] >>7) & 1;
-         pp1->px = (Signed int)(x[0]  & 0x7f);
+         pp1->px = (signed int)(x[0]  & 0x7f);
          pp1 += 1;
    }
  }
 
 
-Void plot_loadfonts(which_)
+void plot_loadfonts(which_)
 long *which_;
 {
   long which[9];
@@ -2637,15 +2637,15 @@ long *which_;
   chardesc **oldix;
   short oldnc, newnc, nn, nf;       
   chardesc *loadme;
-  Char fn[256], fn2[256];
+  char fn[256], fn2[256];
   boolean all, warned, failed;
   long SET[257];
-  Char STR1[256];
+  char STR1[256];
   short FORLIM;
   long SET1[257];
   short TEMP;
   short FORLIM1;
-  Char STR4[256];
+  char STR4[256];
   point *pp1;
   chardesc *cd1;
 
@@ -2862,9 +2862,9 @@ long *which_;
 	for (j=0;j<((fix[i].siz-6)/2);j++) {
 	  fread(STR1,2,1,f); /* reading fields */
 	  pp1[j].drw = (STR1[1] >>7) & 1;
-	  pp1[j].py = (Signed int)(STR1[1] & 0x7f);
+	  pp1[j].py = (signed int)(STR1[1] & 0x7f);
 	  pp1[j].circ = (STR1[0] >>7) & 1;
-	  pp1[j].px = (Signed int)(STR1[0]  & 0x7f);
+	  pp1[j].px = (signed int)(STR1[0]  & 0x7f);
 	}
 
 	/* end of replaced code */    
@@ -2889,8 +2889,8 @@ long *which_;
 
 
 
-Void plot_morefontset(fn, which)
-Char *fn;
+void plot_morefontset(fn, which)
+char *fn;
 long *which;
 {
   plot_fontfile(fn);
@@ -2899,8 +2899,8 @@ long *which;
 
 
 
-Void plot_readfontset(fn, which)
-Char *fn;
+void plot_readfontset(fn, which)
+char *fn;
 long *which;
 {
   plot_initfonts();
@@ -2909,8 +2909,8 @@ long *which;
 
 
 
-Void plot_readfont(fn)
-Char *fn;
+void plot_readfont(fn)
+char *fn;
 {
   long SET[9];
 
@@ -2919,10 +2919,10 @@ Char *fn;
 
 
 
-Void plot_ctrlchars(pref, chrs_)
-Char *pref, *chrs_;
+void plot_ctrlchars(pref, chrs_)
+char *pref, *chrs_;
 {
-  Char chrs[256];
+  char chrs[256];
 
   strcpy(chrs, chrs_);
   if (strlen(prefchar) > 1)
@@ -2938,7 +2938,7 @@ Char *pref, *chrs_;
 
 
 
-Void plot_selfont(num)
+void plot_selfont(num)
 long num;
 {
   plot_fontrec *ft;
@@ -2964,7 +2964,7 @@ long plot_height()
 
 
 
-Static Void plotsize()
+static void plotsize()
 {
   csn = cscsc * csnum;
   csd = cssc * csden;
@@ -2977,7 +2977,7 @@ Static Void plotsize()
 
 
 
-Void plot_charsize(num, den, scale)
+void plot_charsize(num, den, scale)
 long num, den, scale;
 {
   if (den == 0)
@@ -2994,7 +2994,7 @@ long num, den, scale;
 
 
 
-Void plot_charscale(scale)
+void plot_charscale(scale)
 long scale;
 {
   cscsc = scale;
@@ -3003,7 +3003,7 @@ long scale;
 
 
 
-Void plot_charorient(theta, mirrorx)
+void plot_charorient(theta, mirrorx)
 double theta;
 boolean mirrorx;
 {
@@ -3035,7 +3035,7 @@ boolean mirrorx;
 
 
 
-Void plot_charaspect(horiz, vert, den)
+void plot_charaspect(horiz, vert, den)
 long horiz, vert, den;
 {
   csah = horiz;
@@ -3047,7 +3047,7 @@ long horiz, vert, den;
 
 
 long plot_charnum(ch)
-Char ch;
+char ch;
 {
   if (curft == NULL)
     return -1;
@@ -3058,7 +3058,7 @@ Char ch;
 
 
 long plot_charname(s)
-Char *s;
+char *s;
 {
   plot_namerec *nm;
 
@@ -3073,7 +3073,7 @@ Char *s;
 
 
 
-Void plot_ssoffset(sub, sup, den)
+void plot_ssoffset(sub, sup, den)
 long sub, sup, den;
 {
   sbo = sub;
@@ -3083,7 +3083,7 @@ long sub, sup, den;
 
 
 
-Static Void plotchar(x, y, num)
+static void plotchar(x, y, num)
 long *x, *y, num;
 {
   short i;
@@ -3130,7 +3130,7 @@ long *x, *y, num;
 
 
 
-Void plot_char(x, y, num)
+void plot_char(x, y, num)
 long x, y, num;
 {
   if (csd == 0)
@@ -3144,14 +3144,14 @@ long x, y, num;
 /* Local variables for plotstring: */
 struct LOC_plotstring {
   long *x, *y;
-  Char *s;
+  char *s;
   boolean plotit;
   short i, j;
 } ;
 
-Local long strnum(binary, term, LINK)
+static long strnum(binary, term, LINK)
 boolean binary;
-Char term;
+char term;
 struct LOC_plotstring *LINK;
 {
   long Result, n;
@@ -3176,10 +3176,10 @@ struct LOC_plotstring *LINK;
   return Result;
 }
 
-Local Void substr_(LINK)
+static void substr_(LINK)
 struct LOC_plotstring *LINK;
 {
-  Char ch;
+  char ch;
   long x0, y0, num;
   plot_fontrec *orgft;
   boolean done, flag;
@@ -3300,9 +3300,9 @@ struct LOC_plotstring *LINK;
 
 
 
-Static Void plotstring(x_, y_, s_, plotit_)
+static void plotstring(x_, y_, s_, plotit_)
 long *x_, *y_;
-Char *s_;
+char *s_;
 boolean plotit_;
 {
   struct LOC_plotstring V;
@@ -3328,11 +3328,11 @@ boolean plotit_;
 }
 
 
-Static Void stringlen(x, y, s_)
+static void stringlen(x, y, s_)
 long *x, *y;
-Char *s_;
+char *s_;
 {
-  Char s[256];
+  char s[256];
 
   strcpy(s, s_);
   *x = 0;
@@ -3342,10 +3342,10 @@ Char *s_;
 
 
 
-Void plot_stringrel(s_)
-Char *s_;
+void plot_stringrel(s_)
+char *s_;
 {
-  Char s[256];
+  char s[256];
   long x, y;
 
   strcpy(s, s_);
@@ -3358,9 +3358,9 @@ Char *s_;
 
 
 
-Static boolean candotext(x, y, s, mode)
+static boolean candotext(x, y, s, mode)
 long x, y;
-Char *s;
+char *s;
 long mode;
 {
   defpen();
@@ -3382,18 +3382,18 @@ long mode;
   rec.q3.i1 = csnum * sc;
   rec.q3.i2 = csden * scale_;
   if (proc.link != NULL)
-    (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
+    (*(void(*) (plot_devrec *rec, void * _link))proc.proc)(&rec, proc.link);
   else
-    (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
+    (*(void(*) (plot_devrec *rec))proc.proc)(&rec);
   return (rec.q1.i1 == 0);
 }
 
 
-Void plot_string(x, y, s_)
+void plot_string(x, y, s_)
 long x, y;
-Char *s_;
+char *s_;
 {
-  Char s[256];
+  char s[256];
 
   strcpy(s, s_);
   if (candotext(x, y, s, 1L))
@@ -3404,11 +3404,11 @@ Char *s_;
 }
 
 
-Void plot_rightstring(x, y, s_)
+void plot_rightstring(x, y, s_)
 long x, y;
-Char *s_;
+char *s_;
 {
-  Char s[256];
+  char s[256];
   long x1, y1;
 
   strcpy(s, s_);
@@ -3421,11 +3421,11 @@ Char *s_;
 }
 
 
-Void plot_centerstring(x, y, s_)
+void plot_centerstring(x, y, s_)
 long x, y;
-Char *s_;
+char *s_;
 {
-  Char s[256];
+  char s[256];
   long x1, y1;
 
   strcpy(s, s_);
@@ -3438,11 +3438,11 @@ Char *s_;
 }
 
 
-Void plot_genstring(x, y, orient_, s_)
+void plot_genstring(x, y, orient_, s_)
 long x, y;
-Char *orient_, *s_;
+char *orient_, *s_;
 {
-  Char orient[256], s[256];
+  char orient[256], s[256];
   long i, x1, y1;
 
   strcpy(orient, orient_);
@@ -3498,7 +3498,7 @@ Char *orient_, *s_;
 
 
 long plot_stringwidth(s)
-Char *s;
+char *s;
 {
   long x1, y1;
 

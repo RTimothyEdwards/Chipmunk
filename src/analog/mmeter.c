@@ -45,7 +45,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 typedef struct ICMmeter {
-  Char InitVsymbol[33], InitIsymbol[33];
+  char InitVsymbol[33], InitIsymbol[33];
   long Initprec;
 } ICMmeter;
 
@@ -62,7 +62,7 @@ typedef struct Imeterrec {
   Inoderec *Ilist;
   double NewValue;
   boolean NewBlank;
-  Char NewOutStr[256], OldOutStr[256];
+  char NewOutStr[256], OldOutStr[256];
   boolean Valid, OldValid;
 } Imeterrec;
 
@@ -72,7 +72,7 @@ typedef struct Imeterrec {
 /*              Procedure to correctly position labels                        */
 
 
-Local Void Mmeter_Locate(rot, Tx, Ty, Left)
+static void Mmeter_Locate(rot, Tx, Ty, Left)
 long rot;
 short *Tx, *Ty;
 boolean *Left;
@@ -112,7 +112,7 @@ boolean *Left;
 }
 
 
-Local double Itot(act)
+static double Itot(act)
 Analog_32_action *act;
 {
   Imeterrec *Intptr;
@@ -147,7 +147,7 @@ Analog_32_action *act;
 /*                Procedure to update cell in algorithm                        */
 /*******************************************************************************/
 
-Local Void PreUpdate_Mmeter(act)
+static void PreUpdate_Mmeter(act)
 Analog_32_action *act;
 {
   AnaExt_rec *A_Node;
@@ -158,7 +158,7 @@ Analog_32_action *act;
   log_grec *WITH;
   Imeterrec *WITH1;
   ICMmeter *WITH2;
-  Char Newout[256];
+  char Newout[256];
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICMmeter *)Cellptr->Ainfo;
@@ -212,7 +212,7 @@ Analog_32_action *act;
 /*                Procedure to update cell in algorithm                        */
 /*******************************************************************************/
 
-Local Void Update_Mmeter(act)
+static void Update_Mmeter(act)
 Analog_32_action *act;
 {
   Imeterrec *Intptr;
@@ -243,7 +243,7 @@ Analog_32_action *act;
 /*                Procedure to update cell in algorithm                        */
 /*******************************************************************************/
 
-Local Void Display_Mmeter(act)
+static void Display_Mmeter(act)
 Analog_32_action *act;
 {
   short tx, ty;
@@ -282,7 +282,7 @@ Analog_32_action *act;
 
 
 
-Local Void Pass1_Mmeter(act)
+static void Pass1_Mmeter(act)
 Analog_32_action *act;
 {
   long Mx, My;
@@ -331,7 +331,7 @@ Analog_32_action *act;
 /*                Procedure to update cell in algorithm                        */
 /*******************************************************************************/
 
-Local Void Refresh_Mmeter(act)
+static void Refresh_Mmeter(act)
 Analog_32_action *act;
 {
   short tx, ty;
@@ -373,7 +373,7 @@ Analog_32_action *act;
 /*                Procedure to give current into cell                          */
 /*******************************************************************************/
 
-Local Void Iin_Mmeter(act)
+static void Iin_Mmeter(act)
 Analog_32_action *act;
 {
   log_grec *WITH;
@@ -385,7 +385,7 @@ Analog_32_action *act;
 /*                Procedure to update meter display                            */
 /*******************************************************************************/
 
-Local Void Erase_Mmeter(act)
+static void Erase_Mmeter(act)
 Analog_32_action *act;
 {
   short tx, ty;
@@ -419,16 +419,16 @@ Analog_32_action *act;
 }  /*Erase_Mmeter*/
 
 
-Local Void GetCnf_Mmeter(NewIC)
+static void GetCnf_Mmeter(NewIC)
 ICMmeter *NewIC;
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
   ICMmeter *WITH;
-  Char STR1[256];
-  Char STR2[256];
-  Char *STR3;
+  char STR1[256];
+  char STR2[256];
+  char *STR3;
 
   WITH = NewIC;
   do {
@@ -473,7 +473,7 @@ ICMmeter *NewIC;
 /*******************************************************************************/
 
 
-Local Void INITLIB_Mmeter(act)
+static void INITLIB_Mmeter(act)
 Analog_32_action *act;
 {
   AnaCell_rec *NewCell;
@@ -492,16 +492,16 @@ Analog_32_action *act;
   strcpy(NewIC->InitIsymbol, "Not on a pin");
   NewIC->Initprec = 3;
   GetCnf_Mmeter(NewIC);
-  NewCell->Ainfo = (Anyptr)NewIC;
-  act->kind->info = (Anyptr)NewCell;
+  NewCell->Ainfo = (void *)NewIC;
+  act->kind->info = (void *)NewCell;
 }  /*Mmeter_initlib*/
 
 
-Local Void Attr_Mmeter(act)
+static void Attr_Mmeter(act)
 Analog_32_action *act;
 {
   long Attrnum;
-  Char Oldout[256], Newout[256];
+  char Oldout[256], Newout[256];
   double Lastval;
   short tx, ty;
   boolean Left;
@@ -610,11 +610,11 @@ Analog_32_action *act;
 /*                Procedure to reset cell in algorithm                       */
 /*******************************************************************************/
 
-Local Void Reset_Mmeter(act)
+static void Reset_Mmeter(act)
 Analog_32_action *act;
 {
   short tx, ty;
-  Char Oldout[256];
+  char Oldout[256];
   boolean Left;
   AnaCell_rec *Cellptr;
   ICMmeter *ICptr;
@@ -669,11 +669,11 @@ Analog_32_action *act;
 /*                Procedure to disconnect a Mmeter                             */
 /*******************************************************************************/
 
-Local Void Disconnect_Mmeter(act)
+static void Disconnect_Mmeter(act)
 Analog_32_action *act;
 {
   short tx, ty;
-  Char Oldout[256];
+  char Oldout[256];
   boolean Left;
   AnaCell_rec *Cellptr;
   ICMmeter *ICptr;
@@ -713,7 +713,7 @@ Analog_32_action *act;
 
 
 
-Local Void Newgate_Mmeter(act)
+static void Newgate_Mmeter(act)
 Analog_32_action *act;
 {
   AnaCell_rec *Cellptr;
@@ -743,10 +743,10 @@ Analog_32_action *act;
   NewIV->Valid = false;
   NewIV->OldValid = false;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)NewIV;
+  A_Gate->InstVar = (void *)NewIV;
 }
 
-Local Void Copygate_Mmeter(act)
+static void Copygate_Mmeter(act)
 Analog_32_action *act;
 {
   AnaCell_rec *Cellptr;
@@ -765,11 +765,11 @@ Analog_32_action *act;
   NewIV->Valid = false;
   NewIV->OldValid = false;
   A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (Anyptr)NewIV;
+  A_Gate->InstVar = (void *)NewIV;
 }
 
 
-Local Void Probe_Mmeter(act)
+static void Probe_Mmeter(act)
 Analog_32_action *act;
 {
   AnaScoreboard(Gatename, (long)AnaMessGate1);
@@ -781,7 +781,7 @@ Analog_32_action *act;
 /*                  Cell Library Entry   Mmeter                                */
 /*=============================================================================*/
 
-Void Log_mmeter_initlib_32(act)
+void Log_mmeter_initlib_32(act)
 Analog_32_action *act;
 {
   /*Body of procedure*/

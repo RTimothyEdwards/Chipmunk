@@ -23,9 +23,9 @@
 #else
 # define vextern extern
 #endif
-extern Void set_hpib PP((int select_code, int line));
-extern Void clear_hpib PP((int select_code, int line));
-extern boolean hpib_line PP((int select_code, int line));
+extern void set_hpib (int select_code, int line);
+extern void clear_hpib (int select_code, int line);
+extern boolean hpib_line (int select_code, int line);
 
 
 

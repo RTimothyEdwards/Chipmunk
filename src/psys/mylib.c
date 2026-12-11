@@ -5030,7 +5030,7 @@ uchar m_testkey()
 
 
 boolean m_yes_or_no(prompt)
-Char *prompt;
+char *prompt;
 {
   Window root, popup, yesbutton, nobutton;
   char buf[10];
@@ -5231,21 +5231,21 @@ Char *prompt;
 
 
 void m_makechar(cp, a, b, c, d, e, f)
-Anyptr *cp;
+void * *cp;
 long a, b, c, d, e, f;
 {
 }
 
 
 void m_changechar(cp, a, b, c, d, e)
-Anyptr *cp;
+void * *cp;
 long a, b, c, d, e;
 {
 }
 
 
 void m_drawchar(cp)
-Anyptr *cp;
+void * *cp;
 {
 }
 

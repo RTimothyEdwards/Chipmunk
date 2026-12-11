@@ -22,14 +22,14 @@ vextern drv_table_type kbd_crt_drivers, dummy_drivers;
 
 
 
-extern short ioread_word PP((int select_code, int register_));
-extern Void iowrite_word PP((int select_code, int register_, int value));
-extern uchar ioread_byte PP((int select_code, int register_));
-extern Void iowrite_byte PP((int select_code, int register_, int value));
-extern short P_iostatus PP((int select_code, int register_));
-extern Void P_iocontrol PP((int select_code, int register_, int value));
-extern Void kernel_initialize PV( );
-extern Void io_system_reset PV( );
+extern short ioread_word (int select_code, int register_);
+extern void iowrite_word (int select_code, int register_, int value);
+extern uchar ioread_byte (int select_code, int register_);
+extern void iowrite_byte (int select_code, int register_, int value);
+extern short P_iostatus (int select_code, int register_);
+extern void P_iocontrol (int select_code, int register_, int value);
+extern void kernel_initialize (void);
+extern void io_system_reset (void);
 
 
 

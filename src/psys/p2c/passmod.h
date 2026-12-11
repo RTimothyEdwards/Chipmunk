@@ -41,20 +41,20 @@
 /*No more than 6 SRMs on a system, oh no*/
 /*Really 1..MaxSRMs*/
 
-typedef Char mam_SRMnameArray[mam_MaxSRMs][vidleng + 1];
+typedef char mam_SRMnameArray[mam_MaxSRMs][vidleng + 1];
 
 typedef char mam_SRMnameList[50];
 
 
 
-vextern Char mam_PasswordDate[vidleng + 1];
+vextern char mam_PasswordDate[vidleng + 1];
 vextern _PROCEDURE mam_SRMsetPrefixHook;
 vextern boolean mam_PatchActive, mam_Verbose, mam_NoLowerCase, mam_AutoSRM;
-vextern Char mam_HomePassword[tidleng + 1];
+vextern char mam_HomePassword[tidleng + 1];
 vextern char mam_DefaultSRM;
-vextern Char mam_PasswordProgram[fidleng + 1];
+vextern char mam_PasswordProgram[fidleng + 1];
 vextern char mam_NumSRMs;
-vextern Char (*mam_SRMnames)[vidleng + 1];
+vextern char (*mam_SRMnames)[vidleng + 1];
 vextern char *mam_VolSRMs;
 
 
@@ -62,58 +62,58 @@ vextern char *mam_VolSRMs;
 /*How many SRMs actually online*/
 /*names of SRM units*/
 /*SRM number for each volume*/
-extern Void mam_InitDate PV();
-extern long mam_NumPasswords PV();
-extern Void mam_SpaceLeft PP((long *prefChars, long *maxPrefChars,
+extern void mam_InitDate (void);
+extern long mam_NumPasswords (void);
+extern void mam_SpaceLeft (long *prefChars, long *maxPrefChars,
 			      long *passChars, long *passNames,
 			      long *maxPassNames, long *aliaschars,
-			      long *aliasnames, long *maxAliasNames));
-extern Void mam_InitPrefixTable PP((long maxChars));
-extern boolean mam_ReadWD PP((long vol, Char *path, Char *rootname));
-extern long mam_ReadPrefix PP((long vol, int verbose));
-extern Void mam_ReadPrefixes PP((int verbose));
-extern Char *mam_VolumePrefix PP((long vol));
-extern Char *mam_VolumeSRM PP((long vol));
-extern boolean mam_StorePrefix PP((long vol, Char *prefix));
-extern Void mam_SuperUser PP((Char *vp));
-extern Void mam_PushSU PP((Char *vp));
-extern Void mam_PopSU PV();
-extern Char *mam_HomePath PP((Char *mam_Result));
-extern Void mam_ParseTwiddle PP((Char *name));
-extern Void mam_AddPrefix PP((long vol, Char *name));
-extern Void mam_StripPasswords PP((Char *name));
-extern Void mam_InitPathAliases PP((long maxChars, long maxNum));
-extern Void mam_ClearPathAliases PV();
-extern long mam_NumPathAliases PV();
-extern boolean mam_SetPathAlias PP((Char *alias, Char *path));
-extern Void mam_PathAliasAt PP((long index, Char *alias, Char *path));
-extern Char *mam_GetPathAlias PP((Char *mam_Result, Char *alias, long len));
-extern Void mam_InitPasswords PP((long maxChars, long maxPass));
-extern Void mam_ClearPasswords PV();
-extern Void mam_PasswordAt PP((long index, long *SRM, Char *name,
-			       Char *password));
-extern Void mam_RemovePassword PP((long vol, Char *filename));
-extern boolean mam_SetPassword PP((long vol, Char *filename, long len,
-				   Char *password));
-extern Char *mam_GetPassword PP((Char *mam_Result, long vol, Char *name,
-				 long len));
-extern Void mam_ParseDots PP((long vol, Char *name, int keepPrefix,
-			      long *nameStart));
-extern Void mam_ExpandName PP((Char *name, long *SRM, long *vol));
-extern Void mam_AddPasswords PP((long vol, int storeAll, Char *name,
-				 Char *newname, long newmax));
-extern Void SRM_DAM_Patch PP((fib *f, int vol, damrequesttype *request));
-extern Void New_ZapSpaces PP((Char *st));
-extern boolean mam_GetSystem PP((Char *name, short *sys));
-extern Void mam_GetSRM PP((Char *name, long *SRM, long *vol));
-extern boolean mam_PutSRM PP((long SRM, Char *name));
-extern Void mam_SRMfromFilename PP((Char *name, Char *SRMname));
-extern Void mam_SRMtoVolNum PP((Char *name));
-extern long mam_ReadPasswordFile PP((Char *name, Char *path, long sys));
-extern long mam_WritePasswordFile PP((Char *name, Char *path));
-extern Void mam_InitRoots PV();
-extern Void mam_FindWhere PP((int system, Char *fn, long *vol));
-extern Void mam_UserInit PP((Char *path));
+			      long *aliasnames, long *maxAliasNames);
+extern void mam_InitPrefixTable (long maxChars);
+extern boolean mam_ReadWD (long vol, char *path, char *rootname);
+extern long mam_ReadPrefix (long vol, int verbose);
+extern void mam_ReadPrefixes (int verbose);
+extern char *mam_VolumePrefix (long vol);
+extern char *mam_VolumeSRM (long vol);
+extern boolean mam_StorePrefix (long vol, char *prefix);
+extern void mam_SuperUser (char *vp);
+extern void mam_PushSU (char *vp);
+extern void mam_PopSU (void);
+extern char *mam_HomePath (char *mam_Result);
+extern void mam_ParseTwiddle (char *name);
+extern void mam_AddPrefix (long vol, char *name);
+extern void mam_StripPasswords (char *name);
+extern void mam_InitPathAliases (long maxChars, long maxNum);
+extern void mam_ClearPathAliases (void);
+extern long mam_NumPathAliases (void);
+extern boolean mam_SetPathAlias (char *alias, char *path);
+extern void mam_PathAliasAt (long index, char *alias, char *path);
+extern char *mam_GetPathAlias (char *mam_Result, char *alias, long len);
+extern void mam_InitPasswords (long maxChars, long maxPass);
+extern void mam_ClearPasswords (void);
+extern void mam_PasswordAt (long index, long *SRM, char *name,
+			       char *password);
+extern void mam_RemovePassword (long vol, char *filename);
+extern boolean mam_SetPassword (long vol, char *filename, long len,
+				   char *password);
+extern char *mam_GetPassword (char *mam_Result, long vol, char *name,
+				 long len);
+extern void mam_ParseDots (long vol, char *name, int keepPrefix,
+			      long *nameStart);
+extern void mam_ExpandName (char *name, long *SRM, long *vol);
+extern void mam_AddPasswords (long vol, int storeAll, char *name,
+				 char *newname, long newmax);
+extern void SRM_DAM_Patch (fib *f, int vol, damrequesttype *request);
+extern void New_ZapSpaces (char *st);
+extern boolean mam_GetSystem (char *name, short *sys);
+extern void mam_GetSRM (char *name, long *SRM, long *vol);
+extern boolean mam_PutSRM (long SRM, char *name);
+extern void mam_SRMfromFilename (char *name, char *SRMname);
+extern void mam_SRMtoVolNum (char *name);
+extern long mam_ReadPasswordFile (char *name, char *path, long sys);
+extern long mam_WritePasswordFile (char *name, char *path);
+extern void mam_InitRoots (void);
+extern void mam_FindWhere (int system, char *fn, long *vol);
+extern void mam_UserInit (char *path);
 
 
 

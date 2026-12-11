@@ -23,16 +23,16 @@
 
 /*user defined*/
 
-typedef Char *newci_argarr[100001L];
+typedef char *newci_argarr[100001L];
 
 typedef struct newci_parserec {
-    Char switch_[4];
+    char switch_[4];
     uchar used;
-    Char kind;
+    char kind;
     union {
 	long i;
 	double r;
-	Char *s;
+	char *s;
 	_PROCEDURE p;
 	_PROCEDURE p1;
     } ;
@@ -54,7 +54,7 @@ typedef struct timers_desc {
     long count;
     boolean perm;
     struct timers_desc *next;
-    Anyptr *user;
+    void * *user;
 } timers_desc;
 
 
@@ -66,14 +66,14 @@ typedef struct timers_desc {
 vextern _PROCEDURE newci_progentryhook;
 vextern _PROCEDURE newci_progexithook;
 extern int P_argc;
-extern Char **P_argv;
-vextern Char *newci_programname;
-vextern Char *newci_programargs;
+extern char **P_argv;
+vextern char *newci_programname;
+vextern char *newci_programargs;
 vextern boolean newci_rediroutput, newci_redirinput;
-vextern Char newci_inputhighlight;
+vextern char newci_inputhighlight;
 vextern boolean newci_markuserflag, newci_ucfilenames, newci_verbose;
 vextern short newci_errorcode;
-vextern Char *newci_shellname;
+vextern char *newci_shellname;
 vextern boolean newci_shellflag, respond_flag, respond_enable;
 vextern long newci_exitcode;
 vextern _PROCEDURE newci_checkrespondhook;
@@ -83,92 +83,92 @@ vextern FILE **newci_stdterm;
 
 
 
-extern FILE **newci_stdin PV();
-extern FILE **newci_stdout PV();
-extern FILE **newci_stderr PV();
-extern Void newci_parseargs PP((Char *s));
-extern Void newci_parseswitch PP((newci_parserec *tab, long size, Char *bad));
-extern Void newci_eatargument PV();
-extern Void newci_fixfname PP((Char *s, Char *ext, Char *home));
-extern Void newci_forcefname PP((Char *s, Char *ext, Char *home));
-extern Void newci_chainprogram PP((Char *name));
-extern Void newci_markprogram PP((long *id));
-extern Void newci_loadprogram PP((Char *name));
-extern Void newci_reloadprogram PP((Char *name));
-extern Void newci_releaseprogram PP((long *id));
-extern Void newci_runprogram PP((Char *name));
-extern Void newci_shellrunprogram PP((Char *name, int debugging));
-extern Void newci_basicrunprogram PP((Char *name, int debugging));
-extern Void newci_shellescape PP((Char *args));
-extern Void newci_fullshellescape PP((Char *args, Char *opts));
-extern Void newci_fulleditescape PP((Char *fn, Char *opts, long ln, long pos));
-extern Void newci_permanentprogram PV();
-extern Void newci_unpermanentprogram PV();
-extern Void newci_recursiveprogram PV();
-extern Void newci_flushexecutionbits PV();
-extern Void newci_getenv PP((Char *variable, Char *value, boolean *exists));
-extern boolean newci_canreleaseprogram PP((long id));
-extern Void newci_exit PP((long code));
-extern Void newci_assert PP((int flag, Char *msg));
-extern Void newci_ferror PP((Char *msg));
-extern Void newci_merror PP((Char *s, Char *msg));
-extern Char *newci_showerror PP((Char *newci_Result, Char *msg));
-extern Void newci_fescape PP((long esc, long ior, Char *msg));
-extern Void newci_mescape PP((Char *s, long esc, long ior, Char *msg));
-extern Char *newci_showescape PP((Char *newci_Result, long esc, long ior,
-				  Char *msg));
-extern Void newci_nullrecover PV();
-extern Void newci_reescape PV();
-extern Void newci_checkior PV();
-extern Void newci_iorecover PV();
-extern Anyptr *newci_findsymbol PP((Char *name));
+extern FILE **newci_stdin (void);
+extern FILE **newci_stdout (void);
+extern FILE **newci_stderr (void);
+extern void newci_parseargs (char *s);
+extern void newci_parseswitch (newci_parserec *tab, long size, char *bad);
+extern void newci_eatargument (void);
+extern void newci_fixfname (char *s, char *ext, char *home);
+extern void newci_forcefname (char *s, char *ext, char *home);
+extern void newci_chainprogram (char *name);
+extern void newci_markprogram (long *id);
+extern void newci_loadprogram (char *name);
+extern void newci_reloadprogram (char *name);
+extern void newci_releaseprogram (long *id);
+extern void newci_runprogram (char *name);
+extern void newci_shellrunprogram (char *name, int debugging);
+extern void newci_basicrunprogram (char *name, int debugging);
+extern void newci_shellescape (char *args);
+extern void newci_fullshellescape (char *args, char *opts);
+extern void newci_fulleditescape (char *fn, char *opts, long ln, long pos);
+extern void newci_permanentprogram (void);
+extern void newci_unpermanentprogram (void);
+extern void newci_recursiveprogram (void);
+extern void newci_flushexecutionbits (void);
+extern void newci_getenv (char *variable, char *value, boolean *exists);
+extern boolean newci_canreleaseprogram (long id);
+extern void newci_exit (long code);
+extern void newci_assert (int flag, char *msg);
+extern void newci_ferror (char *msg);
+extern void newci_merror (char *s, char *msg);
+extern char *newci_showerror (char *newci_Result, char *msg);
+extern void newci_fescape (long esc, long ior, char *msg);
+extern void newci_mescape (char *s, long esc, long ior, char *msg);
+extern char *newci_showescape (char *newci_Result, long esc, long ior,
+				  char *msg);
+extern void newci_nullrecover (void);
+extern void newci_reescape (void);
+extern void newci_checkior (void);
+extern void newci_iorecover (void);
+extern void * *newci_findsymbol (char *name);
 
 /*case sensitive*/
-extern Void newci_initfindsymbol2 PP((newci_fshandle *handle));
-extern Anyptr *newci_findsymbol2 PP((Char *suffix, newci_fshandle *handle,
-				     Char *name));
-extern boolean newci_findprogram PP((Char *name));
-extern boolean newci_findprocedure PP((Char *name, _PROCEDURE *start));
-extern boolean newci_findprocedure2 PP((Char *name, _PROCEDURE *start));
-extern Anyptr *newci_findglobal PP((Char *name, long offset));
-extern Void newci_findabove PP((long *addr, Char *name));
-extern Void newci_findbelow PP((long *addr, Char *name));
-extern Void push_var PP((long *v));
+extern void newci_initfindsymbol2 (newci_fshandle *handle);
+extern void * *newci_findsymbol2 (char *suffix, newci_fshandle *handle,
+				     char *name);
+extern boolean newci_findprogram (char *name);
+extern boolean newci_findprocedure (char *name, _PROCEDURE *start);
+extern boolean newci_findprocedure2 (char *name, _PROCEDURE *start);
+extern void * *newci_findglobal (char *name, long offset);
+extern void newci_findabove (long *addr, char *name);
+extern void newci_findbelow (long *addr, char *name);
+extern void push_var (long *v);
 
 /*also records, arrays*/
-extern Void push_varstr PP((Char *s));
-extern Void push_boolean PP((int b));
-extern Void push_char PP((int c));
-extern Void push_shortint PP((long i));
+extern void push_varstr (char *s);
+extern void push_boolean (int b);
+extern void push_char (int c);
+extern void push_shortint (long i);
 
 /*also enumerated types, with ord()*/
-extern Void push_ptr PP((Anyptr *p));
-extern Void push_integer PP((long i));
-extern Void push_real PP((double r));
-extern Void push_string PP((Char *s));
-extern Void newci_callfunction PP((_PROCEDURE start, long *ret, long retsize));
-extern boolean newci_callboolean PP((_PROCEDURE start));
-extern Void newci_inputbegin PV();
-extern Void newci_inputmap PV();
-extern Void newci_inputunmap PV();
-extern Void newci_inputstring PP((Char *s, int mode, Char *possterm,
-				  Char *term, int echoterm, long *pos));
-extern Void newci_addrecallstr PP((Char *s));
-extern Void interrupt_input PP((int ch));
-extern Void newci_streamopen PP((Char *sfile, int report));
-extern Void newci_streamclose PV();
-extern Void check_respond PV();
-extern Void timers_add PP((timers_desc *t));
-extern Void timers_addperm PP((timers_desc *t));
-extern Void timers_remove PP((timers_desc *t));
-extern long timers_sysclock PV();
-extern Void timers_refreshclock PV();
-extern Void timers_clockon PV();
-extern Void timers_clockoff PV();
-extern Void timers_setalarm PP((long hour, long min));
-extern long newci_fullseconds PV();
-extern Void newci_fulltime PP((long *sec, long *csec));
-extern long newci_dayofweek PV();
+extern void push_ptr (void * *p);
+extern void push_integer (long i);
+extern void push_real (double r);
+extern void push_string (char *s);
+extern void newci_callfunction (_PROCEDURE start, long *ret, long retsize);
+extern boolean newci_callboolean (_PROCEDURE start);
+extern void newci_inputbegin (void);
+extern void newci_inputmap (void);
+extern void newci_inputunmap (void);
+extern void newci_inputstring (char *s, int mode, char *possterm,
+				  char *term, int echoterm, long *pos);
+extern void newci_addrecallstr (char *s);
+extern void interrupt_input (int ch);
+extern void newci_streamopen (char *sfile, int report);
+extern void newci_streamclose (void);
+extern void check_respond (void);
+extern void timers_add (timers_desc *t);
+extern void timers_addperm (timers_desc *t);
+extern void timers_remove (timers_desc *t);
+extern long timers_sysclock (void);
+extern void timers_refreshclock (void);
+extern void timers_clockon (void);
+extern void timers_clockoff (void);
+extern void timers_setalarm (long hour, long min);
+extern long newci_fullseconds (void);
+extern void newci_fulltime (long *sec, long *csec);
+extern long newci_dayofweek (void);
 
 
 

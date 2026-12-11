@@ -36,7 +36,7 @@
 
 /* Fill a block of memory with a repeating 4-byte pattern */
 
-Void na_fill(d, w, n)
+void na_fill(d, w, n)
 register long *d, w, n;
 {
     if (n <= 0)
@@ -84,7 +84,7 @@ register long *d, w, n;
 
 /* Fill a block of memory with a word pattern */
 
-Void na_fillword(d, w, n)
+void na_fillword(d, w, n)
 long *d;
 long w, n;
 {
@@ -96,7 +96,7 @@ long w, n;
 
 /* Exchange two blocks of memory */
 
-Void na_exch(s, d, size)
+void na_exch(s, d, size)
 long *s, *d;
 register long size;
 {
@@ -187,8 +187,8 @@ register long size;
 
 /* Stack-based allocation; approximate with malloc */
 
-Void na_alloc(p, s)
-Anyptr *p;
+void na_alloc(p, s)
+void * *p;
 long s;
 {
     *p = malloc(s);
@@ -196,8 +196,8 @@ long s;
 
 
 
-Void na_outeralloc(p, s, parframe)
-Anyptr *p;
+void na_outeralloc(p, s, parframe)
+void * *p;
 long s, parframe;
 {
     *p = malloc(s);
@@ -205,8 +205,8 @@ long s, parframe;
 
 
 
-Void na_free(p)
-Anyptr *p;
+void na_free(p)
+void * *p;
 {
     free(*p);
     *p = NULL;
@@ -227,7 +227,7 @@ long x;
 }
 
 
-Void na_set(n, x)
+void na_set(n, x)
 register long n;
 long *x;
 {
@@ -238,7 +238,7 @@ long *x;
 
 
 
-Void na_clear(n, x)
+void na_clear(n, x)
 register long n;
 long *x;
 {
@@ -358,7 +358,7 @@ register long n, x;
 
 
 /* Clear a bit-field to zeros */
-Void na_bfclr(v, offset, size)
+void na_bfclr(v, offset, size)
 register long *v, offset, size;
 {
     if (size <= 0) return;
@@ -381,7 +381,7 @@ register long *v, offset, size;
 
 
 /* Set a bit-field to ones */
-Void na_bfset(v, offset, size)
+void na_bfset(v, offset, size)
 register long *v, offset, size;
 {
     if (size <= 0) return;
@@ -404,7 +404,7 @@ register long *v, offset, size;
 
 
 /* Toggle the bits in a bit-field */
-Void na_bfchg(v, offset, size)
+void na_bfchg(v, offset, size)
 register long *v, offset, size;
 {
     if (size <= 0) return;
@@ -449,7 +449,7 @@ register long *v, offset, size;
 
 
 /* Set or clear a bit-field according to a boolean value */
-Void na_bffill(v, offset, size, b)
+void na_bffill(v, offset, size, b)
 long *v, offset, size;
 boolean b;
 {
@@ -462,7 +462,7 @@ boolean b;
 
 
 /* Move a bit-field into another bit-field */
-Void na_bfmove(s, soff, d, doff, size)
+void na_bfmove(s, soff, d, doff, size)
 register long *s, soff, *d, doff, size;
 {
     if (size <= 0) return;
@@ -492,7 +492,7 @@ register long *s, soff, *d, doff, size;
 
 
 /* Bitwise AND two bit fields */
-Void na_bfand(s, soff, d, doff, size)
+void na_bfand(s, soff, d, doff, size)
 register long *s, soff, *d, doff, size;
 {
     if (size <= 0) return;
@@ -520,7 +520,7 @@ register long *s, soff, *d, doff, size;
 
 
 /* Bitwise AND-NOT two bit fields */
-Void na_bfbic(s, soff, d, doff, size)
+void na_bfbic(s, soff, d, doff, size)
 register long *s, soff, *d, doff, size;
 {
     if (size <= 0) return;
@@ -546,7 +546,7 @@ register long *s, soff, *d, doff, size;
 
 
 /* Bitwise OR two bit fields */
-Void na_bfor(s, soff, d, doff, size)
+void na_bfor(s, soff, d, doff, size)
 register long *s, soff, *d, doff, size;
 {
     if (size <= 0) return;
@@ -572,7 +572,7 @@ register long *s, soff, *d, doff, size;
 
 
 /* Bitwise XOR two bit fields */
-Void na_bfxor(s, soff, d, doff, size)
+void na_bfxor(s, soff, d, doff, size)
 register long *s, soff, *d, doff, size;
 {
     if (size <= 0) return;
@@ -598,7 +598,7 @@ register long *s, soff, *d, doff, size;
 
 
 /* Reverse a bit field LSB-for-MSB */
-Void na_bfrev(v, offset, size)
+void na_bfrev(v, offset, size)
 register long *v, offset, size;
 {
     if (size <= 1) return;
@@ -649,7 +649,7 @@ register long *v, offset, size;
 
 
 /* Insert a value (up to 32 bits) into a bit-field */
-Void na_bfins(v, offset, size, val)
+void na_bfins(v, offset, size, val)
 register long *v, offset, size, val;
 {
     register long mask;
@@ -1011,7 +1011,7 @@ register long a, b, c, d;
 
 
 
-Void P_iswap2(a, b)
+void P_iswap2(a, b)
 register long *a, *b;
 {
     register long t;
@@ -1023,7 +1023,7 @@ register long *a, *b;
 
 
 
-Void P_isort2(a, b)
+void P_isort2(a, b)
 register long *a, *b;
 {
     register long t;
@@ -1037,7 +1037,7 @@ register long *a, *b;
 
 
 
-Void P_isort3(a, b, c)
+void P_isort3(a, b, c)
 register long *a, *b, *c;
 {
     register long t;
@@ -1070,7 +1070,7 @@ register long *a, *b, *c;
 
 
 
-Void P_isort4(a, b, c, d)
+void P_isort4(a, b, c, d)
 register long *a, *b, *c, *d;
 {
     register long t;
@@ -1125,7 +1125,7 @@ register long min, i, max, margin;
 
 
 
-Void P_iamin(min, i)
+void P_iamin(min, i)
 register long *min, i;
 {
     if (i < *min)
@@ -1134,7 +1134,7 @@ register long *min, i;
 
 
 
-Void P_iamax(max, i)
+void P_iamax(max, i)
 register long *max, i;
 {
     if (i > *max)
@@ -1143,7 +1143,7 @@ register long *max, i;
 
 
 
-Void P_iaminmax(min, max, i)
+void P_iaminmax(min, max, i)
 register long *min, *max, i;
 {
     if (i < *min)
@@ -1212,7 +1212,7 @@ register long y, x;
 
 
 
-Void na_addc(a, b, c)
+void na_addc(a, b, c)
 long *a, b;
 boolean *c;
 {
@@ -1222,7 +1222,7 @@ boolean *c;
 
 
 
-Void na_subc(a, b, c)
+void na_subc(a, b, c)
 long *a, b;
 boolean *c;
 {
@@ -1300,7 +1300,7 @@ long a, b;
 /* Quick-sort */
 
 static int (*userqsortfunc)();
-static Anyptr userqsortlink;
+static void * userqsortlink;
 
 static int qsortfunc(a, b)
 long *a, *b;
@@ -1314,7 +1314,7 @@ long *a, *b;
     return (*userqsortfunc)(*a, *b, userqsortlink);
 }
 
-Void na_qsort(a, n, comp)
+void na_qsort(a, n, comp)
 na_long *a;
 long n;
 _PROCEDURE comp;
@@ -1342,10 +1342,10 @@ _PROCEDURE comp;
 
 /* String operations */
 
-Void strsafeappend(s, s2)
-register Char *s, *s2;
+void strsafeappend(s, s2)
+register char *s, *s2;
 {
-    register Char *cp;
+    register char *cp;
 
     cp = s;
     while (*cp) cp++;
@@ -1357,10 +1357,10 @@ register Char *s, *s2;
 
 
 
-Char *strupper(res, s)
-register Char *res, *s;
+char *strupper(res, s)
+register char *res, *s;
 {
-    register Char *d = res;
+    register char *d = res;
     while (*s)
         *d++ = toupper(*s++);
     *d = 0;
@@ -1369,10 +1369,10 @@ register Char *res, *s;
 
 
 
-Char *strlower(res, s)
-register Char *res, *s;
+char *strlower(res, s)
+register char *res, *s;
 {
-    register Char *d = res;
+    register char *d = res;
     while (*s)
         *d++ = tolower(*s++);
     *d = 0;
@@ -1381,8 +1381,8 @@ register Char *res, *s;
 
 
 
-Char *strpart(res, s, first, last)
-Char *res, *s;
+char *strpart(res, s, first, last)
+char *res, *s;
 long first, last;
 {
     return strsub(res, s, first, last-first+1);
@@ -1390,11 +1390,11 @@ long first, last;
 
 
 
-Char *strlast(res, s, num)
-Char *res, *s;
+char *strlast(res, s, num)
+char *res, *s;
 long num;
 {
-    register Char *cp;
+    register char *cp;
 
     cp = s + strlen(s) - num;
     if (cp <= s)
@@ -1405,8 +1405,8 @@ long num;
 
 
 
-Char *strcjust(res, s, wid)
-register Char *res, *s;
+char *strcjust(res, s, wid)
+register char *res, *s;
 register long wid;
 {
     register int len = strlen(s), wid2;
@@ -1432,7 +1432,7 @@ register long wid;
 
 
 boolean strbegins(s1, s2)
-register Char *s1, *s2;
+register char *s1, *s2;
 {
     while (*s2)
         if (*s1++ != *s2++)
@@ -1443,7 +1443,7 @@ register Char *s1, *s2;
 
 
 boolean strends(s1, s2)
-register Char *s1, *s2;
+register char *s1, *s2;
 {
     register int skip = strlen(s1) - strlen(s2);
 
@@ -1455,7 +1455,7 @@ register Char *s1, *s2;
 
 
 boolean strcibegins(s1, s2)
-register Char *s1, *s2;
+register char *s1, *s2;
 {
     while (*s2)
         if (isalpha(*s1) ? (toupper(*s1++) != toupper(*s2++))
@@ -1467,7 +1467,7 @@ register Char *s1, *s2;
 
 
 boolean strciends(s1, s2)
-register Char *s1, *s2;
+register char *s1, *s2;
 {
     register int skip = strlen(s1) - strlen(s2);
 
@@ -1480,9 +1480,9 @@ register Char *s1, *s2;
 
 #if 0   /* now in p2clib.c */
 int strcicmp(s1, s2)
-register Char *s1, *s2;
+register char *s1, *s2;
 {
-    register Char ch;
+    register char ch;
 
     while (*s2)
         if (isalpha(ch = *s1++) ? (toupper(ch) != toupper(*s2++))
@@ -1495,11 +1495,11 @@ register Char *s1, *s2;
 
 
 long strsubcmp(n, s1, i1, s2, i2)
-register Char *s1, *s2;
+register char *s1, *s2;
 register long n, i1, i2;
 {
-    if (i1 <= 0) s1 = (Char *)"";
-    if (i2 <= 0) s2 = (Char *)"";
+    if (i1 <= 0) s1 = (char *)"";
+    if (i2 <= 0) s2 = (char *)"";
     while (--i1 > 0) {
         if (!*s1++) {
             s1--;
@@ -1518,11 +1518,11 @@ register long n, i1, i2;
 
 
 boolean strcisubcmp(n, s1, i1, s2, i2)
-register Char *s1, *s2;
+register char *s1, *s2;
 register long n, i1, i2;
 {
-    if (i1 <= 0) s1 = (Char *)"";
-    if (i2 <= 0) s2 = (Char *)"";
+    if (i1 <= 0) s1 = (char *)"";
+    if (i2 <= 0) s2 = (char *)"";
     while (--i1 > 0) {
         if (!*s1++) {
             s1--;
@@ -1544,8 +1544,8 @@ register long n, i1, i2;
 
 
 
-Void strsubst(repl, s, index, size)
-register Char *repl, *s;
+void strsubst(repl, s, index, size)
+register char *repl, *s;
 register long index, size;
 {
     register int len = strlen(repl);
@@ -1553,11 +1553,11 @@ register long index, size;
     s += index - 1;
     size -= len;
     if (size < 0) {
-        register Char *cp;
+        register char *cp;
         for (cp = s + strlen(s); cp >= s; cp--)
             *cp = cp[size];
     } else if (size > 0) {
-        register Char *cp;
+        register char *cp;
         for (cp = s; (*cp = cp[size]); cp++) ;
     }
     strncpy(s, repl, len);
@@ -1565,8 +1565,8 @@ register long index, size;
 
 
 
-Char *strint2(res, i, w)
-Char *res;
+char *strint2(res, i, w)
+char *res;
 long i, w;
 {
     if (w < 0)
@@ -1579,7 +1579,7 @@ long i, w;
 
 
 long strposb(s1, s2, i)
-register Char *s1, *s2;
+register char *s1, *s2;
 register long i;
 {
     register int len1, len2;
@@ -1598,10 +1598,10 @@ register long i;
 
 
 long strposc(s1, ch, i)
-register Char *s1, ch;
+register char *s1, ch;
 register long i;
 {
-    register Char *cp = s1;
+    register char *cp = s1;
 
     if (i <= 0)
         return 0;
@@ -1617,10 +1617,10 @@ register long i;
 
 
 long strcipos2(s1, s2, i)
-register Char *s1, *s2;
+register char *s1, *s2;
 register long i;
 {
-    register Char *cp = s1;
+    register char *cp = s1;
     register int len = strlen(s2);
 
     if (i <= 0 || !len)
@@ -1637,7 +1637,7 @@ register long i;
 
 
 long strciposb(s1, s2, i)
-register Char *s1, *s2;
+register char *s1, *s2;
 register long i;
 {
     register int len;
@@ -1655,11 +1655,11 @@ register long i;
 
 
 long strposcset(s1, s2, i)
-register Char *s1, *s2;
+register char *s1, *s2;
 register long i;
 {
-    register Char *cp = s1, *cp2;
-    register Char ch, ch2;
+    register char *cp = s1, *cp2;
+    register char ch, ch2;
 
     if (i <= 0)
         return 0;
@@ -1677,11 +1677,11 @@ register long i;
 
 
 long strposbcset(s1, s2, i)
-register Char *s1, *s2;
+register char *s1, *s2;
 register long i;
 {
-    register Char *cp2;
-    register Char ch, ch2;
+    register char *cp2;
+    register char ch, ch2;
     register int len;
 
     len = strlen(s1);
@@ -1701,9 +1701,9 @@ register long i;
 
 
 boolean strsubset(s1, s2)
-register Char *s1, *s2;
+register char *s1, *s2;
 {
-    register Char *cp, ch, ch2;
+    register char *cp, ch, ch2;
 
     while ((ch = *s1++)) {
         for (cp = s2; (ch2 = *s2++) != ch; cp++)
@@ -1716,7 +1716,7 @@ register Char *s1, *s2;
 
 
 boolean strcommon(s1, s2)
-register Char *s1, *s2;
+register char *s1, *s2;
 {
     return strsubset(s1, s2) && strsubset(s2, s1);
 }
@@ -1724,10 +1724,10 @@ register Char *s1, *s2;
 
 
 long strlenv(s1)
-register Char *s1;
+register char *s1;
 {
     register int len = 0;
-    register Char ch;
+    register char ch;
 
     while ((ch = *s1++)) {
         switch (ch) {
@@ -1759,8 +1759,8 @@ register Char *s1;
 
 
 
-Char *strhex(res, i, w)
-Char *res;
+char *strhex(res, i, w)
+char *res;
 long i, w;
 {
     if (w < 1 || w > 8)
@@ -1772,8 +1772,8 @@ long i, w;
 
 
 
-Char *strbinary(res, i, w)
-Char *res;
+char *strbinary(res, i, w)
+char *res;
 register long i, w;
 {
     if (w < 1 || w > 32) {
@@ -1798,8 +1798,8 @@ register long i, w;
 
 
 
-Char *strdate(res, opts)    /* ignore opts for now */
-Char *res, *opts;
+char *strdate(res, opts)    /* ignore opts for now */
+char *res, *opts;
 {
     time_t t = time((long *)0);
     strcpy(res, (char *) ctime(&t));
@@ -1809,10 +1809,10 @@ Char *res, *opts;
 
 
 
-Void strword(s, word)
-register Char *s, *word;
+void strword(s, word)
+register char *s, *word;
 {
-    register Char *s1 = s;
+    register char *s1 = s;
 
     while (isspace(*s1)) s1++;
     while (*s1 && !isspace(*s1))
@@ -1826,11 +1826,11 @@ register Char *s, *word;
 
 
 
-Void strword2(s, word)
-register Char *s, *word;
+void strword2(s, word)
+register char *s, *word;
 {
-    register Char *s1 = s;
-    register Char ch;
+    register char *s1 = s;
+    register char ch;
 
     while (isspace(*s1)) s1++;
     if (*s1 == '\'' || *s1 == '"') {
@@ -1852,11 +1852,11 @@ register Char *s, *word;
 
 
 
-Void strcomment(s, bracket)
-register Char *s;
-Char *bracket;
+void strcomment(s, bracket)
+register char *s;
+char *bracket;
 {
-    register Char *cp;
+    register char *cp;
     register char ch1, ch2;
 
     ch1 = bracket[0];
@@ -1882,12 +1882,12 @@ Char *bracket;
 
 
 
-Void strcompress(s, chars, all)
-register Char *s, *chars;
+void strcompress(s, chars, all)
+register char *s, *chars;
 boolean all;
 {
-    register Char *cp = s, *cp2;
-    register Char ch;
+    register char *cp = s, *cp2;
+    register char ch;
 
     while ((ch = *s)) {
         for (cp2 = chars; *cp2 && *cp2 != ch; cp2++) ;
@@ -1913,7 +1913,7 @@ boolean all;
 
 /* Variable-length string allocation */
 
-static Void outmem()
+static void outmem()
 {
     fprintf(stderr, "Memory full!\n");
     exit(1);
@@ -1921,13 +1921,13 @@ static Void outmem()
 
 
 #ifdef LACKS_STRDUP
-Char *strdup(s)
-Char *s;
+char *strdup(s)
+char *s;
 {
-    Char *sp;
+    char *sp;
     int len = strlen(s);
 
-    sp = (Char *)malloc(len + 1);
+    sp = (char *)malloc(len + 1);
     if (!sp) outmem();
     strcpy(sp, s);
     return sp;
@@ -1936,8 +1936,8 @@ Char *s;
 
 
 
-Void strdispose(sp)
-Char **sp;
+void strdispose(sp)
+char **sp;
 {
     if (*sp)
         free(*sp);
@@ -1946,16 +1946,16 @@ Char **sp;
 
 
 
-Void strchange(sp, s)
-Char **sp, *s;
+void strchange(sp, s)
+char **sp, *s;
 {
     int len1, len2 = strlen(s);
     if (*sp) {
         len1 = strlen(*sp);
         if (len1 != len2)
-            *sp = (Char *)realloc(*sp, len2 + 1);
+            *sp = (char *)realloc(*sp, len2 + 1);
     } else
-        *sp = (Char *)malloc(len2 + 1);
+        *sp = (char *)malloc(len2 + 1);
     if (!*sp) outmem();
     strcpy(*sp, s);
 }
@@ -1969,7 +1969,7 @@ Char **sp, *s;
 /* String lists */
 
 
-Void strlist_init(base)
+void strlist_init(base)
 na_strlist **base;
 {
     *base = NULL;
@@ -1979,7 +1979,7 @@ na_strlist **base;
 
 na_strlist *strlist_add(base, s)
 register na_strlist **base;
-register Char *s;
+register char *s;
 {
     register na_strlist *lp;
     register int len = strlen(s);
@@ -2003,7 +2003,7 @@ register Char *s;
 
 na_strlist *strlist_append(base, s)
 register na_strlist **base;
-register Char *s;
+register char *s;
 {
     register na_strlist *lp;
     register int len = strlen(s);
@@ -2025,7 +2025,7 @@ register Char *s;
 
 na_strlist *strlist_insert(base, s)
 register na_strlist **base;
-register Char *s;
+register char *s;
 {
     register na_strlist *lp;
     register int len = strlen(s);
@@ -2045,7 +2045,7 @@ register Char *s;
 
 na_strlist *strlist_find(base, s)
 register na_strlist *base;
-register Char *s;
+register char *s;
 {
     while (base && strcmp(base->s, s))
         base = base->next;
@@ -2056,7 +2056,7 @@ register Char *s;
 
 na_strlist *strlist_cifind(base, s)
 register na_strlist *base;
-register Char *s;
+register char *s;
 {
     while (base && strcicmp(base->s, s))
         base = base->next;
@@ -2065,9 +2065,9 @@ register Char *s;
 
 
 
-Void strlist_change(base, lp, s)
+void strlist_change(base, lp, s)
 register na_strlist **base, **lp;
-register Char *s;
+register char *s;
 {
     register na_strlist *lp2 = *lp, *lp3;
     register int len = strlen(s);
@@ -2091,9 +2091,9 @@ register Char *s;
 
 
 
-Void strlist_remove(base, s)
+void strlist_remove(base, s)
 register na_strlist **base;
-register Char *s;
+register char *s;
 {
     register na_strlist *lp;
 
@@ -2109,7 +2109,7 @@ register Char *s;
 
 
 
-Void strlist_delete(base, lp)
+void strlist_delete(base, lp)
 register na_strlist **base, *lp;
 {
     register na_strlist *lp2;
@@ -2126,7 +2126,7 @@ register na_strlist **base, *lp;
 
 
 
-Void strlist_dispose(ptr)
+void strlist_dispose(ptr)
 register na_strlist **ptr;
 {
     free(*ptr);
@@ -2135,7 +2135,7 @@ register na_strlist **ptr;
 
 
 
-Void strlist_empty(base)
+void strlist_empty(base)
 register na_strlist **base;
 {
     register na_strlist *lp;
@@ -2148,7 +2148,7 @@ register na_strlist **base;
 
 
 
-Void strlist_copy(dest, src)
+void strlist_copy(dest, src)
 register na_strlist **dest, *src;
 {
     register na_strlist *lp;
@@ -2168,7 +2168,7 @@ register na_strlist **dest, *src;
 
 
 
-Void strlist_dump(f, base)
+void strlist_dump(f, base)
 register FILE *f;
 register na_strlist *base;
 {
@@ -2181,18 +2181,18 @@ register na_strlist *base;
 
 
 double na_srtor(x)
-Anyptr x;
+void * x;
 {
   return(*((float *) &x));
 }
 
 
-Anyptr na_rtosr(x)
+void * na_rtosr(x)
 double x;
 {
   float y = x;
 
-  return(*((Anyptr *) &y));
+  return(*((void * *) &y));
 }
 
 

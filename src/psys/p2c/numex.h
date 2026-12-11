@@ -92,7 +92,7 @@ typedef struct ne_nexrec {
  * Field width for ERR assumes enum ne_errorkind has 9 elements [105] */
     long i;
     double r;
-    Char *s;
+    char *s;
     struct {
       long *ip;
       na_strlist *ips;
@@ -103,7 +103,7 @@ typedef struct ne_nexrec {
       na_strlist *rps;
     } ;
     struct {
-      Char **sp;
+      char **sp;
       na_strlist *sps;
     } ;
     struct {
@@ -129,7 +129,7 @@ typedef struct ne_desc {
 	   dummy0 : 7, error : 4;
 /* p2c: numex.text, line 123: Note:
  * Field width for ERROR assumes enum ne_errorkind has 9 elements [105] */
-  Char units[6];
+  char units[6];
   long startident[9], ident[9];   /*must not contain #0*/
   _PROCEDURE symproc;
   na_long dummy1, dummy2;
@@ -158,85 +158,85 @@ typedef struct ne_desc {
 vextern na_quadword *ne_argarray;
 
 
-extern Void ne_init PP((ne_desc *desc));
-extern Void ne_compile PP((Char *ex, ne_nexrec **nex, ne_desc *desc));
+extern void ne_init (ne_desc *desc);
+extern void ne_compile (char *ex, ne_nexrec **nex, ne_desc *desc);
 /*
    procedure ne_intcompile(anyvar ex : na_chararray; var endp : integer;
                            var nex : ne_nexptr; var desc : ne_desc);
 */
-extern Void ne_intcompile PP((Char *ex, long *endp, ne_nexrec **nex,
-			      ne_desc *desc));
-extern Void ne_dump PP((ne_nexrec *nex));
-extern Void ne_uncompile PP((ne_nexrec *nex, Char *ex, ne_desc *desc));
-extern Void ne_copy PP((ne_nexrec *nex, ne_nexrec **newnex));
-extern Void ne_dispose PP((ne_nexrec **nex));
-extern Void ne_constant PP((ne_nexrec **nex, ne_desc *desc, Char *which));
-extern Void ne_notconstant PP((ne_nexrec **nex, ne_desc *desc, Char *which));
-extern Void ne_constantlist PP((ne_nexrec **nex, ne_desc *desc,
-				na_strlist *which));
-extern Void ne_notconstantlist PP((ne_nexrec **nex, ne_desc *desc,
-				   na_strlist *which));
-extern ne_nexrec *ne_makeerror PP((ne_errorkind err));
-extern ne_datatype ne_exprtype PP((ne_nexrec *nex));
-extern ne_nexrec *ne_typecast PP((ne_nexrec *nex, ne_datatype typ));
-extern Void ne_evaluate PP((ne_nexrec *nex, ne_nexrec *res));
-extern long ne_ievaluate PP((ne_nexrec *nex, ne_desc *desc));
-extern double ne_revaluate PP((ne_nexrec *nex, ne_desc *desc));
-extern Char *ne_sevaluate PP((Char *Result, ne_nexrec *nex, ne_desc *desc));
-extern long ne_ievalexpr PP((Char *ex, ne_desc *desc));
-extern double ne_revalexpr PP((Char *ex, ne_desc *desc));
+extern void ne_intcompile (char *ex, long *endp, ne_nexrec **nex,
+			      ne_desc *desc);
+extern void ne_dump (ne_nexrec *nex);
+extern void ne_uncompile (ne_nexrec *nex, char *ex, ne_desc *desc);
+extern void ne_copy (ne_nexrec *nex, ne_nexrec **newnex);
+extern void ne_dispose (ne_nexrec **nex);
+extern void ne_constant (ne_nexrec **nex, ne_desc *desc, char *which);
+extern void ne_notconstant (ne_nexrec **nex, ne_desc *desc, char *which);
+extern void ne_constantlist (ne_nexrec **nex, ne_desc *desc,
+				na_strlist *which);
+extern void ne_notconstantlist (ne_nexrec **nex, ne_desc *desc,
+				   na_strlist *which);
+extern ne_nexrec *ne_makeerror (ne_errorkind err);
+extern ne_datatype ne_exprtype (ne_nexrec *nex);
+extern ne_nexrec *ne_typecast (ne_nexrec *nex, ne_datatype typ);
+extern void ne_evaluate (ne_nexrec *nex, ne_nexrec *res);
+extern long ne_ievaluate (ne_nexrec *nex, ne_desc *desc);
+extern double ne_revaluate (ne_nexrec *nex, ne_desc *desc);
+extern char *ne_sevaluate (char *Result, ne_nexrec *nex, ne_desc *desc);
+extern long ne_ievalexpr (char *ex, ne_desc *desc);
+extern double ne_revalexpr (char *ex, ne_desc *desc);
 
-extern Char *ne_sevalexpr PP((Char *Result, Char *ex, ne_desc *desc));
-extern Void ne_makeintconst PP((na_strlist *sym, long i));
-extern Void ne_makesrealconst PP((na_strlist *sym, double r));
-extern Void ne_makerealconst PP((na_strlist *sym, double r));
-extern Void ne_makestrconst PP((na_strlist *sym, Char *s));
-extern Void ne_makeintvar PP((na_strlist *sym, long *i));
-extern Void ne_makerealvar PP((na_strlist *sym, double *r));
-extern Void ne_makerealxvar PP((na_strlist *sym, double *r));
-extern Void ne_makestrvar PP((na_strlist *sym, Char *s));
-extern Void ne_makestrptrvar PP((na_strlist *sym, Char **sp));
-extern Void ne_makeintfunc PP((na_strlist *sym, ne_datatype t1,
+extern char *ne_sevalexpr (char *Result, char *ex, ne_desc *desc);
+extern void ne_makeintconst (na_strlist *sym, long i);
+extern void ne_makesrealconst (na_strlist *sym, double r);
+extern void ne_makerealconst (na_strlist *sym, double r);
+extern void ne_makestrconst (na_strlist *sym, char *s);
+extern void ne_makeintvar (na_strlist *sym, long *i);
+extern void ne_makerealvar (na_strlist *sym, double *r);
+extern void ne_makerealxvar (na_strlist *sym, double *r);
+extern void ne_makestrvar (na_strlist *sym, char *s);
+extern void ne_makestrptrvar (na_strlist *sym, char **sp);
+extern void ne_makeintfunc (na_strlist *sym, ne_datatype t1,
 			       ne_datatype t2, ne_datatype t3,
-			       _PROCEDURE pr));
-extern Void ne_makerealfunc PP((na_strlist *sym, ne_datatype t1,
+			       _PROCEDURE pr);
+extern void ne_makerealfunc (na_strlist *sym, ne_datatype t1,
 				ne_datatype t2, ne_datatype t3,
-				_PROCEDURE pr));
-extern Void ne_makestrfunc PP((na_strlist *sym, ne_datatype t1,
+				_PROCEDURE pr);
+extern void ne_makestrfunc (na_strlist *sym, ne_datatype t1,
 			       ne_datatype t2, ne_datatype t3,
-			       _PROCEDURE pr));
-extern Void ne_makeintmfunc PP((na_strlist *sym, long nargs,
-				ne_datatype *args, _PROCEDURE pr));
-extern Void ne_makerealmfunc PP((na_strlist *sym, long nargs,
-				 ne_datatype *args, _PROCEDURE pr));
-extern Void ne_makestrmfunc PP((na_strlist *sym, long nargs,
-				ne_datatype *args, _PROCEDURE pr));
-extern Void ne_makeintsfunc PP((na_strlist *sym, long nargs,
-				ne_datatype *args, ne_nexrec **nex));
-extern Void ne_makerealsfunc PP((na_strlist *sym, long nargs,
-				 ne_datatype *args, ne_nexrec **nex));
-extern Void ne_makestrsfunc PP((na_strlist *sym, long nargs,
-				ne_datatype *args, ne_nexrec **nex));
-extern Void ne_makeintarg PP((na_strlist *sym, long i));
-extern Void ne_makerealarg PP((na_strlist *sym, long i));
-extern Void ne_makestrarg PP((na_strlist *sym, long i));
-extern Void ne_setminargs PP((na_strlist *sym, long minargs));
-extern Void ne_setmaxargs PP((na_strlist *sym, long maxargs));
-extern Void ne_makestaticfunc PP((na_strlist *sym));
-extern Void ne_disposesym PP((na_strlist *sym));
+			       _PROCEDURE pr);
+extern void ne_makeintmfunc (na_strlist *sym, long nargs,
+				ne_datatype *args, _PROCEDURE pr);
+extern void ne_makerealmfunc (na_strlist *sym, long nargs,
+				 ne_datatype *args, _PROCEDURE pr);
+extern void ne_makestrmfunc (na_strlist *sym, long nargs,
+				ne_datatype *args, _PROCEDURE pr);
+extern void ne_makeintsfunc (na_strlist *sym, long nargs,
+				ne_datatype *args, ne_nexrec **nex);
+extern void ne_makerealsfunc (na_strlist *sym, long nargs,
+				 ne_datatype *args, ne_nexrec **nex);
+extern void ne_makestrsfunc (na_strlist *sym, long nargs,
+				ne_datatype *args, ne_nexrec **nex);
+extern void ne_makeintarg (na_strlist *sym, long i);
+extern void ne_makerealarg (na_strlist *sym, long i);
+extern void ne_makestrarg (na_strlist *sym, long i);
+extern void ne_setminargs (na_strlist *sym, long minargs);
+extern void ne_setmaxargs (na_strlist *sym, long maxargs);
+extern void ne_makestaticfunc (na_strlist *sym);
+extern void ne_disposesym (na_strlist *sym);
 
-extern Void ne_disposesymtab PP((na_strlist **symtab));
-extern boolean ne_condeval PP((ne_nexrec *nex));
-extern long ne_ieval PP((ne_nexrec *nex));
-extern double ne_reval PP((ne_nexrec *nex));
+extern void ne_disposesymtab (na_strlist **symtab);
+extern boolean ne_condeval (ne_nexrec *nex);
+extern long ne_ieval (ne_nexrec *nex);
+extern double ne_reval (ne_nexrec *nex);
 
-extern Char *ne_seval PP((Char *Result, ne_nexrec *nex));
-
-
+extern char *ne_seval (char *Result, ne_nexrec *nex);
 
 
 
-extern boolean ne_readreal PP((Char *s, double *r, ne_desc *desc));
+
+
+extern boolean ne_readreal (char *s, double *r, ne_desc *desc);
 
 
 #undef vextern

@@ -35,12 +35,12 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 #define newci_findprocedure  findprocedure
-extern boolean findprocedure PP((Char *name, Void (**start)()));
+extern boolean findprocedure (char *name, void (**start)());
 
-Static Void Update PV();
+static void Update (void);
 
 
-Static Void Clear_Array()
+static void Clear_Array()
 {
   long Row, Col;
   AnaMatRec *WITH;
@@ -60,9 +60,9 @@ Static Void Clear_Array()
 
 /*Doneproc**/
 
-Void Analog_Status()
+void Analog_Status()
 {
-  Char Temp[256];
+  char Temp[256];
 
   if (AnaLogglobals->actflag) {
     if (AnaInuse) {
@@ -188,7 +188,7 @@ Void Analog_Status()
 /*===========================================================================*/
 /*      Procedure To initialize Technology-related constants                 */
 
-Void Analog_InitTechnology()
+void Analog_InitTechnology()
 {
 
 /*===========================================================================*/
@@ -396,7 +396,7 @@ Void Analog_InitTechnology()
 /*===========================================================================*/
 /*              Procedure To initialize constants in program                 */
 
-Void Analog_InitVar()
+void Analog_InitVar()
 {
 
 /*===========================================================================*/
@@ -513,10 +513,10 @@ Void Analog_InitVar()
 }
 
 
-Static Void NewAnalog_SystemInit()
+static void NewAnalog_SystemInit()
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
 
   do {
     AnaGetcommand("SYSTEM", Arg, &Found);
@@ -616,12 +616,12 @@ Static Void NewAnalog_SystemInit()
 }
 
 
-Void Analog_Systeminit()
+void Analog_Systeminit()
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
-  Char *STR1;
+  char *STR1;
 
   do {
     AnaGetcommand("SYSTEM", Arg, &Found);
@@ -802,12 +802,12 @@ Void Analog_Systeminit()
   AnaTimeReset();
 }
 
-Void Analog_TechnologyCnf()
+void Analog_TechnologyCnf()
 {
   boolean Found;
-  Char Arg[256], Keyword[256];
+  char Arg[256], Keyword[256];
   long Dummy;
-  Char *STR1;
+  char *STR1;
 
   do {
     AnaGetcommand("PHYSICAL", Arg, &Found);
@@ -1388,7 +1388,7 @@ Void Analog_TechnologyCnf()
 /*==============================================================================*/
 
 
-Void Analog_Reset()
+void Analog_Reset()
 {
   log_nrec *NCount;
   AnaExt_rec *A_Node;
@@ -1443,7 +1443,7 @@ Void Analog_Reset()
 /********************************************************************************/
 /*            Procedure For updating the screen appropiately                    */
 
-Void Analog_Refresh()
+void Analog_Refresh()
 {
 
   /********************************************************************************/
@@ -1474,12 +1474,12 @@ Void Analog_Refresh()
 /*         Procedure To Find A New Kind of Gate In  Symbol Table                */
 /*==============================================================================*/
 
-Void Analog_Newkind(newkindptr)
+void Analog_Newkind(newkindptr)
 log_krec *newkindptr;
 {
-  Char Procname[256];
+  char Procname[256];
   long Index;
-  Void (*Initproc) PP((Analog_32_action *act));
+  void (*Initproc) (Analog_32_action *act);
   Analog_32_action Act;
   AnaCell_rec *Temp;
   AnaKlistnode *NewKlist;
@@ -1490,7 +1490,7 @@ log_krec *newkindptr;
     sprintf(Procname + strlen(Procname), "%c", newkindptr->proc[Index - 1]);
     Index++;
   }
-  if (!newci_findprocedure(Procname, (Void(**) PV())(&Initproc))) {
+  if (!newci_findprocedure(Procname, (void(**) (void))(&Initproc))) {
     AnaDummyInit(newkindptr);
     return;
   }
@@ -1499,7 +1499,7 @@ log_krec *newkindptr;
   (*Initproc)(&Act);
   Temp = (AnaCell_rec *)newkindptr->info;
   Temp->proc_cell = Initproc;
-  newkindptr->info = (Anyptr)Temp;
+  newkindptr->info = (void *)Temp;
   NewKlist = (AnaKlistnode *)Malloc(sizeof(AnaKlistnode));
   NewKlist->NodeKind = newkindptr;
   NewKlist->Nextnode = AnaKlist;
@@ -1514,7 +1514,7 @@ log_krec *newkindptr;
 /********************************************************************************/
 /* Procedure To Initialize the Reference Counting Fields of Nodes               */
 
-Static Void Nodelist_init()
+static void Nodelist_init()
 {
 
   /********************************************************************************/
@@ -1536,7 +1536,7 @@ Static Void Nodelist_init()
 /********************************************************************************/
 /*              Procedure To Set Reference Counts Of All Nodes                  */
 
-Static Void Nodelist_refcnt(Inuse, Ok)
+static void Nodelist_refcnt(Inuse, Ok)
 boolean *Inuse, *Ok;
 {
 
@@ -1548,7 +1548,7 @@ boolean *Inuse, *Ok;
   long Pages, Numpages;
   Anainstlist *A_Gate;
   log_grec *WITH;
-  Char STR1[26];
+  char STR1[26];
   long FORLIM1;
 
   *Inuse = false;
@@ -1590,7 +1590,7 @@ boolean *Inuse, *Ok;
 /********************************************************************************/
 /*              Procedure To Report Singly Connected Node                       */
 
-Static Void Single_Find(display)
+static void Single_Find(display)
 boolean display;
 {
 
@@ -1603,7 +1603,7 @@ boolean display;
   Anainstlist *A_Gate;
   boolean FirstFound, Found;
   log_grec *WITH;
-  Char STR1[24];
+  char STR1[24];
 
   Numpages = AnaLogglobals->numpages;
   FirstFound = true;
@@ -1644,7 +1644,7 @@ boolean display;
 /********************************************************************************/
 /*        Procedure To Check Reference Counts For a Proper Net                  */
 
-Static Void Nodelist_Check(Ok, Totnodes)
+static void Nodelist_Check(Ok, Totnodes)
 boolean *Ok;
 long *Totnodes;
 {
@@ -1702,7 +1702,7 @@ long *Totnodes;
 /******************************************************************************/
 /*        Procedure for setting dimmed status on all gates                    */
 
-Static Void Dimcheck()
+static void Dimcheck()
 {
 
   /******************************************************************************/
@@ -1731,7 +1731,7 @@ Static Void Dimcheck()
 /******************************************************************************/
 /*        Procedure for resetting dimmed status on all gates                  */
 
-Static Void UnDim()
+static void UnDim()
 {
 
   /******************************************************************************/
@@ -1760,7 +1760,7 @@ Static Void UnDim()
 /********************************************************************************/
 /*         Procedure To Check For a Simulatable Net                             */
 
-Static Void Analog_Syntax_Check(Ok, Totnodes)
+static void Analog_Syntax_Check(Ok, Totnodes)
 boolean *Ok;
 long *Totnodes;
 {
@@ -1804,7 +1804,7 @@ long *Totnodes;
 /********************************************************************************/
 /*  Procedure To Allocate Internal Node List - Updates Totnodes Appropiately    */
 
-Static Void Internal_Number(Totnodes)
+static void Internal_Number(Totnodes)
 long *Totnodes;
 {
 
@@ -1824,7 +1824,7 @@ long *Totnodes;
 /********************************************************************************/
 /* Procedure To Allocate The correct sized array For Simulation                 */
 
-Static Void Analog_Allocate(Totnodes)
+static void Analog_Allocate(Totnodes)
 long Totnodes;
 {
 
@@ -1839,7 +1839,7 @@ long Totnodes;
 /*         Returns true if any guesses are still needed                       */
 /******************************************************************************/
 
-Static boolean Ext_Anynil()
+static boolean Ext_Anynil()
 {
   boolean Result;
   log_nrec *Count;
@@ -1863,7 +1863,7 @@ Static boolean Ext_Anynil()
 /*         Returns true if any guesses are still needed                       */
 /******************************************************************************/
 
-Static boolean Anynil()
+static boolean Anynil()
 {
   log_nrec *Count;
   AnaExt_rec *A_Node;
@@ -1892,7 +1892,7 @@ Static boolean Anynil()
 
 
 
-Static Void Analog_Guess()
+static void Analog_Guess()
 {
   log_grec *Count;
   long Pages, Numpages;
@@ -1941,7 +1941,7 @@ Static Void Analog_Guess()
 /********************************************************************************/
 /*         Procedure for fixing simulation constants                            */
 
-Static Void Timestep()
+static void Timestep()
 {
 
   /********************************************************************************/
@@ -1958,7 +1958,7 @@ Static Void Timestep()
 /********************************************************************************/
 /*                  Main procedure for setup of simulation                      */
 
-Void Analog_Setup()
+void Analog_Setup()
 {
 
   /********************************************************************************/
@@ -1984,7 +1984,7 @@ Void Analog_Setup()
 /********************************************************************************/
 /*           Main procedure to abort simulation gracefully                      */
 
-Void Analog_Cleanup()
+void Analog_Cleanup()
 {
 
   /********************************************************************************/
@@ -2000,12 +2000,12 @@ Void Analog_Cleanup()
 
 
 
-Void Analog_GlobalCommand(Found, Accepted)
+void Analog_GlobalCommand(Found, Accepted)
 boolean *Found, *Accepted;
 {   /*Func is command, Funcarg^ is argument*/
   long Temp;
   log_action *WITH;
-  Char STR2[256];
+  char STR2[256];
 
 
   WITH = AnaLogglobals;
@@ -2124,11 +2124,11 @@ boolean *Found, *Accepted;
 }
 
 
-Void Analog_Probemode()
+void Analog_Probemode()
 {
   AnaExt_rec *Probenode;
   double Value;
-  Char Outstr[256];
+  char Outstr[256];
   Analog_32_action Act;
   AnaCell_rec *A_Kind;
 
@@ -2197,7 +2197,7 @@ Void Analog_Probemode()
 /*==============================================================================*/
 
 
-Static Void Update()
+static void Update()
 {
   log_nrec *Ext_Count;
   AnaExt_rec *A_Node;
@@ -2227,7 +2227,7 @@ Static Void Update()
 
 
 /*Doneproc**/
-Static Void Refresh()
+static void Refresh()
 {
   log_nrec *Ext_Count;
   AnaExt_rec *A_Node;
@@ -2270,7 +2270,7 @@ Static Void Refresh()
 }
 
 
-Static Void Evaluate()
+static void Evaluate()
 {
   log_grec *Count;
   long Pages, Numpages;
@@ -2325,7 +2325,7 @@ Static Void Evaluate()
 }
 
 
-Static boolean Vardone(Oldvar, NewVar)
+static boolean Vardone(Oldvar, NewVar)
 double Oldvar, NewVar;
 {
   if (fabs(Oldvar) > AnaVardone_Epsilon)
@@ -2340,7 +2340,7 @@ double Oldvar, NewVar;
 
 
 /*Doneproc**/
-Static Void Calculate(Overflow, Done)
+static void Calculate(Overflow, Done)
 boolean *Overflow, *Done;
 {
   log_nrec *Ext_Count;
@@ -2413,7 +2413,7 @@ boolean *Overflow, *Done;
 
 
 
-Static Void Backtrack()
+static void Backtrack()
 {
   log_nrec *Ext_Count;
   AnaExt_rec *A_Node;
@@ -2437,7 +2437,7 @@ Static Void Backtrack()
 
 /*Doneproc**/
 
-Static Void OldAdapt(Done)
+static void OldAdapt(Done)
 boolean Done;
 {
   if (AnaEpoch != AnaE_Adapt || AnaQuit())
@@ -2488,7 +2488,7 @@ boolean Done;
 
 /*Doneproc**/
 
-Static Void Adapt(Done)
+static void Adapt(Done)
 boolean Done;
 {
   if (AnaEpoch != AnaE_Adapt || AnaQuit())
@@ -2553,7 +2553,7 @@ boolean Done;
 }
 
 
-Static Void Timestep_Update()
+static void Timestep_Update()
 {
   log_nrec *Ext_Count;
   AnaExt_rec *A_Node;
@@ -2584,7 +2584,7 @@ Static Void Timestep_Update()
 
 
 
-Static Void Memory()
+static void Memory()
 {
   log_grec *Count;
   long Pages, Numpages;
@@ -2702,7 +2702,7 @@ Static Void Memory()
 }
 
 
-Void Analog_Tstep()
+void Analog_Tstep()
 {
   log_grec *Count;
   AnaCell_rec *A_Kind;
@@ -2734,7 +2734,7 @@ Void Analog_Tstep()
 
 /*Doneproc**/
 
-Void Analog_Simulate()
+void Analog_Simulate()
 {
   AnaTimeinit();
   Evaluate();

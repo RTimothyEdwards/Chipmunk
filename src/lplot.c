@@ -147,51 +147,51 @@ typedef struct snapplotrec {
 #define dft_siz        (50L)     /* default gate text size */
 
 
-Static log_action *lp_gg;
+static log_action *lp_gg;
 
 
-Static ne_desc nedesc;
+static ne_desc nedesc;
 
 
-Static na_strlist *lplotlbl;
-Static short lplotnumattrs;
-Static log_kattrrec *lplotkattr;
-Static log_gattrrec *lplotgattr;
+static na_strlist *lplotlbl;
+static short lplotnumattrs;
+static log_kattrrec *lplotkattr;
+static log_gattrrec *lplotgattr;
 
-Static na_strlist *filelbl;
-Static short filenumattrs;
-Static log_kattrrec *filekattr;
-Static log_gattrrec *filegattr;
+static na_strlist *filelbl;
+static short filenumattrs;
+static log_kattrrec *filekattr;
+static log_gattrrec *filegattr;
 
-Static na_strlist *datalbl;
-Static short datanumattrs;
-Static log_kattrrec *datakattr;
-Static log_gattrrec *datagattr;
-Static Char xfun[256], yfun[256];
+static na_strlist *datalbl;
+static short datanumattrs;
+static log_kattrrec *datakattr;
+static log_gattrrec *datagattr;
+static char xfun[256], yfun[256];
 
-Static na_strlist *varslbl;
-Static short varsnumattrs;
-Static log_kattrrec *varskattr;
-Static log_gattrrec *varsgattr;
+static na_strlist *varslbl;
+static short varsnumattrs;
+static log_kattrrec *varskattr;
+static log_gattrrec *varsgattr;
 
-Static na_strlist *nosoldergates, *noplotgates;
+static na_strlist *nosoldergates, *noplotgates;
 
-Static na_strlist *colors, *pencolors;
-Static short screenpen[numscreenpens];
-
-
-
+static na_strlist *colors, *pencolors;
+static short screenpen[numscreenpens];
 
 
 
-Static Void lplotproc1()
+
+
+
+static void lplotproc1()
 {
 }
 
 
-Static Void lplotproc2()
+static void lplotproc2()
 {
-  Char buf[256];
+  char buf[256];
   log_action *WITH;
   log_gattrrec *WITH1;
 
@@ -235,16 +235,16 @@ Static Void lplotproc2()
 }
 
 
-Static Void lplotproc3()
+static void lplotproc3()
 {
 }
 
 
-Static Void configlplot()
+static void configlplot()
 {
-  Void (*TEMP) PV();
-  Void (*TEMP1) PV();
-  Void (*TEMP2) PV();
+  void (*TEMP) (void);
+  void (*TEMP1) (void);
+  void (*TEMP2) (void);
 
   TEMP = lplotproc1;
   TEMP1 = lplotproc2;
@@ -255,12 +255,12 @@ Static Void configlplot()
 
 
 
-Static Void fileproc1()
+static void fileproc1()
 {
 }
 
 
-Static Void fileproc2()
+static void fileproc2()
 {
   log_action *WITH;
   log_gattrrec *WITH1;
@@ -277,16 +277,16 @@ Static Void fileproc2()
 }
 
 
-Static Void fileproc3()
+static void fileproc3()
 {
 }
 
 
-Static Void configfile()
+static void configfile()
 {
-  Void (*TEMP) PV();
-  Void (*TEMP1) PV();
-  Void (*TEMP2) PV();
+  void (*TEMP) (void);
+  void (*TEMP1) (void);
+  void (*TEMP2) (void);
 
   TEMP = fileproc1;
   TEMP1 = fileproc2;
@@ -297,12 +297,12 @@ Static Void configfile()
 
 
 
-Static Void dataproc1()
+static void dataproc1()
 {
 }
 
 
-Static Void changexfunc()
+static void changexfunc()
 {
   log_gattrrec *WITH;
 
@@ -317,7 +317,7 @@ Static Void changexfunc()
 }
 
 
-Static Void changeyfunc()
+static void changeyfunc()
 {
   log_gattrrec *WITH;
 
@@ -332,7 +332,7 @@ Static Void changeyfunc()
 }
 
 
-Local Void swap_(i, j)
+static void swap_(i, j)
 long i, j;
 {
   double r;
@@ -345,7 +345,7 @@ long i, j;
 }
 
 
-Static Void dataproc2()
+static void dataproc2()
 {
   log_action *WITH;
   log_gattrrec *WITH1;
@@ -401,16 +401,16 @@ Static Void dataproc2()
 }
 
 
-Static Void dataproc3()
+static void dataproc3()
 {
 }
 
 
-Static Void configdata()
+static void configdata()
 {
-  Void (*TEMP) PV();
-  Void (*TEMP1) PV();
-  Void (*TEMP2) PV();
+  void (*TEMP) (void);
+  void (*TEMP1) (void);
+  void (*TEMP2) (void);
 
   strcpy(xfun, datagattr[x_func - 1].c);
   strcpy(yfun, datagattr[y_func - 1].c);
@@ -423,12 +423,12 @@ Static Void configdata()
 
 
 
-Static Void varsproc1()
+static void varsproc1()
 {
 }
 
 
-Static Void varsproc2()
+static void varsproc2()
 {
   log_action *WITH;
   log_gattrrec *WITH1;
@@ -444,16 +444,16 @@ Static Void varsproc2()
 }
 
 
-Static Void varsproc3()
+static void varsproc3()
 {
 }
 
 
-Static Void configvars()
+static void configvars()
 {
-  Void (*TEMP) PV();
-  Void (*TEMP1) PV();
-  Void (*TEMP2) PV();
+  void (*TEMP) (void);
+  void (*TEMP1) (void);
+  void (*TEMP2) (void);
 
   TEMP = varsproc1;
   TEMP1 = varsproc2;
@@ -489,7 +489,7 @@ typedef enum {
 typedef double realarray[log_million];
 
 
-static Char *log_actionkinds_NAMES[] = {
+static char *log_actionkinds_NAMES[] = {
   "ACT_INIT", "ACT_ENDINIT", "ACT_EXIT", "ACT_CLEARMSG", "ACT_STATUS",
   "ACT_CNF", "ACT_IMMED", "ACT_FUNC", "ACT_COLOR", "ACT_SELECT", "ACT_CLEAR",
   "ACT_EDIT", "ACT_PASS", "ACT_TSTEP", "ACT_ERASEGATE", "ACT_TOUCHGATE",
@@ -507,24 +507,24 @@ static Char *log_actionkinds_NAMES[] = {
 
 /* Local variables for Log_lplot_proc: */
 struct LOC_Log_lplot_proc {
-  Char pspipe[256], psfilenm[256];
+  char pspipe[256], psfilenm[256];
   lplot_dev plotdev;
   FILE *outf;
   long quality;
-  Char prefstr[2];
+  char prefstr[2];
   short baseline, menuy1, menuy2;
   boolean psfile;
 } ;
 
 
-Local long getcolor(name_, def, LINK)
-Char *name_, *def;
+static long getcolor(name_, def, LINK)
+char *name_, *def;
 struct LOC_Log_lplot_proc *LINK;
 {
-  Char name[256];
+  char name[256];
   na_strlist *l1, *l2;
-  Char STR1[256];
-  Char STR2[256];
+  char STR1[256];
+  char STR2[256];
 
   strcpy(name, name_);
   strcpy(STR1, strltrim(strrtrim(strupper(STR2, name))));
@@ -552,16 +552,16 @@ struct LOC_Log_lplot_proc *LINK;
 }
 
 
-Local Void initplotter(device, LINK)
+static void initplotter(device, LINK)
 lplot_dev device;
 struct LOC_Log_lplot_proc *LINK;
 {
   long addr, i;
-  Char size;
-  Char fn[256];
+  char size;
+  char fn[256];
   log_action *WITH;
   long FORLIM;
-  Char STR2[256];
+  char STR2[256];
 
   *LINK->pspipe = '\0';
   WITH = lp_gg;
@@ -685,7 +685,7 @@ struct LOC_Log_lplot_proc *LINK;
 #undef baselineoff
 
 
-Local Void setwindow(x1, y1, x2, y2, LINK)
+static void setwindow(x1, y1, x2, y2, LINK)
 long x1, y1, x2, y2;
 struct LOC_Log_lplot_proc *LINK;
 {
@@ -729,7 +729,7 @@ struct LOC_Log_lplot_proc *LINK;
 }
 
 
-Local Void finish(LINK)
+static void finish(LINK)
 struct LOC_Log_lplot_proc *LINK;
 {
   if (LINK->plotdev == lplot_nodev)
@@ -768,19 +768,19 @@ struct LOC_Log_lplot_proc *LINK;
 }
 
 
-Local Void drawstr2(x, y, str_, LINK)
+static void drawstr2(x, y, str_, LINK)
 long x, y;
-Char *str_;
+char *str_;
 struct LOC_Log_lplot_proc *LINK;
 {
-  Char str[256];
+  char str[256];
 
   strcpy(str, str_);
   (*lp_gg->hook.drawstr)((int)x, (int)y, str);
 }
 
 
-Local Void sortints(x, y, LINK)
+static void sortints(x, y, LINK)
 long *x, *y;
 struct LOC_Log_lplot_proc *LINK;
 {
@@ -796,17 +796,17 @@ struct LOC_Log_lplot_proc *LINK;
 /* Local variables for munchlabel: */
 struct LOC_munchlabel {
   struct LOC_Log_lplot_proc *LINK;
-  Char *s;
+  char *s;
   long i;
-  Char mode[256];
+  char mode[256];
 } ;
 
-Local Void modestr(s1, LINK)
-Char *s1;
+static void modestr(s1, LINK)
+char *s1;
 struct LOC_munchlabel *LINK;
 {
   long j, FORLIM;
-  Char STR1[256];
+  char STR1[256];
 
   if (!strcmp(s1, LINK->mode))
     return;
@@ -825,14 +825,14 @@ struct LOC_munchlabel *LINK;
 }
 
 
-Local Void munchlabel(s_, LINK)
-Char *s_;
+static void munchlabel(s_, LINK)
+char *s_;
 struct LOC_Log_lplot_proc *LINK;
 {
   struct LOC_munchlabel V;
   uchar ch;
-  Char STR1[4];
-  Char STR3[8];
+  char STR1[4];
+  char STR3[8];
 
   V.LINK = LINK;
   V.s = s_;
@@ -912,7 +912,7 @@ struct LOC_Log_lplot_proc *LINK;
 #undef second
 
 
-Local Void refrplot(high, LINK)
+static void refrplot(high, LINK)
 boolean high;
 struct LOC_Log_lplot_proc *LINK;
 {
@@ -924,7 +924,7 @@ struct LOC_Log_lplot_proc *LINK;
   XFlush(m_display);
 }
 
-Local Void refrfile(high, LINK)
+static void refrfile(high, LINK)
 boolean high;
 struct LOC_Log_lplot_proc *LINK;
 {
@@ -950,7 +950,7 @@ struct LOC_plotfile {
   log_srec *mysbase;
 } ;
 
-Local Void bound(x, y, LINK)
+static void bound(x, y, LINK)
 short x, y;
 struct LOC_plotfile *LINK;
 {
@@ -964,7 +964,7 @@ struct LOC_plotfile *LINK;
     LINK->yy2 = y;
 }
 
-Local Void addtempsolder(LINK)
+static void addtempsolder(LINK)
 struct LOC_plotfile *LINK;
 {
   directions dir;
@@ -1080,12 +1080,12 @@ struct LOC_plotfile *LINK;
   }
 }
 
-Local Void plottext(v, LINK)
+static void plottext(v, LINK)
 log_vectorrec *v;
 struct LOC_plotfile *LINK;
 {
   long xx, yy, tx, ty;
-  Char STR3[256];
+  char STR3[256];
 
   if (LINK->LINK->LINK->plotdev == lplot_screen
 	&& v->tsize < filegattr[gate_text_limit -1].i1)
@@ -1107,15 +1107,15 @@ struct LOC_plotfile *LINK;
   plot_genstring(xx, yy, STR3, v->sp);
 }
 
-Local Char *nodename(Result, num, LINK)
-Char *Result;
+static char *nodename(Result, num, LINK)
+char *Result;
 long num;
 struct LOC_plotfile *LINK;
 {
-  Char STR1[256], STR2[256];
+  char STR1[256], STR2[256];
 
   if (num < 26) {
-    sprintf(Result, "%c", (Char)(num + 'A'));
+    sprintf(Result, "%c", (char)(num + 'A'));
     return Result;
   } else {
     sprintf(Result, "%s%s",
@@ -1127,7 +1127,7 @@ struct LOC_plotfile *LINK;
   }
 }
 
-Local Void plotfile(device, LINK)
+static void plotfile(device, LINK)
 lplot_dev device;
 struct LOC_doplotfile *LINK;
 {
@@ -1136,8 +1136,8 @@ struct LOC_doplotfile *LINK;
   double rx1, ry1, rx2, ry2, rx3, ry3, rx4, ry4;
   long xarr[4], yarr[4];
   short rxx, rxy, ryx, ryy;
-  Char name[256], st[256];
-  Char ch;
+  char name[256], st[256];
+  char ch;
   log_krec *k;
   log_grec *g;
   log_hwrec *hw, *hw1;
@@ -1152,7 +1152,7 @@ struct LOC_doplotfile *LINK;
   log_action *WITH;
   long FORLIM;
   log_vectorrec *WITH2;
-  Char STR1[256];
+  char STR1[256];
 
   V.LINK = LINK;
   WITH = lp_gg;
@@ -1808,11 +1808,11 @@ $end$*/
 follows this is a quick hack to get something somewhat usable, we should
 go back later and make it cleaner --jl */
 
-Local Void zoomincommand(LINK)
+static void zoomincommand(LINK)
 struct LOC_doplotfile *LINK;
 {
   long x1, y1, xx1, yy1, x2, y2, xx2, yy2;
-  Char ch;
+  char ch;
   log_action *WITH;
 
   WITH = lp_gg;
@@ -1860,11 +1860,11 @@ struct LOC_doplotfile *LINK;
 
 #endif
 
-Local Void zoomincommand(LINK)
+static void zoomincommand(LINK)
 struct LOC_doplotfile *LINK;
 {
   long x1, y1, xx1, yy1, x2, y2, xx2, yy2;
-  Char ch;
+  char ch;
   log_action *WITH;
   
   m_colormode((long)m_xor);
@@ -1914,7 +1914,7 @@ struct LOC_doplotfile *LINK;
 }
 
 
-Local Void refrscreen(LINK)
+static void refrscreen(LINK)
 struct LOC_doplotfile *LINK;
 {
   m_nocursor();
@@ -1933,12 +1933,12 @@ struct LOC_doplotfile *LINK;
 
 
 
-Local Void doplotfile(LINK)
+static void doplotfile(LINK)
 struct LOC_Log_lplot_proc *LINK;
 {
   struct LOC_doplotfile V;
   boolean exitflag;
-  Char ch;
+  char ch;
   log_action *WITH;
 
   V.LINK = LINK;
@@ -2041,13 +2041,13 @@ struct LOC_doplotdata {
   long size, finalsize, numsigs;
 } ;
 
-Local Void initsymtab(LINK)
+static void initsymtab(LINK)
 struct LOC_doplotdata *LINK;
 {
   na_strlist *l1;
   long i;
   log_hnrec *hn, *hn2;
-  Char name[256];
+  char name[256];
 
   LINK->constants = NULL;
   LINK->numsigs = 0;
@@ -2090,7 +2090,7 @@ struct LOC_doplotdata *LINK;
   }
   LINK->vars = (double *)Malloc(numuvars * sizeof(double));
   for (i = 1; i <= numuvars; i++) {
-    sprintf(name, "%c", (Char)(i + 64));
+    sprintf(name, "%c", (char)(i + 64));
     if (strlist_find(nedesc.symtab, name) == NULL) {
       l1 = strlist_append(&nedesc.symtab, name);
       ne_makerealvar(l1, &LINK->vars[i - 1]);
@@ -2099,7 +2099,7 @@ struct LOC_doplotdata *LINK;
   }
 }
 
-Local Void disposesymtab(LINK)
+static void disposesymtab(LINK)
 struct LOC_doplotdata *LINK;
 {
   Free(LINK->sigs);
@@ -2108,8 +2108,8 @@ struct LOC_doplotdata *LINK;
   strlist_empty(&LINK->constants);
 }
 
-Local Char *neerror(Result, err, LINK)
-Char *Result;
+static char *neerror(Result, err, LINK)
+char *Result;
 ne_errorkind err;
 struct LOC_doplotdata *LINK;
 {
@@ -2150,7 +2150,7 @@ struct LOC_doplotdata *LINK;
   return Result;
 }
 
-Local ne_errorkind whicherror(LINK)
+static ne_errorkind whicherror(LINK)
 struct LOC_doplotdata *LINK;
 {
   ne_errorkind Result;
@@ -2184,18 +2184,18 @@ struct LOC_doplotdata *LINK;
   return Result;
 }
 
-Local Char *printnex(Result, nex, LINK)
-Char *Result;
+static char *printnex(Result, nex, LINK)
+char *Result;
 ne_nexrec *nex;
 struct LOC_doplotdata *LINK;
 {
-  Char buf[256];
+  char buf[256];
 
   ne_uncompile(nex, buf, &nedesc);
   return strcpy(Result, buf);
 }
 
-Local Void computedata(LINK)
+static void computedata(LINK)
 struct LOC_doplotdata *LINK;
 {
   ne_nexrec *xnex, *ynex;
@@ -2206,7 +2206,7 @@ struct LOC_doplotdata *LINK;
   long xerr, yerr;
   ne_errorkind err;
   long FORLIM;
-  Char STR1[256], STR4[256];
+  char STR1[256], STR4[256];
 
   nogood = false;
   nofuncs = false;
@@ -2226,7 +2226,7 @@ struct LOC_doplotdata *LINK;
       RECOVER(try7);
 	sprintf(STR4, "%s while computing %c",
 		neerror(STR1, (ne_errorkind)nedesc.error, LINK),
-		(Char)(i + 64));
+		(char)(i + 64));
 	(*lp_gg->hook.message)(STR4);
 	nogood = true;
 	if (P_escapecode == -20)
@@ -2340,15 +2340,15 @@ struct LOC_doplotdata *LINK;
   ENDTRY(try6);
 }
 
-Local Void disposedata(LINK)
+static void disposedata(LINK)
 struct LOC_doplotdata *LINK;
 {
   Free(LINK->xvec);
   Free(LINK->yvec);
 }
 
-Local Char *isitlog(Result, n)
-Char *Result;
+static char *isitlog(Result, n)
+char *Result;
 long n;
 {
   if (datagattr[n - 1].nv == 1)
@@ -2357,14 +2357,14 @@ long n;
     return strcpy(Result, "linear");
 }
 
-Local Void plotdata(device, LINK)
+static void plotdata(device, LINK)
 lplot_dev device;
 struct LOC_doplotdata *LINK;
 {
   double stupid;
   long x1, y1, x2, y2, i;
   log_action *WITH;
-  Char STR1[17], STR2[17];
+  char STR1[17], STR2[17];
   log_gattrrec *WITH1;
   double mintmp,maxtmp,inttmp;
 
@@ -2443,12 +2443,12 @@ struct LOC_doplotdata *LINK;
   finish(LINK->LINK);
 }
 
-Local Void zoomincommand_(LINK)
+static void zoomincommand_(LINK)
 struct LOC_doplotdata *LINK;
 {
 }
 
-Local Void zoomoutcommand(LINK)
+static void zoomoutcommand(LINK)
 struct LOC_doplotdata *LINK;
 {
   datagattr[x_min - 1].blnk = true;
@@ -2458,7 +2458,7 @@ struct LOC_doplotdata *LINK;
   LINK->lrefrflag = true;
 }
 
-Local Void refrscreen_(LINK)
+static void refrscreen_(LINK)
 struct LOC_doplotdata *LINK;
 {
   m_nocursor();
@@ -2478,14 +2478,14 @@ struct LOC_doplotdata *LINK;
 
 
 
-Local Void doplotdata(xfunc_, yfunc_, LINK)
-Char *xfunc_, *yfunc_;
+static void doplotdata(xfunc_, yfunc_, LINK)
+char *xfunc_, *yfunc_;
 struct LOC_Log_lplot_proc *LINK;
 {
   struct LOC_doplotdata V;
-  Char xfunc[256], yfunc[256];
+  char xfunc[256], yfunc[256];
   boolean exitflag;
-  Char ch;
+  char ch;
   log_action *WITH;
 
   V.LINK = LINK;
@@ -2600,21 +2600,21 @@ struct LOC_Log_lplot_proc *LINK;
 #undef next2pos
 
 
-Local boolean setupcomplete(LINK)
+static boolean setupcomplete(LINK)
 struct LOC_Log_lplot_proc *LINK;
 {
   return true;
 }
 
 
-Local Void doit(args_, LINK)
-Char *args_;
+static void doit(args_, LINK)
+char *args_;
 struct LOC_Log_lplot_proc *LINK;
 {
-  Char args[256], cmd[256], cmd2[256];
+  char args[256], cmd[256], cmd2[256];
   long esc, ior;
   log_action *WITH;
-  Char STR3[256];
+  char STR3[256];
 
   strcpy(args, args_);
   LINK->plotdev = lplot_nodev;
@@ -2656,17 +2656,17 @@ struct LOC_Log_lplot_proc *LINK;
 /* Local variables for parsecommand: */
 struct LOC_parsecommand {
   struct LOC_Log_lplot_proc *LINK;
-  Char args[256];
+  char args[256];
   na_strlist *l1;
 } ;
 
-Local na_strlist *getpenname(LINK)
+static na_strlist *getpenname(LINK)
 struct LOC_parsecommand *LINK;
 {
-  Char word[256], buf[256];
+  char word[256], buf[256];
   long i;
   log_action *WITH;
-  Char STR1[256];
+  char STR1[256];
 
   WITH = lp_gg;
   (*WITH->hook.getword)(LINK->args, word);
@@ -2696,7 +2696,7 @@ struct LOC_parsecommand *LINK;
   }
 }
 
-Local Void getintattr(ga, LINK)
+static void getintattr(ga, LINK)
 log_gattrrec *ga;
 struct LOC_parsecommand *LINK;
 {
@@ -2711,17 +2711,17 @@ struct LOC_parsecommand *LINK;
 }
 
 
-Local Void parsecommand(cmd_, args_, LINK)
-Char *cmd_, *args_;
+static void parsecommand(cmd_, args_, LINK)
+char *cmd_, *args_;
 struct LOC_Log_lplot_proc *LINK;
 {
   struct LOC_parsecommand V;
-  Char cmd[256], buf[256];
+  char cmd[256], buf[256];
   na_strlist *l2;
   long i;
   log_action *WITH;
   log_gattrrec *WITH1;
-  Char STR3[256];
+  char STR3[256];
   double lw;
 
   V.LINK = LINK;
@@ -2751,7 +2751,7 @@ struct LOC_Log_lplot_proc *LINK;
       l2 = getpenname(&V);
       if (l2 != NULL) {
 	V.l1 = strlist_add(&colors, buf);
-	V.l1->value = (Anyptr)l2;
+	V.l1->value = (void *)l2;
       }
     }
   } else if (!strcmp(cmd, "PENS")) {
@@ -2840,7 +2840,7 @@ struct LOC_Log_lplot_proc *LINK;
 }
 
 
-Local Void status_lplot(LINK)
+static void status_lplot(LINK)
 struct LOC_Log_lplot_proc *LINK;
 {
   na_strlist *l1;
@@ -2871,12 +2871,12 @@ struct LOC_Log_lplot_proc *LINK;
 }
 
 
-Local Void init_lplot(LINK)
+static void init_lplot(LINK)
 struct LOC_Log_lplot_proc *LINK;
 {
   na_strlist *l1;
   log_action *WITH;
-  Char STR2[26];
+  char STR2[26];
 
   WITH = lp_gg;
   colors = NULL;
@@ -2968,13 +2968,13 @@ struct LOC_Log_lplot_proc *LINK;
 }
 
 
-Local Char *actionname(Result, action, LINK)
-Char *Result;
+static char *actionname(Result, action, LINK)
+char *Result;
 log_actionkinds action;
 struct LOC_Log_lplot_proc *LINK;
 {
   long i;
-  Char s[33];
+  char s[33];
 
 /* p2c: lplot.text, line 2541: Note:
  * Line breaker spent 0.0+2.00 seconds, 5000 tries on line 491 [251] */
@@ -2992,13 +2992,13 @@ struct LOC_Log_lplot_proc *LINK;
 
 
 
-Void Log_lplot_proc(lact)
+void Log_lplot_proc(lact)
 log_action *lact;
 {
   struct LOC_Log_lplot_proc V;
-  Char buf[256];
-  Char STR1[33];
-  Char STR2[44];
+  char buf[256];
+  char STR1[33];
+  char STR2[44];
   log_action *WITH;
 
 

@@ -43,39 +43,39 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "def.h"
 
 
-Const log_rottab log_rotxx = {
+const log_rottab log_rotxx = {
   1, 0, -1, 0, -1, 0, 1, 0
 };
 
-Const log_rottab log_rotxy = {
+const log_rottab log_rotxy = {
   0, -1, 0, 1, 0, 1, 0, -1
 };
 
-Const log_rottab log_rotyx = {
+const log_rottab log_rotyx = {
   0, 1, 0, -1, 0, 1, 0, -1
 };
 
-Const log_rottab log_rotyy = {
+const log_rottab log_rotyy = {
   1, 0, -1, 0, 1, 0, -1, 0
 };
 
-Const log_rottab log_irotxx = {
+const log_rottab log_irotxx = {
   1, 0, -1, 0, -1, 0, 1, 0
 };
 
-Const log_rottab log_irotxy = {
+const log_rottab log_irotxy = {
   0, 1, 0, -1, 0, -1, 0, 1
 };
 
-Const log_rottab log_irotyx = {
+const log_rottab log_irotyx = {
   0, -1, 0, 1, 0, -1, 0, 1
 };
 
-Const log_rottab log_irotyy = {
+const log_rottab log_irotyy = {
   1, 0, -1, 0, 1, 0, -1, 0
 };
 
-Const log_zoomtab zoomscales = {
+const log_zoomtab zoomscales = {
   2, 3, 5, 8, 12
 };
 

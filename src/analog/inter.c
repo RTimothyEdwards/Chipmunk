@@ -34,7 +34,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 
-Static Void log_histinit_32(Globals, Voltage)
+static void log_histinit_32(Globals, Voltage)
 log_action *Globals;
 boolean Voltage;
 {
@@ -76,7 +76,7 @@ boolean Voltage;
 
 
 
-Static Void log_init_32(act)
+static void log_init_32(act)
 log_action *act;
 {
   log_tool *WITH;
@@ -85,24 +85,24 @@ log_action *act;
   WITH = AnaLogglobals->acttool;
   WITH->ready = true;
   WITH->simulator = true;
-  WITH->shortname = (Char *)Malloc(33);
+  WITH->shortname = (char *)Malloc(33);
   strcpy(WITH->shortname, "analog");
-  WITH->comment = (Char *)Malloc(256);
+  WITH->comment = (char *)Malloc(256);
   strcpy(WITH->comment, "anaLOG - a functional analog simulator");
   log_histinit_32(AnaLogglobals, true);
   Analog_InitVar();
 }
 
 
-Static Void log_edit_32(act)
+static void log_edit_32(act)
 log_action *act;
 {
-  Char Ch;
+  char Ch;
   long Index;
-  Char Response[256];
-  Char Newname[9];
-  Char STR1[256];
-  Char STR2[256];
+  char Response[256];
+  char Newname[9];
+  char STR1[256];
+  char STR2[256];
   long FORLIM;
 
   strcpy(Newname, act->actstr);
@@ -139,24 +139,24 @@ log_action *act;
 }
 
 
-Static Void log_dump_32(act)
+static void log_dump_32(act)
 log_action *act;
 {
   strlist_append(&act->actstrlist, (char *)act->actproc);
 }
 
 
-Static Void log_read_32(act)
+static void log_read_32(act)
 log_action *act;
 {
   strcpy((char *)act->actproc, act->actstrlist->s);
 }
 
 
-Static Void log_pass_32()
+static void log_pass_32()
 {
   short Newgatenum;
-  Char STR1[256];
+  char STR1[256];
 
   if (Anagndsig == NULL) {
     (*AnaLogglobals->hook.getsig)("Gnd", &Anagndsig);
@@ -217,7 +217,7 @@ Static Void log_pass_32()
 
 
 
-Static Void log_egate_32()
+static void log_egate_32()
 {
   AnaCell_rec *A_Kind;
   Analog_32_action act;
@@ -231,7 +231,7 @@ Static Void log_egate_32()
 }
 
 
-Static Void log_newgate_32()
+static void log_newgate_32()
 {
   long Intnodes, Index;
   Anainstlist *Newgate;
@@ -275,7 +275,7 @@ Static Void log_newgate_32()
       }
     }
   }
-  g->info = (Anyptr)Newgate;
+  g->info = (void *)Newgate;
   act.action = Analog_act_newgate;
   act.inst = g;
   A_Kind = (AnaCell_rec *)act.inst->kind->info;
@@ -284,7 +284,7 @@ Static Void log_newgate_32()
 }
 
 
-Static Void log_copygate_32()
+static void log_copygate_32()
 {
   long Intnodes, Index;
   Anainstlist *Newgate;
@@ -329,7 +329,7 @@ Static Void log_copygate_32()
       }
     }
   }
-  g->info = (Anyptr)Newgate;
+  g->info = (void *)Newgate;
   act.action = Analog_act_copygate;
   act.inst = g;
   A_Kind = (AnaCell_rec *)act.inst->kind->info;
@@ -338,7 +338,7 @@ Static Void log_copygate_32()
 }
 
 
-Static Void Node_remove(oldnode)
+static void Node_remove(oldnode)
 AnaInt_rec *oldnode;
 {
   AnaInt_rec *Count, *Last;
@@ -369,7 +369,7 @@ AnaInt_rec *oldnode;
 }
 
 
-Static Void log_disposegate_32()
+static void log_disposegate_32()
 {
   Anainstlist *Oldgate;
   AnaGate_intnoderec *Count, *Oldnode;
@@ -397,13 +397,13 @@ Static Void log_disposegate_32()
 }
 
 
-Static Void log_connectgate_32()
+static void log_connectgate_32()
 {
   AnaChanged = true;
 }
 
 
-Static Void log_disconnectgate_32()
+static void log_disconnectgate_32()
 {
   Analog_32_action Act;
   AnaCell_rec *A_Kind;
@@ -416,7 +416,7 @@ Static Void log_disconnectgate_32()
 }
 
 
-Static Void log_configchgate_32()
+static void log_configchgate_32()
 {
   Analog_32_action Act;
   AnaCell_rec *A_Kind;
@@ -434,7 +434,7 @@ Static Void log_configchgate_32()
 
 
 
-Static Void log_newnode_32(Globals)
+static void log_newnode_32(Globals)
 log_action *Globals;
 {
   AnaExt_rec *Newnode;
@@ -444,13 +444,13 @@ log_action *Globals;
   Newnode->last = 0.0;
   Newnode->now = 0.0;
   Newnode->col_ltimestep = AnaColormap.C_Glow1;
-  Globals->actnode->info = (Anyptr)Newnode;
+  Globals->actnode->info = (void *)Newnode;
   Globals->actnode->changed = true;
   AnaChanged = true;
 }
 
 
-Static Void log_disposenode_32(Globals)
+static void log_disposenode_32(Globals)
 log_action *Globals;
 {
   AnaExt_rec *Oldnode;
@@ -461,7 +461,7 @@ log_action *Globals;
 }
 
 
-Static Void log_copynode_32(Globals)
+static void log_copynode_32(Globals)
 log_action *Globals;
 {
   AnaExt_rec *Newnode, *Oldnode;
@@ -472,13 +472,13 @@ log_action *Globals;
   Newnode->col_ltimestep = Oldnode->col_ltimestep;
   Newnode->last = 0.0;
   Newnode->now = 0.0;
-  Globals->actnode->info = (Anyptr)Newnode;
+  Globals->actnode->info = (void *)Newnode;
   Globals->actnode->changed = true;
   AnaChanged = true;
 }
 
 
-Static Void log_combinenodes_32(Globals)
+static void log_combinenodes_32(Globals)
 log_action *Globals;
 {
   AnaExt_rec *Destnode, *Srcnode;
@@ -494,7 +494,7 @@ log_action *Globals;
 }
 
 
-Static Void log_color_32()
+static void log_color_32()
 {
   (*AnaLogglobals->hook.getcolor)("VMETER", &AnaColormap.C_Vmeter,
 				  log_dyellow);
@@ -514,7 +514,7 @@ Static Void log_color_32()
 }
 
 
-Static long Variantmap(Variantcolor)
+static long Variantmap(Variantcolor)
 long Variantcolor;
 {
   long Result;
@@ -573,7 +573,7 @@ long Variantcolor;
 }
 
 
-Static Void log_history_32(Globals, Voltage)
+static void log_history_32(Globals, Voltage)
 log_action *Globals;
 boolean Voltage;
 {
@@ -606,7 +606,7 @@ boolean Voltage;
 }
 
 
-Static Void log_histval_32(Globals, Voltage)
+static void log_histval_32(Globals, Voltage)
 log_action *Globals;
 boolean Voltage;
 {
@@ -641,12 +641,12 @@ boolean Voltage;
 #define Slope           3
 
 
-Static Void log_histstr_32(Globals, Voltage)
+static void log_histstr_32(Globals, Voltage)
 log_action *Globals;
 boolean Voltage;
 {
   double Temp;
-  Char Unit[4];
+  char Unit[4];
   log_action *WITH;
 
   WITH = Globals;
@@ -716,7 +716,7 @@ boolean Voltage;
 
 
 
-Static Void log_configchhist_32(Globals, voltage)
+static void log_configchhist_32(Globals, voltage)
 log_action *Globals;
 boolean voltage;
 {
@@ -759,7 +759,7 @@ boolean voltage;
 
 
 
-Static Void log_confighist_32(Globals, voltage)
+static void log_confighist_32(Globals, voltage)
 log_action *Globals;
 boolean voltage;
 {
@@ -771,7 +771,7 @@ boolean voltage;
 
 
 
-Static Void log_readgate_32()
+static void log_readgate_32()
 {
   Analog_32_action Act;
   AnaCell_rec *A_Kind;
@@ -783,7 +783,7 @@ Static Void log_readgate_32()
 }
 
 
-Static Void log_writegate_32()
+static void log_writegate_32()
 {
   Analog_32_action Act;
   AnaCell_rec *A_Kind;
@@ -795,7 +795,7 @@ Static Void log_writegate_32()
 }
 
 
-Static Void log_configgate_32()
+static void log_configgate_32()
 {
   Analog_32_action Act;
   AnaCell_rec *A_Kind;
@@ -808,7 +808,7 @@ Static Void log_configgate_32()
 }
 
 
-Static Void log_touchgate_32()
+static void log_touchgate_32()
 {
   Analog_32_action Act;
   AnaCell_rec *A_Kind;
@@ -820,7 +820,7 @@ Static Void log_touchgate_32()
 }
 
 
-Static Void log_cnf_32()
+static void log_cnf_32()
 {
   log_action *WITH;
 
@@ -830,7 +830,7 @@ Static Void log_cnf_32()
 }
 
 
-Static Void log_func_32()
+static void log_func_32()
 {
   Analog_32_action AnaAct;
   boolean Found;
@@ -846,7 +846,7 @@ Static Void log_func_32()
 }
 
 
-Static Void log_writenode_32()
+static void log_writenode_32()
 {
   AnaExt_rec *Writenode;
 
@@ -860,7 +860,7 @@ Static Void log_writenode_32()
 }
 
 
-Static Void log_glowcol_32()
+static void log_glowcol_32()
 {
   AnaExt_rec *Glownode;
 
@@ -869,7 +869,7 @@ Static Void log_glowcol_32()
 }
 
 
-Void Log_32_proc(act)
+void Log_32_proc(act)
 log_action *act;
 {
   switch (act->action) {
@@ -1025,7 +1025,7 @@ log_action *act;
 /*                Procedures to handle Type 33 Signals                        */
 /******************************************************************************/
 
-Static Void log_init_33(act)
+static void log_init_33(act)
 log_action *act;
 {
   log_tool *WITH;
@@ -1034,15 +1034,15 @@ log_action *act;
   WITH = AnaLogIglobals->acttool;
   WITH->ready = true;
   WITH->simulator = true;
-  WITH->shortname = (Char *)Malloc(33);
+  WITH->shortname = (char *)Malloc(33);
   strcpy(WITH->shortname, "current");
-  WITH->comment = (Char *)Malloc(256);
+  WITH->comment = (char *)Malloc(256);
   strcpy(WITH->comment, "Current simulator to enable current plotting");
   log_histinit_32(AnaLogIglobals, false);
 }
 
 
-Void Log_33_proc(act)
+void Log_33_proc(act)
 log_action *act;
 {
   switch (act->action) {
