@@ -50,14 +50,14 @@ Clear_Array(void)
 {
     long Row, Col;
     AnaMatRec *mat;
-    long FORLIM, FORLIM1;
+    long limit, limit2;
 
     mat = AnaSystem;
-    FORLIM = AnaSysRow;
-    for (Row = 0; Row <= FORLIM; Row++)
+    limit = AnaSysRow;
+    for (Row = 0; Row <= limit; Row++)
     {
-	FORLIM1 = AnaSysCol;
-	for (Col = 0; Col <= FORLIM1; Col++)
+	limit2 = AnaSysCol;
+	for (Col = 0; Col <= limit2; Col++)
 	{
 	    mat->Mat[Row][Col] = 0.0;
 	    mat->MatNZ[Row][Col] = false;
@@ -1741,7 +1741,7 @@ Nodelist_refcnt(boolean *Inuse, boolean *Ok)
     Anainstlist *A_Gate;
     log_grec *gate;
     char STR1[26];
-    long FORLIM1;
+    long numpins;
 
     *Inuse = false;
     *Ok = true;
@@ -1766,8 +1766,8 @@ Nodelist_refcnt(boolean *Inuse, boolean *Ok)
 		}
 		else
 		{
-		    FORLIM1 = gate->kind->numpins;
-		    for (Index = 0; Index < FORLIM1; Index++)
+		    numpins = gate->kind->numpins;
+		    for (Index = 0; Index < numpins; Index++)
 		    {
 			if (A_Kind->plist_cell[Index].active &&
 			    gate->pin[Index]->simtype->simtype == 32)
@@ -1948,12 +1948,12 @@ Dimcheck(void)
     log_grec *Count;
     long Pages, Numpages;
     Anainstlist *A_Gate;
-    long FORLIM;
+    long limit;
     log_grec *gate;
 
     Numpages = AnaLogglobals->numpages;
-    FORLIM = Numpages;
-    for (Pages = 0; Pages < FORLIM; Pages++)
+    limit = Numpages;
+    for (Pages = 0; Pages < limit; Pages++)
     {
 	Count = AnaLogglobals->gbase[Pages];
 	while (Count != NULL)
@@ -1986,12 +1986,12 @@ UnDim(void)
     log_grec *Count;
     long Pages, Numpages;
     Anainstlist *A_Gate;
-    long FORLIM;
+    long limit;
     log_grec *gate;
 
     Numpages = AnaLogglobals->numpages;
-    FORLIM = Numpages;
-    for (Pages = 0; Pages < FORLIM; Pages++)
+    limit = Numpages;
+    for (Pages = 0; Pages < limit; Pages++)
     {
 	Count = AnaLogglobals->gbase[Pages];
 	while (Count != NULL)
@@ -3230,15 +3230,15 @@ Analog_Tstep(void)
     log_grec *Count;
     AnaCell_rec *A_Kind;
     Analog_32_action Act;
-    long Pages, FORLIM;
+    long Pages, numpages;
     log_grec *gate;
 
     if (!(AnaLogglobals->actflag && AnaTimestate == Anawait))
 	return;
     AnaTimestate = Anacontinue;
     AnaAccum = AnaLogglobals->time;
-    FORLIM = AnaLogglobals->numpages;
-    for (Pages = 0; Pages < FORLIM; Pages++)
+    numpages = AnaLogglobals->numpages;
+    for (Pages = 0; Pages < numpages; Pages++)
     {
 	Count = AnaLogglobals->gbase[Pages];
 	while (Count != NULL)

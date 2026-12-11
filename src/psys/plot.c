@@ -851,7 +851,7 @@ static void
 ps_proc(plot_devrec *rec)
 {
     struct ps_proc_ctx ctx;
-    long i, FORLIM;
+    long i, limit;
 
     switch (rec->act)
     {
@@ -951,8 +951,8 @@ ps_proc(plot_devrec *rec)
 	    writecoord(ps_maxx - (long)rec->q1.lap1[0], &ctx);
 	    strcat(ctx.s, "M");
 	    plot_out(ctx.s);
-	    FORLIM = rec->x1;
-	    for (i = 1; i < FORLIM; i++)
+	    limit = rec->x1;
+	    for (i = 1; i < limit; i++)
 	    {
 		*ctx.s = '\0';
 		writecoord((long)rec->q1.lap2[i], &ctx);
@@ -1414,10 +1414,10 @@ graphics_proc(plot_devrec *rec)
 static void
 ucase(char *s)
 {
-    long i, FORLIM;
+    long i, len;
 
-    FORLIM = strlen(s);
-    for (i = 0; i < FORLIM; i++)
+    len = strlen(s);
+    for (i = 0; i < len; i++)
     {
 	if (islower(s[i]))
 	    s[i] -= 32;
@@ -1434,10 +1434,10 @@ ucase(char *s)
 static void
 lcase(char *s)
 {
-    long i, FORLIM;
+    long i, len;
 
-    FORLIM = strlen(s);
-    for (i = 0; i < FORLIM; i++)
+    len = strlen(s);
+    for (i = 0; i < len; i++)
     {
 	if (isupper(s[i]))
 	    s[i] += 32;
@@ -3247,10 +3247,10 @@ plot_loadfonts(long *which_)
     boolean all, warned, failed;
     long SET[257];
     char STR1[256];
-    short FORLIM;
+    short limit;
     long SET1[257];
     short TEMP;
-    short FORLIM1;
+    short numchrs;
     char STR4[256];
     point *pp1;
     chardesc *cd1;
@@ -3338,14 +3338,14 @@ plot_loadfonts(long *which_)
 	}
 	if (all)
 	{
-	    FORLIM = plot_lastchar;
-	    for (i = offset; i < FORLIM; i++)
+	    limit = plot_lastchar;
+	    for (i = offset; i < limit; i++)
 		ix[i] = loadme;
 	}
 	else
 	{
-	    FORLIM = plot_lastchar;
-	    for (i = offset; i < FORLIM; i++)
+	    limit = plot_lastchar;
+	    for (i = offset; i < limit; i++)
 		ix[i] = NULL;
 	}
 	warned = false;
@@ -3396,8 +3396,8 @@ plot_loadfonts(long *which_)
 		    ft->arr[ch] = -1;
 		}
 		fseek(f, fft[i].ptr - 1, 0);
-		FORLIM1 = fft[i].numchrs;
-		for (j = 1; j <= FORLIM1; j++)
+		numchrs = fft[i].numchrs;
+		for (j = 1; j <= numchrs; j++)
 		{
 		    fread(&(cd.ch), 1, 1, f);
 		    fread(&(cd.reserved), 1, 1, f);
@@ -3801,7 +3801,7 @@ plotchar(long *x, long *y, long num)
     long xx, yy, x0, y0, x1, y1, x2, y2, x3, y3;
     double rad;
     chardesc *cd;
-    short FORLIM;
+    short numpts;
     point *pt;
 
     defpen();
@@ -3812,8 +3812,8 @@ plotchar(long *x, long *y, long num)
     if (1 > num || num > plot_lastchar)
 	return;
     cd = ix[num - 1];
-    FORLIM = cd->numpts;
-    for (i = 0; i < FORLIM; i++)
+    numpts = cd->numpts;
+    for (i = 0; i < numpts; i++)
     {
 	pt = &cd->v[i];
 	if (pt->circ)

@@ -1088,11 +1088,11 @@ diamond(short x, short y)
 static void
 growkind(krec *k)
 {
-    long i, FORLIM;
+    long i, numvects, numpins;
     vectorrec *vec;
 
-    FORLIM = k->numvects;
-    for (i = 0; i < FORLIM; i++)
+    numvects = k->numvects;
+    for (i = 0; i < numvects; i++)
     {
 	vec = &k->vector[i];
 	switch (vec->kind)
@@ -1152,8 +1152,8 @@ growkind(krec *k)
 		break;
 	}
     }
-    FORLIM = k->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = k->numpins;
+    for (i = 0; i < numpins; i++)
     {
 	if (k->pinsim[i] != nopin)
 	{
@@ -1558,9 +1558,9 @@ wshapes(char *s_)
     int i, j;
     na_strlist *l1;
     boolean success;
-    short FORLIM;
+    short numvects, sizevects, numpins, numpnums, len2;
     vectorrec *vec;
-    short FORLIM1;
+    short len;
     char STR1[256];
     char STR3[256];
     descrec *desc;
@@ -1690,8 +1690,8 @@ wshapes(char *s_)
 		    k->sizeproc = i - (i == 1);
 		    k->flag.expanded =
 			    (k->sizelbl > 1020 || k->sizeproc > 1020);
-		    FORLIM = k->numvects;
-		    for (i = 0; i < FORLIM; i++)
+		    numvects = k->numvects;
+		    for (i = 0; i < numvects; i++)
 		    {
 			vec = &k->vector[i];
 			if (vec->kind != 'v' || vec->col != 1)
@@ -1706,8 +1706,8 @@ wshapes(char *s_)
 			    ctx.vsize = 1;
 			    ctx.p *= 4;
 			    j = 1;
-			    FORLIM = k->numvects;
-			    for (i = 0; i < FORLIM; i++)
+			    numvects = k->numvects;
+			    for (i = 0; i < numvects; i++)
 			    {
 				vec = &k->vector[i];
 				if (vec->col != j &&
@@ -1772,15 +1772,15 @@ wshapes(char *s_)
 					writechar((long)vec->x1, &ctx);
 					writechar((long)vec->y1, &ctx);
 					writechar((long)strlen(vec->sp), &ctx);
-					FORLIM1 = strlen(vec->sp);
-					for (ii = 0; ii < FORLIM1; ii++)
+					len = strlen(vec->sp);
+					for (ii = 0; ii < len; ii++)
 					    writechar((long)vec->sp[ii], &ctx);
 					break;
 				}
 			    }
 			    k->sizevects = uncompress(compress(ctx.vsize));
-			    FORLIM = k->sizevects;
-			    for (j = ctx.vsize; j <= FORLIM; j++)
+			    sizevects = k->sizevects;
+			    for (j = ctx.vsize; j <= sizevects; j++)
 				writechar(LONG_MAX, &ctx);
 			    ctx.p /= 4;
 			}
@@ -1792,8 +1792,8 @@ wshapes(char *s_)
 			k->sizelbl = (k->sizelbl + 3) / 4 * 4;
 			k->sizeproc = (k->sizeproc + 3) / 4 * 4;
 			k->sizevects = k->numvects * 4;
-			FORLIM = k->numvects;
-			for (i = 0; i < FORLIM; i++)
+			numvects = k->numvects;
+			for (i = 0; i < numvects; i++)
 			{
 			    writeint(&ctx);
 			    GETFBUF(ctx.f, filerec).vec[ctx.p].x1 =
@@ -1807,8 +1807,8 @@ wshapes(char *s_)
 			    ctx.p++;
 			}
 		    }
-		    FORLIM = k->numpins;
-		    for (i = 1; i <= FORLIM; i++)
+		    numpins = k->numpins;
+		    for (i = 1; i <= numpins; i++)
 		    {
 			writeint(&ctx);
 			if (k->pinsim[i - 1] == nopin)
@@ -1835,8 +1835,8 @@ wshapes(char *s_)
 		    }
 		    if (!k->flag.expanded)
 		    {
-			FORLIM = k->numpnums;
-			for (i = 0; i < FORLIM; i++)
+			numpnums = k->numpnums;
+			for (i = 0; i < numpnums; i++)
 			{
 			    writeint(&ctx);
 			    GETFBUF(ctx.f, filerec).pnum[ctx.p].x =
@@ -1863,8 +1863,8 @@ wshapes(char *s_)
 				writechar(2L, &ctx);
 				i++;
 			    }
-			    FORLIM = strlen(l1->s);
-			    for (j = 0; j < FORLIM; j++)
+			    len2 = strlen(l1->s);
+			    for (j = 0; j < len2; j++)
 				writechar((long)l1->s[j], &ctx);
 			    l1 = l1->next;
 			}
@@ -2014,7 +2014,7 @@ static void
 copykind(krec *k, oldrec *o)
 {
     krec *k1;
-    long i, FORLIM;
+    long i, numpins, numvects;
     vectorrec *vec;
 
     k1 = k->next;
@@ -2026,16 +2026,16 @@ copykind(krec *k, oldrec *o)
     k->xx2 = o->xx2;
     k->yy2 = o->yy2;
     k->numpins = o->numpins;
-    FORLIM = o->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = o->numpins;
+    for (i = 0; i < numpins; i++)
     {
 	k->pin[i].x = o->pin[i].x;
 	k->pin[i].y = o->pin[i].y;
     }
     k->numvects = o->numvects;
     reallocvects(k, (long)k->numvects);
-    FORLIM = o->numvects;
-    for (i = 0; i < FORLIM; i++)
+    numvects = o->numvects;
+    for (i = 0; i < numvects; i++)
     {
 	vec = &k->vector[i];
 	vec->kind = 'v';
@@ -2331,7 +2331,7 @@ rshapes(char *s_, char *gname_)
     char STR1[256];
     char STR2[256];
     char STR3[32];
-    long FORLIM;
+    long limit, numvects, numpins, numpnums;
     char STR4[40];
     char *TEMP;
     descrec *desc;
@@ -2630,8 +2630,8 @@ rshapes(char *s_, char *gname_)
 		    {
 			ctx.j = 0;
 			ctx.vects = (uchar *)Malloc(k->sizevects);
-			FORLIM = k->sizevects / 4;
-			for (i = 1; i <= FORLIM; i++)
+			limit = k->sizevects / 4;
+			for (i = 1; i <= limit; i++)
 			{
 			    readint(&ctx);
 			    for (j0 = 0; j0 <= 3; j0++)
@@ -2644,8 +2644,8 @@ rshapes(char *s_, char *gname_)
 			}
 			ctx.j = 0;
 			curcol = 1;
-			FORLIM = k->numvects;
-			for (i = 0; i < FORLIM; i++)
+			numvects = k->numvects;
+			for (i = 0; i < numvects; i++)
 			{
 			    vec = &k->vector[i];
 			    while (ctx.vects[ctx.j] >= '1' &&
@@ -2726,8 +2726,8 @@ rshapes(char *s_, char *gname_)
 		    }
 		    else
 		    {
-			FORLIM = k->numvects;
-			for (i = 0; i < FORLIM; i++)
+			numvects = k->numvects;
+			for (i = 0; i < numvects; i++)
 			{
 			    readint(&ctx);
 			    k->vector[i].kind = 'v';
@@ -2744,8 +2744,8 @@ rshapes(char *s_, char *gname_)
 			    r++;
 			}
 		    }
-		    FORLIM = k->numpins;
-		    for (i = 0; i < FORLIM; i++)
+		    numpins = k->numpins;
+		    for (i = 0; i < numpins; i++)
 		    {
 			readint(&ctx);
 			k->pin[i].x = GETFBUF(ctx.f, filerec).pin[ctx.p].x;
@@ -2757,8 +2757,8 @@ rshapes(char *s_, char *gname_)
 		    }
 		    if (!k->flag.expanded)
 		    {
-			FORLIM = k->numpnums;
-			for (i = 0; i < FORLIM; i++)
+			numpnums = k->numpnums;
+			for (i = 0; i < numpnums; i++)
 			{
 			    readint(&ctx);
 			    pn = readpnum((char *)&GETFBUF(ctx.f, filerec)
@@ -2771,8 +2771,8 @@ rshapes(char *s_, char *gname_)
 			}
 		    }
 		    ctx.j = 1;
-		    FORLIM = k->sizelbl / 4;
-		    for (i = 1; i <= FORLIM; i++)
+		    limit = k->sizelbl / 4;
+		    for (i = 1; i <= limit; i++)
 		    {
 			readint(&ctx);
 			memmove((void *)(k->lbl + ctx.j - 1),
@@ -2785,8 +2785,8 @@ rshapes(char *s_, char *gname_)
 		    if (k->lbl[0] == '\002')
 			parsepinnames(k, &ctx);
 		    ctx.j = 1;
-		    FORLIM = k->sizeproc / 4;
-		    for (i = 1; i <= FORLIM; i++)
+		    limit = k->sizeproc / 4;
+		    for (i = 1; i <= limit; i++)
 		    {
 			readint(&ctx);
 			for (j0 = 0; j0 <= 3; j0++)
@@ -3427,12 +3427,12 @@ grrefr(void)
 static void
 refrpinnums(void)
 {
-    long i, FORLIM;
+    long i, limit;
 
     erase(0, 0, 20, (int)msgy);
     m_color((long)green);
-    FORLIM = P_imin2(firstpin + scrpins - 1, (long)maxpins);
-    for (i = firstpin; i <= FORLIM; i++)
+    limit = P_imin2(firstpin + scrpins - 1, (long)maxpins);
+    for (i = firstpin; i <= limit; i++)
 	drawnum3(0, (int)((i - firstpin) * numspc), (int)i);
     /* p2c: Note: Evaluating FOR loop limit before initial value */
 }
@@ -3479,12 +3479,12 @@ refrname(void)
 static void
 refrtorgmenu(void)
 {
-    long i, FORLIM;
+    long i, len;
     char STR1[256], STR2[256];
     long lx, ly;
 
-    FORLIM = strlen(torgkindmenu);
-    for (i = 1; i <= FORLIM; i += 2)
+    len = strlen(torgkindmenu);
+    for (i = 1; i <= len; i += 2)
     {
 	if (torgkind == (i - 1) / 2)
 	    m_color((long)yellow);
@@ -3505,11 +3505,11 @@ refrtorgmenu(void)
 static void
 refrveckindmenu(void)
 {
-    long i, FORLIM;
+    long i, len;
     char STR1[256], STR2[256];
 
-    FORLIM = strlen(veckindmenu);
-    for (i = 1; i <= FORLIM; i++)
+    len = strlen(veckindmenu);
+    for (i = 1; i <= len; i++)
     {
 	if (veckind == veckindmenu[i - 1])
 	    m_color((long)yellow);
@@ -3661,7 +3661,7 @@ refresh1(void)
 {
     short i;
     krec *krec2;
-    short FORLIM;
+    short numvects, numpins, numpnums;
     vectorrec *vec;
 
     needrefr = false;
@@ -3669,8 +3669,8 @@ refresh1(void)
     m_nocursor();
     if (show_preview)
     {
-	FORLIM = kind.numvects;
-	for (i = 0; i < FORLIM; i++)
+	numvects = kind.numvects;
+	for (i = 0; i < numvects; i++)
 	    grvector(&kind.vector[i]);
 	refrname();
 	return;
@@ -3679,15 +3679,15 @@ refresh1(void)
     {
 	krec2 = shadowkind;
 	m_color((long)red2);
-	FORLIM = krec2->numpins;
-	for (i = 0; i < FORLIM; i++)
+	numpins = krec2->numpins;
+	for (i = 0; i < numpins; i++)
 	{
 	    if (krec2->pinsim[i] != nopin)
 		diamond(gridx + krec2->pin[i].x * gridspc,
 			gridy + krec2->pin[i].y * gridspc);
 	}
-	FORLIM = krec2->numvects;
-	for (i = 0; i < FORLIM; i++)
+	numvects = krec2->numvects;
+	for (i = 0; i < numvects; i++)
 	{
 	    vec = &krec2->vector[i];
 	    switch (vec->kind)
@@ -3753,17 +3753,17 @@ refresh1(void)
 	    }
 	}
     }
-    FORLIM = kind.numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = kind.numpins;
+    for (i = 1; i <= numpins; i++)
     {
 	if (kind.pinsim[i - 1] != nopin)
 	    drpin(kind.pin[i - 1].x, kind.pin[i - 1].y, i, true);
     }
-    FORLIM = kind.numpnums;
-    for (i = 0; i < FORLIM; i++)
+    numpnums = kind.numpnums;
+    for (i = 0; i < numpnums; i++)
 	grpinnum(kind.pinoff[i].x, kind.pinoff[i].y, kind.pinnum[i]);
-    FORLIM = kind.numvects;
-    for (i = 0; i < FORLIM; i++)
+    numvects = kind.numvects;
+    for (i = 0; i < numvects; i++)
 	grvector(&kind.vector[i]);
     grregion(kind.xx1, kind.yy1, kind.xx2, kind.yy2);
     refrname();
@@ -4027,7 +4027,7 @@ cpyfunc(void)
     long i;
     char STR1[256];
     char *TEMP;
-    long FORLIM;
+    long numpins;
 
     m_nocursor();
     clearalpha();
@@ -4047,8 +4047,8 @@ cpyfunc(void)
 	kind.numpins = k->numpins;
 	memcpy(kind.pin, k->pin, maxpins * sizeof(_REC_pin_));
 	memcpy(kind.pinsim, k->pinsim, maxpins * sizeof(uchar));
-	FORLIM = kind.numpins;
-	for (i = 0; i < FORLIM; i++)
+	numpins = kind.numpins;
+	for (i = 0; i < numpins; i++)
 	{
 	    if (kind.pinsim[i] == k->simtype)
 		kind.pinsim[i] = kind.simtype;
@@ -4118,7 +4118,7 @@ shadowfunc(void)
 static void
 delfunc(short *x, short *y)
 {
-    short i, j, FORLIM;
+    short i, j, numvects;
 
     if (*x != -1000)
     {
@@ -4129,8 +4129,8 @@ delfunc(short *x, short *y)
 		kind.vector[i - 1].x1 == *x && kind.vector[i - 1].y1 == *y ||
 		(kind.vector[i - 1].x2 == *x && kind.vector[i - 1].y2 == *y))
 	    {
-		FORLIM = kind.numvects;
-		for (j = i; j < FORLIM; j++)
+		numvects = kind.numvects;
+		for (j = i; j < numvects; j++)
 		    kind.vector[j - 1] = kind.vector[j];
 		kind.numvects--;
 	    }
@@ -4282,13 +4282,13 @@ flipX(vectorrec *v, struct drawcmd_ctx *ctx)
 static boolean
 checknear(long px, long py, struct drawcmd_ctx *ctx)
 {
-    long i, x, y, FORLIM;
+    long i, x, y, numvects, numpins;
     vectorrec *vec;
 
     getgrid(px, py, &x, &y, ctx);
     ctx->anyvec = false;
-    FORLIM = kind.numvects;
-    for (i = 0; i < FORLIM; i++)
+    numvects = kind.numvects;
+    for (i = 0; i < numvects; i++)
     {
 	vec = &kind.vector[i];
 	ctx->nearvec[i] = 0;
@@ -4341,8 +4341,8 @@ checknear(long px, long py, struct drawcmd_ctx *ctx)
 				kind.pin[ctx->nearpin - 1].x != x ||
 				kind.pin[ctx->nearpin - 1].y != y))
 	ctx->nearpin--;
-    FORLIM = kind.numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = kind.numpins;
+    for (i = 1; i <= numpins; i++)
 	ctx->nearpins[i - 1] = (i == ctx->nearpin);
     ctx->nearregion = 0;
     if (ctx->anyvec || ctx->nearpin > 0)
@@ -4360,8 +4360,8 @@ checknear(long px, long py, struct drawcmd_ctx *ctx)
 	    ctx->anyvec = false;
 	    m_clip(px - 4, py - 4, px + 4, py + 4);
 	    m_colormode(m_hitdet);
-	    FORLIM = kind.numvects;
-	    for (i = 0; i < FORLIM; i++)
+	    numvects = kind.numvects;
+	    for (i = 0; i < numvects; i++)
 	    {
 		m_hitcount = 0;
 		grvector(&kind.vector[i]);
@@ -4383,8 +4383,8 @@ checknear(long px, long py, struct drawcmd_ctx *ctx)
 				      1;
 		}
 	    }
-	    FORLIM = kind.numvects;
-	    for (i = 0; i < FORLIM; i++)
+	    numvects = kind.numvects;
+	    for (i = 0; i < numvects; i++)
 	    {
 		if (kind.pinsim[i] != nopin)
 		{
@@ -4413,10 +4413,10 @@ checknear(long px, long py, struct drawcmd_ctx *ctx)
 static void
 checkoverpin(long num, struct drawcmd_ctx *ctx)
 {
-    long i, FORLIM;
+    long i, numpins;
 
-    FORLIM = kind.numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = kind.numpins;
+    for (i = 1; i <= numpins; i++)
     {
 	if (kind.pinsim[i - 1] != nopin && i != num &&
 	    kind.pin[i - 1].x == kind.pin[num - 1].x &&
@@ -4434,12 +4434,12 @@ checkoverpin(long num, struct drawcmd_ctx *ctx)
 static void
 purgeoutside(struct drawcmd_ctx *ctx)
 {
-    long i, j, FORLIM;
+    long i, j, numvects, numpins;
     vectorrec *vec;
 
     j = 0;
-    FORLIM = kind.numvects;
-    for (i = 0; i < FORLIM; i++)
+    numvects = kind.numvects;
+    for (i = 0; i < numvects; i++)
     {
 	vec = &kind.vector[i];
 	if (P_ibetween((long)gridxmin, (long)vec->x1, (long)gridxmax) &&
@@ -4465,8 +4465,8 @@ purgeoutside(struct drawcmd_ctx *ctx)
 	}
     }
     kind.numvects = j;
-    FORLIM = kind.numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = kind.numpins;
+    for (i = 1; i <= numpins; i++)
     {
 	if (ctx->nearpins[i - 1])
 	{
@@ -4523,17 +4523,17 @@ struct movepoint_ctx
 static void
 drawthem(struct movepoint_ctx *ctx)
 {
-    long i, FORLIM;
+    long i, numvects, numpins;
 
     m_nocursor();
-    FORLIM = kind.numvects;
-    for (i = 0; i < FORLIM; i++)
+    numvects = kind.numvects;
+    for (i = 0; i < numvects; i++)
     {
 	if (ctx->outer->nearvec[i] != 0)
 	    grvector(&kind.vector[i]);
     }
-    FORLIM = kind.numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = kind.numpins;
+    for (i = 1; i <= numpins; i++)
     {
 	if (ctx->outer->nearpins[i - 1])
 	    drpin(kind.pin[i - 1].x, kind.pin[i - 1].y, (int)i, true);
@@ -4575,7 +4575,7 @@ static void
 movepoint(boolean waitdn_, struct drawcmd_ctx *outer)
 {
     struct movepoint_ctx ctx;
-    long i, dx, dy, homexx1, homeyy1, homexx2, homeyy2, FORLIM;
+    long i, dx, dy, homexx1, homeyy1, homexx2, homeyy2, numvects, numpins;
     vectorrec *vec;
 
     ctx.outer = outer;
@@ -4614,8 +4614,8 @@ movepoint(boolean waitdn_, struct drawcmd_ctx *outer)
 	{
 	    if ((dx != 0 || dy != 0) && outer->x != -1000)
 	    {
-		FORLIM = kind.numvects;
-		for (i = 0; i < FORLIM; i++)
+		numvects = kind.numvects;
+		for (i = 0; i < numvects; i++)
 		{
 		    vec = &kind.vector[i];
 		    if ((1 & outer->nearvec[i]) != 0)
@@ -4639,8 +4639,8 @@ movepoint(boolean waitdn_, struct drawcmd_ctx *outer)
 			vec->y4 = P_ibound(-127L, vec->y4 + dy, 127L);
 		    }
 		}
-		FORLIM = kind.numpins;
-		for (i = 0; i < FORLIM; i++)
+		numpins = kind.numpins;
+		for (i = 0; i < numpins; i++)
 		{
 		    if (outer->nearpins[i])
 		    {
@@ -4691,14 +4691,14 @@ movepoint(boolean waitdn_, struct drawcmd_ctx *outer)
     } while (!ctx.done);
     if (outer->x == -1000)
     {
-	FORLIM = kind.numvects;
-	for (i = 0; i < FORLIM; i++)
+	numvects = kind.numvects;
+	for (i = 0; i < numvects; i++)
 	{
 	    if (outer->nearvec[i] != 0)
 		kind.vector[i].x1 = -128;
 	}
-	FORLIM = kind.numpins;
-	for (i = 0; i < FORLIM; i++)
+	numpins = kind.numpins;
+	for (i = 0; i < numpins; i++)
 	{
 	    if (outer->nearpins[i])
 		kind.pin[i].x = -128;
@@ -4709,8 +4709,8 @@ movepoint(boolean waitdn_, struct drawcmd_ctx *outer)
 	kind.yy2 = homeyy2 + ctx.inity;
     }
     purgeoutside(outer);
-    FORLIM = kind.numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = kind.numpins;
+    for (i = 1; i <= numpins; i++)
 	fixpin(i, outer);
     if (outer->x != ctx.initx || outer->y != ctx.inity)
 	savedflag = false;
@@ -4729,7 +4729,7 @@ movesel(struct drawcmd_ctx *ctx)
 {
     long x1, y1, x2, y2, i;
     boolean any;
-    long FORLIM;
+    long numvects, numpins;
 
     m_colormode((long)m_xor);
     m_color((long)white);
@@ -4752,8 +4752,8 @@ movesel(struct drawcmd_ctx *ctx)
     if (x1 == -1000 || x1 == ctx->x || y1 == ctx->y)
 	return;
     any = false;
-    FORLIM = kind.numvects;
-    for (i = 0; i < FORLIM; i++)
+    numvects = kind.numvects;
+    for (i = 0; i < numvects; i++)
     {
 	ctx->nearvec[i] = 0;
 	if (P_ibetween(ctx->x, (long)kind.vector[i].x1, x1) &&
@@ -4780,8 +4780,8 @@ movesel(struct drawcmd_ctx *ctx)
 	if (ctx->nearvec[i] != 0)
 	    any = true;
     }
-    FORLIM = kind.numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = kind.numpins;
+    for (i = 0; i < numpins; i++)
     {
 	ctx->nearpins[i] = (kind.pinsim[i] != nopin &&
 			    P_ibetween(ctx->x, (long)kind.pin[i].x, x1) &&
@@ -5562,7 +5562,7 @@ simtypecmd(void)
     long i, j, k;
     boolean flag;
     char *STR1;
-    long FORLIM;
+    long numpins;
 
     if (curkind != NULL)
     {
@@ -5588,8 +5588,8 @@ simtypecmd(void)
 		}
 		else
 		{
-		    FORLIM = kind.numpins;
-		    for (j = 0; j < FORLIM; j++)
+		    numpins = kind.numpins;
+		    for (j = 0; j < numpins; j++)
 		    {
 			if (kind.pinsim[j] == kind.simtype)
 			    kind.pinsim[j] = i;
@@ -5600,8 +5600,8 @@ simtypecmd(void)
 	    }
 	    nc_gotoXY(0, (int)(scrheight - 5));
 	    flag = false;
-	    FORLIM = kind.numpins;
-	    for (i = 1; i <= FORLIM; i++)
+	    numpins = kind.numpins;
+	    for (i = 1; i <= numpins; i++)
 	    {
 		if (kind.pinsim[i - 1] != nopin &&
 		    kind.pinsim[i - 1] != kind.simtype)
@@ -5648,7 +5648,7 @@ connectcmd(void)
     long st[log_maxpins / 32 + 2];
     char *STR1;
     long SET[257];
-    long FORLIM;
+    long numpins;
 
     if (curkind == NULL)
     {
@@ -5715,8 +5715,8 @@ connectcmd(void)
     nc_gotoXY(0, (int)(scrheight - 5));
     printf("Connectivity: ");
     P_expset(st, 0L);
-    FORLIM = kind.numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = kind.numpins;
+    for (i = 1; i <= numpins; i++)
     {
 	if (kind.pinsim[i - 1] != nopin && kind.pincon[i - 1] != 0 &&
 	    !P_inset((int)i, st))
@@ -6478,7 +6478,7 @@ dumpcmd(void)
     double x, y, dx, dy, norm;
     char name[256], STR1[256], STR2[256];
     char STR3[256];
-    long FORLIM;
+    long numpins, numvects;
     vectorrec *vec;
     long SET[257];
     FILE *preamble;
@@ -6541,8 +6541,8 @@ dumpcmd(void)
 	fprintf(f, "NP %d %d %d %d BOX SP\n", kind.xx1, -kind.yy1, kind.xx2,
 		-kind.yy2);
 	fprintf(f, ".9 SG\n");
-	FORLIM = kind.numpins;
-	for (i = 0; i < FORLIM; i++)
+	numpins = kind.numpins;
+	for (i = 0; i < numpins; i++)
 	{
 	    if (kind.pinsim[i] != nopin)
 		fprintf(f, "%d %d 5 pt 0 360 arc FP\n", kind.pin[i].x,
@@ -6552,8 +6552,8 @@ dumpcmd(void)
 	fonts = NULL;
 	markerfont = false;
 	curcol = 1;
-	FORLIM = kind.numvects;
-	for (i = 0; i < FORLIM; i++)
+	numvects = kind.numvects;
+	for (i = 0; i < numvects; i++)
 	{
 	    vec = &kind.vector[i];
 	    if (vec->col != curcol)
@@ -6710,8 +6710,8 @@ dumpcmd(void)
 	fprintf(f, "grestore\n");
 	strlist_empty(&fonts);
 	l1 = kind.pinnames;
-	FORLIM = kind.numpins;
-	for (i = 1; i <= FORLIM; i++)
+	numpins = kind.numpins;
+	for (i = 1; i <= numpins; i++)
 	{
 	    if (kind.pinsim[i - 1] != nopin)
 	    {
@@ -6842,8 +6842,8 @@ dumpcmd(void)
 	y = headery - headerspc;
 	strcpy(name, "Connectivity: ");
 	P_expset(st, 0L);
-	FORLIM = kind.numpins;
-	for (i = 1; i <= FORLIM; i++)
+	numpins = kind.numpins;
+	for (i = 1; i <= numpins; i++)
 	{
 	    if (kind.pinsim[i - 1] != nopin && kind.pincon[i - 1] != 0 &&
 		!P_inset((int)i, st))
@@ -7022,7 +7022,7 @@ readfile(char *filename_, char *gname_)
     char *STR3;
     char *TEMP;
     char *STR4;
-    long FORLIM;
+    long numpins;
     int TEMP1, TEMP2, TEMP3, TEMP4;
     vectorrec *vec;
     int TEMP5, TEMP6, TEMP7, TEMP8;
@@ -7144,8 +7144,8 @@ readfile(char *filename_, char *gname_)
 			if (!strcmp(wrd, "simtype"))
 			{
 			    num = strtol(buf, NULL, 0);
-			    FORLIM = kind.numpins;
-			    for (i = 0; i < FORLIM; i++)
+			    numpins = kind.numpins;
+			    for (i = 0; i < numpins; i++)
 			    {
 				if (kind.pinsim[i] == kind.simtype)
 				    kind.pinsim[i] = num;
@@ -7458,7 +7458,7 @@ writeit(krec *k, FILE *f)
     char buf[256];
     long st[log_maxpins / 32 + 2];
     char STR2[256];
-    short FORLIM;
+    short numvects, numpnums, numpins;
     vectorrec *vec;
     long SET[257];
 
@@ -7469,8 +7469,8 @@ writeit(krec *k, FILE *f)
 	fprintf(f, "group %d\n", k->group);
     fprintf(f, "grab %d %d %d %d\n", k->xx1, k->yy1, k->xx2, k->yy2);
     curcol = 1;
-    FORLIM = k->numvects;
-    for (i = 0; i < FORLIM; i++)
+    numvects = k->numvects;
+    for (i = 0; i < numvects; i++)
     {
 	vec = &k->vector[i];
 	if (vec->col != curcol)
@@ -7563,15 +7563,15 @@ writeit(krec *k, FILE *f)
 		break;
 	}
     }
-    FORLIM = k->numpnums;
-    for (i = 1; i <= FORLIM; i++)
+    numpnums = k->numpnums;
+    for (i = 1; i <= numpnums; i++)
     {
 	fprintf(f, "pinnum %d %d %d\n", k->pinnum[i - 1], k->pinoff[i - 1].x,
 		k->pinoff[i - 1].y);
     }
     l1 = k->pinnames;
-    FORLIM = k->numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = k->numpins;
+    for (i = 1; i <= numpins; i++)
     {
 	if (k->pinsim[i - 1] != nopin)
 	{
@@ -7589,8 +7589,8 @@ writeit(krec *k, FILE *f)
 	}
     }
     P_expset(st, 0L);
-    FORLIM = k->numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = k->numpins;
+    for (i = 1; i <= numpins; i++)
     {
 	if (k->pinsim[i - 1] != nopin && k->pincon[i - 1] != 0 &&
 	    !P_inset(i, st))
@@ -8145,7 +8145,7 @@ commandline(void)
 {
     long i;
     char s[256];
-    long FORLIM;
+    long limit;
     char STR1[256];
     char STR2[256];
 
@@ -8153,8 +8153,8 @@ commandline(void)
 	return;
     strcpy(filename, P_argv[1]);
     *s = '\0';
-    FORLIM = P_argc;
-    for (i = 2; i < FORLIM; i++)
+    limit = P_argc;
+    for (i = 2; i < limit; i++)
 	sprintf(s + strlen(s), " %s", P_argv[i]);
     strcpy(STR2, strltrim(strrtrim(strcpy(STR1, s))));
     strcpy(s, STR2);

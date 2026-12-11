@@ -323,7 +323,7 @@ Log_16_ledgate2(log_16_action *act)
     nodeinfo *pin1;
     log_action *lact;
     log_grec *actgate;
-    long FORLIM;
+    long numpins;
     char TEMP;
 
     lact = act->lact;
@@ -335,8 +335,8 @@ Log_16_ledgate2(log_16_action *act)
 		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
 	    actgate->vars =
 		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 1)));
-	    FORLIM = actgate->kind->numpins;
-	    for (i = 0; i < FORLIM; i++)
+	    numpins = actgate->kind->numpins;
+	    for (i = 0; i < numpins; i++)
 	    {
 		pin1 = (nodeinfo *)actgate->pin[i]->info;
 		switch (pin1->v)
@@ -1267,13 +1267,13 @@ callallgates(log_16_actionkinds kind)
     short pg;
     log_grec *g, *saveactgate;
     log_action *lact;
-    short FORLIM;
+    short numpages;
     log_krec *krec;
 
     lact = logsima_action.lact;
     saveactgate = lact->actgate;
-    FORLIM = lact->numpages;
-    for (pg = 0; pg < FORLIM; pg++)
+    numpages = lact->numpages;
+    for (pg = 0; pg < numpages; pg++)
     {
 	g = lact->gbase[pg];
 	while (g != NULL)
@@ -1358,7 +1358,7 @@ pass_16(log_16_action *act)
     short pg;
     log_grec *g;
     log_action *lact;
-    short FORLIM;
+    short numpages;
     log_krec *kind;
 
     lact = act->lact;
@@ -1391,8 +1391,8 @@ pass_16(log_16_action *act)
 		if (resetsig->np->simtype == logsima_tool_16)
 		    log_16_output(act->lact, resetsig->np,
 				  log_16_bv[(resetcounter > 0) - false]);
-		FORLIM = lact->numpages;
-		for (pg = 0; pg < FORLIM; pg++)
+		numpages = lact->numpages;
+		for (pg = 0; pg < numpages; pg++)
 		    executegates(&maketimebid, lact->gbase[pg]);
 		nexttimebid = diggattr[digtimestep - 1].r;
 	    }
@@ -1671,18 +1671,18 @@ actionname(char *Result, log_actionkinds action)
 static void
 showgatepins(log_grec *g)
 {
-    short i, FORLIM;
+    short i, numpins;
     char STR1[256];
 
-    FORLIM = g->kind->numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = g->kind->numpins;
+    for (i = 1; i <= numpins; i++)
     {
 	sprintf(STR1, "%d", i);
 	(*logsima_action.lact->hook2->showpinname)(
 		g, i, logsima_action.lact->color.backgr, STR1);
     }
-    FORLIM = g->kind->numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = g->kind->numpins;
+    for (i = 1; i <= numpins; i++)
     {
 	sprintf(STR1, "%d", i);
 	(*logsima_action.lact->hook2->showpinname)(
@@ -1825,7 +1825,7 @@ Log_16_proc(log_action *lact)
     void (*TEMP)(void);
     void (*TEMP1)(void);
     void (*TEMP2)(void);
-    short FORLIM;
+    short numppins;
 
     logsima_action.lact = lact;
     if (lact->traceflag && traceactions &&
@@ -2158,8 +2158,8 @@ Log_16_proc(log_action *lact)
 	    if (ki->instance)
 	    {
 		gi = (gateinfo *)lact->actgate->info;
-		FORLIM = ki->numppins;
-		for (i = 0; i < FORLIM;
+		numppins = ki->numppins;
+		for (i = 0; i < numppins;
 		     i++) /*this calls Log_16_proc recursively*/
 		    newnode_16(lact, &gi->ppins[i]);
 	    }
@@ -2171,8 +2171,8 @@ Log_16_proc(log_action *lact)
 	    if (ki->instance)
 	    {
 		gi = (gateinfo *)lact->actgate->info;
-		FORLIM = ki->numppins;
-		for (i = 0; i < FORLIM;
+		numppins = ki->numppins;
+		for (i = 0; i < numppins;
 		     i++) /*this calls Log_16_proc recursively*/
 		    disposenode_16(lact, &gi->ppins[i]);
 	    }

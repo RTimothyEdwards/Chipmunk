@@ -324,7 +324,7 @@ Pass1_Mmeter(Analog_32_action *act)
     log_grec *Gcount;
     long Index;
     log_grec *gate;
-    long FORLIM;
+    long numpins;
 
     if (act->inst->attr[N_Function - 1].nv != 1) /*If a current meter*/
 	return;
@@ -347,8 +347,8 @@ Pass1_Mmeter(Analog_32_action *act)
 	gate = Gcount;
 	if (gate->kind->simtype->simtype == 32 && Gcount != act->inst)
 	{
-	    FORLIM = gate->kind->numpins;
-	    for (Index = 1; Index <= FORLIM; Index++)
+	    numpins = gate->kind->numpins;
+	    for (Index = 1; Index <= numpins; Index++)
 	    {
 		if (gate->pinpos[Index - 1].x == Mx &&
 		    gate->pinpos[Index - 1].y == My)

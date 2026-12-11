@@ -277,7 +277,7 @@ void
 AnaDummyInit(log_krec *dummykindptr)
 {
     AnaCell_rec *NewCell;
-    long Index, FORLIM;
+    long Index, numpins;
 
     NewCell = NULL;
     NewCell = (AnaCell_rec *)Malloc(sizeof(AnaCell_rec));
@@ -287,8 +287,8 @@ AnaDummyInit(log_krec *dummykindptr)
     NewCell->phase = Anasimple;
     NewCell->plist_cell =
 	    (Anapinrec *)Malloc(sizeof(Anapinrec) * dummykindptr->numpins);
-    FORLIM = dummykindptr->numpins;
-    for (Index = 0; Index < FORLIM; Index++)
+    numpins = dummykindptr->numpins;
+    for (Index = 0; Index < numpins; Index++)
     {
 	NewCell->plist_cell[Index].standalone = false;
 	NewCell->plist_cell[Index].active = true;
@@ -316,17 +316,17 @@ AnaAnalog_ChangeReset(boolean Erase)
     long Pages, Index;
     Anainstlist *A_Gate;
     Analog_32_action Act;
-    long FORLIM;
+    long numpages;
     log_grec *gate;
-    long FORLIM1;
+    long numpins;
     AnaInstpinrec *ipin;
 
     if (Erase)
 	Act.action = Analog_act_clear;
     else
 	Act.action = Analog_act_set;
-    FORLIM = AnaLogglobals->numpages;
-    for (Pages = 0; Pages < FORLIM; Pages++)
+    numpages = AnaLogglobals->numpages;
+    for (Pages = 0; Pages < numpages; Pages++)
     {
 	Count = AnaLogglobals->gbase[Pages];
 	while (Count != NULL)
@@ -335,8 +335,8 @@ AnaAnalog_ChangeReset(boolean Erase)
 	    if (gate->kind->simtype->simtype == 32)
 	    {
 		A_Kind = (AnaCell_rec *)gate->kind->info;
-		FORLIM1 = gate->kind->numpins;
-		for (Index = 0; Index < FORLIM1; Index++)
+		numpins = gate->kind->numpins;
+		for (Index = 0; Index < numpins; Index++)
 		{
 		    if (A_Kind->plist_cell[Index].active &&
 			gate->pin[Index]->simtype->simtype == 32)
@@ -1087,7 +1087,7 @@ NodevalSet(log_nrec *Setnode, double Value, boolean ResetVal)
     long Pages, Numpages;
     boolean Erased;
     log_grec *gate;
-    long FORLIM1;
+    long numpins;
 
     Numpages = AnaLogglobals->numpages;
     Erased = (ResetVal && Value == AnaNotyet);
@@ -1100,8 +1100,8 @@ NodevalSet(log_nrec *Setnode, double Value, boolean ResetVal)
 	    if (gate->kind->simtype->simtype == 32)
 	    {
 		A_Kind = (AnaCell_rec *)gate->kind->info;
-		FORLIM1 = gate->kind->numpins;
-		for (Index = 0; Index < FORLIM1; Index++)
+		numpins = gate->kind->numpins;
+		for (Index = 0; Index < numpins; Index++)
 		{
 		    if (gate->pin[Index]->simtype->simtype == 32 &&
 			A_Kind->plist_cell[Index].active)
@@ -1265,7 +1265,7 @@ AnaMatdump(void)
     long Row, Col, Dump;
     char Newdata[256];
     char STR3[256];
-    long FORLIM, FORLIM1;
+    long limit, limit2;
     AnaMatRec *mat;
 
     if (!AnaLogglobals->traceflag)
@@ -1274,11 +1274,11 @@ AnaMatdump(void)
     sprintf(STR3, "Iteration # %ld Timestep %g", AnaItercount, AnaDt);
     Dataout(STR3);
     Linefeed();
-    FORLIM = AnaSysRow;
-    for (Row = 1; Row <= FORLIM; Row++)
+    limit = AnaSysRow;
+    for (Row = 1; Row <= limit; Row++)
     {
-	FORLIM1 = AnaSysCol;
-	for (Col = 1; Col <= FORLIM1; Col++)
+	limit2 = AnaSysCol;
+	for (Col = 1; Col <= limit2; Col++)
 	{
 	    *Newdata = '\0';
 	    mat = AnaSystem;
@@ -1301,11 +1301,11 @@ AnaMatdump(void)
     }
     Linefeed();
     Linefeed();
-    FORLIM = AnaSysRow;
-    for (Row = 1; Row <= FORLIM; Row++)
+    limit = AnaSysRow;
+    for (Row = 1; Row <= limit; Row++)
     {
-	FORLIM1 = AnaSysCol;
-	for (Col = 1; Col <= FORLIM1; Col++)
+	limit2 = AnaSysCol;
+	for (Col = 1; Col <= limit2; Col++)
 	{
 	    *Newdata = '\0';
 	    mat = AnaSystem;
@@ -1417,17 +1417,17 @@ AnaDiffdump(void)
 {
     long Row, Col, Dump;
     char Newdata[256];
-    long FORLIM, FORLIM1;
+    long limit, limit2;
     AnaMatRec *mat;
 
     if (!AnaLogglobals->traceflag)
 	return;
     Openfiles();
-    FORLIM = AnaSysRow;
-    for (Row = 1; Row <= FORLIM; Row++)
+    limit = AnaSysRow;
+    for (Row = 1; Row <= limit; Row++)
     {
-	FORLIM1 = AnaSysCol;
-	for (Col = 1; Col <= FORLIM1; Col++)
+	limit2 = AnaSysCol;
+	for (Col = 1; Col <= limit2; Col++)
 	{
 	    *Newdata = '\0';
 	    mat = AnaSystem;
@@ -1450,11 +1450,11 @@ AnaDiffdump(void)
 	    PrintResult(Row);
 	Linefeed();
     }
-    FORLIM = AnaSysRow;
-    for (Row = 1; Row <= FORLIM; Row++)
+    limit = AnaSysRow;
+    for (Row = 1; Row <= limit; Row++)
     {
-	FORLIM1 = AnaSysCol;
-	for (Col = 1; Col <= FORLIM1; Col++)
+	limit2 = AnaSysCol;
+	for (Col = 1; Col <= limit2; Col++)
 	{
 	    *Newdata = '\0';
 	    mat = AnaSystem;

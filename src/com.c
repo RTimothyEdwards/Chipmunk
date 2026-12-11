@@ -203,7 +203,7 @@ edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
     char STR2[256];
     char STR3[256];
     char *TEMP;
-    long FORLIM;
+    long len;
 
     *buf = '\0';
     i = 1;
@@ -264,8 +264,8 @@ edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
 	return;
     strcpy(STR3, strltrim(strrtrim(strcpy(STR2, buf))));
     strcpy(buf, STR3);
-    FORLIM = strlen(buf);
-    for (i = 0; i < FORLIM; i++)
+    len = strlen(buf);
+    for (i = 0; i < len; i++)
 	proc[i] = buf[i];
     proc[strlen(buf)] = '\0';
 }
@@ -742,7 +742,7 @@ edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
     char STR2[256];
     char STR3[256];
     char *TEMP;
-    long FORLIM;
+    long len;
 
     if (proc[0] != '\001')
     {
@@ -795,8 +795,8 @@ edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
     strcpy(STR3, strltrim(strrtrim(strcpy(STR2, buf))));
     strcpy(buf, STR3);
     proc[0] = '\001';
-    FORLIM = strlen(buf);
-    for (i = 1; i <= FORLIM; i++)
+    len = strlen(buf);
+    for (i = 1; i <= len; i++)
 	proc[i] = buf[i - 1];
     proc[strlen(buf) + 1] = '\0';
 }
@@ -831,7 +831,7 @@ Log_7_proc(log_action *act)
     void (*myproc)(log_action *act);
     log_krec *unfound;
     char STR1[42];
-    long FORLIM;
+    long limit, numpages;
 
     switch (act->action)
     {
@@ -884,8 +884,8 @@ Log_7_proc(log_action *act)
 	    break;
 
 	case act_clearmsg:
-	    FORLIM = numprocs_7;
-	    for (i = 2; i <= FORLIM; i++)
+	    limit = numprocs_7;
+	    for (i = 2; i <= limit; i++)
 		(*procs_7[i])(act);
 	    unfoundshown = false;
 	    break;
@@ -897,20 +897,20 @@ Log_7_proc(log_action *act)
 	case act_clear:
 	case act_tstep:
 	case act_general:
-	    FORLIM = numprocs_7;
-	    for (i = 2; i <= FORLIM; i++)
+	    limit = numprocs_7;
+	    for (i = 2; i <= limit; i++)
 		(*procs_7[i])(act);
 	    break;
 
 	case act_pass:
 	    act->actgate = NULL;
-	    FORLIM = numprocs_7;
-	    for (i = 2; i <= FORLIM; i++)
+	    limit = numprocs_7;
+	    for (i = 2; i <= limit; i++)
 		(*procs_7[i])(act);
 	    unfound = unfoundkind;
 	    unfoundkind = NULL;
-	    FORLIM = act->numpages;
-	    for (i = 1; i <= FORLIM; i++)
+	    numpages = act->numpages;
+	    for (i = 1; i <= numpages; i++)
 	    {
 		g = act->gbase[i - 1];
 		while (g != NULL)
@@ -959,8 +959,8 @@ Log_7_proc(log_action *act)
 		(*procs_7[act->actkind->proc[0]])(act);
 	    else
 	    {
-		FORLIM = numprocs_7;
-		for (i = 2; i <= FORLIM; i++)
+		limit = numprocs_7;
+		for (i = 2; i <= limit; i++)
 		    (*procs_7[i])(act);
 	    }
 	    break;
@@ -970,11 +970,11 @@ Log_7_proc(log_action *act)
 		(*procs_7[act->actgate->kind->proc[0]])(act);
 	    else
 	    {
-		FORLIM = numprocs_7;
-		for (i = 2; i <= FORLIM; i++)
+		limit = numprocs_7;
+		for (i = 2; i <= limit; i++)
 		    (*procs_7[i])(act);
-		FORLIM = act->numpages;
-		for (i = 0; i < FORLIM; i++)
+		numpages = act->numpages;
+		for (i = 0; i < numpages; i++)
 		{
 		    g = act->gbase[i];
 		    while (g != NULL)

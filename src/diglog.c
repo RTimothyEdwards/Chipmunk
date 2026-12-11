@@ -2009,7 +2009,7 @@ getint(char *s, long def)
     char w[10];
     long i, j, sign;
     boolean valid;
-    long FORLIM;
+    long len;
 
     getword(s, w);
     if (*w == '-')
@@ -2021,8 +2021,8 @@ getint(char *s, long def)
 	sign = 1;
     j = 0;
     valid = true;
-    FORLIM = strlen(w);
-    for (i = 0; i < FORLIM; i++)
+    len = strlen(w);
+    for (i = 0; i < len; i++)
     {
 	if (w[i] < '0' || w[i] > '9')
 	    valid = false;
@@ -2274,7 +2274,7 @@ testprobe(short xx, short yy)
     short i, x, y;
     log_hwrec *hw;
     log_vwrec *vw;
-    short FORLIM;
+    short numpins;
 
     x = (xx + gg.hscale + gg.xoff) / gg.scale;
     y = (yy + gg.hscale + gg.yoff) / gg.scale;
@@ -2294,8 +2294,8 @@ testprobe(short xx, short yy)
 			gg.probegate = g;
 		    else if (g->kind->simtype->simtype >= 8)
 		    {
-			FORLIM = g->kind->numpins;
-			for (i = 1; i <= FORLIM; i++)
+			numpins = g->kind->numpins;
+			for (i = 1; i <= numpins; i++)
 			{
 			    if (x == g->pinpos[i - 1].x &&
 				y == g->pinpos[i - 1].y)
@@ -2396,7 +2396,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
     log_kattrrec *kattr;
     char STR1[256];
     char STR2[256];
-    short FORLIM;
+    short limit;
 
     j = 1;
     *numattrs = 0;
@@ -2672,8 +2672,8 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 	l1->kind = '\001';
 	l1->value = (void *)attrnames;
     }
-    FORLIM = *numattrs;
-    for (j = 0; j < FORLIM; j++)
+    limit = *numattrs;
+    for (j = 0; j < limit; j++)
 	(*attr)[j].x = maxx + 1;
 }
 
@@ -3823,7 +3823,7 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
     long sc, i, j, tx, ty;
     char mode;
     char buf[256];
-    long FORLIM;
+    long len;
 
     sc = v->tsize * scale;
     if (sc >= log_scale0 * 70)
@@ -3928,9 +3928,9 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 	if (!strsubset(v->sp, big1))
 	    return;
 	buf[strlen(v->sp)] = '\0';
-	FORLIM = strlen(v->sp);
+	len = strlen(v->sp);
 	/* p2c: Note: Modification of string length may translate incorrectly */
-	for (i = 0; i < FORLIM; i++)
+	for (i = 0; i < len; i++)
 	{
 	    j = strposc(big1, v->sp[i], 1L);
 	    if (j <= 20)
@@ -3965,9 +3965,9 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
     if (!strsubset(v->sp, big2))
 	return;
     buf[strlen(v->sp)] = '\0';
-    FORLIM = strlen(v->sp);
+    len = strlen(v->sp);
     /* p2c: Note: Modification of string length may translate incorrectly */
-    for (i = 0; i < FORLIM; i++)
+    for (i = 0; i < len; i++)
     {
 	j = strposc(big2, v->sp[i], 1L);
 	if (j <= 15)
@@ -4011,7 +4011,7 @@ plaindrawgatec(short x, short y, short g, short c)
     short i, z, rxx, rxy, ryx, ryy;
     log_krec *k;
     boolean hascolor;
-    short FORLIM;
+    short numvects;
     log_vectorrec *vec;
 
     k = kind[(g & (log_kindoffset - 1)) - 1];
@@ -4023,8 +4023,8 @@ plaindrawgatec(short x, short y, short g, short c)
     m_color((long)c);
     if (g < log_kindoffset)
     {
-	FORLIM = k->numvects;
-	for (i = 0; i < FORLIM; i++)
+	numvects = k->numvects;
+	for (i = 0; i < numvects; i++)
 	{
 	    vec = &k->vector[i];
 	    switch (vec->vkind)
@@ -4097,8 +4097,8 @@ plaindrawgatec(short x, short y, short g, short c)
 	rxy = log_rotxy[z];
 	ryx = log_rotyx[z];
 	ryy = log_rotyy[z];
-	FORLIM = k->numvects;
-	for (i = 0; i < FORLIM; i++)
+	numvects = k->numvects;
+	for (i = 0; i < numvects; i++)
 	{
 	    vec = &k->vector[i];
 	    switch (vec->vkind)
@@ -4187,7 +4187,7 @@ udrawgatec(short x, short y, short g, short c)
     short i, z, rxx, rxy, ryx, ryy;
     log_krec *k;
     boolean hascolor;
-    short FORLIM;
+    short numvects;
     log_vectorrec *vec;
 
     if (g == 0)
@@ -4215,8 +4215,8 @@ udrawgatec(short x, short y, short g, short c)
     ryy = log_rotyy[z] * maxsafescale;
     hidecursor();
     m_color((long)c);
-    FORLIM = k->numvects;
-    for (i = 0; i < FORLIM; i++)
+    numvects = k->numvects;
+    for (i = 0; i < numvects; i++)
     {
 	vec = &k->vector[i];
 	switch (vec->vkind)
@@ -4306,7 +4306,7 @@ drawgatedotsc(short x, short y, short g, short c)
 {
     short i, z, rxx, rxy, ryx, ryy;
     log_krec *krec;
-    short FORLIM;
+    short numpins;
 
     if (g == 0 || vlsi)
 	return;
@@ -4319,15 +4319,15 @@ drawgatedotsc(short x, short y, short g, short c)
 	ryx = log_rotyx[z];
 	ryy = log_rotyy[z];
 	krec = kind[(g & (log_kindoffset - 1)) - 1];
-	FORLIM = krec->numpins;
-	for (i = 0; i < FORLIM; i++)
+	numpins = krec->numpins;
+	for (i = 0; i < numpins; i++)
 	    point(x + krec->pin[i].x * rxx + krec->pin[i].y * ryx,
 		  y + krec->pin[i].x * rxy + krec->pin[i].y * ryy);
 	return;
     }
     krec = kind[(g & (log_kindoffset - 1)) - 1];
-    FORLIM = krec->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = krec->numpins;
+    for (i = 0; i < numpins; i++)
 	point(x + krec->pin[i].x, y + krec->pin[i].y);
 }
 
@@ -4345,7 +4345,7 @@ drawgatec(short x, short y, short g, short c)
     long savecol;
     boolean hascolor;
     log_krec *krec;
-    short FORLIM;
+    short numvects;
     log_vectorrec *vec;
 
     if (zoom == 0)
@@ -4364,8 +4364,8 @@ drawgatec(short x, short y, short g, short c)
 	m_color((long)c);
 	hascolor = (c != gg.color.backgr && c != gg.color.conflict);
 	krec = kind[(g & (log_kindoffset - 1)) - 1];
-	FORLIM = krec->numvects;
-	for (i = 0; i < FORLIM; i++)
+	numvects = krec->numvects;
+	for (i = 0; i < numvects; i++)
 	{
 	    vec = &krec->vector[i];
 	    switch (vec->vkind)
@@ -4569,7 +4569,7 @@ drawpnums(log_grec *g, short c)
     short rxx, rxy, ryx, ryy, i, j, k;
     char s[7];
     log_krec *krec;
-    short FORLIM, FORLIM1;
+    short numpnums;
     int tx, ty, ex, ey;
     int minx, miny, maxx, maxy;
     placement p = inside;
@@ -4590,8 +4590,8 @@ drawpnums(log_grec *g, short c)
     maxx = (krec->x2 * rxx + krec->y2 * ryx);
     maxy = (krec->x2 * rxy + krec->y2 * ryy);
 
-    FORLIM = krec->numpnums;
-    for (i = 0; i < FORLIM; i++)
+    numpnums = krec->numpnums;
+    for (i = 0; i < numpnums; i++)
     {
 	sprintf(s, "%d", krec->pnum[i].num);
 	hw = strlen(s) * 5 / 2;
@@ -5664,7 +5664,7 @@ closedumpfiles(void)
 static void
 refrmenu(void)
 {
-    short i, FORLIM;
+    short i, limit;
 
     working();
     remcursor();
@@ -5686,8 +5686,8 @@ refrmenu(void)
 	log_setmode(modename);
     else
 	log_setmode("");
-    FORLIM = kindgroupsize;
-    for (i = 1; i <= FORLIM; i++)
+    limit = kindgroupsize;
+    for (i = 1; i <= limit; i++)
 	kdrawgatec(i, gg.color.kindgate);
 }
 
@@ -7074,7 +7074,7 @@ newgate(log_grec **g, short gt)
 static void
 copygate(log_grec *old, log_grec **g)
 {
-    long i, FORLIM;
+    long i, numpins;
 
     newgptr(g);
     **g = *old;
@@ -7084,13 +7084,13 @@ copygate(log_grec *old, log_grec **g)
 	gateconflictbase = *g;
     }
     (*g)->pin = (log_nrec **)Malloc((*g)->kind->numpins * sizeof(log_nrec *));
-    FORLIM = (*g)->kind->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = (*g)->kind->numpins;
+    for (i = 0; i < numpins; i++)
 	(*g)->pin[i] = old->pin[i];
     (*g)->pinpos = (log_pinposrec *)Malloc((*g)->kind->numpins *
 					   sizeof(log_pinposrec));
-    FORLIM = (*g)->kind->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = (*g)->kind->numpins;
+    for (i = 0; i < numpins; i++)
 	(*g)->pinpos[i] = old->pinpos[i];
     copyattrs(&(*g)->attr, old->attr, (*g)->kind->numattrs, (*g)->kind->attr);
     (*g)->info = (na_long)0;
@@ -7732,15 +7732,15 @@ purgesignaltab(void)
     log_nrec *n1;
     log_hnrec *hn;
     log_grec *g;
-    short FORLIM;
+    short maxsignal, numpages, limit;
     log_sigrec *sig;
 
-    FORLIM = gg.maxsignal;
-    for (i = 0; i < FORLIM; i++)
+    maxsignal = gg.maxsignal;
+    for (i = 0; i < maxsignal; i++)
 	gg.signaltab[i].f = gg.signaltab[i].keep;
 
-    FORLIM = gg.numpages;
-    for (pg = 0; pg < FORLIM; pg++)
+    numpages = gg.numpages;
+    for (pg = 0; pg < numpages; pg++)
     {
 	g = gg.gbase[pg];
 	while (g != NULL)
@@ -7772,8 +7772,8 @@ purgesignaltab(void)
 	hn = hn->next;
     }
 
-    FORLIM = kindgroupsize;
-    for (i = 0; i < FORLIM; i++)
+    limit = kindgroupsize;
+    for (i = 0; i < limit; i++)
     {
 	if (kindsig[i] != 0)
 	    gg.signaltab[kindsig[i] - 1].f = true;
@@ -7784,8 +7784,8 @@ purgesignaltab(void)
 	gg.signaltab[g->sig - 1].f = true;
 
     gg.lastsignal = 0;
-    FORLIM = gg.maxsignal;
-    for (i = 1; i <= FORLIM; i++)
+    maxsignal = gg.maxsignal;
+    for (i = 1; i <= maxsignal; i++)
     {
 	if (!gg.signaltab[i - 1].f)
 	{
@@ -7828,7 +7828,7 @@ garbagecoll(void)
     log_grec *g;
     log_hwrec *hw;
     log_vwrec *vw;
-    short i, pg, FORLIM, FORLIM1;
+    short i, pg, numpages, lastsignal, numpins;
 
     working();
     n = gg.nbase;
@@ -7838,8 +7838,8 @@ garbagecoll(void)
 	    n->ref = 0;
 	n = n->next;
     }
-    FORLIM = gg.numpages;
-    for (pg = 0; pg < FORLIM; pg++)
+    numpages = gg.numpages;
+    for (pg = 0; pg < numpages; pg++)
     {
 	hw = gg.hwbase[pg];
 	while (hw != NULL)
@@ -7856,14 +7856,14 @@ garbagecoll(void)
 	g = gg.gbase[pg];
 	while (g != NULL)
 	{
-	    FORLIM1 = g->kind->numpins;
-	    for (i = 0; i < FORLIM1; i++)
+	    numpins = g->kind->numpins;
+	    for (i = 0; i < numpins; i++)
 		g->pin[i]->ref++;
 	    g = g->next;
 	}
     }
-    FORLIM = gg.lastsignal;
-    for (i = 0; i < FORLIM; i++)
+    lastsignal = gg.lastsignal;
+    for (i = 0; i < lastsignal; i++)
     {
 	if (gg.signaltab[i].np != NULL)
 	    gg.signaltab[i].np->ref++;
@@ -7903,7 +7903,6 @@ getsignal(short d, char *n_)
     char n[256];
     short i;
     char STR1[256], STR2[256];
-    short FORLIM;
     log_sigrec *sig;
 
     strcpy(n, n_);
@@ -8147,7 +8146,7 @@ dumpnodes(void)
     daterec datevar;
     boolean savebool;
     char STR3[9];
-    short FORLIM;
+    short lastsignal, numpins;
     log_krec *krec;
 
     savebool = gg.traceflag;
@@ -8171,8 +8170,8 @@ dumpnodes(void)
 	    i++;
 	    fprintf(tracefile, "%12ld  T:%s  Ref:%d", (long)n, n->simtype->name,
 		    n->ref);
-	    FORLIM = gg.lastsignal;
-	    for (j = 0; j < FORLIM; j++)
+	    lastsignal = gg.lastsignal;
+	    for (j = 0; j < lastsignal; j++)
 	    {
 		if (gg.signaltab[j].np == n)
 		    fprintf(tracefile, "   %s", gg.signaltab[j].name);
@@ -8265,8 +8264,8 @@ dumpnodes(void)
 		    (long)g, g->g, g->x, g->y, g->kind->simtype->name,
 		    g->kind->name);
 	    krec = g->kind;
-	    FORLIM = krec->numpins;
-	    for (i = 0; i < FORLIM; i++)
+	    numpins = krec->numpins;
+	    for (i = 0; i < numpins; i++)
 	    {
 		fprintf(tracefile,
 			"              Pin %2d   X:%4d  Y:%4d  N:%ld", i + 1,
@@ -8491,7 +8490,7 @@ refrfunc(void)
 static void
 zoomto(short z)
 {
-    short s0, i, FORLIM;
+    short s0, i, numpages;
 
     if (-2 > z || z > 2 || z == zoom)
     {
@@ -8502,8 +8501,8 @@ zoomto(short z)
     setscale(z);
     xoff0 += (gg.xoff + across / 2) * gg.scale / s0 - across / 2 - gg.xoff;
     yoff0 += (gg.yoff + baseline / 2) * gg.scale / s0 - baseline / 2 - gg.yoff;
-    FORLIM = gg.numpages;
-    for (i = 0; i < FORLIM; i++)
+    numpages = gg.numpages;
+    for (i = 0; i < numpages; i++)
     {
 	xoffp[i] = (xoffp[i] + across / 2) * gg.scale / s0 - across / 2;
 	yoffp[i] = (yoffp[i] + baseline / 2) * gg.scale / s0 - baseline / 2;
@@ -9349,7 +9348,7 @@ chghw(log_hwrec *hw, log_nrec *oldnode, log_nrec *n)
     log_hwrec *hw1;
     log_grec *g;
     log_srec *s;
-    short i, px, FORLIM;
+    short i, px, numpins;
 
     if (gg.traceflag)
 	fprintf(tracefile, "Change hwire %ld to node %ld\n", (long)hw, (long)n);
@@ -9361,8 +9360,8 @@ chghw(log_hwrec *hw, log_nrec *oldnode, log_nrec *n)
 	    P_ibetweenm((long)hw->x1, (long)g->x, (long)hw->x2,
 			(long)g->kind->bbmax))
 	{
-	    FORLIM = g->kind->numpins;
-	    for (i = 1; i <= FORLIM; i++)
+	    numpins = g->kind->numpins;
+	    for (i = 1; i <= numpins; i++)
 	    {
 		px = g->pinpos[i - 1].x;
 		if (hw->x1 <= px && px <= hw->x2 &&
@@ -9424,7 +9423,7 @@ chgvw(log_vwrec *vw, log_nrec *oldnode, log_nrec *n)
     log_vwrec *vw1;
     log_grec *g;
     log_srec *s;
-    short i, py, FORLIM;
+    short i, py, numpins;
 
     if (gg.traceflag)
 	fprintf(tracefile, "Change vwire %ld to node %ld\n", (long)vw, (long)n);
@@ -9436,8 +9435,8 @@ chgvw(log_vwrec *vw, log_nrec *oldnode, log_nrec *n)
 	    P_ibetweenm((long)vw->y1, (long)g->y, (long)vw->y2,
 			(long)g->kind->bbmax))
 	{
-	    FORLIM = g->kind->numpins;
-	    for (i = 1; i <= FORLIM; i++)
+	    numpins = g->kind->numpins;
+	    for (i = 1; i <= numpins; i++)
 	    {
 		py = g->pinpos[i - 1].y;
 		if (vw->y1 <= py && py <= vw->y2 &&
@@ -9496,7 +9495,7 @@ chggate(log_grec *g, short i, log_nrec *oldnode, log_nrec *n)
     log_hwrec *hw;
     log_vwrec *vw;
     log_grec *g1;
-    short j, k, savepg, pg, x, y, FORLIM;
+    short j, k, savepg, pg, x, y, numpins, numpages;
 
     if (gg.traceflag)
 	fprintf(tracefile, "Change gate %ld pin %d to node %ld\n", (long)g, i,
@@ -9533,8 +9532,8 @@ chggate(log_grec *g, short i, log_nrec *oldnode, log_nrec *n)
 		if (g1 != g && P_imax2((long)abs(g1->x - x),
 				       (long)abs(g1->y - y)) <= g1->kind->bbmax)
 		{
-		    FORLIM = g1->kind->numpins;
-		    for (k = 1; k <= FORLIM; k++)
+		    numpins = g1->kind->numpins;
+		    for (k = 1; k <= numpins; k++)
 		    {
 			if (x == g1->pinpos[k - 1].x &&
 			    y == g1->pinpos[k - 1].y &&
@@ -9552,8 +9551,8 @@ chggate(log_grec *g, short i, log_nrec *oldnode, log_nrec *n)
 	return;
     switchnode(&gg.signaltab[g->sig - 1].np, n);
     savepg = gg.curpage;
-    FORLIM = gg.numpages;
-    for (pg = 1; pg <= FORLIM; pg++)
+    numpages = gg.numpages;
+    for (pg = 1; pg <= numpages; pg++)
     {
 	gg.curpage = pg;
 	g1 = gg.gbase[gg.curpage - 1];
@@ -9673,7 +9672,7 @@ delhwire(log_hwrec *hw)
     log_srec *s, *s1;
     log_nrec *oldnode, *n, *savenode;
     log_grec *g;
-    short i, x, y, FORLIM;
+    short i, x, y, numpins;
 
     if (gg.traceflag)
 	fprintf(tracefile, "Delete hwire %ld\n", (long)hw);
@@ -9738,8 +9737,8 @@ delhwire(log_hwrec *hw)
 	    P_ibetweenm((long)hw->x1, (long)g->x, (long)hw->x2,
 			(long)g->kind->bbmax))
 	{
-	    FORLIM = g->kind->numpins;
-	    for (i = 1; i <= FORLIM; i++)
+	    numpins = g->kind->numpins;
+	    for (i = 1; i <= numpins; i++)
 	    {
 		if (g->pin[i - 1] == oldnode)
 		{
@@ -9775,7 +9774,7 @@ delvwire(log_vwrec *vw)
     log_srec *s, *s1;
     log_nrec *oldnode, *n, *savenode;
     log_grec *g;
-    short i, x, y, FORLIM;
+    short i, x, y, numpins;
 
     if (gg.traceflag)
 	fprintf(tracefile, "Delete vwire %ld\n", (long)vw);
@@ -9840,8 +9839,8 @@ delvwire(log_vwrec *vw)
 	    P_ibetweenm((long)vw->y1, (long)g->y, (long)vw->y2,
 			(long)g->kind->bbmax))
 	{
-	    FORLIM = g->kind->numpins;
-	    for (i = 1; i <= FORLIM; i++)
+	    numpins = g->kind->numpins;
+	    for (i = 1; i <= numpins; i++)
 	    {
 		if (g->pin[i - 1] == oldnode)
 		{
@@ -9877,7 +9876,7 @@ chggatepin(log_grec *g, short i, log_nrec **oldnode, log_nrec **savenode)
     log_hwrec *hw;
     log_vwrec *vw;
     log_grec *g1;
-    short j, x, y, FORLIM;
+    short j, x, y, numpins;
 
     if (gg.traceflag)
 	fprintf(tracefile, "Change gate %ld pin %d from node %ld\n", (long)g, i,
@@ -9912,8 +9911,8 @@ chggatepin(log_grec *g, short i, log_nrec **oldnode, log_nrec **savenode)
 	if (g1 != g && P_imax2((long)abs(g1->x - x), (long)abs(g1->y - y)) <=
 			       g1->kind->bbmax)
 	{
-	    FORLIM = g1->kind->numpins;
-	    for (j = 1; j <= FORLIM; j++)
+	    numpins = g1->kind->numpins;
+	    for (j = 1; j <= numpins; j++)
 	    {
 		if (x == g1->pinpos[j - 1].x && y == g1->pinpos[j - 1].y &&
 		    g1->pin[j - 1] == *oldnode)
@@ -9942,7 +9941,7 @@ disconnectgate(log_grec *g)
     short i, j;
     log_nrec **oldnode;
     long done[log_maxpins / 32 + 2];
-    short FORLIM;
+    short numpins;
     long SET[9];
 
     if (gg.traceflag)
@@ -9950,16 +9949,16 @@ disconnectgate(log_grec *g)
     stamp(&g->kind->simtype->netstamp);
     calltoolgate(g, act_disconnectgate);
     oldnode = (log_nrec **)Malloc(g->kind->numpins * sizeof(log_nrec *));
-    FORLIM = g->kind->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = g->kind->numpins;
+    for (i = 0; i < numpins; i++)
     {
 	oldnode[i] = g->pin[i];
 	stamp(&oldnode[i]->simtype->netstamp);
 	switchnode(&g->pin[i], NULL);
     }
     P_expset(done, 0L);
-    FORLIM = g->kind->numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = g->kind->numpins;
+    for (i = 1; i <= numpins; i++)
     {
 	if (!P_inset(i, done))
 	{
@@ -10010,21 +10009,21 @@ confirmsimtype(log_nrec *n)
     short i, pg;
     boolean found;
     log_hnrec *hn;
-    short FORLIM, FORLIM1;
+    short numpages, numpins;
 
     if (gg.traceflag)
 	fprintf(tracefile, "Confirm simtype of %ld\n", (long)n);
     if (n == NULL || n->simtype->simtype < 8)
 	return;
     found = false;
-    FORLIM = gg.numpages;
-    for (pg = 0; pg < FORLIM; pg++)
+    numpages = gg.numpages;
+    for (pg = 0; pg < numpages; pg++)
     {
 	g = gg.gbase[pg];
 	while (g != NULL && !found)
 	{
-	    FORLIM1 = g->kind->numpins;
-	    for (i = 0; i < FORLIM1; i++)
+	    numpins = g->kind->numpins;
+	    for (i = 0; i < numpins; i++)
 	    {
 		if (g->pin[i] == n)
 		{
@@ -10078,7 +10077,7 @@ combinenodes(log_nrec **n2, log_nrec **n1, cnrec *cnbase)
     cnrec *cn;
     log_hnrec *hn;
     log_tool *oldsimtype, *newsimtype;
-    short i, pg, FORLIM, FORLIM1;
+    short i, pg, numpages, lastsignal, numpins;
 
     if (gg.traceflag)
 	fprintf(tracefile, "Combine node %ld into %ld\n", (long)(*n1),
@@ -10123,8 +10122,8 @@ combinenodes(log_nrec **n2, log_nrec **n1, cnrec *cnbase)
 	    newsimtype = nn2->simtype;
 	    stamp(&newsimtype->netstamp);
 	    nn2->changed = true;
-	    FORLIM = gg.numpages;
-	    for (pg = 0; pg < FORLIM; pg++)
+	    numpages = gg.numpages;
+	    for (pg = 0; pg < numpages; pg++)
 	    {
 		hw = gg.hwbase[pg];
 		while (hw != NULL)
@@ -10143,8 +10142,8 @@ combinenodes(log_nrec **n2, log_nrec **n1, cnrec *cnbase)
 		g = gg.gbase[pg];
 		while (g != NULL)
 		{
-		    FORLIM1 = g->kind->numpins;
-		    for (i = 0; i < FORLIM1; i++)
+		    numpins = g->kind->numpins;
+		    for (i = 0; i < numpins; i++)
 		    {
 			if (g->pin[i] == nn1)
 			    switchnode(&g->pin[i], nn2);
@@ -10152,8 +10151,8 @@ combinenodes(log_nrec **n2, log_nrec **n1, cnrec *cnbase)
 		    g = g->next;
 		}
 	    }
-	    FORLIM = gg.lastsignal;
-	    for (i = 1; i <= FORLIM; i++)
+	    lastsignal = gg.lastsignal;
+	    for (i = 1; i <= lastsignal; i++)
 	    {
 		if (gg.signaltab[i - 1].np == nn1)
 		{
@@ -10616,7 +10615,7 @@ addhwire(short x1, short x2, short y, short colr)
     log_grec *g;
     short i, xp, hx1, hx2, hy, vx, vy1, vy2, hcolr, vcolr;
     blobrec *blbase;
-    short FORLIM;
+    short numpins;
 
     if (gg.traceflag)
 	fprintf(tracefile, "Add hwire %d-%d, %d\n", x1, x2, y);
@@ -10664,8 +10663,8 @@ addhwire(short x1, short x2, short y, short colr)
 	if (abs(g->y - y) <= g->kind->bbmax &&
 	    P_ibetweenm((long)x1, (long)g->x, (long)x2, (long)g->kind->bbmax))
 	{
-	    FORLIM = g->kind->numpins;
-	    for (i = 0; i < FORLIM; i++)
+	    numpins = g->kind->numpins;
+	    for (i = 0; i < numpins; i++)
 	    {
 		xp = g->pinpos[i].x;
 		if (g->pinpos[i].y == y && x1 <= xp && xp <= x2)
@@ -10775,7 +10774,7 @@ addvwire(short x, short y1, short y2, short colr)
     log_grec *g;
     short i, yp, hy, hx1, hx2, vx, vy1, vy2, hcolr, vcolr;
     blobrec *blbase;
-    short FORLIM;
+    short numpins;
 
     if (gg.traceflag)
 	fprintf(tracefile, "Add vwire %d, %d-%d\n", x, y1, y2);
@@ -10823,8 +10822,8 @@ addvwire(short x, short y1, short y2, short colr)
 	if (abs(g->x - x) <= g->kind->bbmax &&
 	    P_ibetweenm((long)y1, (long)g->y, (long)y2, (long)g->kind->bbmax))
 	{
-	    FORLIM = g->kind->numpins;
-	    for (i = 0; i < FORLIM; i++)
+	    numpins = g->kind->numpins;
+	    for (i = 0; i < numpins; i++)
 	    {
 		yp = g->pinpos[i].y;
 		if (g->pinpos[i].x == x && y1 <= yp && yp <= y2)
@@ -10934,15 +10933,15 @@ initpinpos(log_grec *g)
 {
     short i, rxx, rxy, ryx, ryy;
     log_krec *krec;
-    short FORLIM;
+    short numpins;
 
     rxx = log_rotxx[g->rot];
     rxy = log_rotxy[g->rot];
     ryx = log_rotyx[g->rot];
     ryy = log_rotyy[g->rot];
     krec = g->kind;
-    FORLIM = krec->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = krec->numpins;
+    for (i = 0; i < numpins; i++)
     {
 	g->pinpos[i].x = g->x + krec->pin[i].x * rxx + krec->pin[i].y * ryx;
 	g->pinpos[i].y = g->y + krec->pin[i].x * rxy + krec->pin[i].y * ryy;
@@ -10968,7 +10967,7 @@ connectgate(log_grec *g)
     log_grec *g1;
     short ptrs[log_maxpins];
     boolean success;
-    short FORLIM, FORLIM1;
+    short numpins, numpins2;
 
     if (gg.traceflag)
 	fprintf(tracefile, "Connect gate %ld, type %s\n", (long)g,
@@ -10976,14 +10975,14 @@ connectgate(log_grec *g)
     linkgate(&g);
     working();
     initpinpos(g);
-    FORLIM = g->kind->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = g->kind->numpins;
+    for (i = 0; i < numpins; i++)
     {
 	ptrs[i] = 0;
 	g->pin[i] = NULL;
     }
-    FORLIM = g->kind->numpins;
-    for (i = 1; i <= FORLIM; i++)
+    numpins = g->kind->numpins;
+    for (i = 1; i <= numpins; i++)
     {
 	if (ptrs[i - 1] == 0)
 	{
@@ -11002,8 +11001,8 @@ connectgate(log_grec *g)
 	}
     }
     cnbase = NULL;
-    FORLIM = g->kind->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = g->kind->numpins;
+    for (i = 0; i < numpins; i++)
     {
 	xp = g->pinpos[i].x;
 	yp = g->pinpos[i].y;
@@ -11028,8 +11027,8 @@ connectgate(log_grec *g)
 	    if (g1 != g && P_imax2((long)abs(g1->x - xp),
 				   (long)abs(g1->y - yp)) <= g1->kind->bbmax)
 	    {
-		FORLIM1 = g1->kind->numpins;
-		for (j = 0; j < FORLIM1; j++)
+		numpins2 = g1->kind->numpins;
+		for (j = 0; j < numpins2; j++)
 		{
 		    if (g1->pinpos[j].x == xp && g1->pinpos[j].y == yp)
 			n1 = &g1->pin[j];
@@ -11047,8 +11046,8 @@ connectgate(log_grec *g)
     success = gg.actflag;
     if (success && checkcombine(&cnbase))
     {
-	FORLIM = g->kind->numpins;
-	for (i = 0; i < FORLIM; i++)
+	numpins = g->kind->numpins;
+	for (i = 0; i < numpins; i++)
 	{
 	    if (ptrs[i] != i + 1)
 		g->pin[i] = refnode(g->pin[ptrs[i] - 1]);
@@ -11060,8 +11059,8 @@ connectgate(log_grec *g)
     if (!success)
     {
 	Result = false;
-	FORLIM = g->kind->numpins;
-	for (i = 1; i <= FORLIM; i++)
+	numpins = g->kind->numpins;
+	for (i = 1; i <= numpins; i++)
 	{
 	    if (ptrs[i - 1] == i)
 		unrefnode(&g->pin[i - 1]);
@@ -13266,13 +13265,13 @@ moveobject(void)
 static void
 shiftgate(log_grec *g, short dx, short dy)
 {
-    short i, FORLIM;
+    short i, numpins;
     log_pinposrec *pinpos;
 
     g->x += dx;
     g->y += dy;
-    FORLIM = g->kind->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = g->kind->numpins;
+    for (i = 0; i < numpins; i++)
     {
 	pinpos = &g->pinpos[i];
 	pinpos->x += dx;
@@ -14214,12 +14213,12 @@ showcatalog(void)
 {
     short i;
     catboxrec *cb;
-    short x1, y1, x2, y2, FORLIM;
+    short x1, y1, x2, y2, limit;
 
     clearscreen();
     gg.showpage = log_page_cat;
-    FORLIM = maxkinds;
-    for (i = 1; i <= FORLIM; i++)
+    limit = maxkinds;
+    for (i = 1; i <= limit; i++)
     {
 	if (kind[i - 1] != NULL)
 	{
@@ -14278,7 +14277,7 @@ comparestr(char *s_, short g, char *t_)
     char ch;
     short i;
     boolean match;
-    short FORLIM;
+    short len;
 
     strcpy(s, s_);
     strcpy(t, t_);
@@ -14303,8 +14302,8 @@ comparestr(char *s_, short g, char *t_)
 	    Result = false;
 	    if (*s != '\0')
 		return Result;
-	    FORLIM = strlen(t);
-	    for (i = 1; i < FORLIM; i++)
+	    len = strlen(t);
+	    for (i = 1; i < len; i++)
 	    {
 		if (t[i] == g + 48)
 		    Result = true;
@@ -14510,20 +14509,20 @@ readlibrary_at(char *n_, short where, boolean loadit)
     boolean found, flag;
     log_vectorrec *tempvects;
     char STR1[256];
-    short FORLIM, FORLIM1;
+    short limit, limit2, numpages, numvects, numpins, numpnums;
     long TEMP;
     log_krec *krec;
     descrec *desc;
     log_vectorrec *vec;
-    long FORLIM2;
+    long limit3;
 
     strcpy(n, n_);
     working();
     strcpy(n, strrtrim(strcpy(STR1, strltrim(n))));
     found = false;
     count = 0;
-    FORLIM = idxsize;
-    for (i0 = 1; i0 <= FORLIM; i0++)
+    limit = idxsize;
+    for (i0 = 1; i0 <= limit; i0++)
     {
 	if (comparestr(index_[i0 - 1], indexgroup[i0 - 1], n))
 	{
@@ -14531,8 +14530,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 	    if (P_getbits_UB(loadedgates, i0 - 1, 0, 3))
 	    {
 		i = 0;
-		FORLIM1 = maxkinds;
-		for (j = 1; j <= FORLIM1; j++)
+		limit2 = maxkinds;
+		for (j = 1; j <= limit2; j++)
 		{
 		    if (kind[j - 1] != NULL && kind[j - 1]->code == i0)
 			i = j;
@@ -14562,8 +14561,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			i = 0;
 		    i++;
 		    flag = false;
-		    FORLIM1 = gg.numpages;
-		    for (j = 0; j < FORLIM1; j++)
+		    numpages = gg.numpages;
+		    for (j = 0; j < numpages; j++)
 		    {
 			g = gg.gbase[j];
 			while (g != NULL)
@@ -14572,8 +14571,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			    g = g->next;
 			}
 		    }
-		    FORLIM1 = kindgroupsize;
-		    for (j = 0; j < FORLIM1; j++)
+		    limit2 = kindgroupsize;
+		    for (j = 0; j < limit2; j++)
 			flag = (flag ||
 				(kindgroup[j] & (log_kindoffset - 1)) == i);
 		} while (flag && i != libptr);
@@ -14681,8 +14680,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			curcol = '1';
 			ctx.dist = 0;
 			ctx.p *= 4;
-			FORLIM1 = krec->numvects;
-			for (j0 = 1; j0 <= FORLIM1; j0++)
+			numvects = krec->numvects;
+			for (j0 = 1; j0 <= numvects; j0++)
 			{
 			    ch = (char)readnum(&ctx);
 			    if (ch >= '1' && ch <= '7')
@@ -14811,8 +14810,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    {
 			krec->vector = (log_vectorrec *)Malloc(
 				krec->numvects * sizeof(log_vectorrec));
-			FORLIM1 = krec->numvects;
-			for (j = 0; j < FORLIM1; j++)
+			numvects = krec->numvects;
+			for (j = 0; j < numvects; j++)
 			{
 			    readint(&ctx);
 			    krec->vector[j].vkind = 'v';
@@ -14847,8 +14846,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 						     sizeof(log_pinrec));
 		    krec->pinnames = (na_strlist **)Malloc(
 			    krec->numpins * sizeof(na_strlist *));
-		    FORLIM1 = krec->numpins;
-		    for (j = 0; j < FORLIM1; j++)
+		    numpins = krec->numpins;
+		    for (j = 0; j < numpins; j++)
 		    {
 			readint(&ctx);
 			krec->pin[j].x = GETFBUF(libf1[ctx.f - 1]->f, filerec)
@@ -14876,8 +14875,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		{
 		    krec->pnum = (log_pnumrec *)Malloc(krec->numpnums *
 						       sizeof(log_pnumrec));
-		    FORLIM1 = krec->numpnums;
-		    for (j = 0; j < FORLIM1; j++)
+		    numpnums = krec->numpnums;
+		    for (j = 0; j < numpnums; j++)
 		    {
 			readint(&ctx);
 			krec->pnum[j] = readpnum(
@@ -14895,8 +14894,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    strlist_init(&krec->lbl);
 		    *buf = '\0';
 		    ch = '\001';
-		    FORLIM2 = krec->biglblsize / 4;
-		    for (j1 = 1; j1 <= FORLIM2; j1++)
+		    limit3 = krec->biglblsize / 4;
+		    for (j1 = 1; j1 <= limit3; j1++)
 		    {
 			readint(&ctx);
 			for (j = 0; j <= 3; j++)
@@ -14956,8 +14955,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		if (krec->bigprocsize != 0)
 		{
 		    krec->proc = (uchar *)Malloc(krec->bigprocsize);
-		    FORLIM2 = krec->bigprocsize / 4;
-		    for (j1 = 1; j1 <= FORLIM2; j1++)
+		    limit3 = krec->bigprocsize / 4;
+		    for (j1 = 1; j1 <= limit3; j1++)
 		    {
 			readint(&ctx);
 			for (j0 = 0; j0 <= 3; j0++)
@@ -15136,14 +15135,14 @@ showpinname(log_grec *g, short i, short c, char *name)
     short j, j2, x, y, w, y0, y1, y2;
     boolean small;
     char buf[256];
-    short FORLIM;
+    short len;
 
     if (zoom < 2)
     {
 	*buf = '\0';
 	small = true;
-	FORLIM = strlen(name);
-	for (j = 0; j < FORLIM; j++)
+	len = strlen(name);
+	for (j = 0; j < len; j++)
 	{
 	    j2 = strposc(nummap, name[j], 1L);
 	    if (j2 > 0)
@@ -15506,7 +15505,7 @@ listlibrary(void)
     char ch;
     boolean exitflag;
     char STR1[256];
-    short FORLIM, FORLIM1;
+    short limit, limit2;
 
     maxi = P_imin2((txacross - 9L) / 10, (long)maxmaxi);
     maxj = P_imin2(txdown - 3L, (long)maxmaxj);
@@ -15523,11 +15522,11 @@ listlibrary(void)
 	else
 	    printf("%*c", txacross - 26, ' ');
 	printf("Group%2d\n", curlistgroup);
-	FORLIM = maxi;
-	for (i = 0; i <= FORLIM; i++)
+	limit = maxi;
+	for (i = 0; i <= limit; i++)
 	{
-	    FORLIM1 = maxj;
-	    for (j = 0; j < FORLIM1; j++)
+	    limit2 = maxj;
+	    for (j = 0; j < limit2; j++)
 		karr[i][j] = 0;
 	}
 	i = 0;
@@ -16147,13 +16146,13 @@ drawlabelline(long i, struct editattrs_ctx *ctx)
 {
     long j;
     na_strlist *l1;
-    long FORLIM;
+    long ybase;
 
     l1 = ctx->lbl;
     while (l1 != NULL && l1->kind != '\0')
 	l1 = l1->next;
-    FORLIM = i + ctx->ybase;
-    for (j = 1; j <= FORLIM; j++)
+    ybase = i + ctx->ybase;
+    for (j = 1; j <= ybase; j++)
     {
 	if (l1 != NULL)
 	    l1 = l1->next;
@@ -16185,12 +16184,12 @@ eraselabelline(long i, struct editattrs_ctx *ctx)
 static void
 drawlabel(struct editattrs_ctx *ctx)
 {
-    short i, FORLIM;
+    short i, limit;
 
     remcursor();
     nc_putStr(txacross - strlen(ctx->name), 0, ctx->name);
-    FORLIM = txdown;
-    for (i = 0; i <= FORLIM; i++)
+    limit = txdown;
+    for (i = 0; i <= limit; i++)
 	drawlabelline((long)i, ctx);
 }
 
@@ -16296,10 +16295,10 @@ drawvalue(short i, boolean highlight, struct editattrs_ctx *ctx)
 static void
 maskvalues(struct editattrs_ctx *ctx)
 {
-    short i, FORLIM;
+    short i, numattrs;
 
-    FORLIM = ctx->numattrs;
-    for (i = 0; i < FORLIM; i++)
+    numattrs = ctx->numattrs;
+    for (i = 0; i < numattrs; i++)
     {
 	if (ctx->kattr[i].vra != 0 &&
 	    ctx->kattr[i].vr != ctx->gattr[ctx->kattr[i].vra - 1].nv)
@@ -16442,7 +16441,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
     char ch;
     char buf[256], savebuf[256];
     boolean exitflag, saveb, saveb2, touched, understood;
-    short FORLIM;
+    short numattrs;
     log_gattrrec *gattr;
     char STR1[256];
     char *STR2;
@@ -16473,16 +16472,16 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
     drawlabel(&ctx);
     gg.actflag = true;
     callconfig(proc, &ctx);
-    FORLIM = ctx.numattrs;
-    for (i = 0; i < FORLIM; i++)
+    numattrs = ctx.numattrs;
+    for (i = 0; i < numattrs; i++)
     {
 	gattr = &ctx.gattr[i];
 	touched = false;
 	gattr->supr = false;
     }
     maskvalues(&ctx);
-    FORLIM = ctx.numattrs;
-    for (i = 1; i <= FORLIM; i++)
+    numattrs = ctx.numattrs;
+    for (i = 1; i <= numattrs; i++)
     {
 	if (!ctx.gattr[i - 1].supr)
 	    drawvalue(i, false, &ctx);
@@ -16535,12 +16534,12 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		else
 		    clearshowalpha();
 		drawlabel(&ctx);
-		FORLIM = ctx.numattrs;
-		for (i = 0; i < FORLIM; i++)
+		numattrs = ctx.numattrs;
+		for (i = 0; i < numattrs; i++)
 		    ctx.gattr[i].supr = false;
 		maskvalues(&ctx);
-		FORLIM = ctx.numattrs;
-		for (i = 1; i <= FORLIM; i++)
+		numattrs = ctx.numattrs;
+		for (i = 1; i <= numattrs; i++)
 		{
 		    if (!ctx.gattr[i - 1].supr)
 			drawvalue(i, i == ctx.p, &ctx);
@@ -16554,8 +16553,8 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		pass();
 		gg.actflag = false;
 		callconfig(proc, &ctx);
-		FORLIM = ctx.numattrs;
-		for (i = 1; i <= FORLIM; i++)
+		numattrs = ctx.numattrs;
+		for (i = 1; i <= numattrs; i++)
 		{
 		    if (ctx.gattr[i - 1].changed)
 		    {
@@ -18521,7 +18520,7 @@ dumphistory(void)
 {
     log_htrec *ht;
     log_hnrec *hn;
-    short i, FORLIM;
+    short i, limit;
 
     m_graphics_off();
     clearalpha();
@@ -18541,8 +18540,8 @@ dumphistory(void)
     while (ht != NULL)
     {
 	printf("% .5E   ", ht->time);
-	FORLIM = hncount;
-	for (i = 0; i < FORLIM; i++)
+	limit = hncount;
+	for (i = 0; i < limit; i++)
 	    printf("%12.6f   ", na_srtor(ht->val[i]));
 	putchar('\n');
 	ht = ht->next;
@@ -19185,7 +19184,7 @@ drawhistory(struct historycommand_ctx *outer)
     short i, gridi;
     log_hnrec *hn;
     log_htrec *ht1;
-    short FORLIM;
+    short limit;
 
     ctx.outer = outer;
     hn = gg.hnbase;
@@ -19200,8 +19199,8 @@ drawhistory(struct historycommand_ctx *outer)
     if (gg.htbase == NULL)
 	return;
     ctx.ar = (short *)Malloc(hncount * 2);
-    FORLIM = hncount;
-    for (i = 0; i < FORLIM; i++)
+    limit = hncount;
+    for (i = 0; i < limit; i++)
 	ctx.ar[i] = log_maxshint;
     m_clip((long)histleft, 0L, (long)across, (long)histdown);
     ctx.ht = gg.htbase;
@@ -19392,7 +19391,7 @@ dumpcmd(struct historycommand_ctx *ctx)
     short i;
     long j;
     char STR2[256], STR3[256];
-    short FORLIM;
+    short limit;
 
     if (gg.htbase == NULL)
 	return;
@@ -19441,8 +19440,8 @@ dumpcmd(struct historycommand_ctx *ctx)
 	    }
 	    dumpmessage("))");
 	    hn = gg.hnbase;
-	    FORLIM = hncount;
-	    for (i = 0; i < FORLIM; i++)
+	    limit = hncount;
+	    for (i = 0; i < limit; i++)
 	    {                          /*for each trace...*/
 		dumpmessage("(DATA:"); /*write its name*/
 		sprintf(STR3, "(TITLE: \\\\%s\\)",
@@ -20574,7 +20573,7 @@ savepage(short pgnum, char *filename_)
     short i, j, count, numvw, numnodes;
     char STR1[9];
     char STR2[256];
-    short FORLIM;
+    short numpins, lastsignal, sig;
 
     strcpy(filename, filename_);
     f = NULL;
@@ -20627,8 +20626,8 @@ savepage(short pgnum, char *filename_)
 	g = gg.gbase[pgnum - 1];
 	while (g != NULL)
 	{
-	    FORLIM = g->kind->numpins;
-	    for (i = 0; i < FORLIM; i++)
+	    numpins = g->kind->numpins;
+	    for (i = 0; i < numpins; i++)
 		g->pin[i]->flag = true;
 	    g = g->next;
 	}
@@ -20670,8 +20669,8 @@ savepage(short pgnum, char *filename_)
 	}
 
 	/* ensure that each signal has a named gate on this page. */
-	FORLIM = gg.lastsignal;
-	for (i = 0; i < FORLIM; i++)
+	lastsignal = gg.lastsignal;
+	for (i = 0; i < lastsignal; i++)
 	    gg.signaltab[i].f = false;
 
 	g = gg.gbase[pgnum - 1];
@@ -20685,14 +20684,14 @@ savepage(short pgnum, char *filename_)
 	}
 
 	count = 0;
-	for (i = 0; i < FORLIM; i++)
+	for (i = 0; i < lastsignal; i++)
 	{
 	    if (gg.signaltab[i].f)
 		count++;
 	}
 
 	fprintf(f, "s %d\n", count);
-	for (i = 0; i < FORLIM; i++)
+	for (i = 0; i < lastsignal; i++)
 	{
 	    if (gg.signaltab[i].f)
 		fprintf(f, "%d %s\n", countnode(gg.signaltab[i].np, &ctx),
@@ -20810,8 +20809,8 @@ savepage(short pgnum, char *filename_)
 	    i = 0;
 	    if (g->sig != 0)
 	    {
-		FORLIM = g->sig;
-		for (j = 0; j < FORLIM; j++)
+		sig = g->sig;
+		for (j = 0; j < sig; j++)
 		{
 		    if (gg.signaltab[j].f)
 			i++;
@@ -20821,8 +20820,8 @@ savepage(short pgnum, char *filename_)
 	    fprintf(f, "%d %ld %d ", g->gc, (long)g->vars, i);
 	    fprintf(f, "%d\n",
 		    countattrs(g->attr, k->numattrs, k->attr, k->lbl, &ctx));
-	    FORLIM = k->numpins;
-	    for (i = 1; i <= FORLIM; i++)
+	    numpins = k->numpins;
+	    for (i = 1; i <= numpins; i++)
 	    {
 		if (i != 1)
 		    putc(' ', f);
@@ -20934,15 +20933,15 @@ savecommand(void)
 {
     short pgnum;
     char filename[256];
-    short FORLIM;
+    short numpages;
     char STR1[256];
     char STR2[256];
 
     garbagecoll();
     if (*gg.funcarg == '\0')
     {
-	FORLIM = gg.numpages;
-	for (pgnum = 1; pgnum <= FORLIM; pgnum++)
+	numpages = gg.numpages;
+	for (pgnum = 1; pgnum <= numpages; pgnum++)
 	{
 	    if (!pagechanged(pgnum))
 	    {
@@ -21547,7 +21546,7 @@ loadpage(char *filename_, char *reason_)
     wirerec *wp;
     char STR2[20];
     char STR3[18];
-    short FORLIM;
+    short numnodes;
     char *TEMP;
 
     strcpy(filename, filename_);
@@ -21657,8 +21656,8 @@ loadpage(char *filename_, char *reason_)
 	    n = gg.nbase;
 	    while (n != NULL && n->next != NULL)
 		n = n->next;
-	    FORLIM = ctx.numnodes;
-	    for (i = 0; i < FORLIM; i++)
+	    numnodes = ctx.numnodes;
+	    for (i = 0; i < numnodes; i++)
 	    {
 		fscanf(ctx.f, "%hd%hd%*[^\n]", &j, &x1);
 		getc(ctx.f);
@@ -22917,7 +22916,7 @@ status_mem(void)
     log_lrec *l;
     log_brec *b;
     log_nrec *n;
-    long FORLIM;
+    long lastsignal;
 
     if (!gg.actflag)
 	return;
@@ -23032,8 +23031,8 @@ status_mem(void)
     }
     printf("Total nodes:         %12ld\n", j);
     j = 0;
-    FORLIM = gg.lastsignal;
-    for (i = 0; i < FORLIM; i++)
+    lastsignal = gg.lastsignal;
+    for (i = 0; i < lastsignal; i++)
     {
 	if (gg.signaltab[i].np != NULL)
 	    j++;
@@ -24003,7 +24002,7 @@ dofunction(void)
     short i;
     boolean oflag;
     char STR2[256];
-    short FORLIM;
+    short numpages;
     unsigned char TEMP;
 
     TRY(try30);
@@ -24261,8 +24260,8 @@ dofunction(void)
 		if (anychanged())
 		{
 		    printf("The following page(s) have not been saved: ");
-		    FORLIM = gg.numpages;
-		    for (i = 1; i <= FORLIM; i++)
+		    numpages = gg.numpages;
+		    for (i = 1; i <= numpages; i++)
 		    {
 			if (pagechanged(i))
 			    printf("%d ", i);
@@ -25026,7 +25025,7 @@ initialize(void)
     char cnfname[256];
     nk_keytransinfo *keytrans;
     char STR2[256], STR3[256];
-    short FORLIM;
+    short limit, maxsignal;
     nk_keytransinfo *kti;
     log_sigrec *sig;
     FILE *f;
@@ -25248,8 +25247,8 @@ initialize(void)
     {
 	sprintf(STR2, "LOAD %s", P_argv[1]);
 	l2 = strlist_append(&thingstodo, STR2);
-	FORLIM = P_argc;
-	for (i = 2; i < FORLIM; i++)
+	limit = P_argc;
+	for (i = 2; i < limit; i++)
 	{
 	    sprintf(STR3, "PAGE %d", i);
 	    l2 = strlist_append(&thingstodo, STR3);
@@ -25389,8 +25388,8 @@ initialize(void)
     indexgroup = (uchar *)Malloc(idxsize);
     /* p2c: Note: Can't interpret size in NA_NEW */
     loadedgates = (uchar *)Malloc((idxsize + 9L) / 8);
-    FORLIM = idxsize;
-    for (i = 0; i < FORLIM; i++)
+    limit = idxsize;
+    for (i = 0; i < limit; i++)
 	P_clrbits_B(loadedgates, i, 0, 3);
     curgate = 1;
     do
@@ -25458,8 +25457,8 @@ initialize(void)
 	catwidth = 10;
     }
     catboxes = NULL;
-    FORLIM = maxkinds;
-    for (i = 0; i < FORLIM; i++)
+    limit = maxkinds;
+    for (i = 0; i < limit; i++)
 	kind[i] = NULL;
     m_graphics_on();
     clearalpha();
@@ -25544,8 +25543,8 @@ initialize(void)
     gg.movinghw = NULL;
     gg.movingvw = NULL;
     gg.signaltab = (log_sigrec *)Malloc(gg.maxsignal * sizeof(log_sigrec));
-    FORLIM = gg.maxsignal;
-    for (i = 0; i < FORLIM; i++)
+    maxsignal = gg.maxsignal;
+    for (i = 0; i < maxsignal; i++)
     {
 	sig = &gg.signaltab[i];
 	sig->name = NULL;
@@ -25603,8 +25602,8 @@ initialize(void)
     }
     strlist_empty(&ctx.loadgates);
     l1 = ctx.logmenu;
-    FORLIM = kindgroupsize;
-    for (i = 0; i < FORLIM; i++)
+    limit = kindgroupsize;
+    for (i = 0; i < limit; i++)
     {
 	kindgroup[i] = 0;
 	kindsig[i] = 0;
@@ -25688,7 +25687,7 @@ shownews(void)
 int
 main(int argc, char *argv[])
 {
-    long FORLIM;
+    long numpages;
     char STR1[81];
 
     nc_text_in_window = 1;
@@ -26071,8 +26070,8 @@ main(int argc, char *argv[])
 		    }
 		    putchar('\n');
 		}
-		FORLIM = gg.numpages;
-		for (temp1 = 1; temp1 <= FORLIM; temp1++)
+		numpages = gg.numpages;
+		for (temp1 = 1; temp1 <= numpages; temp1++)
 		{
 		    printf("Try to save page %ld? ", temp1);
 		    do

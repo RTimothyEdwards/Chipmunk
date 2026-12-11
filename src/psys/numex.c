@@ -409,7 +409,7 @@ void
 ne_copy(ne_nexrec *nex, ne_nexrec **newnex)
 {
     ne_opkind op;
-    long i, FORLIM;
+    long i, nargs;
 
     if (nex == NULL)
     {
@@ -419,8 +419,8 @@ ne_copy(ne_nexrec *nex, ne_nexrec **newnex)
     op = (ne_opkind)nex->op;
     newnexrec(newnex, (long)nex->nargs, op);
     (*newnex)->qw = nex->qw;
-    FORLIM = nex->nargs;
-    for (i = 0; i < FORLIM; i++)
+    nargs = nex->nargs;
+    for (i = 0; i < nargs; i++)
 	ne_copy(nex->pvals[i], &(*newnex)->pvals[i]);
     if (op == ne_sc)
 	nex->s = (char *)strdup((*newnex)->s);
@@ -436,14 +436,14 @@ ne_copy(ne_nexrec *nex, ne_nexrec **newnex)
 void
 ne_dispose(ne_nexrec **nex)
 {
-    long i, FORLIM;
+    long i, nargs;
 
     if (*nex == NULL)
 	return;
     if ((ne_opkind)(*nex)->op == ne_sc)
 	strdispose(&(*nex)->s);
-    FORLIM = (*nex)->nargs;
-    for (i = 0; i < FORLIM; i++)
+    nargs = (*nex)->nargs;
+    for (i = 0; i < nargs; i++)
 	ne_dispose(&(*nex)->pvals[i]);
     disposenexrec(nex);
 }
@@ -485,7 +485,7 @@ ne_dump(ne_nexrec *nex)
     long i;
     ne_opkind op;
     char STR1[256];
-    long FORLIM;
+    long nargs;
 
     if (nex == NULL)
     {
@@ -556,8 +556,8 @@ ne_dump(ne_nexrec *nex)
     }
     if (nex->nargs <= 0)
 	return;
-    FORLIM = nex->nargs;
-    for (i = 1; i <= FORLIM; i++)
+    nargs = nex->nargs;
+    for (i = 1; i <= nargs; i++)
     {
 	if (i == 1)
 	    putchar('[');
@@ -829,14 +829,14 @@ foldfunction(struct opt_ctx *ctx)
     boolean Result;
     long i1;
     ne_nexrec *nex;
-    long FORLIM;
+    long nargs;
 
     nex = *ctx->nex;
     if (!nex->fp->static_ || nex->fp->subnex)
 	return false;
     Result = true;
-    FORLIM = nex->nargs;
-    for (i1 = 0; i1 < FORLIM; i1++)
+    nargs = nex->nargs;
+    for (i1 = 0; i1 < nargs; i1++)
     {
 	if (nex->pvals[i1]->op >= 32 ||
 	    ((1L << nex->pvals[i1]->op) &
@@ -859,7 +859,7 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
     struct opt_ctx ctx;
     long i1;
     ne_nexrec *nex2;
-    long FORLIM;
+    long nargs;
     char STR1[256];
 
     ctx.outer = outer;
@@ -879,8 +879,8 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 	(ne_opkind)nex2->op != (int)ne_rxor &&
 	(ne_opkind)nex2->op != (int)ne_lnot)
     {
-	FORLIM = nex2->nargs;
-	for (i1 = 0; i1 < FORLIM; i1++)
+	nargs = nex2->nargs;
+	for (i1 = 0; i1 < nargs; i1++)
 	    nex2->pvals[i1] = opt(&nex2->pvals[i1], outer);
     }
     /* optimize(pvals[i1], desc, which, mode); */
@@ -1755,7 +1755,7 @@ factor(struct expr_ctx *ctx)
     double r;
     boolean done;
     char TEMP;
-    long FORLIM;
+    long nargs;
     int allocdone; /* flag for deallocation */
     void *tryalloc;
 
@@ -1925,8 +1925,8 @@ factor(struct expr_ctx *ctx)
 			    newnexrec(&nex, i, ne_sf);
 			    break;
 		    }
-		    FORLIM = nex->nargs;
-		    for (i = 0; i < FORLIM; i++)
+		    nargs = nex->nargs;
+		    for (i = 0; i < nargs; i++)
 			nex->pvals[i] = args[i];
 		    nex->fp = fp;
 		    nex->fps = l1;
@@ -2471,14 +2471,14 @@ args(struct uncompile_ctx *ctx)
 {
     long i1;
     ne_nexrec *nex;
-    long FORLIM;
+    long nargs;
 
     nex = ctx->nex;
     if (nex->nargs == 0)
 	return;
     appendc('(', ctx->outer);
-    FORLIM = nex->nargs;
-    for (i1 = 1; i1 <= FORLIM; i1++)
+    nargs = nex->nargs;
+    for (i1 = 1; i1 <= nargs; i1++)
     {
 	if (i1 > 1)
 	    appendc(',', ctx->outer);
@@ -2514,7 +2514,7 @@ uncompile(ne_nexrec *nex_, short prec, struct ne_uncompile_ctx *outer)
     long j;
     ne_nexrec *nex;
     char STR1[256];
-    long FORLIM;
+    long len;
 
     ctx.outer = outer;
     ctx.nex = nex_;
@@ -2555,8 +2555,8 @@ uncompile(ne_nexrec *nex_, short prec, struct ne_uncompile_ctx *outer)
 	    else
 	    {
 		outer->flag = false;
-		FORLIM = strlen(nex->s);
-		for (j = 0; j < FORLIM; j++)
+		len = strlen(nex->s);
+		for (j = 0; j < len; j++)
 		{
 		    if (nex->s[j] < ' ' || nex->s[j] > '~')
 		    {
@@ -2810,12 +2810,12 @@ evalargs(ne_nexrec *nex)
 {
     long i;
     char buf[256];
-    long FORLIM;
+    long nargs;
 
     /* p2c: Note: Call to NA_OUTERALLOC */
     na_outeralloc((void **)(&ne_argarray), nex->nargs * 8L, (long)framesize);
-    FORLIM = nex->nargs;
-    for (i = 0; i < FORLIM; i++)
+    nargs = nex->nargs;
+    for (i = 0; i < nargs; i++)
     {
 	if (nex->fp->nargs == 0)
 	    ne_argarray[i].r = ne_reval(nex->pvals[i]);

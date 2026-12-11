@@ -968,7 +968,7 @@ struct assem_ctx
 static void
 factor(struct assem_ctx *ctx)
 {
-    long i, j, FORLIM;
+    long i, j, len;
     char STR2[6];
     char STR3[256];
 
@@ -1168,8 +1168,8 @@ factor(struct assem_ctx *ctx)
 	store(18, ctx->outer);
 	store(255, ctx->outer);
 	store((int)(strlen(ctx->outer->s) + 128), ctx->outer);
-	FORLIM = strlen(ctx->outer->s) - 1;
-	for (i = 0; i <= FORLIM; i++)
+	len = strlen(ctx->outer->s) - 1;
+	for (i = 0; i <= len; i++)
 	    store(ctx->outer->s[i], ctx->outer);
 	strcpy(ctx->outer->s, "\0");
 	return;
@@ -1440,7 +1440,7 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
     char *buf;
     long i, j, savepc;
     char *STR2;
-    long FORLIM;
+    long limit, len;
 
 
     buf = strdup(buf_);
@@ -1482,8 +1482,8 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
 	}
 	Result = i;
 	j = savepc;
-	FORLIM = *ctx.pc;
-	for (i = savepc; i < FORLIM; i++)
+	limit = *ctx.pc;
+	for (i = savepc; i < limit; i++)
 	{
 	    if (ctx.proc[i] != '\001')
 	    {
@@ -1499,8 +1499,8 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
 	strcheck(buf, " ", &ctx);
 	store(22, &ctx);
 	store((int)(strlen(buf) + 32), &ctx);
-	FORLIM = strlen(buf);
-	for (i = 0; i < FORLIM; i++)
+	len = strlen(buf);
+	for (i = 0; i < len; i++)
 	    store(buf[i], &ctx);
     }
     if (ctx.s[0] != '\0' || ctx.snerr)
@@ -1589,7 +1589,7 @@ dasminst(struct edit_16_ctx *ctx)
 static void
 showdef(struct edit_16_ctx *ctx)
 {
-    long i, pc0, FORLIM;
+    long i, pc0, height;
 
     ctx->x = 0;
     ctx->y = -1;
@@ -1599,8 +1599,8 @@ showdef(struct edit_16_ctx *ctx)
 	ctx->indent = ctx->indtop + 3;
     else
 	ctx->indent = ctx->indtop;
-    FORLIM = ctx->height;
-    for (i = 0; i <= FORLIM; i++)
+    height = ctx->height;
+    for (i = 0; i <= height; i++)
     {
 	if (ctx->pc == pc0 && ctx->y < 0)
 	{
@@ -1681,7 +1681,7 @@ deleteinst(long p, long n, struct edit_16_ctx *ctx)
 static long
 doassem(char *s, boolean repl, struct edit_16_ctx *ctx)
 {
-    long Result, i, FORLIM;
+    long Result, i, instrptr;
 
     ctx->instrptr = 1;
     Result = assem_16(s, ctx->instr, &ctx->instrptr);
@@ -1691,8 +1691,8 @@ doassem(char *s, boolean repl, struct edit_16_ctx *ctx)
 	deleteinst(ctx->pc, length_16(*ctx->proc, ctx->pc), ctx);
     if (insertinst(ctx->pc, ctx->instrptr, ctx))
     {
-	FORLIM = ctx->instrptr;
-	for (i = 1; i <= FORLIM; i++)
+	instrptr = ctx->instrptr;
+	for (i = 1; i <= instrptr; i++)
 	    (*ctx->proc)[i + ctx->pc - 2] = ctx->instr[i - 1];
     }
     return Result;

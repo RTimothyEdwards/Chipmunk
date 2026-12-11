@@ -3003,21 +3003,21 @@ ma_strfmtcomplex2(char *ma_Result, ma_complex a, long wid, long prec,
     char buf[256], buf2[256];
     long i;
     boolean rz, iz, flag, usespace, useparen;
-    long FORLIM;
+    long len;
     char STR1[256];
 
     formatreal(buf, a.re, -1L, prec, flags, min, max);
     formatreal(buf2, a.im, -1L, prec, flags, min, max);
     rz = true;
-    FORLIM = strlen(buf);
-    for (i = 0; i < FORLIM; i++)
+    len = strlen(buf);
+    for (i = 0; i < len; i++)
     {
 	if (buf[i] != 'e' && buf[i] != '.' && buf[i] != '0' && buf[i] != ' ')
 	    rz = false;
     }
     iz = true;
-    FORLIM = strlen(buf2);
-    for (i = 0; i < FORLIM; i++)
+    len = strlen(buf2);
+    for (i = 0; i < len; i++)
     {
 	if (buf2[i] != 'e' && buf2[i] != '.' && buf2[i] != '0' &&
 	    buf2[i] != ' ')
@@ -3044,8 +3044,8 @@ ma_strfmtcomplex2(char *ma_Result, ma_complex a, long wid, long prec,
 		if (!strncmp(buf2, "-1", 2L))
 		{
 		    flag = true;
-		    FORLIM = strlen(buf2);
-		    for (i = 2; i < FORLIM; i++)
+		    len = strlen(buf2);
+		    for (i = 2; i < len; i++)
 		    {
 			if (buf2[i] != 'e' && buf2[i] != '.' && buf2[i] != '0')
 			    flag = false;
@@ -3072,8 +3072,8 @@ ma_strfmtcomplex2(char *ma_Result, ma_complex a, long wid, long prec,
 		if (*buf2 == '1')
 		{
 		    flag = true;
-		    FORLIM = strlen(buf2);
-		    for (i = 1; i < FORLIM; i++)
+		    len = strlen(buf2);
+		    for (i = 1; i < len; i++)
 		    {
 			if (buf2[i] != 'e' && buf2[i] != '.' && buf2[i] != '0')
 			    flag = false;

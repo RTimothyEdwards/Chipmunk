@@ -425,7 +425,7 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
     short xx1, xx2;
     short *numrefs;
     log_krec *kind;
-    long FORLIM;
+    long numpins, limit;
 
     kind = g->kind;
     xx1 = (kind->x1 + 1) / log_scale0;
@@ -433,11 +433,11 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
     if (*pnum == NULL)
 	*pnum = Malloc(kind->numpins * 2);
     numrefs = (short *)Malloc(kind->numpins * 2);
-    FORLIM = kind->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = kind->numpins;
+    for (i = 0; i < numpins; i++)
 	numrefs[i] = 1;
-    FORLIM = kind->numpins;
-    for (i = 0; i < FORLIM; i++)
+    numpins = kind->numpins;
+    for (i = 0; i < numpins; i++)
     {
 	if (numrefs[i] == 1)
 	{
@@ -453,8 +453,8 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
     if (isgeneric)
     {
 	*lastnorth = 0;
-	FORLIM = kind->numpins;
-	for (i = 1; i <= FORLIM; i++)
+	numpins = kind->numpins;
+	for (i = 1; i <= numpins; i++)
 	{
 	    if (g->pin[i - 1]->ref > numrefs[i - 1] &&
 		P_ibetween((long)xx1, (long)kind->pin[i - 1].x, (long)xx2) &&
@@ -472,8 +472,8 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
 	    }
 	}
 	*lasteast = *lastnorth;
-	FORLIM = kind->numpins;
-	for (i = 1; i <= FORLIM; i++)
+	numpins = kind->numpins;
+	for (i = 1; i <= numpins; i++)
 	{
 	    if (g->pin[i - 1]->ref > numrefs[i - 1] && kind->pin[i - 1].x > xx2)
 	    {
@@ -489,8 +489,8 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
 	    }
 	}
 	*lastsouth = *lasteast;
-	FORLIM = kind->numpins;
-	for (i = 1; i <= FORLIM; i++)
+	numpins = kind->numpins;
+	for (i = 1; i <= numpins; i++)
 	{
 	    if (g->pin[i - 1]->ref > numrefs[i - 1] &&
 		P_ibetween((long)xx1, (long)kind->pin[i - 1].x, (long)xx2) &&
@@ -508,8 +508,8 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
 	    }
 	}
 	*lastwest = *lastsouth;
-	FORLIM = kind->numpins;
-	for (i = 1; i <= FORLIM; i++)
+	numpins = kind->numpins;
+	for (i = 1; i <= numpins; i++)
 	{
 	    if (g->pin[i - 1]->ref > numrefs[i - 1] && kind->pin[i - 1].x < xx1)
 	    {
@@ -543,8 +543,8 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
     }
     if (pp != NULL)
     {
-	FORLIM = P_imin2(*lastwest, ppsize);
-	for (i = 0; i < FORLIM; i++)
+	limit = P_imin2(*lastwest, ppsize);
+	for (i = 0; i < limit; i++)
 	    pp[i] = g->pin[(*pnum)[i] - 1];
     }
     Free(numrefs);

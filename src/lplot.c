@@ -712,7 +712,7 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
     char size;
     char fn[256];
     log_action *act;
-    long FORLIM;
+    long limit;
     char STR2[256];
 
     *ctx->pspipe = '\0';
@@ -744,8 +744,8 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 	case lplot_screen:
 	    plot_warminitscreen(0L, (long)baselineoff, m_across, m_down);
 	    (*act->hook.clearscreen)();
-	    FORLIM = P_imin2((long)numscreenpens, (long)plot_numscreenpens);
-	    for (i = 0; i < FORLIM; i++)
+	    limit = P_imin2((long)numscreenpens, (long)plot_numscreenpens);
+	    for (i = 0; i < limit; i++)
 		plot_screenpen[i] = screenpen[i];
 	    ctx->baseline = m_down - baselineoff;
 	    ctx->menuy1 = ctx->baseline + 5;
@@ -990,13 +990,13 @@ struct munchlabel_ctx
 static void
 modestr(char *s1, struct munchlabel_ctx *ctx)
 {
-    long j, FORLIM;
+    long j, len;
     char STR1[256];
 
     if (!strcmp(s1, ctx->mode))
 	return;
-    FORLIM = strlen(ctx->mode);
-    for (j = 0; j < FORLIM; j++)
+    len = strlen(ctx->mode);
+    for (j = 0; j < len; j++)
     {
 	if (ctx->mode[j] != ctx->outer->prefstr[0])
 	    ctx->mode[j] = 'X';
@@ -1206,7 +1206,7 @@ addtempsolder(struct plotfile_ctx *ctx)
     short rxx, rxy, ryx, ryy;
     long i, j, x0, y0, x3, y3;
     log_action *act;
-    long FORLIM, FORLIM1;
+    long numpins, numvects;
     log_vectorrec *vec;
 
     act = lp_gg;
@@ -1217,8 +1217,8 @@ addtempsolder(struct plotfile_ctx *ctx)
 	k = g->kind;
 	if (strlist_find(nosoldergates, k->name) == NULL)
 	{
-	    FORLIM = k->numpins;
-	    for (i = 0; i < FORLIM; i++)
+	    numpins = k->numpins;
+	    for (i = 0; i < numpins; i++)
 	    {
 		dirs = 0;
 		x0 = g->pinpos[i].x;
@@ -1267,8 +1267,8 @@ addtempsolder(struct plotfile_ctx *ctx)
 			    rxy = log_rotxy[g1->rot];
 			    ryx = log_rotyx[g1->rot];
 			    ryy = log_rotyy[g1->rot];
-			    FORLIM1 = k1->numvects;
-			    for (j = 0; j < FORLIM1; j++)
+			    numvects = k1->numvects;
+			    for (j = 0; j < numvects; j++)
 			    {
 				vec = &k1->vector[j];
 				if (vec->vkind == 'v' &&
@@ -1417,7 +1417,7 @@ plotfile(lplot_dev device, struct doplotfile_ctx *outer)
     boolean swap, horiz, flag, enabled;
     na_strlist *sl1, *sl2;
     log_action *act;
-    long FORLIM;
+    long numvects, numpins;
     log_vectorrec *vec;
     char STR1[256];
 
@@ -1627,8 +1627,8 @@ $end$*/
 			rxy = log_rotxy[ctx.g1->rot];
 			ryx = log_rotyx[ctx.g1->rot];
 			ryy = log_rotyy[ctx.g1->rot];
-			FORLIM = k->numvects;
-			for (ctx.i = 1; ctx.i <= FORLIM; ctx.i++)
+			numvects = k->numvects;
+			for (ctx.i = 1; ctx.i <= numvects; ctx.i++)
 			{
 			    vec = &k->vector[ctx.i - 1];
 			    switch (vec->vkind)
@@ -1953,8 +1953,8 @@ $end$*/
 		if (ctx.g1 != NULL)
 		{
 		    k = ctx.g1->kind;
-		    FORLIM = k->numpins;
-		    for (ctx.i = 1; ctx.i <= FORLIM; ctx.i++)
+		    numpins = k->numpins;
+		    for (ctx.i = 1; ctx.i <= numpins; ctx.i++)
 			plot_rightstring(
 				ctx.g1->pinpos[ctx.i - 1].x * sc_ - sc0 * 2L,
 				-ctx.g1->pinpos[ctx.i - 1].y * sc_ -
@@ -2675,7 +2675,7 @@ computedata(struct doplotdata_ctx *ctx)
     boolean nogood, nofuncs;
     long xerr, yerr;
     ne_errorkind err;
-    long FORLIM;
+    long numsigs;
     char STR1[256], STR4[256];
 
     nogood = false;
@@ -2773,8 +2773,8 @@ computedata(struct doplotdata_ctx *ctx)
 	while (ht != NULL)
 	{
 	    ctx->time = ht->time;
-	    FORLIM = ctx->numsigs;
-	    for (i = 0; i < FORLIM; i++)
+	    numsigs = ctx->numsigs;
+	    for (i = 0; i < numsigs; i++)
 		ctx->sigs[i] = na_srtor(ht->val[i]);
 	    TRY(try8);
 		xval = ne_revaluate(xnex, &nedesc);

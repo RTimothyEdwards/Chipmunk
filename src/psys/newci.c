@@ -138,7 +138,7 @@ goodfixname(char *name, char *ext, char *home, boolean force)
     long i;
     boolean hassuffix;
     char STR1[256];
-    long FORLIM;
+    long len;
 
     /* fs_zapspaces(name); */
     if (strlen(name) > 2 && name[0] == '*' && name[1] == '*')
@@ -165,8 +165,8 @@ goodfixname(char *name, char *ext, char *home, boolean force)
     if (name[strlen(name) - 1] == ':')
 	return;
     hassuffix = false;
-    FORLIM = strlen(name);
-    for (i = 0; i < FORLIM; i++)
+    len = strlen(name);
+    for (i = 0; i < len; i++)
     {
 	switch (name[i])
 	{

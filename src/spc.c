@@ -753,14 +753,14 @@ namenode(log_nrec *n, struct Log_logspc_proc_ctx *ctx)
 {
     char buf[256], buf2[256];
     na_strlist *l1;
-    long i, FORLIM;
+    long i, lastsignal;
 
     if ((char *)n->temp != NULL)
 	return;
     *buf = '\0';
     *buf2 = '\0';
-    FORLIM = ctx->act->lastsignal;
-    for (i = 0; i < FORLIM; i++)
+    lastsignal = ctx->act->lastsignal;
+    for (i = 0; i < lastsignal; i++)
     {
 	if (ctx->act->signaltab[i].np == n)
 	{
@@ -880,7 +880,7 @@ nameprimgates(primrec *p, struct Log_logspc_proc_ctx *ctx)
     short i;
     long pos, last;
     char STR3[256];
-    short FORLIM;
+    short numpins;
 
     g = ctx->act->gbase[ctx->act->curpage - 1];
     while (g != NULL)
@@ -899,8 +899,8 @@ nameprimgates(primrec *p, struct Log_logspc_proc_ctx *ctx)
 		sprintf(STR3, "%s_%ld", buf, p->ccount);
 		*(char **)((char **)(&g->temp)) = strdup(STR3);
 	    }
-	    FORLIM = g->kind->numpins;
-	    for (i = 0; i < FORLIM; i++)
+	    numpins = g->kind->numpins;
+	    for (i = 0; i < numpins; i++)
 		namenode(g->pin[i], ctx);
 	}
 	g = g->next;
@@ -932,7 +932,7 @@ prolog(char *args_, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
     log_grec *g;
     char STR1[256];
     char STR3[256];
-    long FORLIM;
+    long lastsignal, numpins;
 
     strcpy(args, args_);
     strlist_empty(&ports);
@@ -1049,8 +1049,8 @@ prolog(char *args_, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
     }
     nodecount = 0;
     strcpy(nodeprefix, "node");
-    FORLIM = ctx->act->lastsignal;
-    for (i = 0; i < FORLIM; i++)
+    lastsignal = ctx->act->lastsignal;
+    for (i = 0; i < lastsignal; i++)
     {
 	if (ctx->act->signaltab[i].name != NULL &&
 	    strlist_cifind(ports, ctx->act->signaltab[i].name) != NULL)
@@ -1069,8 +1069,8 @@ prolog(char *args_, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
 		tcount++;
 		sprintf(STR3, "Transistor-#%ld", tcount);
 		*(char **)((char **)(&g->temp)) = strdup(STR3);
-		FORLIM = g->kind->numpins;
-		for (i = 0; i < FORLIM; i++)
+		numpins = g->kind->numpins;
+		for (i = 0; i < numpins; i++)
 		    namenode(g->pin[i], ctx);
 	    }
 	}
@@ -1586,7 +1586,7 @@ writefile(struct dologspc_ctx *outer)
     char STR1[256], STR2[256];
     char STR3[110];
     char STR4[112];
-    long FORLIM;
+    long numpins;
 
     long split; /* for numbers of transistors in parallel */
 
@@ -2215,8 +2215,8 @@ writefile(struct dologspc_ctx *outer)
 		fprintf(outer->outf, "%s", STR1); /* primitive subcircuits */
 		x_ctr++;
 		ctx.linelen = strlen(STR1);
-		FORLIM = g->kind->numpins;
-		for (i = 0; i < FORLIM; i++)
+		numpins = g->kind->numpins;
+		for (i = 0; i < numpins; i++)
 		    writeword((char *)g->pin[i]->temp, &ctx);
 		writeword(s, &ctx);
 		fprintf(outer->outf, "\n");
@@ -2539,7 +2539,7 @@ probecommand(struct Log_logspc_proc_ctx *ctx)
     log_grec *probegate, *redgate, *g;
     log_nrec *probenode, *rednode;
     log_brec *curbox;
-    long i, xpos, ypos, FORLIM;
+    long i, xpos, ypos, numpins;
 
     (*ctx->act->hook.clearfunc)();
     defndir = mydefndirectory((int)ctx->act->curpage, ctx);
@@ -2614,8 +2614,8 @@ probecommand(struct Log_logspc_proc_ctx *ctx)
 		    {
 			if (gateinbox(mybox, g))
 			{
-			    FORLIM = g->kind->numpins;
-			    for (i = 0; i < FORLIM; i++)
+			    numpins = g->kind->numpins;
+			    for (i = 0; i < numpins; i++)
 			    {
 				if (g->pinpos[i].x == ctx->act->gridx &&
 				    g->pinpos[i].y == ctx->act->gridy)

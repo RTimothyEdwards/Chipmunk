@@ -122,7 +122,7 @@ log_edit_32(log_action *act)
     char Newname[9];
     char STR1[256];
     char STR2[256];
-    long FORLIM;
+    long len;
 
     strcpy(Newname, act->actstr);
     printf("\f");
@@ -137,8 +137,8 @@ log_edit_32(log_action *act)
 	strcpy(Newname, STR1);
 	strcpy(Newname, strrtrim(strcpy(STR2, Newname)));
 	sprintf(Response, "%s_LOG_%s_INITLIB_32", Newname, Newname);
-	FORLIM = strlen(Response);
-	for (Index = 0; Index < FORLIM; Index++)
+	len = strlen(Response);
+	for (Index = 0; Index < len; Index++)
 	    act->actproc[Index] = Response[Index];
 	act->actproc[strlen(Response)] = '\0';
     }
@@ -153,8 +153,8 @@ log_edit_32(log_action *act)
 	strcpy(STR1, strltrim(Response));
 	strcpy(Response, STR1);
 	strcpy(Response, strrtrim(strcpy(STR2, Response)));
-	FORLIM = strlen(Response);
-	for (Index = 0; Index < FORLIM; Index++)
+	len = strlen(Response);
+	for (Index = 0; Index < len; Index++)
 	    act->actproc[Index] = Response[Index];
 	act->actproc[strlen(Response)] = '\0';
     }

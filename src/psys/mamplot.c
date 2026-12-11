@@ -1929,11 +1929,11 @@ subtick(double labelpos, long axis_type, long labelstart, long labelstart2)
     long i, j;
     double lpos2;
     _REC_axis_limits *lim;
-    long FORLIM;
+    long limit;
 
     lim = &DATALIMIT[axis_type - 1];
-    FORLIM = (long)floor(lim->plot_interval + 0.5);
-    for (j = 1; j <= FORLIM; j++)
+    limit = (long)floor(lim->plot_interval + 0.5);
+    for (j = 1; j <= limit; j++)
     {
 	if (j > 1)
 	    tick(labelpos, axis_type, labelstart, labelstart2,
@@ -2093,14 +2093,14 @@ label_axis(plottype plotype, long axis_type, long labelstart, long labelstart2)
     long ndigs, len, ilabel;
     double labelpos, labelval;
     _REC_axis_limits *lim;
-    long FORLIM;
+    long limit;
     char STR1[256];
 
     ndigs = needdigits(axis_type);
     ilabel = 1;
     lim = &DATALIMIT[axis_type - 1];
-    FORLIM = (long)((lim->datamax - lim->datamin) / lim->plot_interval + 0.001);
-    for (ilabel = 0; ilabel <= FORLIM; ilabel++)
+    limit = (long)((lim->datamax - lim->datamin) / lim->plot_interval + 0.001);
+    for (ilabel = 0; ilabel <= limit; ilabel++)
     {
 	labelpos = lim->datamin + lim->plot_interval * ilabel;
 	tick(labelpos, axis_type, labelstart, labelstart2, TICKFRAC);
@@ -2141,7 +2141,7 @@ label_axis(plottype plotype, long axis_type, long labelstart, long labelstart2)
 static void
 set_axis(void)
 {
-    long ndigs, i, j, FORLIM;
+    long ndigs, i, j, limit;
     _REC_axis_limits *lim;
     _REC_device_limits *dev;
 
@@ -2159,8 +2159,8 @@ set_axis(void)
     PLOTLIMIT[1].plotmax = PLOTLIMIT[1].titlemax - titlechar.height * 2;
 
 
-    FORLIM = num_axes;
-    for (i = 1; i <= FORLIM; i++)
+    limit = num_axes;
+    for (i = 1; i <= limit; i++)
 	define_axis(i);
 
 
@@ -2181,8 +2181,8 @@ set_axis(void)
     PLOTLIMIT[0].plotmin +=
 	    axischar.height * 3 + (ndigs + 4) * labelchar.width + TICKFRAC;
 
-    FORLIM = num_axes;
-    for (i = 1; i <= FORLIM; i++)
+    limit = num_axes;
+    for (i = 1; i <= limit; i++)
     {
 	lim = &DATALIMIT[i - 1];
 	if (i == 1)
