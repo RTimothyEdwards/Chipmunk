@@ -244,8 +244,6 @@ Analog_32_action *act;
 	       sin(6.2831853 * (inst->attr[N_sFreq - 1].r *
 				(Ftime - inst->attr[N_sDelay - 1].r) +
 				inst->attr[N_sPhase - 1].r / 360));
-/* p2c: vtools.text, line 3723: Note:
- * Line breaker spent 2.0+1.00 seconds, 5000 tries on line 224 [251] */
     break;
   }
   VdiffVar->Videal = Fout;
@@ -321,8 +319,6 @@ Analog_32_action *act;
 		 sin(6.2831853 * (gate->attr[N_sFreq - 1].r *
 				  (Ftime - gate->attr[N_sDelay - 1].r) +
 				  gate->attr[N_sPhase - 1].r / 360));
-/* p2c: vtools.text, line 3723: 
- * Note: Line breaker spent 3.0 seconds, 5000 tries on line 301 [251] */
       break;
     }
     act->Iin = VdiffVar->Conductance * (VPin1 - Vpin2 - Fout) + act->Iin;
@@ -354,8 +350,6 @@ Analog_32_action *act;
 		 sin(6.2831853 * (gate->attr[N_sFreq - 1].r *
 				  (Ftime - gate->attr[N_sDelay - 1].r) +
 				  gate->attr[N_sPhase - 1].r / 360));
-/* p2c: vtools.text, line 3723: Note:
- * Line breaker spent 2.0+1.00 seconds, 5000 tries on line 334 [251] */
       break;
     }
     act->Iin = VdiffVar->Conductance * (Vpin2 + Fout - VPin1) + act->Iin;

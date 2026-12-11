@@ -28,7 +28,7 @@ typedef long m_chpicarr[32];
 
 typedef struct m_chpicrec {
     int xsize : 8, ysize : 8, xoff : 8, yoff : 8;
-/* p2c: Note: Must assume this bit field is signed (from mylib.imp, line 53) */
+/* p2c: Note: Must assume this bit field is signed */
     unsigned xdim : 8, ydim : 8, width : 8, height : 8;
     m_chpicarr pic;
 } m_chpicrec;
@@ -44,7 +44,7 @@ typedef uchar m_cchpicarr[32][32];
 
 typedef struct m_cchpicrec {
     int xsize : 8, ysize : 8, xoff : 8, yoff : 8;
-/* p2c: Note: Must assume this bit field is signed (from mylib.imp, line 53) */
+/* p2c: Note: Must assume this bit field is signed */
     unsigned xdim : 8, ydim : 8, width : 8, height : 8;
     m_cchpicarr pic;
 } m_cchpicrec;
@@ -60,7 +60,7 @@ typedef struct m_tablet_info {
     long x, y;
     short phx, phy, fill1;
     int ax : 8, ay : 8;
-/* p2c: Note: Must assume this bit field is signed (from mylib.imp, line 53) */
+/* p2c: Note: Must assume this bit field is signed */
     unsigned menu : 8, depressed : 1, near_ : 1, dn : 1, up : 1, off : 1, clip : 1,
              moving : 1, inalpha : 1;
 } m_tablet_info;

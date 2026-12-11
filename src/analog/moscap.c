@@ -161,8 +161,6 @@ Analog_32_action *act;
 		    MoscapVar->Kn2 * (gate->attr[N_Vtn - 1].r - VPin1))) +
 	      1 / (1 + AnaExpo(MoscapVar->Kn2 * (VPin1 - AnaVdd +
 			gate->attr[N_Vtp - 1].r)))) / AnaDtlast + act->Iin;
-/* p2c: stdlib.text, line 560: Note:
- * Line breaker spent 3.0+1.00 seconds, 5000 tries on line 141 [251] */
     AnaCapIin(act);
     break;
     /*Allows internal variable access*/

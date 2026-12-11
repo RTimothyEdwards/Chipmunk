@@ -83,7 +83,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #ifndef MATH_H
 #include <p2c/math.h>
 #endif
-/* p2c: loged.text, line 30: Warning: Could not find module HELP [271] */
 
 #include "help.h"
 
@@ -838,8 +837,7 @@ boolean *verify;
     *g = '\0';
   if (gi != 0) {
     s[gi - 1] = '\0';
-/* p2c: loged.text, line 674:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   }
   if (!strcmp(s, "=") || *s == '\0')
     *s = '\0';
@@ -974,8 +972,6 @@ krec *k;
 	  P_ibetween((long)gridymin, (long)vec->y3, (long)gridymax) &&
 	  P_ibetween((long)gridxmin, (long)vec->x4, (long)gridxmax) &&
 	  P_ibetween((long)gridymin, (long)vec->y4, (long)gridymax)))
-/* p2c: loged.text, line 805: 
- * Note: Line breaker spent 2.0 seconds, 5000 tries on line 826 [251] */
 	setscale(gridscale + 1L);
       break;
 
@@ -1234,8 +1230,7 @@ long i;
       j = 2;
     i += na_po2(j) - 1;   /* i' = i + (2^j-1) */
     k = ((unsigned long)i) >> j;   /* k = ceil(i / 2^j), in [16..31] */
-/* p2c: loged.text, line 1032:
- * Note: Assuming count for NA_LSL is negative [506] */
+/* p2c: Note: Assuming count for NA_LSL is negative */
     return ((j - 2) * 16 + k - 16);
   }
 }
@@ -1882,10 +1877,8 @@ struct LOC_rshapes *LINK;
   long Result;
 
   if (LINK->vects[LINK->j] < 128) {
-/* p2c: loged.text, line 1607: Note: Character >= 128 encountered [281] */
     Result = LINK->vects[LINK->j];
   } else if (LINK->vects[LINK->j] == 128) {
-/* p2c: loged.text, line 1609: Note: Character >= 128 encountered [281] */
     Result = 0;
   } else
     Result = LINK->vects[LINK->j] - 256;
@@ -2023,7 +2016,6 @@ char *s_, *gname_;
 	P_escapecode = 0;
 	goto _Ltry7;
       }
-/* p2c: loged.text, line 1701: Note: OPEN does not specify a name [181] */
       if (V.f != NULL)
 	rewind(V.f);
       else
@@ -2055,7 +2047,6 @@ char *s_, *gname_;
 	gr = 0;
 	for (V.j = 1; V.j <= 8; V.j++) {
 	  if ((name[V.j - 1] & (~127)) != 0) {
-/* p2c: loged.text, line 1723: Note: Character >= 128 encountered [281] */
 	    gr = V.j;
 	    name[V.j - 1] = (char)((uchar)name[V.j - 1] - 128);
 	  }
@@ -2272,8 +2263,7 @@ char *s_, *gname_;
 		vec->y1 = readcoord(&V);
 		j1 = readnum(&V);
 		tbuf[j1] = '\0';
-/* p2c: loged.text, line 1952:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
 		for (j0 = 0; j0 < j1; j0++)
 		  tbuf[j0] = (char)readnum(&V);
 		vec->sp = strdup(tbuf);
@@ -2875,8 +2865,7 @@ static void refrpinnums()
   FORLIM = P_imin2(firstpin + scrpins - 1, (long)maxpins);
   for (i = firstpin; i <= FORLIM; i++)
     drawnum3(0, (int)((i - firstpin) * numspc), (int)i);
-/* p2c: loged.text, line 2362:
- * Note: Evaluating FOR loop limit before initial value [315] */
+/* p2c: Note: Evaluating FOR loop limit before initial value */
 }
 
 
@@ -3626,8 +3615,6 @@ struct LOC_drawcmd *LINK;
 	    2 +
 	    (kind.vector[i].kind == 'c' || kind.vector[i].kind == 'F') * 12 +
 	    1;
-/* p2c: loged.text, line 4173: Note:
- * Line breaker spent 2.0+2.00 seconds, 5000 tries on line 3647 [251] */
 	}
       }
       FORLIM = kind.numvects;
@@ -3688,8 +3675,6 @@ struct LOC_drawcmd *LINK;
 		  (long)vec->x4,
 		  (long)gridxmax) && P_ibetween((long)gridymin,
 		  (long)vec->y4, (long)gridymax)))))) {
-/* p2c: loged.text, line 4173: Note:
- * Line breaker spent 0.0+5.00 seconds, 5000 tries on line 3709 [251] */
       j++;
       if (j != i + 1) {
 	kind.vector[j - 1] = kind.vector[i];
@@ -4804,7 +4789,6 @@ static void labelcmd()
 	    }
 	    if (kind.lbl[i - 1] == '\001') {
 	      if (x < scrwidth) {
-/* p2c: loged.text, line 4500: Note: Character >= 128 encountered [281] */
 		nc_putChar(x, y, 170);
 		nc_clearXY(x + 1, y, (int)(scrwidth - x - 1), 1);
 	      }
@@ -5512,8 +5496,6 @@ static void dumpcmd()
 	    P_imax2((long)vec->x1, (long)vec->x2) - vec->num,
 	    P_imax2((long)(-vec->y1), (long)(-vec->y2)) -
 	      vec->num, vec->num);
-/* p2c: loged.text, line 5381: 
- * Note: Line breaker spent 2.0 seconds, 5000 tries on line 5498 [251] */
 	  fprintf(V.f, "%ld %ld %d 90 180 arc %ld %ld %d 180 270 arc CP SP\n",
 	    P_imin2((long)vec->x1, (long)vec->x2) + vec->num,
 	    P_imax2((long)(-vec->y1), (long)(-vec->y2)) -
@@ -5521,8 +5503,6 @@ static void dumpcmd()
 	    P_imin2((long)vec->x1, (long)vec->x2) + vec->num,
 	    P_imin2((long)(-vec->y1), (long)(-vec->y2)) +
 	      vec->num, vec->num);
-/* p2c: loged.text, line 5381: Note:
- * Line breaker spent 1.0+1.00 seconds, 5000 tries on line 5507 [251] */
 	}
 	break;
 
@@ -6437,8 +6417,7 @@ char *s1, *s2;
     strcpy(s2, strltrim(STR3));
     s1[i - 1] = '\0';
     Free(STR3);
-/* p2c: loged.text, line 5898:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   }
   Free(STR1);
 }
@@ -6585,16 +6564,10 @@ static void helpcmd()
   TRY(try16);
     if (helpdsc == 0) {
       help_init(helpdsc, helpfile);
-/* p2c: loged.text, line 6050:
- * Warning: Symbol 'HELP_INIT' is not defined [221] */
       help_index(helpdsc, "[loged]");
-/* p2c: loged.text, line 6051:
- * Warning: Symbol 'HELP_INDEX' is not defined [221] */
     }
     help_do(helpdsc);
   RECOVER(try16);
-/* p2c: loged.text, line 6053:
- * Warning: Symbol 'HELP_DO' is not defined [221] */
     wrmsg("Help is not available");
   ENDTRY(try16);
 }
@@ -6852,9 +6825,6 @@ char *argv[];
 	  printf("Welcome to New, Improved LOGED!\n\n");
 	  printf("LOGED now works on Bobcats as well as Chipmunks.\n\n");
 	  printf("The DRAW command has been totally redone and is now,\n");
-/* p2c: loged.text, line 6245: Note: Characters >= 128 encountered [281] */
-/* p2c: loged.text, line 6245:
- * Note: WRITE statement contains color/attribute characters [203] */
 	  printf("incredibly enough, \213\202*reasonably nice to use*\200\210!\n");
 	  printf("The program now uses LOG-like pen motions to draw,\n");
 	  printf("move, and throw away lines and pin numbers.\n");

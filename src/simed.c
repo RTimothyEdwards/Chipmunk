@@ -98,7 +98,6 @@ struct LOC_dasmop *LINK;
   long Result;
 
   if (LINK->LINK->proc[*LINK->LINK->pc - 1] < 128) {
-/* p2c: logsimed.text, line 184: Note: Character >= 128 encountered [281] */
     Result = LINK->LINK->proc[*LINK->LINK->pc - 1] - 64;
     (*LINK->LINK->pc)++;
   } else {
@@ -120,8 +119,6 @@ struct LOC_dasmop *LINK;
     dasmop(LINK->LINK);
     return;
   }
-/* p2c: logsimed.text, line 202: Note: Character >= 128 encountered [281] */
-/* p2c: logsimed.text, line 202: Note: Character >= 128 encountered [281] */
   append(LINK->LINK, "(");
   dasmop(LINK->LINK);
   append(LINK->LINK, ")");
@@ -740,7 +737,6 @@ struct LOC_length_16 *LINK;
     case 1:
     case 8:
       LINK->pc += (LINK->proc[LINK->pc - 1] >= 128) + 1;
-/* p2c: logsimed.text, line 605: Note: Character >= 128 encountered [281] */
       instlen(LINK);
       break;
 
@@ -748,7 +744,6 @@ struct LOC_length_16 *LINK;
     case 10:
     case 11:
       LINK->pc += (LINK->proc[LINK->pc - 1] >= 128) + 1;
-/* p2c: logsimed.text, line 609: Note: Character >= 128 encountered [281] */
       break;
 
     case 6:
@@ -830,7 +825,6 @@ struct LOC_length_16 *LINK;
     case 11:
     case 12:
       LINK->pc += (LINK->proc[LINK->pc - 1] >= 128) + 1;
-/* p2c: logsimed.text, line 643: Note: Character >= 128 encountered [281] */
       break;
     }
     break;
@@ -1294,8 +1288,7 @@ long *pc_;
       sprintf(V.s + strlen(V.s), "%c", toupper(buf[i - 1]));
     i++;
   }
-/* p2c: logsimed.text, line 1093:
- * Note: Null character at end of sprintf control string [148] */
+/* p2c: Note: Null character at end of sprintf control string */
   STR2 = strdup(buf + i - 1);
   strcpy(buf, STR2);
   Free(STR2);
@@ -1493,8 +1486,7 @@ struct LOC_edit_16 *LINK;
   nk_ungetkey(LINK->ch);
   pos = 1;
 
-/* p2c: logsimed.text, line 1282:
- * Warning: Type mismatch in VAR parameter term [295] */
+/* p2c: Warning: Type mismatch in VAR parameter term */
   newci_inputstring(s, im_keep, "\015\n\037\003\004", 
 		    (char *)&LINK->ch, false, &pos);
 }
@@ -1544,17 +1536,9 @@ char *name_;
 	  putchar('\n');
 	if (pc0 == V.pc)
 	  putchar(137);
-/* p2c: logsimed.text, line 1313:
- * Note: Character >= 128 encountered [281] */
-/* p2c: logsimed.text, line 1313:
- * Note: WRITE statement contains color/attribute characters [203] */
 	printf("%.2X", (*V.proc)[pc0 - 1] & 0xff);
 	if (pc0 == V.pc)
 	  putchar(136);
-/* p2c: logsimed.text, line 1316:
- * Note: Character >= 128 encountered [281] */
-/* p2c: logsimed.text, line 1316:
- * Note: WRITE statement contains color/attribute characters [203] */
 	pc0++;
 	pc1--;
 	if (pc1 <= 0) {
@@ -1567,10 +1551,6 @@ char *name_;
 	printf("\21100\210\n");
       else
 	printf("00\n");
-/* p2c: logsimed.text, line 1328:
- * Note: Characters >= 128 encountered [281] */
-/* p2c: logsimed.text, line 1328:
- * Note: WRITE statement contains color/attribute characters [203] */
       printf("Press any key to continue...");
       V.ch = nk_getkey();
       V.ch = '\0';
@@ -1582,31 +1562,14 @@ char *name_;
 	y1 = doassem(strpart(STR2, recallbuf, (int)(x1 + 1),
 			     (int)(strlen(recallbuf) - 1L)), false, &V);
 	recallbuf[x1] = '\0';
-/* p2c: logsimed.text, line 1342:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
 	Free(STR2);
 	showdef(&V);
       }
     } else if (V.ch == '\b' || V.ch >= 150 && V.ch <= 162 ||
 	       V.ch >= ' ' && V.ch <= '\177') {
-/* p2c: logsimed.text, line 1346:
- * Note: Character >= 128 encountered [281] */
-/* p2c: logsimed.text, line 1346:
- * Note: Character >= 128 encountered [281] */
       editing = (V.ch == '\b' || V.ch >= 157 && V.ch <= 162 || V.ch == 154 ||
 		 V.ch == 153 || V.ch == 151 || V.ch == 150);
-/* p2c: logsimed.text, line 1349:
- * Note: Character >= 128 encountered [281] */
-/* p2c: logsimed.text, line 1349:
- * Note: Character >= 128 encountered [281] */
-/* p2c: logsimed.text, line 1349:
- * Note: Character >= 128 encountered [281] */
-/* p2c: logsimed.text, line 1349:
- * Note: Character >= 128 encountered [281] */
-/* p2c: logsimed.text, line 1349:
- * Note: Character >= 128 encountered [281] */
-/* p2c: logsimed.text, line 1349:
- * Note: Character >= 128 encountered [281] */
       if (editing) {
 	pc0 = V.pc;
         if (sbuf)
@@ -1614,11 +1577,7 @@ char *name_;
 	sbuf = dasm_16(*V.proc, &pc0);
 	if (V.ch == 161) {   /*EDIT key*/
 	  V.ch = 150;
-/* p2c: logsimed.text, line 1355:
- * Note: Character >= 128 encountered [281] */
 	}
-/* p2c: logsimed.text, line 1354:
- * Note: Character >= 128 encountered [281] */
       } else {
 	nc_getXY(&sx, &sy);
 	nc_insLine((int)sy, 1); 
@@ -1748,18 +1707,12 @@ char *name_;
   } while (V.ch != '\003' && V.ch != '\004');
   newci_inputunmap();
 
-/* p2c: logsimed.text, line 1336:
- * Note: Character >= 128 encountered [281] */
   if (sbuf)
     Free(sbuf);
   if (recallbuf)
     Free(recallbuf);
   /*RECALL*/
-/* p2c: logsimed.text, line 1454:
- * Note: Character >= 128 encountered [281] */
   /*INS LN*/
-/* p2c: logsimed.text, line 1460:
- * Note: Character >= 128 encountered [281] */
   /*DEL LN*/
 }
 

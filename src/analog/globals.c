@@ -836,8 +836,7 @@ boolean *Ok;
   A_Gate = (Anainstlist *)inst->info;
   Nodenum = (attrnum - base) / 3 + 1;
   Param = (attrnum - base) % 3;
-/* p2c: globals.text, line 1450:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
   switch (Param) {
 
   case 0:

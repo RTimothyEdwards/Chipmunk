@@ -79,7 +79,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #ifndef MISC_H
 #include <p2c/misc.h>
 #endif
-/* p2c: log.text, line 49: Warning: Could not find module HELP [271] */
 
 #include "help.h"
 
@@ -118,8 +117,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #ifndef MYLIB_H
 #include <p2c/mylib.h>
 #endif
-/* p2c: logfont.text, line 1: Warning: Expected MODULE, found a '*' [227] */
-/* p2c: log.text, line 52: Warning: Could not find module LOGFONT [271] */
 
 #include "font.h"
 
@@ -184,7 +181,6 @@ extern boolean findprocedure (char *name, void (**start)());
 #define chrpurple       143
 
 #define EXEC            "\003"   /* ASCII code of EXECUTE key */
-/* p2c: log.text, line 106: Note: Character >= 128 encountered [281] */
 #define CTRLD           "\253"   /* Control-D */
 
 
@@ -737,8 +733,6 @@ static void initscreen()
   m_upside_down();
   m_setlinestyle(1L, 0xf0f0L);
   m_setlinestyle(2L, 0xaaaaL);
-/* p2c: log.text, line 662:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
   m_setfont(logfont_lfont);
   init_X_screen();
   onescreen = nc_alphashared();
@@ -760,9 +754,6 @@ static void initscreen()
   kindgroupstart = kindgroupleft + kindgroupspacing / 2;
   kindgroupbase = (baseline + down) / 2;
 
-/* p2c: log.text, line 685: Note: Characters >= 128 encountered [281] */
-/* p2c: log.text, line 685:
- * Note: WRITE statement contains color/attribute characters [203] */
   printf("\200\210");
   SETRUNLIGHT(' ');
 
@@ -908,10 +899,6 @@ char *s;
   BEEPER(4, 15);
   clearshowalpha();
   nk_gotoxy(0, txdown - 1);
-/* p2c: log.text, line 831: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 831: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 831:
- * Note: WRITE statement contains color/attribute characters [203] */
   printf("\215--> Internal error %d in %s\210\n", num, s);
   if (gg.traceflag)
     fprintf(tracefile, "--> Internal error %d in %s\n", num, s);
@@ -1040,8 +1027,6 @@ char *s;
   if (m_curcolor() < 16) {
     save = m_curcolor();
     m_color((long)gg.color.backgr);
-/* p2c: log.text, line 950:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     m_fillrect(x - 1L, y - 2L, x + m_strwidth(logfont_lfont, s), y + 9L);
     m_color(save);
   }
@@ -1059,13 +1044,9 @@ char *s;
   if (m_curcolor() < 16) {
     save = m_curcolor();
     m_color((long)gg.color.backgr);
-/* p2c: log.text, line 965:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     m_fillrect(x + m_strwidth(logfont_lfont, s) - 1, y - 2L, x + 1L, y + 9L);
     m_color(save);
   }
-/* p2c: log.text, line 968:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
   m_rightstr((long)x, (long)y, logfont_lfont, s);
 }
 
@@ -1081,13 +1062,9 @@ char *s;
     save = m_curcolor();
     m_color((long)gg.color.backgr);
     w = m_strwidth(logfont_lfont, s) / 2 + 2;
-/* p2c: log.text, line 981:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     m_fillrect((long)(x - w), y - 2L, (long)(x + w), y + 9L);
     m_color(save);
   }
-/* p2c: log.text, line 985:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
   m_centerstr((long)x, (long)y, logfont_lfont, s);
 }
 
@@ -1130,8 +1107,7 @@ short x, y, n;
   if (n >= 10)
     s[0] = n / 10 + '0';
   s[1] = n % 10 + '0';
-/* p2c: log.text, line 1023:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
   m_displaytext(s);
 }
 
@@ -1426,8 +1402,6 @@ static void xorcursor()
 
       case grid:
 	choose_log_cursor(0);
-/* p2c: log.text, line 1308:
- * Warning: Symbol 'CHOOSE_LOG_CURSOR' is not defined [221] */
 	if (chairflag) {
 	  m_drawline(cursx1 - 3L, cursy1 - 5L, cursx1 + 3L, cursy1 + 5L);
 	  m_drawline(cursx1 - 3L, cursy1 + 5L, cursx1 + 3L, cursy1 - 5L);
@@ -1440,26 +1414,18 @@ static void xorcursor()
 
       case delete__:
 	choose_log_cursor(2);
-/* p2c: log.text, line 1343:
- * Warning: Symbol 'CHOOSE_LOG_CURSOR' is not defined [221] */
 	break;
 
       case copy_:
 	choose_log_cursor(1);
-/* p2c: log.text, line 1357:
- * Warning: Symbol 'CHOOSE_LOG_CURSOR' is not defined [221] */
 	break;
 
       case boxcursor:
 	choose_log_cursor(4);
-/* p2c: log.text, line 1374:
- * Warning: Symbol 'CHOOSE_LOG_CURSOR' is not defined [221] */
 	break;
 
       case paste:
 	choose_log_cursor(0);
-/* p2c: log.text, line 1380:
- * Warning: Symbol 'CHOOSE_LOG_CURSOR' is not defined [221] */
 	cx0 = (cursx + gg.xoff + 2) / gg.scale;
 	cy0 = (cursy + gg.yoff + 2) / gg.scale;
 	m_saveclip();
@@ -1475,28 +1441,20 @@ static void xorcursor()
     } else {
       if (rabbits && !avoidrabbits && cursy < baseline) {
 	choose_log_cursor(0);
-/* p2c: log.text, line 1402:
- * Warning: Symbol 'CHOOSE_LOG_CURSOR' is not defined [221] */
 	if (cursx < 45)
 	  m_bunny(0L, cursy - 17L);
 	else
 	  m_bunny(cursx - 45L, cursy - 17L);
       } else if (gg.probemode) {
 	choose_log_cursor(3);
-/* p2c: log.text, line 1420:
- * Warning: Symbol 'CHOOSE_LOG_CURSOR' is not defined [221] */
       } else {
 	choose_log_cursor(0);
-/* p2c: log.text, line 1436:
- * Warning: Symbol 'CHOOSE_LOG_CURSOR' is not defined [221] */
       }
     }
   }
   if (chairflag) {
     if (rbandflag) {
       choose_log_cursor(0);
-/* p2c: log.text, line 1446:
- * Warning: Symbol 'CHOOSE_LOG_CURSOR' is not defined [221] */
       if (vlsi)
 	m_color((long)gg.color.wire[curwcolor - log_wcol_normal]);
       else
@@ -1504,8 +1462,6 @@ static void xorcursor()
       m_drawline((long)cursx1, (long)cursy1, (long)cursx2, (long)cursy2);
     } else {
       choose_log_cursor(0);
-/* p2c: log.text, line 1460:
- * Warning: Symbol 'CHOOSE_LOG_CURSOR' is not defined [221] */
     }
   }
   oldcursortype = cursortype;
@@ -2145,7 +2101,7 @@ log_kattrrec **attr;
     l1->value = (na_long)strlen(l1->s);
     l1 = l1->next;
   }
-/* p2c: log.text, line 2056: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
   *attr = (log_kattrrec *)Malloc(*numattrs * kattrrecsize);
   maxx = 0;
   l1 = *lbl;
@@ -2280,8 +2236,7 @@ log_kattrrec **attr;
 	  kattr->prec = 255;
 	if (strlen(buf) > kattr->prec) {
 	  buf[kattr->prec] = '\0';
-/* p2c: log.text, line 2200:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
 	}
 	kattr->c = (char *)Malloc(kattr->prec + 1L);
 	strcpy(kattr->c, buf);
@@ -2978,8 +2933,7 @@ static void pen()
       (rcolormap[cred] == 255 || gcolormap[cred] == 255 ||
        bcolormap[cred] == 255)) {
     x = timers_sysclock() * 6 % 137 + 119;
-/* p2c: log.text, line 2863:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
     rval = (char)(x * rcolormap[cred] / 255);
     gval = (char)(x * gcolormap[cred] / 255);
     bval = (char)(x * bcolormap[cred] / 255);
@@ -3065,13 +3019,9 @@ static char inkey2()
     realkey = nk_getkey();
   ch = realkey;
   if ((ch & 255) >= 168 && (ch & 255) <= 239 && nk_capslock) {
-/* p2c: log.text, line 2967: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 2967: Note: Character >= 128 encountered [281] */
     if ((ch & 255) <= 193) {
-/* p2c: log.text, line 2968: Note: Character >= 128 encountered [281] */
       ch += 46;
     } else if ((ch & 255) >= 214) {
-/* p2c: log.text, line 2970: Note: Character >= 128 encountered [281] */
       ch -= 46;
     }
   }
@@ -3382,8 +3332,7 @@ long scale, rot, xx, yy;
       return;
     buf[strlen(v->sp)] = '\0';
     FORLIM = strlen(v->sp);
-/* p2c: log.text, line 3242:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
     for (i = 0; i < FORLIM; i++) {
       j = strposc(big1, v->sp[i], 1L);
       if (j <= 20)
@@ -3419,8 +3368,7 @@ long scale, rot, xx, yy;
     return;
   buf[strlen(v->sp)] = '\0';
   FORLIM = strlen(v->sp);
-/* p2c: log.text, line 3268:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   for (i = 0; i < FORLIM; i++) {
     j = strposc(big2, v->sp[i], 1L);
     if (j <= 15)
@@ -3719,8 +3667,6 @@ short x, y, g, c;
 	  (x + (vec->x4 * rxx + vec->y4 * ryx) / k->bbmax),
 	(long)
 	  (y + (vec->x4 * rxy + vec->y4 * ryy) / k->bbmax));
-/* p2c: log.text, line 3438: Note:
- * Line breaker spent 0.0+6.00 seconds, 5000 tries on line 3682 [251] */
       break;
     }
   }
@@ -3843,8 +3789,6 @@ short x, y, g, c;
 	  (long)
 	  (yy +
 	   (vec->x2 * rxy + vec->y2 * ryy) / log_scale0));
-/* p2c: log.text, line 3556: Note:
- * Line breaker spent 1.0+1.00 seconds, 5000 tries on line 3806 [251] */
 	break;
 
       case 'C':
@@ -3857,8 +3801,6 @@ short x, y, g, c;
 	      (long)abs((vec->x1 - vec->x2) * ryx +
 		    (vec->y1 - vec->y2) * ryy)) /
 	    (log_scale0 * 2));
-/* p2c: log.text, line 3556: Note:
- * Line breaker spent 0.0+5.00 seconds, 5000 tries on line 3820 [251] */
 	break;
 
       case 'e':
@@ -3874,8 +3816,6 @@ short x, y, g, c;
 	  ((vec->x1 - vec->x2) * ryx +
 	      (vec->y1 - vec->y2) * ryy) / (log_scale0 * 2L),
 	  savecol);
-/* p2c: log.text, line 3556: Note:
- * Line breaker spent 1.0+3.00 seconds, 5000 tries on line 3837 [251] */
 	m_color(savecol);
 	break;
 
@@ -3890,8 +3830,6 @@ short x, y, g, c;
 	  ((vec->x1 - vec->x2) * ryx +
 	      (vec->y1 - vec->y2) * ryy) / (log_scale0 * 2L),
 	  m_curcolor());
-/* p2c: log.text, line 3556: Note:
- * Line breaker spent 1.0+2.00 seconds, 5000 tries on line 3853 [251] */
 	break;
 
       case 'c':
@@ -3910,8 +3848,6 @@ short x, y, g, c;
 	      (vec->x4 * rxx + vec->y4 * ryx) / log_scale0),
 	  (long)(yy + (vec->x4 * rxy + vec->y4 * ryy) /
 		log_scale0));
-/* p2c: log.text, line 3556: Note:
- * Line breaker spent 0.0+6.00 seconds, 5000 tries on line 3873 [251] */
 	break;
 
       case 't':
@@ -4235,8 +4171,6 @@ static void eralabel(l)
 log_lrec *l;
 {
   m_color((long)gg.color.backgr);
-/* p2c: log.text, line 3810:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
   m_drawstr(l->x * gg.scale - gg.xoff, l->y * gg.scale - gg.yoff + 2,
 	    logfont_lfont, l->name);
 }
@@ -4255,8 +4189,6 @@ log_lrec *l;
 {
   m_colormode((long)m_xor);
   m_color((long)gg.color.labeltext);
-/* p2c: log.text, line 3825:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
   m_drawstr(x * gg.scale - gg.xoff, y * gg.scale - gg.yoff + 2, logfont_lfont,
 	    l->name);
   m_colormode((long)m_normal);
@@ -4635,8 +4567,6 @@ static void refresh()
     m_color((long)gg.color.labeltext);
     while (l != NULL) {
       if (l->y > y1 && l->y < y2) {
-/* p2c: log.text, line 4234:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
 	m_drawstr(l->x * gg.scale - gg.xoff, l->y * gg.scale - gg.yoff + 2,
 		  logfont_lfont, l->name);
       }
@@ -4696,11 +4626,7 @@ char *msg;
   }
   messageright = P_imax2((long)messageright,
 			 m_strwidth(logfont_lfont, msg) + 3);
-/* p2c: log.text, line 4285:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
   m_color((long)gg.color.message);
-/* p2c: log.text, line 4287:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
   m_drawstr(2L, (long)messagepos, logfont_lfont, msg);
   messagepos += spacing;
 }
@@ -5442,8 +5368,7 @@ static void pass()
 	    histgattr[histfirsttime - 1].changed = true;
 	    histonscreen = false;
 	  }
-/* p2c: log.text, line 5010:
- * Note: Suspicious mixture of sizes in NA_NEW [173] */
+/* p2c: Note: Suspicious mixture of sizes in NA_NEW */
 
           ht = (log_htrec *)Malloc(sizeof(log_htrec) -
                                   log_million * sizeof(void *) +
@@ -5872,7 +5797,7 @@ log_kattrrec *kattr;
 {
   short i;
 
-/* p2c: log.text, line 5465: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
   *gattr = (log_gattrrec *)Malloc(numattrs * gattrrecsize);
   for (i = 0; i < numattrs; i++) {
     switch (kattr[i].dtype) {
@@ -5943,7 +5868,7 @@ log_kattrrec *kattr;
 {
   short i;
 
-/* p2c: log.text, line 5508: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
   *gattr = (log_gattrrec *)Malloc(numattrs * gattrrecsize);
   for (i = 0; i < numattrs; i++) {
     (*gattr)[i] = oldattr[i];
@@ -7164,9 +7089,7 @@ short mode;
       i = 1;
       redraw = true;
     } else if (ch >= ' ' && ch != 250 && ch != 251 && strlen(s) < 255) {
-/* p2c: log.text, line 6702: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 6702: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 6703: Note: STRMAX of "s" wants VarStrings=1 [151] */
+/* p2c: Note: STRMAX of "s" wants VarStrings=1 */
       if (starting)
 	*s = '\0';
       sprintf(STR1, "%c%s", ch, s + i - 1);
@@ -7754,8 +7677,6 @@ short x, y;
 	    x > gg.nearlabel->x + m_strwidth(logfont_lfont,
 					     gg.nearlabel->name) / gg.scale ||
 	    y < gg.nearlabel->y || y > gg.nearlabel->y + 2)) {
-/* p2c: log.text, line 7262:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
       gg.nearlabel = gg.nearlabel->next;
     }
   }
@@ -9689,8 +9610,6 @@ boolean cut, tap;
     else {
       found = (x1 <= l->x + m_strwidth(logfont_lfont, l->name) / gg.scale &&
 	       l->x <= x2 && y1 <= l->y + 2 && l->y <= y2);
-/* p2c: log.text, line 9208:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     }
     if (found) {
       l2 = (log_lrec *)Malloc(sizeof(log_lrec));
@@ -9908,8 +9827,6 @@ short pg, *x1, *y1, *x2, *y2;
     if (l->x < *x1)
       *x1 = l->x;
     max = m_strwidth(logfont_lfont, l->name) / gg.scale;
-/* p2c: log.text, line 9437:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     if (l->x + max > *x2)
       *x2 = l->x + max;
     if (l->y < *y1)
@@ -10351,8 +10268,6 @@ long *count_;
   m_color((long)gg.color.select);
   l = bases->lcopy;
   while (l != NULL && !abortit(&V)) {
-/* p2c: log.text, line 9887:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     m_drawstr((l->x + x) * gg.scale - gg.xoff,
 	      (l->y + y) * gg.scale - gg.yoff + 2, logfont_lfont, l->name);
     (*V.count)++;
@@ -10429,14 +10344,10 @@ short x, y;
     l1->y = l->y + y;
     strcpy(l1->name, l->name);
     l1->w = m_strwidth(logfont_lfont, l1->name) / log_scale0;
-/* p2c: log.text, line 9972:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     l1->temp = (na_long)0;
     clipon();
     m_color((long)gg.color.labeltext);
     if (!gg.textinvisible) {
-/* p2c: log.text, line 9977:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
       m_drawstr(l1->x * gg.scale - gg.xoff, l1->y * gg.scale - gg.yoff + 2,
 		logfont_lfont, l1->name);
     }
@@ -10919,8 +10830,6 @@ static void moveobject()
 	linklabel(gg.nearlabel);
       }
       m_color((long)gg.color.labeltext);
-/* p2c: log.text, line 10502:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
       m_drawstr(gg.posx * gg.scale - gg.xoff,
 		gg.posy * gg.scale - gg.yoff + 2, logfont_lfont,
 		gg.nearlabel->name);
@@ -12047,8 +11956,7 @@ static void showcatalog()
   FORLIM = maxkinds;
   for (i = 1; i <= FORLIM; i++) {
     if (kind[i - 1] != NULL) {
-/* p2c: log.text, line 11731:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
       udrawgatec((int)(((i - 1) % catwidth * 2 + 1) * gridcen),
 		 (int)(((i - 1) / catwidth * 2 + 1) * gridcen), i,
 		 gg.color.catgate);
@@ -12057,12 +11965,10 @@ static void showcatalog()
   cb = catboxes;
   while (cb != NULL) {
     x1 = (cb->pos - 1) % catwidth * gridcen * 2;
-/* p2c: log.text, line 11738:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
     y1 = (cb->pos - 1) / catwidth * gridcen * 2;
     x2 = ((cb->pos + cb->count - 2) % catwidth + 1) * gridcen * 2;
-/* p2c: log.text, line 11740:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
     y2 = ((cb->pos + cb->count - 2) / catwidth + 1) * gridcen * 2;
     m_color((long)catboxcolor);
     m_linestyle(2L);
@@ -12345,8 +12251,7 @@ boolean loadit;
 	libptr = i;
 	clipoff();
 	if (gg.showpage == log_page_cat) {
-/* p2c: log.text, line 11958:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
 	  udrawgatec((int)(((i - 1) % catwidth * 2 + 1) * gridcen),
 		     (int)(((i - 1) / catwidth * 2 + 1) * gridcen), i,
 		     gg.color.backgr);
@@ -12524,8 +12429,7 @@ boolean loadit;
 		bound(kind[i - 1], (long)vec->x1, (long)vec->y1, &V);
 		j000 = readnum(&V);
 		buf[j000] = '\0';
-/* p2c: log.text, line 12128:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
 		for (j00 = 0; j00 < j000; j00++)
 		  buf[j00] = (char)readnum(&V);
 		vec->sp = strdup(buf);
@@ -12586,7 +12490,7 @@ boolean loadit;
 	    V.p++;
 	  }
 	}
-/* p2c: log.text, line 12164: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
 	if (krec->numpnums != 0) {
 	  krec->pnum = (log_pnumrec *)Malloc(krec->numpnums * 
                         sizeof(log_pnumrec));
@@ -12600,7 +12504,7 @@ boolean loadit;
 	    V.p++;
 	  }
 	}
-/* p2c: log.text, line 12180: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
 	krec->numattrs = 0;
 	if (krec->biglblsize != 0) {
 	  strlist_init(&krec->lbl);
@@ -12686,8 +12590,7 @@ boolean loadit;
       ENDTRY(try15);
       clipoff();
       if (gg.showpage == log_page_cat) {
-/* p2c: log.text, line 12291:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
 	udrawgatec((int)(((i - 1) % catwidth * 2 + 1) * gridcen),
 		   (int)(((i - 1) / catwidth * 2 + 1) * gridcen), i,
 		   gg.color.catgate);
@@ -12750,8 +12653,7 @@ na_strlist *grp;
       pos++;
       if (count > catwidth) {
 	done = ((pos - 1) % catwidth == 0);
-/* p2c: log.text, line 12346:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
       } else
 	done = ((pos - 1) / catwidth == (pos + count - 2) / catwidth);
       for (i = pos - 1; i <= pos + count - 2; i++) {
@@ -12826,14 +12728,10 @@ char *name;
   x = g->pinpos[i - 1].x * gg.scale - gg.xoff;
   y = g->pinpos[i - 1].y * gg.scale - gg.yoff;
   w = m_strwidth(logfont_lfont, buf);
-/* p2c: log.text, line 12424:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
   m_color((long)c);
   if (c == gg.color.backgr)
     m_fillrect(x - w / 2L - 1, (long)(y + y1), x + w / 2L + 1, (long)(y + y2));
   else {
-/* p2c: log.text, line 12430:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     m_centerstr((long)x, (long)(y + y0), logfont_lfont, buf);
   }
 }
@@ -12862,8 +12760,6 @@ log_grec *g;
   l1 = info;
   while (l1 != NULL) {
     i = m_strwidth(logfont_lfont, l1->s);
-/* p2c: log.text, line 12451:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     if (i > width)
       width = i;
     height += spc;
@@ -12949,8 +12845,6 @@ log_grec *g;
   y = my + border;
   l1 = info;
   while (l1 != NULL) {
-/* p2c: log.text, line 12541:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     m_drawstr((long)(mx + border), (long)y, logfont_lfont, l1->s);
     y += spc;
     m_color((long)definetextcolor);
@@ -13281,12 +13175,10 @@ static void listlibrary()
       curlistgroup = ch - 48;
     else if (ch == '\b' || ch == '-') {
       curlistgroup = (curlistgroup + 8) % 9;
-/* p2c: log.text, line 12836:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
     } else if (ch == '\034' || ch == '+') {
       curlistgroup = (curlistgroup + 1) % 9;
-/* p2c: log.text, line 12838:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
     } else if (ch == '\003' || ch == '\015' || ch == 'Q' || ch == 'q' ||
 	       (ch & 255) == 171 || ch == ' ')
       exitflag = true;
@@ -13355,8 +13247,6 @@ boolean librmode;
 	  k = kind[y0 * catwidth + x0];
 	  strrtrim(strcpy(nm, k->name));
 	  w = m_strwidth(logfont_lfont, nm);
-/* p2c: log.text, line 12903:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
 	  x00 = (x0 * 2 + 1) * gridcen - w / 2;
 	  y00 = (y0 + 1) * gridcen * 2 + 2;
 	  remcursor();
@@ -13367,8 +13257,6 @@ boolean librmode;
 	    m_centerstr((x0*2+1)*gridcen, y00, logfont_lfont, nm);*/
 	  m_colormode((long)m_xor);
 	  m_color((long)gg.color.selword);
-/* p2c: log.text, line 12914:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
 	  m_centerstr((x0 * 2L + 1) * gridcen, (long)y00, logfont_lfont, nm);
 	  m_colormode((long)m_normal);
 	  lp = k->lbl;
@@ -13420,8 +13308,6 @@ boolean librmode;
 	    m_disposepicture(pic);  */
 	  m_colormode((long)m_xor);
 	  m_color((long)gg.color.selword);
-/* p2c: log.text, line 12972:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
 	  m_centerstr((x0 * 2L + 1) * gridcen, (long)y00, logfont_lfont, nm);
 	  m_colormode((long)m_normal);
 	  m_color((long)gg.color.backgr);
@@ -13440,8 +13326,6 @@ boolean librmode;
 	    done = true;
 	}
 	if (ch == 251 || ch == 250 || ch == ' ') {
-/* p2c: log.text, line 12989: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 12989: Note: Character >= 128 encountered [281] */
 	  refrflag = true;
 	} else if (ch == '\003' || ch == 171 || ch == 'Q' || ch == 'q')
 	  done = true;
@@ -13546,8 +13430,7 @@ short p;
     sprintf(s, "% .13E", r);
     i = strlen(s) + 1;
     s[i - 1] = '\0';
-/* p2c: log.text, line 13092:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
     i = strposc(s, 'E', 1L) - 1;
     j = strposc(s, '.', 1L);
     while (s[i - 1] == '0' || p != 0 && i > j + p) {
@@ -13573,16 +13456,14 @@ short p;
     if (s[i - 1] == '.')
       i--;
     s[i] = '\0';
-/* p2c: log.text, line 13120:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
     return strcpy(Result, strltrim(s));
   }
   sprintf(s, "%25.*f", p, r);
   i = strlen(s) + 1;
   s[i - 1] = '\0';
 /* zfprintf(stdout, "realstr:%lf p: %d s:  %s\n", r, p, s); **MDG** */
-/* p2c: log.text, line 13125:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   return strcpy(Result, strltrim(s));
 }
 
@@ -13739,9 +13620,6 @@ struct LOC_editattrs *LINK;
   nk_gotoxy(kattr->x, kattr->y - LINK->ybase);
   if (highlight)
     putchar(129);
-/* p2c: log.text, line 13282: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 13282:
- * Note: WRITE statement contains color/attribute characters [203] */
   if (!LINK->gattr[i - 1].blnk) {
     switch (kattr->dtype) {
 
@@ -13806,9 +13684,6 @@ struct LOC_editattrs *LINK;
     putchar(' ');
   LINK->gattr[i - 1].x2 = XPOS - 1;   /*from CRT*/
   /*prob. no longer used*/
-/* p2c: log.text, line 13317: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 13317:
- * Note: WRITE statement contains color/attribute characters [203] */
   printf("\t\200");
   LINK->gattr[i - 1].changed = false;
 }
@@ -13849,8 +13724,7 @@ struct LOC_editattrs *LINK;
     sprintf(s, "%20.0f", r / r1);
     i = strlen(s) + 1;
     s[i - 1] = '\0';
-/* p2c: log.text, line 13360:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
     r = strtod(s, &STR1);
     i = STR1 - s + 1;
     return (r * r1);
@@ -14357,8 +14231,7 @@ long *attrstamp;
 	    strcpy(buf, V.kattr[V.p - 1].c);
 	  else if (strlen(buf) > V.kattr[V.p - 1].prec) {
 	    buf[V.kattr[V.p - 1].prec] = '\0';
-/* p2c: log.text, line 13845:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
 	  }
 	  strcpy(gattr->c, buf);
 	  if (tryconfig(&V))
@@ -14436,8 +14309,6 @@ long *attrstamp;
   m_graphics_on();
   clearalpha();
 
-/* p2c: log.text, line 13543: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 13543: Note: Character >= 128 encountered [281] */
   /*ignore*/
 }
 
@@ -14713,8 +14584,7 @@ char *buf;
       strcpy(buf, V.kattr[V.p - 1].c);
     else if (strlen(buf) > V.kattr[V.p - 1].prec) {
       buf[V.kattr[V.p - 1].prec] = '\0';
-/* p2c: log.text, line 14167:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
     }
     strcpy(gattr->c, buf);
     if (tryconfig_(&V))
@@ -15016,8 +14886,6 @@ log_grec *g;
     m_colormode((long)m_xor);
     m_color((long)gg.color.signal);
     if (rightface) {
-/* p2c: log.text, line 14457:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
       drawstr2((int)(g->x * gg.scale - gg.xoff - m_strwidth(logfont_lfont,
 		       strrtrim(strcpy(STR1, n))) + NAMEGAP),
 	       (int)(g->y * gg.scale - gg.yoff - 3),
@@ -15037,8 +14905,6 @@ log_grec *g;
     m_colormode((long)m_xor);
     m_color((long)gg.color.signal);
     if (rightface) {
-/* p2c: log.text, line 14471:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
       drawstr2((int)(g->x * gg.scale - gg.xoff - m_strwidth(logfont_lfont,
 		       strrtrim(strcpy(STR1, n))) + NAMEGAP),
 	       (int)(g->y * gg.scale - gg.yoff - 3),
@@ -15053,8 +14919,6 @@ log_grec *g;
       ch = inkey2();
       if (strlen(n) < 256-2 && ch > ' ' && ch != 250 && ch != 251 || ch == ' ' && *n != '\0')
 	sprintf(n + strlen(n), "%c", ch);
-/* p2c: log.text, line 14480: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 14480: Note: Character >= 128 encountered [281] */
       if (ch == '\007' && *n != '\0')
 	n[strlen(n) - 1] = '\0';
     }
@@ -15062,8 +14926,6 @@ log_grec *g;
   remcursor();
   m_color((long)gg.color.signal);
   if (rightface) {
-/* p2c: log.text, line 14490:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     drawstr2((int)(g->x * gg.scale - gg.xoff - m_strwidth(logfont_lfont,
 		     strrtrim(strcpy(STR1, n))) + NAMEGAP),
 	     (int)(g->y * gg.scale - gg.yoff - 3), strrtrim(strcpy(STR2, n)));
@@ -15352,14 +15214,10 @@ char *s;
   l->x = x;
   l->y = y;
   l->w = m_strwidth(logfont_lfont, s) / log_scale0;
-/* p2c: log.text, line 14764:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
   chpageplace((int)gg.curpage, x, y, x + l->w, y + 2);
   remcursor();
   clipon();
   m_color((long)gg.color.labeltext);
-/* p2c: log.text, line 14769:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
   m_drawstr(x * gg.scale - gg.xoff, y * gg.scale - gg.yoff + 2, logfont_lfont,
 	    s);
   clipoff();
@@ -15443,8 +15301,6 @@ log_lrec *l;
     while (i <= strlen(name) &&
 	   gg.t.x - x1 > m_strwidth(logfont_lfont,
 				    (sprintf(STR1, "%.*s", i, name), STR1))) {
-/* p2c: log.text, line 14851:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
       i++;
     }
   }
@@ -15455,15 +15311,11 @@ log_lrec *l;
       m_colormode((long)m_xor);
       m_color((long)gg.color.labeltext);
       sprintf(STR1, "%.*s", i - 1, name);
-/* p2c: log.text, line 14860:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
       m_move(x1 + m_strwidth(logfont_lfont, STR1) - 1, y1 + 8L);
       if (i > strlen(name))
 	m_drawrel(6L, 0L);
       else {
 	sprintf(STR1, "%.1s", name + i - 1);
-/* p2c: log.text, line 14864:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
 	m_drawrel(m_strwidth(logfont_lfont, STR1), 0L);
       }
       m_colormode((long)m_normal);
@@ -15480,15 +15332,11 @@ log_lrec *l;
       m_colormode((long)m_xor);
       m_color((long)gg.color.labeltext);
       sprintf(STR1, "%.*s", i - 1, name);
-/* p2c: log.text, line 14877:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
       m_move(x1 + m_strwidth(logfont_lfont, STR1) - 1, y1 + 8L);
       if (i > strlen(name))
 	m_drawrel(6L, 0L);
       else {
 	sprintf(STR1, "%.1s", name + i - 1);
-/* p2c: log.text, line 14881:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
 	m_drawrel(m_strwidth(logfont_lfont, STR1), 0L);
       }
       m_colormode((long)m_normal);
@@ -15506,15 +15354,11 @@ log_lrec *l;
       if (ch >= 32 || ((1L << ch) & 0x10002108L) == 0) {
 	remcursor();
 	m_color((long)gg.color.backgr);
-/* p2c: log.text, line 14898:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
 	m_drawstr((long)x1, (long)y1, logfont_lfont, name);
 	redraw = true;
       } else
 	redraw = false;
       if (ch >= ' ' && ch != 250 && ch != 251 && strlen(name) < log_lablen) {
-/* p2c: log.text, line 14903: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 14903: Note: Character >= 128 encountered [281] */
 	if (i <= strlen(name)) {
 	  sprintf(STR1, " %s", name + i - 1);
 	  strcpy(name + i - 1, STR1);
@@ -15543,8 +15387,6 @@ log_lrec *l;
       if (redraw) {
 	remcursor();
 	m_color((long)gg.color.labeltext);
-/* p2c: log.text, line 14950:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
 	m_drawstr((long)x1, (long)y1, logfont_lfont, name);
       }
     }
@@ -15554,8 +15396,6 @@ log_lrec *l;
   else if (strcmp(name, l->name)) {
     strcpy(l->name, name);
     l->w = m_strwidth(logfont_lfont, l->name) / log_scale0;
-/* p2c: log.text, line 14961:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     stamp(&gg.labelstamp);
     chpageplace((int)gg.curpage, l->x, l->y, l->x + l->w, l->y + 2);
   }
@@ -17010,8 +16850,6 @@ static void historycommand()
 	}
       }
     } else if (ch == 251 || ch == 250 || ch == ' ') {
-/* p2c: log.text, line 16367: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 16367: Note: Character >= 128 encountered [281] */
       V.rflag = true;
     } else if (ch == '<') {
       do {
@@ -17585,8 +17423,6 @@ char *filename_;
 	      l->name);
       l = (log_lrec *)l->temp;
     }
-/* p2c: log.text, line 16829:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     count = 0;
     b = gg.bbase[pgnum - 1];
     firstbox = NULL;
@@ -17911,8 +17747,6 @@ short ver;
     l->y = y;
     strcpy(l->name, nam);
     l->w = m_strwidth(logfont_lfont, l->name) / log_scale0;
-/* p2c: log.text, line 17118:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
     if (ver >= 3) {
       fscanf(*f, "%hd%hd%hd%c", &x, &y, &i, &ch);
       if (ch == '\n')
@@ -18503,8 +18337,6 @@ char *reason_;
 	l->y = y;
 	strcpy(l->name, labelname);
 	l->w = m_strwidth(logfont_lfont, l->name) / log_scale0;
-/* p2c: log.text, line 17510:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
       }
       fscanf(V.f, "%c%hd%*[^\n]", &ch, &count);
       getc(V.f);
@@ -19628,9 +19460,6 @@ static void status_macro(int v)
   nk_gotoxy((int)2, (int)txdown);
   printf("[%d of %d]",((n+1)/(n_displayed/2))+1,(n_macros/n_displayed)+1);
 
-/* p2c: log.text, line 18560: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 18560: Note: Character >= 128 encountered [281] */
-/* p2c: log.text, line 18562: Note: Character >= 128 encountered [281] */
 }
 
 
@@ -19853,12 +19682,8 @@ short num;
 	if (menu[j].name[0] == '#' || menu[j].name[0] == '*') {
 	  sprintf(STR1, "%.*s",
 		  (int)(strlen(menu[j].name) - 1L), menu[j].name + 1);
-/* p2c: log.text, line 18734:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
 	  m_centerstr((long)x0, (long)y, logfont_lfont, STR1);
 	} else {
-/* p2c: log.text, line 18737:
- * Warning: Symbol 'LOGFONT_LFONT' is not defined [221] */
 	  m_centerstr((long)x0, (long)y, logfont_lfont, menu[j].name);
 	}
       }
@@ -20110,7 +19935,6 @@ char key;
   if (isupper(key))
     sprintf(name, "Shift-%c key", key);
   else if (key > ' ' && (key & (~127)) == 0) {
-/* p2c: log.text, line 18917: Note: Character >= 128 encountered [281] */
     sprintf(name, "%c key", key);
   } else if (key == ' ')
     strcpy(name, "Space bar");
@@ -20148,8 +19972,7 @@ char *name;
     mp2 = mp;
     mp = mp->next;
   }
-/* p2c: log.text, line 18951:
- * Note: Suspicious mixture of sizes in NA_NEW [173] */
+/* p2c: Note: Suspicious mixture of sizes in NA_NEW */
   mp3 = (macrorec *)Malloc(sizeof(macrorec));
   mp3->name = (char *)Malloc(strlen(name) + 1);
   if (mp != NULL && mp->key == key) {
@@ -20581,15 +20404,11 @@ static void dofunction()
       } else if (!strcmp(gg.func, "TRAIN+")) {
 	if (training) {
 	  help_show(helpptr, "+Q");
-/* p2c: log.text, line 19437:
- * Warning: Symbol 'HELP_SHOW' is not defined [221] */
 	}
 	clearfunc();
       } else if (!strcmp(gg.func, "TRAIN-")) {
 	if (training) {
 	  help_show(helpptr, "-Q");
-/* p2c: log.text, line 19443:
- * Warning: Symbol 'HELP_SHOW' is not defined [221] */
 	}
 	clearfunc();
       } else if (!strcmp(gg.func, "REFRESH")) {
@@ -20726,9 +20545,7 @@ static void initmacros()
   definemacro('x', "EXAMINE");
   definemacro('y', "YARDSTICK");
   definemacro('Z', "EXIT *");
-/* p2c: log.text, line 19589: Note: Character >= 128 encountered [281] */
   definemacro(250, "REFRESH");
-/* p2c: log.text, line 19590: Note: Character >= 128 encountered [281] */
   definemacro(251, "RESIZE");
 }
 
@@ -21068,8 +20885,7 @@ struct LOC_initialize *LINK;
 	  if (*txbuf == '\0')
 	    continue;
 	  LINK->cmdbuf[strlen(LINK->cmdbuf) - 1] = '\0';
-/* p2c: log.text, line 19956:
- * Note: Suspicious mixture of sizes in NA_NEW [173] */
+/* p2c: Note: Suspicious mixture of sizes in NA_NEW */
 	  cnfp = (cnfrec *)Malloc(sizeof(cnfrec));
           cnfp->next = NULL;
 	  if (LINK->cnflast == NULL)
@@ -21585,7 +21401,6 @@ static void initialize()
 	  gatesname[k] = NULL;
 	}
       RECOVER2(try35,_Ltry35);
-/* p2c: log.text, line 20361: Note: OPEN does not specify a name [181] */
 	if (P_escapecode == -20)
 	  _Escape(P_escapecode);
 	beginfatal(&V);
@@ -21600,12 +21415,12 @@ static void initialize()
     endfatal(&V);
   }
   index_ = (char(*)[9])Malloc(idxsize * 10L);
-/* p2c: log.text, line 20391: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
   indexfile = (uchar *)Malloc(idxsize);
   indexoffset = (short *)Malloc(idxsize * sizeof(short));
-/* p2c: log.text, line 20393: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
   indexgroup = (uchar *)Malloc(idxsize);
-/* p2c: log.text, line 20394: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
   loadedgates = (uchar *)Malloc((idxsize + 9L) / 8);
   FORLIM = idxsize;
   for (i = 0; i < FORLIM; i++)
@@ -21626,7 +21441,6 @@ static void initialize()
 	  ggroup[i] = 0;
 	  for (V.j = 1; V.j <= 8; V.j++) {
 	    if ((gname[i][V.j - 1] & (~127)) != 0) {
-/* p2c: log.text, line 20412: Note: Character >= 128 encountered [281] */
 	      ggroup[i] = V.j;
 	      gname[i][V.j - 1] = (char)((uchar)gname[i][V.j - 1] - 128);
 	    }

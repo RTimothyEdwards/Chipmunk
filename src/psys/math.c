@@ -1,7 +1,4 @@
 /* Output from P2C, the Pascal-to-C translator */
-/* p2c: math.text, line 17: Note: Overflow checking is OFF */
-/* p2c: math.text, line 17: Note: Range checking is OFF */
-/* p2c: math.text, line 17: Note: Stack checking is OFF */
 /* From input file "math.text" */
 
 
@@ -886,8 +883,7 @@ double minv, maxv;
     expon = strtol(buf + i, &STR1, 10);
     j = STR1 - buf + 1;
     buf[i - 1] = '\0';
-/* p2c: math.text, line 1013:
- * Note: Modification of string length may translate incorrectly */
+/* p2c: Note: Modification of string length may translate incorrectly */
     if (expon < 0)
       wid--;
     if (labs(expon) >= 10) {
@@ -917,8 +913,7 @@ double minv, maxv;
     maxlen = P_imax2(pwid, i);
     carry = (buf[maxlen] >= '5');
     buf[maxlen] = '\0';
-/* p2c: math.text, line 1039:
- * Note: Modification of string length may translate incorrectly */
+/* p2c: Note: Modification of string length may translate incorrectly */
     while (carry && maxlen >= 1) {
       if (buf[maxlen - 1] == '.') {
 	maxlen--;
@@ -1576,7 +1571,6 @@ boolean *minus;
   val = (xx - 0.5) * log(val) - val +
 	log(stp * (1 + c1_ / xx + c2_ / (xx + 1) + c3 / (xx + 2) +
 		   c4 / (xx + 3) + c5 / (xx + 4) + c6 / (xx + 5)));
-/* p2c: math.text, line 1698: Note: Line breaker spent 1.0+0.33 seconds, 1807 tries on line 1578 */
   switch (form) {
 
   case 0:
@@ -2087,7 +2081,6 @@ ma_complex a;
   else
     return (ma_cmul(ma_cmI, ma_cln(ma_cadd(a,
 		  ma_cmul(ma_cI, ma_csqrt(ma_csub(ma_c1, ma_csqr(a))))))));
-/* p2c: math.text, line 2108: Note: Line breaker spent 1.5 seconds, 2231 tries on line 2089 */
 }
 
 
@@ -2467,7 +2460,6 @@ char *buf_;
     _Escape(-10);
   return c;
 }
-/* p2c: math.text, line 2477: Note: Range checking is ON */
 
 
 

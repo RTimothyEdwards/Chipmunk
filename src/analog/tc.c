@@ -1053,8 +1053,6 @@ Analog_32_action *act;
 	 dBlendVtop2dVset, dBlendVtop2dV2, Itop2, dItop2Temp1, dItop2Temp2,
 	 dItop2dVout, dItop2dVset, dItop2dV2, Ihigh, dIhighTemp, dIhighdV1,
 	 dIhighdV2, dIhighdVout, dIhighdVset;
-/* p2c: stdlib.text, line 4982: 
- * Note: Line breaker spent 2.0 seconds, 5000 tries on line 1035 [251] */
   Deltasign Sign;
   double ResPositive, ResNegative, dResPositivedVout, dResNegativedVout,
 	 IresTempPos, IresTempNeg, Ires, dIresTemp, dIresdV1, dIresdV2,
@@ -1065,8 +1063,6 @@ Analog_32_action *act;
 	 ExpoVlow2Temp, BlendVlow2, InvBlendVlow2, dBlendVlow2dVout,
 	 Ilow2Temp1, Ilow2Temp2, Ilow2Temp3, Ilow2, dIlow2dVout, Delta1,
 	 Delta2, Delta3, Delta4, Itop2Temp1, Itop2Temp2, Itop2Temp3;
-/* p2c: stdlib.text, line 4982: 
- * Note: Line breaker spent 2.0 seconds, 5000 tries on line 1047 [251] */
   log_grec *inst;
   AnaMatRec *mat;
 
@@ -1937,8 +1933,6 @@ Analog_32_action *act;
 	 dBlendVtop2dVout, dBlendVtop2dVset, Itop2, dItop2Temp1, dItop2Temp2,
 	 dItop2dVout, dItop2dVset, Ihigh, dIhighTemp, dIhighdV1, dIhighdV2,
 	 dIhighdVout, dIhighdVset;
-/* p2c: stdlib.text, line 5669: 
- * Note: Line breaker spent 2.0 seconds, 5000 tries on line 1919 [251] */
   Deltasign Sign;
   double Ires, dIresdVout, TCRes, dTCTemp, dTCResdV1, dTCResdV2, dTCResdVout,
 	 Delta1, Delta2, Delta3, Delta4, Itop2Temp1, Itop2Temp2, Itop2Temp3,

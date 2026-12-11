@@ -782,8 +782,7 @@ plot_devrec *rec;
   case plot_act_color:
     dostroke(&V);
     *V.s = '\0';
-/* p2c: plot.text, line 663:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
     writereal((rec->x1 - 1) % 6 / 6.0, &V);
     strcat(V.s, "G");
     plot_out(V.s);
@@ -1385,8 +1384,7 @@ char *title_;
     i--;
   if (i > 0) {
     title[i - 1] = '\0';
-/* p2c: plot.text, line 1186:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   }
   if (*title != '\0')
     strcpy(ff_title, title);
@@ -1636,8 +1634,7 @@ char *fn_;
   strcpy(fn, fn_);
   if (*fn == '\0') {
     sprintf(fn, "plot%ld.ps", timers_sysclock() % 1000);
-/* p2c: plot.text, line 1418:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
   }
   newci_fixfname(fn, "ps", "");
   plot_initgen_fast(fn);
@@ -1809,8 +1806,7 @@ double vel;
   i = strlen(s) + 1;
   s[i - 1] = '\0';
   sprintf(STR3, "VS%s;", strcpy(STR1, strltrim(s)));
-/* p2c: plot.text, line 1572:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   plot_out(STR3);
 }
 
@@ -2500,9 +2496,9 @@ long pat;
     return;
   defpen();
   pattern(pat);
-/* p2c: plot.text, line 2219: Note: Call to NA_ALLOC [501] */
+/* p2c: Note: Call to NA_ALLOC */
   na_alloc(xxptr, n * sizeof(long));
-/* p2c: plot.text, line 2220: Note: Call to NA_ALLOC [501] */
+/* p2c: Note: Call to NA_ALLOC */
   na_alloc(yyptr, n * sizeof(long));
   for (i = 0; i < n; i++)
     plot_xform(x[i], y[i], &xx[i], &yy[i]);
@@ -2669,7 +2665,6 @@ long *which_;
 	goto _Ltry3;
       }
       if (f != NULL) {
-/* p2c: plot.text, line 2335: Note: OPEN does not specify a name [181] */
 	rewind(f);
       } else
 	f = tmpfile();
@@ -2687,7 +2682,7 @@ long *which_;
     ENDTRY(try3);
     if (failed)
       continue;
-/* p2c: plot.text, line 2344: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
     loadme = (chardesc *)Malloc(4L);   /*dummy address*/
     fread(STR1, sizeof(int32), 1, f);
     ver = (long)getintsw(STR1);
@@ -2714,10 +2709,9 @@ long *which_;
       Free(oldix);
     }
     offset = oldnc;
-/* p2c: plot.text, line 2367: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
     fix = (_REC_findexarr *)Malloc(newnc * sizeof(_REC_findexarr));
-/* p2c: plot.text, line 2368:
- * Note: Can't interpret size in FREADBYTES [174] */
+/* p2c: Note: Can't interpret size in FREADBYTES */
     for (i=0;i<newnc;i++) {
      fread(STR1, 4, 1, f);
      fix[i].ptr = (long)getintsw(STR1);
@@ -2737,10 +2731,9 @@ long *which_;
     fseek(f, ftp - 1, 0);
     fread(STR1, 2, 1, f);
     nf = getshortsw(STR1);
-/* p2c: plot.text, line 2378: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
     fft = (fontdesc *)Malloc(nf * sizeof(fontdesc));
-/* p2c: plot.text, line 2379:
- * Note: Can't interpret size in FREADBYTES [174] */
+/* p2c: Note: Can't interpret size in FREADBYTES */
     if (bigendian)
       {
 	for (i=0;i<nf;i++) {
@@ -2774,7 +2767,6 @@ long *which_;
 	ft->attr = fft[i].attr;
 	for (TEMP = '\0'; TEMP <= 255; TEMP++) {
 	  ch = TEMP;
-/* p2c: plot.text, line 2392: Note: Character >= 128 encountered [281] */
 	  ft->arr[ch] = -1;
 	}
 	fseek(f, fft[i].ptr - 1, 0);
@@ -2787,8 +2779,7 @@ long *which_;
 	  ft->arr[cd.ch] = cd.num + offset;
 	  ix[cd.num + offset - 1] = loadme;
 	}
-/* p2c: plot.text, line 2397:
- * Note: Can't interpret size in FREADBYTES [174] */
+/* p2c: Note: Can't interpret size in FREADBYTES */
 	ft1 = plot_fontbase->next;
 	while (ft1 != NULL && ft1->num != ft->num)
 	  ft1 = ft1->next;
@@ -2808,10 +2799,9 @@ long *which_;
       fseek(f, nmp - 1, 0);
       fread(STR1, 2, 1, f);
       nn = getshortsw(STR1);
-/* p2c: plot.text, line 2420: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
       fnm = (fname *)Malloc(nn * sizeof(fname));
-/* p2c: plot.text, line 2421:
- * Note: Can't interpret size in FREADBYTES [174] */
+/* p2c: Note: Can't interpret size in FREADBYTES */
       for (i=0;i<nn;i++) {
              fread(fnm[i].nam,8,1,f); /* read chars */
              fread(STR1, 2, 1, f);
@@ -2848,10 +2838,9 @@ long *which_;
        fseek(f, p2 - 1, 0);
        p = p2;
 	}
-/* p2c: plot.text, line 2455: Note: Can't interpret size in NA_NEW [174] */
+/* p2c: Note: Can't interpret size in NA_NEW */
 	ix[i + offset] = (chardesc *)Malloc(sizeof(point)*fix[i].siz+1);
-/* p2c: plot.text, line 2456:
- * Note: Can't interpret size in FREADBYTES [174] */
+/* p2c: Note: Can't interpret size in FREADBYTES */
 
 	/* readchardesc(fileno(f),(chardesc *)ix[i+offset],fix[i].siz); */
 	/* code below replaces above commented-out line */

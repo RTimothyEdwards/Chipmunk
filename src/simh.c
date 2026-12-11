@@ -785,7 +785,6 @@ struct LOC_dumptree *LINK;
   while (ip != NULL) {
     if (ip == LINK->iphigh) {
       putc(140, LINK->f);
-/* p2c: logsimh.text, line 707: Note: Character >= 128 encountered [281] */
     }
     strcpy(LINK->buf, instrops_NAMES[(long)ip->opcode]);
     LINK->i = strlen(LINK->buf) + 1;
@@ -824,7 +823,6 @@ struct LOC_dumptree *LINK;
     }
     if (ip == LINK->iphigh)
       putc(136, LINK->f);
-/* p2c: logsimh.text, line 746: Note: Character >= 128 encountered [281] */
     ip = ip->next;
   }
 }
@@ -898,7 +896,6 @@ struct LOC_parseterm *LINK;
   long Result;
 
   if (LINK->LINK->proc[LINK->LINK->pc - 1] < 128) {
-/* p2c: logsimh.text, line 802: Note: Character >= 128 encountered [281] */
     Result = LINK->LINK->proc[LINK->LINK->pc - 1] - 64;
     LINK->LINK->pc++;
   } else {
@@ -937,8 +934,7 @@ struct LOC_parseterm *LINK;
 
   s[LINK->LINK->proc[LINK->LINK->pc - 1] - 32] = '\0';
   FORLIM = strlen(s);
-/* p2c: logsimh.text, line 832:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   for (i = 0; i < FORLIM; i++)
     s[i] = LINK->LINK->proc[LINK->LINK->pc + i];
   LINK->done = false;
@@ -1401,12 +1397,9 @@ struct LOC_compilepage *LINK;
     case 29:   /*pull-up or pull-down*/
       pc++;
       if (proc[pc - 1] == 176) {
-/* p2c: logsimh.text, line 1244: Note: Character >= 128 encountered [281] */
 	(*pindata)[proc[pc]].isoutput = true;
 	pc += 2;
       } else if (proc[pc - 1] >= 192 && proc[pc - 1] <= 223) {
-/* p2c: logsimh.text, line 1249: Note: Character >= 128 encountered [281] */
-/* p2c: logsimh.text, line 1249: Note: Character >= 128 encountered [281] */
 	(*pindata)[proc[pc - 1] & 31].isoutput = true;
 	pc++;
       }
@@ -1421,7 +1414,6 @@ struct LOC_compilepage *LINK;
     case 171:
     case 172:
       pc += (proc[pc] >= 128) + 2;
-/* p2c: logsimh.text, line 1256: Note: Character >= 128 encountered [281] */
       break;
 
     case 18:
@@ -1788,8 +1780,6 @@ struct LOC_compilepage *LINK;
 	    ((1L << ((long)op_pineq)) | (1L << ((long)op_pinoc)) |
 	     (1L << ((long)op_vareq)) | (1L << ((long)op_pin)) |
 	     (1L << ((long)op_pinref)) | (1L << ((long)op_var)))) != 0)
-/* p2c: logsimh.text, line 3879: Note:
- * Line breaker spent 4.0+1.00 seconds, 5000 tries on line 1761 [251] */
     return false;
   else if (!cmptrees(ip1->arg1, ip2->arg1, LINK))
     return false;

@@ -167,8 +167,6 @@ typedef struct na_strlistrec {
 
 
 
-/* p2c: newasm.imp, line 161:
- * Note: Absolute-addressed variable P_nil2 was generated [116] */
 extern void * *P_nil2;
 
 

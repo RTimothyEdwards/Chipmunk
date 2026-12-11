@@ -808,8 +808,6 @@ Analog_32_action *act;
 	 dBlendDeldVout_IsetHigh_ResVoutHigh,
 	 dBlendDeldVout_Isetlow_ResVoutLow, IoutRes, dIoutResdVin,
 	 dIoutResdVout, dIoutResdVlow, dIoutResdVhigh;
-/* p2c: stdlib.text, line 3079: Note:
- * Line breaker spent 2.0+1.00 seconds, 5000 tries on line 790 [251] */
   log_grec *inst;
   AnaMatRec *mat;
 
@@ -1200,8 +1198,6 @@ Analog_32_action *act;
       HresVar->TauVhigh * (DeltaVin - VPinHigh + VMemHigh) +
       HresVar->TauVlow * (DeltaVin - VPinLow + VMemLow) +
       HresVar->TauVdiff * (DeltaVin - VPinOut + VMemOut) + act->Iin;
-/* p2c: stdlib.text, line 3079: 
- * Note: Line breaker spent 3.0 seconds, 5000 tries on line 1182 [251] */
     AnaCapIin(act);   /*Add nodal capacitance*/
     break;
     /*Allows internal variable access*/

@@ -244,8 +244,6 @@ Analog_32_action *act;
 	       sin(6.2831853 * (inst->attr[N_sFreq - 1].r *
 				(Ftime - inst->attr[N_sDelay - 1].r) +
 				inst->attr[N_sPhase - 1].r / 360));
-/* p2c: tools.text, line 4796: Note:
- * Line breaker spent 2.0+1.00 seconds, 5000 tries on line 224 [251] */
     break;
   }
   Th = VPin2 - VPin1 + inst->attr[N_Crowbar - 1].r;
@@ -334,8 +332,6 @@ Analog_32_action *act;
 		 sin(6.2831853 * (gate->attr[N_sFreq - 1].r *
 				  (Ftime - gate->attr[N_sDelay - 1].r) +
 				  gate->attr[N_sPhase - 1].r / 360));
-/* p2c: tools.text, line 4796: Note:
- * Line breaker spent 3.0+1.00 seconds, 5000 tries on line 314 [251] */
       break;
     }
     Th = Vpin2 - VPin1 + gate->attr[N_Crowbar - 1].r;
@@ -373,8 +369,6 @@ Analog_32_action *act;
 		 sin(6.2831853 * (gate->attr[N_sFreq - 1].r *
 				  (Ftime - gate->attr[N_sDelay - 1].r) +
 				  gate->attr[N_sPhase - 1].r / 360));
-/* p2c: tools.text, line 4796: 
- * Note: Line breaker spent 3.0 seconds, 5000 tries on line 353 [251] */
       break;
     }
     Th = Vpin2 - VPin1 + gate->attr[N_Crowbar - 1].r;

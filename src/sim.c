@@ -671,8 +671,6 @@ log_16_action *act;
 	    ((long)actgate->info > 0 ||
 	     (pin2->v != log_zero &&
 	      (((unsigned long)actgate->vars) & (1L << 2)) == 0))) {
-/* p2c: logsim.text, line 599: 
- * Note: Line breaker spent 2.0 seconds, 5000 tries on line 650 [251] */
 	  tx = 0;
 	  ty = 0;
 	  (*lact->hook.xform)(lact->actgate, &tx, &ty);
@@ -697,8 +695,7 @@ log_16_action *act;
 	    m_color((long)scopecolor);
 	  m_drawline((long)tx, ty + 4L, tx + 2L, ty + 4L);
 	  actgate->info = (na_long)(((long)actgate->info + 1) % 13);
-/* p2c: logsim.text, line 566:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
 	  tx = 0;
 	  ty = 0;
 	  (*lact->hook.xform)(lact->actgate, &tx, &ty);
@@ -779,8 +776,6 @@ log_16_action *act_;
 	((((unsigned long)actgate->vars) & (1L << 8)) != 0) ||
 	((((unsigned long)actgate->vars) & (1L << 5)) != 0) !=
 	((((unsigned long)actgate->vars) & (1L << 9)) != 0)) {
-/* p2c: logsim.text, line 694: 
- * Note: Line breaker spent 3.0 seconds, 5000 tries on line 758 [251] */
       actgate->vars = (na_long)(((unsigned long)actgate->vars) | (1L << 0));
       TEMP = ((((unsigned long)actgate->vars) & (1L << 2)) != 0);
       actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 6)));
@@ -1348,13 +1343,10 @@ log_actionkinds action;
   long i;
   char s[33];
 
-/* p2c: logsim.text, line 1069: Note:
- * Line breaker spent 0.0+2.00 seconds, 5000 tries on line 1304 [251] */
   strcpy(s, log_actionkinds_NAMES[(long)action]);
   i = strlen(s) + 1;
   s[i - 1] = '\0';
-/* p2c: logsim.text, line 1070:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   return strcpy(Result, s);
 }
 
@@ -1454,8 +1446,7 @@ struct LOC_Log_16_proc *LINK;
   pc += 2;
   len = krec->proc[pc - 1] - 128;
   procname[len] = '\0';
-/* p2c: logsim.text, line 1155:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   for (i = 0; i < len; i++)
     procname[i] = krec->proc[pc + i];
   LINK->ki->hasproc = newci_findprocedure(procname,

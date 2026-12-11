@@ -34,8 +34,6 @@ static const typetab types = {
   ne_string, ne_integer, ne_real, ne_string, ne_integer, ne_integer, ne_real,
   ne_real, ne_integer, ne_real, ne_real, ne_real, ne_real, ne_real, ne_real,
   ne_real, ne_real
-/* p2c: numex.text, line 259: 
- * Note: Line breaker spent 3.0 seconds, 5000 tries on line 37 [251] */
 };
 
 
@@ -64,8 +62,7 @@ typedef struct opersymrec {
   char name;
   uchar lprec, rprec;
   unsigned iop : 7, rop : 7, sop : 7;
-/* p2c: numex.text, line 302:
- * Note: Field width for IOP assumes enum ne_opkind has 76 elements [105] */
+/* p2c: Note: Field width for IOP assumes enum ne_opkind has 76 elements */
 } opersymrec;
 
 typedef opersymrec opersymtab[numopersyms];
@@ -139,8 +136,7 @@ ne_desc *desc;
   if (*i <= j)
     return false;
   buf[*i - j] = '\0';
-/* p2c: numex.text, line 394:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   memmove((void *)buf, (void *)(&s[j - 1]), *i - j);
   *r = strtod(buf, &STR1);
   j = STR1 - buf + 1;
@@ -156,8 +152,7 @@ ne_desc *desc;
   strupper(buf, buf);
   if (strends(buf, strupper(STR2, desc->units))) {
     buf[strlen(buf) - strlen(desc->units)] = '\0';
-/* p2c: numex.text, line 418:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   }
   if (*buf == '\0')
     return Result;
@@ -210,8 +205,7 @@ ne_desc *desc;
   long i;
   char STR1[256];
 
-/* p2c: numex.text, line 475:
- * Note: Null character at end of sprintf control string [148] */
+/* p2c: Note: Null character at end of sprintf control string */
   strcpy(s, s_);
   strcpy(STR1, s);
   strcpy(s, STR1);
@@ -345,10 +339,8 @@ ne_nexrec **nex;
 long nargs;
 ne_opkind op;
 {
-/* p2c: numex.text, line 580:
- * Note: No SpecialSizeOf form known for NE_NEXREC.1 [187] */
-/* p2c: numex.text, line 580:
- * Note: Suspicious mixture of sizes in NA_NEW [173] */
+/* p2c: Note: No SpecialSizeOf form known for NE_NEXREC.1 */
+/* p2c: Note: Suspicious mixture of sizes in NA_NEW */
   *nex = (ne_nexrec *)Malloc(sizeof(ne_nexrec) + nargs * 4);
   (*nex)->nargs = nargs;
   (*nex)->op = (unsigned)op;
@@ -358,8 +350,7 @@ ne_opkind op;
 static void disposenexrec(nex)
 ne_nexrec **nex;
 {
-/* p2c: numex.text, line 588:
- * Note: No SpecialSizeOf form known for NE_NEXREC.1 [187] */
+/* p2c: Note: No SpecialSizeOf form known for NE_NEXREC.1 */
   Free(*nex);
 }
 
@@ -489,16 +480,13 @@ ne_nexrec *nex;
 
   case ne_error:
     printf("error(%s)", ne_errorkind_NAMES[nex->err]);
-/* p2c: numex.text, line 678: Note:
- * Line breaker spent 0.0+2.00 seconds, 5000 tries on line 407 [251] */
     break;
 
   default:
     strcpy(buf, ne_opkind_NAMES[(long)op]);
     i = strlen(buf) + 1;
     buf[i - 1] = '\0';
-/* p2c: numex.text, line 679:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
     strcpy(buf, buf + 3);
     fputs(strlower(STR1, buf), stdout);
     break;
@@ -976,8 +964,7 @@ struct LOC_optimize *LINK;
   case ne_imod:
     if ((ne_opkind)nex2->p1->op == ne_ic &&
 	(ne_opkind)nex2->p2->op == ne_ic) {
-/* p2c: numex.text, line 991:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
       collapseint(nex2->p1->i % nex2->p2->i, &V);
     }
     break;
@@ -1166,8 +1153,7 @@ struct LOC_optimize *LINK;
   case ne_lsh:
     if ((ne_opkind)nex2->p1->op == ne_ic &&
 	(ne_opkind)nex2->p2->op == ne_ic) {
-/* p2c: numex.text, line 1086:
- * Note: Assuming count for NA_ASL is positive [504] */
+/* p2c: Note: Assuming count for NA_ASL is positive */
       collapseint(nex2->p1->i << nex2->p2->i, &V);
     } else if (((ne_opkind)nex2->p1->op == ne_ic &&
 		nex2->p1->i == 0) ||
@@ -1179,10 +1165,8 @@ struct LOC_optimize *LINK;
   case ne_rsh:
     if ((ne_opkind)nex2->p1->op == ne_ic &&
 	(ne_opkind)nex2->p2->op == ne_ic) {
-/* p2c: numex.text, line 1092:
- * Note: Assuming count for NA_ASL is negative [504] */
-/* p2c: numex.text, line 1092:
- * Note: Assuming >> is an arithmetic shift [505] */
+/* p2c: Note: Assuming count for NA_ASL is negative */
+/* p2c: Note: Assuming >> is an arithmetic shift */
       collapseint(nex2->p1->i >> nex2->p2->i, &V);
     } else if (((ne_opkind)nex2->p1->op == ne_ic &&
 		nex2->p1->i == 0) ||
@@ -1631,7 +1615,6 @@ struct LOC_expr *LINK;
       value = l1->value;
     } else {
       kind = 255;
-/* p2c: numex.text, line 1448: Note: Character >= 128 encountered [281] */
     }
     switch (kind) {
 
@@ -1696,7 +1679,7 @@ struct LOC_expr *LINK;
     case ne_kind_realfunc:
     case ne_kind_strfunc:
       fp = (ne_functionrec *)value;
-/* p2c: numex.text, line 1510: Note: Call to NA_ALLOC [501] */
+/* p2c: Note: Call to NA_ALLOC */
       tryalloc = (void * *)(&args); /*G. Liu + */
       /* na_alloc(&args, fp->maxargs * sizeof(ne_nexrec *));*/
       na_alloc(tryalloc,fp->maxargs *sizeof(ne_nexrec *));  /* G. Liu + */
@@ -2107,8 +2090,7 @@ ne_desc *desc;
     return;
   }
   len = strlen(ex);
-/* p2c: numex.text, line 1913:
- * Note: Null character at end of sprintf control string [148] */
+/* p2c: Note: Null character at end of sprintf control string */
   strcpy(STR1, ex);
   strcpy(ex, STR1);
   endp = 1;
@@ -2143,8 +2125,7 @@ struct LOC_ne_uncompile *LINK;
   long i;
 
   i = strlen(LINK->ex) + strlen(s) - 255;
-/* p2c: numex.text, line 1940:
- * Note: STRMAX of "ex" wants VarStrings=1 [151] */
+/* p2c: Note: STRMAX of "ex" wants VarStrings=1 */
   if (i < 1) {
     strcat(LINK->ex, s);
     return;
@@ -2162,8 +2143,7 @@ struct LOC_ne_uncompile *LINK;
     sprintf(LINK->ex + strlen(LINK->ex), "%c", ch);
   else
     LINK->desc->error = (unsigned)ne_strlong;
-/* p2c: numex.text, line 1953:
- * Note: STRMAX of "ex" wants VarStrings=1 [151] */
+/* p2c: Note: STRMAX of "ex" wants VarStrings=1 */
 }
 
 static void appenderrname(nex, LINK)
@@ -2177,8 +2157,7 @@ struct LOC_ne_uncompile *LINK;
   strcpy(buf, ne_errorkind_NAMES[nex->err]);
   i = strlen(buf) + 1;
   buf[i - 1] = '\0';
-/* p2c: numex.text, line 1966:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   strcpy(buf, buf + 3);
   append(strlower(STR1, buf), LINK);
 }
@@ -2512,7 +2491,7 @@ ne_nexrec *nex;
   char buf[256];
   long FORLIM;
 
-/* p2c: numex.text, line 2201: Note: Call to NA_OUTERALLOC [502] */
+/* p2c: Note: Call to NA_OUTERALLOC */
   na_outeralloc((void * *)(&ne_argarray), nex->nargs * 8L, (long)framesize);
   FORLIM = nex->nargs;
   for (i = 0; i < FORLIM; i++) {
@@ -2533,7 +2512,7 @@ ne_nexrec *nex;
 
       case ne_string:
 	ne_seval(buf, nex->pvals[i]);
-/* p2c: numex.text, line 2215: Note: Call to NA_OUTERALLOC [502] */
+/* p2c: Note: Call to NA_OUTERALLOC */
 	na_outeralloc((void * *)(&ne_argarray[i].sp1), strlen(buf) + 1L,
 		      (long)framesize);
 	strcpy(ne_argarray[i].sp1, buf);
@@ -2646,8 +2625,7 @@ ne_nexrec *nex;
 
   case ne_imod:
     Result = ne_ieval(nex->p1) % ne_ieval(nex->p2);
-/* p2c: numex.text, line 2289:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
     break;
 
   case ne_rbool:
@@ -2766,16 +2744,13 @@ ne_nexrec *nex;
 
   case ne_lsh:
     Result = ne_ieval(nex->p1) << ne_ieval(nex->p2);
-/* p2c: numex.text, line 2351:
- * Note: Assuming count for NA_ASL is positive [504] */
+/* p2c: Note: Assuming count for NA_ASL is positive */
     break;
 
   case ne_rsh:
     Result = ne_ieval(nex->p1) >> ne_ieval(nex->p2);
-/* p2c: numex.text, line 2353:
- * Note: Assuming count for NA_ASL is negative [504] */
-/* p2c: numex.text, line 2353:
- * Note: Assuming >> is an arithmetic shift [505] */
+/* p2c: Note: Assuming count for NA_ASL is negative */
+/* p2c: Note: Assuming >> is an arithmetic shift */
     break;
 
   case ne_lnot:
@@ -3405,10 +3380,8 @@ ne_datatype *args;
 {
   long i;
 
-/* p2c: numex.text, line 2837:
- * Note: No SpecialSizeOf form known for NE_FUNCTIONREC.1 [187] */
-/* p2c: numex.text, line 2837:
- * Note: Suspicious mixture of sizes in NA_NEW [173] */
+/* p2c: Note: No SpecialSizeOf form known for NE_FUNCTIONREC.1 */
+/* p2c: Note: Suspicious mixture of sizes in NA_NEW */
   *fp = (ne_functionrec *)Malloc(sizeof(ne_functionrec) + nargs * 2);
   (*fp)->nargs = nargs;
   for (i = 0; i < nargs; i++)
@@ -3636,8 +3609,7 @@ na_strlist *sym;
   case ne_kind_realfunc:
   case ne_kind_strfunc:
     fp = (ne_functionrec *)sym->value;
-/* p2c: numex.text, line 3026:
- * Note: No SpecialSizeOf form known for NE_FUNCTIONREC.1 [187] */
+/* p2c: Note: No SpecialSizeOf form known for NE_FUNCTIONREC.1 */
     Free(fp);
     break;
   }

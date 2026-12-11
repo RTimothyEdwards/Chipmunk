@@ -131,7 +131,6 @@ struct LOC_compile *link;
   if (flag)
     strcat(s, "\377");
   sprintf(rval, "%c%s", (char)(strlen(s) / 2), s);
-/* p2c: regex.text, line 140: Note: Character >= 128 encountered [281] */
   return rval;
 }
 
@@ -297,8 +296,6 @@ struct LOC_expr *link;
 	  link->link->ex[link->link->i - 1] == ' ') &&
 	 (link->link->ex[link->link->i - 1] != link->link->chars[right_paren - 1] ||
 	  !parenflag)) {
-/* p2c: regex.text, line 344: 
- * Note: Line breaker spent 1.0 seconds, 5000 tries on line 299 [251] */
     notflag = false;
     while (link->link->i <= strlen(link->link->ex) &&
 	   link->link->ex[link->link->i - 1] == link->link->chars[qnot - 1] &&
@@ -320,8 +317,6 @@ struct LOC_expr *link;
 	    link->link->ex[link->link->i - 1] == link->link->chars[occur - 1] ||
 	    link->link->ex[link->link->i - 1] == link->link->chars[some - 1] ||
 	    link->link->ex[link->link->i - 1] == link->link->chars[count - 1])) {
-/* p2c: regex.text, line 344: 
- * Note: Line breaker spent 3.0 seconds, 5000 tries on line 322 [251] */
       ch = link->link->ex[link->link->i - 1];
       link->link->i++;
       if (ch == link->link->chars[kleene - 1]) {
@@ -435,7 +430,6 @@ char ch;
 {
   if (ch > ' ' && (ch & (~127)) == 0) {
     sprintf(rval, "%c", ch);
-/* p2c: regex.text, line 370: Note: Character >= 128 encountered [281] */
     return rval;
   } else if (ch == ' ')
     return strcpy(rval, "sp");
@@ -564,8 +558,6 @@ char *rex;
     i++;
   }
 }
-/* p2c: regex.text, line 731: Note: Range checking is ON [216] */
-/* p2c: regex.text, line 732: Note: Overflow checking is ON [219] */
 
 
 /* Local variables for compare: */
@@ -579,8 +571,6 @@ struct LOC_compare {
 
 static boolean comp (struct LOC_compare *link);
 
-/* p2c: regex.text, line 462: Note: Range checking is OFF [216] */
-/* p2c: regex.text, line 463: Note: Overflow checking is OFF [219] */
 
 static void skiprex(rex, link)
 char *rex;

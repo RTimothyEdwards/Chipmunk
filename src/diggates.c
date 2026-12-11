@@ -220,8 +220,7 @@ struct LOC_Log_mygates_sram8k *LINK;
 	  LINK->ram[index_] = strtol(strpart(STR3, buf, 6, 7), NULL, 16);
 	  strcpy(buf, buf + 2);
 	  index_ = (index_ + 1) % (ramsize + 1);
-/* p2c: diggates.text, line 160:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
 	}
       }
       if (textfile != NULL)
@@ -608,7 +607,6 @@ struct LOC_Log_mygates_ascdisp *LINK;
   }
   if ((ch & (~127)) != 0)
     return;
-/* p2c: diggates.text, line 472: Note: Character >= 128 encountered [281] */
   dip->scrn[dip->ypos][dip->xpos] = ch;
   dip->xpos++;
   if (dip->xpos >= width_) {
@@ -704,8 +702,7 @@ log_16_action *act_;
 
 #define map             "1234567890-=qwertyuiop[]asdfghjkl;'\015zxcvbnm,./ \b            "
 #define map_s           "!@#$%^&*()_+QWERTYUIOP{}ASDFGHJKL:\"\015ZXCVBNM<>? \177            "
-/* p2c: diggates.text, line 569: 
- * Warning: Multi-element string constructors not yet supported [136] */
+/* p2c: Warning: Multi-element string constructors not yet supported */
 #define map_c           "12345\036789\0\037\036\021\027\005\022\024\031\025\t\017\020\033\035\001\023\004\006\007\b\n\013\f~`\015"
 
 

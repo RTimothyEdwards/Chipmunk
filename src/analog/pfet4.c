@@ -99,8 +99,6 @@ Analog_32_action *act;
 	 Vdg_InvBlendVdg_dBlendVdsdS, InvBlendVsg_BlendVds,
 	 Vsg_BlendVds_dBlendVsgdG, Vds_dTanch_Temp3_Itotal, F_dTanch_Itotal,
 	 dSaturatedD_Itotal, dSaturatedG_Itotal, dSaturatedS_Itotal;
-/* p2c: gates.text, line 998: 
- * Note: Line breaker spent 3.0+1.00 seconds, 5000 tries on line 79 [251] */
   log_grec *inst;
   AnaMatRec *mat;
 

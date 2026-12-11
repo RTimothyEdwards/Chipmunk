@@ -448,26 +448,22 @@ log_action *act_;
 	    case attr_clock:
 	      i1 = timeattr[i].i / 3600;
 	      V.x = timeattr[i].i % 3600;
-/* p2c: logcom.text, line 328:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
 	      i2 = V.x / 60;
 	      i3 = V.x % 60;
 	      sprintf(STR3, "%02d:%02d:%02d", i1, i2, i3);
-/* p2c: logcom.text, line 330:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
 	      strcpy(timeattr[i].disp, STR3);
 	      break;
 
 	    case attr_watch:
 	      i1 = timeattr[i].i / 6000;
 	      V.x = timeattr[i].i % 6000;
-/* p2c: logcom.text, line 338:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
 	      i2 = V.x / 100;
 	      i3 = V.x % 100;
 	      sprintf(STR2, "%02d:%02d.%02d", i1, i2, i3);
-/* p2c: logcom.text, line 340:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
 	      strcpy(timeattr[i].disp, STR2);
 	      break;
 	    }

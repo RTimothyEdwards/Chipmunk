@@ -19,7 +19,6 @@
 
 
 #define plot_numscreenpens 8
-/* p2c: Note: Character >= 128 encountered (from plot.imp, line 43) */
 
 
 

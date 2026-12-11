@@ -614,8 +614,7 @@ struct LOC_Log_lplot_proc *LINK;
     i = strposc(fn, '*', 1L);
     if (i != 0 && strpos2(fn, "*:", 1) != i) {
       strcpy(fn + i - 1, fn + i);
-/* p2c: lplot.text, line 494:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
       sprintf(STR2, "%s%ld%s",
 	      P_citinfo->username, timers_sysclock() % 10000, fn + i - 1);
       strcpy(fn + i - 1, STR2);
@@ -841,7 +840,6 @@ struct LOC_Log_lplot_proc *LINK;
   while (V.i <= strlen(V.s)) {
     ch = V.s[V.i - 1];
     if (ch >= 128) {
-/* p2c: lplot.text, line 649: Note: Character >= 128 encountered [281] */
       if (*LINK->prefstr == '\0') {
 	strcpy(V.s + V.i - 1, V.s + V.i);
 	V.i--;
@@ -1122,8 +1120,7 @@ struct LOC_plotfile *LINK;
 	    nodename(STR1, num / 26 - 1, LINK),
 	    nodename(STR2, num % 26, LINK));
     return Result;
-/* p2c: lplot.text, line 923:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
   }
 }
 
@@ -1399,8 +1396,6 @@ $end$*/
 		    vec->y4 * ryx,
 		  -V.g1->y * sc_ - vec->x4 * rxy -
 		    vec->y4 * ryy, 0L);
-/* p2c: lplot.text, line 2601: Note:
- * Line breaker spent 0.0+6.00 seconds, 5000 tries on line 1383 [251] */
 		break;
 
 	      case 'r':
@@ -1412,8 +1407,6 @@ $end$*/
 		  -V.g1->y * sc_ - vec->x2 * rxy -
 		    vec->y2 * ryy, 0L, 0L,
 		  0L);
-/* p2c: lplot.text, line 2601: 
- * Note: Line breaker spent 2.0 seconds, 5000 tries on line 1396 [251] */
 		break;
 
 	      case 't':
@@ -2019,8 +2012,6 @@ struct LOC_Log_lplot_proc *LINK;
     case ' ':
     case 250:
     case 251:
-/* p2c: lplot.text, line 1685: Note: Character >= 128 encountered [281] */
-/* p2c: lplot.text, line 1685: Note: Character >= 128 encountered [281] */
       V.lrefrflag = true;
       break;
     }
@@ -2587,8 +2578,6 @@ struct LOC_Log_lplot_proc *LINK;
     case ' ':
     case 250:
     case 251:
-/* p2c: lplot.text, line 2177: Note: Character >= 128 encountered [281] */
-/* p2c: lplot.text, line 2177: Note: Character >= 128 encountered [281] */
       V.lrefrflag = true;
       break;
     }
@@ -2976,13 +2965,10 @@ struct LOC_Log_lplot_proc *LINK;
   long i;
   char s[33];
 
-/* p2c: lplot.text, line 2541: Note:
- * Line breaker spent 0.0+2.00 seconds, 5000 tries on line 491 [251] */
   strcpy(s, log_actionkinds_NAMES[(long)action]);
   i = strlen(s) + 1;
   s[i - 1] = '\0';
-/* p2c: lplot.text, line 2542:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
   return strcpy(Result, s);
 }
 

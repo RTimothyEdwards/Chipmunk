@@ -1606,8 +1606,7 @@ long axis_type, labelstart, labelstart2;
       labelstr[len - 1] = '\0';
       strcpy(STR1, strltrim(labelstr));
       strcpy(labelstr, STR1);
-/* p2c: mamplot.text, line 1599:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
       /*DAVE 5/22/86*/
       if (wallpaper)
 	printf("ndigs=%12ld\n", ndigs);
@@ -1756,8 +1755,7 @@ void mam_drawaxes()
     out[len - 1] = '\0';
     sprintf(STR2, "%s  (%s %s)",
 	    lim->title, superscript(STR3, "10", out), lim->units);
-/* p2c: mamplot.text, line 1718:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
     plot_genstring(xmid, dev->titlemin + axischar.height * 2 +
 			 lowerfudge * (axischar.height * 3 / 2), "uc", STR2);
   } else if (*lim->units != '\0') {
@@ -1791,8 +1789,7 @@ void mam_drawaxes()
     out[len - 1] = '\0';
     sprintf(STR2, "%s  (%s %s)",
 	    lim->title, superscript(STR1, "10", out), lim->units);
-/* p2c: mamplot.text, line 1757:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
     plot_centerstring(dev->titlemin + axischar.height * 2, ymid, STR2);
   } else if (*lim->units != '\0') {
     sprintf(STR1, "%s  (%s)", lim->title, lim->units);
@@ -1822,8 +1819,7 @@ void mam_drawaxes()
     out[len - 1] = '\0';
     sprintf(STR2, "%s (%s %s)",
 	    lim->title, superscript(STR3, "10", out), lim->units);
-/* p2c: mamplot.text, line 1785:
- * Note: Modification of string length may translate incorrectly [146] */
+/* p2c: Note: Modification of string length may translate incorrectly */
     plot_centerstring(dev->titlemax - axischar.height, ymid, STR2);
   } else if (*lim->units != '\0') {
     sprintf(STR3, "%s (%s)", lim->title, lim->units);

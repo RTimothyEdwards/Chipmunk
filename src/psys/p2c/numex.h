@@ -42,8 +42,6 @@ typedef enum {
   ne_lnot, ne_ior, ne_ror, ne_sor, ne_iand, ne_rand, ne_sand, ne_icond,
   ne_rcond, ne_scond, ne_round, ne_trunc, ne_ln, ne_exp, ne_iabs, ne_rabs,
   ne_sqrt, ne_sin, ne_cos, ne_tan, ne_arctan, ne_rxp, ne_rxor
-/* p2c: numex.text, line 131: 
- * Note: Line breaker spent 3.0 seconds, 5000 tries on line 45 [251] */
 } ne_opkind;
 
 
@@ -65,8 +63,7 @@ typedef struct ne_functionrec {
       _PROCEDURE ipr;
       unsigned arg1 : 3, arg2 : 3, arg3 : 3, arg4 : 3;
     } ;
-/* p2c: numex.text, line 78: Note:
- * Field width for ARG1 assumes enum ne_datatype has 5 elements [105] */
+/* p2c: Note: Field width for ARG1 assumes enum ne_datatype has 5 elements */
     _PROCEDURE rpr;
     _PROCEDURE spr;
     struct {
@@ -84,12 +81,10 @@ typedef struct ne_nexrec {
   uchar nargs;
   unsigned op : 7;
   union {
-/* p2c: numex.text, line 94:
- * Note: Field width for OP assumes enum ne_opkind has 76 elements [105] */
+/* p2c: Note: Field width for OP assumes enum ne_opkind has 76 elements */
     na_quadword qw;
     unsigned err : 4;
-/* p2c: numex.text, line 98: Note:
- * Field width for ERR assumes enum ne_errorkind has 9 elements [105] */
+/* p2c: Note: Field width for ERR assumes enum ne_errorkind has 9 elements */
     long i;
     double r;
     char *s;
@@ -127,8 +122,7 @@ typedef struct ne_desc {
   na_strlist *symtab;
   unsigned casesens : 1, builtin : 1, scaled : 1, doubleeq : 1, isfunc : 1,
 	   dummy0 : 7, error : 4;
-/* p2c: numex.text, line 123: Note:
- * Field width for ERROR assumes enum ne_errorkind has 9 elements [105] */
+/* p2c: Note: Field width for ERROR assumes enum ne_errorkind has 9 elements */
   char units[6];
   long startident[9], ident[9];   /*must not contain #0*/
   _PROCEDURE symproc;

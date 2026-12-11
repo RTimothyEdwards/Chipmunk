@@ -355,8 +355,6 @@ typedef enum {
   act_newnode, act_disposenode, act_copynode, act_combinenodes,
   act_combineintonode, act_writenode, act_readnode, act_refnodes, act_nodeval,
   act_general, act_gennode, act_genkind, act_gengate
-/* p2c: logdef.text, line 709: 
- * Note: Line breaker spent 2.0 seconds, 5000 tries on line 356 [251] */
 } log_actionkinds;
 
 typedef struct log_hooks {

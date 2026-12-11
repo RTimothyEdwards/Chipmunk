@@ -672,8 +672,7 @@ struct LOC_Log_logspc_proc *LINK;
   else {
     sprintf(buf, "%s%c%c",
 	    nodeprefix, (nodecount - 1) / 26 + 65, (nodecount - 1) % 26 + 65);
-/* p2c: logspc.text, line 408:
- * Note: Using % for possibly-negative arguments [317] */
+/* p2c: Note: Using % for possibly-negative arguments */
   }
   *(char **)((char **)(&n->temp)) = strdup(buf);
 }
