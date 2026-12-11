@@ -11,8 +11,8 @@
 # LOGLIB environment variable overrides the library location.
 
 AM_CPPFLAGS = \
-	-I$(srcdir)/psys/include \
-	-I$(srcdir)/log/src \
+	-I$(srcdir)/src/psys \
+	-I$(srcdir)/src \
 	-DCHIPLIB=\"$(pkgdatadir)\" \
 	-DLOGLIB=\"$(pkgdatadir)\" \
 	-DLOCAL_INIT=_local_p2c_init \
@@ -21,118 +21,118 @@ AM_CPPFLAGS = \
 # ---------------------------------------------------------------------
 # psys: the Pascal run-time and system emulation library
 
-noinst_LIBRARIES = psys/src/libp2c.a
+noinst_LIBRARIES = src/psys/libp2c.a
 
-psys_src_libp2c_a_SOURCES = \
-	psys/src/sysdevs.c \
-	psys/src/markrelease.c \
-	psys/src/misc.c \
-	psys/src/newci.c \
-	psys/src/mamplot.c \
-	psys/src/plot.c \
-	psys/src/filepack.c \
-	psys/src/fs.c \
-	psys/src/iodecl.c \
-	psys/src/loader.c \
-	psys/src/newtablet.c \
-	psys/src/lunix_pas.c \
-	psys/src/general_1.c \
-	psys/src/general_2.c \
-	psys/src/general_3.c \
-	psys/src/hpib_2.c \
-	psys/src/mylib.c \
-	psys/src/newkbd.c \
-	psys/src/newasmlib.c \
-	psys/src/newcrt.c \
-	psys/src/math.c \
-	psys/src/rnd.c \
-	psys/src/regex.c \
-	psys/src/numex.c \
-	psys/src/p2clib.c \
-	psys/src/loc.p2clib.c
+src_psys_libp2c_a_SOURCES = \
+	src/psys/sysdevs.c \
+	src/psys/markrelease.c \
+	src/psys/misc.c \
+	src/psys/newci.c \
+	src/psys/mamplot.c \
+	src/psys/plot.c \
+	src/psys/filepack.c \
+	src/psys/fs.c \
+	src/psys/iodecl.c \
+	src/psys/loader.c \
+	src/psys/newtablet.c \
+	src/psys/lunix_pas.c \
+	src/psys/general_1.c \
+	src/psys/general_2.c \
+	src/psys/general_3.c \
+	src/psys/hpib_2.c \
+	src/psys/mylib.c \
+	src/psys/newkbd.c \
+	src/psys/newasmlib.c \
+	src/psys/newcrt.c \
+	src/psys/math.c \
+	src/psys/rnd.c \
+	src/psys/regex.c \
+	src/psys/numex.c \
+	src/psys/p2clib.c \
+	src/psys/loc.p2clib.c
 
 # ---------------------------------------------------------------------
-# log: diglog/analog and loged
+# diglog/analog and loged
 
 dig_sources = \
-	log/src/logsim.c \
-	log/src/logdig.c \
-	log/src/logsimasm.c \
-	log/src/logsimed.c \
-	log/src/diggates.c \
-	log/src/loghier.c \
-	log/src/logsimh.c \
-	log/src/swap.c
+	src/sim.c \
+	src/dig.c \
+	src/simasm.c \
+	src/simed.c \
+	src/diggates.c \
+	src/hier.c \
+	src/simh.c \
+	src/swap.c
 
-ana_sources = \
-	log/src/ana/globals.c \
-	log/src/ana/nsolver.c \
-	log/src/ana/main.c \
-	log/src/ana/inter.c \
-	log/src/ana/numbers.c \
-	log/src/ana/mmeter.c \
-	log/src/ana/iscope.c \
-	log/src/ana/devtechp.c \
-	log/src/ana/vdiff.c \
-	log/src/ana/vswitch.c \
-	log/src/ana/stairs.c \
-	log/src/ana/runspec.c \
-	log/src/ana/idiff.c \
-	log/src/ana/iswitch1.c \
-	log/src/ana/iswitch2.c \
-	log/src/ana/devtechn.c \
-	log/src/ana/resfloat.c \
-	log/src/ana/capfloat.c \
-	log/src/ana/nfet4.c \
-	log/src/ana/pfet4.c \
-	log/src/ana/nfet5.c \
-	log/src/ana/pfet5.c \
-	log/src/ana/pfet6.c \
-	log/src/ana/pspc1.c \
-	log/src/ana/nspc1.c \
-	log/src/ana/nfet7t.c \
-	log/src/ana/nfet7f.c \
-	log/src/ana/pfet7t.c \
-	log/src/ana/pfet7f.c \
-	log/src/ana/thermal.c \
-	log/src/ana/tc.c \
-	log/src/ana/moscap.c \
-	log/src/ana/ganglion.c \
-	log/src/ana/hres.c \
-	log/src/ana/physical.c \
-	log/src/ana/npn1.c \
-	log/src/ana/pnp1.c \
-	log/src/ana/npn2.c \
-	log/src/ana/pnp2.c \
-	log/src/ana/diode1.c \
-	log/src/ana/pwl.c \
-	log/src/ana/rtd.c
+analog_sources = \
+	src/analog/globals.c \
+	src/analog/nsolver.c \
+	src/analog/main.c \
+	src/analog/inter.c \
+	src/analog/numbers.c \
+	src/analog/mmeter.c \
+	src/analog/iscope.c \
+	src/analog/devtechp.c \
+	src/analog/vdiff.c \
+	src/analog/vswitch.c \
+	src/analog/stairs.c \
+	src/analog/runspec.c \
+	src/analog/idiff.c \
+	src/analog/iswitch1.c \
+	src/analog/iswitch2.c \
+	src/analog/devtechn.c \
+	src/analog/resfloat.c \
+	src/analog/capfloat.c \
+	src/analog/nfet4.c \
+	src/analog/pfet4.c \
+	src/analog/nfet5.c \
+	src/analog/pfet5.c \
+	src/analog/pfet6.c \
+	src/analog/pspc1.c \
+	src/analog/nspc1.c \
+	src/analog/nfet7t.c \
+	src/analog/nfet7f.c \
+	src/analog/pfet7t.c \
+	src/analog/pfet7f.c \
+	src/analog/thermal.c \
+	src/analog/tc.c \
+	src/analog/moscap.c \
+	src/analog/ganglion.c \
+	src/analog/hres.c \
+	src/analog/physical.c \
+	src/analog/npn1.c \
+	src/analog/pnp1.c \
+	src/analog/npn2.c \
+	src/analog/pnp2.c \
+	src/analog/diode1.c \
+	src/analog/pwl.c \
+	src/analog/rtd.c
 
 # Simulator code, shared by diglog and loged
-sim_sources = log/src/logcom.c $(dig_sources) $(ana_sources)
+sim_sources = src/com.c $(dig_sources) $(analog_sources)
 
 # Tools in diglog (simulators, plotter, netlisters)
 tool_sources = $(sim_sources) \
-	log/src/lplot.c \
-	log/src/logspc.c \
-	log/src/logntk.c
+	src/lplot.c \
+	src/spc.c \
+	src/ntk.c
 
 bin_PROGRAMS = diglog loged
 
 diglog_SOURCES = \
-	log/src/log.c \
+	src/diglog.c \
 	$(tool_sources) \
-	log/src/logstuff.c \
-	log/src/logdef.c
-nodist_diglog_SOURCES = log/src/tooldir.c
+	src/stuff.c \
+	src/def.c
+nodist_diglog_SOURCES = src/tooldir.c
 
 loged_SOURCES = \
-	log/src/loged.c \
+	src/loged.c \
 	$(sim_sources) \
-	log/src/logstuff.c
-nodist_loged_SOURCES = log/src/simdir.c
+	src/stuff.c
+nodist_loged_SOURCES = src/simdir.c
 
-LDADD = psys/src/libp2c.a $(X11_LIBS)
+LDADD = src/psys/libp2c.a $(X11_LIBS)
 
 # tooldir.c and simdir.c are tables of the tool and simulator entry
 # points ("Log_..." functions), generated by scanning the object files.
@@ -140,17 +140,17 @@ LDADD = psys/src/libp2c.a $(X11_LIBS)
 tool_objects = $(tool_sources:.c=.$(OBJEXT))
 sim_objects = $(sim_sources:.c=.$(OBJEXT))
 
-log/src/tooldir.c: $(tool_objects) $(srcdir)/log/src/munch
-	NM="$(NM)" $(SHELL) $(srcdir)/log/src/munch 'Log_[a-zA-Z0-9_]*' \
+src/tooldir.c: $(tool_objects) $(srcdir)/src/munch
+	NM="$(NM)" $(SHELL) $(srcdir)/src/munch 'Log_[a-zA-Z0-9_]*' \
 		$(tool_objects) > $@-t && mv -f $@-t $@
 
-log/src/simdir.c: $(sim_objects) $(srcdir)/log/src/munch
-	NM="$(NM)" $(SHELL) $(srcdir)/log/src/munch 'Log_[0-9]*_proc' \
+src/simdir.c: $(sim_objects) $(srcdir)/src/munch
+	NM="$(NM)" $(SHELL) $(srcdir)/src/munch 'Log_[0-9]*_proc' \
 		$(sim_objects) > $@-t && mv -f $@-t $@
 
-CLEANFILES = log/src/tooldir.c log/src/simdir.c
+CLEANFILES = src/tooldir.c src/simdir.c
 
-bin_SCRIPTS = log/src/fixfet7
+bin_SCRIPTS = src/fixfet7
 
 # "analog" is diglog started under another name.
 install-exec-hook:
@@ -161,103 +161,103 @@ uninstall-hook:
 	rm -f $(DESTDIR)$(bindir)/analog$(EXEEXT)
 
 noinst_HEADERS = \
-	psys/include/p2c/asm.h \
-	psys/include/p2c/citinfomod.h \
-	psys/include/p2c/filepack.h \
-	psys/include/p2c/fs.h \
-	psys/include/p2c/general_0.h \
-	psys/include/p2c/general_1.h \
-	psys/include/p2c/general_2.h \
-	psys/include/p2c/general_3.h \
-	psys/include/p2c/hpib_0.h \
-	psys/include/p2c/hpib_1.h \
-	psys/include/p2c/hpib_2.h \
-	psys/include/p2c/hpib_3.h \
-	psys/include/p2c/iodecl.h \
-	psys/include/p2c/loader.h \
-	psys/include/p2c/lunix_pas.h \
-	psys/include/p2c/markrelease.h \
-	psys/include/p2c/math.h \
-	psys/include/p2c/misc.h \
-	psys/include/p2c/mylib.h \
-	psys/include/p2c/newasm.h \
-	psys/include/p2c/newci.h \
-	psys/include/p2c/newcrt.h \
-	psys/include/p2c/newkbd.h \
-	psys/include/p2c/newtablet.h \
-	psys/include/p2c/numex.h \
-	psys/include/p2c/p2c.h \
-	psys/include/p2c/passmod.h \
-	psys/include/p2c/plot.h \
-	psys/include/p2c/plot_routines.h \
-	psys/include/p2c/regex.h \
-	psys/include/p2c/rnd.h \
-	psys/include/p2c/strings.h \
-	psys/include/p2c/sysdevs.h \
-	psys/include/p2c/sysglobals.h \
-	log/src/help.h \
-	log/src/logcom.h \
-	log/src/logcurs_arr.h \
-	log/src/logcurs_box.h \
-	log/src/logcurs_cpy.h \
-	log/src/logcurs_del.h \
-	log/src/logcurs_prb.h \
-	log/src/logdef.h \
-	log/src/logdig.h \
-	log/src/logfont.h \
-	log/src/loghier.h \
-	log/src/logntk.h \
-	log/src/logsim.h \
-	log/src/logsima.h \
-	log/src/logsimed.h \
-	log/src/logsimh.h \
-	log/src/logspc.h \
-	log/src/logstuff.h \
-	log/src/lplot.h \
-	log/src/mygates.h \
-	log/src/swap.h \
-	log/src/ana/capfloat.h \
-	log/src/ana/devtechn.h \
-	log/src/ana/devtechp.h \
-	log/src/ana/diode1.h \
-	log/src/ana/ganglion.h \
-	log/src/ana/globals.h \
-	log/src/ana/hres.h \
-	log/src/ana/idiff.h \
-	log/src/ana/inter.h \
-	log/src/ana/iscope.h \
-	log/src/ana/iswitch1.h \
-	log/src/ana/iswitch2.h \
-	log/src/ana/main.h \
-	log/src/ana/mmeter.h \
-	log/src/ana/moscap.h \
-	log/src/ana/nfet4.h \
-	log/src/ana/nfet5.h \
-	log/src/ana/nfet7f.h \
-	log/src/ana/nfet7t.h \
-	log/src/ana/npn1.h \
-	log/src/ana/npn2.h \
-	log/src/ana/nsolver.h \
-	log/src/ana/nspc1.h \
-	log/src/ana/numbers.h \
-	log/src/ana/pfet4.h \
-	log/src/ana/pfet5.h \
-	log/src/ana/pfet6.h \
-	log/src/ana/pfet7f.h \
-	log/src/ana/pfet7t.h \
-	log/src/ana/physical.h \
-	log/src/ana/pnp1.h \
-	log/src/ana/pnp2.h \
-	log/src/ana/pspc1.h \
-	log/src/ana/pwl.h \
-	log/src/ana/resfloat.h \
-	log/src/ana/rtd.h \
-	log/src/ana/runspec.h \
-	log/src/ana/stairs.h \
-	log/src/ana/tc.h \
-	log/src/ana/thermal.h \
-	log/src/ana/vdiff.h \
-	log/src/ana/vswitch.h
+	src/analog/capfloat.h \
+	src/analog/devtechn.h \
+	src/analog/devtechp.h \
+	src/analog/diode1.h \
+	src/analog/ganglion.h \
+	src/analog/globals.h \
+	src/analog/hres.h \
+	src/analog/idiff.h \
+	src/analog/inter.h \
+	src/analog/iscope.h \
+	src/analog/iswitch1.h \
+	src/analog/iswitch2.h \
+	src/analog/main.h \
+	src/analog/mmeter.h \
+	src/analog/moscap.h \
+	src/analog/nfet4.h \
+	src/analog/nfet5.h \
+	src/analog/nfet7f.h \
+	src/analog/nfet7t.h \
+	src/analog/npn1.h \
+	src/analog/npn2.h \
+	src/analog/nsolver.h \
+	src/analog/nspc1.h \
+	src/analog/numbers.h \
+	src/analog/pfet4.h \
+	src/analog/pfet5.h \
+	src/analog/pfet6.h \
+	src/analog/pfet7f.h \
+	src/analog/pfet7t.h \
+	src/analog/physical.h \
+	src/analog/pnp1.h \
+	src/analog/pnp2.h \
+	src/analog/pspc1.h \
+	src/analog/pwl.h \
+	src/analog/resfloat.h \
+	src/analog/rtd.h \
+	src/analog/runspec.h \
+	src/analog/stairs.h \
+	src/analog/tc.h \
+	src/analog/thermal.h \
+	src/analog/vdiff.h \
+	src/analog/vswitch.h \
+	src/com.h \
+	src/curs_arr.h \
+	src/curs_box.h \
+	src/curs_cpy.h \
+	src/curs_del.h \
+	src/curs_prb.h \
+	src/def.h \
+	src/dig.h \
+	src/font.h \
+	src/help.h \
+	src/hier.h \
+	src/lplot.h \
+	src/mygates.h \
+	src/ntk.h \
+	src/psys/p2c/asm.h \
+	src/psys/p2c/citinfomod.h \
+	src/psys/p2c/filepack.h \
+	src/psys/p2c/fs.h \
+	src/psys/p2c/general_0.h \
+	src/psys/p2c/general_1.h \
+	src/psys/p2c/general_2.h \
+	src/psys/p2c/general_3.h \
+	src/psys/p2c/hpib_0.h \
+	src/psys/p2c/hpib_1.h \
+	src/psys/p2c/hpib_2.h \
+	src/psys/p2c/hpib_3.h \
+	src/psys/p2c/iodecl.h \
+	src/psys/p2c/loader.h \
+	src/psys/p2c/lunix_pas.h \
+	src/psys/p2c/markrelease.h \
+	src/psys/p2c/math.h \
+	src/psys/p2c/misc.h \
+	src/psys/p2c/mylib.h \
+	src/psys/p2c/newasm.h \
+	src/psys/p2c/newci.h \
+	src/psys/p2c/newcrt.h \
+	src/psys/p2c/newkbd.h \
+	src/psys/p2c/newtablet.h \
+	src/psys/p2c/numex.h \
+	src/psys/p2c/p2c.h \
+	src/psys/p2c/passmod.h \
+	src/psys/p2c/plot.h \
+	src/psys/p2c/plot_routines.h \
+	src/psys/p2c/regex.h \
+	src/psys/p2c/rnd.h \
+	src/psys/p2c/strings.h \
+	src/psys/p2c/sysdevs.h \
+	src/psys/p2c/sysglobals.h \
+	src/sim.h \
+	src/sima.h \
+	src/simed.h \
+	src/simh.h \
+	src/spc.h \
+	src/stuff.h \
+	src/swap.h
 
 # ---------------------------------------------------------------------
 # Run-time library
@@ -270,6 +270,10 @@ pkgdata_DATA = \
 	lib/analog-tr.ps \
 	lib/analog.cnf \
 	lib/cheat.text \
+	lib/chipmunk.cnf \
+	lib/chipmunk.doc \
+	lib/chipmunk.gate \
+	lib/chipmunk.text \
 	lib/diglog.cnf \
 	lib/fet5model.ps \
 	lib/fet7model.pdf \
@@ -282,14 +286,6 @@ pkgdata_DATA = \
 	lib/lesson4.lgf \
 	lib/lesson5.lgf \
 	lib/librstr.cnf \
-	lib/log.cnf \
-	lib/log.doc \
-	lib/log.gate \
-	lib/log.text \
-	lib/lognews.text \
-	lib/logntk.cnf \
-	lib/logspc.cnf \
-	lib/logspc.tim \
 	lib/lplot.cnf \
 	lib/models.cnf \
 	lib/mos.cnf \
@@ -297,6 +293,8 @@ pkgdata_DATA = \
 	lib/mos26g.cnf \
 	lib/mos_example.cnf \
 	lib/mosscn12.cnf \
+	lib/news.text \
+	lib/ntk.cnf \
 	lib/pens.cnf \
 	lib/plot.font \
 	lib/post.spc \
@@ -304,6 +302,8 @@ pkgdata_DATA = \
 	lib/preamble.ps \
 	lib/pwl-test.iv \
 	lib/pwl-test.lgf \
+	lib/spc.cnf \
+	lib/spc.tim \
 	lib/spcfet5.lgf \
 	lib/spctest.lgf \
 	lib/texstuff.ps \
@@ -317,12 +317,12 @@ EXTRA_DIST = \
 	autogen.sh \
 	README.md \
 	LICENSE \
-	log/README \
-	log/src/COPYING \
-	log/src/LNOTES \
-	log/src/munch \
-	log/src/log.cnf \
-	log/src/log.gate \
-	psys/src/README \
-	psys/src/COPYING \
-	psys/src/asm.c
+	src/README \
+	src/COPYING \
+	src/LNOTES \
+	src/munch \
+	src/chipmunk.cnf \
+	src/chipmunk.gate \
+	src/psys/README \
+	src/psys/COPYING \
+	src/psys/asm.c

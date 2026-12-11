@@ -2,7 +2,7 @@ dnl Process this file with autoconf (or run ./autogen.sh) to produce configure.
 
 AC_PREREQ([2.69])
 AC_INIT([chipmunk], m4_esyscmd_s([cat VERSION]), [], [chipmunk])
-AC_CONFIG_SRCDIR([log/src/log.c])
+AC_CONFIG_SRCDIR([src/diglog.c])
 AC_CONFIG_AUX_DIR([build-aux])
 AM_INIT_AUTOMAKE([foreign subdir-objects -Wall])
 

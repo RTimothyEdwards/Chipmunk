@@ -605,7 +605,7 @@ PACKAGE_STRING='chipmunk 6.0'
 PACKAGE_BUGREPORT=''
 PACKAGE_URL=''
 
-ac_unique_file="log/src/log.c"
+ac_unique_file="src/diglog.c"
 ac_subst_vars='am__EXEEXT_FALSE
 am__EXEEXT_TRUE
 LTLIBOBJS

@@ -83,10 +83,11 @@ verifies that the tarball builds, installs, and uninstalls cleanly.
 
 ### Source layout
 
-* `psys/`: the "p-system" Pascal run-time and X11 graphics library
-  (`psys/src`, with headers in `psys/include/p2c`)
-* `log/src/`: the editor and the digital simulator (`log/src/ana/`: the
-  analog simulator and its device models)
+* `src/`: the schematic editor, the digital simulator, the netlisters
+  and the gate editor
+* `src/analog/`: the analog simulator and its device models
+* `src/psys/`: the "p-system" Pascal run-time and X11 graphics library
+  (headers in `src/psys/p2c/`)
 * `lib/`: the run-time library, installed as `share/chipmunk/`
 
 This software is released under the original GPL license held by Caltech,

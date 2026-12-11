@@ -124,67 +124,66 @@ AM_V_AR = $(am__v_AR_@AM_V@)
 am__v_AR_ = $(am__v_AR_@AM_DEFAULT_V@)
 am__v_AR_0 = @echo "  AR      " $@;
 am__v_AR_1 = 
-psys_src_libp2c_a_AR = $(AR) $(ARFLAGS)
-psys_src_libp2c_a_LIBADD =
+src_psys_libp2c_a_AR = $(AR) $(ARFLAGS)
+src_psys_libp2c_a_LIBADD =
 am__dirstamp = $(am__leading_dot)dirstamp
-am_psys_src_libp2c_a_OBJECTS = psys/src/sysdevs.$(OBJEXT) \
-	psys/src/markrelease.$(OBJEXT) psys/src/misc.$(OBJEXT) \
-	psys/src/newci.$(OBJEXT) psys/src/mamplot.$(OBJEXT) \
-	psys/src/plot.$(OBJEXT) psys/src/filepack.$(OBJEXT) \
-	psys/src/fs.$(OBJEXT) psys/src/iodecl.$(OBJEXT) \
-	psys/src/loader.$(OBJEXT) psys/src/newtablet.$(OBJEXT) \
-	psys/src/lunix_pas.$(OBJEXT) psys/src/general_1.$(OBJEXT) \
-	psys/src/general_2.$(OBJEXT) psys/src/general_3.$(OBJEXT) \
-	psys/src/hpib_2.$(OBJEXT) psys/src/mylib.$(OBJEXT) \
-	psys/src/newkbd.$(OBJEXT) psys/src/newasmlib.$(OBJEXT) \
-	psys/src/newcrt.$(OBJEXT) psys/src/math.$(OBJEXT) \
-	psys/src/rnd.$(OBJEXT) psys/src/regex.$(OBJEXT) \
-	psys/src/numex.$(OBJEXT) psys/src/p2clib.$(OBJEXT) \
-	psys/src/loc.p2clib.$(OBJEXT)
-psys_src_libp2c_a_OBJECTS = $(am_psys_src_libp2c_a_OBJECTS)
-am__objects_1 = log/src/logsim.$(OBJEXT) log/src/logdig.$(OBJEXT) \
-	log/src/logsimasm.$(OBJEXT) log/src/logsimed.$(OBJEXT) \
-	log/src/diggates.$(OBJEXT) log/src/loghier.$(OBJEXT) \
-	log/src/logsimh.$(OBJEXT) log/src/swap.$(OBJEXT)
-am__objects_2 = log/src/ana/globals.$(OBJEXT) \
-	log/src/ana/nsolver.$(OBJEXT) log/src/ana/main.$(OBJEXT) \
-	log/src/ana/inter.$(OBJEXT) log/src/ana/numbers.$(OBJEXT) \
-	log/src/ana/mmeter.$(OBJEXT) log/src/ana/iscope.$(OBJEXT) \
-	log/src/ana/devtechp.$(OBJEXT) log/src/ana/vdiff.$(OBJEXT) \
-	log/src/ana/vswitch.$(OBJEXT) log/src/ana/stairs.$(OBJEXT) \
-	log/src/ana/runspec.$(OBJEXT) log/src/ana/idiff.$(OBJEXT) \
-	log/src/ana/iswitch1.$(OBJEXT) log/src/ana/iswitch2.$(OBJEXT) \
-	log/src/ana/devtechn.$(OBJEXT) log/src/ana/resfloat.$(OBJEXT) \
-	log/src/ana/capfloat.$(OBJEXT) log/src/ana/nfet4.$(OBJEXT) \
-	log/src/ana/pfet4.$(OBJEXT) log/src/ana/nfet5.$(OBJEXT) \
-	log/src/ana/pfet5.$(OBJEXT) log/src/ana/pfet6.$(OBJEXT) \
-	log/src/ana/pspc1.$(OBJEXT) log/src/ana/nspc1.$(OBJEXT) \
-	log/src/ana/nfet7t.$(OBJEXT) log/src/ana/nfet7f.$(OBJEXT) \
-	log/src/ana/pfet7t.$(OBJEXT) log/src/ana/pfet7f.$(OBJEXT) \
-	log/src/ana/thermal.$(OBJEXT) log/src/ana/tc.$(OBJEXT) \
-	log/src/ana/moscap.$(OBJEXT) log/src/ana/ganglion.$(OBJEXT) \
-	log/src/ana/hres.$(OBJEXT) log/src/ana/physical.$(OBJEXT) \
-	log/src/ana/npn1.$(OBJEXT) log/src/ana/pnp1.$(OBJEXT) \
-	log/src/ana/npn2.$(OBJEXT) log/src/ana/pnp2.$(OBJEXT) \
-	log/src/ana/diode1.$(OBJEXT) log/src/ana/pwl.$(OBJEXT) \
-	log/src/ana/rtd.$(OBJEXT)
-am__objects_3 = log/src/logcom.$(OBJEXT) $(am__objects_1) \
-	$(am__objects_2)
-am__objects_4 = $(am__objects_3) log/src/lplot.$(OBJEXT) \
-	log/src/logspc.$(OBJEXT) log/src/logntk.$(OBJEXT)
-am_diglog_OBJECTS = log/src/log.$(OBJEXT) $(am__objects_4) \
-	log/src/logstuff.$(OBJEXT) log/src/logdef.$(OBJEXT)
-nodist_diglog_OBJECTS = log/src/tooldir.$(OBJEXT)
+am_src_psys_libp2c_a_OBJECTS = src/psys/sysdevs.$(OBJEXT) \
+	src/psys/markrelease.$(OBJEXT) src/psys/misc.$(OBJEXT) \
+	src/psys/newci.$(OBJEXT) src/psys/mamplot.$(OBJEXT) \
+	src/psys/plot.$(OBJEXT) src/psys/filepack.$(OBJEXT) \
+	src/psys/fs.$(OBJEXT) src/psys/iodecl.$(OBJEXT) \
+	src/psys/loader.$(OBJEXT) src/psys/newtablet.$(OBJEXT) \
+	src/psys/lunix_pas.$(OBJEXT) src/psys/general_1.$(OBJEXT) \
+	src/psys/general_2.$(OBJEXT) src/psys/general_3.$(OBJEXT) \
+	src/psys/hpib_2.$(OBJEXT) src/psys/mylib.$(OBJEXT) \
+	src/psys/newkbd.$(OBJEXT) src/psys/newasmlib.$(OBJEXT) \
+	src/psys/newcrt.$(OBJEXT) src/psys/math.$(OBJEXT) \
+	src/psys/rnd.$(OBJEXT) src/psys/regex.$(OBJEXT) \
+	src/psys/numex.$(OBJEXT) src/psys/p2clib.$(OBJEXT) \
+	src/psys/loc.p2clib.$(OBJEXT)
+src_psys_libp2c_a_OBJECTS = $(am_src_psys_libp2c_a_OBJECTS)
+am__objects_1 = src/sim.$(OBJEXT) src/dig.$(OBJEXT) \
+	src/simasm.$(OBJEXT) src/simed.$(OBJEXT) \
+	src/diggates.$(OBJEXT) src/hier.$(OBJEXT) src/simh.$(OBJEXT) \
+	src/swap.$(OBJEXT)
+am__objects_2 = src/analog/globals.$(OBJEXT) \
+	src/analog/nsolver.$(OBJEXT) src/analog/main.$(OBJEXT) \
+	src/analog/inter.$(OBJEXT) src/analog/numbers.$(OBJEXT) \
+	src/analog/mmeter.$(OBJEXT) src/analog/iscope.$(OBJEXT) \
+	src/analog/devtechp.$(OBJEXT) src/analog/vdiff.$(OBJEXT) \
+	src/analog/vswitch.$(OBJEXT) src/analog/stairs.$(OBJEXT) \
+	src/analog/runspec.$(OBJEXT) src/analog/idiff.$(OBJEXT) \
+	src/analog/iswitch1.$(OBJEXT) src/analog/iswitch2.$(OBJEXT) \
+	src/analog/devtechn.$(OBJEXT) src/analog/resfloat.$(OBJEXT) \
+	src/analog/capfloat.$(OBJEXT) src/analog/nfet4.$(OBJEXT) \
+	src/analog/pfet4.$(OBJEXT) src/analog/nfet5.$(OBJEXT) \
+	src/analog/pfet5.$(OBJEXT) src/analog/pfet6.$(OBJEXT) \
+	src/analog/pspc1.$(OBJEXT) src/analog/nspc1.$(OBJEXT) \
+	src/analog/nfet7t.$(OBJEXT) src/analog/nfet7f.$(OBJEXT) \
+	src/analog/pfet7t.$(OBJEXT) src/analog/pfet7f.$(OBJEXT) \
+	src/analog/thermal.$(OBJEXT) src/analog/tc.$(OBJEXT) \
+	src/analog/moscap.$(OBJEXT) src/analog/ganglion.$(OBJEXT) \
+	src/analog/hres.$(OBJEXT) src/analog/physical.$(OBJEXT) \
+	src/analog/npn1.$(OBJEXT) src/analog/pnp1.$(OBJEXT) \
+	src/analog/npn2.$(OBJEXT) src/analog/pnp2.$(OBJEXT) \
+	src/analog/diode1.$(OBJEXT) src/analog/pwl.$(OBJEXT) \
+	src/analog/rtd.$(OBJEXT)
+am__objects_3 = src/com.$(OBJEXT) $(am__objects_1) $(am__objects_2)
+am__objects_4 = $(am__objects_3) src/lplot.$(OBJEXT) src/spc.$(OBJEXT) \
+	src/ntk.$(OBJEXT)
+am_diglog_OBJECTS = src/diglog.$(OBJEXT) $(am__objects_4) \
+	src/stuff.$(OBJEXT) src/def.$(OBJEXT)
+nodist_diglog_OBJECTS = src/tooldir.$(OBJEXT)
 diglog_OBJECTS = $(am_diglog_OBJECTS) $(nodist_diglog_OBJECTS)
 diglog_LDADD = $(LDADD)
 am__DEPENDENCIES_1 =
-diglog_DEPENDENCIES = psys/src/libp2c.a $(am__DEPENDENCIES_1)
-am_loged_OBJECTS = log/src/loged.$(OBJEXT) $(am__objects_3) \
-	log/src/logstuff.$(OBJEXT)
-nodist_loged_OBJECTS = log/src/simdir.$(OBJEXT)
+diglog_DEPENDENCIES = src/psys/libp2c.a $(am__DEPENDENCIES_1)
+am_loged_OBJECTS = src/loged.$(OBJEXT) $(am__objects_3) \
+	src/stuff.$(OBJEXT)
+nodist_loged_OBJECTS = src/simdir.$(OBJEXT)
 loged_OBJECTS = $(am_loged_OBJECTS) $(nodist_loged_OBJECTS)
 loged_LDADD = $(LDADD)
-loged_DEPENDENCIES = psys/src/libp2c.a $(am__DEPENDENCIES_1)
+loged_DEPENDENCIES = src/psys/libp2c.a $(am__DEPENDENCIES_1)
 am__vpath_adj_setup = srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`;
 am__vpath_adj = case $$p in \
     $(srcdir)/*) f=`echo "$$p" | sed "s|^$$srcdirstrip/||"`;; \
@@ -228,59 +227,54 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.@am__isrc@
 depcomp = $(SHELL) $(top_srcdir)/build-aux/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = log/src/$(DEPDIR)/diggates.Po \
-	log/src/$(DEPDIR)/log.Po log/src/$(DEPDIR)/logcom.Po \
-	log/src/$(DEPDIR)/logdef.Po log/src/$(DEPDIR)/logdig.Po \
-	log/src/$(DEPDIR)/loged.Po log/src/$(DEPDIR)/loghier.Po \
-	log/src/$(DEPDIR)/logntk.Po log/src/$(DEPDIR)/logsim.Po \
-	log/src/$(DEPDIR)/logsimasm.Po log/src/$(DEPDIR)/logsimed.Po \
-	log/src/$(DEPDIR)/logsimh.Po log/src/$(DEPDIR)/logspc.Po \
-	log/src/$(DEPDIR)/logstuff.Po log/src/$(DEPDIR)/lplot.Po \
-	log/src/$(DEPDIR)/simdir.Po log/src/$(DEPDIR)/swap.Po \
-	log/src/$(DEPDIR)/tooldir.Po log/src/ana/$(DEPDIR)/capfloat.Po \
-	log/src/ana/$(DEPDIR)/devtechn.Po \
-	log/src/ana/$(DEPDIR)/devtechp.Po \
-	log/src/ana/$(DEPDIR)/diode1.Po \
-	log/src/ana/$(DEPDIR)/ganglion.Po \
-	log/src/ana/$(DEPDIR)/globals.Po log/src/ana/$(DEPDIR)/hres.Po \
-	log/src/ana/$(DEPDIR)/idiff.Po log/src/ana/$(DEPDIR)/inter.Po \
-	log/src/ana/$(DEPDIR)/iscope.Po \
-	log/src/ana/$(DEPDIR)/iswitch1.Po \
-	log/src/ana/$(DEPDIR)/iswitch2.Po \
-	log/src/ana/$(DEPDIR)/main.Po log/src/ana/$(DEPDIR)/mmeter.Po \
-	log/src/ana/$(DEPDIR)/moscap.Po log/src/ana/$(DEPDIR)/nfet4.Po \
-	log/src/ana/$(DEPDIR)/nfet5.Po log/src/ana/$(DEPDIR)/nfet7f.Po \
-	log/src/ana/$(DEPDIR)/nfet7t.Po log/src/ana/$(DEPDIR)/npn1.Po \
-	log/src/ana/$(DEPDIR)/npn2.Po log/src/ana/$(DEPDIR)/nsolver.Po \
-	log/src/ana/$(DEPDIR)/nspc1.Po \
-	log/src/ana/$(DEPDIR)/numbers.Po \
-	log/src/ana/$(DEPDIR)/pfet4.Po log/src/ana/$(DEPDIR)/pfet5.Po \
-	log/src/ana/$(DEPDIR)/pfet6.Po log/src/ana/$(DEPDIR)/pfet7f.Po \
-	log/src/ana/$(DEPDIR)/pfet7t.Po \
-	log/src/ana/$(DEPDIR)/physical.Po \
-	log/src/ana/$(DEPDIR)/pnp1.Po log/src/ana/$(DEPDIR)/pnp2.Po \
-	log/src/ana/$(DEPDIR)/pspc1.Po log/src/ana/$(DEPDIR)/pwl.Po \
-	log/src/ana/$(DEPDIR)/resfloat.Po log/src/ana/$(DEPDIR)/rtd.Po \
-	log/src/ana/$(DEPDIR)/runspec.Po \
-	log/src/ana/$(DEPDIR)/stairs.Po log/src/ana/$(DEPDIR)/tc.Po \
-	log/src/ana/$(DEPDIR)/thermal.Po \
-	log/src/ana/$(DEPDIR)/vdiff.Po \
-	log/src/ana/$(DEPDIR)/vswitch.Po \
-	psys/src/$(DEPDIR)/filepack.Po psys/src/$(DEPDIR)/fs.Po \
-	psys/src/$(DEPDIR)/general_1.Po \
-	psys/src/$(DEPDIR)/general_2.Po \
-	psys/src/$(DEPDIR)/general_3.Po psys/src/$(DEPDIR)/hpib_2.Po \
-	psys/src/$(DEPDIR)/iodecl.Po psys/src/$(DEPDIR)/loader.Po \
-	psys/src/$(DEPDIR)/loc.p2clib.Po \
-	psys/src/$(DEPDIR)/lunix_pas.Po psys/src/$(DEPDIR)/mamplot.Po \
-	psys/src/$(DEPDIR)/markrelease.Po psys/src/$(DEPDIR)/math.Po \
-	psys/src/$(DEPDIR)/misc.Po psys/src/$(DEPDIR)/mylib.Po \
-	psys/src/$(DEPDIR)/newasmlib.Po psys/src/$(DEPDIR)/newci.Po \
-	psys/src/$(DEPDIR)/newcrt.Po psys/src/$(DEPDIR)/newkbd.Po \
-	psys/src/$(DEPDIR)/newtablet.Po psys/src/$(DEPDIR)/numex.Po \
-	psys/src/$(DEPDIR)/p2clib.Po psys/src/$(DEPDIR)/plot.Po \
-	psys/src/$(DEPDIR)/regex.Po psys/src/$(DEPDIR)/rnd.Po \
-	psys/src/$(DEPDIR)/sysdevs.Po
+am__depfiles_remade = src/$(DEPDIR)/com.Po src/$(DEPDIR)/def.Po \
+	src/$(DEPDIR)/dig.Po src/$(DEPDIR)/diggates.Po \
+	src/$(DEPDIR)/diglog.Po src/$(DEPDIR)/hier.Po \
+	src/$(DEPDIR)/loged.Po src/$(DEPDIR)/lplot.Po \
+	src/$(DEPDIR)/ntk.Po src/$(DEPDIR)/sim.Po \
+	src/$(DEPDIR)/simasm.Po src/$(DEPDIR)/simdir.Po \
+	src/$(DEPDIR)/simed.Po src/$(DEPDIR)/simh.Po \
+	src/$(DEPDIR)/spc.Po src/$(DEPDIR)/stuff.Po \
+	src/$(DEPDIR)/swap.Po src/$(DEPDIR)/tooldir.Po \
+	src/analog/$(DEPDIR)/capfloat.Po \
+	src/analog/$(DEPDIR)/devtechn.Po \
+	src/analog/$(DEPDIR)/devtechp.Po \
+	src/analog/$(DEPDIR)/diode1.Po \
+	src/analog/$(DEPDIR)/ganglion.Po \
+	src/analog/$(DEPDIR)/globals.Po src/analog/$(DEPDIR)/hres.Po \
+	src/analog/$(DEPDIR)/idiff.Po src/analog/$(DEPDIR)/inter.Po \
+	src/analog/$(DEPDIR)/iscope.Po \
+	src/analog/$(DEPDIR)/iswitch1.Po \
+	src/analog/$(DEPDIR)/iswitch2.Po src/analog/$(DEPDIR)/main.Po \
+	src/analog/$(DEPDIR)/mmeter.Po src/analog/$(DEPDIR)/moscap.Po \
+	src/analog/$(DEPDIR)/nfet4.Po src/analog/$(DEPDIR)/nfet5.Po \
+	src/analog/$(DEPDIR)/nfet7f.Po src/analog/$(DEPDIR)/nfet7t.Po \
+	src/analog/$(DEPDIR)/npn1.Po src/analog/$(DEPDIR)/npn2.Po \
+	src/analog/$(DEPDIR)/nsolver.Po src/analog/$(DEPDIR)/nspc1.Po \
+	src/analog/$(DEPDIR)/numbers.Po src/analog/$(DEPDIR)/pfet4.Po \
+	src/analog/$(DEPDIR)/pfet5.Po src/analog/$(DEPDIR)/pfet6.Po \
+	src/analog/$(DEPDIR)/pfet7f.Po src/analog/$(DEPDIR)/pfet7t.Po \
+	src/analog/$(DEPDIR)/physical.Po src/analog/$(DEPDIR)/pnp1.Po \
+	src/analog/$(DEPDIR)/pnp2.Po src/analog/$(DEPDIR)/pspc1.Po \
+	src/analog/$(DEPDIR)/pwl.Po src/analog/$(DEPDIR)/resfloat.Po \
+	src/analog/$(DEPDIR)/rtd.Po src/analog/$(DEPDIR)/runspec.Po \
+	src/analog/$(DEPDIR)/stairs.Po src/analog/$(DEPDIR)/tc.Po \
+	src/analog/$(DEPDIR)/thermal.Po src/analog/$(DEPDIR)/vdiff.Po \
+	src/analog/$(DEPDIR)/vswitch.Po src/psys/$(DEPDIR)/filepack.Po \
+	src/psys/$(DEPDIR)/fs.Po src/psys/$(DEPDIR)/general_1.Po \
+	src/psys/$(DEPDIR)/general_2.Po \
+	src/psys/$(DEPDIR)/general_3.Po src/psys/$(DEPDIR)/hpib_2.Po \
+	src/psys/$(DEPDIR)/iodecl.Po src/psys/$(DEPDIR)/loader.Po \
+	src/psys/$(DEPDIR)/loc.p2clib.Po \
+	src/psys/$(DEPDIR)/lunix_pas.Po src/psys/$(DEPDIR)/mamplot.Po \
+	src/psys/$(DEPDIR)/markrelease.Po src/psys/$(DEPDIR)/math.Po \
+	src/psys/$(DEPDIR)/misc.Po src/psys/$(DEPDIR)/mylib.Po \
+	src/psys/$(DEPDIR)/newasmlib.Po src/psys/$(DEPDIR)/newci.Po \
+	src/psys/$(DEPDIR)/newcrt.Po src/psys/$(DEPDIR)/newkbd.Po \
+	src/psys/$(DEPDIR)/newtablet.Po src/psys/$(DEPDIR)/numex.Po \
+	src/psys/$(DEPDIR)/p2clib.Po src/psys/$(DEPDIR)/plot.Po \
+	src/psys/$(DEPDIR)/regex.Po src/psys/$(DEPDIR)/rnd.Po \
+	src/psys/$(DEPDIR)/sysdevs.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -294,10 +288,10 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(psys_src_libp2c_a_SOURCES) $(diglog_SOURCES) \
+SOURCES = $(src_psys_libp2c_a_SOURCES) $(diglog_SOURCES) \
 	$(nodist_diglog_SOURCES) $(loged_SOURCES) \
 	$(nodist_loged_SOURCES)
-DIST_SOURCES = $(psys_src_libp2c_a_SOURCES) $(diglog_SOURCES) \
+DIST_SOURCES = $(src_psys_libp2c_a_SOURCES) $(diglog_SOURCES) \
 	$(loged_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
@@ -450,8 +444,8 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 AM_CPPFLAGS = \
-	-I$(srcdir)/psys/include \
-	-I$(srcdir)/log/src \
+	-I$(srcdir)/src/psys \
+	-I$(srcdir)/src \
 	-DCHIPLIB=\"$(pkgdatadir)\" \
 	-DLOGLIB=\"$(pkgdatadir)\" \
 	-DLOCAL_INIT=_local_p2c_init \
@@ -460,221 +454,221 @@ AM_CPPFLAGS = \
 
 # ---------------------------------------------------------------------
 # psys: the Pascal run-time and system emulation library
-noinst_LIBRARIES = psys/src/libp2c.a
-psys_src_libp2c_a_SOURCES = \
-	psys/src/sysdevs.c \
-	psys/src/markrelease.c \
-	psys/src/misc.c \
-	psys/src/newci.c \
-	psys/src/mamplot.c \
-	psys/src/plot.c \
-	psys/src/filepack.c \
-	psys/src/fs.c \
-	psys/src/iodecl.c \
-	psys/src/loader.c \
-	psys/src/newtablet.c \
-	psys/src/lunix_pas.c \
-	psys/src/general_1.c \
-	psys/src/general_2.c \
-	psys/src/general_3.c \
-	psys/src/hpib_2.c \
-	psys/src/mylib.c \
-	psys/src/newkbd.c \
-	psys/src/newasmlib.c \
-	psys/src/newcrt.c \
-	psys/src/math.c \
-	psys/src/rnd.c \
-	psys/src/regex.c \
-	psys/src/numex.c \
-	psys/src/p2clib.c \
-	psys/src/loc.p2clib.c
+noinst_LIBRARIES = src/psys/libp2c.a
+src_psys_libp2c_a_SOURCES = \
+	src/psys/sysdevs.c \
+	src/psys/markrelease.c \
+	src/psys/misc.c \
+	src/psys/newci.c \
+	src/psys/mamplot.c \
+	src/psys/plot.c \
+	src/psys/filepack.c \
+	src/psys/fs.c \
+	src/psys/iodecl.c \
+	src/psys/loader.c \
+	src/psys/newtablet.c \
+	src/psys/lunix_pas.c \
+	src/psys/general_1.c \
+	src/psys/general_2.c \
+	src/psys/general_3.c \
+	src/psys/hpib_2.c \
+	src/psys/mylib.c \
+	src/psys/newkbd.c \
+	src/psys/newasmlib.c \
+	src/psys/newcrt.c \
+	src/psys/math.c \
+	src/psys/rnd.c \
+	src/psys/regex.c \
+	src/psys/numex.c \
+	src/psys/p2clib.c \
+	src/psys/loc.p2clib.c
 
 
 # ---------------------------------------------------------------------
-# log: diglog/analog and loged
+# diglog/analog and loged
 dig_sources = \
-	log/src/logsim.c \
-	log/src/logdig.c \
-	log/src/logsimasm.c \
-	log/src/logsimed.c \
-	log/src/diggates.c \
-	log/src/loghier.c \
-	log/src/logsimh.c \
-	log/src/swap.c
+	src/sim.c \
+	src/dig.c \
+	src/simasm.c \
+	src/simed.c \
+	src/diggates.c \
+	src/hier.c \
+	src/simh.c \
+	src/swap.c
 
-ana_sources = \
-	log/src/ana/globals.c \
-	log/src/ana/nsolver.c \
-	log/src/ana/main.c \
-	log/src/ana/inter.c \
-	log/src/ana/numbers.c \
-	log/src/ana/mmeter.c \
-	log/src/ana/iscope.c \
-	log/src/ana/devtechp.c \
-	log/src/ana/vdiff.c \
-	log/src/ana/vswitch.c \
-	log/src/ana/stairs.c \
-	log/src/ana/runspec.c \
-	log/src/ana/idiff.c \
-	log/src/ana/iswitch1.c \
-	log/src/ana/iswitch2.c \
-	log/src/ana/devtechn.c \
-	log/src/ana/resfloat.c \
-	log/src/ana/capfloat.c \
-	log/src/ana/nfet4.c \
-	log/src/ana/pfet4.c \
-	log/src/ana/nfet5.c \
-	log/src/ana/pfet5.c \
-	log/src/ana/pfet6.c \
-	log/src/ana/pspc1.c \
-	log/src/ana/nspc1.c \
-	log/src/ana/nfet7t.c \
-	log/src/ana/nfet7f.c \
-	log/src/ana/pfet7t.c \
-	log/src/ana/pfet7f.c \
-	log/src/ana/thermal.c \
-	log/src/ana/tc.c \
-	log/src/ana/moscap.c \
-	log/src/ana/ganglion.c \
-	log/src/ana/hres.c \
-	log/src/ana/physical.c \
-	log/src/ana/npn1.c \
-	log/src/ana/pnp1.c \
-	log/src/ana/npn2.c \
-	log/src/ana/pnp2.c \
-	log/src/ana/diode1.c \
-	log/src/ana/pwl.c \
-	log/src/ana/rtd.c
+analog_sources = \
+	src/analog/globals.c \
+	src/analog/nsolver.c \
+	src/analog/main.c \
+	src/analog/inter.c \
+	src/analog/numbers.c \
+	src/analog/mmeter.c \
+	src/analog/iscope.c \
+	src/analog/devtechp.c \
+	src/analog/vdiff.c \
+	src/analog/vswitch.c \
+	src/analog/stairs.c \
+	src/analog/runspec.c \
+	src/analog/idiff.c \
+	src/analog/iswitch1.c \
+	src/analog/iswitch2.c \
+	src/analog/devtechn.c \
+	src/analog/resfloat.c \
+	src/analog/capfloat.c \
+	src/analog/nfet4.c \
+	src/analog/pfet4.c \
+	src/analog/nfet5.c \
+	src/analog/pfet5.c \
+	src/analog/pfet6.c \
+	src/analog/pspc1.c \
+	src/analog/nspc1.c \
+	src/analog/nfet7t.c \
+	src/analog/nfet7f.c \
+	src/analog/pfet7t.c \
+	src/analog/pfet7f.c \
+	src/analog/thermal.c \
+	src/analog/tc.c \
+	src/analog/moscap.c \
+	src/analog/ganglion.c \
+	src/analog/hres.c \
+	src/analog/physical.c \
+	src/analog/npn1.c \
+	src/analog/pnp1.c \
+	src/analog/npn2.c \
+	src/analog/pnp2.c \
+	src/analog/diode1.c \
+	src/analog/pwl.c \
+	src/analog/rtd.c
 
 
 # Simulator code, shared by diglog and loged
-sim_sources = log/src/logcom.c $(dig_sources) $(ana_sources)
+sim_sources = src/com.c $(dig_sources) $(analog_sources)
 
 # Tools in diglog (simulators, plotter, netlisters)
 tool_sources = $(sim_sources) \
-	log/src/lplot.c \
-	log/src/logspc.c \
-	log/src/logntk.c
+	src/lplot.c \
+	src/spc.c \
+	src/ntk.c
 
 diglog_SOURCES = \
-	log/src/log.c \
+	src/diglog.c \
 	$(tool_sources) \
-	log/src/logstuff.c \
-	log/src/logdef.c
+	src/stuff.c \
+	src/def.c
 
-nodist_diglog_SOURCES = log/src/tooldir.c
+nodist_diglog_SOURCES = src/tooldir.c
 loged_SOURCES = \
-	log/src/loged.c \
+	src/loged.c \
 	$(sim_sources) \
-	log/src/logstuff.c
+	src/stuff.c
 
-nodist_loged_SOURCES = log/src/simdir.c
-LDADD = psys/src/libp2c.a $(X11_LIBS)
+nodist_loged_SOURCES = src/simdir.c
+LDADD = src/psys/libp2c.a $(X11_LIBS)
 
 # tooldir.c and simdir.c are tables of the tool and simulator entry
 # points ("Log_..." functions), generated by scanning the object files.
 tool_objects = $(tool_sources:.c=.$(OBJEXT))
 sim_objects = $(sim_sources:.c=.$(OBJEXT))
-CLEANFILES = log/src/tooldir.c log/src/simdir.c
-bin_SCRIPTS = log/src/fixfet7
+CLEANFILES = src/tooldir.c src/simdir.c
+bin_SCRIPTS = src/fixfet7
 noinst_HEADERS = \
-	psys/include/p2c/asm.h \
-	psys/include/p2c/citinfomod.h \
-	psys/include/p2c/filepack.h \
-	psys/include/p2c/fs.h \
-	psys/include/p2c/general_0.h \
-	psys/include/p2c/general_1.h \
-	psys/include/p2c/general_2.h \
-	psys/include/p2c/general_3.h \
-	psys/include/p2c/hpib_0.h \
-	psys/include/p2c/hpib_1.h \
-	psys/include/p2c/hpib_2.h \
-	psys/include/p2c/hpib_3.h \
-	psys/include/p2c/iodecl.h \
-	psys/include/p2c/loader.h \
-	psys/include/p2c/lunix_pas.h \
-	psys/include/p2c/markrelease.h \
-	psys/include/p2c/math.h \
-	psys/include/p2c/misc.h \
-	psys/include/p2c/mylib.h \
-	psys/include/p2c/newasm.h \
-	psys/include/p2c/newci.h \
-	psys/include/p2c/newcrt.h \
-	psys/include/p2c/newkbd.h \
-	psys/include/p2c/newtablet.h \
-	psys/include/p2c/numex.h \
-	psys/include/p2c/p2c.h \
-	psys/include/p2c/passmod.h \
-	psys/include/p2c/plot.h \
-	psys/include/p2c/plot_routines.h \
-	psys/include/p2c/regex.h \
-	psys/include/p2c/rnd.h \
-	psys/include/p2c/strings.h \
-	psys/include/p2c/sysdevs.h \
-	psys/include/p2c/sysglobals.h \
-	log/src/help.h \
-	log/src/logcom.h \
-	log/src/logcurs_arr.h \
-	log/src/logcurs_box.h \
-	log/src/logcurs_cpy.h \
-	log/src/logcurs_del.h \
-	log/src/logcurs_prb.h \
-	log/src/logdef.h \
-	log/src/logdig.h \
-	log/src/logfont.h \
-	log/src/loghier.h \
-	log/src/logntk.h \
-	log/src/logsim.h \
-	log/src/logsima.h \
-	log/src/logsimed.h \
-	log/src/logsimh.h \
-	log/src/logspc.h \
-	log/src/logstuff.h \
-	log/src/lplot.h \
-	log/src/mygates.h \
-	log/src/swap.h \
-	log/src/ana/capfloat.h \
-	log/src/ana/devtechn.h \
-	log/src/ana/devtechp.h \
-	log/src/ana/diode1.h \
-	log/src/ana/ganglion.h \
-	log/src/ana/globals.h \
-	log/src/ana/hres.h \
-	log/src/ana/idiff.h \
-	log/src/ana/inter.h \
-	log/src/ana/iscope.h \
-	log/src/ana/iswitch1.h \
-	log/src/ana/iswitch2.h \
-	log/src/ana/main.h \
-	log/src/ana/mmeter.h \
-	log/src/ana/moscap.h \
-	log/src/ana/nfet4.h \
-	log/src/ana/nfet5.h \
-	log/src/ana/nfet7f.h \
-	log/src/ana/nfet7t.h \
-	log/src/ana/npn1.h \
-	log/src/ana/npn2.h \
-	log/src/ana/nsolver.h \
-	log/src/ana/nspc1.h \
-	log/src/ana/numbers.h \
-	log/src/ana/pfet4.h \
-	log/src/ana/pfet5.h \
-	log/src/ana/pfet6.h \
-	log/src/ana/pfet7f.h \
-	log/src/ana/pfet7t.h \
-	log/src/ana/physical.h \
-	log/src/ana/pnp1.h \
-	log/src/ana/pnp2.h \
-	log/src/ana/pspc1.h \
-	log/src/ana/pwl.h \
-	log/src/ana/resfloat.h \
-	log/src/ana/rtd.h \
-	log/src/ana/runspec.h \
-	log/src/ana/stairs.h \
-	log/src/ana/tc.h \
-	log/src/ana/thermal.h \
-	log/src/ana/vdiff.h \
-	log/src/ana/vswitch.h
+	src/analog/capfloat.h \
+	src/analog/devtechn.h \
+	src/analog/devtechp.h \
+	src/analog/diode1.h \
+	src/analog/ganglion.h \
+	src/analog/globals.h \
+	src/analog/hres.h \
+	src/analog/idiff.h \
+	src/analog/inter.h \
+	src/analog/iscope.h \
+	src/analog/iswitch1.h \
+	src/analog/iswitch2.h \
+	src/analog/main.h \
+	src/analog/mmeter.h \
+	src/analog/moscap.h \
+	src/analog/nfet4.h \
+	src/analog/nfet5.h \
+	src/analog/nfet7f.h \
+	src/analog/nfet7t.h \
+	src/analog/npn1.h \
+	src/analog/npn2.h \
+	src/analog/nsolver.h \
+	src/analog/nspc1.h \
+	src/analog/numbers.h \
+	src/analog/pfet4.h \
+	src/analog/pfet5.h \
+	src/analog/pfet6.h \
+	src/analog/pfet7f.h \
+	src/analog/pfet7t.h \
+	src/analog/physical.h \
+	src/analog/pnp1.h \
+	src/analog/pnp2.h \
+	src/analog/pspc1.h \
+	src/analog/pwl.h \
+	src/analog/resfloat.h \
+	src/analog/rtd.h \
+	src/analog/runspec.h \
+	src/analog/stairs.h \
+	src/analog/tc.h \
+	src/analog/thermal.h \
+	src/analog/vdiff.h \
+	src/analog/vswitch.h \
+	src/com.h \
+	src/curs_arr.h \
+	src/curs_box.h \
+	src/curs_cpy.h \
+	src/curs_del.h \
+	src/curs_prb.h \
+	src/def.h \
+	src/dig.h \
+	src/font.h \
+	src/help.h \
+	src/hier.h \
+	src/lplot.h \
+	src/mygates.h \
+	src/ntk.h \
+	src/psys/p2c/asm.h \
+	src/psys/p2c/citinfomod.h \
+	src/psys/p2c/filepack.h \
+	src/psys/p2c/fs.h \
+	src/psys/p2c/general_0.h \
+	src/psys/p2c/general_1.h \
+	src/psys/p2c/general_2.h \
+	src/psys/p2c/general_3.h \
+	src/psys/p2c/hpib_0.h \
+	src/psys/p2c/hpib_1.h \
+	src/psys/p2c/hpib_2.h \
+	src/psys/p2c/hpib_3.h \
+	src/psys/p2c/iodecl.h \
+	src/psys/p2c/loader.h \
+	src/psys/p2c/lunix_pas.h \
+	src/psys/p2c/markrelease.h \
+	src/psys/p2c/math.h \
+	src/psys/p2c/misc.h \
+	src/psys/p2c/mylib.h \
+	src/psys/p2c/newasm.h \
+	src/psys/p2c/newci.h \
+	src/psys/p2c/newcrt.h \
+	src/psys/p2c/newkbd.h \
+	src/psys/p2c/newtablet.h \
+	src/psys/p2c/numex.h \
+	src/psys/p2c/p2c.h \
+	src/psys/p2c/passmod.h \
+	src/psys/p2c/plot.h \
+	src/psys/p2c/plot_routines.h \
+	src/psys/p2c/regex.h \
+	src/psys/p2c/rnd.h \
+	src/psys/p2c/strings.h \
+	src/psys/p2c/sysdevs.h \
+	src/psys/p2c/sysglobals.h \
+	src/sim.h \
+	src/sima.h \
+	src/simed.h \
+	src/simh.h \
+	src/spc.h \
+	src/stuff.h \
+	src/swap.h
 
 
 # ---------------------------------------------------------------------
@@ -687,6 +681,10 @@ pkgdata_DATA = \
 	lib/analog-tr.ps \
 	lib/analog.cnf \
 	lib/cheat.text \
+	lib/chipmunk.cnf \
+	lib/chipmunk.doc \
+	lib/chipmunk.gate \
+	lib/chipmunk.text \
 	lib/diglog.cnf \
 	lib/fet5model.ps \
 	lib/fet7model.pdf \
@@ -699,14 +697,6 @@ pkgdata_DATA = \
 	lib/lesson4.lgf \
 	lib/lesson5.lgf \
 	lib/librstr.cnf \
-	lib/log.cnf \
-	lib/log.doc \
-	lib/log.gate \
-	lib/log.text \
-	lib/lognews.text \
-	lib/logntk.cnf \
-	lib/logspc.cnf \
-	lib/logspc.tim \
 	lib/lplot.cnf \
 	lib/models.cnf \
 	lib/mos.cnf \
@@ -714,6 +704,8 @@ pkgdata_DATA = \
 	lib/mos26g.cnf \
 	lib/mos_example.cnf \
 	lib/mosscn12.cnf \
+	lib/news.text \
+	lib/ntk.cnf \
 	lib/pens.cnf \
 	lib/plot.font \
 	lib/post.spc \
@@ -721,6 +713,8 @@ pkgdata_DATA = \
 	lib/preamble.ps \
 	lib/pwl-test.iv \
 	lib/pwl-test.lgf \
+	lib/spc.cnf \
+	lib/spc.tim \
 	lib/spcfet5.lgf \
 	lib/spctest.lgf \
 	lib/texstuff.ps \
@@ -734,15 +728,15 @@ EXTRA_DIST = \
 	autogen.sh \
 	README.md \
 	LICENSE \
-	log/README \
-	log/src/COPYING \
-	log/src/LNOTES \
-	log/src/munch \
-	log/src/log.cnf \
-	log/src/log.gate \
-	psys/src/README \
-	psys/src/COPYING \
-	psys/src/asm.c
+	src/README \
+	src/COPYING \
+	src/LNOTES \
+	src/munch \
+	src/chipmunk.cnf \
+	src/chipmunk.gate \
+	src/psys/README \
+	src/psys/COPYING \
+	src/psys/asm.c
 
 all: all-am
 
@@ -826,205 +820,192 @@ clean-binPROGRAMS:
 
 clean-noinstLIBRARIES:
 	-test -z "$(noinst_LIBRARIES)" || rm -f $(noinst_LIBRARIES)
-psys/src/$(am__dirstamp):
-	@$(MKDIR_P) psys/src
-	@: > psys/src/$(am__dirstamp)
-psys/src/$(DEPDIR)/$(am__dirstamp):
-	@$(MKDIR_P) psys/src/$(DEPDIR)
-	@: > psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/sysdevs.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/markrelease.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/misc.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/newci.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/mamplot.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/plot.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/filepack.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/fs.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/iodecl.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/loader.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/newtablet.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/lunix_pas.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/general_1.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/general_2.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/general_3.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/hpib_2.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/mylib.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/newkbd.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/newasmlib.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/newcrt.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/math.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/rnd.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/regex.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/numex.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/p2clib.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
-psys/src/loc.p2clib.$(OBJEXT): psys/src/$(am__dirstamp) \
-	psys/src/$(DEPDIR)/$(am__dirstamp)
+src/psys/$(am__dirstamp):
+	@$(MKDIR_P) src/psys
+	@: > src/psys/$(am__dirstamp)
+src/psys/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) src/psys/$(DEPDIR)
+	@: > src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/sysdevs.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/markrelease.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/misc.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/newci.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/mamplot.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/plot.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/filepack.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/fs.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/iodecl.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/loader.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/newtablet.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/lunix_pas.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/general_1.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/general_2.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/general_3.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/hpib_2.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/mylib.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/newkbd.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/newasmlib.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/newcrt.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/math.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/rnd.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/regex.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/numex.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/p2clib.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
+src/psys/loc.p2clib.$(OBJEXT): src/psys/$(am__dirstamp) \
+	src/psys/$(DEPDIR)/$(am__dirstamp)
 
-psys/src/libp2c.a: $(psys_src_libp2c_a_OBJECTS) $(psys_src_libp2c_a_DEPENDENCIES) $(EXTRA_psys_src_libp2c_a_DEPENDENCIES) psys/src/$(am__dirstamp)
-	$(AM_V_at)-rm -f psys/src/libp2c.a
-	$(AM_V_AR)$(psys_src_libp2c_a_AR) psys/src/libp2c.a $(psys_src_libp2c_a_OBJECTS) $(psys_src_libp2c_a_LIBADD)
-	$(AM_V_at)$(RANLIB) psys/src/libp2c.a
-log/src/$(am__dirstamp):
-	@$(MKDIR_P) log/src
-	@: > log/src/$(am__dirstamp)
-log/src/$(DEPDIR)/$(am__dirstamp):
-	@$(MKDIR_P) log/src/$(DEPDIR)
-	@: > log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/log.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/logcom.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/logsim.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/logdig.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/logsimasm.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/logsimed.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/diggates.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/loghier.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/logsimh.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/swap.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/$(am__dirstamp):
-	@$(MKDIR_P) log/src/ana
-	@: > log/src/ana/$(am__dirstamp)
-log/src/ana/$(DEPDIR)/$(am__dirstamp):
-	@$(MKDIR_P) log/src/ana/$(DEPDIR)
-	@: > log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/globals.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/nsolver.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/main.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/inter.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/numbers.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/mmeter.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/iscope.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/devtechp.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/vdiff.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/vswitch.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/stairs.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/runspec.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/idiff.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/iswitch1.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/iswitch2.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/devtechn.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/resfloat.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/capfloat.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/nfet4.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/pfet4.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/nfet5.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/pfet5.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/pfet6.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/pspc1.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/nspc1.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/nfet7t.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/nfet7f.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/pfet7t.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/pfet7f.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/thermal.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/tc.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/moscap.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/ganglion.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/hres.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/physical.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/npn1.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/pnp1.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/npn2.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/pnp2.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/diode1.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/pwl.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/ana/rtd.$(OBJEXT): log/src/ana/$(am__dirstamp) \
-	log/src/ana/$(DEPDIR)/$(am__dirstamp)
-log/src/lplot.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/logspc.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/logntk.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/logstuff.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/logdef.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/tooldir.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
+src/psys/libp2c.a: $(src_psys_libp2c_a_OBJECTS) $(src_psys_libp2c_a_DEPENDENCIES) $(EXTRA_src_psys_libp2c_a_DEPENDENCIES) src/psys/$(am__dirstamp)
+	$(AM_V_at)-rm -f src/psys/libp2c.a
+	$(AM_V_AR)$(src_psys_libp2c_a_AR) src/psys/libp2c.a $(src_psys_libp2c_a_OBJECTS) $(src_psys_libp2c_a_LIBADD)
+	$(AM_V_at)$(RANLIB) src/psys/libp2c.a
+src/$(am__dirstamp):
+	@$(MKDIR_P) src
+	@: > src/$(am__dirstamp)
+src/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) src/$(DEPDIR)
+	@: > src/$(DEPDIR)/$(am__dirstamp)
+src/diglog.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
+src/com.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/sim.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/dig.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/simasm.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
+src/simed.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/diggates.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
+src/hier.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/simh.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/swap.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/analog/$(am__dirstamp):
+	@$(MKDIR_P) src/analog
+	@: > src/analog/$(am__dirstamp)
+src/analog/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) src/analog/$(DEPDIR)
+	@: > src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/globals.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/nsolver.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/main.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/inter.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/numbers.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/mmeter.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/iscope.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/devtechp.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/vdiff.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/vswitch.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/stairs.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/runspec.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/idiff.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/iswitch1.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/iswitch2.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/devtechn.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/resfloat.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/capfloat.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/nfet4.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/pfet4.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/nfet5.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/pfet5.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/pfet6.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/pspc1.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/nspc1.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/nfet7t.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/nfet7f.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/pfet7t.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/pfet7f.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/thermal.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/tc.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/moscap.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/ganglion.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/hres.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/physical.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/npn1.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/pnp1.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/npn2.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/pnp2.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/diode1.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/pwl.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/rtd.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/lplot.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/spc.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/ntk.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/stuff.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/def.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/tooldir.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
 
 diglog$(EXEEXT): $(diglog_OBJECTS) $(diglog_DEPENDENCIES) $(EXTRA_diglog_DEPENDENCIES) 
 	@rm -f diglog$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(diglog_OBJECTS) $(diglog_LDADD) $(LIBS)
-log/src/loged.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
-log/src/simdir.$(OBJEXT): log/src/$(am__dirstamp) \
-	log/src/$(DEPDIR)/$(am__dirstamp)
+src/loged.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/simdir.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
 
 loged$(EXEEXT): $(loged_OBJECTS) $(loged_DEPENDENCIES) $(EXTRA_loged_DEPENDENCIES) 
 	@rm -f loged$(EXEEXT)
@@ -1067,99 +1048,99 @@ uninstall-binSCRIPTS:
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
-	-rm -f log/src/*.$(OBJEXT)
-	-rm -f log/src/ana/*.$(OBJEXT)
-	-rm -f psys/src/*.$(OBJEXT)
+	-rm -f src/*.$(OBJEXT)
+	-rm -f src/analog/*.$(OBJEXT)
+	-rm -f src/psys/*.$(OBJEXT)
 
 distclean-compile:
 	-rm -f *.tab.c
 
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/diggates.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/log.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/logcom.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/logdef.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/logdig.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/loged.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/loghier.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/logntk.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/logsim.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/logsimasm.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/logsimed.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/logsimh.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/logspc.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/logstuff.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/lplot.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/simdir.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/swap.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/$(DEPDIR)/tooldir.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/capfloat.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/devtechn.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/devtechp.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/diode1.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/ganglion.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/globals.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/hres.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/idiff.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/inter.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/iscope.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/iswitch1.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/iswitch2.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/main.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/mmeter.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/moscap.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/nfet4.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/nfet5.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/nfet7f.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/nfet7t.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/npn1.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/npn2.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/nsolver.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/nspc1.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/numbers.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/pfet4.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/pfet5.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/pfet6.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/pfet7f.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/pfet7t.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/physical.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/pnp1.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/pnp2.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/pspc1.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/pwl.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/resfloat.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/rtd.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/runspec.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/stairs.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/tc.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/thermal.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/vdiff.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@log/src/ana/$(DEPDIR)/vswitch.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/filepack.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/fs.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/general_1.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/general_2.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/general_3.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/hpib_2.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/iodecl.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/loader.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/loc.p2clib.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/lunix_pas.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/mamplot.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/markrelease.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/math.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/misc.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/mylib.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/newasmlib.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/newci.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/newcrt.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/newkbd.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/newtablet.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/numex.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/p2clib.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/plot.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/regex.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/rnd.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@psys/src/$(DEPDIR)/sysdevs.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/com.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/def.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/dig.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/diggates.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/diglog.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/hier.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/loged.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/lplot.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/ntk.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/sim.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simasm.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simdir.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simed.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simh.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/spc.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/stuff.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/swap.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/tooldir.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/capfloat.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/devtechn.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/devtechp.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/diode1.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/ganglion.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/globals.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/hres.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/idiff.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/inter.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/iscope.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/iswitch1.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/iswitch2.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/main.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/mmeter.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/moscap.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/nfet4.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/nfet5.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/nfet7f.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/nfet7t.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/npn1.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/npn2.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/nsolver.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/nspc1.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/numbers.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/pfet4.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/pfet5.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/pfet6.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/pfet7f.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/pfet7t.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/physical.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/pnp1.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/pnp2.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/pspc1.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/pwl.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/resfloat.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/rtd.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/runspec.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/stairs.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/tc.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/thermal.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/vdiff.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/vswitch.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/filepack.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/fs.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/general_1.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/general_2.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/general_3.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/hpib_2.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/iodecl.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/loader.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/loc.p2clib.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/lunix_pas.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/mamplot.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/markrelease.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/math.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/misc.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/mylib.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/newasmlib.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/newci.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/newcrt.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/newkbd.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/newtablet.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/numex.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/p2clib.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/plot.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/regex.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/rnd.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/sysdevs.Po@am__quote@ # am--include-marker
 
 $(am__depfiles_remade):
 	@$(MKDIR_P) $(@D)
@@ -1469,12 +1450,12 @@ clean-generic:
 distclean-generic:
 	-test -z "$(CONFIG_CLEAN_FILES)" || rm -f $(CONFIG_CLEAN_FILES)
 	-test . = "$(srcdir)" || test -z "$(CONFIG_CLEAN_VPATH_FILES)" || rm -f $(CONFIG_CLEAN_VPATH_FILES)
-	-rm -f log/src/$(DEPDIR)/$(am__dirstamp)
-	-rm -f log/src/$(am__dirstamp)
-	-rm -f log/src/ana/$(DEPDIR)/$(am__dirstamp)
-	-rm -f log/src/ana/$(am__dirstamp)
-	-rm -f psys/src/$(DEPDIR)/$(am__dirstamp)
-	-rm -f psys/src/$(am__dirstamp)
+	-rm -f src/$(DEPDIR)/$(am__dirstamp)
+	-rm -f src/$(am__dirstamp)
+	-rm -f src/analog/$(DEPDIR)/$(am__dirstamp)
+	-rm -f src/analog/$(am__dirstamp)
+	-rm -f src/psys/$(DEPDIR)/$(am__dirstamp)
+	-rm -f src/psys/$(am__dirstamp)
 
 maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
@@ -1486,92 +1467,92 @@ clean-am: clean-binPROGRAMS clean-generic clean-noinstLIBRARIES \
 
 distclean: distclean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
-		-rm -f log/src/$(DEPDIR)/diggates.Po
-	-rm -f log/src/$(DEPDIR)/log.Po
-	-rm -f log/src/$(DEPDIR)/logcom.Po
-	-rm -f log/src/$(DEPDIR)/logdef.Po
-	-rm -f log/src/$(DEPDIR)/logdig.Po
-	-rm -f log/src/$(DEPDIR)/loged.Po
-	-rm -f log/src/$(DEPDIR)/loghier.Po
-	-rm -f log/src/$(DEPDIR)/logntk.Po
-	-rm -f log/src/$(DEPDIR)/logsim.Po
-	-rm -f log/src/$(DEPDIR)/logsimasm.Po
-	-rm -f log/src/$(DEPDIR)/logsimed.Po
-	-rm -f log/src/$(DEPDIR)/logsimh.Po
-	-rm -f log/src/$(DEPDIR)/logspc.Po
-	-rm -f log/src/$(DEPDIR)/logstuff.Po
-	-rm -f log/src/$(DEPDIR)/lplot.Po
-	-rm -f log/src/$(DEPDIR)/simdir.Po
-	-rm -f log/src/$(DEPDIR)/swap.Po
-	-rm -f log/src/$(DEPDIR)/tooldir.Po
-	-rm -f log/src/ana/$(DEPDIR)/capfloat.Po
-	-rm -f log/src/ana/$(DEPDIR)/devtechn.Po
-	-rm -f log/src/ana/$(DEPDIR)/devtechp.Po
-	-rm -f log/src/ana/$(DEPDIR)/diode1.Po
-	-rm -f log/src/ana/$(DEPDIR)/ganglion.Po
-	-rm -f log/src/ana/$(DEPDIR)/globals.Po
-	-rm -f log/src/ana/$(DEPDIR)/hres.Po
-	-rm -f log/src/ana/$(DEPDIR)/idiff.Po
-	-rm -f log/src/ana/$(DEPDIR)/inter.Po
-	-rm -f log/src/ana/$(DEPDIR)/iscope.Po
-	-rm -f log/src/ana/$(DEPDIR)/iswitch1.Po
-	-rm -f log/src/ana/$(DEPDIR)/iswitch2.Po
-	-rm -f log/src/ana/$(DEPDIR)/main.Po
-	-rm -f log/src/ana/$(DEPDIR)/mmeter.Po
-	-rm -f log/src/ana/$(DEPDIR)/moscap.Po
-	-rm -f log/src/ana/$(DEPDIR)/nfet4.Po
-	-rm -f log/src/ana/$(DEPDIR)/nfet5.Po
-	-rm -f log/src/ana/$(DEPDIR)/nfet7f.Po
-	-rm -f log/src/ana/$(DEPDIR)/nfet7t.Po
-	-rm -f log/src/ana/$(DEPDIR)/npn1.Po
-	-rm -f log/src/ana/$(DEPDIR)/npn2.Po
-	-rm -f log/src/ana/$(DEPDIR)/nsolver.Po
-	-rm -f log/src/ana/$(DEPDIR)/nspc1.Po
-	-rm -f log/src/ana/$(DEPDIR)/numbers.Po
-	-rm -f log/src/ana/$(DEPDIR)/pfet4.Po
-	-rm -f log/src/ana/$(DEPDIR)/pfet5.Po
-	-rm -f log/src/ana/$(DEPDIR)/pfet6.Po
-	-rm -f log/src/ana/$(DEPDIR)/pfet7f.Po
-	-rm -f log/src/ana/$(DEPDIR)/pfet7t.Po
-	-rm -f log/src/ana/$(DEPDIR)/physical.Po
-	-rm -f log/src/ana/$(DEPDIR)/pnp1.Po
-	-rm -f log/src/ana/$(DEPDIR)/pnp2.Po
-	-rm -f log/src/ana/$(DEPDIR)/pspc1.Po
-	-rm -f log/src/ana/$(DEPDIR)/pwl.Po
-	-rm -f log/src/ana/$(DEPDIR)/resfloat.Po
-	-rm -f log/src/ana/$(DEPDIR)/rtd.Po
-	-rm -f log/src/ana/$(DEPDIR)/runspec.Po
-	-rm -f log/src/ana/$(DEPDIR)/stairs.Po
-	-rm -f log/src/ana/$(DEPDIR)/tc.Po
-	-rm -f log/src/ana/$(DEPDIR)/thermal.Po
-	-rm -f log/src/ana/$(DEPDIR)/vdiff.Po
-	-rm -f log/src/ana/$(DEPDIR)/vswitch.Po
-	-rm -f psys/src/$(DEPDIR)/filepack.Po
-	-rm -f psys/src/$(DEPDIR)/fs.Po
-	-rm -f psys/src/$(DEPDIR)/general_1.Po
-	-rm -f psys/src/$(DEPDIR)/general_2.Po
-	-rm -f psys/src/$(DEPDIR)/general_3.Po
-	-rm -f psys/src/$(DEPDIR)/hpib_2.Po
-	-rm -f psys/src/$(DEPDIR)/iodecl.Po
-	-rm -f psys/src/$(DEPDIR)/loader.Po
-	-rm -f psys/src/$(DEPDIR)/loc.p2clib.Po
-	-rm -f psys/src/$(DEPDIR)/lunix_pas.Po
-	-rm -f psys/src/$(DEPDIR)/mamplot.Po
-	-rm -f psys/src/$(DEPDIR)/markrelease.Po
-	-rm -f psys/src/$(DEPDIR)/math.Po
-	-rm -f psys/src/$(DEPDIR)/misc.Po
-	-rm -f psys/src/$(DEPDIR)/mylib.Po
-	-rm -f psys/src/$(DEPDIR)/newasmlib.Po
-	-rm -f psys/src/$(DEPDIR)/newci.Po
-	-rm -f psys/src/$(DEPDIR)/newcrt.Po
-	-rm -f psys/src/$(DEPDIR)/newkbd.Po
-	-rm -f psys/src/$(DEPDIR)/newtablet.Po
-	-rm -f psys/src/$(DEPDIR)/numex.Po
-	-rm -f psys/src/$(DEPDIR)/p2clib.Po
-	-rm -f psys/src/$(DEPDIR)/plot.Po
-	-rm -f psys/src/$(DEPDIR)/regex.Po
-	-rm -f psys/src/$(DEPDIR)/rnd.Po
-	-rm -f psys/src/$(DEPDIR)/sysdevs.Po
+		-rm -f src/$(DEPDIR)/com.Po
+	-rm -f src/$(DEPDIR)/def.Po
+	-rm -f src/$(DEPDIR)/dig.Po
+	-rm -f src/$(DEPDIR)/diggates.Po
+	-rm -f src/$(DEPDIR)/diglog.Po
+	-rm -f src/$(DEPDIR)/hier.Po
+	-rm -f src/$(DEPDIR)/loged.Po
+	-rm -f src/$(DEPDIR)/lplot.Po
+	-rm -f src/$(DEPDIR)/ntk.Po
+	-rm -f src/$(DEPDIR)/sim.Po
+	-rm -f src/$(DEPDIR)/simasm.Po
+	-rm -f src/$(DEPDIR)/simdir.Po
+	-rm -f src/$(DEPDIR)/simed.Po
+	-rm -f src/$(DEPDIR)/simh.Po
+	-rm -f src/$(DEPDIR)/spc.Po
+	-rm -f src/$(DEPDIR)/stuff.Po
+	-rm -f src/$(DEPDIR)/swap.Po
+	-rm -f src/$(DEPDIR)/tooldir.Po
+	-rm -f src/analog/$(DEPDIR)/capfloat.Po
+	-rm -f src/analog/$(DEPDIR)/devtechn.Po
+	-rm -f src/analog/$(DEPDIR)/devtechp.Po
+	-rm -f src/analog/$(DEPDIR)/diode1.Po
+	-rm -f src/analog/$(DEPDIR)/ganglion.Po
+	-rm -f src/analog/$(DEPDIR)/globals.Po
+	-rm -f src/analog/$(DEPDIR)/hres.Po
+	-rm -f src/analog/$(DEPDIR)/idiff.Po
+	-rm -f src/analog/$(DEPDIR)/inter.Po
+	-rm -f src/analog/$(DEPDIR)/iscope.Po
+	-rm -f src/analog/$(DEPDIR)/iswitch1.Po
+	-rm -f src/analog/$(DEPDIR)/iswitch2.Po
+	-rm -f src/analog/$(DEPDIR)/main.Po
+	-rm -f src/analog/$(DEPDIR)/mmeter.Po
+	-rm -f src/analog/$(DEPDIR)/moscap.Po
+	-rm -f src/analog/$(DEPDIR)/nfet4.Po
+	-rm -f src/analog/$(DEPDIR)/nfet5.Po
+	-rm -f src/analog/$(DEPDIR)/nfet7f.Po
+	-rm -f src/analog/$(DEPDIR)/nfet7t.Po
+	-rm -f src/analog/$(DEPDIR)/npn1.Po
+	-rm -f src/analog/$(DEPDIR)/npn2.Po
+	-rm -f src/analog/$(DEPDIR)/nsolver.Po
+	-rm -f src/analog/$(DEPDIR)/nspc1.Po
+	-rm -f src/analog/$(DEPDIR)/numbers.Po
+	-rm -f src/analog/$(DEPDIR)/pfet4.Po
+	-rm -f src/analog/$(DEPDIR)/pfet5.Po
+	-rm -f src/analog/$(DEPDIR)/pfet6.Po
+	-rm -f src/analog/$(DEPDIR)/pfet7f.Po
+	-rm -f src/analog/$(DEPDIR)/pfet7t.Po
+	-rm -f src/analog/$(DEPDIR)/physical.Po
+	-rm -f src/analog/$(DEPDIR)/pnp1.Po
+	-rm -f src/analog/$(DEPDIR)/pnp2.Po
+	-rm -f src/analog/$(DEPDIR)/pspc1.Po
+	-rm -f src/analog/$(DEPDIR)/pwl.Po
+	-rm -f src/analog/$(DEPDIR)/resfloat.Po
+	-rm -f src/analog/$(DEPDIR)/rtd.Po
+	-rm -f src/analog/$(DEPDIR)/runspec.Po
+	-rm -f src/analog/$(DEPDIR)/stairs.Po
+	-rm -f src/analog/$(DEPDIR)/tc.Po
+	-rm -f src/analog/$(DEPDIR)/thermal.Po
+	-rm -f src/analog/$(DEPDIR)/vdiff.Po
+	-rm -f src/analog/$(DEPDIR)/vswitch.Po
+	-rm -f src/psys/$(DEPDIR)/filepack.Po
+	-rm -f src/psys/$(DEPDIR)/fs.Po
+	-rm -f src/psys/$(DEPDIR)/general_1.Po
+	-rm -f src/psys/$(DEPDIR)/general_2.Po
+	-rm -f src/psys/$(DEPDIR)/general_3.Po
+	-rm -f src/psys/$(DEPDIR)/hpib_2.Po
+	-rm -f src/psys/$(DEPDIR)/iodecl.Po
+	-rm -f src/psys/$(DEPDIR)/loader.Po
+	-rm -f src/psys/$(DEPDIR)/loc.p2clib.Po
+	-rm -f src/psys/$(DEPDIR)/lunix_pas.Po
+	-rm -f src/psys/$(DEPDIR)/mamplot.Po
+	-rm -f src/psys/$(DEPDIR)/markrelease.Po
+	-rm -f src/psys/$(DEPDIR)/math.Po
+	-rm -f src/psys/$(DEPDIR)/misc.Po
+	-rm -f src/psys/$(DEPDIR)/mylib.Po
+	-rm -f src/psys/$(DEPDIR)/newasmlib.Po
+	-rm -f src/psys/$(DEPDIR)/newci.Po
+	-rm -f src/psys/$(DEPDIR)/newcrt.Po
+	-rm -f src/psys/$(DEPDIR)/newkbd.Po
+	-rm -f src/psys/$(DEPDIR)/newtablet.Po
+	-rm -f src/psys/$(DEPDIR)/numex.Po
+	-rm -f src/psys/$(DEPDIR)/p2clib.Po
+	-rm -f src/psys/$(DEPDIR)/plot.Po
+	-rm -f src/psys/$(DEPDIR)/regex.Po
+	-rm -f src/psys/$(DEPDIR)/rnd.Po
+	-rm -f src/psys/$(DEPDIR)/sysdevs.Po
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
 	distclean-tags
@@ -1620,92 +1601,92 @@ installcheck-am:
 maintainer-clean: maintainer-clean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
 	-rm -rf $(top_srcdir)/autom4te.cache
-		-rm -f log/src/$(DEPDIR)/diggates.Po
-	-rm -f log/src/$(DEPDIR)/log.Po
-	-rm -f log/src/$(DEPDIR)/logcom.Po
-	-rm -f log/src/$(DEPDIR)/logdef.Po
-	-rm -f log/src/$(DEPDIR)/logdig.Po
-	-rm -f log/src/$(DEPDIR)/loged.Po
-	-rm -f log/src/$(DEPDIR)/loghier.Po
-	-rm -f log/src/$(DEPDIR)/logntk.Po
-	-rm -f log/src/$(DEPDIR)/logsim.Po
-	-rm -f log/src/$(DEPDIR)/logsimasm.Po
-	-rm -f log/src/$(DEPDIR)/logsimed.Po
-	-rm -f log/src/$(DEPDIR)/logsimh.Po
-	-rm -f log/src/$(DEPDIR)/logspc.Po
-	-rm -f log/src/$(DEPDIR)/logstuff.Po
-	-rm -f log/src/$(DEPDIR)/lplot.Po
-	-rm -f log/src/$(DEPDIR)/simdir.Po
-	-rm -f log/src/$(DEPDIR)/swap.Po
-	-rm -f log/src/$(DEPDIR)/tooldir.Po
-	-rm -f log/src/ana/$(DEPDIR)/capfloat.Po
-	-rm -f log/src/ana/$(DEPDIR)/devtechn.Po
-	-rm -f log/src/ana/$(DEPDIR)/devtechp.Po
-	-rm -f log/src/ana/$(DEPDIR)/diode1.Po
-	-rm -f log/src/ana/$(DEPDIR)/ganglion.Po
-	-rm -f log/src/ana/$(DEPDIR)/globals.Po
-	-rm -f log/src/ana/$(DEPDIR)/hres.Po
-	-rm -f log/src/ana/$(DEPDIR)/idiff.Po
-	-rm -f log/src/ana/$(DEPDIR)/inter.Po
-	-rm -f log/src/ana/$(DEPDIR)/iscope.Po
-	-rm -f log/src/ana/$(DEPDIR)/iswitch1.Po
-	-rm -f log/src/ana/$(DEPDIR)/iswitch2.Po
-	-rm -f log/src/ana/$(DEPDIR)/main.Po
-	-rm -f log/src/ana/$(DEPDIR)/mmeter.Po
-	-rm -f log/src/ana/$(DEPDIR)/moscap.Po
-	-rm -f log/src/ana/$(DEPDIR)/nfet4.Po
-	-rm -f log/src/ana/$(DEPDIR)/nfet5.Po
-	-rm -f log/src/ana/$(DEPDIR)/nfet7f.Po
-	-rm -f log/src/ana/$(DEPDIR)/nfet7t.Po
-	-rm -f log/src/ana/$(DEPDIR)/npn1.Po
-	-rm -f log/src/ana/$(DEPDIR)/npn2.Po
-	-rm -f log/src/ana/$(DEPDIR)/nsolver.Po
-	-rm -f log/src/ana/$(DEPDIR)/nspc1.Po
-	-rm -f log/src/ana/$(DEPDIR)/numbers.Po
-	-rm -f log/src/ana/$(DEPDIR)/pfet4.Po
-	-rm -f log/src/ana/$(DEPDIR)/pfet5.Po
-	-rm -f log/src/ana/$(DEPDIR)/pfet6.Po
-	-rm -f log/src/ana/$(DEPDIR)/pfet7f.Po
-	-rm -f log/src/ana/$(DEPDIR)/pfet7t.Po
-	-rm -f log/src/ana/$(DEPDIR)/physical.Po
-	-rm -f log/src/ana/$(DEPDIR)/pnp1.Po
-	-rm -f log/src/ana/$(DEPDIR)/pnp2.Po
-	-rm -f log/src/ana/$(DEPDIR)/pspc1.Po
-	-rm -f log/src/ana/$(DEPDIR)/pwl.Po
-	-rm -f log/src/ana/$(DEPDIR)/resfloat.Po
-	-rm -f log/src/ana/$(DEPDIR)/rtd.Po
-	-rm -f log/src/ana/$(DEPDIR)/runspec.Po
-	-rm -f log/src/ana/$(DEPDIR)/stairs.Po
-	-rm -f log/src/ana/$(DEPDIR)/tc.Po
-	-rm -f log/src/ana/$(DEPDIR)/thermal.Po
-	-rm -f log/src/ana/$(DEPDIR)/vdiff.Po
-	-rm -f log/src/ana/$(DEPDIR)/vswitch.Po
-	-rm -f psys/src/$(DEPDIR)/filepack.Po
-	-rm -f psys/src/$(DEPDIR)/fs.Po
-	-rm -f psys/src/$(DEPDIR)/general_1.Po
-	-rm -f psys/src/$(DEPDIR)/general_2.Po
-	-rm -f psys/src/$(DEPDIR)/general_3.Po
-	-rm -f psys/src/$(DEPDIR)/hpib_2.Po
-	-rm -f psys/src/$(DEPDIR)/iodecl.Po
-	-rm -f psys/src/$(DEPDIR)/loader.Po
-	-rm -f psys/src/$(DEPDIR)/loc.p2clib.Po
-	-rm -f psys/src/$(DEPDIR)/lunix_pas.Po
-	-rm -f psys/src/$(DEPDIR)/mamplot.Po
-	-rm -f psys/src/$(DEPDIR)/markrelease.Po
-	-rm -f psys/src/$(DEPDIR)/math.Po
-	-rm -f psys/src/$(DEPDIR)/misc.Po
-	-rm -f psys/src/$(DEPDIR)/mylib.Po
-	-rm -f psys/src/$(DEPDIR)/newasmlib.Po
-	-rm -f psys/src/$(DEPDIR)/newci.Po
-	-rm -f psys/src/$(DEPDIR)/newcrt.Po
-	-rm -f psys/src/$(DEPDIR)/newkbd.Po
-	-rm -f psys/src/$(DEPDIR)/newtablet.Po
-	-rm -f psys/src/$(DEPDIR)/numex.Po
-	-rm -f psys/src/$(DEPDIR)/p2clib.Po
-	-rm -f psys/src/$(DEPDIR)/plot.Po
-	-rm -f psys/src/$(DEPDIR)/regex.Po
-	-rm -f psys/src/$(DEPDIR)/rnd.Po
-	-rm -f psys/src/$(DEPDIR)/sysdevs.Po
+		-rm -f src/$(DEPDIR)/com.Po
+	-rm -f src/$(DEPDIR)/def.Po
+	-rm -f src/$(DEPDIR)/dig.Po
+	-rm -f src/$(DEPDIR)/diggates.Po
+	-rm -f src/$(DEPDIR)/diglog.Po
+	-rm -f src/$(DEPDIR)/hier.Po
+	-rm -f src/$(DEPDIR)/loged.Po
+	-rm -f src/$(DEPDIR)/lplot.Po
+	-rm -f src/$(DEPDIR)/ntk.Po
+	-rm -f src/$(DEPDIR)/sim.Po
+	-rm -f src/$(DEPDIR)/simasm.Po
+	-rm -f src/$(DEPDIR)/simdir.Po
+	-rm -f src/$(DEPDIR)/simed.Po
+	-rm -f src/$(DEPDIR)/simh.Po
+	-rm -f src/$(DEPDIR)/spc.Po
+	-rm -f src/$(DEPDIR)/stuff.Po
+	-rm -f src/$(DEPDIR)/swap.Po
+	-rm -f src/$(DEPDIR)/tooldir.Po
+	-rm -f src/analog/$(DEPDIR)/capfloat.Po
+	-rm -f src/analog/$(DEPDIR)/devtechn.Po
+	-rm -f src/analog/$(DEPDIR)/devtechp.Po
+	-rm -f src/analog/$(DEPDIR)/diode1.Po
+	-rm -f src/analog/$(DEPDIR)/ganglion.Po
+	-rm -f src/analog/$(DEPDIR)/globals.Po
+	-rm -f src/analog/$(DEPDIR)/hres.Po
+	-rm -f src/analog/$(DEPDIR)/idiff.Po
+	-rm -f src/analog/$(DEPDIR)/inter.Po
+	-rm -f src/analog/$(DEPDIR)/iscope.Po
+	-rm -f src/analog/$(DEPDIR)/iswitch1.Po
+	-rm -f src/analog/$(DEPDIR)/iswitch2.Po
+	-rm -f src/analog/$(DEPDIR)/main.Po
+	-rm -f src/analog/$(DEPDIR)/mmeter.Po
+	-rm -f src/analog/$(DEPDIR)/moscap.Po
+	-rm -f src/analog/$(DEPDIR)/nfet4.Po
+	-rm -f src/analog/$(DEPDIR)/nfet5.Po
+	-rm -f src/analog/$(DEPDIR)/nfet7f.Po
+	-rm -f src/analog/$(DEPDIR)/nfet7t.Po
+	-rm -f src/analog/$(DEPDIR)/npn1.Po
+	-rm -f src/analog/$(DEPDIR)/npn2.Po
+	-rm -f src/analog/$(DEPDIR)/nsolver.Po
+	-rm -f src/analog/$(DEPDIR)/nspc1.Po
+	-rm -f src/analog/$(DEPDIR)/numbers.Po
+	-rm -f src/analog/$(DEPDIR)/pfet4.Po
+	-rm -f src/analog/$(DEPDIR)/pfet5.Po
+	-rm -f src/analog/$(DEPDIR)/pfet6.Po
+	-rm -f src/analog/$(DEPDIR)/pfet7f.Po
+	-rm -f src/analog/$(DEPDIR)/pfet7t.Po
+	-rm -f src/analog/$(DEPDIR)/physical.Po
+	-rm -f src/analog/$(DEPDIR)/pnp1.Po
+	-rm -f src/analog/$(DEPDIR)/pnp2.Po
+	-rm -f src/analog/$(DEPDIR)/pspc1.Po
+	-rm -f src/analog/$(DEPDIR)/pwl.Po
+	-rm -f src/analog/$(DEPDIR)/resfloat.Po
+	-rm -f src/analog/$(DEPDIR)/rtd.Po
+	-rm -f src/analog/$(DEPDIR)/runspec.Po
+	-rm -f src/analog/$(DEPDIR)/stairs.Po
+	-rm -f src/analog/$(DEPDIR)/tc.Po
+	-rm -f src/analog/$(DEPDIR)/thermal.Po
+	-rm -f src/analog/$(DEPDIR)/vdiff.Po
+	-rm -f src/analog/$(DEPDIR)/vswitch.Po
+	-rm -f src/psys/$(DEPDIR)/filepack.Po
+	-rm -f src/psys/$(DEPDIR)/fs.Po
+	-rm -f src/psys/$(DEPDIR)/general_1.Po
+	-rm -f src/psys/$(DEPDIR)/general_2.Po
+	-rm -f src/psys/$(DEPDIR)/general_3.Po
+	-rm -f src/psys/$(DEPDIR)/hpib_2.Po
+	-rm -f src/psys/$(DEPDIR)/iodecl.Po
+	-rm -f src/psys/$(DEPDIR)/loader.Po
+	-rm -f src/psys/$(DEPDIR)/loc.p2clib.Po
+	-rm -f src/psys/$(DEPDIR)/lunix_pas.Po
+	-rm -f src/psys/$(DEPDIR)/mamplot.Po
+	-rm -f src/psys/$(DEPDIR)/markrelease.Po
+	-rm -f src/psys/$(DEPDIR)/math.Po
+	-rm -f src/psys/$(DEPDIR)/misc.Po
+	-rm -f src/psys/$(DEPDIR)/mylib.Po
+	-rm -f src/psys/$(DEPDIR)/newasmlib.Po
+	-rm -f src/psys/$(DEPDIR)/newci.Po
+	-rm -f src/psys/$(DEPDIR)/newcrt.Po
+	-rm -f src/psys/$(DEPDIR)/newkbd.Po
+	-rm -f src/psys/$(DEPDIR)/newtablet.Po
+	-rm -f src/psys/$(DEPDIR)/numex.Po
+	-rm -f src/psys/$(DEPDIR)/p2clib.Po
+	-rm -f src/psys/$(DEPDIR)/plot.Po
+	-rm -f src/psys/$(DEPDIR)/regex.Po
+	-rm -f src/psys/$(DEPDIR)/rnd.Po
+	-rm -f src/psys/$(DEPDIR)/sysdevs.Po
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
 
@@ -1749,12 +1730,12 @@ uninstall-am: uninstall-binPROGRAMS uninstall-binSCRIPTS \
 .PRECIOUS: Makefile
 
 
-log/src/tooldir.c: $(tool_objects) $(srcdir)/log/src/munch
-	NM="$(NM)" $(SHELL) $(srcdir)/log/src/munch 'Log_[a-zA-Z0-9_]*' \
+src/tooldir.c: $(tool_objects) $(srcdir)/src/munch
+	NM="$(NM)" $(SHELL) $(srcdir)/src/munch 'Log_[a-zA-Z0-9_]*' \
 		$(tool_objects) > $@-t && mv -f $@-t $@
 
-log/src/simdir.c: $(sim_objects) $(srcdir)/log/src/munch
-	NM="$(NM)" $(SHELL) $(srcdir)/log/src/munch 'Log_[0-9]*_proc' \
+src/simdir.c: $(sim_objects) $(srcdir)/src/munch
+	NM="$(NM)" $(SHELL) $(srcdir)/src/munch 'Log_[0-9]*_proc' \
 		$(sim_objects) > $@-t && mv -f $@-t $@
 
 # "analog" is diglog started under another name.

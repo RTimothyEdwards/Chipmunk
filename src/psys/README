@@ -1,0 +1,151 @@
+
+This is psys, a library that most of the Chipmunk tools use for low-level
+operations. If you have a web browser, the best way to learn about what
+Psys is and how to install it is to pick up the latest version of the 
+webdoc Web pages (webdocX.XX.tar.gz, where X.XX is a version number) from
+the same place you picked up this file. Once you have this Web tree
+untarred, point your Web browser (examples of Web browsers include
+Mosaic, Lynx, Netscape, and tkWWW) to webdoc/index.html for the home
+page of the Chipmunk tools, and to webdoc/compile/compile.html for
+compilation instructions.
+
+The rest of this file is written assuming that you don't have access
+to a Web browser -- all text is copied from webdoc pages
+verbatim. I'll do my best to keep this file up to date, but the Web
+tree is now the primary documentation for all aspects of the Chipmunk
+system.
+
+---------
+
+This is psys, the p-system emulation libraries for the caltech tools.
+Psys was written by Dave Gillespie, Rick Koshi, Glenn Gribble,
+Adam Greenblatt, and Maryann Maher and is maintained under Unix by Dave
+Gillespie and John Lazzaro.  Psys is distributed under the GNU General
+Public License; see file COPYING in this directory for more
+information.
+
+Psys's purpose in life is to support the graphical tools in the
+Caltech CAD distribution: analog, wol, view, and until. These libraries
+must be installed before attempting to install these tools.
+
+Requirements
+------------
+
+This version of Psys builds on Linux with gcc, GNU make, and the X11
+client library and headers (libX11-devel or libx11-dev).  Support for
+the other platforms that earlier releases ran on (OS/2, AmigaOS, A/UX,
+MachTen, HP-UX, IRIX, Solaris, AIX, Ultrix, Digital Unix, FreeBSD) has
+been removed.
+
+
+			INSTALLING PSYS
+			---------- ----
+
+Psys is built automatically, as a static library (libp2c.a) linked into
+the Log programs, by the top-level build ("./configure; make"); see
+README.md in the top-level directory.  Its run-time support files
+(plot.font, texstuff.ps, untilstuff.ps) are part of the run-time library
+in the top-level lib/ directory.
+
+Font problems
+   The Chipmunk system expects the X fonts 8x13 and 6x10 to be
+   available.  If you don't have them, search for the string
+   DefaultFont in src/psys/newcrt.c and src/psys/mylib.c,
+   and change the definitions to be similarly-sized fonts that are on
+   your system.
+
+
+Chipmunk and X 
+---------------
+
+Chipmunk and X: Color Depth 
+
+Chipmunk tools currently support monochrome, 8-bit, 16-bit, and 24-bit
+displays. The 16-bit and 24-bit display modes are only known to work
+on the PC architecture (X11 under Linux); see this document
+for more details on the current status of color support.
+
+By default, the Chipmunk tools select a color mode using these rules:
+
+If Pseudo-Color mode is supported with a depth of at least 8
+bits, the tool uses 8-bit mode.
+
+If Pseudo-Color mode is not supported but TrueColor mode is supported,
+the tool uses 24-bit depth if available, or 16-bit depth if 24-bit
+depth is not available.
+
+If all else fails, monochrome mode is selected. 
+
+The user can force the color mode of a Chipmunk tool by setting the
+environment variable LOG_COLOR to be the string bw or 8bit or 16bit or
+24bit.
+
+Chipmunk and X: Window Placement 
+
+Manually placing and sizing the mylib and newcrt windows can
+quickly become tedious. The Chipmunk tools can automatically size
+and place these windows. To enable this feature, you'll need to add
+information to an X initialization file in your home directory,
+typically named .Xresources. Three resources are implemented
+for the Chipmunk tools: 
+
+mylib.geometry: =AxB+C+D 
+   You can use this resource to set the size of the mylib window
+   to have an X dimension of A pixels, and a Y dimension of B
+   pixels, and have it automatically placed at the position indicated
+   by C (x placement) and D (y placement). 
+newcrt.geometry: +C+D 
+   The size of the newcrt window is fixed for all Chipmunk
+   tools. This resource automatically places the newcrt window
+   at a position indicated by C (x placement) and D (y placement). 
+mylib.color black_and_white 
+   This X resource forces Chipmunk tools to generate
+   monochrome displays, even if the machine has a color monitor. 
+
+You will need to exit and restart your X server after changing you 
+.Xresources file to activate the new behavior.
+
+
+Examples 
+
+My .Xresources for my color Sun IPC machine is as follows: 
+
+mylib.geometry: =1150x550+0+0
+
+newcrt.geometry: +510+586
+
+My .Xresources for my HP 712/80 machine, which has a higher-resolution
+monitor, is
+
+mylib.geometry: =1278x682+0+0
+
+newcrt.geometry: +638+710
+
+These features were added to the Chipmunk tools by Jim Clark at
+Harvard University, Tor Sverre Lande at IFI, and Michael Godfrey at
+Stanford University.
+
+	                    Closing Remarks
+	                  ------------------
+
+This is a preliminary release of the P-system libraries.  Some have
+been translated from a different language and operating system; others
+are hand-written emulations.  A few bugs and weaknesses arising from
+the translation process still remain.  Correspondence on the P-system
+emulation library should be sent to daveg@synaptics.com and
+lazzaro@cs.berkeley.edu.
+
+						-- Dave Gillespie, San Jose
+						-- John Lazzaro, Berkeley
+						
+
+
+
+
+
+
+
+
+
+
+

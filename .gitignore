@@ -3,8 +3,8 @@
 *.a
 /diglog
 /loged
-log/src/tooldir.c
-log/src/simdir.c
+src/tooldir.c
+src/simdir.c
 
 # configure outputs (configure, Makefile.in, aclocal.m4 and build-aux/
 # are generated but deliberately committed)

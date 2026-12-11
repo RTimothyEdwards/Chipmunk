@@ -6,16 +6,16 @@
 { LOG and DigLOG, Copyright (C) 1985, 1990 by David Gillespie }
 { AnaLOG, Copyright (C) 1985, 1990 by John Lazzaro }
 
-{ For further details, see the notices in log.c and COPYING in the }
-{ source directory for LOG. }
+{ For further details, see the notices in src/diglog.c and src/COPYING }
+{ in the Chipmunk source. }
 
 
-gates   log.gate
+gates   chipmunk.gate
 gates + ana.gate
 gates + actel.gate
 
-help    log.doc
-news    lognews.text
+help    chipmunk.doc
+news    news.text
 
 {autowindow: new mode for small screens}
 {autowindow on}
@@ -28,8 +28,8 @@ include groups.cnf
 include models.cnf
 include mos.cnf
 include lplot.cnf
-include logntk.cnf
-include logspc.cnf
+include ntk.cnf
+include spc.cnf
 
 
 { Handy keys to adjust the background gray intensity }
