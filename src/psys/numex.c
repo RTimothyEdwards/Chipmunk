@@ -626,8 +626,8 @@ ne_makeerror(ne_errorkind err)
 static void optimize(ne_nexrec **nex, ne_desc *desc, na_strlist *which,
 		     long mode);
 
-/* Local variables for optimize: */
-struct LOC_optimize
+/* Context shared by optimize() and its nested helper functions */
+struct optimize_ctx
 {
     ne_desc *desc;
     na_strlist *which;
@@ -638,10 +638,10 @@ struct LOC_optimize
     char sres[256];
 };
 
-/* Local variables for opt: */
-struct LOC_opt
+/* Context shared by opt() and its nested helper functions */
+struct opt_ctx
 {
-    struct LOC_optimize *LINK;
+    struct optimize_ctx *outer;
     ne_nexrec **nex;
 };
 
@@ -652,11 +652,11 @@ struct LOC_opt
  */
 
 static boolean
-makeconstant(char *name, struct LOC_opt *LINK)
+makeconstant(char *name, struct opt_ctx *ctx)
 {
-    if (LINK->LINK->mode == 1 || LINK->LINK->mode == 2)
-	return ((strlist_find(LINK->LINK->which, name) != NULL) ==
-		(LINK->LINK->mode == 1));
+    if (ctx->outer->mode == 1 || ctx->outer->mode == 2)
+	return ((strlist_find(ctx->outer->which, name) != NULL) ==
+		(ctx->outer->mode == 1));
     else
 	return false;
 }
@@ -668,9 +668,9 @@ makeconstant(char *name, struct LOC_opt *LINK)
  */
 
 static void
-error(ne_errorkind errk, struct LOC_opt *LINK)
+error(ne_errorkind errk, struct opt_ctx *ctx)
 {
-    LINK->LINK->err = errk;
+    ctx->outer->err = errk;
     _Escape(2345);
 }
 
@@ -681,12 +681,12 @@ error(ne_errorkind errk, struct LOC_opt *LINK)
  */
 
 static void
-collapsehalf(ne_nexrec *px, ne_nexrec *py, struct LOC_opt *LINK)
+collapsehalf(ne_nexrec *px, ne_nexrec *py, struct opt_ctx *ctx)
 {
     /*keep px, dispose py*/
-    disposenexrec(LINK->nex);
+    disposenexrec(ctx->nex);
     ne_dispose(&py);
-    *LINK->nex = px;
+    *ctx->nex = px;
 }
 
 /*
@@ -696,13 +696,13 @@ collapsehalf(ne_nexrec *px, ne_nexrec *py, struct LOC_opt *LINK)
  */
 
 static void
-collapsecond(ne_nexrec *px, ne_nexrec *py, ne_nexrec *pz, struct LOC_opt *LINK)
+collapsecond(ne_nexrec *px, ne_nexrec *py, ne_nexrec *pz, struct opt_ctx *ctx)
 {
     /*keep py, dispose px/pz*/
-    disposenexrec(LINK->nex);
+    disposenexrec(ctx->nex);
     ne_dispose(&px);
     ne_dispose(&pz);
-    *LINK->nex = py;
+    *ctx->nex = py;
 }
 
 /*
@@ -712,11 +712,11 @@ collapsecond(ne_nexrec *px, ne_nexrec *py, ne_nexrec *pz, struct LOC_opt *LINK)
  */
 
 static void
-collapseint(long res, struct LOC_opt *LINK)
+collapseint(long res, struct opt_ctx *ctx)
 {
-    ne_dispose(LINK->nex);
-    newnexrec(LINK->nex, 0L, ne_ic);
-    (*LINK->nex)->i = res;
+    ne_dispose(ctx->nex);
+    newnexrec(ctx->nex, 0L, ne_ic);
+    (*ctx->nex)->i = res;
 }
 
 /*
@@ -726,11 +726,11 @@ collapseint(long res, struct LOC_opt *LINK)
  */
 
 static void
-collapsereal(double res, struct LOC_opt *LINK)
+collapsereal(double res, struct opt_ctx *ctx)
 {
-    ne_dispose(LINK->nex);
-    newnexrec(LINK->nex, 0L, ne_rc);
-    (*LINK->nex)->r = res;
+    ne_dispose(ctx->nex);
+    newnexrec(ctx->nex, 0L, ne_rc);
+    (*ctx->nex)->r = res;
 }
 
 /*
@@ -740,11 +740,11 @@ collapsereal(double res, struct LOC_opt *LINK)
  */
 
 static void
-collapsestr(char *res, struct LOC_opt *LINK)
+collapsestr(char *res, struct opt_ctx *ctx)
 {
-    ne_dispose(LINK->nex);
-    newnexrec(LINK->nex, 0L, ne_sc);
-    (*LINK->nex)->s = (char *)strdup(res);
+    ne_dispose(ctx->nex);
+    newnexrec(ctx->nex, 0L, ne_sc);
+    (*ctx->nex)->s = (char *)strdup(res);
 }
 
 /*
@@ -754,7 +754,7 @@ collapsestr(char *res, struct LOC_opt *LINK)
  */
 
 static boolean
-istrue(ne_nexrec *nex, struct LOC_opt *LINK)
+istrue(ne_nexrec *nex, struct opt_ctx *ctx)
 {
     boolean Result;
 
@@ -786,7 +786,7 @@ istrue(ne_nexrec *nex, struct LOC_opt *LINK)
  */
 
 static boolean
-isfalse(ne_nexrec *nex, struct LOC_opt *LINK)
+isfalse(ne_nexrec *nex, struct opt_ctx *ctx)
 {
     boolean Result;
 
@@ -822,14 +822,14 @@ isfalse(ne_nexrec *nex, struct LOC_opt *LINK)
  */
 
 static boolean
-foldfunction(struct LOC_opt *LINK)
+foldfunction(struct opt_ctx *ctx)
 {
     boolean Result;
     long i1;
     ne_nexrec *nex;
     long FORLIM;
 
-    nex = *LINK->nex;
+    nex = *ctx->nex;
     if (!nex->fp->static_ || nex->fp->subnex)
 	return false;
     Result = true;
@@ -852,19 +852,19 @@ foldfunction(struct LOC_opt *LINK)
  */
 
 static ne_nexrec *
-opt(ne_nexrec **nex_, struct LOC_optimize *LINK)
+opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 {
-    struct LOC_opt V;
+    struct opt_ctx ctx;
     long i1;
     ne_nexrec *nex2;
     long FORLIM;
     char STR1[256];
 
-    V.LINK = LINK;
-    V.nex = nex_;
-    if (*V.nex == NULL)
-	return (*V.nex);
-    nex2 = *V.nex;
+    ctx.outer = outer;
+    ctx.nex = nex_;
+    if (*ctx.nex == NULL)
+	return (*ctx.nex);
+    nex2 = *ctx.nex;
     if ((ne_opkind)nex2->op != (int)ne_scond &&
 	(ne_opkind)nex2->op != (int)ne_sor &&
 	(ne_opkind)nex2->op != (int)ne_sand &&
@@ -879,17 +879,17 @@ opt(ne_nexrec **nex_, struct LOC_optimize *LINK)
     {
 	FORLIM = nex2->nargs;
 	for (i1 = 0; i1 < FORLIM; i1++)
-	    nex2->pvals[i1] = opt(&nex2->pvals[i1], LINK);
+	    nex2->pvals[i1] = opt(&nex2->pvals[i1], outer);
     }
     /* optimize(pvals[i1], desc, which, mode); */
     switch ((ne_opkind)nex2->op)
     {
 	case ne_error:
-	    error((ne_errorkind)nex2->err, &V);
+	    error((ne_errorkind)nex2->err, &ctx);
 	    break;
 
 	case ne_ip:
-	    if (nex2->ips != NULL && makeconstant(nex2->ips->s, &V))
+	    if (nex2->ips != NULL && makeconstant(nex2->ips->s, &ctx))
 	    {
 		nex2->op = (unsigned)ne_ic;
 		nex2->i = *nex2->ip;
@@ -898,17 +898,17 @@ opt(ne_nexrec **nex_, struct LOC_optimize *LINK)
 
 	case ne_rp:
 	case ne_rxp:
-	    if (nex2->rps != NULL && makeconstant(nex2->rps->s, &V))
+	    if (nex2->rps != NULL && makeconstant(nex2->rps->s, &ctx))
 	    {
 		nex2->op = (unsigned)ne_rc;
 		nex2->r = *nex2->rp;
 		if ((ne_opkind)nex2->op == ne_rxp && nex2->r == ne_badvalue)
-		    error(ne_badval, &V);
+		    error(ne_badval, &ctx);
 	    }
 	    break;
 
 	case ne_sp:
-	    if (nex2->sps != NULL && makeconstant(nex2->sps->s, &V))
+	    if (nex2->sps != NULL && makeconstant(nex2->sps->s, &ctx))
 	    {
 		nex2->op = (unsigned)ne_sc;
 		nex2->s = (char *)strdup(*nex2->sp);
@@ -916,150 +916,150 @@ opt(ne_nexrec **nex_, struct LOC_optimize *LINK)
 	    break;
 
 	case ne_if:
-	    if (foldfunction(&V))
+	    if (foldfunction(&ctx))
 	    {
 		if (nex2->fp->ipr.link != NULL)
 		    (*(void (*)(ne_nexrec *nex, long *res,
 				void *_link))nex2->fp->ipr.proc)(
-			    *V.nex, &LINK->ires, nex2->fp->ipr.link);
+			    *ctx.nex, &outer->ires, nex2->fp->ipr.link);
 		else
 		    (*(void (*)(ne_nexrec *nex, long *res))nex2->fp->ipr.proc)(
-			    *V.nex, &LINK->ires);
-		collapseint(LINK->ires, &V);
+			    *ctx.nex, &outer->ires);
+		collapseint(outer->ires, &ctx);
 	    }
 	    break;
 
 	case ne_rf:
-	    if (foldfunction(&V))
+	    if (foldfunction(&ctx))
 	    {
 		if (nex2->fp->rpr.link != NULL)
 		    (*(void (*)(ne_nexrec *nex, double *res,
 				void *_link))nex2->fp->rpr.proc)(
-			    *V.nex, &LINK->rres, nex2->fp->rpr.link);
+			    *ctx.nex, &outer->rres, nex2->fp->rpr.link);
 		else
 		    (*(void (*)(ne_nexrec *nex,
-				double *res))nex2->fp->rpr.proc)(*V.nex,
-								 &LINK->rres);
-		collapsereal(LINK->rres, &V);
+				double *res))nex2->fp->rpr.proc)(*ctx.nex,
+								 &outer->rres);
+		collapsereal(outer->rres, &ctx);
 	    }
 	    break;
 
 	case ne_sf:
-	    if (foldfunction(&V))
+	    if (foldfunction(&ctx))
 	    {
 		if (nex2->fp->spr.link != NULL)
 		    (*(void (*)(ne_nexrec *nex, char *res,
 				void *_link))nex2->fp->spr.proc)(
-			    *V.nex, LINK->sres, nex2->fp->spr.link);
+			    *ctx.nex, outer->sres, nex2->fp->spr.link);
 		else
 		    (*(void (*)(ne_nexrec *nex, char *res))nex2->fp->spr.proc)(
-			    *V.nex, LINK->sres);
-		collapsestr(LINK->sres, &V);
+			    *ctx.nex, outer->sres);
+		collapsestr(outer->sres, &ctx);
 	    }
 	    break;
 
 	case ne_iadd:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint(nex2->p1->i + nex2->p2->i, &V);
+		collapseint(nex2->p1->i + nex2->p2->i, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0)
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_isub:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint(nex2->p1->i - nex2->p2->i, &V);
+		collapseint(nex2->p1->i - nex2->p2->i, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_imul:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint(nex2->p1->i * nex2->p2->i, &V);
+		collapseint(nex2->p1->i * nex2->p2->i, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 1)
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 1)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0)
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    break;
 
 	case ne_idiv:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint(nex2->p1->i / nex2->p2->i, &V);
+		collapseint(nex2->p1->i / nex2->p2->i, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 1)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0)
-		error(ne_divzero, &V);
+		error(ne_divzero, &ctx);
 	    break;
 
 	case ne_ineg:
 	    if ((ne_opkind)nex2->p1->op == ne_ic)
-		collapseint(-nex2->p1->i, &V);
+		collapseint(-nex2->p1->i, &ctx);
 	    break;
 
 	case ne_radd:
 	    if ((ne_opkind)nex2->p1->op == ne_rc &&
 		(ne_opkind)nex2->p2->op == ne_rc)
-		collapsereal(nex2->p1->r + nex2->p2->r, &V);
+		collapsereal(nex2->p1->r + nex2->p2->r, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_rc && nex2->p1->r == 0)
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_rc && nex2->p2->r == 0)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_rsub:
 	    if ((ne_opkind)nex2->p1->op == ne_rc &&
 		(ne_opkind)nex2->p2->op == ne_rc)
-		collapsereal(nex2->p1->r - nex2->p2->r, &V);
+		collapsereal(nex2->p1->r - nex2->p2->r, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_rc && nex2->p2->r == 0)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_rmul:
 	    if ((ne_opkind)nex2->p1->op == ne_rc &&
 		(ne_opkind)nex2->p2->op == ne_rc)
-		collapsereal(nex2->p1->r * nex2->p2->r, &V);
+		collapsereal(nex2->p1->r * nex2->p2->r, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_rc && nex2->p1->r == 1)
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_rc && nex2->p2->r == 1)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_rc && nex2->p1->r == 0)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_rc && nex2->p2->r == 0)
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    break;
 
 	case ne_rdiv:
 	    if ((ne_opkind)nex2->p1->op == ne_rc &&
 		(ne_opkind)nex2->p2->op == ne_rc)
-		collapsereal(nex2->p1->r / nex2->p2->r, &V);
+		collapsereal(nex2->p1->r / nex2->p2->r, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_rc && nex2->p1->r == 0)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_rc && nex2->p2->r == 1)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_rc && nex2->p2->r == 0)
-		error(ne_divzero, &V);
+		error(ne_divzero, &ctx);
 	    break;
 
 	case ne_rpow:
 	    if ((ne_opkind)nex2->p1->op == ne_rc &&
 		(ne_opkind)nex2->p2->op == ne_rc)
-		collapsereal(ma_ytox(nex2->p1->r, nex2->p2->r), &V);
+		collapsereal(ma_ytox(nex2->p1->r, nex2->p2->r), &ctx);
 	    break;
 
 	case ne_rneg:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapsereal(-nex2->p1->r, &V);
+		collapsereal(-nex2->p1->r, &ctx);
 	    break;
 
 	case ne_sadd:
@@ -1067,22 +1067,22 @@ opt(ne_nexrec **nex_, struct LOC_optimize *LINK)
 		(ne_opkind)nex2->p2->op == ne_sc)
 	    {
 		if (strlen(nex2->p1->s) + strlen(nex2->p2->s) > 255)
-		    error(ne_strlong, &V);
+		    error(ne_strlong, &ctx);
 		else
 		{
 		    sprintf(STR1, "%s%s", nex2->p1->s, nex2->p2->s);
-		    collapsestr(STR1, &V);
+		    collapsestr(STR1, &ctx);
 		}
 	    }
 	    else if ((ne_opkind)nex2->p1->op == ne_sc && *nex2->p1->s == '\0')
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_sc && *nex2->p2->s == '\0')
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_itor:
 	    if ((ne_opkind)nex2->p1->op == ne_ic)
-		collapsereal((double)nex2->p1->i, &V);
+		collapsereal((double)nex2->p1->i, &ctx);
 	    break;
 
 	case ne_imod:
@@ -1090,169 +1090,173 @@ opt(ne_nexrec **nex_, struct LOC_optimize *LINK)
 		(ne_opkind)nex2->p2->op == ne_ic)
 	    {
 		/* p2c: Note: Using % for possibly-negative arguments */
-		collapseint(nex2->p1->i % nex2->p2->i, &V);
+		collapseint(nex2->p1->i % nex2->p2->i, &ctx);
 	    }
 	    break;
 
 	case ne_rbool:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapseint((long)(nex2->p1->r != 0), &V);
+		collapseint((long)(nex2->p1->r != 0), &ctx);
 	    break;
 
 	case ne_sbool:
 	    if ((ne_opkind)nex2->p1->op == ne_sc)
-		collapseint((long)(*nex2->p1->s != '\0'), &V);
+		collapseint((long)(*nex2->p1->s != '\0'), &ctx);
 	    break;
 
 	case ne_ieq:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint((long)(nex2->p1->i == nex2->p2->i), &V);
+		collapseint((long)(nex2->p1->i == nex2->p2->i), &ctx);
 	    break;
 
 	case ne_ine:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint((long)(nex2->p1->i != nex2->p2->i), &V);
+		collapseint((long)(nex2->p1->i != nex2->p2->i), &ctx);
 	    break;
 
 	case ne_ilt:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint((long)(nex2->p1->i < nex2->p2->i), &V);
+		collapseint((long)(nex2->p1->i < nex2->p2->i), &ctx);
 	    break;
 
 	case ne_ile:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint((long)(nex2->p1->i <= nex2->p2->i), &V);
+		collapseint((long)(nex2->p1->i <= nex2->p2->i), &ctx);
 	    break;
 
 	case ne_igt:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint((long)(nex2->p1->i > nex2->p2->i), &V);
+		collapseint((long)(nex2->p1->i > nex2->p2->i), &ctx);
 	    break;
 
 	case ne_ige:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint((long)(nex2->p1->i >= nex2->p2->i), &V);
+		collapseint((long)(nex2->p1->i >= nex2->p2->i), &ctx);
 	    break;
 
 	case ne_req:
 	    if ((ne_opkind)nex2->p1->op == ne_rc &&
 		(ne_opkind)nex2->p2->op == ne_rc)
-		collapseint((long)(nex2->p1->r == nex2->p2->r), &V);
+		collapseint((long)(nex2->p1->r == nex2->p2->r), &ctx);
 	    break;
 
 	case ne_rne:
 	    if ((ne_opkind)nex2->p1->op == ne_rc &&
 		(ne_opkind)nex2->p2->op == ne_rc)
-		collapseint((long)(nex2->p1->r != nex2->p2->r), &V);
+		collapseint((long)(nex2->p1->r != nex2->p2->r), &ctx);
 	    break;
 
 	case ne_rlt:
 	    if ((ne_opkind)nex2->p1->op == ne_rc &&
 		(ne_opkind)nex2->p2->op == ne_rc)
-		collapseint((long)(nex2->p1->r < nex2->p2->r), &V);
+		collapseint((long)(nex2->p1->r < nex2->p2->r), &ctx);
 	    break;
 
 	case ne_rle:
 	    if ((ne_opkind)nex2->p1->op == ne_rc &&
 		(ne_opkind)nex2->p2->op == ne_rc)
-		collapseint((long)(nex2->p1->r <= nex2->p2->r), &V);
+		collapseint((long)(nex2->p1->r <= nex2->p2->r), &ctx);
 	    break;
 
 	case ne_rgt:
 	    if ((ne_opkind)nex2->p1->op == ne_rc &&
 		(ne_opkind)nex2->p2->op == ne_rc)
-		collapseint((long)(nex2->p1->r > nex2->p2->r), &V);
+		collapseint((long)(nex2->p1->r > nex2->p2->r), &ctx);
 	    break;
 
 	case ne_rge:
 	    if ((ne_opkind)nex2->p1->op == ne_rc &&
 		(ne_opkind)nex2->p2->op == ne_rc)
-		collapseint((long)(nex2->p1->r >= nex2->p2->r), &V);
+		collapseint((long)(nex2->p1->r >= nex2->p2->r), &ctx);
 	    break;
 
 	case ne_seq:
 	    if ((ne_opkind)nex2->p1->op == ne_sc &&
 		(ne_opkind)nex2->p2->op == ne_sc)
-		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) == 0), &V);
+		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) == 0),
+			    &ctx);
 	    break;
 
 	case ne_sne:
 	    if ((ne_opkind)nex2->p1->op == ne_sc &&
 		(ne_opkind)nex2->p2->op == ne_sc)
-		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) != 0), &V);
+		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) != 0),
+			    &ctx);
 	    break;
 
 	case ne_slt:
 	    if ((ne_opkind)nex2->p1->op == ne_sc &&
 		(ne_opkind)nex2->p2->op == ne_sc)
-		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) < 0), &V);
+		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) < 0), &ctx);
 	    break;
 
 	case ne_sle:
 	    if ((ne_opkind)nex2->p1->op == ne_sc &&
 		(ne_opkind)nex2->p2->op == ne_sc)
-		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) <= 0), &V);
+		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) <= 0),
+			    &ctx);
 	    break;
 
 	case ne_sgt:
 	    if ((ne_opkind)nex2->p1->op == ne_sc &&
 		(ne_opkind)nex2->p2->op == ne_sc)
-		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) > 0), &V);
+		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) > 0), &ctx);
 	    break;
 
 	case ne_sge:
 	    if ((ne_opkind)nex2->p1->op == ne_sc &&
 		(ne_opkind)nex2->p2->op == ne_sc)
-		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) >= 0), &V);
+		collapseint((long)(strcmp(nex2->p1->s, nex2->p2->s) >= 0),
+			    &ctx);
 	    break;
 
 	case ne_not:
 	    if ((ne_opkind)nex2->p1->op == ne_ic)
-		collapseint(~nex2->p1->i, &V);
+		collapseint(~nex2->p1->i, &ctx);
 	    break;
 
 	case ne_and:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint(nex2->p1->i & nex2->p2->i, &V);
+		collapseint(nex2->p1->i & nex2->p2->i, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == -1)
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == -1)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0)
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    break;
 
 	case ne_or:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint(nex2->p1->i | nex2->p2->i, &V);
+		collapseint(nex2->p1->i | nex2->p2->i, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0)
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == -1)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == -1)
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    break;
 
 	case ne_xor:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint(nex2->p1->i ^ nex2->p2->i, &V);
+		collapseint(nex2->p1->i ^ nex2->p2->i, &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0)
-		collapsehalf(nex2->p2, nex2->p1, &V);
+		collapsehalf(nex2->p2, nex2->p1, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0)
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_lsh:
@@ -1260,11 +1264,11 @@ opt(ne_nexrec **nex_, struct LOC_optimize *LINK)
 		(ne_opkind)nex2->p2->op == ne_ic)
 	    {
 		/* p2c: Note: Assuming count for NA_ASL is positive */
-		collapseint(nex2->p1->i << nex2->p2->i, &V);
+		collapseint(nex2->p1->i << nex2->p2->i, &ctx);
 	    }
 	    else if (((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0) ||
 		     ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0))
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_rsh:
@@ -1273,144 +1277,144 @@ opt(ne_nexrec **nex_, struct LOC_optimize *LINK)
 	    {
 		/* p2c: Note: Assuming count for NA_ASL is negative */
 		/* p2c: Note: Assuming >> is an arithmetic shift */
-		collapseint(nex2->p1->i >> nex2->p2->i, &V);
+		collapseint(nex2->p1->i >> nex2->p2->i, &ctx);
 	    }
 	    else if (((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0) ||
 		     ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0))
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_lnot:
-	    optimize(&nex2->p1, LINK->desc, LINK->which, LINK->mode);
-	    if (istrue(nex2->p1, &V))
-		collapseint(0L, &V);
-	    else if (isfalse(nex2->p1, &V))
-		collapseint(1L, &V);
+	    optimize(&nex2->p1, outer->desc, outer->which, outer->mode);
+	    if (istrue(nex2->p1, &ctx))
+		collapseint(0L, &ctx);
+	    else if (isfalse(nex2->p1, &ctx))
+		collapseint(1L, &ctx);
 	    break;
 
 	case ne_iand:
-	    optimize(&nex2->p1, LINK->desc, LINK->which, LINK->mode);
-	    if (istrue(nex2->p1, &V))
-		collapsehalf(opt(&nex2->p2, LINK), nex2->p1, &V);
-	    else if (isfalse(nex2->p1, &V))
-		collapseint(0L, &V);
+	    optimize(&nex2->p1, outer->desc, outer->which, outer->mode);
+	    if (istrue(nex2->p1, &ctx))
+		collapsehalf(opt(&nex2->p2, outer), nex2->p1, &ctx);
+	    else if (isfalse(nex2->p1, &ctx))
+		collapseint(0L, &ctx);
 	    break;
 
 	case ne_ior:
-	    optimize(&nex2->p1, LINK->desc, LINK->which, LINK->mode);
-	    if (isfalse(nex2->p1, &V))
-		collapsehalf(opt(&nex2->p2, LINK), nex2->p1, &V);
-	    else if (istrue(nex2->p1, &V))
-		collapsehalf(nex2->p1, nex2->p2, &V);
+	    optimize(&nex2->p1, outer->desc, outer->which, outer->mode);
+	    if (isfalse(nex2->p1, &ctx))
+		collapsehalf(opt(&nex2->p2, outer), nex2->p1, &ctx);
+	    else if (istrue(nex2->p1, &ctx))
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_rand:
-	    optimize(&nex2->p1, LINK->desc, LINK->which, LINK->mode);
-	    if (istrue(nex2->p1, &V))
-		collapsehalf(opt(&nex2->p2, LINK), nex2->p1, &V);
-	    else if (isfalse(nex2->p1, &V))
-		collapsereal(0.0, &V);
+	    optimize(&nex2->p1, outer->desc, outer->which, outer->mode);
+	    if (istrue(nex2->p1, &ctx))
+		collapsehalf(opt(&nex2->p2, outer), nex2->p1, &ctx);
+	    else if (isfalse(nex2->p1, &ctx))
+		collapsereal(0.0, &ctx);
 	    break;
 
 	case ne_ror:
-	    optimize(&nex2->p1, LINK->desc, LINK->which, LINK->mode);
-	    if (isfalse(nex2->p1, &V))
-		collapsehalf(opt(&nex2->p2, LINK), nex2->p1, &V);
-	    else if (istrue(nex2->p1, &V))
-		collapsehalf(nex2->p1, nex2->p2, &V);
+	    optimize(&nex2->p1, outer->desc, outer->which, outer->mode);
+	    if (isfalse(nex2->p1, &ctx))
+		collapsehalf(opt(&nex2->p2, outer), nex2->p1, &ctx);
+	    else if (istrue(nex2->p1, &ctx))
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_rxor:
-	    optimize(&nex2->p1, LINK->desc, LINK->which, LINK->mode);
+	    optimize(&nex2->p1, outer->desc, outer->which, outer->mode);
 	    if ((ne_opkind)nex2->p1->op == ne_error &&
 		(ne_errorkind)nex2->p1->err == ne_badval)
-		collapsehalf(opt(&nex2->p2, LINK), nex2->p1, &V);
-	    else if (istrue(nex2->p1, &V))
-		collapsehalf(nex2->p1, nex2->p2, &V);
+		collapsehalf(opt(&nex2->p2, outer), nex2->p1, &ctx);
+	    else if (istrue(nex2->p1, &ctx))
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_sand:
-	    optimize(&nex2->p1, LINK->desc, LINK->which, LINK->mode);
-	    if (istrue(nex2->p1, &V))
-		collapsehalf(opt(&nex2->p2, LINK), nex2->p1, &V);
-	    else if (isfalse(nex2->p1, &V))
-		collapsestr("", &V);
+	    optimize(&nex2->p1, outer->desc, outer->which, outer->mode);
+	    if (istrue(nex2->p1, &ctx))
+		collapsehalf(opt(&nex2->p2, outer), nex2->p1, &ctx);
+	    else if (isfalse(nex2->p1, &ctx))
+		collapsestr("", &ctx);
 	    break;
 
 	case ne_sor:
-	    optimize(&nex2->p1, LINK->desc, LINK->which, LINK->mode);
-	    if (isfalse(nex2->p1, &V))
-		collapsehalf(opt(&nex2->p2, LINK), nex2->p1, &V);
-	    else if (istrue(nex2->p1, &V))
-		collapsehalf(nex2->p1, nex2->p2, &V);
+	    optimize(&nex2->p1, outer->desc, outer->which, outer->mode);
+	    if (isfalse(nex2->p1, &ctx))
+		collapsehalf(opt(&nex2->p2, outer), nex2->p1, &ctx);
+	    else if (istrue(nex2->p1, &ctx))
+		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    break;
 
 	case ne_icond:
 	case ne_rcond:
 	case ne_scond:
-	    optimize(&nex2->p1, LINK->desc, LINK->which, LINK->mode);
-	    if (isfalse(nex2->p1, &V))
-		collapsecond(nex2->p1, opt(&nex2->p3, LINK), nex2->p2, &V);
-	    else if (istrue(nex2->p1, &V))
-		collapsecond(nex2->p1, opt(&nex2->p2, LINK), nex2->p3, &V);
+	    optimize(&nex2->p1, outer->desc, outer->which, outer->mode);
+	    if (isfalse(nex2->p1, &ctx))
+		collapsecond(nex2->p1, opt(&nex2->p3, outer), nex2->p2, &ctx);
+	    else if (istrue(nex2->p1, &ctx))
+		collapsecond(nex2->p1, opt(&nex2->p2, outer), nex2->p3, &ctx);
 	    break;
 
 	case ne_round:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapseint((long)floor(nex2->p1->r + 0.5), &V);
+		collapseint((long)floor(nex2->p1->r + 0.5), &ctx);
 	    break;
 
 	case ne_trunc:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapseint((long)nex2->p1->r, &V);
+		collapseint((long)nex2->p1->r, &ctx);
 	    break;
 
 	case ne_ln:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapsereal(log(nex2->p1->r), &V);
+		collapsereal(log(nex2->p1->r), &ctx);
 	    break;
 
 	case ne_exp:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapsereal(exp(nex2->p1->r), &V);
+		collapsereal(exp(nex2->p1->r), &ctx);
 	    break;
 
 	case ne_iabs:
 	    if ((ne_opkind)nex2->p1->op == ne_ic)
-		collapseint(labs(nex2->p1->i), &V);
+		collapseint(labs(nex2->p1->i), &ctx);
 	    break;
 
 	case ne_rabs:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapsereal(fabs(nex2->p1->r), &V);
+		collapsereal(fabs(nex2->p1->r), &ctx);
 	    break;
 
 	case ne_sqrt:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapsereal(sqrt(nex2->p1->r), &V);
+		collapsereal(sqrt(nex2->p1->r), &ctx);
 	    break;
 
 	case ne_sin:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapsereal(sin(nex2->p1->r), &V);
+		collapsereal(sin(nex2->p1->r), &ctx);
 	    break;
 
 	case ne_cos:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapsereal(cos(nex2->p1->r), &V);
+		collapsereal(cos(nex2->p1->r), &ctx);
 	    break;
 
 	case ne_tan:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapsereal(ma_tan(nex2->p1->r), &V);
+		collapsereal(ma_tan(nex2->p1->r), &ctx);
 	    break;
 
 	case ne_arctan:
 	    if ((ne_opkind)nex2->p1->op == ne_rc)
-		collapsereal(atan(nex2->p1->r), &V);
+		collapsereal(atan(nex2->p1->r), &ctx);
 	    break;
     }
-    return (*V.nex);
+    return (*ctx.nex);
 }
 
 
@@ -1423,41 +1427,41 @@ opt(ne_nexrec **nex_, struct LOC_optimize *LINK)
 static void
 optimize(ne_nexrec **nex, ne_desc *desc_, na_strlist *which_, long mode_)
 {
-    struct LOC_optimize V;
+    struct optimize_ctx ctx;
 
-    V.desc = desc_;
-    V.which = which_;
-    V.mode = mode_;
-    V.err = ne_noerror;
+    ctx.desc = desc_;
+    ctx.which = which_;
+    ctx.mode = mode_;
+    ctx.err = ne_noerror;
     TRY(try1);
-	*nex = opt(nex, &V);
+	*nex = opt(nex, &ctx);
     RECOVER(try1);
 	if (P_escapecode == -20)
 	    _Escape(P_escapecode);
-	if (V.err == ne_noerror)
+	if (ctx.err == ne_noerror)
 	{
 	    switch (P_escapecode)
 	    {
 		case -5:
-		    V.err = ne_divzero;
+		    ctx.err = ne_divzero;
 		    break;
 
 		case -7:
-		    V.err = ne_underflow;
+		    ctx.err = ne_underflow;
 		    break;
 
 		default:
-		    V.err = ne_overflow;
+		    ctx.err = ne_overflow;
 		    break;
 	    }
 	}
 	ne_dispose(nex);
-	*nex = ne_makeerror(V.err);
+	*nex = ne_makeerror(ctx.err);
     ENDTRY(try1);
     if ((ne_opkind)(*nex)->op == ne_error)
-	V.desc->error = (unsigned)((ne_errorkind)(*nex)->err);
+	ctx.desc->error = (unsigned)((ne_errorkind)(*nex)->err);
     else
-	V.desc->error = (unsigned)ne_noerror;
+	ctx.desc->error = (unsigned)ne_noerror;
 }
 
 
@@ -1637,15 +1641,15 @@ ne_typecast(ne_nexrec *nex, ne_datatype typ)
 }
 
 
-/* Local variables for ne_intcompile: */
-struct LOC_ne_intcompile
+/* Context shared by ne_intcompile() and its nested helper functions */
+struct ne_intcompile_ctx
 {
     char *ex;
     ne_desc *desc;
     long p;
 };
 
-static ne_nexrec *expr(long prec, struct LOC_ne_intcompile *LINK);
+static ne_nexrec *expr(long prec, struct ne_intcompile_ctx *outer);
 
 /*
  *---------------------------------------------------------------------
@@ -1654,13 +1658,13 @@ static ne_nexrec *expr(long prec, struct LOC_ne_intcompile *LINK);
  */
 
 static void
-seterror(ne_errorkind errk, struct LOC_ne_intcompile *LINK)
+seterror(ne_errorkind errk, struct ne_intcompile_ctx *ctx)
 {
-    if ((ne_errorkind)LINK->desc->error == ne_noerror)
-	LINK->desc->error = (unsigned)errk;
-    LINK->p = 0;
-    while (LINK->ex[LINK->p - 1] != '\0')
-	LINK->p++;
+    if ((ne_errorkind)ctx->desc->error == ne_noerror)
+	ctx->desc->error = (unsigned)errk;
+    ctx->p = 0;
+    while (ctx->ex[ctx->p - 1] != '\0')
+	ctx->p++;
 }
 
 /*
@@ -1671,11 +1675,11 @@ seterror(ne_errorkind errk, struct LOC_ne_intcompile *LINK)
 
 static void
 error_(ne_errorkind errk, ne_nexrec **nex1, ne_nexrec *nex2,
-       struct LOC_ne_intcompile *LINK)
+       struct ne_intcompile_ctx *ctx)
 {
     ne_dispose(nex1);
     ne_dispose(&nex2);
-    seterror(errk, LINK);
+    seterror(errk, ctx);
 }
 
 /*
@@ -1685,17 +1689,17 @@ error_(ne_errorkind errk, ne_nexrec **nex1, ne_nexrec *nex2,
  */
 
 static char
-skipspc(struct LOC_ne_intcompile *LINK)
+skipspc(struct ne_intcompile_ctx *ctx)
 {
-    while (LINK->ex[LINK->p - 1] == ' ')
-	LINK->p++;
-    return (LINK->ex[LINK->p - 1]);
+    while (ctx->ex[ctx->p - 1] == ' ')
+	ctx->p++;
+    return (ctx->ex[ctx->p - 1]);
 }
 
-/* Local variables for expr: */
-struct LOC_expr
+/* Context shared by expr() and its nested helper functions */
+struct expr_ctx
 {
-    struct LOC_ne_intcompile *LINK;
+    struct ne_intcompile_ctx *outer;
 };
 
 /*
@@ -1705,25 +1709,25 @@ struct LOC_expr
  */
 
 static ne_nexrec *
-parexp(struct LOC_expr *LINK)
+parexp(struct expr_ctx *ctx)
 {
     ne_nexrec *nex;
     char ch, ch2;
 
     nex = NULL;
-    ch = skipspc(LINK->LINK);
+    ch = skipspc(ctx->outer);
     if (ch != '(' && ch != '[')
     {
-	error_(ne_syntax, &nex, NULL, LINK->LINK);
+	error_(ne_syntax, &nex, NULL, ctx->outer);
 	return nex;
     }
-    LINK->LINK->p++;
-    nex = expr(0L, LINK->LINK);
-    ch2 = skipspc(LINK->LINK);
+    ctx->outer->p++;
+    nex = expr(0L, ctx->outer);
+    ch2 = skipspc(ctx->outer);
     if (ch == '(' && ch2 == ')' || ch == '[' && ch2 == ']')
-	LINK->LINK->p++;
+	ctx->outer->p++;
     else
-	error_(ne_syntax, &nex, NULL, LINK->LINK);
+	error_(ne_syntax, &nex, NULL, ctx->outer);
     return nex;
 }
 
@@ -1734,7 +1738,7 @@ parexp(struct LOC_expr *LINK)
  */
 
 static ne_nexrec *
-factor(struct LOC_expr *LINK)
+factor(struct expr_ctx *ctx)
 {
     char ch, ch2, kind;
     char name[256];
@@ -1755,34 +1759,34 @@ factor(struct LOC_expr *LINK)
 
     nex = NULL;
     allocdone = 0;
-    ch = skipspc(LINK->LINK);
-    if (P_inset(ch, LINK->LINK->desc->startident))
+    ch = skipspc(ctx->outer);
+    if (P_inset(ch, ctx->outer->desc->startident))
     {
 	*name = '\0';
-	while (P_inset(LINK->LINK->ex[LINK->LINK->p - 1],
-		       LINK->LINK->desc->ident) ||
-	       P_inset(LINK->LINK->ex[LINK->LINK->p - 1],
-		       LINK->LINK->desc->startident))
+	while (P_inset(ctx->outer->ex[ctx->outer->p - 1],
+		       ctx->outer->desc->ident) ||
+	       P_inset(ctx->outer->ex[ctx->outer->p - 1],
+		       ctx->outer->desc->startident))
 	{
 	    sprintf(name + strlen(name), "%c",
-		    LINK->LINK->ex[LINK->LINK->p - 1]);
-	    LINK->LINK->p++;
+		    ctx->outer->ex[ctx->outer->p - 1]);
+	    ctx->outer->p++;
 	}
-	if (!LINK->LINK->desc->casesens)
+	if (!ctx->outer->desc->casesens)
 	    strupper(name, name);
-	ch = skipspc(LINK->LINK);
-	LINK->LINK->desc->isfunc = (ch == '[' || ch == '(');
+	ch = skipspc(ctx->outer);
+	ctx->outer->desc->isfunc = (ch == '[' || ch == '(');
 	kind = ' ';
 	l1 = NULL;
-	if (LINK->LINK->desc->symproc.link != NULL)
+	if (ctx->outer->desc->symproc.link != NULL)
 	    (*(void (*)(char *name, ne_desc *desc, na_strlist **symptr,
-			void *_link))LINK->LINK->desc->symproc.proc)(
-		    name, LINK->LINK->desc, &l1,
-		    LINK->LINK->desc->symproc.link);
+			void *_link))ctx->outer->desc->symproc.proc)(
+		    name, ctx->outer->desc, &l1,
+		    ctx->outer->desc->symproc.link);
 	else
 	    (*(void (*)(char *name, ne_desc *desc,
-			na_strlist **symptr))LINK->LINK->desc->symproc.proc)(
-		    name, LINK->LINK->desc, &l1);
+			na_strlist **symptr))ctx->outer->desc->symproc.proc)(
+		    name, ctx->outer->desc, &l1);
 	if (l1 != NULL)
 	{
 	    kind = l1->kind;
@@ -1864,8 +1868,8 @@ factor(struct LOC_expr *LINK)
 		i = 0;
 		if (ch == '[' || ch == '(')
 		{
-		    LINK->LINK->p++;
-		    TEMP = skipspc(LINK->LINK);
+		    ctx->outer->p++;
+		    TEMP = skipspc(ctx->outer);
 		    if (!(TEMP == ']' || TEMP == ')'))
 		    {
 			done = false;
@@ -1876,34 +1880,34 @@ factor(struct LOC_expr *LINK)
 			    {
 				atype = fp->ptypes[P_imin2(i, (long)fp->nargs) -
 						   1];
-				args[i - 1] = ne_typecast(expr(0L, LINK->LINK),
+				args[i - 1] = ne_typecast(expr(0L, ctx->outer),
 							  atype);
 			    }
 			    else if (fp->subnex)
-				args[i - 1] = ne_typecast(expr(0L, LINK->LINK),
+				args[i - 1] = ne_typecast(expr(0L, ctx->outer),
 							  ne_real);
 			    else
-				args[i - 1] = expr(0L, LINK->LINK);
+				args[i - 1] = expr(0L, ctx->outer);
 			    if ((ne_opkind)args[i - 1]->op == ne_error)
 				error_((ne_errorkind)args[i - 1]->err,
-				       &args[i - 1], NULL, LINK->LINK);
-			    if (skipspc(LINK->LINK) == ',')
-				LINK->LINK->p++;
+				       &args[i - 1], NULL, ctx->outer);
+			    if (skipspc(ctx->outer) == ',')
+				ctx->outer->p++;
 			    else
 				done = true;
 			}
 			if (!done)
-			    seterror(ne_syntax, LINK->LINK);
+			    seterror(ne_syntax, ctx->outer);
 		    }
-		    ch2 = skipspc(LINK->LINK);
+		    ch2 = skipspc(ctx->outer);
 		    if (ch == '(' && ch2 == ')' || ch == '[' && ch2 == ']')
-			LINK->LINK->p++;
+			ctx->outer->p++;
 		    else
-			seterror(ne_syntax, LINK->LINK);
+			seterror(ne_syntax, ctx->outer);
 		}
 		if (i < fp->minargs)
-		    seterror(ne_syntax, LINK->LINK);
-		if ((ne_errorkind)LINK->LINK->desc->error == ne_noerror)
+		    seterror(ne_syntax, ctx->outer);
+		if ((ne_errorkind)ctx->outer->desc->error == ne_noerror)
 		{
 		    switch (kind)
 		    {
@@ -1944,13 +1948,13 @@ factor(struct LOC_expr *LINK)
 
 	    case ne_kind_nex:
 		if (value == NULL)
-		    error_(ne_undef, &nex, NULL, LINK->LINK);
+		    error_(ne_undef, &nex, NULL, ctx->outer);
 		else
 		    ne_copy((ne_nexrec *)value, &nex);
 		break;
 
 	    default:
-		if (LINK->LINK->desc->builtin)
+		if (ctx->outer->desc->builtin)
 		{
 		    i = numbuiltins;
 		    while (i >= 1 && strcmp(builtins[i - 1].name, name))
@@ -1963,23 +1967,23 @@ factor(struct LOC_expr *LINK)
 		    switch (builtins[i - 1].kind)
 		    {
 			case 'A':
-			    nex = parexp(LINK);
+			    nex = parexp(ctx);
 			    if (realp(nex))
 				nex = make2(builtins[i - 1].op, nex, NULL);
 			    else if (!integerp(nex))
-				error_(ne_badtypes, &nex, NULL, LINK->LINK);
+				error_(ne_badtypes, &nex, NULL, ctx->outer);
 			    break;
 
 			case 'B':
-			    nex = ne_typecast(parexp(LINK), ne_real);
+			    nex = ne_typecast(parexp(ctx), ne_real);
 			    if ((ne_opkind)nex->op == ne_error)
 				error_((ne_errorkind)nex->err, &nex, NULL,
-				       LINK->LINK);
+				       ctx->outer);
 			    nex = make2(builtins[i - 1].op, nex, NULL);
 			    break;
 
 			case 'C':
-			    nex = parexp(LINK);
+			    nex = parexp(ctx);
 			    if (integerp(nex))
 				nex = make2(builtins[i - 1].op, nex, NULL);
 			    else if (realp(nex))
@@ -1988,7 +1992,7 @@ factor(struct LOC_expr *LINK)
 						    1),
 					nex, NULL);
 			    else
-				error_(ne_badtypes, &nex, NULL, LINK->LINK);
+				error_(ne_badtypes, &nex, NULL, ctx->outer);
 			    break;
 
 			case 'P':
@@ -1998,7 +2002,7 @@ factor(struct LOC_expr *LINK)
 		    }
 		}
 		else
-		    error_(ne_undef, &nex, NULL, LINK->LINK);
+		    error_(ne_undef, &nex, NULL, ctx->outer);
 		break;
 	}
 	if (allocdone)
@@ -2007,16 +2011,16 @@ factor(struct LOC_expr *LINK)
     }
     if (ch == '+')
     {
-	LINK->LINK->p++;
-	nex = expr((long)neg_prec, LINK->LINK);
+	ctx->outer->p++;
+	nex = expr((long)neg_prec, ctx->outer);
 	if (allocdone)
 	    na_free((void *)&args);
 	return nex;
     }
     if (ch == '-')
     {
-	LINK->LINK->p++;
-	nex = expr((long)neg_prec, LINK->LINK);
+	ctx->outer->p++;
+	nex = expr((long)neg_prec, ctx->outer);
 	if (realp(nex))
 	{
 	    nex = make2(ne_rneg, nex, NULL);
@@ -2027,15 +2031,15 @@ factor(struct LOC_expr *LINK)
 	if (integerp(nex))
 	    nex = make2(ne_ineg, nex, NULL);
 	else
-	    error_(ne_badtypes, &nex, NULL, LINK->LINK);
+	    error_(ne_badtypes, &nex, NULL, ctx->outer);
 	if (allocdone)
 	    na_free((void *)&args);
 	return nex;
     }
     if (ch == '!')
     {
-	LINK->LINK->p++;
-	nex = ne_typecast(expr((long)lnot_prec, LINK->LINK), ne_boolean);
+	ctx->outer->p++;
+	nex = ne_typecast(expr((long)lnot_prec, ctx->outer), ne_boolean);
 	nex = make2(ne_lnot, nex, NULL);
 	if (allocdone)
 	    na_free((void *)&args);
@@ -2043,14 +2047,14 @@ factor(struct LOC_expr *LINK)
     }
     if (ch == '~')
     {
-	LINK->LINK->p++;
-	nex = expr((long)not_prec, LINK->LINK);
+	ctx->outer->p++;
+	nex = expr((long)not_prec, ctx->outer);
 	if (realp(nex))
 	    nex = make2(ne_round, nex, NULL);
 	if (integerp(nex))
 	    nex = make2(ne_not, nex, NULL);
 	else
-	    error_(ne_badtypes, &nex, NULL, LINK->LINK);
+	    error_(ne_badtypes, &nex, NULL, ctx->outer);
 	if (allocdone)
 	    na_free((void *)&args);
 	return nex;
@@ -2061,23 +2065,23 @@ factor(struct LOC_expr *LINK)
 	done = false;
 	do
 	{
-	    ch = skipspc(LINK->LINK);
+	    ch = skipspc(ctx->outer);
 	    if (ch == '#')
 	    {
-		ch = toupper(LINK->LINK->ex[LINK->LINK->p]);
+		ch = toupper(ctx->outer->ex[ctx->outer->p]);
 		if (ch >= '@' && ch <= '_')
 		{
 		    sprintf(name + strlen(name), "%c", ch - 64);
-		    LINK->LINK->p += 2;
+		    ctx->outer->p += 2;
 		}
 		else if (isdigit(ch))
 		{
 		    i = 0;
-		    LINK->LINK->p++;
-		    while (isdigit(LINK->LINK->ex[LINK->LINK->p - 1]))
+		    ctx->outer->p++;
+		    while (isdigit(ctx->outer->ex[ctx->outer->p - 1]))
 		    {
-			i = i * 10 + LINK->LINK->ex[LINK->LINK->p - 1] - 48;
-			LINK->LINK->p++;
+			i = i * 10 + ctx->outer->ex[ctx->outer->p - 1] - 48;
+			ctx->outer->p++;
 		    }
 		    sprintf(name + strlen(name), "%c", (char)(i & 255));
 		}
@@ -2089,25 +2093,25 @@ factor(struct LOC_expr *LINK)
 		done = false;
 		do
 		{
-		    LINK->LINK->p++;
-		    if (LINK->LINK->ex[LINK->LINK->p - 1] == ch)
+		    ctx->outer->p++;
+		    if (ctx->outer->ex[ctx->outer->p - 1] == ch)
 		    {
-			if (LINK->LINK->ex[LINK->LINK->p] == ch)
+			if (ctx->outer->ex[ctx->outer->p] == ch)
 			{
 			    sprintf(name + strlen(name), "%c", ch);
-			    LINK->LINK->p++;
+			    ctx->outer->p++;
 			}
 			else
 			    done = true;
 		    }
-		    else if (LINK->LINK->ex[LINK->LINK->p - 1] == '\0')
+		    else if (ctx->outer->ex[ctx->outer->p - 1] == '\0')
 			done = true;
 		    else
 			sprintf(name + strlen(name), "%c",
-				LINK->LINK->ex[LINK->LINK->p - 1]);
+				ctx->outer->ex[ctx->outer->p - 1]);
 		} while (!done);
-		if (LINK->LINK->ex[LINK->LINK->p - 1] == ch)
-		    LINK->LINK->p++;
+		if (ctx->outer->ex[ctx->outer->p - 1] == ch)
+		    ctx->outer->p++;
 		done = false;
 	    }
 	    else
@@ -2121,28 +2125,28 @@ factor(struct LOC_expr *LINK)
     }
     if (ch == '[' || ch == '(')
     {
-	nex = parexp(LINK);
+	nex = parexp(ctx);
 	if (allocdone)
 	    na_free((void *)&args);
 	return nex;
     }
     if (!(ch == '.' || isdigit(ch)))
     {
-	error_(ne_syntax, &nex, NULL, LINK->LINK);
+	error_(ne_syntax, &nex, NULL, ctx->outer);
 	if (allocdone)
 	    na_free((void *)&args);
 	return nex;
     }
     i = 0;
-    p0 = LINK->LINK->p;
-    while (isdigit(LINK->LINK->ex[LINK->LINK->p - 1]) && i < 214748364L ||
-	   (i == 214748364L && LINK->LINK->ex[LINK->LINK->p - 1] >= '0' &&
-	    LINK->LINK->ex[LINK->LINK->p - 1] <= '7'))
+    p0 = ctx->outer->p;
+    while (isdigit(ctx->outer->ex[ctx->outer->p - 1]) && i < 214748364L ||
+	   (i == 214748364L && ctx->outer->ex[ctx->outer->p - 1] >= '0' &&
+	    ctx->outer->ex[ctx->outer->p - 1] <= '7'))
     {
-	i = i * 10 + LINK->LINK->ex[LINK->LINK->p - 1] - '0';
-	LINK->LINK->p++;
+	i = i * 10 + ctx->outer->ex[ctx->outer->p - 1] - '0';
+	ctx->outer->p++;
     }
-    TEMP = skipspc(LINK->LINK);
+    TEMP = skipspc(ctx->outer);
     if (!(TEMP == '.' || isalnum(TEMP)))
     {
 	nex = make2(ne_ic, NULL, NULL);
@@ -2151,14 +2155,14 @@ factor(struct LOC_expr *LINK)
 	    na_free((void *)&args);
 	return nex;
     }
-    LINK->LINK->p = p0;
-    if (readreal(LINK->LINK->ex, &LINK->LINK->p, &r, LINK->LINK->desc))
+    ctx->outer->p = p0;
+    if (readreal(ctx->outer->ex, &ctx->outer->p, &r, ctx->outer->desc))
     {
 	nex = make2(ne_rc, NULL, NULL);
 	nex->r = r;
     }
     else
-	error_(ne_syntax, &nex, NULL, LINK->LINK);
+	error_(ne_syntax, &nex, NULL, ctx->outer);
     if (allocdone)
 	na_free((void *)&args);
     return nex;
@@ -2171,39 +2175,39 @@ factor(struct LOC_expr *LINK)
  */
 
 static ne_nexrec *
-expr(long prec, struct LOC_ne_intcompile *LINK)
+expr(long prec, struct ne_intcompile_ctx *outer)
 {
-    struct LOC_expr V;
+    struct expr_ctx ctx;
     ne_nexrec *nex, *nex2, *nex3;
     char ch;
     long opn, dp;
 
-    V.LINK = LINK;
-    nex = factor(&V);
+    ctx.outer = outer;
+    nex = factor(&ctx);
     do
     {
-	ch = skipspc(LINK);
+	ch = skipspc(outer);
 	dp = 1;
-	if (ch == '=' && LINK->ex[LINK->p] == '=')
+	if (ch == '=' && outer->ex[outer->p] == '=')
 	    dp = 2;
-	else if (ch == '!' && LINK->ex[LINK->p] == '=')
+	else if (ch == '!' && outer->ex[outer->p] == '=')
 	{
 	    ch = '\001'; /*ne*/
 	    dp = 2;
 	}
 	else if (ch == '<')
 	{
-	    if (LINK->ex[LINK->p] == '>')
+	    if (outer->ex[outer->p] == '>')
 	    {
 		ch = '\001'; /*ne*/
 		dp = 2;
 	    }
-	    else if (LINK->ex[LINK->p] == '=')
+	    else if (outer->ex[outer->p] == '=')
 	    {
 		ch = '\002'; /*le*/
 		dp = 2;
 	    }
-	    else if (LINK->ex[LINK->p] == '<')
+	    else if (outer->ex[outer->p] == '<')
 	    {
 		ch = '\006'; /*lsh*/
 		dp = 2;
@@ -2211,28 +2215,28 @@ expr(long prec, struct LOC_ne_intcompile *LINK)
 	}
 	else if (ch == '>')
 	{
-	    if (LINK->ex[LINK->p] == '=')
+	    if (outer->ex[outer->p] == '=')
 	    {
 		ch = '\003'; /*ge*/
 		dp = 2;
 	    }
-	    else if (LINK->ex[LINK->p] == '>')
+	    else if (outer->ex[outer->p] == '>')
 	    {
 		ch = '\007'; /*rsh*/
 		dp = 2;
 	    }
 	}
-	else if (ch == '&' && LINK->ex[LINK->p] == '&')
+	else if (ch == '&' && outer->ex[outer->p] == '&')
 	{
 	    ch = '\004'; /*log. and*/
 	    dp = 2;
 	}
-	else if (ch == '|' && LINK->ex[LINK->p] == '|')
+	else if (ch == '|' && outer->ex[outer->p] == '|')
 	{
 	    ch = '\005'; /*log. or*/
 	    dp = 2;
 	}
-	else if (ch == '!' && LINK->ex[LINK->p] == '!')
+	else if (ch == '!' && outer->ex[outer->p] == '!')
 	{
 	    ch = '\b'; /*log. X-checking or*/
 	    dp = 2;
@@ -2244,13 +2248,13 @@ expr(long prec, struct LOC_ne_intcompile *LINK)
 	{
 	    if (ch == '?')
 	    {
-		LINK->p++;
+		outer->p++;
 		nex = ne_typecast(nex, ne_boolean);
-		nex2 = expr(0L, LINK);
-		if (skipspc(LINK) == ':')
+		nex2 = expr(0L, outer);
+		if (skipspc(outer) == ':')
 		{
-		    LINK->p++;
-		    nex3 = expr((long)opers[opn - 1].rprec, LINK);
+		    outer->p++;
+		    nex3 = expr((long)opers[opn - 1].rprec, outer);
 		    if (stringp(nex2) && stringp(nex3))
 			nex = make3(ne_scond, nex, nex2, nex3);
 		    else if (!stringp(nex2) && !stringp(nex3))
@@ -2265,21 +2269,21 @@ expr(long prec, struct LOC_ne_intcompile *LINK)
 		    else
 		    {
 			ne_dispose(&nex3);
-			error_(ne_badtypes, &nex, nex2, LINK);
+			error_(ne_badtypes, &nex, nex2, outer);
 		    }
 		}
 		else
-		    error_(ne_syntax, &nex, nex2, LINK);
+		    error_(ne_syntax, &nex, nex2, outer);
 	    }
 	    else
 	    {
-		LINK->p += dp;
-		nex2 = expr((long)opers[opn - 1].rprec, LINK);
+		outer->p += dp;
+		nex2 = expr((long)opers[opn - 1].rprec, outer);
 		if (stringp(nex) && stringp(nex2) &&
 		    (ne_opkind)opers[opn - 1].sop != ne_error)
 		    nex = make2((ne_opkind)opers[opn - 1].sop, nex, nex2);
 		else if (stringp(nex) || stringp(nex2))
-		    error_(ne_badtypes, &nex, nex2, LINK);
+		    error_(ne_badtypes, &nex, nex2, outer);
 		else if (integerp(nex) && integerp(nex2) &&
 			 (ne_opkind)opers[opn - 1].iop != ne_error)
 		    nex = make2((ne_opkind)opers[opn - 1].iop, nex, nex2);
@@ -2315,23 +2319,23 @@ expr(long prec, struct LOC_ne_intcompile *LINK)
 void
 ne_intcompile(char *ex_, long *endp, ne_nexrec **nex, ne_desc *desc_)
 {
-    struct LOC_ne_intcompile V;
+    struct ne_intcompile_ctx ctx;
     long startp;
 
-    V.ex = ex_;
-    V.desc = desc_;
+    ctx.ex = ex_;
+    ctx.desc = desc_;
     *nex = NULL;
-    V.desc->error = (unsigned)ne_noerror;
-    V.p = *endp;
+    ctx.desc->error = (unsigned)ne_noerror;
+    ctx.p = *endp;
     startp = *endp;
-    *nex = expr(0L, &V);
-    if ((ne_errorkind)V.desc->error == ne_noerror)
+    *nex = expr(0L, &ctx);
+    if ((ne_errorkind)ctx.desc->error == ne_noerror)
     {
-	*endp = V.p;
+	*endp = ctx.p;
 	return;
     }
     ne_dispose(nex);
-    *nex = ne_makeerror((ne_errorkind)V.desc->error);
+    *nex = ne_makeerror((ne_errorkind)ctx.desc->error);
     *endp = startp;
 }
 
@@ -2374,8 +2378,8 @@ ne_compile(char *ex_, ne_nexrec **nex, ne_desc *desc)
 }
 
 
-/* Local variables for ne_uncompile: */
-struct LOC_ne_uncompile
+/* Context shared by ne_uncompile() and its nested helper functions */
+struct ne_uncompile_ctx
 {
     char *ex;
     ne_desc *desc;
@@ -2385,7 +2389,7 @@ struct LOC_ne_uncompile
 };
 
 static void uncompile(ne_nexrec *nex_, short prec,
-		      struct LOC_ne_uncompile *LINK);
+		      struct ne_uncompile_ctx *outer);
 
 /*
  *---------------------------------------------------------------------
@@ -2394,20 +2398,20 @@ static void uncompile(ne_nexrec *nex_, short prec,
  */
 
 static void
-append(char *s, struct LOC_ne_uncompile *LINK)
+append(char *s, struct ne_uncompile_ctx *ctx)
 {
     long i;
 
-    i = strlen(LINK->ex) + strlen(s) - 255;
+    i = strlen(ctx->ex) + strlen(s) - 255;
     /* p2c: Note: STRMAX of "ex" wants VarStrings=1 */
     if (i < 1)
     {
-	strcat(LINK->ex, s);
+	strcat(ctx->ex, s);
 	return;
     }
     if (i > 1)
-	sprintf(LINK->ex + strlen(LINK->ex), "%.*s", (int)(i - 1), s);
-    LINK->desc->error = (unsigned)ne_strlong;
+	sprintf(ctx->ex + strlen(ctx->ex), "%.*s", (int)(i - 1), s);
+    ctx->desc->error = (unsigned)ne_strlong;
 }
 
 /*
@@ -2417,12 +2421,12 @@ append(char *s, struct LOC_ne_uncompile *LINK)
  */
 
 static void
-appendc(char ch, struct LOC_ne_uncompile *LINK)
+appendc(char ch, struct ne_uncompile_ctx *ctx)
 {
-    if (strlen(LINK->ex) < 255)
-	sprintf(LINK->ex + strlen(LINK->ex), "%c", ch);
+    if (strlen(ctx->ex) < 255)
+	sprintf(ctx->ex + strlen(ctx->ex), "%c", ch);
     else
-	LINK->desc->error = (unsigned)ne_strlong;
+	ctx->desc->error = (unsigned)ne_strlong;
     /* p2c: Note: STRMAX of "ex" wants VarStrings=1 */
 }
 
@@ -2433,7 +2437,7 @@ appendc(char ch, struct LOC_ne_uncompile *LINK)
  */
 
 static void
-appenderrname(ne_nexrec *nex, struct LOC_ne_uncompile *LINK)
+appenderrname(ne_nexrec *nex, struct ne_uncompile_ctx *ctx)
 {
     char buf[256];
     long i;
@@ -2444,13 +2448,13 @@ appenderrname(ne_nexrec *nex, struct LOC_ne_uncompile *LINK)
     buf[i - 1] = '\0';
     /* p2c: Note: Modification of string length may translate incorrectly */
     strcpy(buf, buf + 3);
-    append(strlower(STR1, buf), LINK);
+    append(strlower(STR1, buf), ctx);
 }
 
-/* Local variables for uncompile: */
-struct LOC_uncompile
+/* Context shared by uncompile() and its nested helper functions */
+struct uncompile_ctx
 {
-    struct LOC_ne_uncompile *LINK;
+    struct ne_uncompile_ctx *outer;
     ne_nexrec *nex;
 };
 
@@ -2461,24 +2465,24 @@ struct LOC_uncompile
  */
 
 static void
-args(struct LOC_uncompile *LINK)
+args(struct uncompile_ctx *ctx)
 {
     long i1;
     ne_nexrec *nex;
     long FORLIM;
 
-    nex = LINK->nex;
+    nex = ctx->nex;
     if (nex->nargs == 0)
 	return;
-    appendc('(', LINK->LINK);
+    appendc('(', ctx->outer);
     FORLIM = nex->nargs;
     for (i1 = 1; i1 <= FORLIM; i1++)
     {
 	if (i1 > 1)
-	    appendc(',', LINK->LINK);
-	uncompile(nex->pvals[nex->i - 1], 0, LINK->LINK);
+	    appendc(',', ctx->outer);
+	uncompile(nex->pvals[nex->i - 1], 0, ctx->outer);
     }
-    appendc(')', LINK->LINK);
+    appendc(')', ctx->outer);
 }
 
 /*
@@ -2488,10 +2492,10 @@ args(struct LOC_uncompile *LINK)
  */
 
 static void
-func(char *name, struct LOC_uncompile *LINK)
+func(char *name, struct uncompile_ctx *ctx)
 {
-    append(name, LINK->LINK);
-    args(LINK);
+    append(name, ctx->outer);
+    args(ctx);
 }
 
 /*
@@ -2501,77 +2505,78 @@ func(char *name, struct LOC_uncompile *LINK)
  */
 
 static void
-uncompile(ne_nexrec *nex_, short prec, struct LOC_ne_uncompile *LINK)
+uncompile(ne_nexrec *nex_, short prec, struct ne_uncompile_ctx *outer)
 {
-    struct LOC_uncompile V;
+    struct uncompile_ctx ctx;
     ne_nexrec *nex2;
     long j;
     ne_nexrec *nex;
     char STR1[256];
     long FORLIM;
 
-    V.LINK = LINK;
-    V.nex = nex_;
-    nex = V.nex;
-    LINK->lastop = (ne_opkind)nex->op;
+    ctx.outer = outer;
+    ctx.nex = nex_;
+    nex = ctx.nex;
+    outer->lastop = (ne_opkind)nex->op;
     switch ((ne_opkind)nex->op)
     {
 	case ne_error:
-	    append("error(", LINK);
-	    appenderrname(V.nex, LINK);
-	    appendc(')', LINK);
+	    append("error(", outer);
+	    appenderrname(ctx.nex, outer);
+	    appendc(')', outer);
 	    break;
 
 	case ne_ic:
-	    if (LINK->desc->scaled)
-		append(realunit(STR1, (double)nex->i, LINK->desc->units), LINK);
+	    if (outer->desc->scaled)
+		append(realunit(STR1, (double)nex->i, outer->desc->units),
+		       outer);
 	    else
 	    {
 		sprintf(STR1, "%ld", nex->i);
-		append(STR1, LINK);
+		append(STR1, outer);
 	    }
 	    break;
 
 	case ne_rc:
-	    if (LINK->desc->scaled)
-		append(realunit(STR1, nex->r, LINK->desc->units), LINK);
+	    if (outer->desc->scaled)
+		append(realunit(STR1, nex->r, outer->desc->units), outer);
 	    else
 	    {
 		sprintf(STR1, "%g", nex->r);
-		append(STR1, LINK);
+		append(STR1, outer);
 	    }
 	    break;
 
 	case ne_sc:
 	    if (*nex->s == '\0')
-		append("''", LINK);
+		append("''", outer);
 	    else
 	    {
-		LINK->flag = false;
+		outer->flag = false;
 		FORLIM = strlen(nex->s);
 		for (j = 0; j < FORLIM; j++)
 		{
 		    if (nex->s[j] < ' ' || nex->s[j] > '~')
 		    {
-			if (LINK->flag)
-			    appendc('\'', LINK);
-			appendc('#', LINK);
+			if (outer->flag)
+			    appendc('\'', outer);
+			appendc('#', outer);
 			sprintf(STR1, "%d", nex->s[j]);
-			append(STR1, LINK);
-			LINK->flag = false;
+			append(STR1, outer);
+			outer->flag = false;
 		    }
 		    else
 		    {
-			if (!LINK->flag)
-			    appendc('\'', LINK);
-			appendc(nex->s[j], LINK);
+			if (!outer->flag)
+			    appendc('\'', outer);
+			appendc(nex->s[j], outer);
 			if (nex->s[j] == '\'')
-			    appendc('\'', LINK);
-			LINK->flag = true;
+			    appendc('\'', outer);
+			outer->flag = true;
 		    }
 		}
-		if (LINK->flag)
-		    appendc('\'', LINK);
+		if (outer->flag)
+		    appendc('\'', outer);
 	    }
 	    break;
 
@@ -2580,109 +2585,109 @@ uncompile(ne_nexrec *nex_, short prec, struct LOC_ne_uncompile *LINK)
 	case ne_sp:
 	case ne_rxp:
 	    if (nex->ips != NULL)
-		append(nex->ips->s, LINK);
+		append(nex->ips->s, outer);
 	    else
-		append("(var)", LINK);
+		append("(var)", outer);
 	    break;
 
 	case ne_if:
 	case ne_rf:
 	case ne_sf:
 	    if (nex->ips != NULL)
-		append(nex->fps->s, LINK);
+		append(nex->fps->s, outer);
 	    else
-		append("(func)", LINK);
-	    args(&V);
+		append("(func)", outer);
+	    args(&ctx);
 	    break;
 
 	case ne_itor:
 	case ne_rbool:
 	case ne_sbool:
-	    uncompile(nex->p1, prec, LINK);
+	    uncompile(nex->p1, prec, outer);
 	    break;
 
 	case ne_iarg:
 	    sprintf(STR1, "i_arg(%ld)", nex->i);
-	    append(STR1, LINK);
+	    append(STR1, outer);
 	    break;
 
 	case ne_rarg:
 	    sprintf(STR1, "r_arg(%ld)", nex->i);
-	    append(STR1, LINK);
+	    append(STR1, outer);
 	    break;
 
 	case ne_sarg:
 	    sprintf(STR1, "s_arg(%ld)", nex->i);
-	    append(STR1, LINK);
+	    append(STR1, outer);
 	    break;
 
 	case ne_ineg:
 	case ne_rneg:
 	    if (neg_prec < prec)
-		appendc('(', LINK);
-	    appendc('-', LINK);
-	    uncompile(nex->p1, (int)(neg_prec + 1), LINK);
+		appendc('(', outer);
+	    appendc('-', outer);
+	    uncompile(nex->p1, (int)(neg_prec + 1), outer);
 	    if (neg_prec < prec)
-		appendc(')', LINK);
+		appendc(')', outer);
 	    break;
 
 	case ne_not:
 	    if (not_prec < prec)
-		appendc('(', LINK);
-	    appendc('~', LINK);
-	    uncompile(nex->p1, (int)(not_prec + 1), LINK);
+		appendc('(', outer);
+	    appendc('~', outer);
+	    uncompile(nex->p1, (int)(not_prec + 1), outer);
 	    if (not_prec < prec)
-		appendc(')', LINK);
+		appendc(')', outer);
 	    break;
 
 	case ne_lnot:
 	    if (lnot_prec < prec)
-		appendc('(', LINK);
-	    appendc('!', LINK);
-	    uncompile(nex->p1, (int)(lnot_prec + 1), LINK);
+		appendc('(', outer);
+	    appendc('!', outer);
+	    uncompile(nex->p1, (int)(lnot_prec + 1), outer);
 	    if (lnot_prec < prec)
-		appendc(')', LINK);
+		appendc(')', outer);
 	    break;
 
 	case ne_round:
-	    func("round", &V);
+	    func("round", &ctx);
 	    break;
 
 	case ne_trunc:
-	    func("trunc", &V);
+	    func("trunc", &ctx);
 	    break;
 
 	case ne_ln:
-	    func("ln", &V);
+	    func("ln", &ctx);
 	    break;
 
 	case ne_exp:
-	    func("exp", &V);
+	    func("exp", &ctx);
 	    break;
 
 	case ne_iabs:
 	case ne_rabs:
-	    func("abs", &V);
+	    func("abs", &ctx);
 	    break;
 
 	case ne_sqrt:
-	    func("sqrt", &V);
+	    func("sqrt", &ctx);
 	    break;
 
 	case ne_sin:
-	    func("sin", &V);
+	    func("sin", &ctx);
 	    break;
 
 	case ne_cos:
-	    func("cos", &V);
+	    func("cos", &ctx);
 	    break;
 
 	case ne_tan:
-	    func("tan", &V);
+	    func("tan", &ctx);
 	    break;
 
 	case ne_arctan:
-	    func("arctan", &V);
+	    func("arctan", &ctx);
 	    break;
 
 	default:
@@ -2693,69 +2698,69 @@ uncompile(ne_nexrec *nex_, short prec, struct LOC_ne_uncompile *LINK)
 		   (ne_opkind)opers[j - 1].sop != (ne_opkind)nex->op)
 		j--;
 	    if (opers[j - 1].lprec < prec)
-		appendc('(', LINK);
+		appendc('(', outer);
 	    if (opers[j - 1].lprec == opers[j - 1].rprec)
-		uncompile(nex->p1, opers[j - 1].lprec, LINK);
+		uncompile(nex->p1, opers[j - 1].lprec, outer);
 	    else
-		uncompile(nex->p1, opers[j - 1].lprec + 1, LINK);
-	    LINK->ch = opers[j - 1].name;
+		uncompile(nex->p1, opers[j - 1].lprec + 1, outer);
+	    outer->ch = opers[j - 1].name;
 	    nex2 = nex->p2;
-	    switch (LINK->ch)
+	    switch (outer->ch)
 	    {
 		case '\001':
-		    if (LINK->desc->doubleeq)
-			append("!=", LINK);
+		    if (outer->desc->doubleeq)
+			append("!=", outer);
 		    else
-			append("<>", LINK);
+			append("<>", outer);
 		    break;
 
 		case '\002':
-		    append("<=", LINK);
+		    append("<=", outer);
 		    break;
 
 		case '\003':
-		    append(">=", LINK);
+		    append(">=", outer);
 		    break;
 
 		case '\004':
-		    append("&&", LINK);
+		    append("&&", outer);
 		    break;
 
 		case '\005':
-		    append("||", LINK);
+		    append("||", outer);
 		    break;
 
 		case '\006':
-		    append("<<", LINK);
+		    append("<<", outer);
 		    break;
 
 		case '\007':
-		    append(">>", LINK);
+		    append(">>", outer);
 		    break;
 
 		case '\b':
-		    append("!!", LINK);
+		    append("!!", outer);
 		    break;
 
 		case '?':
-		    appendc(LINK->ch, LINK);
-		    uncompile(nex->p2, 0, LINK);
-		    appendc(':', LINK);
+		    appendc(outer->ch, outer);
+		    uncompile(nex->p2, 0, outer);
+		    appendc(':', outer);
 		    nex2 = nex->p3;
 		    break;
 
 		default:
-		    if (LINK->ch == '=' && LINK->desc->doubleeq)
-			appendc(LINK->ch, LINK);
-		    appendc(LINK->ch, LINK);
+		    if (outer->ch == '=' && outer->desc->doubleeq)
+			appendc(outer->ch, outer);
+		    appendc(outer->ch, outer);
 		    break;
 	    }
 	    if (opers[j - 1].lprec == opers[j - 1].rprec)
-		uncompile(nex2, opers[j - 1].lprec + 1, LINK);
+		uncompile(nex2, opers[j - 1].lprec + 1, outer);
 	    else
-		uncompile(nex2, opers[j - 1].lprec, LINK);
+		uncompile(nex2, opers[j - 1].lprec, outer);
 	    if (opers[j - 1].lprec < prec)
-		appendc(')', LINK);
+		appendc(')', outer);
 	    break;
     }
 }
@@ -2770,22 +2775,22 @@ uncompile(ne_nexrec *nex_, short prec, struct LOC_ne_uncompile *LINK)
 void
 ne_uncompile(ne_nexrec *nex, char *ex_, ne_desc *desc_)
 {
-    struct LOC_ne_uncompile V;
+    struct ne_uncompile_ctx ctx;
 
-    V.ex = ex_;
-    V.desc = desc_;
-    V.desc->error = (unsigned)ne_noerror;
-    *V.ex = '\0';
+    ctx.ex = ex_;
+    ctx.desc = desc_;
+    ctx.desc->error = (unsigned)ne_noerror;
+    *ctx.ex = '\0';
     if (nex == NULL)
     {
-	append("(nil)", &V);
+	append("(nil)", &ctx);
 	return;
     }
-    uncompile(nex, 0, &V);
-    if (*V.desc->units != '\0' && (unsigned long)V.lastop < 32 &&
-	((1L << ((long)V.lastop)) &
+    uncompile(nex, 0, &ctx);
+    if (*ctx.desc->units != '\0' && (unsigned long)ctx.lastop < 32 &&
+	((1L << ((long)ctx.lastop)) &
 	 ((1L << ((long)ne_ic)) | (1L << ((long)ne_rc)))) != 0)
-	append(V.desc->units, &V);
+	append(ctx.desc->units, &ctx);
 }
 
 

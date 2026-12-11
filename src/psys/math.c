@@ -3122,8 +3122,8 @@ ma_strcomplex(char *ma_Result, ma_complex a)
 }
 
 
-/* Local variables for ma_strsubreadcomplex: */
-struct LOC_ma_strsubreadcomplex
+/* Context shared by ma_strsubreadcomplex() and its nested helper functions */
+struct ma_strsubreadcomplex_ctx
 {
     char *buf;
     double sign;
@@ -3137,10 +3137,10 @@ struct LOC_ma_strsubreadcomplex
  */
 
 static void
-skipspc(struct LOC_ma_strsubreadcomplex *LINK)
+skipspc(struct ma_strsubreadcomplex_ctx *ctx)
 {
-    while (LINK->i <= strlen(LINK->buf) && LINK->buf[LINK->i - 1] == ' ')
-	LINK->i++;
+    while (ctx->i <= strlen(ctx->buf) && ctx->buf[ctx->i - 1] == ' ')
+	ctx->i++;
 }
 
 /*
@@ -3150,23 +3150,23 @@ skipspc(struct LOC_ma_strsubreadcomplex *LINK)
  */
 
 static void
-getsign(struct LOC_ma_strsubreadcomplex *LINK)
+getsign(struct ma_strsubreadcomplex_ctx *ctx)
 {
-    LINK->sign = 1.0;
-    skipspc(LINK);
-    if (LINK->i > strlen(LINK->buf))
+    ctx->sign = 1.0;
+    skipspc(ctx);
+    if (ctx->i > strlen(ctx->buf))
 	return;
-    if (LINK->buf[LINK->i - 1] == '+')
+    if (ctx->buf[ctx->i - 1] == '+')
     {
-	LINK->i++;
-	skipspc(LINK);
+	ctx->i++;
+	skipspc(ctx);
 	return;
     }
-    if (LINK->buf[LINK->i - 1] != '-')
+    if (ctx->buf[ctx->i - 1] != '-')
 	return;
-    LINK->i++;
-    skipspc(LINK);
-    LINK->sign = -1.0;
+    ctx->i++;
+    skipspc(ctx);
+    ctx->sign = -1.0;
 }
 
 
@@ -3179,118 +3179,120 @@ getsign(struct LOC_ma_strsubreadcomplex *LINK)
 void
 ma_strsubreadcomplex(char *buf_, long first, long *pos, ma_complex *a)
 {
-    struct LOC_ma_strsubreadcomplex V;
+    struct ma_strsubreadcomplex_ctx ctx;
     double r;
     ma_complex val;
     long j;
     boolean comma, parens, hasleft;
     char *STR1;
 
-    V.buf = buf_;
-    V.i = first;
-    skipspc(&V);
-    if (V.i > strlen(V.buf))
+    ctx.buf = buf_;
+    ctx.i = first;
+    skipspc(&ctx);
+    if (ctx.i > strlen(ctx.buf))
 	goto _L1;
-    if (V.buf[V.i - 1] == '(')
+    if (ctx.buf[ctx.i - 1] == '(')
     {
-	V.i++;
-	skipspc(&V);
+	ctx.i++;
+	skipspc(&ctx);
 	parens = true;
-	if (V.i > strlen(V.buf))
+	if (ctx.i > strlen(ctx.buf))
 	    goto _L1;
     }
     else
 	parens = false;
-    getsign(&V);
-    if (V.i > strlen(V.buf))
+    getsign(&ctx);
+    if (ctx.i > strlen(ctx.buf))
 	goto _L1;
-    if (V.buf[V.i - 1] == 'J' || V.buf[V.i - 1] == 'j' ||
-	V.buf[V.i - 1] == 'I' || V.buf[V.i - 1] == 'i')
+    if (ctx.buf[ctx.i - 1] == 'J' || ctx.buf[ctx.i - 1] == 'j' ||
+	ctx.buf[ctx.i - 1] == 'I' || ctx.buf[ctx.i - 1] == 'i')
     {
 	val.re = 0.0;
-	val.im = V.sign;
-	V.i++;
+	val.im = ctx.sign;
+	ctx.i++;
     }
     else
     {
-	if (V.buf[V.i - 1] == ',')
+	if (ctx.buf[ctx.i - 1] == ',')
 	{
-	    if (V.sign < 0)
+	    if (ctx.sign < 0)
 		goto _L1;
 	    r = 0.0;
 	    hasleft = false;
 	}
 	else
 	{
-	    r = strtod(V.buf + V.i - 1, &STR1);
-	    V.i = STR1 - V.buf + 1;
+	    r = strtod(ctx.buf + ctx.i - 1, &STR1);
+	    ctx.i = STR1 - ctx.buf + 1;
 	    if (P_ioresult != 0)
 		goto _L2;
-	    r *= V.sign;
-	    skipspc(&V);
+	    r *= ctx.sign;
+	    skipspc(&ctx);
 	    hasleft = true;
 	}
-	if (V.i <= strlen(V.buf) &&
-	    (V.buf[V.i - 1] == 'J' || V.buf[V.i - 1] == 'j' ||
-	     V.buf[V.i - 1] == 'I' || V.buf[V.i - 1] == 'i'))
+	if (ctx.i <= strlen(ctx.buf) &&
+	    (ctx.buf[ctx.i - 1] == 'J' || ctx.buf[ctx.i - 1] == 'j' ||
+	     ctx.buf[ctx.i - 1] == 'I' || ctx.buf[ctx.i - 1] == 'i'))
 	{
-	    V.i++;
+	    ctx.i++;
 	    val.re = 0.0;
 	    val.im = r;
 	}
 	else
 	{
 	    val.re = r;
-	    if (V.i <= strlen(V.buf) &&
-		(V.buf[V.i - 1] == '-' || V.buf[V.i - 1] == '+' ||
-		 V.buf[V.i - 1] == ','))
+	    if (ctx.i <= strlen(ctx.buf) &&
+		(ctx.buf[ctx.i - 1] == '-' || ctx.buf[ctx.i - 1] == '+' ||
+		 ctx.buf[ctx.i - 1] == ','))
 	    {
-		j = V.i;
-		comma = (V.buf[V.i - 1] == ',');
+		j = ctx.i;
+		comma = (ctx.buf[ctx.i - 1] == ',');
 		if (comma)
-		    V.i++;
-		getsign(&V);
-		if (V.i <= strlen(V.buf) &&
-		    (V.buf[V.i - 1] == '.' || isdigit(V.buf[V.i - 1])))
+		    ctx.i++;
+		getsign(&ctx);
+		if (ctx.i <= strlen(ctx.buf) &&
+		    (ctx.buf[ctx.i - 1] == '.' || isdigit(ctx.buf[ctx.i - 1])))
 		{
-		    r = strtod(V.buf + V.i - 1, &STR1);
-		    V.i = STR1 - V.buf + 1;
+		    r = strtod(ctx.buf + ctx.i - 1, &STR1);
+		    ctx.i = STR1 - ctx.buf + 1;
 		    if (P_ioresult != 0)
 		    {
 			if (comma && !hasleft)
 			    goto _L1;
-			V.i = j;
+			ctx.i = j;
 			r = 0.0;
 		    }
 		    else
 		    {
-			r *= V.sign;
-			skipspc(&V);
+			r *= ctx.sign;
+			skipspc(&ctx);
 		    }
 		}
 		else if (comma)
 		{
-		    if (V.i <= strlen(V.buf) &&
-			(V.buf[V.i - 1] == 'J' || V.buf[V.i - 1] == 'j' ||
-			 V.buf[V.i - 1] == 'I' || V.buf[V.i - 1] == 'i'))
-			r = V.sign;
+		    if (ctx.i <= strlen(ctx.buf) &&
+			(ctx.buf[ctx.i - 1] == 'J' ||
+			 ctx.buf[ctx.i - 1] == 'j' ||
+			 ctx.buf[ctx.i - 1] == 'I' ||
+			 ctx.buf[ctx.i - 1] == 'i'))
+			r = ctx.sign;
 		    else
 		    {
-			if (V.sign < 0 || !hasleft)
+			if (ctx.sign < 0 || !hasleft)
 			    goto _L1;
-			V.i = j;
+			ctx.i = j;
 			r = 0.0;
 		    }
 		}
 		else
-		    r = V.sign;
-		if (V.i <= strlen(V.buf) &&
-		    (V.buf[V.i - 1] == 'J' || V.buf[V.i - 1] == 'j' ||
-		     V.buf[V.i - 1] == 'I' || V.buf[V.i - 1] == 'i'))
-		    V.i++;
+		    r = ctx.sign;
+		if (ctx.i <= strlen(ctx.buf) &&
+		    (ctx.buf[ctx.i - 1] == 'J' || ctx.buf[ctx.i - 1] == 'j' ||
+		     ctx.buf[ctx.i - 1] == 'I' || ctx.buf[ctx.i - 1] == 'i'))
+		    ctx.i++;
 		else if (!comma)
 		{
-		    V.i = j;
+		    ctx.i = j;
 		    r = 0.0;
 		}
 		val.im = r;
@@ -3301,12 +3303,12 @@ ma_strsubreadcomplex(char *buf_, long first, long *pos, ma_complex *a)
     }
     if (parens)
     {
-	skipspc(&V);
-	if (V.i > strlen(V.buf) || V.buf[V.i - 1] != ')')
+	skipspc(&ctx);
+	if (ctx.i > strlen(ctx.buf) || ctx.buf[ctx.i - 1] != ')')
 	    goto _L1;
-	V.i++;
+	ctx.i++;
     }
-    *pos = V.i;
+    *pos = ctx.i;
     *a = val;
     P_ioresult = 0;
     goto _L2;

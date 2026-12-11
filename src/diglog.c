@@ -9571,8 +9571,8 @@ chggate(log_grec *g, short i, log_nrec *oldnode, log_nrec *n)
 #undef rtn
 
 
-/* Local variables for wantsolder: */
-struct LOC_wantsolder
+/* Context shared by wantsolder() and its nested helper functions */
+struct wantsolder_ctx
 {
     boolean hasred, hasgreen, hasyellow, hasblue;
 };
@@ -9584,26 +9584,26 @@ struct LOC_wantsolder
  */
 
 static void
-markcolor(log_hwrec **hw, struct LOC_wantsolder *LINK)
+markcolor(log_hwrec **hw, struct wantsolder_ctx *ctx)
 {
     if (*hw == NULL)
 	return;
     switch ((*hw)->wcolr)
     {
 	case log_wcol_red:
-	    LINK->hasred = true;
+	    ctx->hasred = true;
 	    break;
 
 	case log_wcol_green:
-	    LINK->hasgreen = true;
+	    ctx->hasgreen = true;
 	    break;
 
 	case log_wcol_yellow:
-	    LINK->hasyellow = true;
+	    ctx->hasyellow = true;
 	    break;
 
 	case log_wcol_blue:
-	    LINK->hasblue = true;
+	    ctx->hasblue = true;
 	    break;
     }
 }
@@ -9625,17 +9625,17 @@ markcolor(log_hwrec **hw, struct LOC_wantsolder *LINK)
 static boolean
 wantsolder(log_srec *s)
 {
-    struct LOC_wantsolder V;
+    struct wantsolder_ctx ctx;
 
-    V.hasred = false;
-    V.hasgreen = false;
-    V.hasyellow = false;
-    V.hasblue = false;
-    markcolor(&s->hwire, &V);
-    markcolor(&s->hwire2, &V);
-    markcolor((log_hwrec **)(&s->vwire), &V);
-    markcolor((log_hwrec **)(&s->vwire2), &V);
-    return (V.hasblue && (V.hasgreen || V.hasyellow || V.hasred));
+    ctx.hasred = false;
+    ctx.hasgreen = false;
+    ctx.hasyellow = false;
+    ctx.hasblue = false;
+    markcolor(&s->hwire, &ctx);
+    markcolor(&s->hwire2, &ctx);
+    markcolor((log_hwrec **)(&s->vwire), &ctx);
+    markcolor((log_hwrec **)(&s->vwire2), &ctx);
+    return (ctx.hasblue && (ctx.hasgreen || ctx.hasyellow || ctx.hasred));
 }
 
 
@@ -10219,8 +10219,8 @@ queuecombine(cnrec **cnbase, log_nrec **n, log_nrec **n2)
 }
 
 
-/* Local variables for checkcombine: */
-struct LOC_checkcombine
+/* Context shared by checkcombine() and its nested helper functions */
+struct checkcombine_ctx
 {
     cnrec **cnbase;
     short passcount;
@@ -10228,7 +10228,7 @@ struct LOC_checkcombine
     log_tool *cursimtype;
 };
 
-static void scancn(cnrec *cn, struct LOC_checkcombine *LINK);
+static void scancn(cnrec *cn, struct checkcombine_ctx *outer);
 
 /*
  *---------------------------------------------------------------------
@@ -10237,7 +10237,7 @@ static void scancn(cnrec *cn, struct LOC_checkcombine *LINK);
  */
 
 static void
-checknode(log_nrec *n, struct LOC_checkcombine *LINK)
+checknode(log_nrec *n, struct checkcombine_ctx *ctx)
 {
     log_tool *newsimtype;
     char STR1[94];
@@ -10245,26 +10245,26 @@ checknode(log_nrec *n, struct LOC_checkcombine *LINK)
     newsimtype = n->simtype;
     if (newsimtype->simtype < 8)
 	return;
-    if (LINK->cursimtype->simtype < 8)
+    if (ctx->cursimtype->simtype < 8)
     {
-	LINK->cursimtype = newsimtype;
+	ctx->cursimtype = newsimtype;
 	return;
     }
-    if (LINK->cursimtype->simtype == newsimtype->simtype)
+    if (ctx->cursimtype->simtype == newsimtype->simtype)
 	return;
-    if (LINK->passcount == 2)
+    if (ctx->passcount == 2)
     {
 	sprintf(STR1, "Tried to connect %s signal to %s", newsimtype->shortname,
-		LINK->cursimtype->shortname);
+		ctx->cursimtype->shortname);
 	message(STR1);
     }
-    LINK->good = false;
+    ctx->good = false;
 }
 
-/* Local variables for scancn: */
-struct LOC_scancn
+/* Context shared by scancn() and its nested helper functions */
+struct scancn_ctx
 {
-    struct LOC_checkcombine *LINK;
+    struct checkcombine_ctx *outer;
 };
 
 /*
@@ -10274,19 +10274,19 @@ struct LOC_scancn
  */
 
 static void
-scan(log_nrec **n, struct LOC_scancn *LINK)
+scan(log_nrec **n, struct scancn_ctx *ctx)
 {
     cnrec *cn;
 
-    if (!LINK->LINK->good)
+    if (!ctx->outer->good)
 	return;
     if (*n != NULL)
-	checknode(*n, LINK->LINK);
-    cn = *LINK->LINK->cnbase;
-    while (cn != NULL && LINK->LINK->good)
+	checknode(*n, ctx->outer);
+    cn = *ctx->outer->cnbase;
+    while (cn != NULL && ctx->outer->good)
     {
 	if (cn->n == *n && *n != NULL || cn->np == n)
-	    scancn(cn, LINK->LINK);
+	    scancn(cn, ctx->outer);
 	cn = cn->next;
     }
 }
@@ -10298,16 +10298,16 @@ scan(log_nrec **n, struct LOC_scancn *LINK)
  */
 
 static void
-scancn(cnrec *cn, struct LOC_checkcombine *LINK)
+scancn(cnrec *cn, struct checkcombine_ctx *outer)
 {
-    struct LOC_scancn V;
+    struct scancn_ctx ctx;
 
-    V.LINK = LINK;
+    ctx.outer = outer;
     if (cn->done)
 	return;
     cn->done = true;
-    scan(&cn->n, &V);
-    scan(cn->np, &V);
+    scan(&cn->n, &ctx);
+    scan(cn->np, &ctx);
 }
 
 
@@ -10324,30 +10324,30 @@ scancn(cnrec *cn, struct LOC_checkcombine *LINK)
 static boolean
 checkcombine(cnrec **cnbase_)
 {
-    struct LOC_checkcombine V;
+    struct checkcombine_ctx ctx;
     cnrec *cn;
 
-    V.cnbase = cnbase_;
-    V.passcount = 1;
+    ctx.cnbase = cnbase_;
+    ctx.passcount = 1;
     do
     {
-	cn = *V.cnbase;
+	cn = *ctx.cnbase;
 	while (cn != NULL)
 	{
 	    cn->done = false;
 	    cn = cn->next;
 	}
-	cn = *V.cnbase;
-	V.good = true;
-	while (cn != NULL && V.good)
+	cn = *ctx.cnbase;
+	ctx.good = true;
+	while (cn != NULL && ctx.good)
 	{
-	    V.cursimtype = simtype_ignore;
-	    scancn(cn, &V);
+	    ctx.cursimtype = simtype_ignore;
+	    scancn(cn, &ctx);
 	    cn = cn->next;
 	}
-	if (!V.good && V.passcount == 1)
+	if (!ctx.good && ctx.passcount == 1)
 	{
-	    cn = *V.cnbase;
+	    cn = *ctx.cnbase;
 	    while (cn != NULL)
 	    {
 		confirmsimtype(cn->n);
@@ -10355,27 +10355,27 @@ checkcombine(cnrec **cnbase_)
 		cn = cn->next;
 	    }
 	}
-	if (gg.traceflag && *V.cnbase != NULL)
+	if (gg.traceflag && *ctx.cnbase != NULL)
 	    fprintf(tracefile, "Check-combine (pass %d) finds %s\n",
-		    V.passcount, V.good ? " TRUE" : "FALSE");
-	V.passcount++;
-    } while (!(V.good || V.passcount > 2));
-    if (V.good)
+		    ctx.passcount, ctx.good ? " TRUE" : "FALSE");
+	ctx.passcount++;
+    } while (!(ctx.good || ctx.passcount > 2));
+    if (ctx.good)
     {
-	cn = *V.cnbase;
+	cn = *ctx.cnbase;
 	while (cn != NULL)
 	{
-	    combinenodes(cn->np, &cn->n, *V.cnbase);
+	    combinenodes(cn->np, &cn->n, *ctx.cnbase);
 	    cn = cn->next;
 	}
     }
-    while (*V.cnbase != NULL)
+    while (*ctx.cnbase != NULL)
     {
-	cn = (*V.cnbase)->next;
-	Free(*V.cnbase);
-	*V.cnbase = cn;
+	cn = (*ctx.cnbase)->next;
+	Free(*ctx.cnbase);
+	*ctx.cnbase = cn;
     }
-    return V.good;
+    return ctx.good;
 }
 
 
@@ -12106,8 +12106,8 @@ nextkindsig(short i)
 }
 
 
-/* Local variables for xorcopybuf: */
-struct LOC_xorcopybuf
+/* Context shared by xorcopybuf() and its nested helper functions */
+struct xorcopybuf_ctx
 {
     long *count, max, time;
     boolean aborting;
@@ -12120,23 +12120,23 @@ struct LOC_xorcopybuf
  */
 
 static boolean
-abortit(struct LOC_xorcopybuf *LINK)
+abortit(struct xorcopybuf_ctx *ctx)
 {
-    if (LINK->max == LONG_MAX)
+    if (ctx->max == LONG_MAX)
     {
-	if (LINK->aborting || timers_sysclock() - LINK->time <= 10)
-	    return LINK->aborting;
+	if (ctx->aborting || timers_sysclock() - ctx->time <= 10)
+	    return ctx->aborting;
 	clipoff();
 	pen();
 	clipon();
 	m_color((long)gg.color.select);
 	if (gg.posx != gg.gridx || gg.posy != gg.gridy || gg.t.dn ||
 	    !gg.stillnear || pollkbd2())
-	    LINK->aborting = true;
-	return LINK->aborting;
+	    ctx->aborting = true;
+	return ctx->aborting;
     }
     else
-	return (*LINK->count >= LINK->max);
+	return (*ctx->count >= ctx->max);
 }
 
 
@@ -12155,56 +12155,56 @@ abortit(struct LOC_xorcopybuf *LINK)
 static void
 xorcopybuf(baseptrs *bases, short x, short y, long *count_)
 {
-    struct LOC_xorcopybuf V;
+    struct xorcopybuf_ctx ctx;
     log_grec *g;
     log_hwrec *hw;
     log_vwrec *vw;
     log_brec *b;
     log_lrec *l;
 
-    V.count = count_;
-    V.max = *V.count;
-    *V.count = 0;
-    V.time = timers_sysclock();
-    V.aborting = false;
+    ctx.count = count_;
+    ctx.max = *ctx.count;
+    *ctx.count = 0;
+    ctx.time = timers_sysclock();
+    ctx.aborting = false;
     clipon();
     m_colormode((long)m_xor);
     b = bases->bcopy;
-    while (b != NULL && !abortit(&V))
+    while (b != NULL && !abortit(&ctx))
     {
 	drawboxc0(b->x1 + x, b->y1 + y, b->x2 + x, b->y2 + y, gg.color.select);
-	(*V.count)++;
+	(*ctx.count)++;
 	b = b->next;
     }
     m_color((long)gg.color.select);
     hw = bases->hwcopy;
-    while (hw != NULL && !abortit(&V))
+    while (hw != NULL && !abortit(&ctx))
     {
 	hline(hw->x1 + x, hw->x2 + x, hw->y + y);
-	(*V.count)++;
+	(*ctx.count)++;
 	hw = hw->next;
     }
     vw = bases->vwcopy;
-    while (vw != NULL && !abortit(&V))
+    while (vw != NULL && !abortit(&ctx))
     {
 	vline(vw->x + x, vw->y1 + y, vw->y2 + y);
-	(*V.count)++;
+	(*ctx.count)++;
 	vw = vw->next;
     }
     g = bases->gcopy;
-    while (g != NULL && !abortit(&V))
+    while (g != NULL && !abortit(&ctx))
     {
 	drawgatec(g->x + x, g->y + y, g->g, gg.color.select);
-	(*V.count)++;
+	(*ctx.count)++;
 	g = g->next;
     }
     m_color((long)gg.color.select);
     l = bases->lcopy;
-    while (l != NULL && !abortit(&V))
+    while (l != NULL && !abortit(&ctx))
     {
 	m_drawstr((l->x + x) * gg.scale - gg.xoff,
 		  (l->y + y) * gg.scale - gg.yoff + 2, logfont_lfont, l->name);
-	(*V.count)++;
+	(*ctx.count)++;
 	l = l->next;
     }
     m_colormode((long)m_normal);
@@ -14331,8 +14331,8 @@ comparestr(char *s_, short g, char *t_)
 #define maxvars 16
 
 
-/* Local variables for readlibrary_at: */
-struct LOC_readlibrary_at
+/* Context shared by readlibrary_at() and its nested helper functions */
+struct readlibrary_at_ctx
 {
     short p, f;
     long dist;
@@ -14345,12 +14345,12 @@ struct LOC_readlibrary_at
  */
 
 static void
-readint(struct LOC_readlibrary_at *LINK)
+readint(struct readlibrary_at_ctx *ctx)
 {
-    if (LINK->p >= 64)
+    if (ctx->p >= 64)
     {
-	GET(libf1[LINK->f - 1]->f, filerec);
-	LINK->p = 0;
+	GET(libf1[ctx->f - 1]->f, filerec);
+	ctx->p = 0;
     }
 }
 
@@ -14361,18 +14361,18 @@ readint(struct LOC_readlibrary_at *LINK)
  */
 
 static long
-readnum(struct LOC_readlibrary_at *LINK)
+readnum(struct readlibrary_at_ctx *ctx)
 {
     long Result;
 
-    if (LINK->p >= 256)
+    if (ctx->p >= 256)
     {
-	GET(libf1[LINK->f - 1]->f, filerec);
-	LINK->p = 0;
+	GET(libf1[ctx->f - 1]->f, filerec);
+	ctx->p = 0;
     }
-    Result = GETFBUF(libf1[LINK->f - 1]->f, filerec).b[LINK->p];
-    LINK->p++;
-    LINK->dist++;
+    Result = GETFBUF(libf1[ctx->f - 1]->f, filerec).b[ctx->p];
+    ctx->p++;
+    ctx->dist++;
     return Result;
 }
 
@@ -14383,11 +14383,11 @@ readnum(struct LOC_readlibrary_at *LINK)
  */
 
 static long
-readcoord(struct LOC_readlibrary_at *LINK)
+readcoord(struct readlibrary_at_ctx *ctx)
 {
     long i;
 
-    i = readnum(LINK);
+    i = readnum(ctx);
     if (i < 128)
 	return i;
     else if (i == 128)
@@ -14403,7 +14403,7 @@ readcoord(struct LOC_readlibrary_at *LINK)
  */
 
 static void
-bound(log_krec *k, long x, long y, struct LOC_readlibrary_at *LINK)
+bound(log_krec *k, long x, long y, struct readlibrary_at_ctx *ctx)
 {
     if (x < k->bbx1)
 	k->bbx1 = x;
@@ -14422,7 +14422,7 @@ bound(log_krec *k, long x, long y, struct LOC_readlibrary_at *LINK)
  */
 
 static long
-uncompress(long i, struct LOC_readlibrary_at *LINK)
+uncompress(long i, struct readlibrary_at_ctx *ctx)
 {
     if (i < 0)
 	i += 256;
@@ -14502,7 +14502,7 @@ readpnum(char *rec)
 static short
 readlibrary_at(char *n_, short where, boolean loadit)
 {
-    struct LOC_readlibrary_at V;
+    struct readlibrary_at_ctx ctx;
     short Result;
     char n[9];
     short i, i0, i00, j, j0, j00, j000, count;
@@ -14617,16 +14617,16 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		Free(kind[i - 1]);
 		kind[i - 1] = NULL;
 	    }
-	    V.f = indexfile[i0 - 1];
+	    ctx.f = indexfile[i0 - 1];
 	    TRY(try15);
 		i00 = indexoffset[i0 - 1];
-		fseek(libf1[V.f - 1]->f,
-		      (libfstart[V.f - 1] + (i00 - 1L) / 16 - 1) *
+		fseek(libf1[ctx.f - 1]->f,
+		      (libfstart[ctx.f - 1] + (i00 - 1L) / 16 - 1) *
 			      sizeof(filerec),
 		      0);
-		SETUPBUF(libf1[V.f - 1]->f, filerec);
-		GET(libf1[V.f - 1]->f, filerec);
-		desc = readdesc((char *)&GETFBUF(libf1[V.f - 1]->f, filerec)
+		SETUPBUF(libf1[ctx.f - 1]->f, filerec);
+		GET(libf1[ctx.f - 1]->f, filerec);
+		desc = readdesc((char *)&GETFBUF(libf1[ctx.f - 1]->f, filerec)
 					.b[16 * ((i00 - 1) & 15)]);
 		kind[i - 1] = (log_krec *)Malloc(sizeof(log_krec));
 		kind[i - 1]->simtype = findsimtype(desc->simtype);
@@ -14636,12 +14636,12 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		if (kind[i - 1]->flag.expanded)
 		{
 		    kind[i - 1]->bigprocsize =
-			    uncompress((long)desc->procsize, &V);
+			    uncompress((long)desc->procsize, &ctx);
 		    kind[i - 1]->biglblsize =
-			    uncompress((long)desc->lblsize, &V);
+			    uncompress((long)desc->lblsize, &ctx);
 		    kind[i - 1]->numpnums = 0;
 		    kind[i - 1]->bigvectsize =
-			    uncompress((long)desc->numpnums, &V);
+			    uncompress((long)desc->numpnums, &ctx);
 		}
 		else
 		{
@@ -14654,9 +14654,9 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		kind[i - 1]->x2 = desc->xx2;
 		kind[i - 1]->y2 = desc->yy2;
 		j1 = desc->ptr;
-		fseek(libf1[V.f - 1]->f, j1 / 64 * sizeof(filerec), 0);
-		SETUPBUF(libf1[V.f - 1]->f, filerec);
-		GET(libf1[V.f - 1]->f, filerec);
+		fseek(libf1[ctx.f - 1]->f, j1 / 64 * sizeof(filerec), 0);
+		SETUPBUF(libf1[ctx.f - 1]->f, filerec);
+		GET(libf1[ctx.f - 1]->f, filerec);
 		krec = kind[i - 1];
 		krec->code = i0;
 		strcpy(krec->name, index_[i0 - 1]);
@@ -14668,13 +14668,13 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		krec->pinnames = NULL;
 		krec->pnum = NULL;
 		krec->info = (na_long)0;
-		V.p = j1 & 63;
+		ctx.p = j1 & 63;
 		krec->bbx1 = -log_scale0;
 		krec->bby1 = -log_scale0;
 		krec->bbx2 = log_scale0;
 		krec->bby2 = log_scale0;
-		bound(kind[i - 1], (long)krec->x1, (long)krec->y1, &V);
-		bound(kind[i - 1], (long)krec->x2, (long)krec->y2, &V);
+		bound(kind[i - 1], (long)krec->x1, (long)krec->y1, &ctx);
+		bound(kind[i - 1], (long)krec->x2, (long)krec->y2, &ctx);
 		if (krec->numvects != 0)
 		{
 		    if (krec->flag.expanded)
@@ -14683,18 +14683,18 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				krec->numvects * sizeof(log_vectorrec) * 2);
 			j = 0;
 			curcol = '1';
-			V.dist = 0;
-			V.p *= 4;
+			ctx.dist = 0;
+			ctx.p *= 4;
 			FORLIM1 = krec->numvects;
 			for (j0 = 1; j0 <= FORLIM1; j0++)
 			{
-			    ch = (char)readnum(&V);
+			    ch = (char)readnum(&ctx);
 			    if (ch >= '1' && ch <= '7')
 			    {
 				do
 				{
 				    ch2 = ch;
-				    ch = (char)readnum(&V);
+				    ch = (char)readnum(&ctx);
 				} while (ch >= '1' && ch <= '7');
 				if (ch2 != curcol)
 				{
@@ -14713,86 +14713,86 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				case 'C':
 				case 'e':
 				case 'E':
-				    vec->x1 = readcoord(&V);
-				    vec->y1 = readcoord(&V);
-				    vec->x2 = readcoord(&V);
-				    vec->y2 = readcoord(&V);
+				    vec->x1 = readcoord(&ctx);
+				    vec->y1 = readcoord(&ctx);
+				    vec->x2 = readcoord(&ctx);
+				    vec->y2 = readcoord(&ctx);
 				    vec->numcoords = 2;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &V);
+					  (long)vec->y1, &ctx);
 				    bound(kind[i - 1], (long)vec->x2,
-					  (long)vec->y2, &V);
+					  (long)vec->y2, &ctx);
 				    break;
 
 				case 'r':
-				    vec->x1 = readcoord(&V);
-				    vec->y1 = readcoord(&V);
-				    vec->x2 = readcoord(&V);
-				    vec->y2 = readcoord(&V);
-				    vec->num = readcoord(&V);
+				    vec->x1 = readcoord(&ctx);
+				    vec->y1 = readcoord(&ctx);
+				    vec->x2 = readcoord(&ctx);
+				    vec->y2 = readcoord(&ctx);
+				    vec->num = readcoord(&ctx);
 				    vec->numcoords = 2;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &V);
+					  (long)vec->y1, &ctx);
 				    bound(kind[i - 1], (long)vec->x2,
-					  (long)vec->y2, &V);
+					  (long)vec->y2, &ctx);
 				    break;
 
 				case 'F':
 				case 'c':
-				    vec->x1 = readcoord(&V);
-				    vec->y1 = readcoord(&V);
-				    vec->x2 = readcoord(&V);
-				    vec->y2 = readcoord(&V);
-				    vec->x3 = readcoord(&V);
-				    vec->y3 = readcoord(&V);
-				    vec->x4 = readcoord(&V);
-				    vec->y4 = readcoord(&V);
+				    vec->x1 = readcoord(&ctx);
+				    vec->y1 = readcoord(&ctx);
+				    vec->x2 = readcoord(&ctx);
+				    vec->y2 = readcoord(&ctx);
+				    vec->x3 = readcoord(&ctx);
+				    vec->y3 = readcoord(&ctx);
+				    vec->x4 = readcoord(&ctx);
+				    vec->y4 = readcoord(&ctx);
 				    vec->numcoords = 4;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &V);
+					  (long)vec->y1, &ctx);
 				    bound(kind[i - 1], (long)vec->x2,
-					  (long)vec->y2, &V);
+					  (long)vec->y2, &ctx);
 				    bound(kind[i - 1], (long)vec->x3,
-					  (long)vec->y3, &V);
+					  (long)vec->y3, &ctx);
 				    bound(kind[i - 1], (long)vec->x4,
-					  (long)vec->y4, &V);
+					  (long)vec->y4, &ctx);
 				    break;
 
 				case 'p':
-				    vec->num = readnum(&V);
-				    vec->x1 = readcoord(&V);
-				    vec->y1 = readcoord(&V);
+				    vec->num = readnum(&ctx);
+				    vec->x1 = readcoord(&ctx);
+				    vec->y1 = readcoord(&ctx);
 				    vec->numcoords = 1;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &V);
+					  (long)vec->y1, &ctx);
 				    break;
 
 				case 'b':
-				    vec->num = readnum(&V);
-				    vec->x1 = readcoord(&V);
-				    vec->y1 = readcoord(&V);
-				    vec->x2 = readcoord(&V);
-				    vec->y2 = readcoord(&V);
+				    vec->num = readnum(&ctx);
+				    vec->x1 = readcoord(&ctx);
+				    vec->y1 = readcoord(&ctx);
+				    vec->x2 = readcoord(&ctx);
+				    vec->y2 = readcoord(&ctx);
 				    vec->numcoords = 2;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &V);
+					  (long)vec->y1, &ctx);
 				    bound(kind[i - 1], (long)vec->x2,
-					  (long)vec->y2, &V);
+					  (long)vec->y2, &ctx);
 				    break;
 
 				case 't':
-				    vec->tsize = readnum(&V);
-				    vec->torg = readnum(&V) - 1;
-				    vec->x1 = readcoord(&V);
-				    vec->y1 = readcoord(&V);
+				    vec->tsize = readnum(&ctx);
+				    vec->torg = readnum(&ctx) - 1;
+				    vec->x1 = readcoord(&ctx);
+				    vec->y1 = readcoord(&ctx);
 				    vec->numcoords = 1;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &V);
-				    j000 = readnum(&V);
+					  (long)vec->y1, &ctx);
+				    j000 = readnum(&ctx);
 				    buf[j000] = '\0';
 				    /* p2c: Note: Modification of string length may translate incorrectly */
 				    for (j00 = 0; j00 < j000; j00++)
-					buf[j00] = (char)readnum(&V);
+					buf[j00] = (char)readnum(&ctx);
 				    vec->sp = strdup(buf);
 				    break;
 
@@ -14806,9 +14806,9 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				krec->numvects * sizeof(log_vectorrec));
 			memmove((void *)krec->vector, (void *)tempvects,
 				krec->numvects * sizeof(log_vectorrec));
-			while (V.dist < krec->bigvectsize)
-			    j0 = readnum(&V);
-			V.p /= 4;
+			while (ctx.dist < krec->bigvectsize)
+			    j0 = readnum(&ctx);
+			ctx.p /= 4;
 			Free(tempvects);
 		    }
 		    else
@@ -14818,30 +14818,30 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			FORLIM1 = krec->numvects;
 			for (j = 0; j < FORLIM1; j++)
 			{
-			    readint(&V);
+			    readint(&ctx);
 			    krec->vector[j].vkind = 'v';
 			    krec->vector[j].numcoords = 2;
 			    krec->vector[j].x1 =
-				    GETFBUF(libf1[V.f - 1]->f, filerec)
-					    .vec[V.p]
+				    GETFBUF(libf1[ctx.f - 1]->f, filerec)
+					    .vec[ctx.p]
 					    .x1;
 			    krec->vector[j].y1 =
-				    GETFBUF(libf1[V.f - 1]->f, filerec)
-					    .vec[V.p]
+				    GETFBUF(libf1[ctx.f - 1]->f, filerec)
+					    .vec[ctx.p]
 					    .y1;
 			    krec->vector[j].x2 =
-				    GETFBUF(libf1[V.f - 1]->f, filerec)
-					    .vec[V.p]
+				    GETFBUF(libf1[ctx.f - 1]->f, filerec)
+					    .vec[ctx.p]
 					    .x2;
 			    krec->vector[j].y2 =
-				    GETFBUF(libf1[V.f - 1]->f, filerec)
-					    .vec[V.p]
+				    GETFBUF(libf1[ctx.f - 1]->f, filerec)
+					    .vec[ctx.p]
 					    .y2;
 			    bound(kind[i - 1], (long)krec->vector[j].x1,
-				  (long)krec->vector[j].y1, &V);
+				  (long)krec->vector[j].y1, &ctx);
 			    bound(kind[i - 1], (long)krec->vector[j].x2,
-				  (long)krec->vector[j].y2, &V);
-			    V.p++;
+				  (long)krec->vector[j].y2, &ctx);
+			    ctx.p++;
 			}
 		    }
 		}
@@ -14854,21 +14854,25 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    FORLIM1 = krec->numpins;
 		    for (j = 0; j < FORLIM1; j++)
 		    {
-			readint(&V);
-			krec->pin[j].x =
-				GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].x /
-				log_scale0;
-			krec->pin[j].y =
-				GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].y /
-				log_scale0;
-			krec->pin[j].s =
-				GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].s;
-			krec->pin[j].c =
-				GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].c;
+			readint(&ctx);
+			krec->pin[j].x = GETFBUF(libf1[ctx.f - 1]->f, filerec)
+						 .pin[ctx.p]
+						 .x /
+					 log_scale0;
+			krec->pin[j].y = GETFBUF(libf1[ctx.f - 1]->f, filerec)
+						 .pin[ctx.p]
+						 .y /
+					 log_scale0;
+			krec->pin[j].s = GETFBUF(libf1[ctx.f - 1]->f, filerec)
+						 .pin[ctx.p]
+						 .s;
+			krec->pin[j].c = GETFBUF(libf1[ctx.f - 1]->f, filerec)
+						 .pin[ctx.p]
+						 .c;
 			bound(kind[i - 1], (long)(krec->pin[j].x * log_scale0),
-			      (long)(krec->pin[j].y * log_scale0), &V);
+			      (long)(krec->pin[j].y * log_scale0), &ctx);
 			krec->pinnames[j] = NULL;
-			V.p++;
+			ctx.p++;
 		    }
 		}
 		/* p2c: Note: Can't interpret size in NA_NEW */
@@ -14879,13 +14883,13 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    FORLIM1 = krec->numpnums;
 		    for (j = 0; j < FORLIM1; j++)
 		    {
-			readint(&V);
+			readint(&ctx);
 			krec->pnum[j] = readpnum(
-				(char *)&GETFBUF(libf1[V.f - 1]->f, filerec)
-					.b[4 * V.p]);
+				(char *)&GETFBUF(libf1[ctx.f - 1]->f, filerec)
+					.b[4 * ctx.p]);
 			bound(kind[i - 1], (long)krec->pnum[j].x,
-			      (long)krec->pnum[j].y, &V);
-			V.p++;
+			      (long)krec->pnum[j].y, &ctx);
+			ctx.p++;
 		    }
 		}
 		/* p2c: Note: Can't interpret size in NA_NEW */
@@ -14898,13 +14902,13 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    FORLIM2 = krec->biglblsize / 4;
 		    for (j1 = 1; j1 <= FORLIM2; j1++)
 		    {
-			readint(&V);
+			readint(&ctx);
 			for (j = 0; j <= 3; j++)
 			{
 			    if (ch != '\0')
 			    {
-				ch = GETFBUF(libf1[V.f - 1]->f, filerec)
-					     .c4[V.p][j];
+				ch = GETFBUF(libf1[ctx.f - 1]->f, filerec)
+					     .c4[ctx.p][j];
 				if (ch == '\001')
 				{
 				    if (*buf == '\002')
@@ -14948,7 +14952,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    sprintf(buf + strlen(buf), "%c", ch);
 			    }
 			}
-			V.p++;
+			ctx.p++;
 		    }
 		    parselabel(&krec->lbl, &j, &krec->attr);
 		    krec->numattrs = j;
@@ -14959,12 +14963,12 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    FORLIM2 = krec->bigprocsize / 4;
 		    for (j1 = 1; j1 <= FORLIM2; j1++)
 		    {
-			readint(&V);
+			readint(&ctx);
 			for (j0 = 0; j0 <= 3; j0++)
 			    krec->proc[j1 * 4 + j0 - 4] =
-				    GETFBUF(libf1[V.f - 1]->f, filerec)
-					    .c[V.p * 4 + j0];
-			V.p++;
+				    GETFBUF(libf1[ctx.f - 1]->f, filerec)
+					    .c[ctx.p * 4 + j0];
+			ctx.p++;
 		    }
 		}
 		else
@@ -14992,7 +14996,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			beginerror();
 			printf("%d/%d/%ld: ", P_escapecode, i, EXCP_LINE);
 			printf("Unable to read file \"%s\"\n",
-			       gatesname[V.f - 1]);
+			       gatesname[ctx.f - 1]);
 			enderror();
 		    }
 		    i = 0;
@@ -15456,8 +15460,8 @@ findlibrstr(char *name_)
 #define huge_ 30000
 
 
-/* Local variables for listlibrary: */
-struct LOC_listlibrary
+/* Context shared by listlibrary() and its nested helper functions */
+struct listlibrary_ctx
 {
     short maxi, maxj;
     short karr[maxmaxi + 1][maxmaxj];
@@ -15470,16 +15474,16 @@ struct LOC_listlibrary
  */
 
 static short
-kfunc(short *i, short *j, struct LOC_listlibrary *LINK)
+kfunc(short *i, short *j, struct listlibrary_ctx *ctx)
 {
     /* K for Kludge */
     *i = (gg.t.ax - 2) / 10;
     *j = gg.t.ay - 1;
     if (!gg.t.near_)
 	return -1;
-    else if (*j <= 0 || (unsigned)(*i) > LINK->maxi)
+    else if (*j <= 0 || (unsigned)(*i) > ctx->maxi)
 	return -2;
-    else if (*j > LINK->maxj)
+    else if (*j > ctx->maxj)
     {
 	if (*i < 1)
 	    return -3;
@@ -15488,10 +15492,10 @@ kfunc(short *i, short *j, struct LOC_listlibrary *LINK)
 	else
 	    return -2;
     }
-    else if (LINK->karr[*i][*j - 1] == 0)
+    else if (ctx->karr[*i][*j - 1] == 0)
 	return (huge_ + *j * 8 + *i);
     else
-	return (LINK->karr[*i][*j - 1]);
+	return (ctx->karr[*i][*j - 1]);
 }
 
 
@@ -15504,7 +15508,7 @@ kfunc(short *i, short *j, struct LOC_listlibrary *LINK)
 static void
 listlibrary(void)
 {
-    struct LOC_listlibrary V;
+    struct listlibrary_ctx ctx;
     short i, j, ii, jj, k, nn0, nn;
     librstrrec *lsp;
     char ch;
@@ -15512,8 +15516,8 @@ listlibrary(void)
     char STR1[256];
     short FORLIM, FORLIM1;
 
-    V.maxi = P_imin2((txacross - 9L) / 10, (long)maxmaxi);
-    V.maxj = P_imin2(txdown - 3L, (long)maxmaxj);
+    ctx.maxi = P_imin2((txacross - 9L) / 10, (long)maxmaxi);
+    ctx.maxj = P_imin2(txdown - 3L, (long)maxmaxj);
     nn0 = 1;
     exitflag = false;
     do
@@ -15527,12 +15531,12 @@ listlibrary(void)
 	else
 	    printf("%*c", txacross - 26, ' ');
 	printf("Group%2d\n", curlistgroup);
-	FORLIM = V.maxi;
+	FORLIM = ctx.maxi;
 	for (i = 0; i <= FORLIM; i++)
 	{
-	    FORLIM1 = V.maxj;
+	    FORLIM1 = ctx.maxj;
 	    for (j = 0; j < FORLIM1; j++)
-		V.karr[i][j] = 0;
+		ctx.karr[i][j] = 0;
 	}
 	i = 0;
 	j = 1;
@@ -15541,25 +15545,25 @@ listlibrary(void)
 	{
 	    if (indexgroup[nn - 1] == curlistgroup)
 	    {
-		V.karr[i][j - 1] = nn;
+		ctx.karr[i][j - 1] = nn;
 		nk_gotoxy(i * 10 + 2, j + 1);
 		if (P_getbits_UB(loadedgates, nn - 1, 0, 3))
 		    putchar(chryellow);
 		printf("%s%c", index_[nn - 1], chrgreen);
 		j++;
-		if (j > V.maxj)
+		if (j > ctx.maxj)
 		{
 		    j = 1;
 		    i++;
 		}
 	    }
 	    nn++;
-	} while (i <= V.maxi && nn <= idxsize);
+	} while (i <= ctx.maxi && nn <= idxsize);
 	nk_gotoxy(0, txdown);
 	printf("+ for next group, - for last group, space bar to quit.");
 	do
 	{
-	    k = kfunc(&i, &j, &V);
+	    k = kfunc(&i, &j, &ctx);
 	    lsp = NULL;
 	    if (k > 0)
 	    {
@@ -15613,7 +15617,7 @@ listlibrary(void)
 	    {
 		pass();
 		pen();
-	    } while (!(pollkbd2() || gg.t.dn || k != kfunc(&ii, &jj, &V)));
+	    } while (!(pollkbd2() || gg.t.dn || k != kfunc(&ii, &jj, &ctx)));
 	    remcursor();
 	    if (k > 0)
 	    {
@@ -16124,8 +16128,8 @@ prealunit2(double r, short p, char *u, char *s)
 }
 
 
-/* Local variables for editattrs: */
-struct LOC_editattrs
+/* Context shared by editattrs() and its nested helper functions */
+struct editattrs_ctx
 {
     log_gattrrec *gattr;
     short numattrs;
@@ -16146,16 +16150,16 @@ struct LOC_editattrs
  */
 
 static void
-drawlabelline(long i, struct LOC_editattrs *LINK)
+drawlabelline(long i, struct editattrs_ctx *ctx)
 {
     long j;
     na_strlist *l1;
     long FORLIM;
 
-    l1 = LINK->lbl;
+    l1 = ctx->lbl;
     while (l1 != NULL && l1->kind != '\0')
 	l1 = l1->next;
-    FORLIM = i + LINK->ybase;
+    FORLIM = i + ctx->ybase;
     for (j = 1; j <= FORLIM; j++)
     {
 	if (l1 != NULL)
@@ -16172,7 +16176,7 @@ drawlabelline(long i, struct LOC_editattrs *LINK)
  */
 
 static void
-eraselabelline(long i, struct LOC_editattrs *LINK)
+eraselabelline(long i, struct editattrs_ctx *ctx)
 {
     remcursor();
     nk_gotoxy(0, (int)i);
@@ -16186,15 +16190,15 @@ eraselabelline(long i, struct LOC_editattrs *LINK)
  */
 
 static void
-drawlabel(struct LOC_editattrs *LINK)
+drawlabel(struct editattrs_ctx *ctx)
 {
     short i, FORLIM;
 
     remcursor();
-    nc_putStr(txacross - strlen(LINK->name), 0, LINK->name);
+    nc_putStr(txacross - strlen(ctx->name), 0, ctx->name);
     FORLIM = txdown;
     for (i = 0; i <= FORLIM; i++)
-	drawlabelline((long)i, LINK);
+	drawlabelline((long)i, ctx);
 }
 
 /*
@@ -16204,67 +16208,67 @@ drawlabel(struct LOC_editattrs *LINK)
  */
 
 static void
-drawvalue(short i, boolean highlight, struct LOC_editattrs *LINK)
+drawvalue(short i, boolean highlight, struct editattrs_ctx *ctx)
 {
     na_strlist *l1;
     log_kattrrec *kattr;
     char STR1[81];
     char STR4[256];
 
-    kattr = &LINK->kattr[i - 1];
-    if (kattr->y < LINK->ybase || kattr->y > LINK->ybase + txdown)
+    kattr = &ctx->kattr[i - 1];
+    if (kattr->y < ctx->ybase || kattr->y > ctx->ybase + txdown)
 	return;
     remcursor();
-    nk_gotoxy(kattr->x, kattr->y - LINK->ybase);
+    nk_gotoxy(kattr->x, kattr->y - ctx->ybase);
     if (highlight)
 	putchar(129);
-    if (!LINK->gattr[i - 1].blnk)
+    if (!ctx->gattr[i - 1].blnk)
     {
 	switch (kattr->dtype)
 	{
 	    case 'R':
-		fputs(realstr(STR1, LINK->gattr[i - 1].r, kattr->prec), stdout);
+		fputs(realstr(STR1, ctx->gattr[i - 1].r, kattr->prec), stdout);
 		break;
 
 	    case 'U':
-		fputs(realunit(STR1, LINK->gattr[i - 1].r, kattr->prec,
-			       kattr->u, false),
+		fputs(realunit(STR1, ctx->gattr[i - 1].r, kattr->prec, kattr->u,
+			       false),
 		      stdout);
 		break;
 
 	    case 'F':
-		printf("%s%s", realstr(STR1, LINK->gattr[i - 1].r, kattr->prec),
+		printf("%s%s", realstr(STR1, ctx->gattr[i - 1].r, kattr->prec),
 		       kattr->u);
 		break;
 
 	    case 'I':
-		printf("%*ld", kattr->prec, LINK->gattr[i - 1].i1);
+		printf("%*ld", kattr->prec, ctx->gattr[i - 1].i1);
 		break;
 
 	    case 'H':
-		fputs(strhex(STR4, LINK->gattr[i - 1].i1, (long)kattr->prec),
+		fputs(strhex(STR4, ctx->gattr[i - 1].i1, (long)kattr->prec),
 		      stdout);
 		break;
 
 	    case 'C':
-		printf("%.*s", txacross - kattr->x + 1, LINK->gattr[i - 1].c);
+		printf("%.*s", txacross - kattr->x + 1, ctx->gattr[i - 1].c);
 		break;
 
 	    case 'A':
-		printf("%.*s", txacross - kattr->x + 1, LINK->gattr[i - 1].sp);
+		printf("%.*s", txacross - kattr->x + 1, ctx->gattr[i - 1].sp);
 		break;
 
 	    case 'B':
 		if (kattr->prec == 1)
 		{
-		    if (LINK->gattr[i - 1].b)
+		    if (ctx->gattr[i - 1].b)
 			printf("Yes");
 		    else
 			printf("No");
 		}
 		else
 		{
-		    if (LINK->gattr[i - 1].b)
+		    if (ctx->gattr[i - 1].b)
 			printf("True");
 		    else
 			printf("False");
@@ -16273,7 +16277,7 @@ drawvalue(short i, boolean highlight, struct LOC_editattrs *LINK)
 
 	    case 'V':
 		l1 = kattr->v;
-		while (l1 != NULL && (long)l1->value != LINK->gattr[i - 1].nv)
+		while (l1 != NULL && (long)l1->value != ctx->gattr[i - 1].nv)
 		    l1 = l1->next;
 		if (l1 != NULL)
 		    fputs(l1->s, stdout);
@@ -16284,10 +16288,10 @@ drawvalue(short i, boolean highlight, struct LOC_editattrs *LINK)
     }
     if (kattr->x == XPOS)
 	putchar(' ');
-    LINK->gattr[i - 1].x2 = XPOS - 1; /*from CRT*/
+    ctx->gattr[i - 1].x2 = XPOS - 1; /*from CRT*/
     /*prob. no longer used*/
     printf("\t\200");
-    LINK->gattr[i - 1].changed = false;
+    ctx->gattr[i - 1].changed = false;
 }
 
 /*
@@ -16297,28 +16301,28 @@ drawvalue(short i, boolean highlight, struct LOC_editattrs *LINK)
  */
 
 static void
-maskvalues(struct LOC_editattrs *LINK)
+maskvalues(struct editattrs_ctx *ctx)
 {
     short i, FORLIM;
 
-    FORLIM = LINK->numattrs;
+    FORLIM = ctx->numattrs;
     for (i = 0; i < FORLIM; i++)
     {
-	if (LINK->kattr[i].vra != 0 &&
-	    LINK->kattr[i].vr != LINK->gattr[LINK->kattr[i].vra - 1].nv)
+	if (ctx->kattr[i].vra != 0 &&
+	    ctx->kattr[i].vr != ctx->gattr[ctx->kattr[i].vra - 1].nv)
 	{
-	    if (!LINK->gattr[i].supr)
-		eraselabelline((long)LINK->kattr[i].y, LINK);
-	    LINK->gattr[i].supr = true;
+	    if (!ctx->gattr[i].supr)
+		eraselabelline((long)ctx->kattr[i].y, ctx);
+	    ctx->gattr[i].supr = true;
 	}
 	else
 	{
-	    if (LINK->gattr[i].supr)
+	    if (ctx->gattr[i].supr)
 	    {
-		drawlabelline((long)LINK->kattr[i].y, LINK);
-		drawvalue(i + 1, false, LINK);
+		drawlabelline((long)ctx->kattr[i].y, ctx);
+		drawvalue(i + 1, false, ctx);
 	    }
-	    LINK->gattr[i].supr = false;
+	    ctx->gattr[i].supr = false;
 	}
     }
 }
@@ -16330,7 +16334,7 @@ maskvalues(struct LOC_editattrs *LINK)
  */
 
 static double
-cleanup(double r, double r1, struct LOC_editattrs *LINK)
+cleanup(double r, double r1, struct editattrs_ctx *ctx)
 {
     long i;
     char s[81];
@@ -16359,26 +16363,26 @@ cleanup(double r, double r1, struct LOC_editattrs *LINK)
  */
 
 static double
-scrnincr(short p, struct LOC_editattrs *LINK)
+scrnincr(short p, struct editattrs_ctx *ctx)
 {
     long i;
     double r1;
     char s[81];
     log_kattrrec *kattr;
 
-    kattr = &LINK->kattr[p - 1];
+    kattr = &ctx->kattr[p - 1];
     switch (kattr->dtype)
     {
 	case 'R':
-	    realstr(s, LINK->gattr[p - 1].r, kattr->prec);
+	    realstr(s, ctx->gattr[p - 1].r, kattr->prec);
 	    break;
 
 	case 'U':
-	    realunit(s, LINK->gattr[p - 1].r, kattr->prec, "", false);
+	    realunit(s, ctx->gattr[p - 1].r, kattr->prec, "", false);
 	    break;
 
 	case 'F':
-	    realstr(s, LINK->gattr[p - 1].r, kattr->prec);
+	    realstr(s, ctx->gattr[p - 1].r, kattr->prec);
 	    break;
     }
     strcat(s, " ");
@@ -16399,15 +16403,15 @@ scrnincr(short p, struct LOC_editattrs *LINK)
 }
 
 static void
-callconfig(void (*proc)(void), struct LOC_editattrs *LINK)
+callconfig(void (*proc)(void), struct editattrs_ctx *ctx)
 {
-    gg.actx = LINK->p;
-    gg.acty = LINK->acty;
-    gg.acttool = LINK->tool;
-    gg.actgate = LINK->gate;
-    gg.actnode = LINK->node;
-    gg.actgattr = LINK->gattr;
-    gg.actkattr = LINK->kattr;
+    gg.actx = ctx->p;
+    gg.acty = ctx->acty;
+    gg.acttool = ctx->tool;
+    gg.actgate = ctx->gate;
+    gg.actnode = ctx->node;
+    gg.actgattr = ctx->gattr;
+    gg.actkattr = ctx->kattr;
     (*proc)();
 }
 
@@ -16418,10 +16422,10 @@ callconfig(void (*proc)(void), struct LOC_editattrs *LINK)
  */
 
 static boolean
-tryconfig(struct LOC_editattrs *LINK)
+tryconfig(struct editattrs_ctx *ctx)
 {
     gg.actflag = true;
-    callconfig(LINK->chproc, LINK);
+    callconfig(ctx->chproc, ctx);
     return (gg.actflag);
 }
 
@@ -16437,7 +16441,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 	  na_strlist *lbl_, char *name_, void (*proc)(void),
 	  void (*chproc_)(void), void (*relproc)(void), long *attrstamp)
 {
-    struct LOC_editattrs V;
+    struct editattrs_ctx ctx;
     short i, i1, p0, olday, ytotal;
     na_strlist *l1;
     long j, j1, savei;
@@ -16451,47 +16455,47 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
     char *STR2;
     char STR3[256];
 
-    V.gattr = gattr_;
-    V.numattrs = numattrs_;
-    V.kattr = kattr_;
-    V.lbl = lbl_;
-    strcpy(V.name, name_);
-    V.chproc = chproc_;
-    if (V.lbl == NULL)
+    ctx.gattr = gattr_;
+    ctx.numattrs = numattrs_;
+    ctx.kattr = kattr_;
+    ctx.lbl = lbl_;
+    strcpy(ctx.name, name_);
+    ctx.chproc = chproc_;
+    if (ctx.lbl == NULL)
 	return;
-    V.tool = gg.acttool;
-    V.gate = gg.actgate;
-    V.node = gg.actnode;
-    V.acty = gg.acty;
+    ctx.tool = gg.acttool;
+    ctx.gate = gg.actgate;
+    ctx.node = gg.actnode;
+    ctx.acty = gg.acty;
     clearshowalpha();
-    V.ybase = 0;
+    ctx.ybase = 0;
     ytotal = 0;
-    l1 = V.lbl;
+    l1 = ctx.lbl;
     while (l1 != NULL)
     {
 	if (l1->kind == '\0')
 	    ytotal++;
 	l1 = l1->next;
     }
-    drawlabel(&V);
+    drawlabel(&ctx);
     gg.actflag = true;
-    callconfig(proc, &V);
-    FORLIM = V.numattrs;
+    callconfig(proc, &ctx);
+    FORLIM = ctx.numattrs;
     for (i = 0; i < FORLIM; i++)
     {
-	gattr = &V.gattr[i];
+	gattr = &ctx.gattr[i];
 	touched = false;
 	gattr->supr = false;
     }
-    maskvalues(&V);
-    FORLIM = V.numattrs;
+    maskvalues(&ctx);
+    FORLIM = ctx.numattrs;
     for (i = 1; i <= FORLIM; i++)
     {
-	if (!V.gattr[i - 1].supr)
-	    drawvalue(i, false, &V);
+	if (!ctx.gattr[i - 1].supr)
+	    drawvalue(i, false, &ctx);
     }
     showalpha();
-    if (V.numattrs == 0)
+    if (ctx.numattrs == 0)
     {
 	do
 	{
@@ -16509,66 +16513,66 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
     }
     else
     {
-	V.p = 1;
+	ctx.p = 1;
 	olday = -1;
 	exitflag = false;
 	do
 	{
 	    noblink();
-	    if (V.kattr[V.p - 1].y <= V.ybase ||
-		V.kattr[V.p - 1].y >= V.ybase + txdown)
+	    if (ctx.kattr[ctx.p - 1].y <= ctx.ybase ||
+		ctx.kattr[ctx.p - 1].y >= ctx.ybase + txdown)
 	    {
-		i1 = V.ybase;
-		if (V.kattr[V.p - 1].y <= V.ybase)
+		i1 = ctx.ybase;
+		if (ctx.kattr[ctx.p - 1].y <= ctx.ybase)
 		{
-		    V.ybase = V.kattr[V.p - 1].y - 1;
-		    if (V.p == 1)
-			V.ybase = P_imax2(0L,
-					  (long)(V.kattr[V.p - 1].y - txdown));
+		    ctx.ybase = ctx.kattr[ctx.p - 1].y - 1;
+		    if (ctx.p == 1)
+			ctx.ybase = P_imax2(
+				0L, (long)(ctx.kattr[ctx.p - 1].y - txdown));
 		}
 		else
 		{
-		    V.ybase = V.kattr[V.p - 1].y - txdown + 1;
-		    if (V.p == V.numattrs)
-			V.ybase = P_imin2(ytotal - txdown - 1L,
-					  (long)V.kattr[V.p - 1].y);
+		    ctx.ybase = ctx.kattr[ctx.p - 1].y - txdown + 1;
+		    if (ctx.p == ctx.numattrs)
+			ctx.ybase = P_imin2(ytotal - txdown - 1L,
+					    (long)ctx.kattr[ctx.p - 1].y);
 		}
-		if (abs(V.ybase - i1) < txdown)
-		    nc_scrollXY(0, V.ybase - i1);
+		if (abs(ctx.ybase - i1) < txdown)
+		    nc_scrollXY(0, ctx.ybase - i1);
 		else
 		    clearshowalpha();
-		drawlabel(&V);
-		FORLIM = V.numattrs;
+		drawlabel(&ctx);
+		FORLIM = ctx.numattrs;
 		for (i = 0; i < FORLIM; i++)
-		    V.gattr[i].supr = false;
-		maskvalues(&V);
-		FORLIM = V.numattrs;
+		    ctx.gattr[i].supr = false;
+		maskvalues(&ctx);
+		FORLIM = ctx.numattrs;
 		for (i = 1; i <= FORLIM; i++)
 		{
-		    if (!V.gattr[i - 1].supr)
-			drawvalue(i, i == V.p, &V);
+		    if (!ctx.gattr[i - 1].supr)
+			drawvalue(i, i == ctx.p, &ctx);
 		}
 	    }
 	    else
-		drawvalue(V.p, true, &V);
+		drawvalue(ctx.p, true, &ctx);
 	    do
 	    {
 		ch = '\0';
 		pass();
 		gg.actflag = false;
-		callconfig(proc, &V);
-		FORLIM = V.numattrs;
+		callconfig(proc, &ctx);
+		FORLIM = ctx.numattrs;
 		for (i = 1; i <= FORLIM; i++)
 		{
-		    if (V.gattr[i - 1].changed)
+		    if (ctx.gattr[i - 1].changed)
 		    {
 			stamp(attrstamp);
-			if (!V.gattr[i - 1].supr)
+			if (!ctx.gattr[i - 1].supr)
 			{
-			    drawvalue(i, i == V.p, &V);
-			    if (V.kattr[i - 1].dtype == 'V')
-				maskvalues(&V);
-			    if (V.gattr[V.p - 1].supr)
+			    drawvalue(i, i == ctx.p, &ctx);
+			    if (ctx.kattr[i - 1].dtype == 'V')
+				maskvalues(&ctx);
+			    if (ctx.gattr[ctx.p - 1].supr)
 				ch = '\037';
 			    noblink();
 			}
@@ -16589,12 +16593,12 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		if (pollkbd2())
 		    ch = inkey2();
 	    } while (!(ch != '\0' || gg.t.dn));
-	    drawvalue(V.p, false, &V);
+	    drawvalue(ctx.p, false, &ctx);
 	    if (gg.t.dn)
 		ch = '\003';
-	    p0 = V.p;
+	    p0 = ctx.p;
 	    understood = true;
-	    gattr = &V.gattr[V.p - 1];
+	    gattr = &ctx.gattr[ctx.p - 1];
 	    if (ch == '\003' || ch == ' ')
 		exitflag = true;
 	    else if ((ch & 255) != 251 && (ch & 255) != 250)
@@ -16603,40 +16607,41 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		{
 		    do
 		    {
-			V.p++;
-		    } while (V.p <= V.numattrs && V.gattr[V.p - 1].supr);
-		    if (V.p > V.numattrs)
-			V.p = p0;
+			ctx.p++;
+		    } while (ctx.p <= ctx.numattrs &&
+			     ctx.gattr[ctx.p - 1].supr);
+		    if (ctx.p > ctx.numattrs)
+			ctx.p = p0;
 		}
 		else if (ch == '\037')
 		{
 		    do
 		    {
-			V.p--;
-		    } while (V.p >= 1 && V.gattr[V.p - 1].supr);
-		    if (V.p < 1) /*should never happen!*/
-			V.p = p0;
+			ctx.p--;
+		    } while (ctx.p >= 1 && ctx.gattr[ctx.p - 1].supr);
+		    if (ctx.p < 1) /*should never happen!*/
+			ctx.p = p0;
 		}
 		else if (ch == '\034')
 		{
 		    gg.actflag = false;
 		    gg.actflag2 = true;
-		    callconfig(relproc, &V);
+		    callconfig(relproc, &ctx);
 		    if (!gg.actflag)
 		    {
-			switch (V.kattr[V.p - 1].dtype)
+			switch (ctx.kattr[ctx.p - 1].dtype)
 			{
 			    case 'R':
 			    case 'U':
 			    case 'F':
 				if (!gattr->blnk)
 				{
-				    r1 = scrnincr(V.p, &V);
+				    r1 = scrnincr(ctx.p, &ctx);
 				    saver = gattr->r;
-				    gattr->r = cleanup(gattr->r + r1, r1, &V);
-				    if (tryconfig(&V))
+				    gattr->r = cleanup(gattr->r + r1, r1, &ctx);
+				    if (tryconfig(&ctx))
 				    {
-					drawvalue(V.p, false, &V);
+					drawvalue(ctx.p, false, &ctx);
 					touched = true;
 				    }
 				    else
@@ -16649,9 +16654,9 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 				if (!gattr->blnk)
 				{
 				    gattr->i1++;
-				    if (tryconfig(&V))
+				    if (tryconfig(&ctx))
 				    {
-					drawvalue(V.p, false, &V);
+					drawvalue(ctx.p, false, &ctx);
 					touched = true;
 				    }
 				    else
@@ -16669,28 +16674,28 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 				saveb2 = gattr->blnk;
 				gattr->b = true;
 				gattr->blnk = false;
-				if (!tryconfig(&V))
+				if (!tryconfig(&ctx))
 				{
 				    gattr->b = saveb;
 				    gattr->blnk = saveb2;
 				}
 				if (gattr->b != saveb || gattr->blnk != saveb2)
 				{
-				    drawvalue(V.p, false, &V);
+				    drawvalue(ctx.p, false, &ctx);
 				    touched = true;
 				}
 				break;
 
 			    case 'V':
 				savei = gattr->nv;
-				if (gattr->nv < V.kattr[V.p - 1].nv - 1)
+				if (gattr->nv < ctx.kattr[ctx.p - 1].nv - 1)
 				    gattr->nv++;
-				if (!tryconfig(&V))
+				if (!tryconfig(&ctx))
 				    gattr->nv = savei;
 				if (gattr->nv != savei)
 				{
-				    maskvalues(&V);
-				    drawvalue(V.p, false, &V);
+				    maskvalues(&ctx);
+				    drawvalue(ctx.p, false, &ctx);
 				    touched = true;
 				}
 				break;
@@ -16703,22 +16708,22 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		{
 		    gg.actflag = false;
 		    gg.actflag2 = false;
-		    callconfig(relproc, &V);
+		    callconfig(relproc, &ctx);
 		    if (!gg.actflag)
 		    {
-			switch (V.kattr[V.p - 1].dtype)
+			switch (ctx.kattr[ctx.p - 1].dtype)
 			{
 			    case 'R':
 			    case 'U':
 			    case 'F':
 				if (!gattr->blnk)
 				{
-				    r1 = scrnincr(V.p, &V);
+				    r1 = scrnincr(ctx.p, &ctx);
 				    saver = gattr->r;
-				    gattr->r = cleanup(gattr->r - r1, r1, &V);
-				    if (tryconfig(&V))
+				    gattr->r = cleanup(gattr->r - r1, r1, &ctx);
+				    if (tryconfig(&ctx))
 				    {
-					drawvalue(V.p, false, &V);
+					drawvalue(ctx.p, false, &ctx);
 					touched = true;
 				    }
 				    else
@@ -16731,9 +16736,9 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 				if (!gattr->blnk)
 				{
 				    gattr->i1--;
-				    if (tryconfig(&V))
+				    if (tryconfig(&ctx))
 				    {
-					drawvalue(V.p, false, &V);
+					drawvalue(ctx.p, false, &ctx);
 					touched = true;
 				    }
 				    else
@@ -16751,14 +16756,14 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 				saveb2 = gattr->blnk;
 				gattr->b = false;
 				gattr->blnk = false;
-				if (!tryconfig(&V))
+				if (!tryconfig(&ctx))
 				{
 				    gattr->b = saveb;
 				    gattr->blnk = saveb2;
 				}
 				if (gattr->b != saveb || gattr->blnk != saveb2)
 				{
-				    drawvalue(V.p, false, &V);
+				    drawvalue(ctx.p, false, &ctx);
 				    touched = true;
 				}
 				break;
@@ -16767,12 +16772,12 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 				savei = gattr->nv;
 				if (gattr->nv > 0)
 				    gattr->nv--;
-				if (!tryconfig(&V))
+				if (!tryconfig(&ctx))
 				    gattr->nv = savei;
 				if (gattr->nv != savei)
 				{
-				    maskvalues(&V);
-				    drawvalue(V.p, false, &V);
+				    maskvalues(&ctx);
+				    drawvalue(ctx.p, false, &ctx);
 				    touched = true;
 				}
 				break;
@@ -16786,13 +16791,14 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 	    }
 	    if (!understood)
 	    {
-		nk_gotoxy(V.kattr[V.p - 1].x, V.kattr[V.p - 1].y - V.ybase);
+		nk_gotoxy(ctx.kattr[ctx.p - 1].x,
+			  ctx.kattr[ctx.p - 1].y - ctx.ybase);
 		putchar('\t');
 		if (ch == '\015')
 		    ungetkey2('\003');
 		else
 		    ungetkey2(ch);
-		switch (V.kattr[V.p - 1].dtype)
+		switch (ctx.kattr[ctx.p - 1].dtype)
 		{
 		    case 'R':
 		    case 'U':
@@ -16806,12 +16812,12 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			if (*buf == '\0' || !(buf[0] == '-' || buf[0] == '+' ||
 					      buf[0] == '.' || isdigit(buf[0])))
 			{
-			    if (V.kattr[V.p - 1].opt)
+			    if (ctx.kattr[ctx.p - 1].opt)
 				gattr->blnk = true;
 			    else
 			    {
 				gattr->blnk = false;
-				gattr->r = V.kattr[V.p - 1].r;
+				gattr->r = ctx.kattr[ctx.p - 1].r;
 			    }
 			    touched = true;
 			}
@@ -16828,7 +16834,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 				warning();
 			    ENDTRY(try16);
 			}
-			if (!tryconfig(&V))
+			if (!tryconfig(&ctx))
 			{
 			    gattr->r = saver;
 			    gattr->blnk = saveb;
@@ -16846,12 +16852,12 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			if (*buf == '\0' || !(buf[0] == '+' || buf[0] == '-' ||
 					      isdigit(buf[0])))
 			{
-			    if (V.kattr[V.p - 1].opt)
+			    if (ctx.kattr[ctx.p - 1].opt)
 				gattr->blnk = true;
 			    else
 			    {
 				gattr->blnk = false;
-				gattr->i1 = V.kattr[V.p - 1].i1;
+				gattr->i1 = ctx.kattr[ctx.p - 1].i1;
 			    }
 			    touched = true;
 			}
@@ -16869,7 +16875,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 				warning();
 			    ENDTRY(try17);
 			}
-			if (!tryconfig(&V))
+			if (!tryconfig(&ctx))
 			{
 			    gattr->i1 = savei;
 			    gattr->blnk = saveb;
@@ -16888,12 +16894,12 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 					      buf[0] >= 'A' && buf[0] <= 'F' ||
 					      isdigit(buf[0])))
 			{
-			    if (V.kattr[V.p - 1].opt)
+			    if (ctx.kattr[ctx.p - 1].opt)
 				gattr->blnk = true;
 			    else
 			    {
 				gattr->blnk = false;
-				gattr->i1 = V.kattr[V.p - 1].i1;
+				gattr->i1 = ctx.kattr[ctx.p - 1].i1;
 			    }
 			    touched = true;
 			}
@@ -16909,7 +16915,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 				warning();
 			    ENDTRY(try18);
 			}
-			if (!tryconfig(&V))
+			if (!tryconfig(&ctx))
 			{
 			    gattr->i1 = savei;
 			    gattr->blnk = saveb;
@@ -16923,15 +16929,15 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			strcpy(savebuf, gattr->c);
 			strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 			strcpy(buf, STR1);
-			if (*buf == '\0' && !V.kattr[V.p - 1].opt)
-			    strcpy(buf, V.kattr[V.p - 1].c);
-			else if (strlen(buf) > V.kattr[V.p - 1].prec)
+			if (*buf == '\0' && !ctx.kattr[ctx.p - 1].opt)
+			    strcpy(buf, ctx.kattr[ctx.p - 1].c);
+			else if (strlen(buf) > ctx.kattr[ctx.p - 1].prec)
 			{
-			    buf[V.kattr[V.p - 1].prec] = '\0';
+			    buf[ctx.kattr[ctx.p - 1].prec] = '\0';
 			    /* p2c: Note: Modification of string length may translate incorrectly */
 			}
 			strcpy(gattr->c, buf);
-			if (tryconfig(&V))
+			if (tryconfig(&ctx))
 			    touched = true;
 			else
 			    strcpy(gattr->c, savebuf);
@@ -16944,10 +16950,10 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			strcpy(savebuf, gattr->sp);
 			strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 			strcpy(buf, STR1);
-			if (*buf == '\0' && !V.kattr[V.p - 1].opt)
-			    strcpy(buf, V.kattr[V.p - 1].sp);
+			if (*buf == '\0' && !ctx.kattr[ctx.p - 1].opt)
+			    strcpy(buf, ctx.kattr[ctx.p - 1].sp);
 			strchange(&gattr->sp, buf);
-			if (tryconfig(&V))
+			if (tryconfig(&ctx))
 			    touched = true;
 			else
 			    strchange(&gattr->sp, savebuf);
@@ -16972,7 +16978,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			}
 			else if ((ch == '\003' || ch == '\015' || ch == 'x' ||
 				  ch == 'X') &&
-				 V.kattr[V.p - 1].opt)
+				 ctx.kattr[ctx.p - 1].opt)
 			    gattr->blnk = true;
 			else if (ch == '\003' || ch == '\015' || ch == 'z' ||
 				 ch == 'Z')
@@ -16980,7 +16986,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			    gattr->b = !gattr->b;
 			    gattr->blnk = false;
 			}
-			if (tryconfig(&V))
+			if (tryconfig(&ctx))
 			    touched = true;
 			else
 			{
@@ -16994,14 +17000,14 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			savei = gattr->nv;
 			strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 			strcpy(buf, STR1);
-			l1 = V.kattr[V.p - 1].v;
+			l1 = ctx.kattr[ctx.p - 1].v;
 			while (l1 != NULL && strcicmp(l1->s, buf) != 0)
 			    l1 = l1->next;
 			if (l1 != NULL)
 			    gattr->nv = (long)l1->value;
-			if (tryconfig(&V))
+			if (tryconfig(&ctx))
 			{
-			    maskvalues(&V);
+			    maskvalues(&ctx);
 			    touched = true;
 			}
 			else
@@ -17010,7 +17016,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		}
 		stamp(attrstamp);
 		chpage((int)gg.curpage);
-		drawvalue(V.p, false, &V);
+		drawvalue(ctx.p, false, &ctx);
 	    }
 	} while (!exitflag);
     }
@@ -17191,8 +17197,8 @@ configkind(short i)
 }
 
 
-/* Local variables for setattr: */
-struct LOC_setattr
+/* Context shared by setattr() and its nested helper functions */
+struct setattr_ctx
 {
     log_gattrrec *gattr;
     log_kattrrec *kattr;
@@ -17206,12 +17212,12 @@ struct LOC_setattr
  */
 
 static boolean
-tryconfig_(struct LOC_setattr *LINK)
+tryconfig_(struct setattr_ctx *ctx)
 {
     gg.actflag = true;
-    gg.actx = LINK->p;
-    gg.actgattr = LINK->gattr;
-    gg.actkattr = LINK->kattr;
+    gg.actx = ctx->p;
+    gg.actgattr = ctx->gattr;
+    gg.actkattr = ctx->kattr;
     (*gg.acttool->proc)(&gg);
     return (gg.actflag);
 }
@@ -17226,7 +17232,7 @@ tryconfig_(struct LOC_setattr *LINK)
 static boolean
 setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 {
-    struct LOC_setattr V;
+    struct setattr_ctx ctx;
     boolean touched;
     long savei;
     double r1, saver;
@@ -17239,12 +17245,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
     char *STR2;
     char STR3[256];
 
-    V.gattr = gattr_;
-    V.kattr = kattr_;
-    V.p = p_;
+    ctx.gattr = gattr_;
+    ctx.kattr = kattr_;
+    ctx.p = p_;
     touched = false;
-    gattr = &V.gattr[V.p - 1];
-    switch (V.kattr[V.p - 1].dtype)
+    gattr = &ctx.gattr[ctx.p - 1];
+    switch (ctx.kattr[ctx.p - 1].dtype)
     {
 	case 'R':
 	case 'U':
@@ -17257,12 +17263,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	    if (*buf == '\0' || !(buf[0] == '-' || buf[0] == '+' ||
 				  buf[0] == '.' || isdigit(buf[0])))
 	    {
-		if (V.kattr[V.p - 1].opt)
+		if (ctx.kattr[ctx.p - 1].opt)
 		    gattr->blnk = true;
 		else
 		{
 		    gattr->blnk = false;
-		    gattr->r = V.kattr[V.p - 1].r;
+		    gattr->r = ctx.kattr[ctx.p - 1].r;
 		}
 		touched = true;
 	    }
@@ -17278,7 +17284,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 			_Escape(P_escapecode);
 		ENDTRY(try19);
 	    }
-	    if (!tryconfig_(&V))
+	    if (!tryconfig_(&ctx))
 	    {
 		gattr->r = saver;
 		gattr->blnk = saveb;
@@ -17295,12 +17301,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	    if (*buf == '\0' ||
 		!(buf[0] == '+' || buf[0] == '-' || isdigit(buf[0])))
 	    {
-		if (V.kattr[V.p - 1].opt)
+		if (ctx.kattr[ctx.p - 1].opt)
 		    gattr->blnk = true;
 		else
 		{
 		    gattr->blnk = false;
-		    gattr->i1 = V.kattr[V.p - 1].i1;
+		    gattr->i1 = ctx.kattr[ctx.p - 1].i1;
 		}
 		touched = true;
 	    }
@@ -17317,7 +17323,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 			_Escape(P_escapecode);
 		ENDTRY(try20);
 	    }
-	    if (!tryconfig_(&V))
+	    if (!tryconfig_(&ctx))
 	    {
 		gattr->i1 = savei;
 		gattr->blnk = saveb;
@@ -17335,12 +17341,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 		!(buf[0] >= 'a' && buf[0] <= 'f' ||
 		  buf[0] >= 'A' && buf[0] <= 'F' || isdigit(buf[0])))
 	    {
-		if (V.kattr[V.p - 1].opt)
+		if (ctx.kattr[ctx.p - 1].opt)
 		    gattr->blnk = true;
 		else
 		{
 		    gattr->blnk = false;
-		    gattr->i1 = V.kattr[V.p - 1].i1;
+		    gattr->i1 = ctx.kattr[ctx.p - 1].i1;
 		}
 		touched = true;
 	    }
@@ -17355,7 +17361,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 			_Escape(P_escapecode);
 		ENDTRY(try21);
 	    }
-	    if (!tryconfig_(&V))
+	    if (!tryconfig_(&ctx))
 	    {
 		gattr->i1 = savei;
 		gattr->blnk = saveb;
@@ -17367,15 +17373,15 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	    strcpy(savebuf, gattr->c);
 	    strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 	    strcpy(buf, STR1);
-	    if (*buf == '\0' && !V.kattr[V.p - 1].opt)
-		strcpy(buf, V.kattr[V.p - 1].c);
-	    else if (strlen(buf) > V.kattr[V.p - 1].prec)
+	    if (*buf == '\0' && !ctx.kattr[ctx.p - 1].opt)
+		strcpy(buf, ctx.kattr[ctx.p - 1].c);
+	    else if (strlen(buf) > ctx.kattr[ctx.p - 1].prec)
 	    {
-		buf[V.kattr[V.p - 1].prec] = '\0';
+		buf[ctx.kattr[ctx.p - 1].prec] = '\0';
 		/* p2c: Note: Modification of string length may translate incorrectly */
 	    }
 	    strcpy(gattr->c, buf);
-	    if (tryconfig_(&V))
+	    if (tryconfig_(&ctx))
 		touched = true;
 	    else
 		strcpy(gattr->c, savebuf);
@@ -17386,10 +17392,10 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	    strcpy(savebuf, gattr->sp);
 	    strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 	    strcpy(buf, STR1);
-	    if (*buf == '\0' && !V.kattr[V.p - 1].opt)
-		strcpy(buf, V.kattr[V.p - 1].sp);
+	    if (*buf == '\0' && !ctx.kattr[ctx.p - 1].opt)
+		strcpy(buf, ctx.kattr[ctx.p - 1].sp);
 	    strchange(&gattr->sp, buf);
-	    if (tryconfig_(&V))
+	    if (tryconfig_(&ctx))
 		touched = true;
 	    else
 		strchange(&gattr->sp, savebuf);
@@ -17414,14 +17420,14 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 		gattr->blnk = false;
 	    }
 	    else if ((buf[0] == 'x' || buf[0] == 'X' || buf[0] == ' ') &&
-		     V.kattr[V.p - 1].opt)
+		     ctx.kattr[ctx.p - 1].opt)
 		gattr->blnk = true;
 	    else if (buf[0] == 'z' || buf[0] == 'Z' || buf[0] == ' ')
 	    {
 		gattr->b = !gattr->b;
 		gattr->blnk = false;
 	    }
-	    if (tryconfig_(&V))
+	    if (tryconfig_(&ctx))
 		touched = true;
 	    else
 	    {
@@ -17434,12 +17440,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	    savei = gattr->nv;
 	    strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 	    strcpy(buf, STR1);
-	    l1 = V.kattr[V.p - 1].v;
+	    l1 = ctx.kattr[ctx.p - 1].v;
 	    while (l1 != NULL && strcicmp(l1->s, buf) != 0)
 		l1 = l1->next;
 	    if (l1 != NULL)
 		gattr->nv = (long)l1->value;
-	    if (tryconfig_(&V))
+	    if (tryconfig_(&ctx))
 		touched = true;
 	    else
 		gattr->nv = savei;
@@ -18449,8 +18455,8 @@ addbox(void)
 
 static void initcolors(void);
 
-/* Local variables for doshellescape: */
-struct LOC_doshellescape
+/* Context shared by doshellescape() and its nested helper functions */
+struct doshellescape_ctx
 {
     long oldc;
 };
@@ -18462,11 +18468,11 @@ struct LOC_doshellescape
  */
 
 static void
-recov(struct LOC_doshellescape *LINK)
+recov(struct doshellescape_ctx *ctx)
 {
     nk_settransarray(nk_ktsupplied, &curkeytrans);
     initscreen2();
-    if (m_maxcolor != LINK->oldc)
+    if (m_maxcolor != ctx->oldc)
 	initcolormap();
     m_init_pen(tabletaddr);
     initcolors();
@@ -18483,24 +18489,24 @@ recov(struct LOC_doshellescape *LINK)
 static void
 doshellescape(char *arg)
 {
-    struct LOC_doshellescape V;
+    struct doshellescape_ctx ctx;
     nk_keytransinfo *ktemp;
     long i, j;
     char STR1[256];
 
     m_graphics_off();
     m_alpha_on();
-    V.oldc = m_maxcolor;
+    ctx.oldc = m_maxcolor;
     TRY(try22);
 	closedumpfiles();
 	nk_settransarray(nk_ktstandard, &ktemp);
 	m_alpha_off();
 	m_graphics_on();
-	recov(&V);
+	recov(&ctx);
     RECOVER(try22);
 	i = P_escapecode;
 	j = P_ioresult;
-	recov(&V);
+	recov(&ctx);
 	if (i != -20)
 	{
 	    beginerror();
@@ -18870,8 +18876,8 @@ haproc3(void)
 typedef short ararr[log_million];
 
 
-/* Local variables for historycommand: */
-struct LOC_historycommand
+/* Context shared by historycommand() and its nested helper functions */
+struct historycommand_ctx
 {
     boolean rflag, oldtrigger, oldreset, oldonoff, oldfast;
     short oldgridmode, oldgridwhich, gridx1, gridy1, gridx2, gridy2, valuey,
@@ -18890,7 +18896,7 @@ struct LOC_historycommand
  */
 
 static double
-valueattime(log_hnrec *hn, double time, struct LOC_historycommand *LINK)
+valueattime(log_hnrec *hn, double time, struct historycommand_ctx *ctx)
 {
     log_htrec *ht, *ht0;
     double v1, v2, alpha;
@@ -18920,7 +18926,7 @@ valueattime(log_hnrec *hn, double time, struct LOC_historycommand *LINK)
  */
 
 static log_hnrec *
-findtrace(short x, short y, struct LOC_historycommand *LINK)
+findtrace(short x, short y, struct historycommand_ctx *ctx)
 {
     log_htrec *ht, *ht0;
     double v1, v2, value, alpha, time;
@@ -18972,9 +18978,9 @@ findtrace(short x, short y, struct LOC_historycommand *LINK)
  */
 
 static void
-refrtrigger(struct LOC_historycommand *LINK)
+refrtrigger(struct historycommand_ctx *ctx)
 {
-    if (gg.histactive == LINK->oldtrigger || LINK->whichmenu != 0)
+    if (gg.histactive == ctx->oldtrigger || ctx->whichmenu != 0)
 	return;
     remcursor();
     clipoff();
@@ -18982,8 +18988,8 @@ refrtrigger(struct LOC_historycommand *LINK)
 	m_color((long)gg.color.selword);
     else
 	m_color((long)gg.color.menuword);
-    drawstr2((int)triggerpos, LINK->vmenu1, "Trigger");
-    LINK->oldtrigger = gg.histactive;
+    drawstr2((int)triggerpos, ctx->vmenu1, "Trigger");
+    ctx->oldtrigger = gg.histactive;
 }
 
 /*
@@ -18993,9 +18999,9 @@ refrtrigger(struct LOC_historycommand *LINK)
  */
 
 static void
-refrreset(struct LOC_historycommand *LINK)
+refrreset(struct historycommand_ctx *ctx)
 {
-    if (gg.resetflag == LINK->oldreset || LINK->whichmenu != 0)
+    if (gg.resetflag == ctx->oldreset || ctx->whichmenu != 0)
 	return;
     remcursor();
     clipoff();
@@ -19003,8 +19009,8 @@ refrreset(struct LOC_historycommand *LINK)
 	m_color((long)gg.color.selword);
     else
 	m_color((long)gg.color.menuword);
-    drawstr2((int)resetpos, LINK->vmenu1, "Reset");
-    LINK->oldreset = gg.resetflag;
+    drawstr2((int)resetpos, ctx->vmenu1, "Reset");
+    ctx->oldreset = gg.resetflag;
 }
 
 /*
@@ -19014,23 +19020,23 @@ refrreset(struct LOC_historycommand *LINK)
  */
 
 static void
-refronoff(struct LOC_historycommand *LINK)
+refronoff(struct historycommand_ctx *ctx)
 {
-    if (gg.pwrflag == LINK->oldonoff || LINK->whichmenu != 0)
+    if (gg.pwrflag == ctx->oldonoff || ctx->whichmenu != 0)
 	return;
     remcursor();
     clipoff();
     if (gg.pwrflag)
     {
 	m_color((long)gg.color.selword);
-	drawstr2((int)onoffpos, LINK->vmenu1, "ON ");
+	drawstr2((int)onoffpos, ctx->vmenu1, "ON ");
     }
     else
     {
 	m_color((long)gg.color.menuword);
-	drawstr2((int)onoffpos, LINK->vmenu1, "OFF");
+	drawstr2((int)onoffpos, ctx->vmenu1, "OFF");
     }
-    LINK->oldonoff = gg.pwrflag;
+    ctx->oldonoff = gg.pwrflag;
 }
 
 /*
@@ -19040,9 +19046,9 @@ refronoff(struct LOC_historycommand *LINK)
  */
 
 static void
-refrgridmode(struct LOC_historycommand *LINK)
+refrgridmode(struct historycommand_ctx *ctx)
 {
-    if (histgridmode != LINK->oldgridmode && LINK->whichmenu == 0)
+    if (histgridmode != ctx->oldgridmode && ctx->whichmenu == 0)
     {
 	remcursor();
 	clipoff();
@@ -19050,24 +19056,24 @@ refrgridmode(struct LOC_historycommand *LINK)
 	switch (histgridmode)
 	{
 	    case 0:
-		drawstr2((int)gridpos, LINK->vmenu1, "Delta:   ");
+		drawstr2((int)gridpos, ctx->vmenu1, "Delta:   ");
 		break;
 
 	    case 1:
-		drawstr2((int)gridpos, LINK->vmenu1, "Absolute:");
+		drawstr2((int)gridpos, ctx->vmenu1, "Absolute:");
 		break;
 
 	    case 2:
-		drawstr2((int)gridpos, LINK->vmenu1, "Value:   ");
+		drawstr2((int)gridpos, ctx->vmenu1, "Value:   ");
 		break;
 
 	    case 3:
-		drawstr2((int)gridpos, LINK->vmenu1, "Slope:   ");
+		drawstr2((int)gridpos, ctx->vmenu1, "Slope:   ");
 		break;
 	}
-	LINK->oldgridmode = histgridmode;
+	ctx->oldgridmode = histgridmode;
     }
-    if (histgridwhich == LINK->oldgridwhich)
+    if (histgridwhich == ctx->oldgridwhich)
 	return;
     remcursor();
     clipoff();
@@ -19075,20 +19081,20 @@ refrgridmode(struct LOC_historycommand *LINK)
     {
 	case 0:
 	    m_color((long)gg.color.selword);
-	    drawstr2((int)gridwpos, LINK->vmenu1, "Time  ");
+	    drawstr2((int)gridwpos, ctx->vmenu1, "Time  ");
 	    break;
 
 	case 1:
 	    m_color((long)gg.color.selword);
-	    drawstr2((int)gridwpos, LINK->vmenu1, "Freq  ");
+	    drawstr2((int)gridwpos, ctx->vmenu1, "Freq  ");
 	    break;
 
 	case 2:
 	    m_color((long)gg.color.menuword);
-	    drawstr2((int)gridwpos, LINK->vmenu1, "Signal");
+	    drawstr2((int)gridwpos, ctx->vmenu1, "Signal");
 	    break;
     }
-    LINK->oldgridwhich = histgridwhich;
+    ctx->oldgridwhich = histgridwhich;
 }
 
 /*
@@ -19098,12 +19104,12 @@ refrgridmode(struct LOC_historycommand *LINK)
  */
 
 static void
-refrfast(struct LOC_historycommand *LINK)
+refrfast(struct historycommand_ctx *ctx)
 {
     boolean fast;
 
     fast = (gg.fastspeed == gg.fastmax);
-    if (fast == LINK->oldfast || LINK->whichmenu != 0)
+    if (fast == ctx->oldfast || ctx->whichmenu != 0)
 	return;
     remcursor();
     clipoff();
@@ -19111,8 +19117,8 @@ refrfast(struct LOC_historycommand *LINK)
 	m_color((long)gg.color.selword);
     else
 	m_color((long)gg.color.menuword);
-    drawstr2((int)fastpos, LINK->vmenu1, "Fast");
-    LINK->oldfast = fast;
+    drawstr2((int)fastpos, ctx->vmenu1, "Fast");
+    ctx->oldfast = fast;
 }
 
 /*
@@ -19122,7 +19128,7 @@ refrfast(struct LOC_historycommand *LINK)
  */
 
 static void
-drawsigname(log_hnrec *hn, short opt, struct LOC_historycommand *LINK)
+drawsigname(log_hnrec *hn, short opt, struct historycommand_ctx *ctx)
 {
     remcursor();
     clipoff();
@@ -19140,10 +19146,10 @@ drawsigname(log_hnrec *hn, short opt, struct LOC_historycommand *LINK)
     m_colormode((long)m_normal);
 }
 
-/* Local variables for drawhistory: */
-struct LOC_drawhistory
+/* Context shared by drawhistory() and its nested helper functions */
+struct drawhistory_ctx
 {
-    struct LOC_historycommand *LINK;
+    struct historycommand_ctx *outer;
     short x, y, oldx;
     log_htrec *ht;
     short *ar;
@@ -19156,21 +19162,21 @@ struct LOC_drawhistory
  */
 
 static void
-drawtrace(log_hnrec *hn, short i, struct LOC_drawhistory *LINK)
+drawtrace(log_hnrec *hn, short i, struct drawhistory_ctx *ctx)
 {
-    historypointy(hn, LINK->ht, &LINK->y);
+    historypointy(hn, ctx->ht, &ctx->y);
     if ((unsigned long)gg.acty > 15)
     {
-	LINK->ar[i - 1] = log_maxshint;
+	ctx->ar[i - 1] = log_maxshint;
 	return;
     }
     m_color(gg.acty);
-    if (LINK->ar[i - 1] != log_maxshint)
+    if (ctx->ar[i - 1] != log_maxshint)
     {
-	m_move((long)LINK->oldx, (long)LINK->ar[i - 1]);
-	m_draw((long)LINK->x, (long)LINK->y);
+	m_move((long)ctx->oldx, (long)ctx->ar[i - 1]);
+	m_draw((long)ctx->x, (long)ctx->y);
     }
-    LINK->ar[i - 1] = LINK->y;
+    ctx->ar[i - 1] = ctx->y;
 }
 
 /*
@@ -19180,59 +19186,59 @@ drawtrace(log_hnrec *hn, short i, struct LOC_drawhistory *LINK)
  */
 
 static void
-drawhistory(struct LOC_historycommand *LINK)
+drawhistory(struct historycommand_ctx *outer)
 {
-    struct LOC_drawhistory V;
+    struct drawhistory_ctx ctx;
     short i, gridi;
     log_hnrec *hn;
     log_htrec *ht1;
     short FORLIM;
 
-    V.LINK = LINK;
+    ctx.outer = outer;
     hn = gg.hnbase;
     while (hn != NULL)
     {
 	if (histgridhn != hn)
-	    drawsigname(hn, 0, LINK);
+	    drawsigname(hn, 0, outer);
 	hn = hn->next;
     }
     if (histgridhn != NULL)
-	drawsigname(histgridhn, 0, LINK);
+	drawsigname(histgridhn, 0, outer);
     if (gg.htbase == NULL)
 	return;
-    V.ar = (short *)Malloc(hncount * 2);
+    ctx.ar = (short *)Malloc(hncount * 2);
     FORLIM = hncount;
     for (i = 0; i < FORLIM; i++)
-	V.ar[i] = log_maxshint;
+	ctx.ar[i] = log_maxshint;
     m_clip((long)histleft, 0L, (long)across, (long)histdown);
-    V.ht = gg.htbase;
+    ctx.ht = gg.htbase;
     ht1 = gg.htbase;
     while (ht1 != NULL && ht1->time < histgattr[histfirsttime - 1].r)
     {
-	V.ht = ht1;
+	ctx.ht = ht1;
 	ht1 = ht1->next;
     }
     do
     {
-	historypointx(V.ht, &V.x);
+	historypointx(ctx.ht, &ctx.x);
 	hn = gg.hnbase;
 	i = 0;
 	while (hn != NULL)
 	{
 	    i++;
 	    if (histgridhn != hn)
-		drawtrace(hn, i, &V);
+		drawtrace(hn, i, &ctx);
 	    else
 		gridi = i;
 	    hn = hn->next;
 	}
 	if (histgridhn != NULL)
-	    drawtrace(histgridhn, gridi, &V);
-	V.oldx = V.x;
-	V.ht = V.ht->next;
-    } while (V.ht != NULL && V.x <= across);
+	    drawtrace(histgridhn, gridi, &ctx);
+	ctx.oldx = ctx.x;
+	ctx.ht = ctx.ht->next;
+    } while (ctx.ht != NULL && ctx.x <= across);
     m_noclip();
-    Free(V.ar);
+    Free(ctx.ar);
 }
 
 /*
@@ -19242,17 +19248,17 @@ drawhistory(struct LOC_historycommand *LINK)
  */
 
 static void
-setgridwhich(log_hnrec *hn, struct LOC_historycommand *LINK)
+setgridwhich(log_hnrec *hn, struct historycommand_ctx *ctx)
 {
     if (histgridhn != NULL)
-	drawsigname(histgridhn, 1, LINK);
+	drawsigname(histgridhn, 1, ctx);
     histgridhn = hn;
     if (hn != NULL)
 	histgridwhich = 2;
     else if (histgridwhich == 2)
 	histgridwhich = 0;
     if (histgridhn != NULL)
-	drawsigname(histgridhn, 0, LINK);
+	drawsigname(histgridhn, 0, ctx);
 }
 
 /*
@@ -19262,13 +19268,13 @@ setgridwhich(log_hnrec *hn, struct LOC_historycommand *LINK)
  */
 
 static void
-nextgridwhich(struct LOC_historycommand *LINK)
+nextgridwhich(struct historycommand_ctx *ctx)
 {
     log_hnrec *nexthn;
 
     nexthn = histgridhn;
     if (nexthn != NULL)
-	drawsigname(nexthn, 1, LINK);
+	drawsigname(nexthn, 1, ctx);
     switch (histgridwhich)
     {
 	case 0:
@@ -19291,7 +19297,7 @@ nextgridwhich(struct LOC_historycommand *LINK)
     }
     histgridhn = nexthn;
     if (histgridhn != NULL)
-	drawsigname(histgridhn, 0, LINK);
+	drawsigname(histgridhn, 0, ctx);
 }
 
 /*
@@ -19301,7 +19307,7 @@ nextgridwhich(struct LOC_historycommand *LINK)
  */
 
 static void
-nextgridmode(struct LOC_historycommand *LINK)
+nextgridmode(struct historycommand_ctx *ctx)
 {
     if (histgridmode == 0)
 	histgridmode = 3;
@@ -19316,7 +19322,7 @@ nextgridmode(struct LOC_historycommand *LINK)
  */
 
 static void
-confighistmode(struct LOC_historycommand *LINK)
+confighistmode(struct historycommand_ctx *ctx)
 {
     boolean flag;
     log_hnrec *hn;
@@ -19329,7 +19335,7 @@ confighistmode(struct LOC_historycommand *LINK)
     TEMP5 = haproc2;
     TEMP6 = haproc3;
     editattrs(histgattr, histnumattrs, histkattr, histlbl, "Scope", TEMP, TEMP5,
-	      TEMP6, &LINK->stamp);
+	      TEMP6, &ctx->stamp);
     if (flag)
 	return;
     hn = gg.hnbase;
@@ -19347,13 +19353,13 @@ confighistmode(struct LOC_historycommand *LINK)
  */
 
 static void
-passetc(struct LOC_historycommand *LINK)
+passetc(struct historycommand_ctx *ctx)
 {
     m_noclip();
-    refrtrigger(LINK);
-    refrreset(LINK);
-    refronoff(LINK);
-    refrfast(LINK);
+    refrtrigger(ctx);
+    refrreset(ctx);
+    refronoff(ctx);
+    refrfast(ctx);
     pass();
     pen();
 }
@@ -19365,7 +19371,7 @@ passetc(struct LOC_historycommand *LINK)
  */
 
 static void
-fastmode(struct LOC_historycommand *LINK)
+fastmode(struct historycommand_ctx *ctx)
 {
     long t0;
 
@@ -19373,7 +19379,7 @@ fastmode(struct LOC_historycommand *LINK)
     do
     {
 	gg.fastspeed = gg.fastmax;
-	passetc(LINK);
+	passetc(ctx);
     } while (gg.t.near_ && timers_sysclock() <= t0 + 50);
     gg.fastspeed = gg.fastmax;
 }
@@ -19385,7 +19391,7 @@ fastmode(struct LOC_historycommand *LINK)
  */
 
 static void
-dumpcmd(struct LOC_historycommand *LINK)
+dumpcmd(struct historycommand_ctx *ctx)
 {
     char fn[256];
     log_htrec *ht;
@@ -19398,7 +19404,7 @@ dumpcmd(struct LOC_historycommand *LINK)
     if (gg.htbase == NULL)
 	return;
     m_color((long)gg.color.selword);
-    drawstr2((int)dumppos, LINK->vmenu1, "Dump");
+    drawstr2((int)dumppos, ctx->vmenu1, "Dump");
     beginbottom();
     m_alpha_on();
     printf("Dump file name");
@@ -19477,7 +19483,7 @@ dumpcmd(struct LOC_historycommand *LINK)
 	ENDTRY(try23);
     }
     endbottom();
-    LINK->rflag = true;
+    ctx->rflag = true;
 }
 
 /*
@@ -19488,18 +19494,18 @@ dumpcmd(struct LOC_historycommand *LINK)
 
 static void
 refraxis(long pos, char *name, char *expr, boolean flag,
-	 struct LOC_historycommand *LINK)
+	 struct historycommand_ctx *ctx)
 {
     if (flag)
 	m_color((long)gg.color.selword);
     else
 	m_color((long)gg.color.menuword);
-    drawstr2((int)pos, LINK->vmenu1, name);
-    uerase((int)pos, LINK->vmenu2 - 2, (int)(pos + axiswidth - 3),
-	   LINK->vmenu2 + 12);
-    m_clip(pos, LINK->vmenu2 - 2L, pos + axiswidth - 3, LINK->vmenu2 + 12L);
+    drawstr2((int)pos, ctx->vmenu1, name);
+    uerase((int)pos, ctx->vmenu2 - 2, (int)(pos + axiswidth - 3),
+	   ctx->vmenu2 + 12);
+    m_clip(pos, ctx->vmenu2 - 2L, pos + axiswidth - 3, ctx->vmenu2 + 12L);
     m_color((long)gg.color.menuword);
-    drawstr2((int)pos, LINK->vmenu2, expr);
+    drawstr2((int)pos, ctx->vmenu2, expr);
     m_noclip();
 }
 
@@ -19510,10 +19516,10 @@ refraxis(long pos, char *name, char *expr, boolean flag,
  */
 
 static void
-refraxes(struct LOC_historycommand *LINK)
+refraxes(struct historycommand_ctx *ctx)
 {
-    refraxis(xaxispos, "X-axis", LINK->xexpr, LINK->xactive, LINK);
-    refraxis(yaxispos, "Y-axis", LINK->yexpr, LINK->yactive, LINK);
+    refraxis(xaxispos, "X-axis", ctx->xexpr, ctx->xactive, ctx);
+    refraxis(yaxispos, "Y-axis", ctx->yexpr, ctx->yactive, ctx);
 }
 
 /*
@@ -19523,24 +19529,24 @@ refraxes(struct LOC_historycommand *LINK)
  */
 
 static void
-setaxis(char *expr, struct LOC_historycommand *LINK)
+setaxis(char *expr, struct historycommand_ctx *ctx)
 {
-    if (LINK->xactive)
+    if (ctx->xactive)
     {
-	LINK->xactive = false;
-	strcpy(LINK->xexpr, expr);
-	if (*LINK->yexpr == '\0')
-	    LINK->yactive = true;
-	refraxes(LINK);
+	ctx->xactive = false;
+	strcpy(ctx->xexpr, expr);
+	if (*ctx->yexpr == '\0')
+	    ctx->yactive = true;
+	refraxes(ctx);
 	return;
     }
-    if (!LINK->yactive)
+    if (!ctx->yactive)
 	return;
-    LINK->yactive = false;
-    strcpy(LINK->yexpr, expr);
-    if (*LINK->xexpr == '\0')
-	LINK->xactive = true;
-    refraxes(LINK);
+    ctx->yactive = false;
+    strcpy(ctx->yexpr, expr);
+    if (*ctx->xexpr == '\0')
+	ctx->xactive = true;
+    refraxes(ctx);
 }
 
 /*
@@ -19550,11 +19556,11 @@ setaxis(char *expr, struct LOC_historycommand *LINK)
  */
 
 static void
-getexpr(struct LOC_historycommand *LINK)
+getexpr(struct historycommand_ctx *ctx)
 {
     char expr[256];
 
-    if (!(LINK->xactive || LINK->yactive))
+    if (!(ctx->xactive || ctx->yactive))
 	return;
     beginbottom();
     m_alpha_on();
@@ -19563,7 +19569,7 @@ getexpr(struct LOC_historycommand *LINK)
     endbottom();
     strcompress(expr, " ", true);
     if (*expr != '\0')
-	setaxis(expr, LINK);
+	setaxis(expr, ctx);
 }
 
 /*
@@ -19573,17 +19579,17 @@ getexpr(struct LOC_historycommand *LINK)
  */
 
 static void
-plotcmd(struct LOC_historycommand *LINK)
+plotcmd(struct historycommand_ctx *ctx)
 {
     char STR1[256];
 
-    if (*LINK->xexpr == '\0' || *LINK->yexpr == '\0')
+    if (*ctx->xexpr == '\0' || *ctx->yexpr == '\0')
 	return;
-    sprintf(STR1, "PLOT SCOPE %s %s", LINK->xexpr, LINK->yexpr);
+    sprintf(STR1, "PLOT SCOPE %s %s", ctx->xexpr, ctx->yexpr);
     assertfunc(STR1);
     dofunction();
     clearfunc();
-    LINK->rflag = true;
+    ctx->rflag = true;
 }
 
 /*
@@ -19593,7 +19599,7 @@ plotcmd(struct LOC_historycommand *LINK)
  */
 
 static void
-measurecmd(struct LOC_historycommand *LINK)
+measurecmd(struct historycommand_ctx *ctx)
 {
     char STR1[81];
 
@@ -19601,11 +19607,11 @@ measurecmd(struct LOC_historycommand *LINK)
     {
 	while ((gg.t.x < histleft || gg.t.y > histdown) && gg.t.depressed)
 	    pen();
-	LINK->gridx2 = gg.t.x;
-	LINK->gridy2 = gg.t.y;
+	ctx->gridx2 = gg.t.x;
+	ctx->gridy2 = gg.t.y;
 	m_colormode((long)m_xor);
 	m_color((long)gg.color.scroll);
-	*LINK->gridstr = '\0';
+	*ctx->gridstr = '\0';
 	if (histgridwhich == 2)
 	{
 	    gg.actx = histgridhn->sig;
@@ -19616,13 +19622,13 @@ measurecmd(struct LOC_historycommand *LINK)
 	switch (histgridwhich * 100 + histgridmode)
 	{
 	    case 0:
-		m_drawline((long)LINK->gridx1, 0L, (long)LINK->gridx1,
+		m_drawline((long)ctx->gridx1, 0L, (long)ctx->gridx1,
 			   (long)histdown);
-		m_drawline((long)LINK->gridx2, 0L, (long)LINK->gridx2,
+		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
 			   (long)histdown);
 		gg.actval =
-			(double)abs(LINK->gridx2 - LINK->gridx1) / histdivision;
-		realunit(LINK->gridstr, gg.actval * histgattr[histsecdiv - 1].r,
+			(double)abs(ctx->gridx2 - ctx->gridx1) / histdivision;
+		realunit(ctx->gridstr, gg.actval * histgattr[histsecdiv - 1].r,
 			 4, "s", true);
 		break;
 
@@ -19630,10 +19636,10 @@ measurecmd(struct LOC_historycommand *LINK)
 	    case 101:
 	    case 2:
 	    case 102:
-		m_drawline((long)LINK->gridx2, 0L, (long)LINK->gridx2,
+		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
 			   (long)histdown);
-		gg.actval = (double)(LINK->gridx2 - histleft) / histdivision;
-		realunit(LINK->gridstr,
+		gg.actval = (double)(ctx->gridx2 - histleft) / histdivision;
+		realunit(ctx->gridstr,
 			 gg.actval * histgattr[histsecdiv - 1].r +
 				 histgattr[histfirsttime - 1].r,
 			 4, "s", true);
@@ -19641,65 +19647,65 @@ measurecmd(struct LOC_historycommand *LINK)
 
 	    case 3:
 	    case 103:
-		m_drawline((long)LINK->gridx1, (long)LINK->gridy1,
-			   (long)LINK->gridx2, (long)LINK->gridy2);
+		m_drawline((long)ctx->gridx1, (long)ctx->gridy1,
+			   (long)ctx->gridx2, (long)ctx->gridy2);
 		break;
 
 	    case 100:
-		m_drawline((long)LINK->gridx1, 0L, (long)LINK->gridx1,
+		m_drawline((long)ctx->gridx1, 0L, (long)ctx->gridx1,
 			   (long)histdown);
-		m_drawline((long)LINK->gridx2, 0L, (long)LINK->gridx2,
+		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
 			   (long)histdown);
 		gg.actval =
-			(double)abs(LINK->gridx2 - LINK->gridx1) / histdivision;
+			(double)abs(ctx->gridx2 - ctx->gridx1) / histdivision;
 		if (gg.actval != 0)
-		    realunit(LINK->gridstr,
+		    realunit(ctx->gridstr,
 			     1 / (gg.actval * histgattr[histsecdiv - 1].r), 4,
 			     "Hz", true);
 		break;
 
 	    case 200:
-		m_drawline((long)histleft, (long)LINK->gridy1, (long)across,
-			   (long)LINK->gridy1);
-		m_drawline((long)histleft, (long)LINK->gridy2, (long)across,
-			   (long)LINK->gridy2);
-		gg.actval2 = (double)LINK->gridy1 / histdivision;
-		gg.actval3 = (double)LINK->gridy2 / histdivision;
+		m_drawline((long)histleft, (long)ctx->gridy1, (long)across,
+			   (long)ctx->gridy1);
+		m_drawline((long)histleft, (long)ctx->gridy2, (long)across,
+			   (long)ctx->gridy2);
+		gg.actval2 = (double)ctx->gridy1 / histdivision;
+		gg.actval3 = (double)ctx->gridy2 / histdivision;
 		gg.actval = fabs(gg.actval3 - gg.actval2);
 		calltoolnode(gg.signaltab[gg.actx - 1].np, act_histstr);
 		if (*gg.actstr == '\0')
-		    realunit(LINK->gridstr, gg.actval, 4, "", true);
+		    realunit(ctx->gridstr, gg.actval, 4, "", true);
 		else
-		    strcpy(LINK->gridstr, gg.actstr);
+		    strcpy(ctx->gridstr, gg.actstr);
 		break;
 
 	    case 201:
-		m_drawline((long)histleft, (long)LINK->gridy2, (long)across,
-			   (long)LINK->gridy2);
+		m_drawline((long)histleft, (long)ctx->gridy2, (long)across,
+			   (long)ctx->gridy2);
 		gg.actval =
-			(double)(histgridhn->y - LINK->gridy2) / histdivision;
+			(double)(histgridhn->y - ctx->gridy2) / histdivision;
 		calltoolnode(gg.signaltab[gg.actx - 1].np, act_histstr);
 		if (*gg.actstr == '\0')
-		    realunit(LINK->gridstr, gg.actval, 4, "", true);
+		    realunit(ctx->gridstr, gg.actval, 4, "", true);
 		else
-		    strcpy(LINK->gridstr, gg.actstr);
+		    strcpy(ctx->gridstr, gg.actstr);
 		break;
 
 	    case 202:
-		LINK->gridtime = (double)(LINK->gridx2 - histleft) /
-					 histdivision *
-					 histgattr[histsecdiv - 1].r +
-				 histgattr[histfirsttime - 1].r;
-		LINK->gridval2 = valueattime(histgridhn, LINK->gridtime, LINK);
-		historyvaluey(histgridhn, LINK->gridval2, &LINK->gridval,
-			      &LINK->valuey);
-		m_drawline((long)LINK->gridx2, 0L, (long)LINK->gridx2,
+		ctx->gridtime = (double)(ctx->gridx2 - histleft) /
+					histdivision *
+					histgattr[histsecdiv - 1].r +
+				histgattr[histfirsttime - 1].r;
+		ctx->gridval2 = valueattime(histgridhn, ctx->gridtime, ctx);
+		historyvaluey(histgridhn, ctx->gridval2, &ctx->gridval,
+			      &ctx->valuey);
+		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
 			   (long)histdown);
-		m_drawline((long)histleft, (long)LINK->valuey, (long)across,
-			   (long)LINK->valuey);
-		gg.actval = LINK->gridval;
-		gg.actval2 = LINK->gridval2;
-		gg.actval3 = LINK->gridtime;
+		m_drawline((long)histleft, (long)ctx->valuey, (long)across,
+			   (long)ctx->valuey);
+		gg.actval = ctx->gridval;
+		gg.actval2 = ctx->gridval2;
+		gg.actval3 = ctx->gridtime;
 		*gg.actstr = '\0';
 		gg.acty = histgridmode;
 		gg.actx = histgridhn->sig;
@@ -19707,50 +19713,49 @@ measurecmd(struct LOC_historycommand *LINK)
 		calltoolnode(gg.signaltab[gg.actx - 1].np, act_histstr);
 		if (*gg.actstr == '\0')
 		    strcpy(gg.actstr, realunit(STR1, gg.actval, 4, "", true));
-		sprintf(LINK->gridstr, "%s  ->  %s",
-			realunit(STR1, LINK->gridtime, 4, "s", true),
-			gg.actstr);
+		sprintf(ctx->gridstr, "%s  ->  %s",
+			realunit(STR1, ctx->gridtime, 4, "s", true), gg.actstr);
 		break;
 
 	    case 203:
-		m_drawline((long)LINK->gridx1, (long)LINK->gridy1,
-			   (long)LINK->gridx2, (long)LINK->gridy2);
-		if (LINK->gridx1 != LINK->gridx2)
+		m_drawline((long)ctx->gridx1, (long)ctx->gridy1,
+			   (long)ctx->gridx2, (long)ctx->gridy2);
+		if (ctx->gridx1 != ctx->gridx2)
 		{
-		    gg.actval2 = (LINK->gridx2 - LINK->gridx1) *
+		    gg.actval2 = (ctx->gridx2 - ctx->gridx1) *
 				 histgattr[histsecdiv - 1].r;
-		    gg.actval = (LINK->gridy1 - LINK->gridy2) / gg.actval2;
+		    gg.actval = (ctx->gridy1 - ctx->gridy2) / gg.actval2;
 		    gg.actval2 /= histdivision;
-		    gg.actval3 = (double)LINK->gridy1 / histdivision;
+		    gg.actval3 = (double)ctx->gridy1 / histdivision;
 		    calltoolnode(gg.signaltab[gg.actx - 1].np, act_histstr);
 		    if (*gg.actstr == '\0')
-			realunit(LINK->gridstr, gg.actval, 4, "", true);
+			realunit(ctx->gridstr, gg.actval, 4, "", true);
 		    else
-			strcpy(LINK->gridstr, gg.actstr);
-		    strcat(LINK->gridstr, "/s");
+			strcpy(ctx->gridstr, gg.actstr);
+		    strcat(ctx->gridstr, "/s");
 		}
 		break;
 	}
 	m_color((long)gg.color.selword);
 	m_colormode((long)m_normal);
 	clipoff();
-	drawstr2((int)gridpos, LINK->vmenu2, LINK->gridstr);
+	drawstr2((int)gridpos, ctx->vmenu2, ctx->gridstr);
 	do
 	{
-	    passetc(LINK);
+	    passetc(ctx);
 	} while (!gg.t.moving);
 	m_colormode((long)m_xor);
 	m_color((long)gg.color.selword);
 	clipoff();
-	drawstr2((int)gridpos, LINK->vmenu2, LINK->gridstr);
+	drawstr2((int)gridpos, ctx->vmenu2, ctx->gridstr);
 	m_color((long)gg.color.scroll);
 	switch (histgridwhich * 100 + histgridmode)
 	{
 	    case 0:
 	    case 100:
-		m_drawline((long)LINK->gridx1, 0L, (long)LINK->gridx1,
+		m_drawline((long)ctx->gridx1, 0L, (long)ctx->gridx1,
 			   (long)histdown);
-		m_drawline((long)LINK->gridx2, 0L, (long)LINK->gridx2,
+		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
 			   (long)histdown);
 		break;
 
@@ -19758,34 +19763,34 @@ measurecmd(struct LOC_historycommand *LINK)
 	    case 101:
 	    case 2:
 	    case 102:
-		m_drawline((long)LINK->gridx2, 0L, (long)LINK->gridx2,
+		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
 			   (long)histdown);
 		break;
 
 	    case 3:
 	    case 103:
 	    case 203:
-		m_drawline((long)LINK->gridx1, (long)LINK->gridy1,
-			   (long)LINK->gridx2, (long)LINK->gridy2);
+		m_drawline((long)ctx->gridx1, (long)ctx->gridy1,
+			   (long)ctx->gridx2, (long)ctx->gridy2);
 		break;
 
 	    case 200:
-		m_drawline((long)histleft, (long)LINK->gridy1, (long)across,
-			   (long)LINK->gridy1);
-		m_drawline((long)histleft, (long)LINK->gridy2, (long)across,
-			   (long)LINK->gridy2);
+		m_drawline((long)histleft, (long)ctx->gridy1, (long)across,
+			   (long)ctx->gridy1);
+		m_drawline((long)histleft, (long)ctx->gridy2, (long)across,
+			   (long)ctx->gridy2);
 		break;
 
 	    case 201:
-		m_drawline((long)histleft, (long)LINK->gridy2, (long)across,
-			   (long)LINK->gridy2);
+		m_drawline((long)histleft, (long)ctx->gridy2, (long)across,
+			   (long)ctx->gridy2);
 		break;
 
 	    case 202:
-		m_drawline((long)LINK->gridx2, 0L, (long)LINK->gridx2,
+		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
 			   (long)histdown);
-		m_drawline((long)histleft, (long)LINK->valuey, (long)across,
-			   (long)LINK->valuey);
+		m_drawline((long)histleft, (long)ctx->valuey, (long)across,
+			   (long)ctx->valuey);
 		break;
 	}
 	m_colormode((long)m_normal);
@@ -19802,7 +19807,7 @@ measurecmd(struct LOC_historycommand *LINK)
 static void
 historycommand(void)
 {
-    struct LOC_historycommand V;
+    struct historycommand_ctx ctx;
     short y, i;
     long t;
     log_hnrec *hn, *hn0, *hn1, *hn2, *hn1a, *hn2a, *movinghn;
@@ -19823,15 +19828,15 @@ historycommand(void)
     savecaps = nk_setcapslock(signalcaps);
     remcursor();
     clipoff();
-    V.vmenu1 = histdown + 5;
-    V.vmenu2 = V.vmenu1 + 11;
+    ctx.vmenu1 = histdown + 5;
+    ctx.vmenu2 = ctx.vmenu1 + 11;
     gridflag = false;
-    *V.xexpr = '\0';
-    *V.yexpr = '\0';
-    V.xactive = false;
-    V.yactive = true;
-    V.whichmenu = 0;
-    V.rflag = true;
+    *ctx.xexpr = '\0';
+    *ctx.yexpr = '\0';
+    ctx.xactive = false;
+    ctx.yactive = true;
+    ctx.whichmenu = 0;
+    ctx.rflag = true;
     rmflag = true;
     hn = gg.hnbase;
     while (hn != NULL)
@@ -19842,7 +19847,7 @@ historycommand(void)
     }
     do
     {
-	if (V.rflag)
+	if (ctx.rflag)
 	{
 	    clearscreen();
 	    movinghn = NULL;
@@ -19854,52 +19859,52 @@ historycommand(void)
 	{
 	    uerase(0, histdown + 1, across, down);
 	    m_color((long)gg.color.menuword);
-	    drawstr2(quit1pos, V.vmenu1, "QUIT");
-	    drawstr2(quit2pos, V.vmenu1, "QUIT");
-	    switch (V.whichmenu)
+	    drawstr2(quit1pos, ctx.vmenu1, "QUIT");
+	    drawstr2(quit2pos, ctx.vmenu1, "QUIT");
+	    switch (ctx.whichmenu)
 	    {
 		case 0:
-		    drawstr2((int)configpos, V.vmenu1, "Configure");
-		    V.oldfast = (gg.fastspeed != gg.fastmax);
-		    refrfast(&V);
+		    drawstr2((int)configpos, ctx.vmenu1, "Configure");
+		    ctx.oldfast = (gg.fastspeed != gg.fastmax);
+		    refrfast(&ctx);
 		    m_color((long)gg.color.menuword);
-		    drawstr2((int)dumppos, V.vmenu1, "Dump");
-		    drawstr2((int)otherpos, V.vmenu1, "PLOT");
-		    V.oldtrigger = !gg.histactive;
-		    refrtrigger(&V);
-		    V.oldreset = !gg.resetflag;
-		    refrreset(&V);
-		    V.oldonoff = !gg.pwrflag;
-		    refronoff(&V);
-		    V.oldgridmode = histgridmode - 1;
-		    V.oldgridwhich = histgridwhich - 1;
-		    refrgridmode(&V);
+		    drawstr2((int)dumppos, ctx.vmenu1, "Dump");
+		    drawstr2((int)otherpos, ctx.vmenu1, "PLOT");
+		    ctx.oldtrigger = !gg.histactive;
+		    refrtrigger(&ctx);
+		    ctx.oldreset = !gg.resetflag;
+		    refrreset(&ctx);
+		    ctx.oldonoff = !gg.pwrflag;
+		    refronoff(&ctx);
+		    ctx.oldgridmode = histgridmode - 1;
+		    ctx.oldgridwhich = histgridwhich - 1;
+		    refrgridmode(&ctx);
 		    break;
 
 		case 1:
-		    drawstr2((int)exprpos, V.vmenu1, "Expression");
-		    drawstr2((int)timepos, V.vmenu1, "Time");
-		    drawstr2((int)plotpos, V.vmenu1, "Plot");
-		    drawstr2((int)otherpos, V.vmenu1, "SCOPE");
-		    refraxes(&V);
+		    drawstr2((int)exprpos, ctx.vmenu1, "Expression");
+		    drawstr2((int)timepos, ctx.vmenu1, "Time");
+		    drawstr2((int)plotpos, ctx.vmenu1, "Plot");
+		    drawstr2((int)otherpos, ctx.vmenu1, "SCOPE");
+		    refraxes(&ctx);
 		    break;
 	    }
 	}
-	if (V.rflag)
+	if (ctx.rflag)
 	{
 	    drawhistdivisions(histleft, across);
-	    drawhistory(&V);
+	    drawhistory(&ctx);
 	}
-	V.rflag = false;
+	ctx.rflag = false;
 	rmflag = false;
-	refrgridmode(&V);
+	refrgridmode(&ctx);
 	ch = '\0';
 	do
 	{
 	    if (histgattr[histsweeptype - 1].nv == histsweep_contin &&
 		gg.histactive)
 	    {
-		passetc(&V);
+		passetc(&ctx);
 		flag = (gg.time <
 			histgattr[histfirsttime - 1].r +
 				histdivsacross * histgattr[histsecdiv - 1].r);
@@ -19914,7 +19919,7 @@ historycommand(void)
 	    }
 	    else
 	    {
-		passetc(&V);
+		passetc(&ctx);
 		histonscreen = false;
 	    }
 	    if (pollkbd2())
@@ -19924,8 +19929,8 @@ historycommand(void)
 	{
 	    remcursor();
 	    clipoff();
-	    V.gridx1 = gg.t.x;
-	    V.gridy1 = gg.t.y;
+	    ctx.gridx1 = gg.t.x;
+	    ctx.gridy1 = gg.t.y;
 	    if (gg.t.y > histdown)
 	    {
 		if (gg.t.x < configpos - 3)
@@ -19934,18 +19939,18 @@ historycommand(void)
 		    ch = '\003';
 		else if (gg.t.x >= otherpos - 3)
 		{
-		    V.whichmenu = (V.whichmenu + 1) & (nummenus - 1);
+		    ctx.whichmenu = (ctx.whichmenu + 1) & (nummenus - 1);
 		    rmflag = true;
 		}
 		else
 		{
-		    switch (V.whichmenu)
+		    switch (ctx.whichmenu)
 		    {
 			case 0:
 			    if (gg.t.x < triggerpos - 3)
 			    {
-				confighistmode(&V);
-				V.rflag = true;
+				confighistmode(&ctx);
+				ctx.rflag = true;
 			    }
 			    else if (gg.t.x < resetpos - 3)
 			    {
@@ -19962,34 +19967,34 @@ historycommand(void)
 			    else if (gg.t.x < gridpos - 3)
 				gg.pwrflag = !gg.pwrflag;
 			    else if (gg.t.x < gridwpos - 3)
-				nextgridmode(&V);
+				nextgridmode(&ctx);
 			    else if (gg.t.x < fastpos - 3)
-				nextgridwhich(&V);
+				nextgridwhich(&ctx);
 			    else if (gg.t.x < dumppos - 3)
-				fastmode(&V);
+				fastmode(&ctx);
 			    else if (gg.t.x < nextpos - 3)
-				dumpcmd(&V);
+				dumpcmd(&ctx);
 			    break;
 
 			case 1:
 			    if (gg.t.x < yaxispos - 3)
 			    {
-				V.xactive = !V.xactive;
-				V.yactive = false;
-				refraxes(&V);
+				ctx.xactive = !ctx.xactive;
+				ctx.yactive = false;
+				refraxes(&ctx);
 			    }
 			    else if (gg.t.x < exprpos - 3)
 			    {
-				V.xactive = false;
-				V.yactive = !V.yactive;
-				refraxes(&V);
+				ctx.xactive = false;
+				ctx.yactive = !ctx.yactive;
+				refraxes(&ctx);
 			    }
 			    else if (gg.t.x < timepos - 3)
-				getexpr(&V);
+				getexpr(&ctx);
 			    else if (gg.t.x < plotpos - 3)
-				setaxis("Time", &V);
+				setaxis("Time", &ctx);
 			    else if (gg.t.x < next2pos - 3)
-				plotcmd(&V);
+				plotcmd(&ctx);
 			    break;
 		    }
 		}
@@ -20033,7 +20038,7 @@ historycommand(void)
 		}
 		if (hn != NULL)
 		{
-		    switch (V.whichmenu)
+		    switch (ctx.whichmenu)
 		    {
 			case 0:
 			    if (justtap())
@@ -20047,13 +20052,13 @@ historycommand(void)
 				editattrs(hn->attr, gg.acttool->hnumattrs,
 					  gg.acttool->hattr, gg.acttool->hlbl,
 					  gg.signaltab[hn->sig - 1].name, TEMP,
-					  TEMP5, TEMP6, &V.stamp);
-				V.rflag = true;
+					  TEMP5, TEMP6, &ctx.stamp);
+				ctx.rflag = true;
 			    }
 			    else
 			    {
 				movinghn = hn;
-				drawsigname(hn, 2, &V);
+				drawsigname(hn, 2, &ctx);
 				do
 				{
 				    hn->y = gg.t.y;
@@ -20063,14 +20068,14 @@ historycommand(void)
 				    if (gg.t.y >= histdown)
 					gg.t.y = histdown;
 				    if (flag)
-					drawsigname(hn, 3, &V);
+					drawsigname(hn, 3, &ctx);
 				    do
 				    {
-					passetc(&V);
+					passetc(&ctx);
 				    } while (gg.t.depressed &&
 					     gg.t.y == gg.t0.y);
 				    if (flag)
-					drawsigname(hn, 3, &V);
+					drawsigname(hn, 3, &ctx);
 				} while (gg.t.depressed);
 				if (!flag)
 				{
@@ -20093,42 +20098,42 @@ historycommand(void)
 				    Free(hn);
 				    reshuffle();
 				}
-				V.rflag = true;
+				ctx.rflag = true;
 			    }
 			    break;
 
 			case 1:
-			    setaxis(gg.signaltab[hn->sig - 1].name, &V);
+			    setaxis(gg.signaltab[hn->sig - 1].name, &ctx);
 			    break;
 		    }
 		}
 	    }
 	    else
 	    {
-		switch (V.whichmenu)
+		switch (ctx.whichmenu)
 		{
 		    case 0:
 			if (justtap())
 			{
-			    hn = findtrace(V.gridx1, V.gridy1, &V);
+			    hn = findtrace(ctx.gridx1, ctx.gridy1, &ctx);
 			    if (hn != NULL)
-				setgridwhich(hn, &V);
+				setgridwhich(hn, &ctx);
 			}
 			else
-			    measurecmd(&V);
+			    measurecmd(&ctx);
 			break;
 
 		    case 1:
-			hn = findtrace((int)gg.t.x, (int)gg.t.y, &V);
+			hn = findtrace((int)gg.t.x, (int)gg.t.y, &ctx);
 			if (hn != NULL)
-			    setaxis(gg.signaltab[hn->sig - 1].name, &V);
+			    setaxis(gg.signaltab[hn->sig - 1].name, &ctx);
 			break;
 		}
 	    }
 	}
 	else if (ch == 251 || ch == 250 || ch == ' ')
 	{
-	    V.rflag = true;
+	    ctx.rflag = true;
 	}
 	else if (ch == '<')
 	{
@@ -20142,8 +20147,8 @@ historycommand(void)
 		if (testkey2() == '<')
 		    ch = inkey2();
 		else
-		    V.rflag = true;
-	    } while (!V.rflag);
+		    ctx.rflag = true;
+	    } while (!ctx.rflag);
 	}
 	else if (ch == '>')
 	{
@@ -20157,8 +20162,8 @@ historycommand(void)
 		if (testkey2() == '>')
 		    ch = inkey2();
 		else
-		    V.rflag = true;
-	    } while (!V.rflag);
+		    ctx.rflag = true;
+	    } while (!ctx.rflag);
 	}
 	else if (ch < 32 && ((1L << ch) & 0x10000100L) != 0)
 	{
@@ -20214,18 +20219,18 @@ historycommand(void)
 	    {
 		histgattr[histfirsttime - 1].r = newhistfirsttime;
 		histgattr[histfirsttime - 1].changed = true;
-		V.rflag = true;
+		ctx.rflag = true;
 	    }
 	    histonscreen = false;
 	}
 	else if (ch == '!')
 	{
 	    doshellescape("");
-	    V.rflag = true;
+	    ctx.rflag = true;
 	}
 	else if (ch > ' ')
 	{
-	    switch (V.whichmenu)
+	    switch (ctx.whichmenu)
 	    {
 		case 0:
 		    y = histaddsignalpos();
@@ -20242,7 +20247,7 @@ historycommand(void)
 			m_colormode((long)m_normal);
 			while (!gg.t.dn && !keyflag)
 			{
-			    passetc(&V);
+			    passetc(&ctx);
 			    if (pollkbd2())
 			    {
 				ch = inkey2();
@@ -20276,15 +20281,15 @@ historycommand(void)
 		    if (i != 0)
 		    {
 			histaddsignal(&hn, i, y);
-			V.rflag = true;
+			ctx.rflag = true;
 		    }
 		    break;
 
 		case 1:
-		    if (V.xactive || V.yactive)
+		    if (ctx.xactive || ctx.yactive)
 		    {
 			ungetkey2(realkey);
-			getexpr(&V);
+			getexpr(&ctx);
 		    }
 		    break;
 	    }
@@ -20315,8 +20320,8 @@ historycommand(void)
 #undef nummenus
 
 
-/* Local variables for savepage: */
-struct LOC_savepage
+/* Context shared by savepage() and its nested helper functions */
+struct savepage_ctx
 {
     log_hwrec *firsthwire;
     log_vwrec *firstvwire;
@@ -20331,13 +20336,13 @@ struct LOC_savepage
  */
 
 static short
-countnode(log_nrec *n, struct LOC_savepage *LINK)
+countnode(log_nrec *n, struct savepage_ctx *ctx)
 {
     short i;
     log_nrec *n1;
 
     i = 1;
-    n1 = LINK->firstnode;
+    n1 = ctx->firstnode;
     while (n1 != n && n1 != NULL)
     {
 	i++;
@@ -20353,13 +20358,13 @@ countnode(log_nrec *n, struct LOC_savepage *LINK)
  */
 
 static short
-counthw(log_hwrec *hw, struct LOC_savepage *LINK)
+counthw(log_hwrec *hw, struct savepage_ctx *ctx)
 {
     short i;
     log_hwrec *hw1;
 
     i = 1;
-    hw1 = LINK->firsthwire;
+    hw1 = ctx->firsthwire;
     while (hw1 != hw && hw1 != NULL)
     {
 	i++;
@@ -20377,13 +20382,13 @@ counthw(log_hwrec *hw, struct LOC_savepage *LINK)
  */
 
 static short
-countvw(log_vwrec *vw, struct LOC_savepage *LINK)
+countvw(log_vwrec *vw, struct savepage_ctx *ctx)
 {
     short i;
     log_vwrec *vw1;
 
     i = 1;
-    vw1 = LINK->firstvwire;
+    vw1 = ctx->firstvwire;
     while (vw1 != vw && vw1 != NULL)
     {
 	i++;
@@ -20391,7 +20396,7 @@ countvw(log_vwrec *vw, struct LOC_savepage *LINK)
     }
     if (vw1 == NULL)
 	printf("\007Unable to find vwire %ld\n", (long)vw);
-    return (i + LINK->numhw);
+    return (i + ctx->numhw);
 }
 
 /*
@@ -20401,7 +20406,7 @@ countvw(log_vwrec *vw, struct LOC_savepage *LINK)
  */
 
 static boolean
-eqattr(log_kattrrec *ka, log_gattrrec *ga, struct LOC_savepage *LINK)
+eqattr(log_kattrrec *ka, log_gattrrec *ga, struct savepage_ctx *ctx)
 {
     boolean Result;
 
@@ -20444,7 +20449,7 @@ eqattr(log_kattrrec *ka, log_gattrrec *ga, struct LOC_savepage *LINK)
  */
 
 static na_strlist *
-attrname(short i, na_strlist *lbl, struct LOC_savepage *LINK)
+attrname(short i, na_strlist *lbl, struct savepage_ctx *ctx)
 {
     na_strlist *l1;
 
@@ -20467,21 +20472,21 @@ attrname(short i, na_strlist *lbl, struct LOC_savepage *LINK)
 
 static short
 countattrs(log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
-	   na_strlist *lbl, struct LOC_savepage *LINK)
+	   na_strlist *lbl, struct savepage_ctx *ctx)
 {
     short i, j;
 
     j = 0;
     for (i = 1; i <= numattrs; i++)
     {
-	if (!eqattr(&kattr[i - 1], &gattr[i - 1], LINK) &&
-	    attrname(i, lbl, LINK) == NULL)
+	if (!eqattr(&kattr[i - 1], &gattr[i - 1], ctx) &&
+	    attrname(i, lbl, ctx) == NULL)
 	    j = i;
     }
-    LINK->maxunat = j;
+    ctx->maxunat = j;
     for (i = j; i < numattrs; i++)
     {
-	if (!eqattr(&kattr[i], &gattr[i], LINK))
+	if (!eqattr(&kattr[i], &gattr[i], ctx))
 	    j++;
     }
     return j;
@@ -20495,18 +20500,18 @@ countattrs(log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
 
 static void
 writeattrs(FILE **f, log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
-	   na_strlist *lbl, struct LOC_savepage *LINK)
+	   na_strlist *lbl, struct savepage_ctx *ctx)
 {
     short num, i; /*reads maxunat from last call to countattrs*/
     na_strlist *l1;
     char STR2[81];
 
-    num = countattrs(gattr, numattrs, kattr, lbl, LINK);
+    num = countattrs(gattr, numattrs, kattr, lbl, ctx);
     for (i = 1; i <= numattrs; i++)
     {
-	if (i <= LINK->maxunat || !eqattr(&kattr[i - 1], &gattr[i - 1], LINK))
+	if (i <= ctx->maxunat || !eqattr(&kattr[i - 1], &gattr[i - 1], ctx))
 	{
-	    l1 = attrname(i, lbl, LINK);
+	    l1 = attrname(i, lbl, ctx);
 	    if (l1 != NULL)
 		fprintf(*f, "[%s] ", l1->s);
 	    if (gattr[i - 1].blnk)
@@ -20560,7 +20565,7 @@ writeattrs(FILE **f, log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
 static void
 savepage(short pgnum, char *filename_)
 {
-    struct LOC_savepage V;
+    struct savepage_ctx ctx;
     char filename[256];
     FILE *f;
     log_grec *g;
@@ -20635,7 +20640,7 @@ savepage(short pgnum, char *filename_)
 	    g = g->next;
 	}
 	numnodes = 0;
-	V.firstnode = NULL;
+	ctx.firstnode = NULL;
 	lastnode = NULL;
 	n1 = gg.nbase;
 	while (n1 != NULL)
@@ -20648,22 +20653,22 @@ savepage(short pgnum, char *filename_)
 		if (lastnode != NULL)
 		    lastnode->temp = (void *)n1;
 		else
-		    V.firstnode = n1;
+		    ctx.firstnode = n1;
 		n1->temp = NULL;
 		lastnode = n1;
 	    }
 	    n1 = n1->next;
 	}
 	fprintf(f, "n %d\n", numnodes);
-	n1 = V.firstnode;
+	n1 = ctx.firstnode;
 	while (n1 != NULL)
 	{
 	    fprintf(f, "%d ", n1->simtype->simtype);
 	    fprintf(f, "%d\n",
 		    countattrs(n1->attr, n1->simtype->nnumattrs,
-			       n1->simtype->nattr, n1->simtype->nlbl, &V));
+			       n1->simtype->nattr, n1->simtype->nlbl, &ctx));
 	    writeattrs(&f, n1->attr, n1->simtype->nnumattrs, n1->simtype->nattr,
-		       n1->simtype->nlbl, &V);
+		       n1->simtype->nlbl, &ctx);
 	    gg.actfile = &f;
 	    gg.actflag = false;
 	    calltoolnode(n1, act_writenode);
@@ -20697,42 +20702,42 @@ savepage(short pgnum, char *filename_)
 	for (i = 0; i < FORLIM; i++)
 	{
 	    if (gg.signaltab[i].f)
-		fprintf(f, "%d %s\n", countnode(gg.signaltab[i].np, &V),
+		fprintf(f, "%d %s\n", countnode(gg.signaltab[i].np, &ctx),
 			gg.signaltab[i].name);
 	}
-	V.numhw = 0;
+	ctx.numhw = 0;
 	hw = gg.hwbase[pgnum - 1];
-	V.firsthwire = NULL;
+	ctx.firsthwire = NULL;
 	while (hw != NULL)
 	{
-	    V.numhw++;
-	    hw->temp = (void *)V.firsthwire;
-	    V.firsthwire = hw;
+	    ctx.numhw++;
+	    hw->temp = (void *)ctx.firsthwire;
+	    ctx.firsthwire = hw;
 	    hw = hw->next;
 	}
 	numvw = 0;
 	vw = gg.vwbase[pgnum - 1];
-	V.firstvwire = NULL;
+	ctx.firstvwire = NULL;
 	while (vw != NULL)
 	{
 	    numvw++;
-	    vw->temp = (void *)V.firstvwire;
-	    V.firstvwire = vw;
+	    vw->temp = (void *)ctx.firstvwire;
+	    ctx.firstvwire = vw;
 	    vw = vw->next;
 	}
-	fprintf(f, "w %d\n", V.numhw + numvw);
-	hw = V.firsthwire;
+	fprintf(f, "w %d\n", ctx.numhw + numvw);
+	hw = ctx.firsthwire;
 	while (hw != NULL)
 	{
 	    fprintf(f, "%d %d %d %d %d %s\n", hw->x1, hw->y, hw->x2, hw->y,
-		    countnode(hw->node, &V), colorname(STR1, hw->wcolr));
+		    countnode(hw->node, &ctx), colorname(STR1, hw->wcolr));
 	    hw = (log_hwrec *)hw->temp;
 	}
-	vw = V.firstvwire;
+	vw = ctx.firstvwire;
 	while (vw != NULL)
 	{
 	    fprintf(f, "%d %d %d %d %d %s\n", vw->x, vw->y1, vw->x, vw->y2,
-		    countnode(vw->node, &V), colorname(STR1, vw->wcolr));
+		    countnode(vw->node, &ctx), colorname(STR1, vw->wcolr));
 	    vw = (log_vwrec *)vw->temp;
 	}
 	count = 0;
@@ -20751,13 +20756,13 @@ savepage(short pgnum, char *filename_)
 	{
 	    fprintf(f, "%d %d", s->x, s->y);
 	    if (s->hwire != NULL)
-		fprintf(f, " %d", counthw(s->hwire, &V));
+		fprintf(f, " %d", counthw(s->hwire, &ctx));
 	    if (s->hwire2 != NULL)
-		fprintf(f, " %d", counthw(s->hwire2, &V));
+		fprintf(f, " %d", counthw(s->hwire2, &ctx));
 	    if (s->vwire != NULL)
-		fprintf(f, " %d", countvw(s->vwire, &V));
+		fprintf(f, " %d", countvw(s->vwire, &ctx));
 	    if (s->vwire2 != NULL)
-		fprintf(f, " %d", countvw(s->vwire2, &V));
+		fprintf(f, " %d", countvw(s->vwire2, &ctx));
 	    putc('\n', f);
 	    s = (log_srec *)s->temp;
 	}
@@ -20822,16 +20827,16 @@ savepage(short pgnum, char *filename_)
 	    fprintf(f, "%d %d %d ", g->x, g->y, g->rot);
 	    fprintf(f, "%d %ld %d ", g->gc, (long)g->vars, i);
 	    fprintf(f, "%d\n",
-		    countattrs(g->attr, k->numattrs, k->attr, k->lbl, &V));
+		    countattrs(g->attr, k->numattrs, k->attr, k->lbl, &ctx));
 	    FORLIM = k->numpins;
 	    for (i = 1; i <= FORLIM; i++)
 	    {
 		if (i != 1)
 		    putc(' ', f);
-		fprintf(f, "%d", countnode(g->pin[i - 1], &V));
+		fprintf(f, "%d", countnode(g->pin[i - 1], &ctx));
 	    }
 	    putc('\n', f);
-	    writeattrs(&f, g->attr, k->numattrs, k->attr, k->lbl, &V);
+	    writeattrs(&f, g->attr, k->numattrs, k->attr, k->lbl, &ctx);
 	    gg.actfile = &f;
 	    gg.actflag = false;
 	    calltoolgate(g, act_writegate);
@@ -20846,10 +20851,10 @@ savepage(short pgnum, char *filename_)
 	    fprintf(f, "%d ", hn->y);
 	    fprintf(f, "%d",
 		    countattrs(hn->attr, n1->simtype->hnumattrs,
-			       n1->simtype->hattr, n1->simtype->hlbl, &V));
+			       n1->simtype->hattr, n1->simtype->hlbl, &ctx));
 	    fprintf(f, " %s\n", gg.signaltab[hn->sig - 1].name);
 	    writeattrs(&f, hn->attr, n1->simtype->hnumattrs, n1->simtype->hattr,
-		       n1->simtype->hlbl, &V);
+		       n1->simtype->hlbl, &ctx);
 	    hn = hn->next;
 	}
 	fprintf(f, ".\n");
@@ -21403,8 +21408,8 @@ typedef wirerec wirearray[log_million];
 typedef long intarray[log_million];
 
 
-/* Local variables for loadpage: */
-struct LOC_loadpage
+/* Context shared by loadpage() and its nested helper functions */
+struct loadpage_ctx
 {
     char *reason;
     FILE *f;
@@ -21420,15 +21425,15 @@ struct LOC_loadpage
  */
 
 static void
-loadfail(char *msg, struct LOC_loadpage *LINK)
+loadfail(char *msg, struct loadpage_ctx *ctx)
 {
-    if (LINK->f)
-	fclose(LINK->f);
-    if (LINK->ip)
-	Free(LINK->ip);
+    if (ctx->f)
+	fclose(ctx->f);
+    if (ctx->ip)
+	Free(ctx->ip);
     if (msg == NULL)
 	_Escape(0);
-    strcpy(LINK->reason, msg);
+    strcpy(ctx->reason, msg);
     _Escape(1);
 }
 
@@ -21439,18 +21444,18 @@ loadfail(char *msg, struct LOC_loadpage *LINK)
  */
 
 static log_nrec *
-countnode_(short i, struct LOC_loadpage *LINK)
+countnode_(short i, struct loadpage_ctx *ctx)
 {
     char STR2[256];
 
-    if (i >= 1 && i <= LINK->numnodes)
-	return (refnode(LINK->np[i - 1]));
+    if (i >= 1 && i <= ctx->numnodes)
+	return (refnode(ctx->np[i - 1]));
     sprintf(STR2, "Bad node number: %d", i);
-    loadfail(STR2, LINK);
+    loadfail(STR2, ctx);
 }
 
 /* Defined with initialize() below; used by the file-search helpers. */
-struct LOC_initialize;
+struct initialize_ctx;
 
 /*
  *---------------------------------------------------------------------
@@ -21459,7 +21464,7 @@ struct LOC_initialize;
  */
 
 static boolean
-tryfindfile(char *name, char *path, struct LOC_initialize *LINK)
+tryfindfile(char *name, char *path, struct initialize_ctx *ctx)
 {
     boolean Result;
     char fname[256];
@@ -21510,14 +21515,14 @@ tryfindfile(char *name, char *path, struct LOC_initialize *LINK)
  */
 
 static boolean
-locatefile(char *name, struct LOC_initialize *LINK)
+locatefile(char *name, struct initialize_ctx *ctx)
 {
     char path[256];
 
     sprintf(path, "%s/", GetChipmunkPath("LOGLIB", LOGLIB));
-    return (tryfindfile(name, "", LINK) ||
-	    tryfindfile(name, gg.homedirname, LINK) ||
-	    tryfindfile(name, path, LINK));
+    return (tryfindfile(name, "", ctx) ||
+	    tryfindfile(name, gg.homedirname, ctx) ||
+	    tryfindfile(name, path, ctx));
 }
 
 
@@ -21530,7 +21535,7 @@ locatefile(char *name, struct LOC_initialize *LINK)
 static void
 loadpage(char *filename_, char *reason_)
 {
-    struct LOC_loadpage V;
+    struct loadpage_ctx ctx;
     char filename[256];
     log_nrec *n, *n1;
     log_grec *g, *g1;
@@ -21553,23 +21558,23 @@ loadpage(char *filename_, char *reason_)
     char *TEMP;
 
     strcpy(filename, filename_);
-    V.reason = reason_;
-    V.f = NULL;
-    V.ip = NULL;
-    *V.reason = '\0';
+    ctx.reason = reason_;
+    ctx.f = NULL;
+    ctx.ip = NULL;
+    *ctx.reason = '\0';
     if (*filename != '\0')
     {
 	newci_fixfname(filename, "lgf", "");
 #ifdef LOAD_SEARCH
 	locatefile(filename, NULL);
 #endif
-	if (V.f != NULL)
-	    V.f = freopen(filename, "r", V.f);
+	if (ctx.f != NULL)
+	    ctx.f = freopen(filename, "r", ctx.f);
 	else
-	    V.f = fopen(filename, "r");
-	if (V.f == NULL)
+	    ctx.f = fopen(filename, "r");
+	if (ctx.f == NULL)
 	    _EscIO(FileNotFound);
-	fscanf(V.f, "%hd", &ver);
+	fscanf(ctx.f, "%hd", &ver);
 	ver = -ver;
 	gg.actx = gg.curpage;
 	calltools(act_clear);
@@ -21626,14 +21631,14 @@ loadpage(char *filename_, char *reason_)
 	stamp(&gg.loadstamp);
 	stamp(&gg.pagestamp[gg.curpage - 1]);
 	if (ver < 5)
-	    loadlog30(&V.f, ver);
+	    loadlog30(&ctx.f, ver);
 	else
 	{
 	    cnbase = NULL;
-	    fscanf(V.f, "%*[^\n]");
-	    getc(V.f);
-	    fscanf(V.f, "%c%c%c%*[^\n]", &ch, &ch1, &ch2);
-	    getc(V.f);
+	    fscanf(ctx.f, "%*[^\n]");
+	    getc(ctx.f);
+	    fscanf(ctx.f, "%c%c%c%*[^\n]", &ch, &ch1, &ch2);
+	    getc(ctx.f);
 	    if (ch == '\n')
 		ch = ' ';
 	    if (ch1 == '\n')
@@ -21641,29 +21646,29 @@ loadpage(char *filename_, char *reason_)
 	    if (ch2 == '\n')
 		ch2 = ' ';
 	    if (tolower(ch) != 'f' || ch1 != ' ')
-		loadfail("Bad format line", &V);
+		loadfail("Bad format line", &ctx);
 	    if (tolower(ch2) != 's')
 	    {
 		sprintf(STR2, "Bad format name: %c", ch2);
-		loadfail(STR2, &V);
+		loadfail(STR2, &ctx);
 	    }
 	    vlsi = false;
 	    setvlsimode(vlsi);
-	    fscanf(V.f, "%c%hd%*[^\n]", &ch, &V.numnodes);
-	    getc(V.f);
+	    fscanf(ctx.f, "%c%hd%*[^\n]", &ch, &ctx.numnodes);
+	    getc(ctx.f);
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'n')
-		loadfail("No node-count line", &V);
-	    V.np = (log_nrec **)Malloc(V.numnodes * sizeof(log_nrec *));
+		loadfail("No node-count line", &ctx);
+	    ctx.np = (log_nrec **)Malloc(ctx.numnodes * sizeof(log_nrec *));
 	    n = gg.nbase;
 	    while (n != NULL && n->next != NULL)
 		n = n->next;
-	    FORLIM = V.numnodes;
+	    FORLIM = ctx.numnodes;
 	    for (i = 0; i < FORLIM; i++)
 	    {
-		fscanf(V.f, "%hd%hd%*[^\n]", &j, &x1);
-		getc(V.f);
+		fscanf(ctx.f, "%hd%hd%*[^\n]", &j, &x1);
+		getc(ctx.f);
 		n1 = n;
 		newnode(&n, j);
 		gg.nbase = n->next;
@@ -21672,58 +21677,58 @@ loadpage(char *filename_, char *reason_)
 		else
 		    n1->next = n;
 		n->next = NULL;
-		readattrs(&V.f, &n->attr, n->simtype->nnumattrs,
+		readattrs(&ctx.f, &n->attr, n->simtype->nnumattrs,
 			  n->simtype->nattr, n->simtype->nlbl, x1);
-		V.np[i] = n;
-		gg.actfile = &V.f;
+		ctx.np[i] = n;
+		gg.actfile = &ctx.f;
 		calltoolnode(n, act_readnode);
 		stamp(&n->simtype->netstamp);
-		while (!P_eoln(V.f) && !P_eof(V.f))
+		while (!P_eoln(ctx.f) && !P_eof(ctx.f))
 		{
-		    fscanf(V.f, "%*[^\n]");
-		    getc(V.f);
+		    fscanf(ctx.f, "%*[^\n]");
+		    getc(ctx.f);
 		}
-		if (P_eof(V.f))
-		    loadfail("End-of-file while reading nodes", &V);
-		fscanf(V.f, "%*[^\n]");
-		getc(V.f);
+		if (P_eof(ctx.f))
+		    loadfail("End-of-file while reading nodes", &ctx);
+		fscanf(ctx.f, "%*[^\n]");
+		getc(ctx.f);
 	    }
-	    fscanf(V.f, "%c%hd%*[^\n]", &ch, &count);
-	    getc(V.f);
+	    fscanf(ctx.f, "%c%hd%*[^\n]", &ch, &count);
+	    getc(ctx.f);
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 's')
-		loadfail("No signal-count line", &V);
-	    V.ip = (long *)Malloc(count * sizeof(long));
+		loadfail("No signal-count line", &ctx);
+	    ctx.ip = (long *)Malloc(count * sizeof(long));
 	    for (i = 0; i < count; i++)
 	    {
-		fscanf(V.f, "%hd%c", &j, &ch);
+		fscanf(ctx.f, "%hd%c", &j, &ch);
 		if (ch == '\n')
 		    ch = ' ';
-		fgets(tempname, 256, V.f);
+		fgets(tempname, 256, ctx.f);
 		TEMP = (char *)strchr(tempname, '\n');
 		if (TEMP != NULL)
 		    *TEMP = 0;
-		n = V.np[j - 1];
+		n = ctx.np[j - 1];
 		x = getsignal(0, tempname);
 		if (x == 0)
-		    loadfail(NULL, &V);
-		V.ip[i] = x;
-		queuecombine(&cnbase, &V.np[j - 1], &gg.signaltab[x - 1].np);
+		    loadfail(NULL, &ctx);
+		ctx.ip[i] = x;
+		queuecombine(&cnbase, &ctx.np[j - 1], &gg.signaltab[x - 1].np);
 	    }
-	    fscanf(V.f, "%c%hd%*[^\n]", &ch, &count);
-	    getc(V.f);
+	    fscanf(ctx.f, "%c%hd%*[^\n]", &ch, &count);
+	    getc(ctx.f);
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'w')
-		loadfail("No wire-count line", &V);
+		loadfail("No wire-count line", &ctx);
 	    numwires = count;
 	    wp = (wirerec *)Malloc(numwires * sizeof(wirerec));
 	    for (i = 0; i < numwires; i++)
 	    {
-		fscanf(V.f, "%hd%hd%hd%hd%hd%c%c%*[^\n]", &x1, &y1, &x2, &y2,
+		fscanf(ctx.f, "%hd%hd%hd%hd%hd%c%c%*[^\n]", &x1, &y1, &x2, &y2,
 		       &j, &ch, &ch1);
-		getc(V.f);
+		getc(ctx.f);
 		if (ch == '\n')
 		    ch = ' ';
 		if (ch1 == '\n')
@@ -21752,10 +21757,10 @@ loadpage(char *filename_, char *reason_)
 
 		    default:
 			sprintf(STR3, "Bad color name: %c", ch1);
-			loadfail(STR3, &V);
+			loadfail(STR3, &ctx);
 			break;
 		}
-		n = countnode_(j, &V);
+		n = countnode_(j, &ctx);
 		if (y1 == y2)
 		{
 		    newhw(&hw);
@@ -21779,23 +21784,23 @@ loadpage(char *filename_, char *reason_)
 		    wp[i].vw = vw;
 		}
 		else
-		    loadfail("Wire is not horizontal or vertical", &V);
+		    loadfail("Wire is not horizontal or vertical", &ctx);
 	    }
-	    fscanf(V.f, "%c%hd%*[^\n]", &ch, &count);
-	    getc(V.f);
+	    fscanf(ctx.f, "%c%hd%*[^\n]", &ch, &count);
+	    getc(ctx.f);
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'p')
-		loadfail("No solder-count line", &V);
+		loadfail("No solder-count line", &ctx);
 	    for (i = 1; i <= count; i++)
 	    {
-		fscanf(V.f, "%hd%hd", &x, &y);
+		fscanf(ctx.f, "%hd%hd", &x, &y);
 		newsolder(&s);
 		s->x = x;
 		s->y = y;
-		while (!P_eoln(V.f))
+		while (!P_eoln(ctx.f))
 		{
-		    fscanf(V.f, "%hd", &j);
+		    fscanf(ctx.f, "%hd", &j);
 		    if (wp[j - 1].horiz)
 		    {
 			if (s->hwire == NULL)
@@ -21811,71 +21816,71 @@ loadpage(char *filename_, char *reason_)
 			    s->vwire2 = wp[j - 1].vw;
 		    }
 		}
-		fscanf(V.f, "%*[^\n]");
-		getc(V.f);
+		fscanf(ctx.f, "%*[^\n]");
+		getc(ctx.f);
 	    }
-	    fscanf(V.f, "%c%hd%*[^\n]", &ch, &count);
-	    getc(V.f);
+	    fscanf(ctx.f, "%c%hd%*[^\n]", &ch, &count);
+	    getc(ctx.f);
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'l')
-		loadfail("No label-count line", &V);
+		loadfail("No label-count line", &ctx);
 	    if (count > 0)
 		stamp(&gg.labelstamp);
 	    for (i = 1; i <= count; i++)
 	    {
-		fscanf(V.f, "%hd%hd%hd%c", &x, &y, &j, &ch);
+		fscanf(ctx.f, "%hd%hd%hd%c", &x, &y, &j, &ch);
 		if (ch == '\n')
 		    ch = ' ';
-		fgets(labelname, log_lablen + 1, V.f);
+		fgets(labelname, log_lablen + 1, ctx.f);
 		TEMP = (char *)strchr(labelname, '\n');
 		if (TEMP != NULL)
 		    *TEMP = 0;
 		if (ch != ' ')
-		    loadfail("Bad label name", &V);
+		    loadfail("Bad label name", &ctx);
 		newlabel(&l);
 		l->x = x;
 		l->y = y;
 		strcpy(l->name, labelname);
 		l->w = m_strwidth(logfont_lfont, l->name) / log_scale0;
 	    }
-	    fscanf(V.f, "%c%hd%*[^\n]", &ch, &count);
-	    getc(V.f);
+	    fscanf(ctx.f, "%c%hd%*[^\n]", &ch, &count);
+	    getc(ctx.f);
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'b')
-		loadfail("No box-count line", &V);
+		loadfail("No box-count line", &ctx);
 	    if (count > 0)
 		stamp(&gg.boxstamp);
 	    for (i = 1; i <= count; i++)
 	    {
-		fscanf(V.f, "%hd%hd%hd%hd%*[^\n]", &x1, &y1, &x2, &y2);
-		getc(V.f);
+		fscanf(ctx.f, "%hd%hd%hd%hd%*[^\n]", &x1, &y1, &x2, &y2);
+		getc(ctx.f);
 		newbox(&b);
 		b->x1 = x1;
 		b->y1 = y1;
 		b->x2 = x2;
 		b->y2 = y2;
 	    }
-	    fscanf(V.f, "%c%hd%*[^\n]", &ch, &count);
-	    getc(V.f);
+	    fscanf(ctx.f, "%c%hd%*[^\n]", &ch, &count);
+	    getc(ctx.f);
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'g')
-		loadfail("No gate-count line", &V);
+		loadfail("No gate-count line", &ctx);
 	    g = NULL;
 	    for (i = 1; i <= count; i++)
 	    {
-		fgets(tempname, 256, V.f);
+		fgets(tempname, 256, ctx.f);
 		TEMP = (char *)strchr(tempname, '\n');
 		if (TEMP != NULL)
 		    *TEMP = 0;
 		j = readlibrary(tempname);
 		if (j != 0)
 		{
-		    fscanf(V.f, "%hd%hd%hd%hd%ld%hd%hd%*[^\n]", &x, &y, &x1,
+		    fscanf(ctx.f, "%hd%hd%hd%hd%ld%hd%hd%*[^\n]", &x, &y, &x1,
 			   &y1, &ii, &x2, &y2);
-		    getc(V.f);
+		    getc(ctx.f);
 		    g1 = g;
 		    newgate(&g, j + x1 * log_kindoffset);
 		    if (g1 == NULL)
@@ -21891,13 +21896,13 @@ loadpage(char *filename_, char *reason_)
 		    if (x2 == 0)
 			g->sig = 0;
 		    else
-			g->sig = V.ip[x2 - 1];
+			g->sig = ctx.ip[x2 - 1];
 		    stamp(&g->kind->simtype->netstamp);
 		    j = 1;
-		    while (j <= g->kind->numpins && !P_eoln(V.f))
+		    while (j <= g->kind->numpins && !P_eoln(ctx.f))
 		    {
-			fscanf(V.f, "%hd", &k);
-			g->pin[j - 1] = countnode_(k, &V);
+			fscanf(ctx.f, "%hd", &k);
+			g->pin[j - 1] = countnode_(k, &ctx);
 			j++;
 		    }
 		    while (j <= g->kind->numpins)
@@ -21905,68 +21910,68 @@ loadpage(char *filename_, char *reason_)
 			newnode(&g->pin[j - 1], g->kind->pin[j - 1].s);
 			j++;
 		    }
-		    fscanf(V.f, "%*[^\n]");
-		    getc(V.f);
-		    readattrs(&V.f, &g->attr, g->kind->numattrs, g->kind->attr,
-			      g->kind->lbl, y2);
+		    fscanf(ctx.f, "%*[^\n]");
+		    getc(ctx.f);
+		    readattrs(&ctx.f, &g->attr, g->kind->numattrs,
+			      g->kind->attr, g->kind->lbl, y2);
 		    initpinpos(g);
 		    gg.actflag = true;
 		    calltoolgate(g, act_connectgate);
 		    if (!gg.actflag)
 			report(11, rtn);
-		    gg.actfile = &V.f;
+		    gg.actfile = &ctx.f;
 		    gg.actflag = true;
 		    calltoolgate(g, act_readgate);
 		}
-		while (!P_eoln(V.f) && !P_eof(V.f))
+		while (!P_eoln(ctx.f) && !P_eof(ctx.f))
 		{
-		    fscanf(V.f, "%*[^\n]");
-		    getc(V.f);
+		    fscanf(ctx.f, "%*[^\n]");
+		    getc(ctx.f);
 		}
-		if (P_eof(V.f))
-		    loadfail("End-of-file while reading gates", &V);
-		fscanf(V.f, "%*[^\n]");
-		getc(V.f);
+		if (P_eof(ctx.f))
+		    loadfail("End-of-file while reading gates", &ctx);
+		fscanf(ctx.f, "%*[^\n]");
+		getc(ctx.f);
 	    }
 	    if (!checkcombine(&cnbase))
-		loadfail("Simtype collision on signal names", &V);
-	    ch = getc(V.f);
+		loadfail("Simtype collision on signal names", &ctx);
+	    ch = getc(ctx.f);
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) == 'h')
 	    {
-		fscanf(V.f, "%hd%*[^\n]", &count);
-		getc(V.f);
+		fscanf(ctx.f, "%hd%*[^\n]", &count);
+		getc(ctx.f);
 		histdelsignals();
 		for (i = 1; i <= count; i++)
 		{
-		    fscanf(V.f, "%hd%hd%c", &y, &x1, &ch);
+		    fscanf(ctx.f, "%hd%hd%c", &y, &x1, &ch);
 		    if (ch == '\n')
 			ch = ' ';
-		    fgets(tempname, 256, V.f);
+		    fgets(tempname, 256, ctx.f);
 		    TEMP = (char *)strchr(tempname, '\n');
 		    if (TEMP != NULL)
 			*TEMP = 0;
 		    x = getsignal(0, tempname);
 		    if (x == 0)
-			loadfail(NULL, &V);
+			loadfail(NULL, &ctx);
 		    n = gg.signaltab[x - 1].np;
 		    histaddsignal(&hn, x, y);
-		    readattrs(&V.f, &hn->attr, n->simtype->hnumattrs,
+		    readattrs(&ctx.f, &hn->attr, n->simtype->hnumattrs,
 			      n->simtype->hattr, n->simtype->hlbl, x1);
 		}
-		ch = getc(V.f);
+		ch = getc(ctx.f);
 		if (ch == '\n')
 		    ch = ' ';
 	    }
 	    if (tolower(ch) != '.')
-		loadfail("No end line in file", &V);
+		loadfail("No end line in file", &ctx);
 	}
-	if (V.f != NULL)
-	    fclose(V.f);
-	V.f = NULL;
-	if (V.ip != NULL)
-	    Free(V.ip);
+	if (ctx.f != NULL)
+	    fclose(ctx.f);
+	ctx.f = NULL;
+	if (ctx.ip != NULL)
+	    Free(ctx.ip);
 	chpage((int)gg.curpage);
 	gg.pagechanged[gg.curpage - 1] = false;
 	if (curfilename[gg.curpage - 1] == NULL)
@@ -22161,8 +22166,8 @@ loadcommand(void)
 typedef long intarray_[log_million];
 
 
-/* Local variables for readlgf: */
-struct LOC_readlgf
+/* Context shared by readlgf() and its nested helper functions */
+struct readlgf_ctx
 {
     char *reason;
     FILE **f;
@@ -22176,15 +22181,15 @@ struct LOC_readlgf
  */
 
 static void
-loadfail_(char *msg, struct LOC_readlgf *LINK)
+loadfail_(char *msg, struct readlgf_ctx *ctx)
 {
-    if (*LINK->f)
-	fclose(*LINK->f);
-    if (LINK->ip)
-	Free(LINK->ip);
+    if (*ctx->f)
+	fclose(*ctx->f);
+    if (ctx->ip)
+	Free(ctx->ip);
     if (msg == NULL)
 	_Escape(0);
-    strcpy(LINK->reason, msg);
+    strcpy(ctx->reason, msg);
     _Escape(1);
 }
 
@@ -22198,7 +22203,7 @@ loadfail_(char *msg, struct LOC_readlgf *LINK)
 static void
 readlgf(FILE **f, char *reason_)
 {
-    struct LOC_readlgf V;
+    struct readlgf_ctx ctx;
     char buf[256];
     char ch;
     long i, j, k, m, n, ii;
@@ -22209,29 +22214,29 @@ readlgf(FILE **f, char *reason_)
     char *TEMP;
     char STR2[38];
 
-    V.reason = reason_;
-    V.f = f;
-    V.ip = NULL;
-    fgets(buf, 256, *V.f);
+    ctx.reason = reason_;
+    ctx.f = f;
+    ctx.ip = NULL;
+    fgets(buf, 256, *ctx.f);
     TEMP = (char *)strchr(buf, '\n');
     if (TEMP != NULL)
 	*TEMP = 0;
     if (strcmp(buf, "f s"))
-	loadfail_("Not an LGF file", &V);
+	loadfail_("Not an LGF file", &ctx);
     do
     {
-	while (P_eoln(*V.f) && !P_eof(*V.f))
+	while (P_eoln(*ctx.f) && !P_eof(*ctx.f))
 	{
-	    fscanf(*V.f, "%*[^\n]");
-	    getc(*V.f);
+	    fscanf(*ctx.f, "%*[^\n]");
+	    getc(*ctx.f);
 	}
 	do
 	{
-	    if (P_eof(*V.f))
+	    if (P_eof(*ctx.f))
 		ch = '.';
 	    else
 	    {
-		ch = getc(*V.f);
+		ch = getc(*ctx.f);
 		if (ch == '\n')
 		    ch = ' ';
 	    }
@@ -22239,56 +22244,56 @@ readlgf(FILE **f, char *reason_)
 	switch (tolower(ch))
 	{
 	    case '#': /*comment*/
-		fscanf(*V.f, "%*[^\n]");
-		getc(*V.f);
+		fscanf(*ctx.f, "%*[^\n]");
+		getc(*ctx.f);
 		break;
 
 	    case 'n': /*nodes*/
-		fscanf(*V.f, "%ld%*[^\n]", &i);
-		getc(*V.f);
+		fscanf(*ctx.f, "%ld%*[^\n]", &i);
+		getc(*ctx.f);
 		for (j = 1; j <= i; j++)
 		{
-		    fscanf(*V.f, "%ld%ld%*[^\n]", &m, &n);
-		    getc(*V.f); /*simtype, num attrs*/
+		    fscanf(*ctx.f, "%ld%ld%*[^\n]", &m, &n);
+		    getc(*ctx.f); /*simtype, num attrs*/
 		    for (m = 1; m <= n; m++)
 		    { /*skip attributes*/
-			fscanf(*V.f, "%*[^\n]");
-			getc(*V.f);
+			fscanf(*ctx.f, "%*[^\n]");
+			getc(*ctx.f);
 		    }
-		    while (!P_eoln(*V.f) && !P_eof(*V.f))
+		    while (!P_eoln(*ctx.f) && !P_eof(*ctx.f))
 		    { /*skip simtype info*/
-			fscanf(*V.f, "%*[^\n]");
-			getc(*V.f);
+			fscanf(*ctx.f, "%*[^\n]");
+			getc(*ctx.f);
 		    }
 		}
 		break;
 
 	    case 's': /*signal names*/
-		fscanf(*V.f, "%ld%*[^\n]", &i);
-		getc(*V.f);
-		V.ip = (long *)Malloc(i * sizeof(long));
+		fscanf(*ctx.f, "%ld%*[^\n]", &i);
+		getc(*ctx.f);
+		ctx.ip = (long *)Malloc(i * sizeof(long));
 		for (j = 0; j < i; j++)
 		{
-		    fscanf(*V.f, "%ld%c", &n, &ch);
+		    fscanf(*ctx.f, "%ld%c", &n, &ch);
 		    if (ch == '\n')
 			ch = ' ';
-		    fgets(buf, 256, *V.f);
+		    fgets(buf, 256, *ctx.f);
 		    TEMP = (char *)strchr(buf, '\n');
 		    if (TEMP != NULL)
 			*TEMP = 0;
-		    V.ip[j] = getsignal(0, buf);
-		    if (V.ip[j] == 0)
-			loadfail_(NULL, &V);
+		    ctx.ip[j] = getsignal(0, buf);
+		    if (ctx.ip[j] == 0)
+			loadfail_(NULL, &ctx);
 		}
 		break;
 
 	    case 'w': /*wires*/
-		fscanf(*V.f, "%ld%*[^\n]", &i);
-		getc(*V.f);
+		fscanf(*ctx.f, "%ld%*[^\n]", &i);
+		getc(*ctx.f);
 		for (j = 1; j <= i; j++)
 		{
-		    fscanf(*V.f, "%hd%hd%hd%hd%*[^\n]", &x1, &y1, &x2, &y2);
-		    getc(*V.f); /*skip node & color info*/
+		    fscanf(*ctx.f, "%hd%hd%hd%hd%*[^\n]", &x1, &y1, &x2, &y2);
+		    getc(*ctx.f); /*skip node & color info*/
 		    if (x1 != x2)
 			addhwire2(x1, x2, y1);
 		    else if (y1 != y2)
@@ -22297,60 +22302,60 @@ readlgf(FILE **f, char *reason_)
 		break;
 
 	    case 'p': /*solder*/
-		fscanf(*V.f, "%ld%*[^\n]", &i);
-		getc(*V.f);
+		fscanf(*ctx.f, "%ld%*[^\n]", &i);
+		getc(*ctx.f);
 		for (j = 1; j <= i; j++)
 		{
-		    fscanf(*V.f, "%hd%hd%*[^\n]", &x1, &y1);
-		    getc(*V.f); /*skip over wire numbers*/
+		    fscanf(*ctx.f, "%hd%hd%*[^\n]", &x1, &y1);
+		    getc(*ctx.f); /*skip over wire numbers*/
 		    solderat(x1, y1);
 		}
 		break;
 
 	    case 'l': /*labels*/
-		fscanf(*V.f, "%ld%*[^\n]", &i);
-		getc(*V.f);
+		fscanf(*ctx.f, "%ld%*[^\n]", &i);
+		getc(*ctx.f);
 		for (j = 1; j <= i; j++)
 		{
-		    fscanf(*V.f, "%hd%hd%ld%c", &x1, &y1, &k, &ch);
+		    fscanf(*ctx.f, "%hd%hd%ld%c", &x1, &y1, &k, &ch);
 		    if (ch == '\n')
 			ch = ' ';
-		    fgets(buf, 256, *V.f);
+		    fgets(buf, 256, *ctx.f);
 		    TEMP = (char *)strchr(buf, '\n');
 		    if (TEMP != NULL)
 			*TEMP = 0;
 		    if (ch != ' ')
-			loadfail_("Bad label name", &V);
+			loadfail_("Bad label name", &ctx);
 		    addlabelat(x1, y1, buf);
 		}
 		break;
 
 	    case 'b': /*boxes*/
-		fscanf(*V.f, "%ld%*[^\n]", &i);
-		getc(*V.f);
+		fscanf(*ctx.f, "%ld%*[^\n]", &i);
+		getc(*ctx.f);
 		for (j = 1; j <= i; j++)
 		{
-		    fscanf(*V.f, "%hd%hd%hd%hd%*[^\n]", &x1, &y1, &x2, &y2);
-		    getc(*V.f);
+		    fscanf(*ctx.f, "%hd%hd%hd%hd%*[^\n]", &x1, &y1, &x2, &y2);
+		    getc(*ctx.f);
 		    addboxat(x1, y1, x2, y2);
 		}
 		break;
 
 	    case 'g': /*gates*/
-		fscanf(*V.f, "%ld%*[^\n]", &i);
-		getc(*V.f);
+		fscanf(*ctx.f, "%ld%*[^\n]", &i);
+		getc(*ctx.f);
 		for (j = 1; j <= i; j++)
 		{
-		    fgets(buf, 256, *V.f);
+		    fgets(buf, 256, *ctx.f);
 		    TEMP = (char *)strchr(buf, '\n');
 		    if (TEMP != NULL)
 			*TEMP = 0;
 		    k = readlibrary(buf);
 		    if (k != 0)
 		    {
-			fscanf(*V.f, "%hd%hd%hd%hd%ld%ld%ld%*[^\n]", &x1, &y1,
+			fscanf(*ctx.f, "%hd%hd%hd%hd%ld%ld%ld%*[^\n]", &x1, &y1,
 			       &x2, &y2, &ii, &m, &n);
-			getc(*V.f);
+			getc(*ctx.f);
 			addgate1(x1, y1, (int)(k + x2 * log_kindoffset));
 			if (gg.neargate != NULL)
 			{
@@ -22359,47 +22364,47 @@ readlgf(FILE **f, char *reason_)
 			    g->vars = (na_long)ii;
 			    if (m != 0)
 				settofrom(&g,
-					  gg.signaltab[V.ip[m - 1] - 1].name);
-			    fscanf(*V.f, "%*[^\n]"); /*ignore pins*/
-			    getc(*V.f);
-			    readattrs(V.f, &g->attr, g->kind->numattrs,
+					  gg.signaltab[ctx.ip[m - 1] - 1].name);
+			    fscanf(*ctx.f, "%*[^\n]"); /*ignore pins*/
+			    getc(*ctx.f);
+			    readattrs(ctx.f, &g->attr, g->kind->numattrs,
 				      g->kind->attr, g->kind->lbl, (int)n);
-			    gg.actfile = V.f;
+			    gg.actfile = ctx.f;
 			    gg.actflag = false;
 			    calltoolgate(g, act_readgate);
 			}
 		    }
-		    while (!P_eoln(*V.f) && !P_eof(*V.f))
+		    while (!P_eoln(*ctx.f) && !P_eof(*ctx.f))
 		    {
-			fscanf(*V.f, "%*[^\n]");
-			getc(*V.f);
+			fscanf(*ctx.f, "%*[^\n]");
+			getc(*ctx.f);
 		    }
-		    if (P_eof(*V.f))
-			loadfail_("End-of-file while reading gates", &V);
-		    fscanf(*V.f, "%*[^\n]");
-		    getc(*V.f);
+		    if (P_eof(*ctx.f))
+			loadfail_("End-of-file while reading gates", &ctx);
+		    fscanf(*ctx.f, "%*[^\n]");
+		    getc(*ctx.f);
 		}
 		break;
 
 	    case 'h': /*history names*/
-		fscanf(*V.f, "%ld%*[^\n]", &i);
-		getc(*V.f);
+		fscanf(*ctx.f, "%ld%*[^\n]", &i);
+		getc(*ctx.f);
 		histdelsignals();
 		for (j = 1; j <= i; j++)
 		{
-		    fscanf(*V.f, "%hd%hd%c", &y1, &x1, &ch);
+		    fscanf(*ctx.f, "%hd%hd%c", &y1, &x1, &ch);
 		    if (ch == '\n')
 			ch = ' ';
-		    fgets(buf, 256, *V.f);
+		    fgets(buf, 256, *ctx.f);
 		    TEMP = (char *)strchr(buf, '\n');
 		    if (TEMP != NULL)
 			*TEMP = 0;
 		    x2 = getsignal(0, buf);
 		    if (x2 == 0)
-			loadfail_(NULL, &V);
+			loadfail_(NULL, &ctx);
 		    n1 = gg.signaltab[x2 - 1].np;
 		    histaddsignal(&hn, x2, y1);
-		    readattrs(V.f, &hn->attr, n1->simtype->hnumattrs,
+		    readattrs(ctx.f, &hn->attr, n1->simtype->hnumattrs,
 			      n1->simtype->hattr, n1->simtype->hlbl, x1);
 		}
 		break;
@@ -22410,17 +22415,17 @@ readlgf(FILE **f, char *reason_)
 
 	    default:
 		sprintf(STR2, "Don't understand header character: %c", ch);
-		loadfail_(STR2, &V);
+		loadfail_(STR2, &ctx);
 		break;
 	}
     } while (ch != '.');
-    if (V.ip != NULL)
-	Free(V.ip);
+    if (ctx.ip != NULL)
+	Free(ctx.ip);
 }
 
 
-/* Local variables for readpage: */
-struct LOC_readpage
+/* Context shared by readpage() and its nested helper functions */
+struct readpage_ctx
 {
     char *reason;
 };
@@ -22432,9 +22437,9 @@ struct LOC_readpage
  */
 
 static void
-loadfail__(char *msg, struct LOC_readpage *LINK)
+loadfail__(char *msg, struct readpage_ctx *ctx)
 {
-    strcpy(LINK->reason, msg);
+    strcpy(ctx->reason, msg);
     _Escape(1);
 }
 
@@ -22448,16 +22453,16 @@ loadfail__(char *msg, struct LOC_readpage *LINK)
 static void
 readpage(char *filename_, char *reason_)
 {
-    struct LOC_readpage V;
+    struct readpage_ctx ctx;
     char filename[256];
     FILE *f;
     char buf[256];
     char *TEMP;
 
     strcpy(filename, filename_);
-    V.reason = reason_;
+    ctx.reason = reason_;
     f = NULL;
-    *V.reason = '\0';
+    *ctx.reason = '\0';
     newci_fixfname(filename, "lgf", "");
     if (f != NULL)
 	f = freopen(filename, "r", f);
@@ -22470,11 +22475,11 @@ readpage(char *filename_, char *reason_)
     if (TEMP != NULL)
 	*TEMP = 0;
     if (!strcmp(buf, "-5"))
-	readlgf(&f, V.reason);
+	readlgf(&f, ctx.reason);
     else if (*buf == '-')
-	loadfail__("Unable to read old-format files", &V);
+	loadfail__("Unable to read old-format files", &ctx);
     else
-	loadfail__("Not an LGF file", &V);
+	loadfail__("Not an LGF file", &ctx);
     if (f != NULL)
 	fclose(f);
     f = NULL;
@@ -22608,8 +22613,8 @@ makegatecmd(void)
 #define maxtools 23
 
 
-/* Local variables for toolcommand: */
-struct LOC_toolcommand
+/* Context shared by toolcommand() and its nested helper functions */
+struct toolcommand_ctx
 {
     log_tool *ta[maxtools + 1];
     boolean refrflag, wasselected;
@@ -22622,16 +22627,16 @@ struct LOC_toolcommand
  */
 
 static void
-describe(long i, struct LOC_toolcommand *LINK)
+describe(long i, struct toolcommand_ctx *ctx)
 {
-    if (LINK->ta[i] == NULL)
+    if (ctx->ta[i] == NULL)
 	return;
     remcursor();
     nk_gotoxy(4, (int)i);
-    if (LINK->ta[i]->ready)
+    if (ctx->ta[i]->ready)
 	putchar(chryellow);
-    printf("%16s   ", LINK->ta[i]->name);
-    fputs(LINK->ta[i]->comment, stdout);
+    printf("%16s   ", ctx->ta[i]->name);
+    fputs(ctx->ta[i]->comment, stdout);
     printf("%c\n", chrgreen);
 }
 
@@ -22642,7 +22647,7 @@ describe(long i, struct LOC_toolcommand *LINK)
  */
 
 static long
-which(struct LOC_toolcommand *LINK)
+which(struct toolcommand_ctx *ctx)
 {
     if (gg.t.near_ && gg.t.ay >= 1 && gg.t.ay <= maxtools)
 	return (gg.t.ay);
@@ -22657,7 +22662,7 @@ which(struct LOC_toolcommand *LINK)
  */
 
 static void
-selecttool(char *name, struct LOC_toolcommand *LINK)
+selecttool(char *name, struct toolcommand_ctx *ctx)
 {
     log_tool *tp;
 
@@ -22670,8 +22675,8 @@ selecttool(char *name, struct LOC_toolcommand *LINK)
     calltool(tp, act_select);
     if (!tp->keep)
 	closetool(tp);
-    LINK->refrflag = true;
-    LINK->wasselected = true;
+    ctx->refrflag = true;
+    ctx->wasselected = true;
 }
 
 
@@ -22684,21 +22689,21 @@ selecttool(char *name, struct LOC_toolcommand *LINK)
 static void
 toolcommand(void)
 {
-    struct LOC_toolcommand V;
+    struct toolcommand_ctx ctx;
     log_tool *tp;
     long i, j, numtools;
     boolean exitflag;
     char ch;
 
-    V.wasselected = false;
+    ctx.wasselected = false;
     if (*gg.funcarg != '\0')
-	selecttool(gg.funcarg, &V);
+	selecttool(gg.funcarg, &ctx);
     else
     {
 	do
 	{
 	    for (i = 0; i <= maxtools; i++)
-		V.ta[i] = NULL;
+		ctx.ta[i] = NULL;
 	    numtools = 0;
 	    tp = gg.toolbase;
 	    while (tp != NULL)
@@ -22706,25 +22711,25 @@ toolcommand(void)
 		if (*tp->comment != '\0' && numtools < maxtools)
 		{
 		    numtools++;
-		    V.ta[numtools + 1] = tp;
+		    ctx.ta[numtools + 1] = tp;
 		}
 		tp = tp->next;
 	    }
 	    clearshowalpha();
 	    printf("LOG tools available:\n");
 	    for (i = 0; i <= maxtools; i++)
-		describe(i, &V);
+		describe(i, &ctx);
 	    exitflag = false;
-	    V.refrflag = false;
+	    ctx.refrflag = false;
 	    do
 	    {
 		do
 		{
-		    j = which(&V);
+		    j = which(&ctx);
 		    if (j >= 0)
 		    {
 			putchar(chrinverse);
-			describe(j, &V);
+			describe(j, &ctx);
 			putchar(chrplain);
 		    }
 		    if (gg.t.near_ && gg.t.inalpha)
@@ -22735,9 +22740,9 @@ toolcommand(void)
 		    {
 			pass();
 			pen();
-		    } while (!(which(&V) != j || gg.t.dn || pollkbd2()));
+		    } while (!(which(&ctx) != j || gg.t.dn || pollkbd2()));
 		    if (j >= 0)
-			describe(j, &V);
+			describe(j, &ctx);
 		} while (!(gg.t.dn || pollkbd2()));
 		nk_gotoxy(0, txdown);
 		if (pollkbd2())
@@ -22754,27 +22759,27 @@ toolcommand(void)
 
 			default:
 			    ch = (char)(j + 64);
-			    if (V.ta[ch - 64] == NULL)
+			    if (ctx.ta[ch - 64] == NULL)
 				ch = '\003';
 			    break;
 		    }
 		}
 		if (ch >= 'A' && ch <= 'X')
 		{
-		    tp = V.ta[ch - 64];
+		    tp = ctx.ta[ch - 64];
 		    if (tp != NULL)
 		    {
-			selecttool(tp->name, &V);
+			selecttool(tp->name, &ctx);
 			exitflag = true;
 		    }
 		}
 		else if (ch == '\003' || ch == '\015' || ch == ' ')
 		    exitflag = true;
-	    } while (!(V.refrflag || exitflag));
+	    } while (!(ctx.refrflag || exitflag));
 	} while (!exitflag);
     }
     clearalpha();
-    if (V.wasselected)
+    if (ctx.wasselected)
     {
 	m_graphics_on();
 	refresh();
@@ -24607,8 +24612,8 @@ inithooks(void)
 #define rtn "INITIALIZE"
 
 
-/* Local variables for initialize: */
-struct LOC_initialize
+/* Context shared by initialize() and its nested helper functions */
+struct initialize_ctx
 {
     short j;
     na_strlist *loadgates, *logmenu;
@@ -24623,7 +24628,7 @@ struct LOC_initialize
  */
 
 static void
-beginfatal(struct LOC_initialize *LINK)
+beginfatal(struct initialize_ctx *ctx)
 {
     if (P_escapecode == -20)
 	_Escape(P_escapecode);
@@ -24639,7 +24644,7 @@ beginfatal(struct LOC_initialize *LINK)
  */
 
 static void
-endfatal(struct LOC_initialize *LINK)
+endfatal(struct initialize_ctx *ctx)
 {
     printf("%c  Program aborted.\n", chrgreen);
     _Escape(0);
@@ -24652,14 +24657,14 @@ endfatal(struct LOC_initialize *LINK)
  */
 
 static void
-addgatesfile(char *fn_, struct LOC_initialize *LINK)
+addgatesfile(char *fn_, struct initialize_ctx *ctx)
 {
     char fn[256];
     na_strlist *l1;
 
     strcpy(fn, fn_);
     newci_fixfname(fn, "gate", "");
-    if (!locatefile(fn, LINK))
+    if (!locatefile(fn, ctx))
 	*fn = '\0';
     if (*fn != '\0' && strlist_find(gatefilenames, fn) == NULL)
 	l1 = strlist_append(&gatefilenames, fn);
@@ -24672,7 +24677,7 @@ addgatesfile(char *fn_, struct LOC_initialize *LINK)
  */
 
 static void
-sethomedirname(char *dir_, struct LOC_initialize *LINK)
+sethomedirname(char *dir_, struct initialize_ctx *ctx)
 {
     char dir[256], buf[256];
     char *ep;
@@ -24712,7 +24717,7 @@ removepath(char *name)
  */
 
 static void
-readcnf(char *fn_, struct LOC_initialize *LINK)
+readcnf(char *fn_, struct initialize_ctx *ctx)
 {
     char fn[256];
     boolean flag;
@@ -24736,13 +24741,13 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
 	strcpy(fn, P_argv[0]);
 	removepath(fn);
 	strcat(fn, ".cnf");
-	if (!locatefile(fn, LINK))
+	if (!locatefile(fn, ctx))
 	{
 	    strcpy(fn, "chipmunk.cnf");
-	    if (!locatefile(fn, LINK))
+	    if (!locatefile(fn, ctx))
 	    {
 		strcpy(fn, "log.cnf"); /* name used before version 6.0 */
-		if (!locatefile(fn, LINK))
+		if (!locatefile(fn, ctx))
 		    *fn = '\0';
 	    }
 	}
@@ -24750,7 +24755,7 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
     else
     {
 	newci_fixfname(fn, "cnf", "");
-	if (!locatefile(fn, LINK))
+	if (!locatefile(fn, ctx))
 	    *fn = '\0';
     }
     if (*fn != '\0')
@@ -24784,64 +24789,64 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
 		if (TEMP != NULL)
 		    *TEMP = 0;
 		strcomment(txbuf, "{}");
-		getword(txbuf, LINK->cmdbuf);
-		if (!strcmp(LINK->cmdbuf, "BOBCAT"))
+		getword(txbuf, ctx->cmdbuf);
+		if (!strcmp(ctx->cmdbuf, "BOBCAT"))
 		{
 		    if (nc_gType() != nc_g300)
 			*txbuf = '\0';
-		    getword(txbuf, LINK->cmdbuf);
+		    getword(txbuf, ctx->cmdbuf);
 		}
-		else if (!strcmp(LINK->cmdbuf, "CHIPMUNK"))
+		else if (!strcmp(ctx->cmdbuf, "CHIPMUNK"))
 		{
 		    if (nc_gType() == nc_g300)
 			*txbuf = '\0';
-		    getword(txbuf, LINK->cmdbuf);
+		    getword(txbuf, ctx->cmdbuf);
 		}
-		if (!strcmp(LINK->cmdbuf, "LOG:"))
-		    getword(txbuf, LINK->cmdbuf);
-		strcpy(gg.func, LINK->cmdbuf);
+		if (!strcmp(ctx->cmdbuf, "LOG:"))
+		    getword(txbuf, ctx->cmdbuf);
+		strcpy(gg.func, ctx->cmdbuf);
 		strcpy(gg.funcarg, txbuf);
-		if (*LINK->cmdbuf != '\0')
+		if (*ctx->cmdbuf != '\0')
 		{
 		    doimmedcnffunction();
 		    docnffunction();
 		}
-		if (*LINK->cmdbuf == '\0' || strcmp(gg.func, LINK->cmdbuf))
+		if (*ctx->cmdbuf == '\0' || strcmp(gg.func, ctx->cmdbuf))
 		    continue;
-		if (strends(LINK->cmdbuf, ":") && strlen(LINK->cmdbuf) > 1)
+		if (strends(ctx->cmdbuf, ":") && strlen(ctx->cmdbuf) > 1)
 		{
 		    if (*txbuf == '\0')
 			continue;
-		    LINK->cmdbuf[strlen(LINK->cmdbuf) - 1] = '\0';
+		    ctx->cmdbuf[strlen(ctx->cmdbuf) - 1] = '\0';
 		    /* p2c: Note: Suspicious mixture of sizes in NA_NEW */
 		    cnfp = (cnfrec *)Malloc(sizeof(cnfrec));
 		    cnfp->next = NULL;
-		    if (LINK->cnflast == NULL)
+		    if (ctx->cnflast == NULL)
 			cnfbase = cnfp;
 		    else
-			LINK->cnflast->next = cnfp;
+			ctx->cnflast->next = cnfp;
 		    cnfp->next = NULL;
-		    strcpy(cnfp->tool, LINK->cmdbuf);
+		    strcpy(cnfp->tool, ctx->cmdbuf);
 		    strcpy(cnfp->s, txbuf);
-		    LINK->cnflast = cnfp;
+		    ctx->cnflast = cnfp;
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "INCLUDE"))
+		if (!strcmp(ctx->cmdbuf, "INCLUDE"))
 		{
 		    do
 		    {
 			strwordx(txbuf, txarg);
 			if (*txarg != '\0')
-			    readcnf(txarg, LINK);
+			    readcnf(txarg, ctx);
 		    } while (*txarg != '\0');
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "HOME"))
+		if (!strcmp(ctx->cmdbuf, "HOME"))
 		{
-		    sethomedirname(txbuf, LINK);
+		    sethomedirname(txbuf, ctx);
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "GATES"))
+		if (!strcmp(ctx->cmdbuf, "GATES"))
 		{
 		    strwordx(txbuf, txarg);
 		    if (!strcmp(txarg, "+"))
@@ -24854,29 +24859,29 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
 		    erasegates = false;
 		    while (*txarg != '\0')
 		    {
-			addgatesfile(txarg, LINK);
+			addgatesfile(txarg, ctx);
 			strwordx(txbuf, txarg);
 		    }
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "HELP"))
+		if (!strcmp(ctx->cmdbuf, "HELP"))
 		{
-		    if (locatefile(txbuf, LINK))
+		    if (locatefile(txbuf, ctx))
 			strcpy(loghelpname, txbuf);
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "NEWS"))
+		if (!strcmp(ctx->cmdbuf, "NEWS"))
 		{
-		    if (locatefile(txbuf, LINK))
+		    if (locatefile(txbuf, ctx))
 			strcpy(lognewsname, txbuf);
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "TABLET"))
+		if (!strcmp(ctx->cmdbuf, "TABLET"))
 		{
 		    tabletaddr = getint(txbuf, tabletaddr);
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "MENU"))
+		if (!strcmp(ctx->cmdbuf, "MENU"))
 		{
 		    getword(txbuf, txarg);
 		    if (!strcmp(txarg, "+"))
@@ -24884,18 +24889,17 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
 		    else
 		    {
 			if (erasemenu)
-			    strlist_empty(&LINK->logmenu);
+			    strlist_empty(&ctx->logmenu);
 		    }
 		    erasemenu = false;
 		    while (*txarg != '\0')
 		    {
-			l1 = strlist_append(&LINK->logmenu, txarg);
+			l1 = strlist_append(&ctx->logmenu, txarg);
 			getword(txbuf, txarg);
 		    }
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "GET") ||
-		    !strcmp(LINK->cmdbuf, "LOAD"))
+		if (!strcmp(ctx->cmdbuf, "GET") || !strcmp(ctx->cmdbuf, "LOAD"))
 		{
 		    getword(txbuf, txarg);
 		    if (!strcmp(txarg, "+"))
@@ -24903,17 +24907,17 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
 		    else
 		    {
 			if (eraseload)
-			    strlist_empty(&LINK->loadgates);
+			    strlist_empty(&ctx->loadgates);
 		    }
 		    eraseload = false;
 		    while (*txarg != '\0')
 		    {
-			l1 = strlist_append(&LINK->loadgates, txarg);
+			l1 = strlist_append(&ctx->loadgates, txarg);
 			getword(txbuf, txarg);
 		    }
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "GETGROUP"))
+		if (!strcmp(ctx->cmdbuf, "GETGROUP"))
 		{
 		    getword(txbuf, txarg);
 		    if (!strcmp(txarg, "+"))
@@ -24921,10 +24925,10 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
 		    else
 		    {
 			if (eraseload)
-			    strlist_empty(&LINK->loadgates);
+			    strlist_empty(&ctx->loadgates);
 		    }
 		    eraseload = false;
-		    l1 = strlist_append(&LINK->loadgates, "");
+		    l1 = strlist_append(&ctx->loadgates, "");
 		    l1->value = (na_long)NULL;
 		    while (*txarg != '\0')
 		    {
@@ -24934,7 +24938,7 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
 		    }
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "TOOL"))
+		if (!strcmp(ctx->cmdbuf, "TOOL"))
 		{
 		    getword(txbuf, txarg);
 		    if (*txarg == '\0')
@@ -24951,7 +24955,7 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
 		    getword(txbuf, txarg);
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "COMMAND"))
+		if (!strcmp(ctx->cmdbuf, "COMMAND"))
 		{
 		    getword(txbuf, txarg2);
 		    if (*txarg2 == '\0')
@@ -24967,35 +24971,35 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
 		    } while (*txarg != '\0');
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "SIGNALS") ||
-		    !strcmp(LINK->cmdbuf, "NODES"))
+		if (!strcmp(ctx->cmdbuf, "SIGNALS") ||
+		    !strcmp(ctx->cmdbuf, "NODES"))
 		{
-		    LINK->j = getint(txbuf, 0L);
-		    if (LINK->j < 1)
+		    ctx->j = getint(txbuf, 0L);
+		    if (ctx->j < 1)
 		    {
 			P_escapecode = -1;
 			goto _Ltry33;
 		    }
-		    gg.maxsignal = LINK->j;
+		    gg.maxsignal = ctx->j;
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "DO"))
+		if (!strcmp(ctx->cmdbuf, "DO"))
 		{
 		    l2 = strlist_append(&thingstodo, gg.funcarg);
 		    continue;
 		}
-		if (!strcmp(LINK->cmdbuf, "UNDO"))
+		if (!strcmp(ctx->cmdbuf, "UNDO"))
 		    strlist_empty(&thingstodo);
-		else if (strcmp(LINK->cmdbuf, "CTOLERANCE") &&
-			 strcmp(LINK->cmdbuf, "CLOCK") &&
-			 strcmp(LINK->cmdbuf, "SCOPE") &&
-			 strcmp(LINK->cmdbuf, "AUTO") &&
-			 strcmp(LINK->cmdbuf, "POST") &&
-			 strcmp(LINK->cmdbuf, "PRINTER") &&
-			 strcmp(LINK->cmdbuf, "HELPIX") &&
-			 strcmp(LINK->cmdbuf, "GATESIX") &&
-			 strcmp(LINK->cmdbuf, "PLOTTER") &&
-			 strcmp(LINK->cmdbuf, "SIMMODE"))
+		else if (strcmp(ctx->cmdbuf, "CTOLERANCE") &&
+			 strcmp(ctx->cmdbuf, "CLOCK") &&
+			 strcmp(ctx->cmdbuf, "SCOPE") &&
+			 strcmp(ctx->cmdbuf, "AUTO") &&
+			 strcmp(ctx->cmdbuf, "POST") &&
+			 strcmp(ctx->cmdbuf, "PRINTER") &&
+			 strcmp(ctx->cmdbuf, "HELPIX") &&
+			 strcmp(ctx->cmdbuf, "GATESIX") &&
+			 strcmp(ctx->cmdbuf, "PLOTTER") &&
+			 strcmp(ctx->cmdbuf, "SIMMODE"))
 		{
 		    P_escapecode = -1;
 		    goto _Ltry33;
@@ -25006,10 +25010,10 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
 		_Escape(P_escapecode);
 	    if (P_escapecode != 0)
 	    {
-		beginfatal(LINK);
+		beginfatal(ctx);
 		printf("Error in line %ld of configuration file \"%s\"\n",
 		       cnflin, fn);
-		endfatal(LINK);
+		endfatal(ctx);
 	    }
 	ENDTRY(try33);
     }
@@ -25037,7 +25041,7 @@ readcnf(char *fn_, struct LOC_initialize *LINK)
 static void
 initialize(void)
 {
-    struct LOC_initialize V;
+    struct initialize_ctx ctx;
     newci_parserec swtab[10];
     short i, k, curgate;
     short gptr[maxgatesfiles], ggroup[maxgatesfiles], gsize[maxgatesfiles];
@@ -25078,17 +25082,17 @@ initialize(void)
     strcpy(swtab[7].switch_, "xX"); /* XDisplay name */
     swtab[7].kind = 'M';
 
-    newci_parseswitch(swtab, 8L, V.cmdbuf);
+    newci_parseswitch(swtab, 8L, ctx.cmdbuf);
 
     // TEST!!!
     f = fopen("diglog.cnf", "r");
     if (f)
 	fclose(f);
 
-    if (*V.cmdbuf != '\0')
+    if (*ctx.cmdbuf != '\0')
     {
-	if (*V.cmdbuf != '\0')
-	    printf("Unrecognized option:  -%s\n", V.cmdbuf);
+	if (*ctx.cmdbuf != '\0')
+	    printf("Unrecognized option:  -%s\n", ctx.cmdbuf);
 	printf("\nUsage:  LOG [ -v ] [ -c cnffile ] [ -x X_display_name ] [ "
 	       "file ]\n");
 	_Escape(0);
@@ -25195,12 +25199,12 @@ initialize(void)
     if (swtab[5].used > 0)
     {
 	if (*swtab[5].s == '\0')
-	    sethomedirname("", &V);
+	    sethomedirname("", &ctx);
 	else
-	    sethomedirname(swtab[5].s, &V);
+	    sethomedirname(swtab[5].s, &ctx);
     }
     else
-	sethomedirname("~/log", &V);
+	sethomedirname("~/log", &ctx);
     cursorhide = false;
     initmenus();
     gg.funcarg = (char *)Malloc(256);
@@ -25235,11 +25239,11 @@ initialize(void)
     stamp(&gg.colorstamp);
     stamp(&gg.resetstamp);
     stamp(&gg.markerstamp);
-    strlist_init(&V.loadgates);
-    strlist_init(&V.logmenu);
+    strlist_init(&ctx.loadgates);
+    strlist_init(&ctx.logmenu);
     strlist_init(&gatefilenames);
     cnfbase = NULL;
-    V.cnflast = NULL;
+    ctx.cnflast = NULL;
     colorbase = NULL;
     macrobase = NULL;
 
@@ -25259,7 +25263,7 @@ initialize(void)
 	strcpy(cnfname, "*");
 
     if (*cnfname != '\0')
-	readcnf(cnfname, &V);
+	readcnf(cnfname, &ctx);
     initcolors();
     gg.color.curbaseline = gg.color.baseline;
     gg.baselinecolor = gg.color.baseline;
@@ -25294,12 +25298,12 @@ initialize(void)
     RECOVER(try34);
 	if (P_escapecode == -20)
 	    _Escape(P_escapecode);
-	beginfatal(&V);
+	beginfatal(&ctx);
 	printf("Can't find graphics tablet!\n");
-	endfatal(&V);
+	endfatal(&ctx);
     ENDTRY(try34);
     if (gatefilenames == NULL)
-	addgatesfile("log", &V);
+	addgatesfile("log", &ctx);
     idxsize = 0;
     for (k = 0; k < maxgatesfiles; k++)
     {
@@ -25391,17 +25395,17 @@ initialize(void)
 	    RECOVER2(try35, _Ltry35);
 		if (P_escapecode == -20)
 		    _Escape(P_escapecode);
-		beginfatal(&V);
+		beginfatal(&ctx);
 		printf("Can't open gates file \"%s\"\n", gatesname[k]);
-		endfatal(&V);
+		endfatal(&ctx);
 	    ENDTRY(try35);
 	}
     }
     if (idxsize == 0)
     {
-	beginfatal(&V);
+	beginfatal(&ctx);
 	printf("No gates files!\n");
-	endfatal(&V);
+	endfatal(&ctx);
     }
     index_ = (char(*)[9])Malloc(idxsize * 10L);
     /* p2c: Note: Can't interpret size in NA_NEW */
@@ -25431,21 +25435,21 @@ initialize(void)
 		    strmove(8, GETFBUF(libf1[i]->f, filerec).ix[gptr[i] & 31],
 			    1, gname[i], 1);
 		    ggroup[i] = 0;
-		    for (V.j = 1; V.j <= 8; V.j++)
+		    for (ctx.j = 1; ctx.j <= 8; ctx.j++)
 		    {
-			if ((gname[i][V.j - 1] & (~127)) != 0)
+			if ((gname[i][ctx.j - 1] & (~127)) != 0)
 			{
-			    ggroup[i] = V.j;
-			    gname[i][V.j - 1] =
-				    (char)((uchar)gname[i][V.j - 1] - 128);
+			    ggroup[i] = ctx.j;
+			    gname[i][ctx.j - 1] =
+				    (char)((uchar)gname[i][ctx.j - 1] - 128);
 			}
 		    }
 		RECOVER(try38);
 		    if (P_escapecode == -20)
 			_Escape(P_escapecode);
-		    beginfatal(&V);
+		    beginfatal(&ctx);
 		    printf("Can't read gates file \"%s\"\n", gatesname[i]);
-		    endfatal(&V);
+		    endfatal(&ctx);
 		ENDTRY(try38);
 	    }
 	    if (strcmp(gname[i], s) < 0 && *gname[i] != '\0')
@@ -25614,7 +25618,7 @@ initialize(void)
     if (!simtype_common->ready)
 	report(11, rtn);
     i = 1;
-    l1 = V.loadgates;
+    l1 = ctx.loadgates;
     while (l1 != NULL && i != 0)
     {
 	if (*l1->s == '\0')
@@ -25623,8 +25627,8 @@ initialize(void)
 	    i = readlibrary(l1->s);
 	l1 = l1->next;
     }
-    strlist_empty(&V.loadgates);
-    l1 = V.logmenu;
+    strlist_empty(&ctx.loadgates);
+    l1 = ctx.logmenu;
     FORLIM = kindgroupsize;
     for (i = 0; i < FORLIM; i++)
     {
@@ -25637,7 +25641,7 @@ initialize(void)
 	    l1 = l1->next;
 	}
     }
-    strlist_empty(&V.logmenu);
+    strlist_empty(&ctx.logmenu);
     refrscreen();
     clearalpha();
 

@@ -263,8 +263,8 @@ tryreset(FILE **f, char *fn)
 }
 
 
-/* Local variables for Log_logspc_proc: */
-struct LOC_Log_logspc_proc
+/* Context shared by Log_logspc_proc() and its nested helper functions */
+struct Log_logspc_proc_ctx
 {
     log_action *act;
     boolean errflag;
@@ -278,14 +278,14 @@ struct LOC_Log_logspc_proc
  */
 
 static void
-message(char *s_, struct LOC_Log_logspc_proc *LINK)
+message(char *s_, struct Log_logspc_proc_ctx *ctx)
 {
     char s[256];
     char STR1[256];
 
     strcpy(s, s_);
     sprintf(STR1, "LOGSPC:  %s", s);
-    (*LINK->act->hook.message)(STR1);
+    (*ctx->act->hook.message)(STR1);
 }
 
 
@@ -296,15 +296,15 @@ message(char *s_, struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-emessage(char *s_, struct LOC_Log_logspc_proc *LINK)
+emessage(char *s_, struct Log_logspc_proc_ctx *ctx)
 {
     char s[256];
     char STR1[256];
 
     strcpy(s, s_);
     sprintf(STR1, "LOGSPC:  %s", s);
-    (*LINK->act->hook.message)(STR1);
-    LINK->errflag = true;
+    (*ctx->act->hook.message)(STR1);
+    ctx->errflag = true;
 }
 
 
@@ -315,14 +315,14 @@ emessage(char *s_, struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-vmessage(char *s_, struct LOC_Log_logspc_proc *LINK)
+vmessage(char *s_, struct Log_logspc_proc_ctx *ctx)
 {
     char s[256];
     char STR1[256];
 
     strcpy(s, s_);
     sprintf(STR1, "LOGSPC:  %s", s);
-    (*LINK->act->hook.vmessage)(STR1);
+    (*ctx->act->hook.vmessage)(STR1);
 }
 
 
@@ -333,13 +333,13 @@ vmessage(char *s_, struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-addlabel(char *s_, struct LOC_Log_logspc_proc *LINK)
+addlabel(char *s_, struct Log_logspc_proc_ctx *ctx)
 {
     char s[256];
     log_lrec *l1;
 
     strcpy(s, s_);
-    (*LINK->act->hook.addlabel)(&l1, s);
+    (*ctx->act->hook.addlabel)(&l1, s);
 }
 
 
@@ -350,9 +350,9 @@ addlabel(char *s_, struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-getword(char *buf, char *w, struct LOC_Log_logspc_proc *LINK)
+getword(char *buf, char *w, struct Log_logspc_proc_ctx *ctx)
 {
-    (*LINK->act->hook.getword)(buf, w); /*converts to upper case*/
+    (*ctx->act->hook.getword)(buf, w); /*converts to upper case*/
 }
 
 
@@ -407,9 +407,9 @@ spice_strword(register char *s, register char *word, FILE *filePtr)
  */
 
 static void
-getint(char *buf, long *i, long def, struct LOC_Log_logspc_proc *LINK)
+getint(char *buf, long *i, long def, struct Log_logspc_proc_ctx *ctx)
 {
-    (*LINK->act->hook.getint)(buf, i, def);
+    (*ctx->act->hook.getint)(buf, i, def);
 }
 
 
@@ -420,7 +420,7 @@ getint(char *buf, long *i, long def, struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-readstrlist(char *buf, na_strlist **l1, struct LOC_Log_logspc_proc *LINK)
+readstrlist(char *buf, na_strlist **l1, struct Log_logspc_proc_ctx *ctx)
 {
     na_strlist *l2;
     char arg[256];
@@ -441,7 +441,7 @@ readstrlist(char *buf, na_strlist **l1, struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-readstrlista(char *buf, na_strlist **l1, struct LOC_Log_logspc_proc *LINK)
+readstrlista(char *buf, na_strlist **l1, struct Log_logspc_proc_ctx *ctx)
 {
     na_strlist *l2;
     char arg[256];
@@ -466,7 +466,7 @@ readstrlista(char *buf, na_strlist **l1, struct LOC_Log_logspc_proc *LINK)
 
 static void
 readstrlistr(char *buf, na_strlist **l1, boolean named,
-	     struct LOC_Log_logspc_proc *LINK)
+	     struct Log_logspc_proc_ctx *ctx)
 {
     na_strlist *l2;
     char arg[256], rex[256];
@@ -496,7 +496,7 @@ readstrlistr(char *buf, na_strlist **l1, boolean named,
 
 static void
 addcell(cellrec **c1, char *name, char *cname, char *fname,
-	struct LOC_Log_logspc_proc *LINK)
+	struct Log_logspc_proc_ctx *ctx)
 {
     *c1 = (cellrec *)Malloc(sizeof(cellrec));
     strcpy((*c1)->name, name);
@@ -519,7 +519,7 @@ addcell(cellrec **c1, char *name, char *cname, char *fname,
 
 static void
 docommand(char *buf1_, char *buf_, boolean complain,
-	  struct LOC_Log_logspc_proc *LINK)
+	  struct Log_logspc_proc_ctx *ctx)
 {
     char buf1[256], buf[256], buf2[256], buf3[256];
     cellrec *c1;
@@ -533,7 +533,7 @@ docommand(char *buf1_, char *buf_, boolean complain,
     strcpy(buf1, buf1_);
     strcpy(buf, buf_);
     if (*buf1 == '\0')
-	getword(buf, buf1, LINK);
+	getword(buf, buf1, ctx);
     if (strends(buf1, ":"))
 	buf1[strlen(buf1) - 1] = '\0';
     if (!strcmp(buf1, "PORT") || !strcmp(buf1, "PORTS"))
@@ -548,7 +548,7 @@ docommand(char *buf1_, char *buf_, boolean complain,
 		    sprintf(STR3,
 			    "Warning: %s appears more than once on port list",
 			    strupper(STR1, buf2));
-		    message(STR3, LINK);
+		    message(STR3, ctx);
 		}
 		else
 		    l1 = strlist_append(&ports, buf2);
@@ -558,22 +558,22 @@ docommand(char *buf1_, char *buf_, boolean complain,
     }
     if (!strcmp(buf1, "GLOBAL") || !strcmp(buf1, "GLOBALS"))
     {
-	readstrlistr(buf, &globals, false, LINK);
+	readstrlistr(buf, &globals, false, ctx);
 	return;
     }
     if (!strcmp(buf1, "ORPHAN") || !strcmp(buf1, "ORPHANS"))
     {
-	readstrlistr(buf, &orphans, false, LINK);
+	readstrlistr(buf, &orphans, false, ctx);
 	return;
     }
     if (!strcmp(buf1, "IGNORE"))
     {
-	readstrlistr(buf, &ignored, false, LINK);
+	readstrlistr(buf, &ignored, false, ctx);
 	return;
     }
     if (!strcmp(buf1, "LIB"))
     {
-	readstrlista(buf, &libdirs, LINK);
+	readstrlista(buf, &libdirs, ctx);
 	return;
     }
     if (!strcmp(buf1, "FILE"))
@@ -586,14 +586,14 @@ docommand(char *buf1_, char *buf_, boolean complain,
     /*handled elsewhere*/
     if (!strcmp(buf1, "SIZE"))
     {
-	getint(buf, &default_size, default_size, LINK);
-	message("Ignoring ntk-esque SIZE command", LINK);
+	getint(buf, &default_size, default_size, ctx);
+	message("Ignoring ntk-esque SIZE command", ctx);
 	return;
     }
     if (!strcmp(buf1, "STRENGTH"))
     {
-	getint(buf, &default_strength, default_strength, LINK);
-	message("Ignoring ntk-esque STRENGTH command", LINK);
+	getint(buf, &default_strength, default_strength, ctx);
+	message("Ignoring ntk-esque STRENGTH command", ctx);
 	return;
     }
     if (!strcmp(buf1, "CELL"))
@@ -608,49 +608,49 @@ docommand(char *buf1_, char *buf_, boolean complain,
 	if (*buf3 == '\0')
 	    strcpy(buf3, buf2);
 	newci_fixfname(buf3, "spc", "");
-	addcell(&c1, buf1, buf2, buf3, LINK);
+	addcell(&c1, buf1, buf2, buf3, ctx);
 	return;
     }
     if (!strcmp(buf1, "NBULK"))
     {
-	getword(buf, buf1, LINK);
+	getword(buf, buf1, ctx);
 	if ((strlen(buf1) > 0) && (strlen(buf1) < 82))
 	    strcpy(nBulk, buf1);
 	else
 	{
-	    message("String length error in NBULK command", LINK);
+	    message("String length error in NBULK command", ctx);
 	    strcpy(nBulk, DEFAULT_NBULK);
 	}
 	return;
     }
     if (!strcmp(buf1, "PBULK"))
     {
-	getword(buf, buf1, LINK);
+	getword(buf, buf1, ctx);
 	if ((strlen(buf1) > 0) && (strlen(buf1) < 82))
 	    strcpy(pBulk, buf1);
 	else
 	{
-	    message("String length error in PBULK command", LINK);
+	    message("String length error in PBULK command", ctx);
 	    strcpy(pBulk, DEFAULT_PBULK);
 	}
 	return;
     }
     if (!strcmp(buf1, "CHLEN"))
     {
-	getword(buf, buf1, LINK);
+	getword(buf, buf1, ctx);
 	if ((sscanf(buf1, "%lf", &default_L) <= 0) || (default_L <= 0.0))
 	{
-	    message("Syntax or value error in CHLEN command", LINK);
+	    message("Syntax or value error in CHLEN command", ctx);
 	    default_L = DEFAULT_L;
 	}
 	return;
     }
     if (!strcmp(buf1, "LAMBDA"))
     {
-	getword(buf, buf1, LINK);
+	getword(buf, buf1, ctx);
 	if ((sscanf(buf1, "%lf", &lambda) <= 0) || (lambda <= 0.0))
 	{
-	    message("Syntax or value error in LAMBDA command", LINK);
+	    message("Syntax or value error in LAMBDA command", ctx);
 	    lambda = DEFAULT_LAMBDA;
 	}
 	return;
@@ -669,9 +669,9 @@ docommand(char *buf1_, char *buf_, boolean complain,
     }
     if (!strcmp(buf1, "TRANS"))
     {
-	getword(buf, buf1, LINK);
-	getword(buf, buf2, LINK);
-	getword(buf, buf3, LINK); /* new in 0.7 */
+	getword(buf, buf1, ctx);
+	getword(buf, buf2, ctx);
+	getword(buf, buf3, ctx); /* new in 0.7 */
 	if (strlen(buf2) != 1 ||
 	    buf2[0] != 'D' && buf2[0] != 'P' && buf2[0] != 'N' &&
 		    buf2[0] != 'X' && buf2[0] != 'Y' && buf2[0] != 'Z' &&
@@ -681,7 +681,7 @@ docommand(char *buf1_, char *buf_, boolean complain,
 		    buf2[0] != 'V' && buf2[0] != 'F' && buf2[0] != 'G' &&
 		    buf2[0] != 'S' && buf2[0] != 'H')
 	{
-	    message("Syntax error in TRANS command", LINK);
+	    message("Syntax error in TRANS command", ctx);
 	    return;
 	}
 	t1 = (transrec *)Malloc(sizeof(transrec));
@@ -699,8 +699,8 @@ docommand(char *buf1_, char *buf_, boolean complain,
     }
     if (!strcmp(buf1, "PRIM") || !strcmp(buf1, "PRIMITIVE"))
     {
-	getword(buf, buf1, LINK);
-	getword(buf, buf2, LINK);
+	getword(buf, buf1, ctx);
+	getword(buf, buf2, ctx);
 	if (*buf1 == '\0')
 	    return;
 	p1 = (primrec *)Malloc(sizeof(primrec));
@@ -738,7 +738,7 @@ docommand(char *buf1_, char *buf_, boolean complain,
     else if (complain)
     {
 	sprintf(STR3, "Can't understand command: %s", buf1);
-	message(STR3, LINK);
+	message(STR3, ctx);
     }
 }
 
@@ -750,7 +750,7 @@ docommand(char *buf1_, char *buf_, boolean complain,
  */
 
 static void
-namenode(log_nrec *n, struct LOC_Log_logspc_proc *LINK)
+namenode(log_nrec *n, struct Log_logspc_proc_ctx *ctx)
 {
     char buf[256], buf2[256];
     na_strlist *l1;
@@ -760,12 +760,12 @@ namenode(log_nrec *n, struct LOC_Log_logspc_proc *LINK)
 	return;
     *buf = '\0';
     *buf2 = '\0';
-    FORLIM = LINK->act->lastsignal;
+    FORLIM = ctx->act->lastsignal;
     for (i = 0; i < FORLIM; i++)
     {
-	if (LINK->act->signaltab[i].np == n)
+	if (ctx->act->signaltab[i].np == n)
 	{
-	    strcpy(buf, LINK->act->signaltab[i].name);
+	    strcpy(buf, ctx->act->signaltab[i].name);
 	    l1 = strlist_cifind(ports, buf);
 	    if (l1 != NULL)
 		strcpy(buf2, l1->s);
@@ -803,7 +803,7 @@ namenode(log_nrec *n, struct LOC_Log_logspc_proc *LINK)
  */
 
 static boolean
-trynamegate(log_grec *g, struct LOC_Log_logspc_proc *LINK)
+trynamegate(log_grec *g, struct Log_logspc_proc_ctx *ctx)
 {
     char name[256];
 
@@ -830,7 +830,7 @@ trynamegate(log_grec *g, struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-namecellgates(cellrec *c, struct LOC_Log_logspc_proc *LINK)
+namecellgates(cellrec *c, struct Log_logspc_proc_ctx *ctx)
 {
     log_grec *g;
     log_nrec **portlist;
@@ -840,12 +840,12 @@ namecellgates(cellrec *c, struct LOC_Log_logspc_proc *LINK)
     char STR1[256];
     char STR3[256];
 
-    g = LINK->act->gbase[LINK->act->curpage - 1];
+    g = ctx->act->gbase[ctx->act->curpage - 1];
     while (g != NULL)
     {
 	if (gateinbox(mybox, g) && strcicmp(c->name, gateinstof(STR1, g)) == 0)
 	{
-	    if (!trynamegate(g, LINK))
+	    if (!trynamegate(g, ctx))
 	    {
 		c->ccount++;
 		sprintf(STR3, "%s%ld", c->cname, c->ccount);
@@ -858,7 +858,7 @@ namecellgates(cellrec *c, struct LOC_Log_logspc_proc *LINK)
 			    isgenericinstgate(g), &pnumlist, &lastn, &laste,
 			    &lasts, &lastw);
 	    for (i = 0; i < lastw; i++)
-		namenode(portlist[i], LINK);
+		namenode(portlist[i], ctx);
 	    Free(portlist);
 	    Free(pnumlist);
 	}
@@ -874,7 +874,7 @@ namecellgates(cellrec *c, struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-nameprimgates(primrec *p, struct LOC_Log_logspc_proc *LINK)
+nameprimgates(primrec *p, struct Log_logspc_proc_ctx *ctx)
 {
     char buf[256];
     log_grec *g;
@@ -883,12 +883,12 @@ nameprimgates(primrec *p, struct LOC_Log_logspc_proc *LINK)
     char STR3[256];
     short FORLIM;
 
-    g = LINK->act->gbase[LINK->act->curpage - 1];
+    g = ctx->act->gbase[ctx->act->curpage - 1];
     while (g != NULL)
     {
 	if (gateinbox(mybox, g) && re_compare(g->kind->name, p->name))
 	{
-	    if (!trynamegate(g, LINK))
+	    if (!trynamegate(g, ctx))
 	    {
 		strcpy(buf, g->kind->name);
 		if (*p->cname != '\0')
@@ -902,7 +902,7 @@ nameprimgates(primrec *p, struct LOC_Log_logspc_proc *LINK)
 	    }
 	    FORLIM = g->kind->numpins;
 	    for (i = 0; i < FORLIM; i++)
-		namenode(g->pin[i], LINK);
+		namenode(g->pin[i], ctx);
 	}
 	g = g->next;
     }
@@ -916,7 +916,7 @@ nameprimgates(primrec *p, struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-prolog(char *args_, log_brec *bp, struct LOC_Log_logspc_proc *LINK)
+prolog(char *args_, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
 {
     char args[256];
     log_lrec *lb1;
@@ -963,13 +963,13 @@ prolog(char *args_, log_brec *bp, struct LOC_Log_logspc_proc *LINK)
 	p->ccount = 0;
 	p = p->next;
     }
-    g = LINK->act->gbase[LINK->act->curpage - 1];
+    g = ctx->act->gbase[ctx->act->curpage - 1];
     while (g != NULL)
     {
 	g->temp = (na_long)NULL;
 	g = g->next;
     }
-    n = LINK->act->nbase;
+    n = ctx->act->nbase;
     while (n != NULL)
     {
 	n->temp = (na_long)NULL;
@@ -983,18 +983,18 @@ prolog(char *args_, log_brec *bp, struct LOC_Log_logspc_proc *LINK)
     notfoundlist = NULL;
     wignlist = NULL;
     maincell = (strcmp(cellname, main_name) == 0);
-    lb1 = LINK->act->lbase[LINK->act->curpage - 1];
+    lb1 = ctx->act->lbase[ctx->act->curpage - 1];
     while (lb1 != NULL)
     {
 	if (labelinbox(mybox, lb1) && commandlabel(lb1, buf, buf2))
-	    docommand(buf, buf2, false, LINK);
+	    docommand(buf, buf2, false, ctx);
 	lb1 = lb1->next;
     }
     tcount = 0;
     nodecount = 0;
     strcpy(nodeprefix, "port");
     gtempl = NULL;
-    g = LINK->act->gbase[LINK->act->curpage - 1];
+    g = ctx->act->gbase[ctx->act->curpage - 1];
     if (!maincell)
     {
 	while (g != NULL)
@@ -1007,7 +1007,7 @@ prolog(char *args_, log_brec *bp, struct LOC_Log_logspc_proc *LINK)
 		    {
 			sprintf(STR3, "Cell %s is recursively defined!",
 				cellname);
-			emessage(STR3, LINK);
+			emessage(STR3, ctx);
 		    }
 		    else
 		    {
@@ -1022,10 +1022,10 @@ prolog(char *args_, log_brec *bp, struct LOC_Log_logspc_proc *LINK)
 			{
 			    if ((char *)portlist[i]->temp != NULL)
 				emessage("Template has pins shorted together",
-					 LINK);
+					 ctx);
 			    else
 			    {
-				namenode(portlist[i], LINK);
+				namenode(portlist[i], ctx);
 				l1 = strlist_append(&ports,
 						    (char *)portlist[i]->temp);
 			    }
@@ -1040,24 +1040,24 @@ prolog(char *args_, log_brec *bp, struct LOC_Log_logspc_proc *LINK)
     }
     if (gtempl != NULL && ports == NULL)
     {
-	vmessage("Warning: Template gate has no connections", LINK);
+	vmessage("Warning: Template gate has no connections", ctx);
 	/*  gtempl := nil;  */
     }
     if (maincell && ports != NULL)
     {
-	vmessage("Port list ignored for top-level SPC file", LINK);
+	vmessage("Port list ignored for top-level SPC file", ctx);
 	strlist_empty(&ports);
     }
     nodecount = 0;
     strcpy(nodeprefix, "node");
-    FORLIM = LINK->act->lastsignal;
+    FORLIM = ctx->act->lastsignal;
     for (i = 0; i < FORLIM; i++)
     {
-	if (LINK->act->signaltab[i].name != NULL &&
-	    strlist_cifind(ports, LINK->act->signaltab[i].name) != NULL)
-	    namenode(LINK->act->signaltab[i].np, LINK);
+	if (ctx->act->signaltab[i].name != NULL &&
+	    strlist_cifind(ports, ctx->act->signaltab[i].name) != NULL)
+	    namenode(ctx->act->signaltab[i].np, ctx);
     }
-    g = LINK->act->gbase[LINK->act->curpage - 1];
+    g = ctx->act->gbase[ctx->act->curpage - 1];
     while (g != NULL)
     {
 	if (gateinbox(mybox, g))
@@ -1072,7 +1072,7 @@ prolog(char *args_, log_brec *bp, struct LOC_Log_logspc_proc *LINK)
 		*(char **)((char **)(&g->temp)) = strdup(STR3);
 		FORLIM = g->kind->numpins;
 		for (i = 0; i < FORLIM; i++)
-		    namenode(g->pin[i], LINK);
+		    namenode(g->pin[i], ctx);
 	    }
 	}
 	g = g->next;
@@ -1080,51 +1080,51 @@ prolog(char *args_, log_brec *bp, struct LOC_Log_logspc_proc *LINK)
     c = cellbase;
     while (c != NULL)
     {
-	namecellgates(c, LINK);
+	namecellgates(c, ctx);
 	c = c->next;
     }
     p = primbase;
     while (p != NULL)
     {
-	nameprimgates(p, LINK);
+	nameprimgates(p, ctx);
 	p = p->next;
     }
-    g = LINK->act->gbase[LINK->act->curpage - 1];
+    g = ctx->act->gbase[ctx->act->curpage - 1];
     while (g != NULL)
     {
 	if (gateinbox(mybox, g))
 	{
-	    LINK->act->actstrlist = NULL;
-	    LINK->act->actflag = false;
-	    (*LINK->act->hook2->send_gengate)(g, "CONSTPINS");
-	    if (LINK->act->actstrlist != NULL || LINK->act->actflag)
+	    ctx->act->actstrlist = NULL;
+	    ctx->act->actflag = false;
+	    (*ctx->act->hook2->send_gengate)(g, "CONSTPINS");
+	    if (ctx->act->actstrlist != NULL || ctx->act->actflag)
 	    {
 		if ((char *)g->temp == NULL &&
 		    strlist_find_r(orphans, g->kind->name) == NULL &&
 		    strlist_find_r(ignored, g->kind->name) == NULL)
 		    /*suppress "gate was ignored" message*/
 		    l1 = strlist_add(&wignlist, g->kind->name);
-		l1 = LINK->act->actstrlist;
+		l1 = ctx->act->actstrlist;
 		while (l1 != NULL)
 		{
-		    (*LINK->act->hook2->findpinnum)(g->kind, l1->s, &pnum);
+		    (*ctx->act->hook2->findpinnum)(g->kind, l1->s, &pnum);
 		    if (pnum != 0)
 		    {
 			n = (log_nrec *)l1->value;
-			namenode(n, LINK);
+			namenode(n, ctx);
 			*(char **)((char **)(&g->pin[pnum - 1]->temp)) =
 				strdup((char *)n->temp);
 		    }
 		    l1 = l1->next;
 		}
-		strlist_empty(&LINK->act->actstrlist);
+		strlist_empty(&ctx->act->actstrlist);
 	    }
 	}
 	g = g->next;
     }
     if (gtempl == NULL)
 	return;
-    n = LINK->act->nbase;
+    n = ctx->act->nbase;
     while (n != NULL)
     {
 	if ((char *)n->temp != NULL &&
@@ -1143,7 +1143,7 @@ prolog(char *args_, log_brec *bp, struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-epilog(struct LOC_Log_logspc_proc *LINK)
+epilog(struct Log_logspc_proc_ctx *ctx)
 {
     cellrec *c;
     transrec *t;
@@ -1151,13 +1151,13 @@ epilog(struct LOC_Log_logspc_proc *LINK)
     log_nrec *n;
     log_grec *g;
 
-    n = LINK->act->nbase;
+    n = ctx->act->nbase;
     while (n != NULL)
     {
 	strdispose((char **)((char **)(&n->temp)));
 	n = n->next;
     }
-    g = LINK->act->gbase[LINK->act->curpage - 1];
+    g = ctx->act->gbase[ctx->act->curpage - 1];
     while (g != NULL)
     {
 	strdispose((char **)((char **)(&g->temp)));
@@ -1216,20 +1216,20 @@ epilog(struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-addbogusname(char *newcmd, char *newthing, struct LOC_Log_logspc_proc *LINK)
+addbogusname(char *newcmd, char *newthing, struct Log_logspc_proc_ctx *ctx)
 {
     log_lrec *l1;
     char cmd[256], args[256];
     char STR2[256];
 
-    l1 = LINK->act->lbase[LINK->act->curpage - 1];
+    l1 = ctx->act->lbase[ctx->act->curpage - 1];
     while (l1 != NULL && !(commandlabel(l1, cmd, args) &&
 			   strcicmp(cmd, newcmd) == 0 && *args == '('))
 	l1 = l1->next;
     if (l1 == NULL)
     {
 	sprintf(STR2, "<%s: (place %s here)>", newcmd, newthing);
-	addlabel(STR2, LINK);
+	addlabel(STR2, ctx);
     }
 }
 
@@ -1241,7 +1241,7 @@ addbogusname(char *newcmd, char *newthing, struct LOC_Log_logspc_proc *LINK)
  */
 
 static na_strlist *
-mydefndirectory(short pg, struct LOC_Log_logspc_proc *LINK)
+mydefndirectory(short pg, struct Log_logspc_proc_ctx *ctx)
 {
     na_strlist *l1;
 
@@ -1250,8 +1250,8 @@ mydefndirectory(short pg, struct LOC_Log_logspc_proc *LINK)
 	return l1;
     if (john_L_mode)
     {
-	vmessage("No cell name!", LINK);
-	addbogusname("name", "cell name", LINK);
+	vmessage("No cell name!", ctx);
+	addbogusname("name", "cell name", ctx);
     }
     else
 	l1 = strlist_append(&l1, main_name);
@@ -1259,18 +1259,18 @@ mydefndirectory(short pg, struct LOC_Log_logspc_proc *LINK)
 }
 
 
-/* Local variables for dologspc: */
-struct LOC_dologspc
+/* Context shared by dologspc() and its nested helper functions */
+struct dologspc_ctx
 {
-    struct LOC_Log_logspc_proc *LINK;
+    struct Log_logspc_proc_ctx *outer;
     FILE *outf;
 };
 
 
-/* Local variables for readcells: */
-struct LOC_readcells
+/* Context shared by readcells() and its nested helper functions */
+struct readcells_ctx
 {
-    struct LOC_dologspc *LINK;
+    struct dologspc_ctx *outer;
     FILE *f2;
     char s[256], s2[256], name[256];
 };
@@ -1283,7 +1283,7 @@ struct LOC_readcells
  */
 
 static void
-readcellfile(char *fn, struct LOC_readcells *LINK)
+readcellfile(char *fn, struct readcells_ctx *ctx)
 {
     na_strlist *l1;
     boolean done, copying, prewarp;
@@ -1293,27 +1293,27 @@ readcellfile(char *fn, struct LOC_readcells *LINK)
     if (strlist_find(filebase, fn) != NULL)
 	return;
     l1 = strlist_add(&filebase, fn);
-    fprintf(LINK->LINK->outf, "* LOGSPC copying from file %s\n\n", fn);
-    if (LINK->f2 != NULL)
-	LINK->f2 = freopen(fn, "r", LINK->f2);
+    fprintf(ctx->outer->outf, "* LOGSPC copying from file %s\n\n", fn);
+    if (ctx->f2 != NULL)
+	ctx->f2 = freopen(fn, "r", ctx->f2);
     else
-	LINK->f2 = fopen(fn, "r");
-    if (LINK->f2 == NULL)
+	ctx->f2 = fopen(fn, "r");
+    if (ctx->f2 == NULL)
 	_EscIO(FileNotFound);
     done = false;
     copying = true;
     prewarp = false;
-    while (!P_eof(LINK->f2) && !done)
+    while (!P_eof(ctx->f2) && !done)
     {
 	do
 	{
-	    fgets(LINK->s, 256, LINK->f2);
-	    TEMP = (char *)strchr(LINK->s, '\n');
+	    fgets(ctx->s, 256, ctx->f2);
+	    TEMP = (char *)strchr(ctx->s, '\n');
 	    if (TEMP != NULL)
 		*TEMP = 0;
-	    if ((!prewarp) && (*LINK->s == '*'))
+	    if ((!prewarp) && (*ctx->s == '*'))
 	    {
-		strcpy(spcstring, LINK->s);
+		strcpy(spcstring, ctx->s);
 		strword(spcstring, spcword);   /* '*' */
 		strword(spcstring, spcword);   /* "LOGSPC" */
 		strword(spcstring, endsubckt); /* "Version" */
@@ -1323,52 +1323,52 @@ readcellfile(char *fn, struct LOC_readcells *LINK)
 	    }
 	    if (prewarp)
 	    {
-		if (*LINK->s == '*') /*  '*' was '|'  */
-		    fprintf(LINK->LINK->outf, "*%s\n",
-			    LINK->s); /*  "*" was "|"  */
-		else if (*LINK->s == '\0')
-		    fprintf(LINK->LINK->outf, "\n");
+		if (*ctx->s == '*') /*  '*' was '|'  */
+		    fprintf(ctx->outer->outf, "*%s\n",
+			    ctx->s); /*  "*" was "|"  */
+		else if (*ctx->s == '\0')
+		    fprintf(ctx->outer->outf, "\n");
 	    }
-	} while (!prewarp || *LINK->s == '*' ||
-		 *LINK->s == '\0'); /* '*' was '|' */
+	} while (!prewarp || *ctx->s == '*' ||
+		 *ctx->s == '\0'); /* '*' was '|' */
 
-	strcpy(spcstring, LINK->s);
+	strcpy(spcstring, ctx->s);
 	strword(spcstring, spcword); /* ".SUBCKT" */
 	strword(spcstring, spcword); /* subckt name */
 	strcpy(endsubckt, ".ENDS ");
 	strcat(endsubckt, spcword);
 
-	if (*LINK->s != '.')
+	if (*ctx->s != '.')
 	{ /*  '.' was 'c'  */
 	    done = true;
 	    break;
 	}
-	strcpy(LINK->s2, LINK->s);
-	getword(LINK->s2, LINK->name, LINK->LINK->LINK); /* .SUBCKT */
-	getword(LINK->s2, LINK->name,
-		LINK->LINK->LINK); /* subckt name in caps */
-	if (strlist_find(filecellbase, LINK->name) == NULL)
+	strcpy(ctx->s2, ctx->s);
+	getword(ctx->s2, ctx->name, ctx->outer->outer); /* .SUBCKT */
+	getword(ctx->s2, ctx->name,
+		ctx->outer->outer); /* subckt name in caps */
+	if (strlist_find(filecellbase, ctx->name) == NULL)
 	{
 	    copying = true;
-	    fprintf(LINK->LINK->outf, "%s\n", LINK->s);
-	    l1 = strlist_add(&filecellbase, LINK->name);
+	    fprintf(ctx->outer->outf, "%s\n", ctx->s);
+	    l1 = strlist_add(&filecellbase, ctx->name);
 	}
 	else
 	    copying = false;
 
 	do
 	{
-	    fgets(LINK->s, 256, LINK->f2);
-	    TEMP = (char *)strchr(LINK->s, '\n');
+	    fgets(ctx->s, 256, ctx->f2);
+	    TEMP = (char *)strchr(ctx->s, '\n');
 	    if (TEMP != NULL)
 		*TEMP = 0;
 	    if (copying)
 	    {
-		if (*LINK->s == '*') /*  '*' was '|'  */
-		    putc('*', LINK->LINK->outf);
-		fprintf(LINK->LINK->outf, "%s\n", LINK->s);
+		if (*ctx->s == '*') /*  '*' was '|'  */
+		    putc('*', ctx->outer->outf);
+		fprintf(ctx->outer->outf, "%s\n", ctx->s);
 	    }
-	} while (strcmp(LINK->s, endsubckt));
+	} while (strcmp(ctx->s, endsubckt));
     }
 }
 
@@ -1380,9 +1380,9 @@ readcellfile(char *fn, struct LOC_readcells *LINK)
  */
 
 static void
-readcells(struct LOC_dologspc *LINK)
+readcells(struct dologspc_ctx *outer)
 {
-    struct LOC_readcells V;
+    struct readcells_ctx ctx;
     log_grec *g;
     cellrec *c;
     na_strlist *p, *l1;
@@ -1393,16 +1393,16 @@ readcells(struct LOC_dologspc *LINK)
     char STR4[256];
     char *TEMP;
 
-    V.LINK = LINK;
-    V.f2 = NULL;
-    g = LINK->LINK->act->gbase[LINK->LINK->act->curpage - 1];
+    ctx.outer = outer;
+    ctx.f2 = NULL;
+    g = outer->outer->act->gbase[outer->outer->act->curpage - 1];
     while (g != NULL)
     {
 	if (gateinbox(mybox, g))
 	{
-	    gateinstof(V.s, g);
+	    gateinstof(ctx.s, g);
 	    c = cellbase;
-	    while (c != NULL && strcicmp(c->name, V.s) != 0)
+	    while (c != NULL && strcicmp(c->name, ctx.s) != 0)
 		c = c->next;
 	    found = false;
 	    if (c != NULL)
@@ -1411,12 +1411,12 @@ readcells(struct LOC_dologspc *LINK)
 		    found = true;
 		else
 		{
-		    if (tryreset(&V.f2, c->fname))
+		    if (tryreset(&ctx.f2, c->fname))
 			found = true;
 		    else
 		    {
 			sprintf(STR2, "Cell file %s not found", c->fname);
-			message(STR2, LINK->LINK);
+			message(STR2, outer->outer);
 		    }
 		}
 	    }
@@ -1426,82 +1426,82 @@ readcells(struct LOC_dologspc *LINK)
 		strlist_find_r(prims, g->kind->name) == NULL &&
 		strlist_find(trans, g->kind->name) == NULL)
 	    {
-		newci_fixfname(V.s, "spc", "");
-		if (tryreset(&V.f2, V.s))
+		newci_fixfname(ctx.s, "spc", "");
+		if (tryreset(&ctx.f2, ctx.s))
 		    found = true;
 		if (found)
 		{
 		    if (c != NULL)
 		    {
-			sprintf(STR2, "Using file %s instead of %s", V.s,
+			sprintf(STR2, "Using file %s instead of %s", ctx.s,
 				c->fname);
-			message(STR2, LINK->LINK);
-			strcpy(c->fname, V.s);
+			message(STR2, outer->outer);
+			strcpy(c->fname, ctx.s);
 		    }
 		    else
 		    {
 			addcell(&c, gateinstof(STR1, g), gateinstof(STR3, g),
-				V.s, LINK->LINK);
-			namecellgates(c, LINK->LINK);
+				ctx.s, outer->outer);
+			namecellgates(c, outer->outer);
 			sprintf(STR4, "<cell: %s>", gateinstof(STR1, g));
-			addlabel(STR4, LINK->LINK);
+			addlabel(STR4, outer->outer);
 		    }
 		}
 	    }
 	    if (c != NULL && !found)
-		LINK->LINK->errflag = true;
+		outer->outer->errflag = true;
 	    if (found && !c->loaded)
 	    {
 		autotop = true;
 		c->loaded = true;
 		found = false;
-		while (!found && !P_eof(V.f2))
+		while (!found && !P_eof(ctx.f2))
 		{
-		    fgets(V.s, 256, V.f2);
-		    TEMP = (char *)strchr(V.s, '\n');
+		    fgets(ctx.s, 256, ctx.f2);
+		    TEMP = (char *)strchr(ctx.s, '\n');
 		    if (TEMP != NULL)
 			*TEMP = 0;
-		    if (strncmp(V.s, ".SUBCKT",
+		    if (strncmp(ctx.s, ".SUBCKT",
 				7)) /* if not a header line, skip */
 			continue;
-		    strcpy(V.s2, V.s);
-		    spice_strword(V.s2, V.name, V.f2);
-		    spice_strword(V.s2, V.name, V.f2);
-		    /* now V.s2 contains only the ports, and V.name contains only the
+		    strcpy(ctx.s2, ctx.s);
+		    spice_strword(ctx.s2, ctx.name, ctx.f2);
+		    spice_strword(ctx.s2, ctx.name, ctx.f2);
+		    /* now ctx.s2 contains only the ports, and ctx.name contains only the
             cell name */
-		    if (strcicmp(V.name, c->cname) != 0)
+		    if (strcicmp(ctx.name, c->cname) != 0)
 			continue;
-		    strcpy(c->cname, V.name);
+		    strcpy(c->cname, ctx.name);
 		    do
 		    {
-			spice_strword(V.s2, V.name, V.f2);
-			/* now V.s2 contains the ports minus the left one, and V.name
+			spice_strword(ctx.s2, ctx.name, ctx.f2);
+			/* now ctx.s2 contains the ports minus the left one, and ctx.name
             contains the left one */
-			if (*V.name == '\0')
+			if (*ctx.name == '\0')
 			{
 			    /* if this is true, we're at the end of the .SUBCKT port list,
 	        so we advance to the end of the ntk file, and not neccessarily
 		the spc file, so we need to modify this code */
 			    do
 			    {
-				fgets(V.s2, 256,
-				      V.f2); /* V.s2 will be terminated by \n\0 */
-				TEMP = (char *)strchr(V.s2, '\n');
+				fgets(ctx.s2, 256,
+				      ctx.f2); /* ctx.s2 will be terminated by \n\0 */
+				TEMP = (char *)strchr(ctx.s2, '\n');
 				if (TEMP != NULL)
 				    *TEMP = 0;
-			    } while (strncmp(V.s2, "* LOGSPC end",
+			    } while (strncmp(ctx.s2, "* LOGSPC end",
 					     12)); /* used to be .END */
 
-			    strcpy(STR1, V.s2);
+			    strcpy(STR1, ctx.s2);
 
-			    spice_strword(V.s2, V.name, V.f2);
-			    /* ordinarily, for example, V.name contains "M1" and V.s2
+			    spice_strword(ctx.s2, ctx.name, ctx.f2);
+			    /* ordinarily, for example, ctx.name contains "M1" and ctx.s2
                 contains the rest of the next line */
 			}
-			if (strcmp(V.name, "\0") &&
-			    strncmp(V.s2, "LOGSPC end", 10))
+			if (strcmp(ctx.name, "\0") &&
+			    strncmp(ctx.s2, "LOGSPC end", 10))
 			{
-			    p = strlist_append(&c->port, V.name);
+			    p = strlist_append(&c->port, ctx.name);
 			    /*
 	      if (strlist_find_r(globals, V.name) == NULL &&
 		  strlist_cifind(ports, V.name) != NULL) {
@@ -1509,31 +1509,31 @@ readcells(struct LOC_dologspc *LINK)
 	      }
 */
 			}
-		    } while (strncmp(V.s2, "LOGSPC end", 10) &&
-			     *V.name != '\0');
+		    } while (strncmp(ctx.s2, "LOGSPC end", 10) &&
+			     *ctx.name != '\0');
 		    /*
             while (strcmp(V.name, ".END") && *V.name != '\0');
 */
 		    found = true;
 		}
-		if (V.f2 != NULL)
-		    fclose(V.f2);
-		V.f2 = NULL;
+		if (ctx.f2 != NULL)
+		    fclose(ctx.f2);
+		ctx.f2 = NULL;
 		if (found)
-		    readcellfile(c->fname, &V);
+		    readcellfile(c->fname, &ctx);
 	    }
 	}
 	g = g->next;
     }
-    if (V.f2 != NULL)
-	fclose(V.f2);
+    if (ctx.f2 != NULL)
+	fclose(ctx.f2);
 }
 
 
-/* Local variables for writefile: */
-struct LOC_writefile
+/* Context shared by writefile() and its nested helper functions */
+struct writefile_ctx
 {
-    struct LOC_dologspc *LINK;
+    struct dologspc_ctx *outer;
     long linelen;
 };
 
@@ -1545,18 +1545,18 @@ struct LOC_writefile
  */
 
 static void
-writeword(char *w, struct LOC_writefile *LINK)
+writeword(char *w, struct writefile_ctx *ctx)
 {
-    if (LINK->linelen + strlen(w) > 77)
+    if (ctx->linelen + strlen(w) > 77)
     {
-	fprintf(LINK->LINK->outf, "\n+ ");
-	fprintf(LINK->LINK->outf, "%s", w);
-	LINK->linelen = strlen(w);
+	fprintf(ctx->outer->outf, "\n+ ");
+	fprintf(ctx->outer->outf, "%s", w);
+	ctx->linelen = strlen(w);
     }
     else
     {
-	fprintf(LINK->LINK->outf, " %s", w);
-	LINK->linelen += strlen(w) + 1;
+	fprintf(ctx->outer->outf, " %s", w);
+	ctx->linelen += strlen(w) + 1;
     }
 }
 
@@ -1568,9 +1568,9 @@ writeword(char *w, struct LOC_writefile *LINK)
  */
 
 static void
-writefile(struct LOC_dologspc *LINK)
+writefile(struct dologspc_ctx *outer)
 {
-    struct LOC_writefile V;
+    struct writefile_ctx ctx;
     log_grec *g;
     log_nrec *n;
     transrec *t;
@@ -1591,7 +1591,7 @@ writefile(struct LOC_dologspc *LINK)
 
     long split; /* for numbers of transistors in parallel */
 
-    V.LINK = LINK;
+    ctx.outer = outer;
     if (ports != NULL)
     {
 	if (gtempl == NULL)
@@ -1599,10 +1599,10 @@ writefile(struct LOC_dologspc *LINK)
 	    l1 = ports;
 	    while (l1 != NULL)
 	    {
-		g = LINK->LINK->act->gbase[LINK->LINK->act->curpage - 1];
+		g = outer->outer->act->gbase[outer->outer->act->curpage - 1];
 		while (g != NULL &&
 		       (g->sig == 0 || !gateinbox(mybox, g) ||
-			strcicmp(LINK->LINK->act->signaltab[g->sig - 1].name,
+			strcicmp(outer->outer->act->signaltab[g->sig - 1].name,
 				 l1->s) != 0))
 		    g = g->next;
 		if (g == NULL)
@@ -1610,7 +1610,7 @@ writefile(struct LOC_dologspc *LINK)
 		    sprintf(STR2,
 			    "Warning: Port %s does not appear in the circuit",
 			    l1->s);
-		    vmessage(STR2, LINK->LINK);
+		    vmessage(STR2, outer->outer);
 		}
 		l1 = l1->next;
 	    }
@@ -1618,12 +1618,12 @@ writefile(struct LOC_dologspc *LINK)
     }
     else
     {
-	g = LINK->LINK->act->gbase[LINK->LINK->act->curpage - 1];
+	g = outer->outer->act->gbase[outer->outer->act->curpage - 1];
 	while (g != NULL)
 	{
 	    if (gateinbox(mybox, g) && g->sig != 0)
 	    {
-		strcpy(w, LINK->LINK->act->signaltab[g->sig - 1].name);
+		strcpy(w, outer->outer->act->signaltab[g->sig - 1].name);
 		l1 = strlist_add(&ports, w);
 	    }
 	    g = g->next;
@@ -1639,7 +1639,7 @@ writefile(struct LOC_dologspc *LINK)
 		l1 = l1->next;
 	    }
 	    strsafeappend(s, ">");
-	    addlabel(s, LINK->LINK);
+	    addlabel(s, outer->outer);
 	}
     }
     if (!maincell)
@@ -1648,22 +1648,22 @@ writefile(struct LOC_dologspc *LINK)
     putc('c', LINK->outf);
     V.linelen = 1;
 */
-	fprintf(LINK->outf, ".SUBCKT");
-	V.linelen = 7;
-	writeword(cellname, &V);
+	fprintf(outer->outf, ".SUBCKT");
+	ctx.linelen = 7;
+	writeword(cellname, &ctx);
 	l1 = ports;
 	while (l1 != NULL)
 	{
-	    writeword(l1->s, &V);
+	    writeword(l1->s, &ctx);
 	    l1 = l1->next;
 	}
 	/*
     fprintf(LINK->outf, " ;\n");
 */
-	fprintf(LINK->outf, "\n");
+	fprintf(outer->outf, "\n");
     }
     havedone = NULL;
-    n = LINK->LINK->act->nbase;
+    n = outer->outer->act->nbase;
     while (n != NULL)
     {
 	if ((char *)n->temp != NULL &&
@@ -1678,7 +1678,7 @@ writefile(struct LOC_dologspc *LINK)
 	if (strlist_find_r(globals, l1->s) != NULL)
 	{
 	    sprintf(STR1, "Warning: Global node %s is not a port", l1->s);
-	    vmessage(STR1, LINK->LINK);
+	    vmessage(STR1, outer->outer);
 	}
 	/*
     else
@@ -1688,23 +1688,23 @@ writefile(struct LOC_dologspc *LINK)
     }
     strlist_empty(&havedone);
     j = 0;
-    g = LINK->LINK->act->gbase[LINK->LINK->act->curpage - 1];
+    g = outer->outer->act->gbase[outer->outer->act->curpage - 1];
     while (g != NULL)
     {
 	if (gateinbox(mybox, g) &&
 	    strlist_find_r(orphans, g->kind->name) != NULL)
 	{
 	    j++;
-	    fprintf(LINK->outf, "s %ld orphan%ld ;\n", default_size, j);
+	    fprintf(outer->outf, "s %ld orphan%ld ;\n", default_size, j);
 	}
 	g = g->next;
     }
 
     /* Write Voltage source for Vdd */
-    fprintf(LINK->outf, "V%d Vdd Gnd %g;\n", v_ctr, AnaVdd);
+    fprintf(outer->outf, "V%d Vdd Gnd %g;\n", v_ctr, AnaVdd);
     v_ctr++;
 
-    g = LINK->LINK->act->gbase[LINK->LINK->act->curpage - 1];
+    g = outer->outer->act->gbase[outer->outer->act->curpage - 1];
     while (g != NULL)
     {
 	if (gateinbox(mybox, g))
@@ -1734,15 +1734,15 @@ writefile(struct LOC_dologspc *LINK)
 			{
 			    sprintf(STR1, "Special TRANS \"%c\" is not A-Z",
 				    (char)t->strength);
-			    emessage(STR1, LINK->LINK);
-			    fprintf(LINK->outf, "* LOGSPC: %s\n", STR1);
+			    emessage(STR1, outer->outer);
+			    fprintf(outer->outf, "* LOGSPC: %s\n", STR1);
 			}
-			fprintf(LINK->outf, "%cs%ld", t->strength,
+			fprintf(outer->outf, "%cs%ld", t->strength,
 				s_ctr[t->strength - 65]);
 			pinCount = 0;
 			while (pinCount < g->kind->numpins)
 			{
-			    fprintf(LINK->outf, " %s",
+			    fprintf(outer->outf, " %s",
 				    (char *)g->pin[pinCount]->temp);
 			    pinCount++;
 			}
@@ -1754,35 +1754,35 @@ writefile(struct LOC_dologspc *LINK)
 				switch (g->kind->attr[attrCount].dtype)
 				{
 				    case 'I':
-					fprintf(LINK->outf, " %d",
+					fprintf(outer->outf, " %d",
 						g->attr[attrCount].i1);
 					break;
 				    case 'H':
-					fprintf(LINK->outf, " %x",
+					fprintf(outer->outf, " %x",
 						g->attr[attrCount].i1);
 					break;
 				    case 'R':
 				    case 'U':
 				    case 'F':
-					fprintf(LINK->outf, " %g",
+					fprintf(outer->outf, " %g",
 						g->attr[attrCount].r);
 					break;
 				    case 'C':
-					fprintf(LINK->outf, " %s",
+					fprintf(outer->outf, " %s",
 						g->attr[attrCount].c);
 					break;
 				    case 'A':
-					fprintf(LINK->outf, " %s",
+					fprintf(outer->outf, " %s",
 						g->kind->attr[attrCount].sp);
 					break;
 				    case 'B':
 					if (g->kind->attr[attrCount].prec == 2)
-					    fprintf(LINK->outf, " %s",
+					    fprintf(outer->outf, " %s",
 						    g->kind->attr[attrCount].b
 							    ? "True"
 							    : "False");
 					else
-					    fprintf(LINK->outf, " %s",
+					    fprintf(outer->outf, " %s",
 						    g->kind->attr[attrCount].b
 							    ? "Yes"
 							    : "No");
@@ -1805,43 +1805,43 @@ writefile(struct LOC_dologspc *LINK)
 					    na_slr = na_slr->next;
 					    strCount++;
 					}
-					fprintf(LINK->outf, " %s", STR1);
+					fprintf(outer->outf, " %s", STR1);
 					break;
 				}
 			    }
 			    attrCount++;
 			}
-			fprintf(LINK->outf, "\n");
+			fprintf(outer->outf, "\n");
 			s_ctr[t->strength - 65]++;
 			break;
 		    case 'f': /* primitive subcircuit with NBULK appendage */
-			fprintf(LINK->outf, "X%ld", x_ctr);
+			fprintf(outer->outf, "X%ld", x_ctr);
 			pinCount = 0;
 			while (pinCount < g->kind->numpins)
 			{
-			    fprintf(LINK->outf, " %s",
+			    fprintf(outer->outf, " %s",
 				    (char *)g->pin[pinCount]->temp);
 			    pinCount++;
 			}
-			fprintf(LINK->outf, " %s %s\n", nBulk,
+			fprintf(outer->outf, " %s %s\n", nBulk,
 				(char *)g->kind->name);
 			x_ctr++;
 			break;
 		    case 'g': /* primitive subcircuit with PBULK appendage */
-			fprintf(LINK->outf, "X%ld", x_ctr);
+			fprintf(outer->outf, "X%ld", x_ctr);
 			pinCount = 0;
 			while (pinCount < g->kind->numpins)
 			{
-			    fprintf(LINK->outf, " %s",
+			    fprintf(outer->outf, " %s",
 				    (char *)g->pin[pinCount]->temp);
 			    pinCount++;
 			}
-			fprintf(LINK->outf, " %s %s\n", pBulk,
+			fprintf(outer->outf, " %s %s\n", pBulk,
 				(char *)g->kind->name);
 			x_ctr++;
 			break;
 		    case 'a': /* 3-pin NPN bipolar with implicit 4th pin */
-			fprintf(LINK->outf, "Q%ld %s %s %s %s NPN1\n", npn_ctr,
+			fprintf(outer->outf, "Q%ld %s %s %s %s NPN1\n", npn_ctr,
 				(char *)g->pin[1]->temp, /* collector */
 				(char *)g->pin[0]->temp, /* base */
 				(char *)g->pin[2]->temp, /* emitter */
@@ -1849,7 +1849,7 @@ writefile(struct LOC_dologspc *LINK)
 			npn_ctr++;
 			break;
 		    case 'b': /* 3-pin PNP bipolar with implicit 4th pin */
-			fprintf(LINK->outf, "Q%ld %s %s %s %s PNP1\n", pnp_ctr,
+			fprintf(outer->outf, "Q%ld %s %s %s %s PNP1\n", pnp_ctr,
 				(char *)g->pin[1]->temp, /* collector */
 				(char *)g->pin[0]->temp, /* base */
 				(char *)g->pin[2]->temp, /* emitter */
@@ -1857,123 +1857,123 @@ writefile(struct LOC_dologspc *LINK)
 			pnp_ctr++;
 			break;
 		    case 'e': /* 2-pin diode */
-			fprintf(LINK->outf, "D%ld %s %s DIODE1\n", d_ctr,
+			fprintf(outer->outf, "D%ld %s %s DIODE1\n", d_ctr,
 				(char *)g->pin[0]->temp,  /* positive node */
 				(char *)g->pin[1]->temp); /* negative node */
 			d_ctr++;
 			break;
 		    case 'p': /* 3-pin PFET with implicit 4th pin and geometry */
-			fprintf(LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
+			fprintf(outer->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
 				(char *)g->pin[2]->temp, /* p-source */
 				(char *)g->pin[0]->temp, /* gate */
 				(char *)g->pin[1]->temp, /* p-drain */
 				nBulk);                  /* n-bulk */
 			m_ctr++;
-			fprintf(LINK->outf, "L=%gUM W=%gUM\n", default_L,
+			fprintf(outer->outf, "L=%gUM W=%gUM\n", default_L,
 				g->attr[N_Ratio - 1].r * default_L);
 			break;
 		    case 'j': /* 3-pin PFET7T */
-			fprintf(LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
+			fprintf(outer->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
 				(char *)g->pin[2]->temp, /* p-source */
 				(char *)g->pin[0]->temp, /* gate */
 				(char *)g->pin[1]->temp, /* p-drain */
 				nBulk);                  /* n-bulk */
 			m_ctr++;
-			fprintf(LINK->outf, "L=%gUM W=%gUM\n",
+			fprintf(outer->outf, "L=%gUM W=%gUM\n",
 				lambda * g->attr[10].r, lambda * g->attr[9].r);
 			break;
 		    case 'n': /* 3-pin NFET with implicit 4th pin and geometry */
-			fprintf(LINK->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr,
+			fprintf(outer->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr,
 				(char *)g->pin[1]->temp, /* n-source */
 				(char *)g->pin[0]->temp, /* gate */
 				(char *)g->pin[2]->temp, /* n-drain */
 				pBulk);                  /* p-bulk */
 			m_ctr++;
-			fprintf(LINK->outf, "L=%gUM W=%gUM\n", default_L,
+			fprintf(outer->outf, "L=%gUM W=%gUM\n", default_L,
 				g->attr[N_Ratio - 1].r * default_L);
 			break;
 		    case 'i': /* 3-pin NFET7T */
-			fprintf(LINK->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr,
+			fprintf(outer->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr,
 				(char *)g->pin[1]->temp, /* n-source */
 				(char *)g->pin[0]->temp, /* gate */
 				(char *)g->pin[2]->temp, /* n-drain */
 				pBulk);                  /* p-bulk */
 			m_ctr++;
-			fprintf(LINK->outf, "L=%gUM W=%gUM\n",
+			fprintf(outer->outf, "L=%gUM W=%gUM\n",
 				lambda * g->attr[10].r, lambda * g->attr[9].r);
 			break;
 		    case 'x': /* 4-pin NFET with explicit geometry (NSPC1) */
 			for (split = 1; split <= (long)g->attr[N_Number - 1].r;
 			     split++)
 			{
-			    fprintf(LINK->outf, "M%ld %s %s %s %s NMOS1 ",
+			    fprintf(outer->outf, "M%ld %s %s %s %s NMOS1 ",
 				    m_ctr,
 				    (char *)g->pin[1]->temp,  /* n-source */
 				    (char *)g->pin[0]->temp,  /* gate */
 				    (char *)g->pin[2]->temp,  /* n-drain */
 				    (char *)g->pin[3]->temp); /* p-bulk */
 			    m_ctr++;
-			    fprintf(LINK->outf, "L=%gUM W=%gUM\n",
+			    fprintf(outer->outf, "L=%gUM W=%gUM\n",
 				    g->attr[N_L - 1].r,
 				    g->attr[N_W - 1].r /
 					    g->attr[N_Number - 1].r);
 			}
 			break;
 		    case 'k': /* 4-pin NFET7F */
-			fprintf(LINK->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr,
+			fprintf(outer->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr,
 				(char *)g->pin[1]->temp,  /* n-source */
 				(char *)g->pin[0]->temp,  /* gate */
 				(char *)g->pin[2]->temp,  /* n-drain */
 				(char *)g->pin[3]->temp); /* p-bulk */
 			m_ctr++;
-			fprintf(LINK->outf, "L=%gUM W=%gUM\n",
+			fprintf(outer->outf, "L=%gUM W=%gUM\n",
 				lambda * g->attr[13].r, lambda * g->attr[12].r);
 			break;
 		    case 'y': /* 4-pin PFET with explicit geometry (PSPC1) */
 			for (split = 1; split <= (long)g->attr[N_Number - 1].r;
 			     split++)
 			{
-			    fprintf(LINK->outf, "M%ld %s %s %s %s PMOS1 ",
+			    fprintf(outer->outf, "M%ld %s %s %s %s PMOS1 ",
 				    m_ctr,
 				    (char *)g->pin[2]->temp,  /* p-source */
 				    (char *)g->pin[0]->temp,  /* gate */
 				    (char *)g->pin[1]->temp,  /* p-drain */
 				    (char *)g->pin[3]->temp); /* n-bulk */
 			    m_ctr++;
-			    fprintf(LINK->outf, "L=%gUM W=%gUM\n",
+			    fprintf(outer->outf, "L=%gUM W=%gUM\n",
 				    g->attr[N_L - 1].r,
 				    g->attr[N_W - 1].r /
 					    g->attr[N_Number - 1].r);
 			}
 			break;
 		    case 'l': /* 4-pin PFET7F */
-			fprintf(LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
+			fprintf(outer->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
 				(char *)g->pin[2]->temp,  /* p-source */
 				(char *)g->pin[0]->temp,  /* gate */
 				(char *)g->pin[1]->temp,  /* p-drain */
 				(char *)g->pin[3]->temp); /* n-bulk */
 			m_ctr++;
-			fprintf(LINK->outf, "L=%gUM W=%gUM\n",
+			fprintf(outer->outf, "L=%gUM W=%gUM\n",
 				lambda * g->attr[13].r, lambda * g->attr[12].r);
 			break;
 		    case 'z': /* 4-pin PFET with implicit geometry */
-			fprintf(LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
+			fprintf(outer->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
 				(char *)g->pin[2]->temp,  /* p-source */
 				(char *)g->pin[0]->temp,  /* gate */
 				(char *)g->pin[1]->temp,  /* p-drain */
 				(char *)g->pin[3]->temp); /* n-bulk */
 			m_ctr++;
-			fprintf(LINK->outf, "L=%gUM W=%gUM\n", default_L,
+			fprintf(outer->outf, "L=%gUM W=%gUM\n", default_L,
 				g->attr[N_Ratio_6 - 1].r * default_L);
 			break;
 		    case 'r': /* 2-pin floating resistor */
-			fprintf(LINK->outf, "R%ld %s %s %g\n", r_ctr,
+			fprintf(outer->outf, "R%ld %s %s %g\n", r_ctr,
 				(char *)g->pin[0]->temp,
 				(char *)g->pin[1]->temp, g->attr[N_Res - 1].r);
 			r_ctr++;
 			break;
 		    case 'c': /* 2-pin floating capacitor */
-			fprintf(LINK->outf, "C%ld %s %s %g\n", c_ctr,
+			fprintf(outer->outf, "C%ld %s %s %g\n", c_ctr,
 				(char *)g->pin[0]->temp,
 				(char *)g->pin[1]->temp, g->attr[N_Cap - 1].r);
 			c_ctr++;
@@ -1982,14 +1982,14 @@ writefile(struct LOC_dologspc *LINK)
 			switch (g->attr[N_Type - 1].nv)
 			{
 			    case 0: /* dc mode */
-				fprintf(LINK->outf, "I%ld %s %s %g\n", i_ctr,
+				fprintf(outer->outf, "I%ld %s %s %g\n", i_ctr,
 					(char *)g->pin[0]->temp,
 					(char *)g->pin[1]->temp,
 					g->attr[N_Dc - 1].r);
 				i_ctr++;
 				break;
 			    case 1:
-				fprintf(LINK->outf,
+				fprintf(outer->outf,
 					"I%ld %s %s PULSE (%g %g %g %g %g %g "
 					"%g)\n",
 					i_ctr, (char *)g->pin[0]->temp,
@@ -2004,7 +2004,7 @@ writefile(struct LOC_dologspc *LINK)
 				i_ctr++;
 				break;
 			    case 2:
-				fprintf(LINK->outf,
+				fprintf(outer->outf,
 					"I%ld %s %s SIN (%g %g %g %g 0.0 %g)\n",
 					i_ctr, (char *)g->pin[0]->temp,
 					(char *)g->pin[1]->temp,
@@ -2021,20 +2021,20 @@ writefile(struct LOC_dologspc *LINK)
 			switch (g->attr[N_Type - 1].nv)
 			{
 			    case 0: /* dc mode */
-				fprintf(LINK->outf, "R%ld %s vNode%ld %g\n",
+				fprintf(outer->outf, "R%ld %s vNode%ld %g\n",
 					r_ctr, (char *)g->pin[0]->temp, v_ctr,
 					g->attr[N_VRes - 1].r);
-				fprintf(LINK->outf, "V%ld vNode%ld %s %g\n",
+				fprintf(outer->outf, "V%ld vNode%ld %s %g\n",
 					v_ctr, v_ctr, (char *)g->pin[1]->temp,
 					g->attr[N_Dc - 1].r);
 				r_ctr++;
 				v_ctr++;
 				break;
 			    case 1:
-				fprintf(LINK->outf, "R%ld %s vNode%ld %g\n",
+				fprintf(outer->outf, "R%ld %s vNode%ld %g\n",
 					r_ctr, (char *)g->pin[0]->temp, v_ctr,
 					g->attr[N_VRes - 1].r);
-				fprintf(LINK->outf,
+				fprintf(outer->outf,
 					"V%ld vNode%ld %s PULSE (%g %g %g %g "
 					"%g %g %g)\n",
 					v_ctr, v_ctr, (char *)g->pin[1]->temp,
@@ -2049,10 +2049,10 @@ writefile(struct LOC_dologspc *LINK)
 				r_ctr++;
 				break;
 			    case 2:
-				fprintf(LINK->outf, "R%ld %s vNode%ld %g\n",
+				fprintf(outer->outf, "R%ld %s vNode%ld %g\n",
 					r_ctr, (char *)g->pin[0]->temp, v_ctr,
 					g->attr[N_VRes - 1].r);
-				fprintf(LINK->outf,
+				fprintf(outer->outf,
 					"V%ld vNode%ld %s SIN (%g %g %g %g 0.0 "
 					"%g)\n",
 					v_ctr, v_ctr, (char *)g->pin[1]->temp,
@@ -2069,7 +2069,7 @@ writefile(struct LOC_dologspc *LINK)
 		    default:
 			sprintf(STR1, "The device type %c is unknown",
 				tolower(t->kind));
-			emessage(STR1, LINK->LINK);
+			emessage(STR1, outer->outer);
 			break;
 		}
 
@@ -2080,10 +2080,11 @@ writefile(struct LOC_dologspc *LINK)
 		c = c->next;
 	    if (c != NULL && !handled)
 	    {
-		sprintf(STR1, "X%ld", x_ctr);    /* Here we write all subckts */
-		fprintf(LINK->outf, "%s", STR1); /* within main cell defn.    */
+		sprintf(STR1, "X%ld", x_ctr); /* Here we write all subckts */
+		fprintf(outer->outf, "%s",
+			STR1); /* within main cell defn.    */
 		x_ctr++;
-		V.linelen = strlen(STR1);
+		ctx.linelen = strlen(STR1);
 		portlist = (log_nrec **)Malloc(g->kind->numpins *
 					       sizeof(log_nrec *));
 		pnumlist = NULL;
@@ -2106,35 +2107,37 @@ writefile(struct LOC_dologspc *LINK)
 					"Internal error: node on %s was never "
 					"named",
 					(char *)g->temp);
-				emessage(STR1, LINK->LINK);
+				emessage(STR1, outer->outer);
 			    }
 			    else
 			    {
-				writeword((char *)portlist[i - 1]->temp, &V);
+				writeword((char *)portlist[i - 1]->temp, &ctx);
 			    }
 			}
 		    }
 		    else
 		    {
 			j = 1;
-			while (j <= LINK->LINK->act->lastsignal &&
-			       (LINK->LINK->act->signaltab[j - 1].name ==
+			while (j <= outer->outer->act->lastsignal &&
+			       (outer->outer->act->signaltab[j - 1].name ==
 					NULL ||
-				strcicmp(LINK->LINK->act->signaltab[j - 1].name,
+				strcicmp(outer->outer->act->signaltab[j - 1]
+						 .name,
 					 l1->s) != 0))
 			    j++;
 
-			if (j <= LINK->LINK->act->lastsignal &&
-			    (char *)LINK->LINK->act->signaltab[j - 1]
+			if (j <= outer->outer->act->lastsignal &&
+			    (char *)outer->outer->act->signaltab[j - 1]
 					    .np->temp != NULL)
 			{
-			    writeword((char *)LINK->LINK->act->signaltab[j - 1]
-					      .np->temp,
-				      &V);
+			    writeword(
+				    (char *)outer->outer->act->signaltab[j - 1]
+					    .np->temp,
+				    &ctx);
 			}
 			else
 			{
-			    writeword(l1->s, &V);
+			    writeword(l1->s, &ctx);
 			}
 
 			if (strlist_cifind(ports, l1->s) == NULL)
@@ -2143,15 +2146,15 @@ writefile(struct LOC_dologspc *LINK)
 				    "Global signal %s is missing from the port "
 				    "list",
 				    l1->s);
-			    emessage(STR2, LINK->LINK);
+			    emessage(STR2, outer->outer);
 			}
 		    }
 		    l1 = l1->next;
 		}
 		Free(portlist);
 		Free(pnumlist);
-		writeword(c->cname, &V);
-		fprintf(LINK->outf, "\n");
+		writeword(c->cname, &ctx);
+		fprintf(outer->outf, "\n");
 		if (!c->complain1 && i != lastw)
 		{
 		    if (isinstgate(g))
@@ -2160,13 +2163,13 @@ writefile(struct LOC_dologspc *LINK)
 			{
 			    sprintf(STR3, "Too few connections in cell %s",
 				    c->cname);
-			    emessage(STR3, LINK->LINK);
+			    emessage(STR3, outer->outer);
 			}
 			else
 			{
 			    sprintf(STR4, "Too many connections in cell %s",
 				    c->cname);
-			    emessage(STR4, LINK->LINK);
+			    emessage(STR4, outer->outer);
 			}
 		    }
 		    else
@@ -2176,13 +2179,13 @@ writefile(struct LOC_dologspc *LINK)
 			{
 			    sprintf(STR4, "More ports than pins in cell %s",
 				    c->cname);
-			    emessage(STR4, LINK->LINK);
+			    emessage(STR4, outer->outer);
 			}
 			else
 			{
 			    sprintf(STR4, "More pins than ports in cell %s",
 				    c->cname);
-			    emessage(STR4, LINK->LINK);
+			    emessage(STR4, outer->outer);
 			}
 		    }
 		}
@@ -2210,27 +2213,27 @@ writefile(struct LOC_dologspc *LINK)
 	fprintf(LINK->outf, " ;\n");
 */
 		sprintf(STR1, "X%ld", x_ctr);
-		fprintf(LINK->outf, "%s", STR1); /* primitive subcircuits */
+		fprintf(outer->outf, "%s", STR1); /* primitive subcircuits */
 		x_ctr++;
-		V.linelen = strlen(STR1);
+		ctx.linelen = strlen(STR1);
 		FORLIM = g->kind->numpins;
 		for (i = 0; i < FORLIM; i++)
-		    writeword((char *)g->pin[i]->temp, &V);
-		writeword(s, &V);
-		fprintf(LINK->outf, "\n");
+		    writeword((char *)g->pin[i]->temp, &ctx);
+		writeword(s, &ctx);
+		fprintf(outer->outf, "\n");
 		handled = true;
 	    }
-	    LINK->LINK->act->actfile = &LINK->outf;
-	    LINK->LINK->act->actstrlist = globals;
-	    LINK->LINK->act->actflag = handled;
-	    (*LINK->LINK->act->hook2->send_gengate)(g, "LOGSPC");
-	    if (LINK->LINK->act->actflag)
+	    outer->outer->act->actfile = &outer->outf;
+	    outer->outer->act->actstrlist = globals;
+	    outer->outer->act->actflag = handled;
+	    (*outer->outer->act->hook2->send_gengate)(g, "LOGSPC");
+	    if (outer->outer->act->actflag)
 		handled = true;
 	    if (!handled && strlist_find(wignlist, ginstname) == NULL)
 	    {
 		l1 = strlist_add(&wignlist, ginstname);
 		sprintf(STR1, "Warning: Gate %s was ignored", ginstname);
-		vmessage(STR1, LINK->LINK);
+		vmessage(STR1, outer->outer);
 	    }
 	}
 	g = g->next;
@@ -2238,23 +2241,23 @@ writefile(struct LOC_dologspc *LINK)
     if (!(topness == top_yes || topness == top_maybe && autotop) || maincell)
 	return;
 
-    fprintf(LINK->outf, ".ENDS %s\n\n", cellname);
+    fprintf(outer->outf, ".ENDS %s\n\n", cellname);
     i = 0;
     l1 = ports;
     /***************************************************/
     x_ctr = 1;
     sprintf(STR1, "X%ld", x_ctr); /* Instance main cell defn. */
-    fprintf(LINK->outf, "%s", STR1);
+    fprintf(outer->outf, "%s", STR1);
     x_ctr++;
-    V.linelen = strlen(STR1);
+    ctx.linelen = strlen(STR1);
     l1 = ports; /* from "<port: asdf>" command */
     while (l1 != NULL)
     {
-	writeword(l1->s, &V);
+	writeword(l1->s, &ctx);
 	l1 = l1->next;
     }
-    writeword(cellname, &V);
-    fprintf(LINK->outf, "\n");
+    writeword(cellname, &ctx);
+    fprintf(outer->outf, "\n");
 }
 
 
@@ -2265,7 +2268,7 @@ writefile(struct LOC_dologspc *LINK)
  */
 
 static void
-showports(struct LOC_dologspc *LINK)
+showports(struct dologspc_ctx *ctx)
 {
     char buf[256];
     na_strlist *l1;
@@ -2279,7 +2282,7 @@ showports(struct LOC_dologspc *LINK)
 	strsafeappend(buf, STR1);
 	l1 = l1->next;
     }
-    vmessage(buf, LINK->LINK);
+    vmessage(buf, ctx->outer);
 }
 
 
@@ -2290,9 +2293,9 @@ showports(struct LOC_dologspc *LINK)
  */
 
 static void
-dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
+dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 {
-    struct LOC_dologspc V;
+    struct dologspc_ctx ctx;
     char args[256];
     na_strlist *l1, *defndir, *argslist, *libpath;
     FILE *incfp;
@@ -2310,12 +2313,12 @@ dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
     for (s_ctr_index = 0; s_ctr_index < 26; s_ctr_index++)
 	s_ctr[s_ctr_index] = 1;
 
-    V.LINK = LINK;
+    ctx.outer = outer;
     strcpy(args, args_);
-    V.outf = NULL;
+    ctx.outf = NULL;
     argslist = NULL;
-    readstrlistr(args, &argslist, true, LINK);
-    defndir = mydefndirectory((int)LINK->act->curpage, LINK);
+    readstrlistr(args, &argslist, true, outer);
+    defndir = mydefndirectory((int)outer->act->curpage, outer);
     while (defndir != NULL)
     {
 	l1 = strlist_find_r(argslist, defndir->s);
@@ -2323,29 +2326,29 @@ dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
 	{
 	    if (l1 != NULL)
 		strdispose((char **)((char **)(&l1->value)));
-	    prolog(defndir->s, (log_brec *)defndir->value, LINK);
+	    prolog(defndir->s, (log_brec *)defndir->value, outer);
 	    autotop = false;
 	    if (*filename == '\0' && strcmp(cellname, main_name))
 	    {
 		sprintf(filename, "%s.spc", cellname);
 		sprintf(STR2, "<file: %s>", filename);
-		addlabel(STR2, LINK);
+		addlabel(STR2, outer);
 	    }
 	    if (*filename == '\0' || filename[0] == '(')
 	    {
 		if (!strcmp(cellname, main_name))
 		{
-		    emessage("No cell or file name!", LINK);
+		    emessage("No cell or file name!", outer);
 		    vmessage("To create a top-level SPC file, fill in the "
 			     "<file> command below;",
-			     LINK);
+			     outer);
 		    vmessage("To create an SPC cell, make a label of the form: "
 			     " \"cellname\"",
-			     LINK);
+			     outer);
 		    vmessage("   (If you delete the <file> label, LOGSPC will "
 			     "use cellname.SPC)",
-			     LINK);
-		    addbogusname("file", "file name", LINK);
+			     outer);
+		    addbogusname("file", "file name", outer);
 		}
 		else
 		{
@@ -2353,30 +2356,30 @@ dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
 			    "Please fill in the <file> label, or delete it to "
 			    "use the default of %s.spc",
 			    cellname);
-		    vmessage(STR1, LINK);
+		    vmessage(STR1, outer);
 		}
 	    }
 	    else if (strciends(filename, ".LGF"))
-		emessage("Output file should be .SPC, not .LGF", LINK);
+		emessage("Output file should be .SPC, not .LGF", outer);
 	    else
 	    {
 		newci_fixfname(filename, "spc", "");
 		if (maincell)
 		{
 		    sprintf(STR1, "Writing top-level file %s", filename);
-		    vmessage(STR1, LINK);
+		    vmessage(STR1, outer);
 		}
 		else
 		{
 		    sprintf(STR1, "Writing cell %s to file %s", cellname,
 			    filename);
-		    vmessage(STR1, LINK);
+		    vmessage(STR1, outer);
 		}
-		if (V.outf != NULL)
-		    V.outf = freopen(filename, "w", V.outf);
+		if (ctx.outf != NULL)
+		    ctx.outf = freopen(filename, "w", ctx.outf);
 		else
-		    V.outf = fopen(filename, "w");
-		if (V.outf == NULL)
+		    ctx.outf = fopen(filename, "w");
+		if (ctx.outf == NULL)
 		    _EscIO(FileNotFound);
 
 		/* PRE goes here */
@@ -2391,7 +2394,7 @@ dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
             fprintf(V.outf, "* LOGSPC pre-include from file %s\n", STR1);
 */
 			while (fgets(STR2, 256, incfp))
-			    fputs(STR2, V.outf);
+			    fputs(STR2, ctx.outf);
 			fclose(incfp);
 		    }
 		    else
@@ -2410,8 +2413,8 @@ dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
 	        fprintf(V.outf, "* LOGSPC pre-include from file %s\n", STR1);
 */
 				while (fgets(STR2, 256, incfp))
-				    fputs(STR2, V.outf);
-				fprintf(V.outf, "\n");
+				    fputs(STR2, ctx.outf);
+				fprintf(ctx.outf, "\n");
 				fclose(incfp);
 				break;
 			    }
@@ -2422,31 +2425,32 @@ dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
 			    sprintf(STR1,
 				    "Warning: Cannot find PRE-file \"%s\"",
 				    pre_file);
-			    vmessage(STR1, LINK);
+			    vmessage(STR1, outer);
 			}
 		    }
 		}
 
-		fprintf(V.outf, "* LOGSPC Version %s\n", LOGSPC_VERSION);
-		fprintf(V.outf, "* LOGSPC output to file %s on %s \n\n",
+		fprintf(ctx.outf, "* LOGSPC Version %s\n", LOGSPC_VERSION);
+		fprintf(ctx.outf, "* LOGSPC output to file %s on %s \n\n",
 			filename, strdate(STR3, ""));
 
-		readcells(&V);
+		readcells(&ctx);
 		if (gtempl != NULL)
-		    showports(&V);
+		    showports(&ctx);
 
-		writefile(&V);
-		if (LINK->errflag)
+		writefile(&ctx);
+		if (outer->errflag)
 		{
 		    vmessage("Warning: Output file may be bad or incomplete",
-			     LINK);
-		    fprintf(V.outf, "\n* LOGSPC errors occurred while writing "
-				    "this file\n\n");
-		    LINK->errflag = false;
+			     outer);
+		    fprintf(ctx.outf,
+			    "\n* LOGSPC errors occurred while writing "
+			    "this file\n\n");
+		    outer->errflag = false;
 		}
 
 		/* End of extraction */
-		fprintf(V.outf, "\n* LOGSPC end %s\n", filename);
+		fprintf(ctx.outf, "\n* LOGSPC end %s\n", filename);
 
 		/* POST goes here */
 		if (strcmp(post_file, ""))
@@ -2460,7 +2464,7 @@ dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
             fprintf(V.outf, "\n* LOGSPC post-include from file %s\n", STR1);
 */
 			while (fgets(STR2, 256, incfp))
-			    fputs(STR2, V.outf);
+			    fputs(STR2, ctx.outf);
 			fclose(incfp);
 		    }
 		    else
@@ -2479,7 +2483,7 @@ dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
 	        fprintf(V.outf,"\n* LOGSPC post-include from file %s\n", STR1);
 */
 				while (fgets(STR2, 256, incfp))
-				    fputs(STR2, V.outf);
+				    fputs(STR2, ctx.outf);
 				fclose(incfp);
 				break;
 			    }
@@ -2490,17 +2494,17 @@ dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
 			    sprintf(STR1,
 				    "Warning: Cannot find POST-file \"%s\"",
 				    post_file);
-			    vmessage(STR1, LINK);
+			    vmessage(STR1, outer);
 			}
 		    }
 		}
 
-		if (V.outf != NULL)
-		    fclose(V.outf);
-		V.outf = NULL;
-		vmessage("Done.", LINK);
+		if (ctx.outf != NULL)
+		    fclose(ctx.outf);
+		ctx.outf = NULL;
+		vmessage("Done.", outer);
 	    }
-	    epilog(LINK);
+	    epilog(outer);
 	}
 	strlist_delete(&defndir, defndir);
     }
@@ -2510,14 +2514,14 @@ dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
 	if ((char *)l1->value != NULL)
 	{
 	    sprintf(STR2, "Unable to find cell %s", (char *)l1->value);
-	    message(STR2, LINK);
+	    message(STR2, outer);
 	    strdispose((char **)((char **)(&l1->value)));
 	}
 	l1 = l1->next;
     }
     strlist_empty(&argslist);
-    if (V.outf != NULL)
-	fclose(V.outf);
+    if (ctx.outf != NULL)
+	fclose(ctx.outf);
 }
 
 
@@ -2528,7 +2532,7 @@ dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-probecommand(struct LOC_Log_logspc_proc *LINK)
+probecommand(struct Log_logspc_proc_ctx *ctx)
 {
     na_strlist *defndir, *l1, *curdef;
     boolean exitflag, boxed;
@@ -2538,8 +2542,8 @@ probecommand(struct LOC_Log_logspc_proc *LINK)
     log_brec *curbox;
     long i, xpos, ypos, FORLIM;
 
-    (*LINK->act->hook.clearfunc)();
-    defndir = mydefndirectory((int)LINK->act->curpage, LINK);
+    (*ctx->act->hook.clearfunc)();
+    defndir = mydefndirectory((int)ctx->act->curpage, ctx);
     curdef = NULL;
     curbox = NULL;
     if (defndir != NULL)
@@ -2548,9 +2552,9 @@ probecommand(struct LOC_Log_logspc_proc *LINK)
 	if (!boxed)
 	{
 	    curdef = defndir;
-	    prolog(curdef->s, NULL, LINK);
+	    prolog(curdef->s, NULL, ctx);
 	}
-	(*LINK->act->hook.beginbottom)();
+	(*ctx->act->hook.beginbottom)();
 	m_alpha_on();
 	printf("Move to a gate/node to see its name; press left button to "
 	       "finish.\n");
@@ -2561,52 +2565,52 @@ probecommand(struct LOC_Log_logspc_proc *LINK)
 	rednode = NULL;
 	do
 	{
-	    (*LINK->act->hook.pass)();
-	    (*LINK->act->hook.pen)();
-	    (*LINK->act->hook.trykbd)();
-	    if (!strcmp(LINK->act->func, "REFR"))
+	    (*ctx->act->hook.pass)();
+	    (*ctx->act->hook.pen)();
+	    (*ctx->act->hook.trykbd)();
+	    if (!strcmp(ctx->act->func, "REFR"))
 	    {
 		redgate = NULL;
 		rednode = NULL;
-		(*LINK->act->hook.scroll)();
+		(*ctx->act->hook.scroll)();
 	    }
 	    m_alpha_on();
 	    probegate = NULL;
 	    probenode = NULL;
-	    if (LINK->act->t.near_)
+	    if (ctx->act->t.near_)
 	    {
 		if (curdef == NULL ||
-		    !pointinbox(curbox, LINK->act->gridx, LINK->act->gridy))
+		    !pointinbox(curbox, ctx->act->gridx, ctx->act->gridy))
 		{
 		    if (curdef != NULL)
-			epilog(LINK);
+			epilog(ctx);
 		    l1 = defndir;
 		    while (l1 != NULL &&
-			   !pointinbox((log_brec *)l1->value, LINK->act->gridx,
-				       LINK->act->gridy))
+			   !pointinbox((log_brec *)l1->value, ctx->act->gridx,
+				       ctx->act->gridy))
 			l1 = l1->next;
 		    curdef = l1;
 		    if (curdef != NULL)
 		    {
 			curbox = (log_brec *)curdef->value;
-			prolog(curdef->s, curbox, LINK);
+			prolog(curdef->s, curbox, ctx);
 		    }
 		    else
 			curbox = NULL;
 		}
 		if (curdef != NULL)
 		{
-		    (*LINK->act->hook.findobject)(LINK->act->gridx,
-						  LINK->act->gridy);
-		    (*LINK->act->hook.findwire)(LINK->act->gridx,
-						LINK->act->gridy);
-		    if (LINK->act->nearhw != NULL)
-			probenode = LINK->act->nearhw->node;
-		    else if (LINK->act->nearvw != NULL)
-			probenode = LINK->act->nearvw->node;
-		    if (LINK->act->neargate != NULL)
-			probegate = LINK->act->neargate;
-		    g = LINK->act->gbase[LINK->act->curpage - 1];
+		    (*ctx->act->hook.findobject)(ctx->act->gridx,
+						 ctx->act->gridy);
+		    (*ctx->act->hook.findwire)(ctx->act->gridx,
+					       ctx->act->gridy);
+		    if (ctx->act->nearhw != NULL)
+			probenode = ctx->act->nearhw->node;
+		    else if (ctx->act->nearvw != NULL)
+			probenode = ctx->act->nearvw->node;
+		    if (ctx->act->neargate != NULL)
+			probegate = ctx->act->neargate;
+		    g = ctx->act->gbase[ctx->act->curpage - 1];
 		    while (g != NULL && probenode == NULL)
 		    {
 			if (gateinbox(mybox, g))
@@ -2614,8 +2618,8 @@ probecommand(struct LOC_Log_logspc_proc *LINK)
 			    FORLIM = g->kind->numpins;
 			    for (i = 0; i < FORLIM; i++)
 			    {
-				if (g->pinpos[i].x == LINK->act->gridx &&
-				    g->pinpos[i].y == LINK->act->gridy)
+				if (g->pinpos[i].x == ctx->act->gridx &&
+				    g->pinpos[i].y == ctx->act->gridy)
 				    probenode = g->pin[i];
 			    }
 			}
@@ -2625,23 +2629,23 @@ probecommand(struct LOC_Log_logspc_proc *LINK)
 	    }
 	    if (probegate != redgate)
 	    {
-		(*LINK->act->hook.clip)();
+		(*ctx->act->hook.clip)();
 		if (redgate != NULL)
-		    (*LINK->act->hook.drawgate)(redgate);
+		    (*ctx->act->hook.drawgate)(redgate);
 		if (probegate != NULL)
-		    (*LINK->act->hook.gdrawgate)(probegate->x, probegate->y,
-						 probegate->g, identifycolor);
-		(*LINK->act->hook.noclip)();
+		    (*ctx->act->hook.gdrawgate)(probegate->x, probegate->y,
+						probegate->g, identifycolor);
+		(*ctx->act->hook.noclip)();
 		redgate = probegate;
 	    }
 	    if (probenode != rednode)
 	    {
-		(*LINK->act->hook.clip)();
+		(*ctx->act->hook.clip)();
 		if (rednode != NULL)
-		    (*LINK->act->hook.drawnode)(rednode, -1);
+		    (*ctx->act->hook.drawnode)(rednode, -1);
 		if (probenode != NULL)
-		    (*LINK->act->hook.drawnode)(probenode, identifycolor);
-		(*LINK->act->hook.noclip)();
+		    (*ctx->act->hook.drawnode)(probenode, identifycolor);
+		(*ctx->act->hook.noclip)();
 		rednode = probenode;
 	    }
 	    strcpy(obuf, buf);
@@ -2685,10 +2689,10 @@ probecommand(struct LOC_Log_logspc_proc *LINK)
 		nc_gotoXY((int)xpos, (int)ypos);
 		fputs(buf, stdout);
 	    }
-	} while (!(*LINK->act->func != '\0' || LINK->act->t.dn));
-	(*LINK->act->hook.endbottom)();
+	} while (!(*ctx->act->func != '\0' || ctx->act->t.dn));
+	(*ctx->act->hook.endbottom)();
 	if (curdef != NULL)
-	    epilog(LINK);
+	    epilog(ctx);
     }
     strlist_empty(&defndir);
 }
@@ -2701,7 +2705,7 @@ probecommand(struct LOC_Log_logspc_proc *LINK)
  */
 
 static void
-identifycommand(char *args_, struct LOC_Log_logspc_proc *LINK)
+identifycommand(char *args_, struct Log_logspc_proc_ctx *ctx)
 {
     char args[256];
     na_strlist *defndir, *arglist, *argl;
@@ -2712,24 +2716,24 @@ identifycommand(char *args_, struct LOC_Log_logspc_proc *LINK)
     char STR1[256];
 
     strcpy(args, args_);
-    (*LINK->act->hook.clearfunc)();
-    defndir = mydefndirectory((int)LINK->act->curpage, LINK);
+    (*ctx->act->hook.clearfunc)();
+    defndir = mydefndirectory((int)ctx->act->curpage, ctx);
     first = true;
     arglist = NULL;
     do
     {
-	getword(args, buf, LINK);
+	getword(args, buf, ctx);
 	if (*buf != '\0')
 	    argl = strlist_append(&arglist, buf);
     } while (*buf != '\0');
     while (defndir != NULL)
     {
-	prolog(defndir->s, (log_brec *)defndir->value, LINK);
+	prolog(defndir->s, (log_brec *)defndir->value, ctx);
 	argl = arglist;
 	while (argl != NULL)
 	{
 	    strcpy(buf, argl->s);
-	    g = LINK->act->gbase[LINK->act->curpage - 1];
+	    g = ctx->act->gbase[ctx->act->curpage - 1];
 	    while (g != NULL &&
 		   (!gateinbox(mybox, g) || (char *)g->temp == NULL ||
 		    strcicmp((char *)g->temp, buf) != 0))
@@ -2737,31 +2741,31 @@ identifycommand(char *args_, struct LOC_Log_logspc_proc *LINK)
 	    if (g != NULL)
 	    {
 		sprintf(STR1, "Identifying gate %s", (char *)g->temp);
-		vmessage(STR1, LINK);
+		vmessage(STR1, ctx);
 		argl->value = (na_long)1;
-		(*LINK->act->hook.clip)();
-		(*LINK->act->hook.gdrawgate)(g->x, g->y, g->g, identifycolor);
-		(*LINK->act->hook.noclip)();
+		(*ctx->act->hook.clip)();
+		(*ctx->act->hook.gdrawgate)(g->x, g->y, g->g, identifycolor);
+		(*ctx->act->hook.noclip)();
 	    }
 	    else
 	    {
-		n = LINK->act->nbase;
+		n = ctx->act->nbase;
 		while (n != NULL && ((char *)n->temp == NULL ||
 				     strcicmp((char *)n->temp, buf) != 0))
 		    n = n->next;
 		if (n != NULL)
 		{
 		    sprintf(STR1, "Identifying node %s", (char *)n->temp);
-		    vmessage(STR1, LINK);
+		    vmessage(STR1, ctx);
 		    argl->value = (na_long)1;
-		    (*LINK->act->hook.clip)();
-		    (*LINK->act->hook.drawnode)(n, identifycolor);
-		    (*LINK->act->hook.noclip)();
+		    (*ctx->act->hook.clip)();
+		    (*ctx->act->hook.drawnode)(n, identifycolor);
+		    (*ctx->act->hook.noclip)();
 		}
 	    }
 	    argl = argl->next;
 	}
-	epilog(LINK);
+	epilog(ctx);
 	first = false;
 	strlist_delete(&defndir, defndir);
     }
@@ -2770,7 +2774,7 @@ identifycommand(char *args_, struct LOC_Log_logspc_proc *LINK)
 	if ((long)arglist->value == 0)
 	{
 	    sprintf(STR1, "No nodes or gates called %s", arglist->s);
-	    message(STR1, LINK);
+	    message(STR1, ctx);
 	}
 	strlist_delete(&arglist, arglist);
     }
@@ -2786,13 +2790,13 @@ identifycommand(char *args_, struct LOC_Log_logspc_proc *LINK)
 void
 Log_logspc_proc(log_action *act_)
 {
-    struct LOC_Log_logspc_proc V;
+    struct Log_logspc_proc_ctx ctx;
     long esc, ior;
     log_action *act;
     char STR1[256];
 
-    V.act = act_;
-    act = V.act;
+    ctx.act = act_;
+    act = ctx.act;
     switch (act->action)
     {
 	case act_init:
@@ -2820,7 +2824,7 @@ Log_logspc_proc(log_action *act_)
 	    /* topness := top_maybe; */
 	    topness = top_yes;
 	    john_L_mode = false;
-	    hier_init(V.act);
+	    hier_init(ctx.act);
 
 	    strcpy(nBulk, DEFAULT_NBULK); /* initialize 3-terminal defaults */
 	    strcpy(pBulk, DEFAULT_PBULK);
@@ -2834,16 +2838,16 @@ Log_logspc_proc(log_action *act_)
 	    break;
 
 	case act_cnf:
-	    docommand(act->func, act->funcarg, true, &V);
+	    docommand(act->func, act->funcarg, true, &ctx);
 	    (*act->hook.clearfunc)();
 	    break;
 
 	case act_func: /*ignore actions we don't care about*/
 	    if (!strcmp(act->func, "LOGSPC"))
 	    {
-		V.errflag = false;
+		ctx.errflag = false;
 		TRY(try1);
-		    dologspc(act->funcarg, &V);
+		    dologspc(act->funcarg, &ctx);
 		RECOVER(try1);
 		    if (P_escapecode == -20)
 			_Escape(P_escapecode);
@@ -2861,16 +2865,16 @@ Log_logspc_proc(log_action *act_)
 	    }
 	    else if (!strcmp(act->func, "IDENTIFY"))
 	    {
-		V.errflag = false;
+		ctx.errflag = false;
 		if (*act->funcarg == '\0')
-		    probecommand(&V);
+		    probecommand(&ctx);
 		else
-		    identifycommand(act->funcarg, &V);
+		    identifycommand(act->funcarg, &ctx);
 	    }
 	    else if (!strcmp(act->func, "LOGSPC:"))
 	    {
-		V.errflag = false;
-		docommand("", act->funcarg, true, &V);
+		ctx.errflag = false;
+		docommand("", act->funcarg, true, &ctx);
 		(*act->hook.clearfunc)();
 	    }
 	    break;

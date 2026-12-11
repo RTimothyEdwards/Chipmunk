@@ -905,8 +905,8 @@ Log_16_scope(log_16_action *act)
 }
 
 
-/* Local variables for Log_16_7seg: */
-struct LOC_Log_16_7seg
+/* Context shared by Log_16_7seg() and its nested helper functions */
+struct Log_16_7seg_ctx
 {
     log_16_action *act;
     na_strlistrec *l1;
@@ -919,12 +919,12 @@ struct LOC_Log_16_7seg
  */
 
 static void
-plotline(short x1, short y1, short x2, short y2, struct LOC_Log_16_7seg *LINK)
+plotline(short x1, short y1, short x2, short y2, struct Log_16_7seg_ctx *ctx)
 {
     char STR2[256];
 
     sprintf(STR2, "line %d %d %d %d", x1, y1, x2, y2);
-    LINK->l1 = strlist_append(&LINK->act->lact->actstrlist, STR2);
+    ctx->l1 = strlist_append(&ctx->act->lact->actstrlist, STR2);
 }
 
 
@@ -937,16 +937,16 @@ plotline(short x1, short y1, short x2, short y2, struct LOC_Log_16_7seg *LINK)
 void
 Log_16_7seg(log_16_action *act_)
 {
-    struct LOC_Log_16_7seg V;
+    struct Log_16_7seg_ctx ctx;
     short t1, tx, ty;
     log_action *act;
     log_grec *actgate;
     int TEMP;
 
-    V.act = act_;
-    act = V.act->lact;
+    ctx.act = act_;
+    act = ctx.act->lact;
     actgate = act->actgate;
-    switch (V.act->action)
+    switch (ctx.act->action)
     {
 	case act_16_sim:
 	    if (((((unsigned long)actgate->vars) & (1L << 2)) != 0) !=
@@ -1039,7 +1039,7 @@ Log_16_7seg(log_16_action *act_)
 		act->actflag = true;
 	    else if (!strcmp(act->genfunc, "PLOT"))
 	    {
-		V.l1 = strlist_append(&act->actstrlist, "color onled");
+		ctx.l1 = strlist_append(&act->actstrlist, "color onled");
 		tx = 0;
 		ty = 0;
 		(*act->hook2->plainxform)(act->actgate, &tx, &ty);
@@ -1048,19 +1048,19 @@ Log_16_7seg(log_16_action *act_)
 		     ((((unsigned long)actgate->vars) & (1L << 8)) != 0) * 2 +
 		     ((((unsigned long)actgate->vars) & (1L << 9)) != 0);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x2812) == 0)
-		    plotline(tx - 5, ty - 10, tx + 5, ty - 10, &V);
+		    plotline(tx - 5, ty - 10, tx + 5, ty - 10, &ctx);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x1083) == 0)
-		    plotline(tx - 5, ty, tx + 5, ty, &V);
+		    plotline(tx - 5, ty, tx + 5, ty, &ctx);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x8492L) == 0)
-		    plotline(tx - 5, ty + 10, tx + 5, ty + 10, &V);
+		    plotline(tx - 5, ty + 10, tx + 5, ty + 10, &ctx);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x208e) == 0)
-		    plotline(tx - 5, ty - 10, tx - 5, ty, &V);
+		    plotline(tx - 5, ty - 10, tx - 5, ty, &ctx);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x2ba) == 0)
-		    plotline(tx - 5, ty, tx - 5, ty + 10, &V);
+		    plotline(tx - 5, ty, tx - 5, ty + 10, &ctx);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0xd860L) == 0)
-		    plotline(tx + 5, ty - 10, tx + 5, ty, &V);
+		    plotline(tx + 5, ty - 10, tx + 5, ty, &ctx);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0xd004L) == 0)
-		    plotline(tx + 5, ty, tx + 5, ty + 10, &V);
+		    plotline(tx + 5, ty, tx + 5, ty + 10, &ctx);
 	    }
 	    break;
     }
@@ -1768,8 +1768,8 @@ digproc3(void)
 }
 
 
-/* Local variables for Log_16_proc: */
-struct LOC_Log_16_proc
+/* Context shared by Log_16_proc() and its nested helper functions */
+struct Log_16_proc_ctx
 {
     kindinfo *ki;
 };
@@ -1781,7 +1781,7 @@ struct LOC_Log_16_proc
  */
 
 static void
-setupkindproc(struct LOC_Log_16_proc *LINK)
+setupkindproc(struct Log_16_proc_ctx *ctx)
 {
     short pc, i, len;
     char procname[256];
@@ -1793,8 +1793,8 @@ setupkindproc(struct LOC_Log_16_proc *LINK)
 	pc++;
     if (krec->proc[pc - 1] != '\022')
     {
-	LINK->ki->hasproc = false;
-	LINK->ki->kindproc = nullkindproc;
+	ctx->ki->hasproc = false;
+	ctx->ki->kindproc = nullkindproc;
 	return;
     }
     pc += 2;
@@ -1803,10 +1803,10 @@ setupkindproc(struct LOC_Log_16_proc *LINK)
     /* p2c: Note: Modification of string length may translate incorrectly */
     for (i = 0; i < len; i++)
 	procname[i] = krec->proc[pc + i];
-    LINK->ki->hasproc = newci_findprocedure(
-	    procname, (void (**)(void))(&LINK->ki->kindproc));
-    if (!LINK->ki->hasproc)
-	LINK->ki->kindproc = log_16_noprog;
+    ctx->ki->hasproc = newci_findprocedure(
+	    procname, (void (**)(void))(&ctx->ki->kindproc));
+    if (!ctx->ki->hasproc)
+	ctx->ki->kindproc = log_16_noprog;
 }
 
 
@@ -1819,7 +1819,7 @@ setupkindproc(struct LOC_Log_16_proc *LINK)
 void
 Log_16_proc(log_action *lact)
 {
-    struct LOC_Log_16_proc V;
+    struct Log_16_proc_ctx ctx;
     nodeinfo *ni, *ni2;
     log_krec *k2;
     gateinfo *gi, *gi2;
@@ -1935,31 +1935,31 @@ Log_16_proc(log_action *lact)
 	    break;
 
 	case act_newkind:
-	    V.ki = (kindinfo *)Malloc(sizeof(kindinfo));
-	    V.ki->info = NULL;
-	    V.ki->numppins = 0;
-	    V.ki->numpvars = 0;
+	    ctx.ki = (kindinfo *)Malloc(sizeof(kindinfo));
+	    ctx.ki->info = NULL;
+	    ctx.ki->numppins = 0;
+	    ctx.ki->numpvars = 0;
 	    if (lact->actkind->proc[0] == '\027')
 	    {
-		V.ki->instance = true;
+		ctx.ki->instance = true;
 		if (lact->actkind->proc[1] > '"')
-		    V.ki->numppins = (lact->actkind->proc[3] - 32) * 128 +
-				     lact->actkind->proc[2] - 64;
+		    ctx.ki->numppins = (lact->actkind->proc[3] - 32) * 128 +
+				       lact->actkind->proc[2] - 64;
 		if (lact->actkind->proc[1] > '$')
-		    V.ki->numpvars = (lact->actkind->proc[5] - 32) * 128 +
-				     lact->actkind->proc[4] - 64;
+		    ctx.ki->numpvars = (lact->actkind->proc[5] - 32) * 128 +
+				       lact->actkind->proc[4] - 64;
 	    }
 	    else
-		V.ki->instance = false;
-	    setupkindproc(&V);
-	    V.ki->knext = kbase_16;
+		ctx.ki->instance = false;
+	    setupkindproc(&ctx);
+	    ctx.ki->knext = kbase_16;
 	    kbase_16 = lact->actkind;
-	    lact->actkind->info = (void *)V.ki;
+	    lact->actkind->info = (void *)ctx.ki;
 	    callkind(act_16_newkind);
 	    break;
 
 	case act_disposekind:
-	    V.ki = (kindinfo *)lact->actkind->info;
+	    ctx.ki = (kindinfo *)lact->actkind->info;
 	    if (lact->actkind == kbase_16)
 		kbase_16 = ((kindinfo *)kbase_16->info)->knext;
 	    else
@@ -1969,10 +1969,10 @@ Log_16_proc(log_action *lact)
 		       ((kindinfo *)k2->info)->knext != lact->actkind)
 		    k2 = ((kindinfo *)k2->info)->knext;
 		if (k2 != NULL)
-		    ((kindinfo *)k2->info)->knext = V.ki->knext;
+		    ((kindinfo *)k2->info)->knext = ctx.ki->knext;
 	    }
 	    callkind(act_16_disposekind);
-	    Free(V.ki);
+	    Free(ctx.ki);
 	    break;
 
 	case act_edit:
@@ -2099,26 +2099,26 @@ Log_16_proc(log_action *lact)
 	    break;
 
 	case act_newgate:
-	    V.ki = (kindinfo *)lact->actgate->kind->info;
-	    if (V.ki->instance)
+	    ctx.ki = (kindinfo *)lact->actgate->kind->info;
+	    if (ctx.ki->instance)
 	    {
 		gi = (gateinfo *)Malloc(sizeof(gateinfo));
-		gi->ppins = (log_nrec **)Malloc(V.ki->numppins *
+		gi->ppins = (log_nrec **)Malloc(ctx.ki->numppins *
 						sizeof(log_nrec *));
 
 		/* code initializing ppins should go here */
 
-		gi->pvars = (char *)Malloc((long)V.ki->numpvars);
-		if (V.ki->numpvars != 0)
-		    memset((void *)gi->pvars, 0, (long)V.ki->numpvars);
+		gi->pvars = (char *)Malloc((long)ctx.ki->numpvars);
+		if (ctx.ki->numpvars != 0)
+		    memset((void *)gi->pvars, 0, (long)ctx.ki->numpvars);
 		lact->actgate->info = (void *)gi;
 	    }
 	    callgate(act_16_new);
 	    break;
 
 	case act_disposegate:
-	    V.ki = (kindinfo *)lact->actgate->kind->info;
-	    if (V.ki->instance)
+	    ctx.ki = (kindinfo *)lact->actgate->kind->info;
+	    if (ctx.ki->instance)
 	    {
 		gi = (gateinfo *)lact->actgate->info;
 
@@ -2132,20 +2132,20 @@ Log_16_proc(log_action *lact)
 	    break;
 
 	case act_copygate:
-	    V.ki = (kindinfo *)lact->actgate->kind->info;
-	    if (V.ki->instance)
+	    ctx.ki = (kindinfo *)lact->actgate->kind->info;
+	    if (ctx.ki->instance)
 	    {
 		gi = (gateinfo *)Malloc(sizeof(gateinfo));
 		gi2 = (gateinfo *)lact->actgate2->info;
-		gi->ppins = (log_nrec **)Malloc(V.ki->numppins *
+		gi->ppins = (log_nrec **)Malloc(ctx.ki->numppins *
 						sizeof(log_nrec *));
 
 		/* code initializing ppins should go here */
 
-		gi->pvars = (char *)Malloc((long)V.ki->numpvars);
-		if (V.ki->numpvars != 0)
+		gi->pvars = (char *)Malloc((long)ctx.ki->numpvars);
+		if (ctx.ki->numpvars != 0)
 		    memmove((void *)gi2->pvars, (void *)gi->pvars,
-			    (long)V.ki->numpvars);
+			    (long)ctx.ki->numpvars);
 		lact->actgate->info = (void *)gi;
 	    }
 	    callgate(act_16_copy);
@@ -2161,11 +2161,11 @@ Log_16_proc(log_action *lact)
 
 	case act_connectgate:
 	    callgate(act_16_connect);
-	    V.ki = (kindinfo *)lact->actgate->kind->info;
-	    if (V.ki->instance)
+	    ctx.ki = (kindinfo *)lact->actgate->kind->info;
+	    if (ctx.ki->instance)
 	    {
 		gi = (gateinfo *)lact->actgate->info;
-		FORLIM = V.ki->numppins;
+		FORLIM = ctx.ki->numppins;
 		for (i = 0; i < FORLIM;
 		     i++) /*this calls Log_16_proc recursively*/
 		    newnode_16(lact, &gi->ppins[i]);
@@ -2174,11 +2174,11 @@ Log_16_proc(log_action *lact)
 
 	case act_disconnectgate:
 	    callgate(act_16_disconnect);
-	    V.ki = (kindinfo *)lact->actgate->kind->info;
-	    if (V.ki->instance)
+	    ctx.ki = (kindinfo *)lact->actgate->kind->info;
+	    if (ctx.ki->instance)
 	    {
 		gi = (gateinfo *)lact->actgate->info;
-		FORLIM = V.ki->numppins;
+		FORLIM = ctx.ki->numppins;
 		for (i = 0; i < FORLIM;
 		     i++) /*this calls Log_16_proc recursively*/
 		    disposenode_16(lact, &gi->ppins[i]);

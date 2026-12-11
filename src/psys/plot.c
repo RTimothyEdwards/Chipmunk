@@ -479,8 +479,8 @@ hpgl_proc(plot_devrec *rec)
 #define sizefudge 1.4
 
 
-/* Local variables for ps_proc: */
-struct LOC_ps_proc
+/* Context shared by ps_proc() and its nested helper functions */
+struct ps_proc_ctx
 {
     char s[256];
 };
@@ -492,21 +492,21 @@ struct LOC_ps_proc
  */
 
 static void
-init(struct LOC_ps_proc *LINK)
+init(struct ps_proc_ctx *ctx)
 {
     char STR1[256], STR3[256];
 
     plot_out("save");
     sprintf(STR1, "%% $ Include %s", headerfn);
     plot_out(STR1);
-    sprintf(LINK->s, "[%ld %ld %ld %ld]", (long)(pp1y / ps_scale),
+    sprintf(ctx->s, "[%ld %ld %ld %ld]", (long)(pp1y / ps_scale),
 	    (long)(pp1x / ps_scale), (long)(pp2y / ps_scale),
 	    (long)(pp2x / ps_scale));
     if (rotate)
-	plot_out(LINK->s);
+	plot_out(ctx->s);
     else
     {
-	sprintf(STR3, "{%s} Not-In-TeX", LINK->s);
+	sprintf(STR3, "{%s} Not-In-TeX", ctx->s);
 	plot_out(STR3);
 	sprintf(STR1, "{[%ld %ld %ld %ld]} In-TeX", (long)(pp1x / ps_scale),
 		(long)(pp1y / ps_scale), (long)(pp2x / ps_scale),
@@ -558,10 +558,10 @@ init(struct LOC_ps_proc *LINK)
  */
 
 static void
-dostroke(struct LOC_ps_proc *LINK)
+dostroke(struct ps_proc_ctx *ctx)
 {
     if (ps_needinit)
-	init(LINK);
+	init(ctx);
     if (!ps_flag)
 	plot_out("S");
     ps_veccount = 0;
@@ -575,10 +575,10 @@ dostroke(struct LOC_ps_proc *LINK)
  */
 
 static void
-writecoord(long x, struct LOC_ps_proc *LINK)
+writecoord(long x, struct ps_proc_ctx *ctx)
 {
-    sprintf(LINK->s + strlen(LINK->s), "%ld", x);
-    strcat(LINK->s, " ");
+    sprintf(ctx->s + strlen(ctx->s), "%ld", x);
+    strcat(ctx->s, " ");
 }
 
 /*
@@ -588,30 +588,30 @@ writecoord(long x, struct LOC_ps_proc *LINK)
  */
 
 static void
-writereal(double x, struct LOC_ps_proc *LINK)
+writereal(double x, struct ps_proc_ctx *ctx)
 {
     long i;
 
-    i = strlen(LINK->s) + 1;
-    LINK->s[255] = '\0';
-    sprintf(LINK->s + i - 1, "%1.2f", x);
-    i = strlen(LINK->s);
-    LINK->s[i] = '\0';
-    strcat(LINK->s, " ");
+    i = strlen(ctx->s) + 1;
+    ctx->s[255] = '\0';
+    sprintf(ctx->s + i - 1, "%1.2f", x);
+    i = strlen(ctx->s);
+    ctx->s[i] = '\0';
+    strcat(ctx->s, " ");
 }
 
-/* Local variables for showstring: */
-struct LOC_showstring
+/* Context shared by showstring() and its nested helper functions */
+struct showstring_ctx
 {
-    struct LOC_ps_proc *LINK;
+    struct ps_proc_ctx *outer;
     char msg[256];
     boolean hassubscr;
 };
 
-/* Local variables for showstr: */
-struct LOC_showstr
+/* Context shared by showstr() and its nested helper functions */
+struct showstr_ctx
 {
-    struct LOC_showstring *LINK;
+    struct showstring_ctx *outer;
     boolean showit;
     long where;
     char buf[256];
@@ -624,40 +624,40 @@ struct LOC_showstr
  */
 
 static void
-dumpbuf(struct LOC_showstr *LINK)
+dumpbuf(struct showstr_ctx *ctx)
 {
     char STR1[256];
 
-    if (*LINK->buf == '\0')
+    if (*ctx->buf == '\0')
 	return;
-    sprintf(LINK->buf, "(%s", strcpy(STR1, LINK->buf));
-    switch (LINK->where)
+    sprintf(ctx->buf, "(%s", strcpy(STR1, ctx->buf));
+    switch (ctx->where)
     {
 	case 1:
-	    sprintf(LINK->buf, "TBP %s", strcpy(STR1, LINK->buf));
+	    sprintf(ctx->buf, "TBP %s", strcpy(STR1, ctx->buf));
 	    break;
 
 	case -1:
-	    sprintf(LINK->buf, "TBB %s", strcpy(STR1, LINK->buf));
+	    sprintf(ctx->buf, "TBB %s", strcpy(STR1, ctx->buf));
 	    break;
     }
-    strcat(LINK->buf, ")");
-    if (LINK->showit)
-	strcat(LINK->buf, " show");
+    strcat(ctx->buf, ")");
+    if (ctx->showit)
+	strcat(ctx->buf, " show");
     else
-	strcat(LINK->buf, " TW");
-    switch (LINK->where)
+	strcat(ctx->buf, " TW");
+    switch (ctx->where)
     {
 	case 1:
-	    strcat(LINK->buf, " TFP");
+	    strcat(ctx->buf, " TFP");
 	    break;
 
 	case -1:
-	    strcat(LINK->buf, " TFB");
+	    strcat(ctx->buf, " TFB");
 	    break;
     }
-    plot_out(LINK->buf);
-    *LINK->buf = '\0';
+    plot_out(ctx->buf);
+    *ctx->buf = '\0';
 }
 
 /*
@@ -667,65 +667,67 @@ dumpbuf(struct LOC_showstr *LINK)
  */
 
 static void
-showstr(boolean showit_, struct LOC_showstring *LINK)
+showstr(boolean showit_, struct showstring_ctx *outer)
 {
     /*cheap subset of $ formats*/
-    struct LOC_showstr V;
+    struct showstr_ctx ctx;
     long i;
 
-    V.LINK = LINK;
-    V.showit = showit_;
-    V.where = 0;
-    *V.buf = '\0';
+    ctx.outer = outer;
+    ctx.showit = showit_;
+    ctx.where = 0;
+    *ctx.buf = '\0';
     i = 1;
-    while (i <= strlen(LINK->msg))
+    while (i <= strlen(outer->msg))
     {
-	if (LINK->msg[i - 1] == '$' && LINK->hassubscr)
+	if (outer->msg[i - 1] == '$' && outer->hassubscr)
 	{
 	    i++;
-	    if (LINK->msg[i - 1] == '$')
-		strcat(V.buf, "$");
+	    if (outer->msg[i - 1] == '$')
+		strcat(ctx.buf, "$");
 	    else
 	    {
-		dumpbuf(&V);
-		switch (LINK->msg[i - 1])
+		dumpbuf(&ctx);
+		switch (outer->msg[i - 1])
 		{
 		    case 'P':
 		    case 'p':
-			V.where = 1;
+			ctx.where = 1;
 			break;
 
 		    case 'B':
 		    case 'b':
-			V.where = -1;
+			ctx.where = -1;
 			break;
 
 		    case 'X':
 		    case 'x': /*ignore*/
-			V.where = 0;
+			ctx.where = 0;
 			break;
 		}
 	    }
 	}
-	else if (LINK->msg[i - 1] == '\\' || LINK->msg[i - 1] == ')' ||
-		 LINK->msg[i - 1] == '(')
+	else if (outer->msg[i - 1] == '\\' || outer->msg[i - 1] == ')' ||
+		 outer->msg[i - 1] == '(')
 	{
-	    strcat(V.buf, "\\");
-	    sprintf(V.buf + strlen(V.buf), "%c", LINK->msg[i - 1]);
+	    strcat(ctx.buf, "\\");
+	    sprintf(ctx.buf + strlen(ctx.buf), "%c", outer->msg[i - 1]);
 	}
-	else if (LINK->msg[i - 1] < ' ' || (LINK->msg[i - 1] & 255) >= '\177')
+	else if (outer->msg[i - 1] < ' ' || (outer->msg[i - 1] & 255) >= '\177')
 	{
-	    strcat(V.buf, "\\");
-	    sprintf(V.buf + strlen(V.buf), "%c", LINK->msg[i - 1] / 64 + 48);
-	    sprintf(V.buf + strlen(V.buf), "%c",
-		    ((LINK->msg[i - 1] / 8) & 7) + 48);
-	    sprintf(V.buf + strlen(V.buf), "%c", (LINK->msg[i - 1] & 7) + 48);
+	    strcat(ctx.buf, "\\");
+	    sprintf(ctx.buf + strlen(ctx.buf), "%c",
+		    outer->msg[i - 1] / 64 + 48);
+	    sprintf(ctx.buf + strlen(ctx.buf), "%c",
+		    ((outer->msg[i - 1] / 8) & 7) + 48);
+	    sprintf(ctx.buf + strlen(ctx.buf), "%c",
+		    (outer->msg[i - 1] & 7) + 48);
 	}
 	else
-	    sprintf(V.buf + strlen(V.buf), "%c", LINK->msg[i - 1]);
+	    sprintf(ctx.buf + strlen(ctx.buf), "%c", outer->msg[i - 1]);
 	i++;
     }
-    dumpbuf(&V);
+    dumpbuf(&ctx);
 }
 
 /*
@@ -736,33 +738,33 @@ showstr(boolean showit_, struct LOC_showstring *LINK)
 
 static void
 showstring(char *msg_, long x, long y, long mode, long font, long num, long den,
-	   long sc, double theta, struct LOC_ps_proc *LINK)
+	   long sc, double theta, struct ps_proc_ctx *outer)
 {
-    struct LOC_showstring V;
+    struct showstring_ctx ctx;
 
-    V.LINK = LINK;
-    strcpy(V.msg, msg_);
-    dostroke(LINK);
-    V.hassubscr =
+    ctx.outer = outer;
+    strcpy(ctx.msg, msg_);
+    dostroke(outer);
+    ctx.hassubscr =
 	    (!strcmp(prefchar, "$") && strlen(ctrlchars) >= 7 &&
 	     ctrlchars[0] == 'X' && ctrlchars[5] == 'B' && ctrlchars[6] == 'P');
-    strcpy(LINK->s, "gsave /");
+    strcpy(outer->s, "gsave /");
     switch (font)
     {
 	case 2:
-	    strcat(LINK->s, "Times-Roman");
+	    strcat(outer->s, "Times-Roman");
 	    break;
 
 	case 3:
-	    strcat(LINK->s, "Times-Italic");
+	    strcat(outer->s, "Times-Italic");
 	    break;
 
 	case 4:
-	    strcat(LINK->s, "Times-Bold");
+	    strcat(outer->s, "Times-Bold");
 	    break;
 
 	case 5:
-	    strcat(LINK->s, "Times-BoldItalic");
+	    strcat(outer->s, "Times-BoldItalic");
 	    break;
 
 	case 7:
@@ -771,65 +773,65 @@ showstring(char *msg_, long x, long y, long mode, long font, long num, long den,
 	case 10:
 	case 12:
 	case 13:
-	    strcat(LINK->s, "ZapfChancery-MediumItalic");
+	    strcat(outer->s, "ZapfChancery-MediumItalic");
 	    break;
 
 	case 11:
-	    strcat(LINK->s, "AvantGarde-Book");
+	    strcat(outer->s, "AvantGarde-Book");
 	    break;
 
 	default:
-	    strcat(LINK->s, "Helvetica");
+	    strcat(outer->s, "Helvetica");
 	    break;
     }
-    strcat(LINK->s, " TF ");
-    writecoord(y, LINK);
-    writecoord(ps_maxx - x, LINK);
-    strcat(LINK->s, "M ");
-    sprintf(LINK->s + strlen(LINK->s), "%g", theta - 90);
-    strcat(LINK->s, " rotate ");
-    sprintf(LINK->s + strlen(LINK->s), "%g",
+    strcat(outer->s, " TF ");
+    writecoord(y, outer);
+    writecoord(ps_maxx - x, outer);
+    strcat(outer->s, "M ");
+    sprintf(outer->s + strlen(outer->s), "%g", theta - 90);
+    strcat(outer->s, " rotate ");
+    sprintf(outer->s + strlen(outer->s), "%g",
 	    (double)num / den * 21 * sc / scale_ * sizefudge);
-    strcat(LINK->s, " dup scale");
-    plot_out(LINK->s);
+    strcat(outer->s, " dup scale");
+    plot_out(outer->s);
     if (mode != 1)
     {
 	plot_out("TB");
-	showstr(false, &V);
-	strcpy(LINK->s, "TY");
+	showstr(false, &ctx);
+	strcpy(outer->s, "TY");
 	switch (mode)
 	{
 	    case 1:
 	    case 2:
 	    case 3:
-		strcat(LINK->s, " TNJ");
+		strcat(outer->s, " TNJ");
 		break;
 
 	    case 4:
 	    case 8:
 	    case 9:
-		strcat(LINK->s, " TCJ");
+		strcat(outer->s, " TCJ");
 		break;
 	}
-	strcat(LINK->s, " TX");
+	strcat(outer->s, " TX");
 	switch (mode)
 	{
 	    case 1:
 	    case 7:
 	    case 8:
-		strcat(LINK->s, " TNJ");
+		strcat(outer->s, " TNJ");
 		break;
 
 	    case 2:
 	    case 6:
 	    case 9:
-		strcat(LINK->s, " TCJ");
+		strcat(outer->s, " TCJ");
 		break;
 	}
-	strcat(LINK->s, " TJ");
-	plot_out(LINK->s);
+	strcat(outer->s, " TJ");
+	plot_out(outer->s);
     }
-    showstr(true, &V);
+    showstr(true, &ctx);
     plot_out("grestore");
 }
 
@@ -843,7 +845,7 @@ showstring(char *msg_, long x, long y, long mode, long font, long num, long den,
 static void
 ps_proc(plot_devrec *rec)
 {
-    struct LOC_ps_proc V;
+    struct ps_proc_ctx ctx;
     long i, FORLIM;
 
     switch (rec->act)
@@ -856,14 +858,14 @@ ps_proc(plot_devrec *rec)
 	    break;
 
 	case plot_act_finish:
-	    dostroke(&V);
+	    dostroke(&ctx);
 	    plot_out("{showpage} Not-In-TeX");
 	    plot_out("restore");
 	    plot_out("% End of PLOT-generated PostScript");
 	    break;
 
 	case plot_act_move:
-	    dostroke(&V);
+	    dostroke(&ctx);
 	    ps_curx = rec->x1;
 	    ps_cury = rec->y1;
 	    break;
@@ -871,41 +873,41 @@ ps_proc(plot_devrec *rec)
 	case plot_act_draw:
 	    ps_veccount++;
 	    if (ps_veccount == vectorlimit) /*DAVE 10/31/86*/
-		dostroke(&V);
-	    *V.s = '\0';
+		dostroke(&ctx);
+	    *ctx.s = '\0';
 	    if (ps_flag)
 	    {
-		writecoord(ps_cury, &V);
-		writecoord(ps_maxx - ps_curx, &V);
-		strcat(V.s, "M ");
+		writecoord(ps_cury, &ctx);
+		writecoord(ps_maxx - ps_curx, &ctx);
+		strcat(ctx.s, "M ");
 	    }
-	    writecoord(rec->y1, &V);
-	    writecoord(ps_maxx - rec->x1, &V);
-	    strcat(V.s, "D");
-	    plot_out(V.s);
+	    writecoord(rec->y1, &ctx);
+	    writecoord(ps_maxx - rec->x1, &ctx);
+	    strcat(ctx.s, "D");
+	    plot_out(ctx.s);
 	    ps_flag = false;
 	    ps_curx = rec->x1;
 	    ps_cury = rec->y1;
 	    break;
 
 	case plot_act_color:
-	    dostroke(&V);
-	    *V.s = '\0';
+	    dostroke(&ctx);
+	    *ctx.s = '\0';
 	    /* p2c: Note: Using % for possibly-negative arguments */
-	    writereal((rec->x1 - 1) % 6 / 6.0, &V);
-	    strcat(V.s, "G");
-	    plot_out(V.s);
+	    writereal((rec->x1 - 1) % 6 / 6.0, &ctx);
+	    strcat(ctx.s, "G");
+	    plot_out(ctx.s);
 	    break;
 
 	case plot_act_ellipse:
-	    dostroke(&V);
-	    *V.s = '\0';
-	    writereal(rec->q2.r, &V);
-	    writereal(rec->q1.r, &V);
-	    writecoord(rec->y1, &V);
-	    writecoord(ps_maxx - rec->x1, &V);
-	    strcat(V.s, "E");
-	    plot_out(V.s);
+	    dostroke(&ctx);
+	    *ctx.s = '\0';
+	    writereal(rec->q2.r, &ctx);
+	    writereal(rec->q1.r, &ctx);
+	    writecoord(rec->y1, &ctx);
+	    writecoord(ps_maxx - rec->x1, &ctx);
+	    strcat(ctx.s, "E");
+	    plot_out(ctx.s);
 	    if (rec->x2 != 0)
 		plot_out("F");
 	    else
@@ -916,42 +918,42 @@ ps_proc(plot_devrec *rec)
 	    if (rec->y2 < 14)
 	    {
 		showstring(rec->q1.sp1, rec->x1, rec->y1, rec->x2, rec->y2,
-			   rec->q3.i1, rec->q3.i2, rec->q1.i2, rec->q2.r, &V);
+			   rec->q3.i1, rec->q3.i2, rec->q1.i2, rec->q2.r, &ctx);
 		rec->q1.i1 = 0;
 	    }
 	    break;
 
 	case plot_act_box:
-	    dostroke(&V);
-	    *V.s = '\0';
-	    writecoord(rec->y1, &V);
-	    writecoord(ps_maxx - rec->x1, &V);
-	    writecoord(rec->y2, &V);
-	    writecoord(ps_maxx - rec->x2, &V);
-	    strcat(V.s, "BOX ");
+	    dostroke(&ctx);
+	    *ctx.s = '\0';
+	    writecoord(rec->y1, &ctx);
+	    writecoord(ps_maxx - rec->x1, &ctx);
+	    writecoord(rec->y2, &ctx);
+	    writecoord(ps_maxx - rec->x2, &ctx);
+	    strcat(ctx.s, "BOX ");
 	    if (rec->q1.i1 == 0)
-		strcat(V.s, "S");
+		strcat(ctx.s, "S");
 	    else
-		strcat(V.s, "F");
-	    plot_out(V.s);
+		strcat(ctx.s, "F");
+	    plot_out(ctx.s);
 	    rec->q1.i1 = -1;
 	    break;
 
 	case plot_act_polygon:
-	    dostroke(&V);
-	    *V.s = '\0';
-	    writecoord((long)rec->q1.lap2[0], &V);
-	    writecoord(ps_maxx - (long)rec->q1.lap1[0], &V);
-	    strcat(V.s, "M");
-	    plot_out(V.s);
+	    dostroke(&ctx);
+	    *ctx.s = '\0';
+	    writecoord((long)rec->q1.lap2[0], &ctx);
+	    writecoord(ps_maxx - (long)rec->q1.lap1[0], &ctx);
+	    strcat(ctx.s, "M");
+	    plot_out(ctx.s);
 	    FORLIM = rec->x1;
 	    for (i = 1; i < FORLIM; i++)
 	    {
-		*V.s = '\0';
-		writecoord((long)rec->q1.lap2[i], &V);
-		writecoord(ps_maxx - (long)rec->q1.lap1[i], &V);
-		strcat(V.s, "D");
-		plot_out(V.s);
+		*ctx.s = '\0';
+		writecoord((long)rec->q1.lap2[i], &ctx);
+		writecoord(ps_maxx - (long)rec->q1.lap1[i], &ctx);
+		strcat(ctx.s, "D");
+		plot_out(ctx.s);
 	    }
 	    if (rec->x2 == 0)
 		plot_out("closepath S");
@@ -963,7 +965,7 @@ ps_proc(plot_devrec *rec)
 	case plot_act_style:
 	    if (rec->x1 != ps_curstyle)
 	    {
-		dostroke(&V);
+		dostroke(&ctx);
 		switch (rec->x1)
 		{
 		    case 1: /*#               */
@@ -1004,8 +1006,8 @@ ps_proc(plot_devrec *rec)
 #undef sizefudge
 
 
-/* Local variables for ff_proc: */
-struct LOC_ff_proc
+/* Context shared by ff_proc() and its nested helper functions */
+struct ff_proc_ctx
 {
     char s[256];
 };
@@ -1049,7 +1051,7 @@ dofigs(long col, char c1, char c2, char c3)
  */
 
 static void
-init_(struct LOC_ff_proc *LINK)
+init_(struct ff_proc_ctx *ctx)
 {
     char STR2[256];
 
@@ -1067,10 +1069,10 @@ init_(struct LOC_ff_proc *LINK)
  */
 
 static void
-dostroke_(struct LOC_ff_proc *LINK)
+dostroke_(struct ff_proc_ctx *ctx)
 {
     if (ps_needinit)
-	init_(LINK);
+	init_(ctx);
     if (!ps_flag)
 	plot_out(")");
     ps_flag = true;
@@ -1083,10 +1085,10 @@ dostroke_(struct LOC_ff_proc *LINK)
  */
 
 static void
-writecoord_(long x, struct LOC_ff_proc *LINK)
+writecoord_(long x, struct ff_proc_ctx *ctx)
 {
-    sprintf(LINK->s + strlen(LINK->s), "%ld", x);
-    strcat(LINK->s, " ");
+    sprintf(ctx->s + strlen(ctx->s), "%ld", x);
+    strcat(ctx->s, " ");
 }
 
 /*
@@ -1096,9 +1098,9 @@ writecoord_(long x, struct LOC_ff_proc *LINK)
  */
 
 static void
-writereal_(double x, struct LOC_ff_proc *LINK)
+writereal_(double x, struct ff_proc_ctx *ctx)
 {
-    writecoord_((long)floor(x + 0.5), LINK);
+    writecoord_((long)floor(x + 0.5), ctx);
 }
 
 /*
@@ -1108,16 +1110,16 @@ writereal_(double x, struct LOC_ff_proc *LINK)
  */
 
 static void
-writestr(char *s1, struct LOC_ff_proc *LINK)
+writestr(char *s1, struct ff_proc_ctx *ctx)
 {
     char ch;
 
     ch = '`';
     while (strposc(s1, ch, 1L) != 0)
 	ch--;
-    sprintf(LINK->s + strlen(LINK->s), "%c", ch);
-    strcat(LINK->s, s1);
-    sprintf(LINK->s + strlen(LINK->s), "%c", ch);
+    sprintf(ctx->s + strlen(ctx->s), "%c", ch);
+    strcat(ctx->s, s1);
+    sprintf(ctx->s + strlen(ctx->s), "%c", ch);
 }
 
 
@@ -1130,7 +1132,7 @@ writestr(char *s1, struct LOC_ff_proc *LINK)
 static void
 ff_proc(plot_devrec *rec)
 {
-    struct LOC_ff_proc V;
+    struct ff_proc_ctx ctx;
     char STR1[256];
 
     switch (rec->act)
@@ -1143,94 +1145,94 @@ ff_proc(plot_devrec *rec)
 	    break;
 
 	case plot_act_finish:
-	    dostroke_(&V);
+	    dostroke_(&ctx);
 	    plot_out(")");
 	    break;
 
 	case plot_act_move:
-	    dostroke_(&V);
+	    dostroke_(&ctx);
 	    ps_curx = rec->x1;
 	    ps_cury = rec->y1;
 	    break;
 
 	case plot_act_draw:
-	    *V.s = '\0';
+	    *ctx.s = '\0';
 	    if (ps_flag)
 	    {
-		strcpy(V.s, "L (");
-		writecoord_(ps_curx, &V);
-		writecoord_(ps_cury, &V);
+		strcpy(ctx.s, "L (");
+		writecoord_(ps_curx, &ctx);
+		writecoord_(ps_cury, &ctx);
 	    }
-	    writecoord_(rec->x1, &V);
-	    writecoord_(rec->y1, &V);
-	    plot_out(strrtrim(strcpy(STR1, V.s)));
+	    writecoord_(rec->x1, &ctx);
+	    writecoord_(rec->y1, &ctx);
+	    plot_out(strrtrim(strcpy(STR1, ctx.s)));
 	    ps_flag = false;
 	    ps_curx = rec->x1;
 	    ps_cury = rec->y1;
 	    break;
 
 	case plot_act_color:
-	    dostroke_(&V);
-	    strcpy(V.s, "O (");
-	    writecoord_(rec->x1, &V);
-	    strcat(V.s, ")");
-	    plot_out(V.s);
+	    dostroke_(&ctx);
+	    strcpy(ctx.s, "O (");
+	    writecoord_(rec->x1, &ctx);
+	    strcat(ctx.s, ")");
+	    plot_out(ctx.s);
 	    break;
 
 	case plot_act_ellipse:
-	    dostroke_(&V);
+	    dostroke_(&ctx);
 	    if (rec->q1.r == rec->q2.r)
 	    {
-		strcpy(V.s, "C (");
-		writecoord_(rec->x1, &V);
-		writecoord_(rec->y1, &V);
-		writereal_(rec->q1.r, &V);
-		strcat(V.s, ")");
+		strcpy(ctx.s, "C (");
+		writecoord_(rec->x1, &ctx);
+		writecoord_(rec->y1, &ctx);
+		writereal_(rec->q1.r, &ctx);
+		strcat(ctx.s, ")");
 	    }
 	    else
 	    {
-		strcpy(V.s, "E (");
-		writecoord_(rec->x1, &V);
-		writecoord_(rec->y1, &V);
-		writereal_(rec->q1.r, &V);
-		writereal_(rec->q2.r, &V);
-		strcat(V.s, " 0 360 0)");
+		strcpy(ctx.s, "E (");
+		writecoord_(rec->x1, &ctx);
+		writecoord_(rec->y1, &ctx);
+		writereal_(rec->q1.r, &ctx);
+		writereal_(rec->q2.r, &ctx);
+		strcat(ctx.s, " 0 360 0)");
 	    }
-	    plot_out(V.s);
+	    plot_out(ctx.s);
 	    break;
 
 	case plot_act_text:
-	    dostroke_(&V);
+	    dostroke_(&ctx);
 	    if (rec->y2 == 14 && strlen(rec->q1.sp1) == 1)
 	    { /*ugh!*/
-		strcpy(V.s, "i (``");
-		strcat(V.s, rec->q1.sp1);
-		strcat(V.s, "` 0 ");
-		writecoord_(rec->x1, &V);
-		writecoord_(rec->y1, &V);
-		strcat(V.s, "1 1 1 )");
+		strcpy(ctx.s, "i (``");
+		strcat(ctx.s, rec->q1.sp1);
+		strcat(ctx.s, "` 0 ");
+		writecoord_(rec->x1, &ctx);
+		writecoord_(rec->y1, &ctx);
+		strcat(ctx.s, "1 1 1 )");
 	    }
 	    else
 	    {
-		strcpy(V.s, "T [");
+		strcpy(ctx.s, "T [");
 		if (rec->x2 != 1)
 		{
-		    writecoord_(1L, &V);
-		    writecoord_(rec->x2, &V);
+		    writecoord_(1L, &ctx);
+		    writecoord_(rec->x2, &ctx);
 		}
 		if (rec->q2.r != 0)
 		{
-		    writecoord_(4L, &V);
-		    writereal_(rec->q2.r, &V);
+		    writecoord_(4L, &ctx);
+		    writereal_(rec->q2.r, &ctx);
 		}
-		strcat(V.s, "](``");
-		strcat(V.s, rec->q1.sp1);
-		strcat(V.s, "` ");
-		writecoord_(rec->x1, &V);
-		writecoord_(rec->y1, &V);
-		strcat(V.s, ")");
+		strcat(ctx.s, "](``");
+		strcat(ctx.s, rec->q1.sp1);
+		strcat(ctx.s, "` ");
+		writecoord_(rec->x1, &ctx);
+		writecoord_(rec->y1, &ctx);
+		strcat(ctx.s, ")");
 	    }
-	    plot_out(V.s);
+	    plot_out(ctx.s);
 	    rec->q1.i1 = 0;
 	    break;
     }
@@ -2928,8 +2930,8 @@ plot_rrellipse(double x1, double y1, double rx, double ry, long pat)
 }
 
 
-/* Local variables for plot_rbezier: */
-struct LOC_plot_rbezier
+/* Context shared by plot_rbezier() and its nested helper functions */
+struct plot_rbezier_ctx
 {
     long epsilon;
 };
@@ -2942,7 +2944,7 @@ struct LOC_plot_rbezier
 
 static void
 bezier(long x1, long y1, long x2, long y2, long x3, long y3, long x4, long y4,
-       struct LOC_plot_rbezier *LINK)
+       struct plot_rbezier_ctx *ctx)
 {
     long x5, y5, x7, y7, x8, y8, x9, y9, x10, y10;
     double y43, x43, y42, x42;
@@ -2954,8 +2956,8 @@ bezier(long x1, long y1, long x2, long y2, long x3, long y3, long x4, long y4,
     x43 = x4 - x3; /*avoid overflows*/
     y42 = y4 - y2;
     x42 = x4 - x2;
-    if (fabs(y43 * (x3 - x1) - x43 * (y3 - y1)) < LINK->epsilon &&
-	fabs(y42 * (x2 - x1) - x42 * (y2 - y1)) < LINK->epsilon)
+    if (fabs(y43 * (x3 - x1) - x43 * (y3 - y1)) < ctx->epsilon &&
+	fabs(y42 * (x2 - x1) - x42 * (y2 - y1)) < ctx->epsilon)
     { /*Ron Goodman's method*/
 	pdraw((x4 + 8) / 16, (y4 + 8) / 16);
 	return;
@@ -2970,8 +2972,8 @@ bezier(long x1, long y1, long x2, long y2, long x3, long y3, long x4, long y4,
     y9 = (y2 + y3 * 2 + y4) / 4;
     x10 = (x8 + x9) / 2;
     y10 = (y8 + y9) / 2;
-    bezier(x1, y1, x5, y5, x8, y8, x10, y10, LINK);
-    bezier(x10, y10, x9, y9, x7, y7, x4, y4, LINK);
+    bezier(x1, y1, x5, y5, x8, y8, x10, y10, ctx);
+    bezier(x10, y10, x9, y9, x7, y7, x4, y4, ctx);
 }
 
 
@@ -2985,13 +2987,13 @@ void
 plot_rbezier(double x1, double y1, double x2, double y2, double x3, double y3,
 	     double x4, double y4, long epsilon_)
 {
-    struct LOC_plot_rbezier V;
+    struct plot_rbezier_ctx ctx;
     long smalle, xx, yy, ix1, iy1, ix2, iy2, ix3, iy3, ix4, iy4;
     double reps;
     char STR1[256], STR2[256];
     char STR3[256];
 
-    V.epsilon = epsilon_;
+    ctx.epsilon = epsilon_;
     defpen();
     if (outmode == out_ps)
     {
@@ -3024,12 +3026,12 @@ plot_rbezier(double x1, double y1, double x2, double y2, double x3, double y3,
     /*    smalle := imax(20, (imax4(x1,x2,x3,x4) - imin4(x1,x2,x3,x4) +
                           imax4(y1,y2,y3,y4) - imin4(y1,y2,y3,y4)) div 3200);   */
     smalle = abs(pp1x - pp2x) + abs(pp1y - pp2y);
-    if (V.epsilon == 0)
-	V.epsilon = smalle * 3;
-    else if (V.epsilon < smalle)
-	V.epsilon = smalle;
-    reps = V.epsilon;
-    bezier(ix1, iy1, ix2, iy2, ix3, iy3, ix4, iy4, &V);
+    if (ctx.epsilon == 0)
+	ctx.epsilon = smalle * 3;
+    else if (ctx.epsilon < smalle)
+	ctx.epsilon = smalle;
+    reps = ctx.epsilon;
+    bezier(ix1, iy1, ix2, iy2, ix3, iy3, ix4, iy4, &ctx);
 }
 
 
@@ -3856,8 +3858,8 @@ plot_char(long x, long y, long num)
 }
 
 
-/* Local variables for plotstring: */
-struct LOC_plotstring
+/* Context shared by plotstring() and its nested helper functions */
+struct plotstring_ctx
 {
     long *x, *y;
     char *s;
@@ -3872,29 +3874,29 @@ struct LOC_plotstring
  */
 
 static long
-strnum(boolean binary, char term, struct LOC_plotstring *LINK)
+strnum(boolean binary, char term, struct plotstring_ctx *ctx)
 {
     long Result, n;
 
     if (binary)
     {
-	if (LINK->i > strlen(LINK->s))
+	if (ctx->i > strlen(ctx->s))
 	    return 0;
-	Result = LINK->s[LINK->i - 1];
-	LINK->i++;
+	Result = ctx->s[ctx->i - 1];
+	ctx->i++;
 	return Result;
     }
     else
     {
 	n = 0;
-	while (LINK->i <= strlen(LINK->s) && LINK->s[LINK->i - 1] != term)
+	while (ctx->i <= strlen(ctx->s) && ctx->s[ctx->i - 1] != term)
 	{
-	    if (isdigit(LINK->s[LINK->i - 1]))
-		n = n * 10 + LINK->s[LINK->i - 1] - 48;
-	    LINK->i++;
+	    if (isdigit(ctx->s[ctx->i - 1]))
+		n = n * 10 + ctx->s[ctx->i - 1] - 48;
+	    ctx->i++;
 	}
-	if (LINK->i <= strlen(LINK->s))
-	    LINK->i++;
+	if (ctx->i <= strlen(ctx->s))
+	    ctx->i++;
 	return n;
     }
     return Result;
@@ -3907,7 +3909,7 @@ strnum(boolean binary, char term, struct LOC_plotstring *LINK)
  */
 
 static void
-substr_(struct LOC_plotstring *LINK)
+substr_(struct plotstring_ctx *ctx)
 {
     char ch;
     long x0, y0, num;
@@ -3916,27 +3918,27 @@ substr_(struct LOC_plotstring *LINK)
     chardesc *cd;
 
     done = false;
-    while (LINK->i <= strlen(LINK->s) && !done)
+    while (ctx->i <= strlen(ctx->s) && !done)
     {
-	ch = LINK->s[LINK->i - 1];
-	LINK->i++;
-	LINK->j = strlen(ctrlchars);
+	ch = ctx->s[ctx->i - 1];
+	ctx->i++;
+	ctx->j = strlen(ctrlchars);
 	if (*prefchar != '\0')
 	{
-	    if (ch == prefchar[0] && LINK->i <= strlen(LINK->s))
+	    if (ch == prefchar[0] && ctx->i <= strlen(ctx->s))
 	    {
-		ch = LINK->s[LINK->i - 1];
-		LINK->i++;
+		ch = ctx->s[ctx->i - 1];
+		ctx->i++;
 	    }
 	    else
-		LINK->j = 0;
+		ctx->j = 0;
 	}
-	if (ch == '\0' && LINK->j > 1)
-	    LINK->j = 1;
-	while (LINK->j >= 1 && ch != ctrlchars[LINK->j - 1] &&
-	       ch != ctrllchars[LINK->j - 1])
-	    LINK->j--;
-	switch (LINK->j)
+	if (ch == '\0' && ctx->j > 1)
+	    ctx->j = 1;
+	while (ctx->j >= 1 && ch != ctrlchars[ctx->j - 1] &&
+	       ch != ctrllchars[ctx->j - 1])
+	    ctx->j--;
+	switch (ctx->j)
 	{
 	    case 1: /*end*/
 		done = true;
@@ -3945,19 +3947,19 @@ substr_(struct LOC_plotstring *LINK)
 	    case 2:
 	    case 3: /*font*/
 		orgft = curft;
-		num = strnum(LINK->j & 1, ';', LINK);
+		num = strnum(ctx->j & 1, ';', ctx);
 		if (!fast)
 		    plot_selfont(num);
-		substr_(LINK);
+		substr_(ctx);
 		curft = orgft;
 		break;
 
 	    case 4:
 	    case 5: /*scale*/
 		x0 = cscsc;
-		cscsc = strnum(LINK->j & 1, ';', LINK);
+		cscsc = strnum(ctx->j & 1, ';', ctx);
 		plotsize();
-		substr_(LINK);
+		substr_(ctx);
 		cscsc = x0;
 		plotsize();
 		break;
@@ -3967,11 +3969,11 @@ substr_(struct LOC_plotstring *LINK)
 		if (flag)
 		    cscsc--;
 		plotsize();
-		*LINK->x -= curft->height * csnyx * sbo / sod;
-		*LINK->y -= curft->height * csnyy * sbo / sod;
-		substr_(LINK);
-		*LINK->x += curft->height * csnyx * sbo / sod;
-		*LINK->y += curft->height * csnyy * sbo / sod;
+		*ctx->x -= curft->height * csnyx * sbo / sod;
+		*ctx->y -= curft->height * csnyy * sbo / sod;
+		substr_(ctx);
+		*ctx->x += curft->height * csnyx * sbo / sod;
+		*ctx->y += curft->height * csnyy * sbo / sod;
 		if (flag)
 		    cscsc++;
 		plotsize();
@@ -3982,55 +3984,55 @@ substr_(struct LOC_plotstring *LINK)
 		if (flag)
 		    cscsc--;
 		plotsize();
-		*LINK->x += curft->height * csnyx * spo / sod;
-		*LINK->y += curft->height * csnyy * spo / sod;
-		substr_(LINK);
-		*LINK->x -= curft->height * csnyx * spo / sod;
-		*LINK->y -= curft->height * csnyy * spo / sod;
+		*ctx->x += curft->height * csnyx * spo / sod;
+		*ctx->y += curft->height * csnyy * spo / sod;
+		substr_(ctx);
+		*ctx->x -= curft->height * csnyx * spo / sod;
+		*ctx->y -= curft->height * csnyy * spo / sod;
 		if (flag)
 		    cscsc++;
 		plotsize();
 		break;
 
 	    case 8: /*underline*/
-		x0 = *LINK->x;
-		y0 = *LINK->y;
-		substr_(LINK);
-		if (LINK->plotit)
+		x0 = *ctx->x;
+		y0 = *ctx->y;
+		substr_(ctx);
+		if (ctx->plotit)
 		{
 		    pmove((x0 - curft->height * csnyx / 5) * sc / csdsc,
 			  (y0 - curft->height * csnyy / 5) * sc / csdsc);
-		    pdraw((*LINK->x - curft->height * csnyx / 5) * sc / csdsc,
-			  (*LINK->y - curft->height * csnyy / 5) * sc / csdsc);
+		    pdraw((*ctx->x - curft->height * csnyx / 5) * sc / csdsc,
+			  (*ctx->y - curft->height * csnyy / 5) * sc / csdsc);
 		}
 		break;
 
 	    case 9: /*overline*/
-		x0 = *LINK->x;
-		y0 = *LINK->y;
-		substr_(LINK);
-		if (LINK->plotit)
+		x0 = *ctx->x;
+		y0 = *ctx->y;
+		substr_(ctx);
+		if (ctx->plotit)
 		{
 		    pmove((x0 + curft->height * csnyx * 6 / 5) * sc / csdsc,
 			  (y0 + curft->height * csnyy * 6 / 5) * sc / csdsc);
-		    pdraw((*LINK->x + curft->height * csnyx * 6 / 5) * sc /
+		    pdraw((*ctx->x + curft->height * csnyx * 6 / 5) * sc /
 				  csdsc,
-			  (*LINK->y + curft->height * csnyy * 6 / 5) * sc /
+			  (*ctx->y + curft->height * csnyy * 6 / 5) * sc /
 				  csdsc);
 		}
 		break;
 
 	    default:
-		LINK->j = plot_charnum(ch);
-		if (LINK->j >= 0)
+		ctx->j = plot_charnum(ch);
+		if (ctx->j >= 0)
 		{
-		    if (LINK->plotit)
-			plotchar(LINK->x, LINK->y, (long)LINK->j);
+		    if (ctx->plotit)
+			plotchar(ctx->x, ctx->y, (long)ctx->j);
 		    else
 		    {
-			cd = ix[LINK->j - 1];
-			*LINK->x += cd->width * csnxx;
-			*LINK->y += cd->width * csnxy;
+			cd = ix[ctx->j - 1];
+			*ctx->x += cd->width * csnxx;
+			*ctx->y += cd->width * csnxy;
 		    }
 		}
 		break;
@@ -4048,22 +4050,22 @@ substr_(struct LOC_plotstring *LINK)
 static void
 plotstring(long *x_, long *y_, char *s_, boolean plotit_)
 {
-    struct LOC_plotstring V;
+    struct plotstring_ctx ctx;
 
-    V.x = x_;
-    V.y = y_;
-    V.s = s_;
-    V.plotit = plotit_;
+    ctx.x = x_;
+    ctx.y = y_;
+    ctx.s = s_;
+    ctx.plotit = plotit_;
     if (csd == 0)
 	plotsize();
     TRY(try4);
 	if (curft != NULL)
 	{
-	    V.i = 1;
+	    ctx.i = 1;
 	    do
 	    {
-		substr_(&V);
-	    } while (V.i <= strlen(V.s));
+		substr_(&ctx);
+	    } while (ctx.i <= strlen(ctx.s));
 	}
     RECOVER(try4);
 	if (P_escapecode == -20)

@@ -56,8 +56,8 @@
 #define ci_ "\021"
 
 
-/* Local variables for compile: */
-struct LOC_compile
+/* Context shared by compile() and its nested helper functions */
+struct compile_ctx
 {
     char *ex, *rex;
     char chars[256];
@@ -65,7 +65,7 @@ struct LOC_compile
     long i, parcnt;
 };
 
-static void expr(boolean parenflag, struct LOC_compile *link);
+static void expr(boolean parenflag, struct compile_ctx *outer);
 
 /*
  *---------------------------------------------------------------------
@@ -74,7 +74,7 @@ static void expr(boolean parenflag, struct LOC_compile *link);
  */
 
 static char *
-parsebunch(char *rval, struct LOC_compile *link)
+parsebunch(char *rval, struct compile_ctx *ctx)
 {
     uchar a[32];
     long j;
@@ -84,30 +84,30 @@ parsebunch(char *rval, struct LOC_compile *link)
     long FORLIM;
     int TEMP;
 
-    inverted = (link->ex[link->i - 1] == link->chars[invert - 1] &&
-		link->ex[link->i - 1] != ' ');
+    inverted = (ctx->ex[ctx->i - 1] == ctx->chars[invert - 1] &&
+		ctx->ex[ctx->i - 1] != ' ');
     if (inverted)
-	link->i++;
+	ctx->i++;
     for (j = 0; j <= 255; j++)
     {
 	P_clrbits_B(a, j, 0, 3);
 	P_putbits_UB(a, j, inverted, 0, 3);
     }
-    while (link->i <= strlen(link->ex) &&
-	   link->ex[link->i - 1] != link->chars[close_bunch - 1])
+    while (ctx->i <= strlen(ctx->ex) &&
+	   ctx->ex[ctx->i - 1] != ctx->chars[close_bunch - 1])
     {
-	ch = link->ex[link->i - 1];
-	link->i++;
-	if (link->ex[link->i - 1] == link->chars[through - 1] &&
-	    link->ex[link->i - 1] != ' ' && link->ex[link->i] >= ch)
+	ch = ctx->ex[ctx->i - 1];
+	ctx->i++;
+	if (ctx->ex[ctx->i - 1] == ctx->chars[through - 1] &&
+	    ctx->ex[ctx->i - 1] != ' ' && ctx->ex[ctx->i] >= ch)
 	{
-	    FORLIM = link->ex[link->i];
+	    FORLIM = ctx->ex[ctx->i];
 	    for (j = ch; j <= FORLIM; j++)
 	    {
 		P_clrbits_B(a, j, 0, 3);
 		P_putbits_UB(a, j, (int)(!inverted), 0, 3);
 	    }
-	    link->i += 2;
+	    ctx->i += 2;
 	}
 	else
 	{
@@ -115,7 +115,7 @@ parsebunch(char *rval, struct LOC_compile *link)
 	    P_putbits_UB(a, ch, (int)(!inverted), 0, 3);
 	}
     }
-    if (link->cimode)
+    if (ctx->cimode)
     {
 	for (j = 'a'; j <= 'z'; j++)
 	{
@@ -125,8 +125,8 @@ parsebunch(char *rval, struct LOC_compile *link)
 	    P_clrbits_B(a, j, 0, 3);
 	}
     }
-    if (link->i <= strlen(link->ex))
-	link->i++;
+    if (ctx->i <= strlen(ctx->ex))
+	ctx->i++;
     flag = false;
     *s = '\0';
     for (j = 0; j <= 255; j++)
@@ -153,7 +153,7 @@ parsebunch(char *rval, struct LOC_compile *link)
  */
 
 static char *
-parsecount(char *rval, struct LOC_compile *link)
+parsecount(char *rval, struct compile_ctx *ctx)
 {
     long min, max;
     char STR1[2];
@@ -161,28 +161,28 @@ parsecount(char *rval, struct LOC_compile *link)
 
     min = 0;
     max = 255;
-    sprintf(STR1, "%c", link->chars[close_count - 1]);
-    if (strpos2(link->ex, STR1, link->i) > 0)
+    sprintf(STR1, "%c", ctx->chars[close_count - 1]);
+    if (strpos2(ctx->ex, STR1, ctx->i) > 0)
     {
-	if (isdigit(link->ex[link->i - 1]))
+	if (isdigit(ctx->ex[ctx->i - 1]))
 	{
-	    min = strtol(link->ex + link->i - 1, &STR2, 10);
-	    link->i = STR2 - link->ex + 1;
+	    min = strtol(ctx->ex + ctx->i - 1, &STR2, 10);
+	    ctx->i = STR2 - ctx->ex + 1;
 	}
-	if (link->ex[link->i - 1] == link->chars[continue_ - 1] &&
-	    link->chars[continue_ - 1] != ' ')
+	if (ctx->ex[ctx->i - 1] == ctx->chars[continue_ - 1] &&
+	    ctx->chars[continue_ - 1] != ' ')
 	{
-	    link->i++;
-	    if (isdigit(link->ex[link->i - 1]))
+	    ctx->i++;
+	    if (isdigit(ctx->ex[ctx->i - 1]))
 	    {
-		max = strtol(link->ex + link->i - 1, &STR2, 10);
-		link->i = STR2 - link->ex + 1;
+		max = strtol(ctx->ex + ctx->i - 1, &STR2, 10);
+		ctx->i = STR2 - ctx->ex + 1;
 	    }
 	}
 	else
 	    max = min;
-	if (link->ex[link->i - 1] == link->chars[close_count - 1])
-	    link->i++;
+	if (ctx->ex[ctx->i - 1] == ctx->chars[close_count - 1])
+	    ctx->i++;
     }
     if (max > 255)
 	max = 255;
@@ -192,16 +192,16 @@ parsecount(char *rval, struct LOC_compile *link)
     return rval;
 }
 
-/* Local variables for expr: */
-struct LOC_expr
+/* Context shared by expr() and its nested helper functions */
+struct expr_ctx
 {
-    struct LOC_compile *link;
+    struct compile_ctx *outer;
 };
 
-/* Local variables for term: */
-struct LOC_term
+/* Context shared by term() and its nested helper functions */
+struct term_ctx
 {
-    struct LOC_expr *link;
+    struct expr_ctx *outer;
 };
 
 /*
@@ -211,113 +211,114 @@ struct LOC_term
  */
 
 static void
-factor(boolean parenflag, struct LOC_term *link)
+factor(boolean parenflag, struct term_ctx *ctx)
 {
     long save;
     char ch;
     char STR1[256];
 
-    if (link->link->link->i > strlen(link->link->link->ex))
+    if (ctx->outer->outer->i > strlen(ctx->outer->outer->ex))
 	return;
-    ch = link->link->link->ex[link->link->link->i - 1];
-    link->link->link->i++;
+    ch = ctx->outer->outer->ex[ctx->outer->outer->i - 1];
+    ctx->outer->outer->i++;
     if (ch == ' ')
     {
-	sprintf(link->link->link->rex + strlen(link->link->link->rex), "%c",
+	sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex), "%c",
 		ch);
 	return;
     }
-    if (ch == link->link->link->chars[quote - 1] && ch != ' ' &&
-	link->link->link->i <= strlen(link->link->link->ex))
+    if (ch == ctx->outer->outer->chars[quote - 1] && ch != ' ' &&
+	ctx->outer->outer->i <= strlen(ctx->outer->outer->ex))
     {
-	if (isalpha(link->link->link->ex[link->link->link->i - 1]))
+	if (isalpha(ctx->outer->outer->ex[ctx->outer->outer->i - 1]))
 	{
-	    strcat(link->link->link->rex, "\002");
-	    sprintf(link->link->link->rex + strlen(link->link->link->rex), "%c",
-		    toupper(link->link->link->ex[link->link->link->i - 1]));
-	    link->link->link->i++;
+	    strcat(ctx->outer->outer->rex, "\002");
+	    sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex),
+		    "%c",
+		    toupper(ctx->outer->outer->ex[ctx->outer->outer->i - 1]));
+	    ctx->outer->outer->i++;
 	    return;
 	}
-	if (isdigit(link->link->link->ex[link->link->link->i - 1]))
+	if (isdigit(ctx->outer->outer->ex[ctx->outer->outer->i - 1]))
 	{
-	    strcat(link->link->link->rex, "\016");
-	    if (link->link->link->ex[link->link->link->i - 1] == '0')
-		strcat(link->link->link->rex, "\n");
+	    strcat(ctx->outer->outer->rex, "\016");
+	    if (ctx->outer->outer->ex[ctx->outer->outer->i - 1] == '0')
+		strcat(ctx->outer->outer->rex, "\n");
 	    else
-		sprintf(link->link->link->rex + strlen(link->link->link->rex),
+		sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex),
 			"%c",
-			link->link->link->ex[link->link->link->i - 1] - 48);
-	    link->link->link->i++;
+			ctx->outer->outer->ex[ctx->outer->outer->i - 1] - 48);
+	    ctx->outer->outer->i++;
 	    return;
 	}
-	if (link->link->link->ex[link->link->link->i - 1] < ' ')
-	    strcat(link->link->link->rex, "\001");
-	sprintf(link->link->link->rex + strlen(link->link->link->rex), "%c",
-		link->link->link->ex[link->link->link->i - 1]);
-	link->link->link->i++;
+	if (ctx->outer->outer->ex[ctx->outer->outer->i - 1] < ' ')
+	    strcat(ctx->outer->outer->rex, "\001");
+	sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex), "%c",
+		ctx->outer->outer->ex[ctx->outer->outer->i - 1]);
+	ctx->outer->outer->i++;
 	return;
     }
-    if (ch == link->link->link->chars[bunch - 1] &&
-	link->link->link->i <= strlen(link->link->link->ex) &&
-	link->link->link->chars[close_bunch - 1] != ' ')
+    if (ch == ctx->outer->outer->chars[bunch - 1] &&
+	ctx->outer->outer->i <= strlen(ctx->outer->outer->ex) &&
+	ctx->outer->outer->chars[close_bunch - 1] != ' ')
     {
-	strcat(link->link->link->rex, "\003");
-	strcat(link->link->link->rex, parsebunch(STR1, link->link->link));
+	strcat(ctx->outer->outer->rex, "\003");
+	strcat(ctx->outer->outer->rex, parsebunch(STR1, ctx->outer->outer));
 	return;
     }
-    if (ch == link->link->link->chars[all - 1])
+    if (ch == ctx->outer->outer->chars[all - 1])
     {
-	strcat(link->link->link->rex, "\004");
+	strcat(ctx->outer->outer->rex, "\004");
 	return;
     }
-    if (ch == link->link->link->chars[eol - 1])
+    if (ch == ctx->outer->outer->chars[eol - 1])
     {
-	strcat(link->link->link->rex, "\005");
+	strcat(ctx->outer->outer->rex, "\005");
 	return;
     }
-    if (ch == link->link->link->chars[begword - 1])
+    if (ch == ctx->outer->outer->chars[begword - 1])
     {
-	strcat(link->link->link->rex, "\017");
+	strcat(ctx->outer->outer->rex, "\017");
 	return;
     }
-    if (ch == link->link->link->chars[endword - 1])
+    if (ch == ctx->outer->outer->chars[endword - 1])
     {
-	strcat(link->link->link->rex, "\020");
+	strcat(ctx->outer->outer->rex, "\020");
 	return;
     }
-    if (ch == link->link->link->chars[left_paren - 1] &&
-	link->link->link->chars[right_paren - 1] != ' ')
+    if (ch == ctx->outer->outer->chars[left_paren - 1] &&
+	ctx->outer->outer->chars[right_paren - 1] != ' ')
     {
-	link->link->link->parcnt++;
-	if (link->link->link->parcnt > 10)
-	    expr(true, link->link->link);
+	ctx->outer->outer->parcnt++;
+	if (ctx->outer->outer->parcnt > 10)
+	    expr(true, ctx->outer->outer);
 	else
 	{
-	    save = link->link->link->parcnt;
-	    strcat(link->link->link->rex, "\f");
-	    sprintf(link->link->link->rex + strlen(link->link->link->rex), "%c",
-		    (char)save);
-	    expr(true, link->link->link);
-	    strcat(link->link->link->rex, "\015");
-	    sprintf(link->link->link->rex + strlen(link->link->link->rex), "%c",
-		    (char)save);
+	    save = ctx->outer->outer->parcnt;
+	    strcat(ctx->outer->outer->rex, "\f");
+	    sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex),
+		    "%c", (char)save);
+	    expr(true, ctx->outer->outer);
+	    strcat(ctx->outer->outer->rex, "\015");
+	    sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex),
+		    "%c", (char)save);
 	}
-	if (link->link->link->i <= strlen(link->link->link->ex) &&
-	    link->link->link->ex[link->link->link->i - 1] ==
-		    link->link->link->chars[right_paren - 1])
-	    link->link->link->i++;
+	if (ctx->outer->outer->i <= strlen(ctx->outer->outer->ex) &&
+	    ctx->outer->outer->ex[ctx->outer->outer->i - 1] ==
+		    ctx->outer->outer->chars[right_paren - 1])
+	    ctx->outer->outer->i++;
 	return;
     }
-    if (ch == link->link->link->chars[kleene - 1] ||
-	ch == link->link->link->chars[star - 1])
+    if (ch == ctx->outer->outer->chars[kleene - 1] ||
+	ch == ctx->outer->outer->chars[star - 1])
     {
-	sprintf(link->link->link->rex + strlen(link->link->link->rex), "%s%s%s",
-		kleene_, all_, end_);
+	sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex),
+		"%s%s%s", kleene_, all_, end_);
 	return;
     }
     if (ch < ' ')
-	strcat(link->link->link->rex, "\001");
-    sprintf(link->link->link->rex + strlen(link->link->link->rex), "%c", ch);
+	strcat(ctx->outer->outer->rex, "\001");
+    sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex), "%c", ch);
 
     /*end of line*/
 } /*factor*/
@@ -329,80 +330,80 @@ factor(boolean parenflag, struct LOC_term *link)
  */
 
 static void
-term(boolean parenflag, struct LOC_expr *link)
+term(boolean parenflag, struct expr_ctx *outer)
 {
-    struct LOC_term V;
+    struct term_ctx ctx;
     long save;
     char ch;
     boolean notflag;
     char STR1[256];
     char STR2[256];
 
-    V.link = link;
-    while (link->link->i <= strlen(link->link->ex) &&
-	   (link->link->ex[link->link->i - 1] !=
-		    link->link->chars[alternative - 1] ||
-	    link->link->ex[link->link->i - 1] == ' ') &&
-	   (link->link->ex[link->link->i - 1] !=
-		    link->link->chars[right_paren - 1] ||
+    ctx.outer = outer;
+    while (outer->outer->i <= strlen(outer->outer->ex) &&
+	   (outer->outer->ex[outer->outer->i - 1] !=
+		    outer->outer->chars[alternative - 1] ||
+	    outer->outer->ex[outer->outer->i - 1] == ' ') &&
+	   (outer->outer->ex[outer->outer->i - 1] !=
+		    outer->outer->chars[right_paren - 1] ||
 	    !parenflag))
     {
 	notflag = false;
-	while (link->link->i <= strlen(link->link->ex) &&
-	       link->link->ex[link->link->i - 1] ==
-		       link->link->chars[qnot - 1] &&
-	       link->link->ex[link->link->i - 1] != ' ')
+	while (outer->outer->i <= strlen(outer->outer->ex) &&
+	       outer->outer->ex[outer->outer->i - 1] ==
+		       outer->outer->chars[qnot - 1] &&
+	       outer->outer->ex[outer->outer->i - 1] != ' ')
 	{
 	    notflag = !notflag;
-	    link->link->i++;
+	    outer->outer->i++;
 	}
-	if (link->link->i > strlen(link->link->ex))
+	if (outer->outer->i > strlen(outer->outer->ex))
 	{
 	    notflag = !notflag;
-	    link->link->i--;
+	    outer->outer->i--;
 	}
 	if (notflag)
-	    strcat(link->link->rex, "\n");
-	save = strlen(link->link->rex) + 1;
-	factor(parenflag, &V);
-	while (link->link->i <= strlen(link->link->ex) &&
-	       link->link->ex[link->link->i - 1] != ' ' &&
-	       (link->link->ex[link->link->i - 1] ==
-			link->link->chars[kleene - 1] ||
-		link->link->ex[link->link->i - 1] ==
-			link->link->chars[occur - 1] ||
-		link->link->ex[link->link->i - 1] ==
-			link->link->chars[some - 1] ||
-		link->link->ex[link->link->i - 1] ==
-			link->link->chars[count - 1]))
+	    strcat(outer->outer->rex, "\n");
+	save = strlen(outer->outer->rex) + 1;
+	factor(parenflag, &ctx);
+	while (outer->outer->i <= strlen(outer->outer->ex) &&
+	       outer->outer->ex[outer->outer->i - 1] != ' ' &&
+	       (outer->outer->ex[outer->outer->i - 1] ==
+			outer->outer->chars[kleene - 1] ||
+		outer->outer->ex[outer->outer->i - 1] ==
+			outer->outer->chars[occur - 1] ||
+		outer->outer->ex[outer->outer->i - 1] ==
+			outer->outer->chars[some - 1] ||
+		outer->outer->ex[outer->outer->i - 1] ==
+			outer->outer->chars[count - 1]))
 	{
-	    ch = link->link->ex[link->link->i - 1];
-	    link->link->i++;
-	    if (ch == link->link->chars[kleene - 1])
+	    ch = outer->outer->ex[outer->outer->i - 1];
+	    outer->outer->i++;
+	    if (ch == outer->outer->chars[kleene - 1])
 	    {
-		sprintf(STR1, "%s%s", kleene_, link->link->rex + save - 1);
-		strcpy(link->link->rex + save - 1, STR1);
+		sprintf(STR1, "%s%s", kleene_, outer->outer->rex + save - 1);
+		strcpy(outer->outer->rex + save - 1, STR1);
 	    }
-	    else if (ch == link->link->chars[occur - 1])
+	    else if (ch == outer->outer->chars[occur - 1])
 	    {
-		sprintf(STR1, "%s%s", occur_, link->link->rex + save - 1);
-		strcpy(link->link->rex + save - 1, STR1);
+		sprintf(STR1, "%s%s", occur_, outer->outer->rex + save - 1);
+		strcpy(outer->outer->rex + save - 1, STR1);
 	    }
-	    else if (ch == link->link->chars[some - 1])
+	    else if (ch == outer->outer->chars[some - 1])
 	    {
-		sprintf(STR1, "%s%s", some_, link->link->rex + save - 1);
-		strcpy(link->link->rex + save - 1, STR1);
+		sprintf(STR1, "%s%s", some_, outer->outer->rex + save - 1);
+		strcpy(outer->outer->rex + save - 1, STR1);
 	    }
 	    else
 	    {
-		sprintf(STR1, "%s%s", parsecount(STR2, link->link),
-			link->link->rex + save - 1);
-		strcpy(link->link->rex + save - 1, STR1);
+		sprintf(STR1, "%s%s", parsecount(STR2, outer->outer),
+			outer->outer->rex + save - 1);
+		strcpy(outer->outer->rex + save - 1, STR1);
 	    }
-	    strcat(link->link->rex, "\022");
+	    strcat(outer->outer->rex, "\022");
 	}
 	if (notflag)
-	    strcat(link->link->rex, "\022");
+	    strcat(outer->outer->rex, "\022");
     }
 
     /*count*/
@@ -415,29 +416,29 @@ term(boolean parenflag, struct LOC_expr *link)
  */
 
 static void
-expr(boolean parenflag, struct LOC_compile *link)
+expr(boolean parenflag, struct compile_ctx *outer)
 {
-    struct LOC_expr V;
+    struct expr_ctx ctx;
     long save;
     char STR1[256];
 
-    V.link = link;
-    save = strlen(link->rex) + 1;
-    term(parenflag, &V);
-    if (link->i > strlen(link->ex) ||
-	link->ex[link->i - 1] != link->chars[alternative - 1] ||
-	link->ex[link->i - 1] == ' ')
+    ctx.outer = outer;
+    save = strlen(outer->rex) + 1;
+    term(parenflag, &ctx);
+    if (outer->i > strlen(outer->ex) ||
+	outer->ex[outer->i - 1] != outer->chars[alternative - 1] ||
+	outer->ex[outer->i - 1] == ' ')
 	return;
-    sprintf(STR1, "%s%s", alternative_, link->rex + save - 1);
-    strcpy(link->rex + save - 1, STR1);
-    strcat(link->rex, "\022");
-    while (link->i <= strlen(link->ex) &&
-	   link->ex[link->i - 1] == link->chars[alternative - 1])
+    sprintf(STR1, "%s%s", alternative_, outer->rex + save - 1);
+    strcpy(outer->rex + save - 1, STR1);
+    strcat(outer->rex, "\022");
+    while (outer->i <= strlen(outer->ex) &&
+	   outer->ex[outer->i - 1] == outer->chars[alternative - 1])
     {
-	link->i++;
-	strcat(link->rex, "\013");
-	term(parenflag, &V);
-	strcat(link->rex, "\022");
+	outer->i++;
+	strcat(outer->rex, "\013");
+	term(parenflag, &ctx);
+	strcat(outer->rex, "\022");
     }
 } /*expr*/
 
@@ -451,24 +452,24 @@ expr(boolean parenflag, struct LOC_compile *link)
 static void
 compile(char *ex_, char *rex_, char *chars_, boolean cimode_)
 {
-    struct LOC_compile V;
+    struct compile_ctx ctx;
 
-    V.ex = ex_;
-    V.rex = rex_;
-    strcpy(V.chars, chars_);
-    V.cimode = cimode_;
-    if (*V.chars == '\0')
-	strcpy(V.chars, re_defchars);
-    while (strlen(V.chars) < charsmax)
-	strcat(V.chars, " ");
-    V.parcnt = 0;
-    if (V.cimode)
-	strcpy(V.rex, ci_);
+    ctx.ex = ex_;
+    ctx.rex = rex_;
+    strcpy(ctx.chars, chars_);
+    ctx.cimode = cimode_;
+    if (*ctx.chars == '\0')
+	strcpy(ctx.chars, re_defchars);
+    while (strlen(ctx.chars) < charsmax)
+	strcat(ctx.chars, " ");
+    ctx.parcnt = 0;
+    if (ctx.cimode)
+	strcpy(ctx.rex, ci_);
     else
-	*V.rex = '\0';
-    V.i = 1;
-    expr(false, &V);
-    strcat(V.rex, end_);
+	*ctx.rex = '\0';
+    ctx.i = 1;
+    expr(false, &ctx);
+    strcat(ctx.rex, end_);
 }
 
 
@@ -655,8 +656,8 @@ re_dump(char *rex)
 }
 
 
-/* Local variables for compare: */
-struct LOC_compare
+/* Context shared by compare() and its nested helper functions */
+struct compare_ctx
 {
     char *s, *rex, *rpl;
     long *p, i, savep, countleft, countright;
@@ -665,7 +666,7 @@ struct LOC_compare
     char matchchar;
 };
 
-static boolean comp(struct LOC_compare *link);
+static boolean comp(struct compare_ctx *outer);
 
 
 /*
@@ -675,59 +676,59 @@ static boolean comp(struct LOC_compare *link);
  */
 
 static void
-skiprex(char *rex, struct LOC_compare *link)
+skiprex(char *rex, struct compare_ctx *ctx)
 {
     char STR1[256];
 
-    while (strcmp((sprintf(STR1, "%c", rex[link->i - 1]), STR1), end_))
+    while (strcmp((sprintf(STR1, "%c", rex[ctx->i - 1]), STR1), end_))
     {
-	switch (rex[link->i - 1])
+	switch (rex[ctx->i - 1])
 	{
 	    case '\006':
 	    case '\007':
 	    case '\b':
 	    case '\n':
 	    case '\013':
-		link->i++;
-		skiprex(rex, link);
+		ctx->i++;
+		skiprex(rex, ctx);
 		break;
 
 	    case '\t':
-		link->i += 3;
-		skiprex(rex, link);
+		ctx->i += 3;
+		skiprex(rex, ctx);
 		break;
 
 	    case '\001':
 	    case '\f':
 	    case '\015':
 	    case '\016':
-		link->i += 2;
+		ctx->i += 2;
 		break;
 
 	    case '\003':
-		link->i += rex[link->i] * 2 + 2;
+		ctx->i += rex[ctx->i] * 2 + 2;
 		break;
 
 	    default:
-		link->i++;
+		ctx->i++;
 		break;
 	}
     }
-    link->i++;
+    ctx->i++;
 }
 
-/* Local variables for comp: */
-struct LOC_comp
+/* Context shared by comp() and its nested helper functions */
+struct comp_ctx
 {
-    struct LOC_compare *link;
+    struct compare_ctx *outer;
     boolean wrong;
     long tempright;
 };
 
-/* Local variables for count__: */
-struct LOC_count__
+/* Context shared by count__() and its nested helper functions */
+struct count___ctx
 {
-    struct LOC_comp *link;
+    struct comp_ctx *outer;
     long min, max, i1;
     boolean flag;
 };
@@ -739,32 +740,32 @@ struct LOC_count__
  */
 
 static boolean
-subcount(long num, struct LOC_count__ *link)
+subcount(long num, struct count___ctx *ctx)
 {
     long savep, savei;
 
-    savep = *link->link->link->p;
-    savei = link->link->link->i;
-    link->link->link->i = link->i1;
-    if (num < link->max && comp(link->link->link))
+    savep = *ctx->outer->outer->p;
+    savei = ctx->outer->outer->i;
+    ctx->outer->outer->i = ctx->i1;
+    if (num < ctx->max && comp(ctx->outer->outer))
     {
-	link->link->link->i++;
-	if (subcount(num + 1, link))
+	ctx->outer->outer->i++;
+	if (subcount(num + 1, ctx))
 	{
-	    link->link->tempright = *link->link->link->p;
-	    link->flag = (num + 1 < link->min || !comp(link->link->link));
+	    ctx->outer->tempright = *ctx->outer->outer->p;
+	    ctx->flag = (num + 1 < ctx->min || !comp(ctx->outer->outer));
 	}
 	else
-	    link->flag = false;
+	    ctx->flag = false;
     }
     else
-	link->flag = true;
-    if (link->flag)
+	ctx->flag = true;
+    if (ctx->flag)
     {
-	*link->link->link->p = savep;
-	link->link->link->i = savei;
+	*ctx->outer->outer->p = savep;
+	ctx->outer->outer->i = savei;
     }
-    return link->flag;
+    return ctx->flag;
 } /*subcount*/
 
 /*
@@ -774,25 +775,25 @@ subcount(long num, struct LOC_count__ *link)
  */
 
 static void
-count__(long min_, long max_, struct LOC_comp *link)
+count__(long min_, long max_, struct comp_ctx *outer)
 {
-    struct LOC_count__ V;
+    struct count___ctx ctx;
 
-    V.link = link;
-    V.min = min_;
-    V.max = max_;
-    link->link->countleft = *link->link->p;
-    link->tempright = -1;
-    V.i1 = link->link->i;
-    link->wrong = subcount(0L, &V);
-    if (link->wrong && V.min == 0)
+    ctx.outer = outer;
+    ctx.min = min_;
+    ctx.max = max_;
+    outer->outer->countleft = *outer->outer->p;
+    outer->tempright = -1;
+    ctx.i1 = outer->outer->i;
+    outer->wrong = subcount(0L, &ctx);
+    if (outer->wrong && ctx.min == 0)
     {
-	skiprex(link->link->rex, link->link);
-	link->tempright = *link->link->p;
-	link->wrong = !comp(link->link);
+	skiprex(outer->outer->rex, outer->outer);
+	outer->tempright = *outer->outer->p;
+	outer->wrong = !comp(outer->outer);
     }
-    if (!link->wrong)
-	link->link->countright = link->tempright;
+    if (!outer->wrong)
+	outer->outer->countright = outer->tempright;
 } /*count*/
 
 /*
@@ -802,218 +803,219 @@ count__(long min_, long max_, struct LOC_comp *link)
  */
 
 static boolean
-comp(struct LOC_compare *link)
+comp(struct compare_ctx *outer)
 {
-    struct LOC_comp V;
+    struct comp_ctx ctx;
     boolean flag;
     char ch, ch1;
     long j, n, savei, savep;
     char STR1[256], STR2[256];
     char STR3[256], STR4[256];
 
-    V.link = link;
+    ctx.outer = outer;
     /*      write('Comp "', strsub(s,p,999), '" against "'); re_dump(strsub(rex,i,999)); writeln('"'); {****/
-    V.wrong = false;
-    savei = link->i;
-    savep = *link->p;
-    while (strcmp((sprintf(STR1, "%c", link->rex[link->i - 1]), STR1), end_) &&
-	   !V.wrong)
+    ctx.wrong = false;
+    savei = outer->i;
+    savep = *outer->p;
+    while (strcmp((sprintf(STR1, "%c", outer->rex[outer->i - 1]), STR1),
+		  end_) &&
+	   !ctx.wrong)
     {
-	ch = link->rex[link->i - 1];
-	link->i++;
+	ch = outer->rex[outer->i - 1];
+	outer->i++;
 	if (ch >= ' ')
 	{
-	    if (*link->p > strlen(link->s))
+	    if (*outer->p > strlen(outer->s))
 	    {
-		V.wrong = true;
+		ctx.wrong = true;
 		break;
 	    }
-	    if (link->cimode)
-		V.wrong = (toupper(link->s[*link->p - 1]) != toupper(ch));
+	    if (outer->cimode)
+		ctx.wrong = (toupper(outer->s[*outer->p - 1]) != toupper(ch));
 	    else
-		V.wrong = (link->s[*link->p - 1] != ch);
-	    (*link->p)++;
+		ctx.wrong = (outer->s[*outer->p - 1] != ch);
+	    (*outer->p)++;
 	    continue;
 	}
 	switch (ch)
 	{
 	    case '\001':
-		ch = link->rex[link->i - 1];
-		link->i++;
-		if (*link->p > strlen(link->s))
-		    V.wrong = true;
+		ch = outer->rex[outer->i - 1];
+		outer->i++;
+		if (*outer->p > strlen(outer->s))
+		    ctx.wrong = true;
 		else
 		{
-		    V.wrong = (link->s[*link->p - 1] != ch);
-		    (*link->p)++;
+		    ctx.wrong = (outer->s[*outer->p - 1] != ch);
+		    (*outer->p)++;
 		}
 		break;
 
 	    case '\002':
-		ch = link->rex[link->i - 1];
-		link->i++;
-		if (*link->p > strlen(link->s))
-		    V.wrong = true;
+		ch = outer->rex[outer->i - 1];
+		outer->i++;
+		if (*outer->p > strlen(outer->s))
+		    ctx.wrong = true;
 		else
 		{
-		    V.wrong = (toupper(link->s[*link->p - 1]) != ch);
-		    (*link->p)++;
+		    ctx.wrong = (toupper(outer->s[*outer->p - 1]) != ch);
+		    (*outer->p)++;
 		}
 		break;
 
 	    case '\003':
-		n = link->rex[link->i - 1];
-		link->i++;
-		if (*link->p > strlen(link->s))
-		    V.wrong = true;
+		n = outer->rex[outer->i - 1];
+		outer->i++;
+		if (*outer->p > strlen(outer->s))
+		    ctx.wrong = true;
 		else
 		{
-		    if (link->cimode)
-			ch1 = toupper(link->s[*link->p - 1]);
+		    if (outer->cimode)
+			ch1 = toupper(outer->s[*outer->p - 1]);
 		    else
-			ch1 = link->s[*link->p - 1];
-		    while (n > 0 && ch1 > link->rex[link->i])
+			ch1 = outer->s[*outer->p - 1];
+		    while (n > 0 && ch1 > outer->rex[outer->i])
 		    {
-			link->i += 2;
+			outer->i += 2;
 			n--;
 		    }
-		    if (n == 0 || ch1 < link->rex[link->i - 1])
-			V.wrong = true;
+		    if (n == 0 || ch1 < outer->rex[outer->i - 1])
+			ctx.wrong = true;
 		    else
-			(*link->p)++;
+			(*outer->p)++;
 		}
-		link->i += n + n;
+		outer->i += n + n;
 		break;
 
 	    case '\004':
-		if (*link->p > strlen(link->s))
-		    V.wrong = true;
+		if (*outer->p > strlen(outer->s))
+		    ctx.wrong = true;
 		else
 		{
-		    link->matchchar = link->s[*link->p - 1];
-		    (*link->p)++;
+		    outer->matchchar = outer->s[*outer->p - 1];
+		    (*outer->p)++;
 		}
 		break;
 
 	    case '\005':
-		if (*link->p != 1 && *link->p != strlen(link->s) + 1)
-		    V.wrong = true;
+		if (*outer->p != 1 && *outer->p != strlen(outer->s) + 1)
+		    ctx.wrong = true;
 		break;
 
 	    case '\017':
-		if ((*link->p != 1 && (link->s[*link->p - 2] == '_' ||
-				       isalnum(link->s[*link->p - 2]))) ||
-		    (*link->p <= strlen(link->s) &&
-		     !(link->s[*link->p - 1] == '_' ||
-		       isalnum(link->s[*link->p - 1]))))
-		    V.wrong = true;
+		if ((*outer->p != 1 && (outer->s[*outer->p - 2] == '_' ||
+					isalnum(outer->s[*outer->p - 2]))) ||
+		    (*outer->p <= strlen(outer->s) &&
+		     !(outer->s[*outer->p - 1] == '_' ||
+		       isalnum(outer->s[*outer->p - 1]))))
+		    ctx.wrong = true;
 		break;
 
 	    case '\020':
-		if (*link->p <= strlen(link->s) &&
-		    (link->s[*link->p - 1] == '_' ||
-		     isalnum(link->s[*link->p - 1])))
-		    V.wrong = true;
+		if (*outer->p <= strlen(outer->s) &&
+		    (outer->s[*outer->p - 1] == '_' ||
+		     isalnum(outer->s[*outer->p - 1])))
+		    ctx.wrong = true;
 		break;
 
 	    case '\006':
-		count__(0L, 255L, &V);
+		count__(0L, 255L, &ctx);
 		break;
 
 	    case '\007':
-		count__(0L, 1L, &V);
+		count__(0L, 1L, &ctx);
 		break;
 
 	    case '\b':
-		count__(1L, 255L, &V);
+		count__(1L, 255L, &ctx);
 		break;
 
 	    case '\t':
-		link->i += 2;
-		count__((long)link->rex[link->i - 3],
-			(long)link->rex[link->i - 2], &V);
+		outer->i += 2;
+		count__((long)outer->rex[outer->i - 3],
+			(long)outer->rex[outer->i - 2], &ctx);
 		break;
 
 	    case '\n':
-		V.wrong = comp(link);
-		if (!V.wrong)
-		    skiprex(link->rex, link);
+		ctx.wrong = comp(outer);
+		if (!ctx.wrong)
+		    skiprex(outer->rex, outer);
 		break;
 
 	    case '\013':
 		flag = false;
-		link->i--;
+		outer->i--;
 		while (!strcmp(
-			(sprintf(STR2, "%c", link->rex[link->i - 1]), STR2),
+			(sprintf(STR2, "%c", outer->rex[outer->i - 1]), STR2),
 			alternative_))
 		{
-		    link->i++;
+		    outer->i++;
 		    if (!flag)
-			flag = comp(link);
-		    skiprex(link->rex, link);
+			flag = comp(outer);
+		    skiprex(outer->rex, outer);
 		}
-		V.wrong = !flag;
+		ctx.wrong = !flag;
 		break;
 
 	    case '\f':
-		if (!link->parflag)
+		if (!outer->parflag)
 		{
 		    for (j = 0; j <= 9; j++)
 		    {
-			link->par[0][j] = -1;
-			link->par[1][j] = -1;
+			outer->par[0][j] = -1;
+			outer->par[1][j] = -1;
 		    }
-		    link->parflag = true;
+		    outer->parflag = true;
 		}
-		n = link->rex[link->i - 1];
-		link->i++;
-		link->par[0][n - 1] = *link->p;
+		n = outer->rex[outer->i - 1];
+		outer->i++;
+		outer->par[0][n - 1] = *outer->p;
 		break;
 
 	    case '\015':
-		n = link->rex[link->i - 1];
-		link->i++;
-		link->par[1][n - 1] = *link->p;
+		n = outer->rex[outer->i - 1];
+		outer->i++;
+		outer->par[1][n - 1] = *outer->p;
 		break;
 
 	    case '\016':
-		n = link->rex[link->i - 1];
-		link->i++;
-		if (link->parflag && link->par[1][n - 1] != -1)
+		n = outer->rex[outer->i - 1];
+		outer->i++;
+		if (outer->parflag && outer->par[1][n - 1] != -1)
 		{
-		    j = link->par[1][n - 1] - link->par[0][n - 1];
-		    if (j + *link->p - 1 <= strlen(link->s))
+		    j = outer->par[1][n - 1] - outer->par[0][n - 1];
+		    if (j + *outer->p - 1 <= strlen(outer->s))
 		    {
-			sprintf(STR3, "%.*s", (int)j, link->s + *link->p - 1);
+			sprintf(STR3, "%.*s", (int)j, outer->s + *outer->p - 1);
 			sprintf(STR4, "%.*s", (int)j,
-				link->s + link->par[0][n - 1] - 1);
-			V.wrong = (strcmp(STR3, STR4) != 0);
-			*link->p += j;
+				outer->s + outer->par[0][n - 1] - 1);
+			ctx.wrong = (strcmp(STR3, STR4) != 0);
+			*outer->p += j;
 		    }
 		    else
-			V.wrong = true;
+			ctx.wrong = true;
 		}
 		else
-		    V.wrong = true;
+		    ctx.wrong = true;
 		break;
 
 	    case '\021':
-		link->cimode = true;
+		outer->cimode = true;
 		break;
 	}
     }
-    if (V.wrong)
+    if (ctx.wrong)
     {
-	link->i = savei;
-	*link->p = savep;
+	outer->i = savei;
+	*outer->p = savep;
     }
-    return (!V.wrong);
+    return (!ctx.wrong);
 } /*comp*/
 
-/* Local variables for replace: */
-struct LOC_replace
+/* Context shared by replace() and its nested helper functions */
+struct replace_ctx
 {
-    struct LOC_compare *link;
+    struct compare_ctx *outer;
     char temps[256];
     long notnum;
 };
@@ -1025,7 +1027,7 @@ struct LOC_replace
  */
 
 static void
-getrepl(struct LOC_replace *link)
+getrepl(struct replace_ctx *ctx)
 {
     char ch;
     long j, n;
@@ -1033,42 +1035,42 @@ getrepl(struct LOC_replace *link)
     char FORLIM;
 
     while (strcmp(
-	    (sprintf(STR1, "%c", link->link->rpl[link->link->i - 1]), STR1),
+	    (sprintf(STR1, "%c", ctx->outer->rpl[ctx->outer->i - 1]), STR1),
 	    end_))
     {
-	ch = link->link->rpl[link->link->i - 1];
-	link->link->i++;
+	ch = ctx->outer->rpl[ctx->outer->i - 1];
+	ctx->outer->i++;
 	if (ch >= ' ')
 	{
-	    sprintf(link->temps + strlen(link->temps), "%c", ch);
+	    sprintf(ctx->temps + strlen(ctx->temps), "%c", ch);
 	    continue;
 	}
 	switch (ch)
 	{
 	    case '\001':
 	    case '\002':
-		sprintf(link->temps + strlen(link->temps), "%c",
-			link->link->rpl[link->link->i - 1]);
-		link->link->i++;
+		sprintf(ctx->temps + strlen(ctx->temps), "%c",
+			ctx->outer->rpl[ctx->outer->i - 1]);
+		ctx->outer->i++;
 		break;
 
 	    case '\003':
-		n = link->link->rpl[link->link->i - 1];
-		link->link->i++;
+		n = ctx->outer->rpl[ctx->outer->i - 1];
+		ctx->outer->i++;
 		while (n > 0)
 		{
-		    FORLIM = link->link->rpl[link->link->i];
-		    for (ch = link->link->rpl[link->link->i - 1]; ch <= FORLIM;
+		    FORLIM = ctx->outer->rpl[ctx->outer->i];
+		    for (ch = ctx->outer->rpl[ctx->outer->i - 1]; ch <= FORLIM;
 			 ch++)
-			sprintf(link->temps + strlen(link->temps), "%c", ch);
-		    link->link->i += 2;
+			sprintf(ctx->temps + strlen(ctx->temps), "%c", ch);
+		    ctx->outer->i += 2;
 		    n--;
 		}
 		break;
 
 	    case '\004':
-		sprintf(link->temps + strlen(link->temps), "%c",
-			link->link->matchchar);
+		sprintf(ctx->temps + strlen(ctx->temps), "%c",
+			ctx->outer->matchchar);
 		break;
 
 	    case '\005':
@@ -1081,50 +1083,50 @@ getrepl(struct LOC_replace *link)
 	    case '\006':
 	    case '\007':
 	    case '\b':
-		skiprex(link->link->rpl, link->link);
-		if (link->link->countright > 0)
-		    sprintf(link->temps + strlen(link->temps), "%.*s",
-			    (int)(link->link->countright -
-				  link->link->countleft),
-			    link->link->s + link->link->countleft - 1);
+		skiprex(ctx->outer->rpl, ctx->outer);
+		if (ctx->outer->countright > 0)
+		    sprintf(ctx->temps + strlen(ctx->temps), "%.*s",
+			    (int)(ctx->outer->countright -
+				  ctx->outer->countleft),
+			    ctx->outer->s + ctx->outer->countleft - 1);
 		break;
 
 	    case '\t':
-		n = link->link->rpl[link->link->i - 1];
-		j = link->link->i + 2;
+		n = ctx->outer->rpl[ctx->outer->i - 1];
+		j = ctx->outer->i + 2;
 		do
 		{
-		    link->link->i = j;
-		    getrepl(link);
+		    ctx->outer->i = j;
+		    getrepl(ctx);
 		    n--;
 		} while (n > 0);
-		link->link->i++;
+		ctx->outer->i++;
 		break;
 
 	    case '\n':
-		sprintf(STR3, "%c", link->link->rpl[link->link->i - 1]);
+		sprintf(STR3, "%c", ctx->outer->rpl[ctx->outer->i - 1]);
 		if (!strcmp(STR3, nparen_) &&
 		    !strcmp((sprintf(STR2, "%c",
-				     link->link->rpl[link->link->i + 1]),
+				     ctx->outer->rpl[ctx->outer->i + 1]),
 			     STR2),
 			    end_))
-		    link->notnum = link->link->rpl[link->link->i];
-		skiprex(link->link->rpl, link->link);
+		    ctx->notnum = ctx->outer->rpl[ctx->outer->i];
+		skiprex(ctx->outer->rpl, ctx->outer);
 		break;
 
 	    case '\f':
 	    case '\015':
-		link->link->i++;
+		ctx->outer->i++;
 		break;
 
 	    case '\016':
-		n = link->link->rpl[link->link->i - 1];
-		link->link->i++;
-		if (link->link->parflag && link->link->par[1][n - 1] != -1)
-		    sprintf(link->temps + strlen(link->temps), "%.*s",
-			    (int)(link->link->par[1][n - 1] -
-				  link->link->par[0][n - 1]),
-			    link->link->s + link->link->par[0][n - 1] - 1);
+		n = ctx->outer->rpl[ctx->outer->i - 1];
+		ctx->outer->i++;
+		if (ctx->outer->parflag && ctx->outer->par[1][n - 1] != -1)
+		    sprintf(ctx->temps + strlen(ctx->temps), "%.*s",
+			    (int)(ctx->outer->par[1][n - 1] -
+				  ctx->outer->par[0][n - 1]),
+			    ctx->outer->s + ctx->outer->par[0][n - 1] - 1);
 		break;
 
 	    case '\013':
@@ -1142,30 +1144,31 @@ getrepl(struct LOC_replace *link)
  */
 
 static void
-replace(struct LOC_compare *link)
+replace(struct compare_ctx *outer)
 {
-    struct LOC_replace V;
+    struct replace_ctx ctx;
     char STR1[256];
     char STR2[256];
 
-    V.link = link;
-    link->i = 1;
-    *V.temps = '\0';
-    V.notnum = 0;
-    getrepl(&V);
-    if (V.notnum > 0 && link->parflag && link->par[1][V.notnum - 1] != -1)
+    ctx.outer = outer;
+    outer->i = 1;
+    *ctx.temps = '\0';
+    ctx.notnum = 0;
+    getrepl(&ctx);
+    if (ctx.notnum > 0 && outer->parflag && outer->par[1][ctx.notnum - 1] != -1)
     {
-	sprintf(V.temps, "%s%s",
-		strpart(STR1, link->s, (int)link->savep,
-			(int)(link->par[0][V.notnum - 1] - 1)),
-		strcpy(STR2, V.temps));
-	strcat(V.temps, strpart(STR1, link->s, (int)link->par[1][V.notnum - 1],
-				(int)(*link->p - 1)));
+	sprintf(ctx.temps, "%s%s",
+		strpart(STR1, outer->s, (int)outer->savep,
+			(int)(outer->par[0][ctx.notnum - 1] - 1)),
+		strcpy(STR2, ctx.temps));
+	strcat(ctx.temps,
+	       strpart(STR1, outer->s, (int)outer->par[1][ctx.notnum - 1],
+		       (int)(*outer->p - 1)));
     }
-    strcpy(link->s + link->savep - 1, link->s + *link->p - 1);
-    sprintf(STR2, "%s%s", V.temps, link->s + link->savep - 1);
-    strcpy(link->s + link->savep - 1, STR2);
-    *link->p = link->savep + strlen(V.temps);
+    strcpy(outer->s + outer->savep - 1, outer->s + *outer->p - 1);
+    sprintf(STR2, "%s%s", ctx.temps, outer->s + outer->savep - 1);
+    strcpy(outer->s + outer->savep - 1, STR2);
+    *outer->p = outer->savep + strlen(ctx.temps);
 } /*replace*/
 
 
@@ -1178,31 +1181,31 @@ replace(struct LOC_compare *link)
 static void
 compare(char *s_, char *rex_, char *rpl_, long *p_, boolean *found)
 {
-    struct LOC_compare V;
+    struct compare_ctx ctx;
 
-    V.s = s_;
-    V.rex = rex_;
-    V.rpl = rpl_;
-    V.p = p_;
-    V.i = 1;
-    V.parflag = false;
-    V.cimode = false;
-    if (*V.rex == '\0')
+    ctx.s = s_;
+    ctx.rex = rex_;
+    ctx.rpl = rpl_;
+    ctx.p = p_;
+    ctx.i = 1;
+    ctx.parflag = false;
+    ctx.cimode = false;
+    if (*ctx.rex == '\0')
     {
 	*found = false;
 	return;
     }
-    if (*V.rpl == '\0')
+    if (*ctx.rpl == '\0')
     {
-	*found = comp(&V);
+	*found = comp(&ctx);
 	return;
     }
-    V.countright = -1;
-    V.matchchar = ' ';
-    V.savep = *V.p;
-    *found = comp(&V);
+    ctx.countright = -1;
+    ctx.matchchar = ' ';
+    ctx.savep = *ctx.p;
+    *found = comp(&ctx);
     if (*found)
-	replace(&V);
+	replace(&ctx);
 } /*compare*/
 
 

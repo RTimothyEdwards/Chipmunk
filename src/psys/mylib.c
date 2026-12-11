@@ -5055,8 +5055,8 @@ m_cbezier(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4,
 
 #define SCALE 256
 
-/* Local variables for polycurve: */
-struct LOC_polycurve
+/* Context shared by polycurve() and its nested helper functions */
+struct polycurve_ctx
 {
     int meef;
 };
@@ -5070,7 +5070,7 @@ struct LOC_polycurve
 static void
 polycurve_doit(long x0, long y0, long x1, long y1, long x2, long y2, long x3,
 	       long y3, long x4, long y4, long x5, long y5,
-	       struct LOC_polycurve *LINK_polycurve)
+	       struct polycurve_ctx *LINK_polycurve)
 {
     if (((x4 < 0) ? -x4 : x4) + ((x5 < 0) ? -x5 : x5) + ((y4 < 0) ? -y4 : y4) +
 		((y5 < 0) ? -y5 : y5) <
@@ -5114,7 +5114,7 @@ void
 m_polycurve(double x0, double y0, double x1, double y1, double x2, double y2,
 	    double x3, double y3, double x4, double y4, double x5, double y5)
 {
-    struct LOC_polycurve V_polycurve;
+    struct polycurve_ctx V_polycurve;
 
     m_move((long)floor(SCALE * x0 + 0.5) / SCALE,
 	   (long)floor(SCALE * y0 + 0.5) / SCALE);

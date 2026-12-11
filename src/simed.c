@@ -45,8 +45,8 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "simed.h"
 
 
-/* Local variables for dasm_16: */
-struct LOC_dasm_16
+/* Context shared by dasm_16() and its nested helper functions */
+struct dasm_16_ctx
 {
     char *buf;
     int bufsiz;
@@ -54,15 +54,15 @@ struct LOC_dasm_16
     long *pc;
 };
 
-static void dasmop(struct LOC_dasm_16 *LINK);
+static void dasmop(struct dasm_16_ctx *outer);
 
-/* Local variables for dasmop: */
-struct LOC_dasmop
+/* Context shared by dasmop() and its nested helper functions */
+struct dasmop_ctx
 {
-    struct LOC_dasm_16 *LINK;
+    struct dasm_16_ctx *outer;
 };
 
-static void append(struct LOC_dasm_16 *LINK, char *s);
+static void append(struct dasm_16_ctx *ctx, char *s);
 
 /* append to the local buffer. */
 /*
@@ -73,22 +73,22 @@ static void append(struct LOC_dasm_16 *LINK, char *s);
 
 /* the buf and bufsiz are initialized in dasm_16() */
 static void
-append(struct LOC_dasm_16 *LINK, char *s)
+append(struct dasm_16_ctx *ctx, char *s)
 {
 #define GROW_SIZE 1024
     char *tmp;
 
-    if (strlen(LINK->buf) + strlen(s) + 1 > LINK->bufsiz)
+    if (strlen(ctx->buf) + strlen(s) + 1 > ctx->bufsiz)
     {
-	tmp = strdup(LINK->buf);
-	Free(LINK->buf);
-	LINK->bufsiz = strlen(tmp) + strlen(s) + 1 + GROW_SIZE;
-	LINK->buf = (char *)Malloc(LINK->bufsiz);
-	strcpy(LINK->buf, tmp);
+	tmp = strdup(ctx->buf);
+	Free(ctx->buf);
+	ctx->bufsiz = strlen(tmp) + strlen(s) + 1 + GROW_SIZE;
+	ctx->buf = (char *)Malloc(ctx->bufsiz);
+	strcpy(ctx->buf, tmp);
 	Free(tmp);
     }
 
-    strcat(LINK->buf, s);
+    strcat(ctx->buf, s);
     return;
 }
 
@@ -100,7 +100,7 @@ append(struct LOC_dasm_16 *LINK, char *s)
  */
 
 static char
-vr(long i, struct LOC_dasmop *LINK)
+vr(long i, struct dasmop_ctx *ctx)
 {
     return ((char)((i & 15) + 65));
 }
@@ -112,20 +112,20 @@ vr(long i, struct LOC_dasmop *LINK)
  */
 
 static long
-getpseudo(struct LOC_dasmop *LINK)
+getpseudo(struct dasmop_ctx *ctx)
 {
     long Result;
 
-    if (LINK->LINK->proc[*LINK->LINK->pc - 1] < 128)
+    if (ctx->outer->proc[*ctx->outer->pc - 1] < 128)
     {
-	Result = LINK->LINK->proc[*LINK->LINK->pc - 1] - 64;
-	(*LINK->LINK->pc)++;
+	Result = ctx->outer->proc[*ctx->outer->pc - 1] - 64;
+	(*ctx->outer->pc)++;
     }
     else
     {
-	Result = LINK->LINK->proc[*LINK->LINK->pc - 1] +
-		 (LINK->LINK->proc[*LINK->LINK->pc] - 32) * 128 - 64;
-	*LINK->LINK->pc += 2;
+	Result = ctx->outer->proc[*ctx->outer->pc - 1] +
+		 (ctx->outer->proc[*ctx->outer->pc] - 32) * 128 - 64;
+	*ctx->outer->pc += 2;
     }
     return Result;
 }
@@ -137,19 +137,19 @@ getpseudo(struct LOC_dasmop *LINK)
  */
 
 static void
-dasmoppar(uchar z, struct LOC_dasmop *LINK)
+dasmoppar(uchar z, struct dasmop_ctx *ctx)
 {
     uchar ch;
 
-    ch = LINK->LINK->proc[*LINK->LINK->pc - 1];
+    ch = ctx->outer->proc[*ctx->outer->pc - 1];
     if (160 > ch || ch > 164 || ch == z)
     {
-	dasmop(LINK->LINK);
+	dasmop(ctx->outer);
 	return;
     }
-    append(LINK->LINK, "(");
-    dasmop(LINK->LINK);
-    append(LINK->LINK, ")");
+    append(ctx->outer, "(");
+    dasmop(ctx->outer);
+    append(ctx->outer, ")");
 }
 
 /*
@@ -159,24 +159,24 @@ dasmoppar(uchar z, struct LOC_dasmop *LINK)
  */
 
 static void
-dasmop(struct LOC_dasm_16 *LINK)
+dasmop(struct dasm_16_ctx *outer)
 {
-    struct LOC_dasmop V;
+    struct dasmop_ctx ctx;
     uchar ch;
     long i;
     char STR1[256];
 
-    V.LINK = LINK;
-    ch = LINK->proc[*LINK->pc - 1];
+    ctx.outer = outer;
+    ch = outer->proc[*outer->pc - 1];
     i = ch;
-    (*LINK->pc)++;
+    (*outer->pc)++;
     switch (i / 16)
     {
 	case 0:
 	    switch (i)
 	    {
 		case 0:
-		    (*LINK->pc)--;
+		    (*outer->pc)--;
 		    break;
 
 		case 1:
@@ -184,46 +184,46 @@ dasmop(struct LOC_dasm_16 *LINK)
 		    break;
 
 		case 2:
-		    append(LINK, "END");
+		    append(outer, "END");
 		    break;
 
 		case 3:
-		    append(LINK, "IF ");
-		    dasmop(LINK);
+		    append(outer, "IF ");
+		    dasmop(outer);
 		    break;
 
 		case 4:
-		    append(LINK, "IFNONE ");
-		    dasmop(LINK);
+		    append(outer, "IFNONE ");
+		    dasmop(outer);
 		    break;
 
 		case 5:
-		    append(LINK, "IFZERO ");
-		    dasmop(LINK);
+		    append(outer, "IFZERO ");
+		    dasmop(outer);
 		    break;
 
 		case 6:
-		    append(LINK, "IFONE ");
-		    dasmop(LINK);
+		    append(outer, "IFONE ");
+		    dasmop(outer);
 		    break;
 
 		case 7:
-		    append(LINK, "IFCONN ");
-		    dasmop(LINK);
+		    append(outer, "IFCONN ");
+		    dasmop(outer);
 		    break;
 
 		case 8:
-		    append(LINK, "IFZN ");
-		    dasmop(LINK);
+		    append(outer, "IFZN ");
+		    dasmop(outer);
 		    break;
 
 		case 15:
-		    append(LINK, "ELSE");
+		    append(outer, "ELSE");
 		    break;
 
 		default:
 		    sprintf(STR1, "<%ld>", i);
-		    append(LINK, STR1);
+		    append(outer, STR1);
 		    break;
 	    }
 	    break;
@@ -232,183 +232,183 @@ dasmop(struct LOC_dasm_16 *LINK)
 	    switch (i & 15)
 	    {
 		case 0:
-		    append(LINK, "##");
-		    i = getpseudo(&V);
+		    append(outer, "##");
+		    i = getpseudo(&ctx);
 		    sprintf(STR1, "%ld", i);
-		    append(LINK, STR1);
-		    append(LINK, " = ");
-		    dasmop(LINK);
+		    append(outer, STR1);
+		    append(outer, " = ");
+		    dasmop(outer);
 		    break;
 
 		case 1:
-		    append(LINK, "##");
-		    i = getpseudo(&V);
+		    append(outer, "##");
+		    i = getpseudo(&ctx);
 		    sprintf(STR1, "%ld", i);
-		    append(LINK, STR1);
-		    append(LINK, " < ");
-		    dasmop(LINK);
+		    append(outer, STR1);
+		    append(outer, " < ");
+		    dasmop(outer);
 		    break;
 
 		case 2:
-		    append(LINK, "CALL ");
-		    i = LINK->proc[*LINK->pc];
-		    *LINK->pc += 2;
+		    append(outer, "CALL ");
+		    i = outer->proc[*outer->pc];
+		    *outer->pc += 2;
 		    while (i > 128)
 		    {
-			sprintf(STR1, "%c", LINK->proc[*LINK->pc - 1]);
-			append(LINK, STR1);
-			(*LINK->pc)++;
+			sprintf(STR1, "%c", outer->proc[*outer->pc - 1]);
+			append(outer, STR1);
+			(*outer->pc)++;
 			i--;
 		    }
 		    break;
 
 		case 6:
-		    append(LINK, "# ");
-		    i = LINK->proc[*LINK->pc - 1];
-		    (*LINK->pc)++;
+		    append(outer, "# ");
+		    i = outer->proc[*outer->pc - 1];
+		    (*outer->pc)++;
 		    while (i > 32)
 		    {
-			sprintf(STR1, "%c", LINK->proc[*LINK->pc - 1]);
-			append(LINK, STR1);
-			(*LINK->pc)++;
+			sprintf(STR1, "%c", outer->proc[*outer->pc - 1]);
+			append(outer, STR1);
+			(*outer->pc)++;
 			i--;
 		    }
 		    break;
 
 		case 7:
-		    append(LINK, "INST");
-		    if (LINK->proc[*LINK->pc - 1] > '"')
+		    append(outer, "INST");
+		    if (outer->proc[*outer->pc - 1] > '"')
 		    {
-			append(LINK, " ");
+			append(outer, " ");
 			sprintf(STR1, "%ld",
-				(LINK->proc[*LINK->pc + 1] - 32L) * 128 +
-					LINK->proc[*LINK->pc] - 64);
-			append(LINK, STR1);
+				(outer->proc[*outer->pc + 1] - 32L) * 128 +
+					outer->proc[*outer->pc] - 64);
+			append(outer, STR1);
 		    }
-		    if (LINK->proc[*LINK->pc - 1] > '$')
+		    if (outer->proc[*outer->pc - 1] > '$')
 		    {
-			append(LINK, ",");
+			append(outer, ",");
 			sprintf(STR1, "%ld",
-				(LINK->proc[*LINK->pc + 3] - 32L) * 128 +
-					LINK->proc[*LINK->pc + 2] - 64);
-			append(LINK, STR1);
+				(outer->proc[*outer->pc + 3] - 32L) * 128 +
+					outer->proc[*outer->pc + 2] - 64);
+			append(outer, STR1);
 		    }
-		    *LINK->pc += LINK->proc[*LINK->pc - 1] - 33;
+		    *outer->pc += outer->proc[*outer->pc - 1] - 33;
 		    break;
 
 		case 8:
-		    append(LINK, "V");
-		    i = getpseudo(&V);
+		    append(outer, "V");
+		    i = getpseudo(&ctx);
 		    sprintf(STR1, "%ld", i);
-		    append(LINK, STR1);
-		    append(LINK, " = ");
-		    dasmop(LINK);
+		    append(outer, STR1);
+		    append(outer, " = ");
+		    dasmop(outer);
 		    break;
 
 		case 9:
-		    append(LINK, "V");
-		    i = getpseudo(&V);
+		    append(outer, "V");
+		    i = getpseudo(&ctx);
 		    sprintf(STR1, "%ld", i);
-		    append(LINK, STR1);
-		    append(LINK, " = NOT V");
+		    append(outer, STR1);
+		    append(outer, " = NOT V");
 		    sprintf(STR1, "%ld", i);
-		    append(LINK, STR1);
+		    append(outer, STR1);
 		    break;
 
 		case 10:
-		    append(LINK, "V");
-		    i = getpseudo(&V);
+		    append(outer, "V");
+		    i = getpseudo(&ctx);
 		    sprintf(STR1, "%ld", i);
-		    append(LINK, STR1);
-		    append(LINK, " = ZERO");
+		    append(outer, STR1);
+		    append(outer, " = ZERO");
 		    break;
 
 		case 11:
-		    append(LINK, "V");
-		    i = getpseudo(&V);
+		    append(outer, "V");
+		    i = getpseudo(&ctx);
 		    sprintf(STR1, "%ld", i);
-		    append(LINK, STR1);
-		    append(LINK, " = ONE");
+		    append(outer, STR1);
+		    append(outer, " = ONE");
 		    break;
 
 		case 12:
-		    dasmop(LINK);
-		    append(LINK, " = PULLDN");
+		    dasmop(outer);
+		    append(outer, " = PULLDN");
 		    break;
 
 		case 13:
-		    dasmop(LINK);
-		    append(LINK, " = PULLUP");
+		    dasmop(outer);
+		    append(outer, " = PULLUP");
 		    break;
 
 		case 14:
-		    append(LINK, "#");
-		    sprintf(STR1, "%ld", LINK->proc[*LINK->pc - 1] + 1L);
-		    append(LINK, STR1);
-		    (*LINK->pc)++;
-		    append(LINK, " = ");
-		    dasmop(LINK);
+		    append(outer, "#");
+		    sprintf(STR1, "%ld", outer->proc[*outer->pc - 1] + 1L);
+		    append(outer, STR1);
+		    (*outer->pc)++;
+		    append(outer, " = ");
+		    dasmop(outer);
 		    break;
 
 		case 15:
-		    append(LINK, "#");
-		    sprintf(STR1, "%ld", LINK->proc[*LINK->pc - 1] + 1L);
-		    append(LINK, STR1);
-		    (*LINK->pc)++;
-		    append(LINK, " < ");
-		    dasmop(LINK);
+		    append(outer, "#");
+		    sprintf(STR1, "%ld", outer->proc[*outer->pc - 1] + 1L);
+		    append(outer, STR1);
+		    (*outer->pc)++;
+		    append(outer, " < ");
+		    dasmop(outer);
 		    break;
 
 		default:
 		    sprintf(STR1, "<%ld>", i);
-		    append(LINK, STR1);
+		    append(outer, STR1);
 		    break;
 	    }
 	    break;
 
 	case 2:
 	case 3:
-	    append(LINK, "#");
+	    append(outer, "#");
 	    sprintf(STR1, "%ld", (i & 31) + 1);
-	    append(LINK, STR1);
-	    append(LINK, " = ");
-	    dasmop(LINK);
+	    append(outer, STR1);
+	    append(outer, " = ");
+	    dasmop(outer);
 	    break;
 
 	case 4:
 	case 5:
-	    append(LINK, "#");
+	    append(outer, "#");
 	    sprintf(STR1, "%ld", (i & 31) + 1);
-	    append(LINK, STR1);
-	    append(LINK, " < ");
-	    dasmop(LINK);
+	    append(outer, STR1);
+	    append(outer, " < ");
+	    dasmop(outer);
 	    break;
 
 	case 6:
-	    sprintf(STR1, "%c", vr(i, &V));
-	    append(LINK, STR1);
-	    append(LINK, " = ");
-	    dasmop(LINK);
+	    sprintf(STR1, "%c", vr(i, &ctx));
+	    append(outer, STR1);
+	    append(outer, " = ");
+	    dasmop(outer);
 	    break;
 
 	case 7:
-	    sprintf(STR1, "%c", vr(i, &V));
-	    append(LINK, STR1);
-	    append(LINK, " = NOT ");
-	    sprintf(STR1, "%c", vr(i, &V));
-	    append(LINK, STR1);
+	    sprintf(STR1, "%c", vr(i, &ctx));
+	    append(outer, STR1);
+	    append(outer, " = NOT ");
+	    sprintf(STR1, "%c", vr(i, &ctx));
+	    append(outer, STR1);
 	    break;
 
 	case 8:
-	    sprintf(STR1, "%c", vr(i, &V));
-	    append(LINK, STR1);
-	    append(LINK, " = ZERO");
+	    sprintf(STR1, "%c", vr(i, &ctx));
+	    append(outer, STR1);
+	    append(outer, " = ZERO");
 	    break;
 
 	case 9:
-	    sprintf(STR1, "%c", vr(i, &V));
-	    append(LINK, STR1);
-	    append(LINK, " = ONE");
+	    sprintf(STR1, "%c", vr(i, &ctx));
+	    append(outer, STR1);
+	    append(outer, " = ONE");
 	    break;
 
 	case 10:
@@ -416,139 +416,139 @@ dasmop(struct LOC_dasm_16 *LINK)
 	    switch (i & 31)
 	    {
 		case 0:
-		    dasmoppar(ch, &V);
-		    append(LINK, " AND ");
-		    dasmoppar(ch, &V);
+		    dasmoppar(ch, &ctx);
+		    append(outer, " AND ");
+		    dasmoppar(ch, &ctx);
 		    break;
 
 		case 1:
-		    dasmoppar('\0', &V);
-		    while (LINK->proc[*LINK->pc - 1] == i - 1)
+		    dasmoppar('\0', &ctx);
+		    while (outer->proc[*outer->pc - 1] == i - 1)
 		    {
-			(*LINK->pc)++;
-			append(LINK, " NAND ");
-			dasmoppar('\0', &V);
+			(*outer->pc)++;
+			append(outer, " NAND ");
+			dasmoppar('\0', &ctx);
 		    }
-		    append(LINK, " NAND ");
-		    dasmoppar('\0', &V);
+		    append(outer, " NAND ");
+		    dasmoppar('\0', &ctx);
 		    break;
 
 		case 2:
-		    dasmoppar(ch, &V);
-		    append(LINK, " OR ");
-		    dasmoppar(ch, &V);
+		    dasmoppar(ch, &ctx);
+		    append(outer, " OR ");
+		    dasmoppar(ch, &ctx);
 		    break;
 
 		case 3:
-		    dasmoppar('\0', &V);
-		    while (LINK->proc[*LINK->pc - 1] == i - 1)
+		    dasmoppar('\0', &ctx);
+		    while (outer->proc[*outer->pc - 1] == i - 1)
 		    {
-			(*LINK->pc)++;
-			append(LINK, " NOR ");
-			dasmoppar('\0', &V);
+			(*outer->pc)++;
+			append(outer, " NOR ");
+			dasmoppar('\0', &ctx);
 		    }
-		    append(LINK, " NOR ");
-		    dasmoppar('\0', &V);
+		    append(outer, " NOR ");
+		    dasmoppar('\0', &ctx);
 		    break;
 
 		case 4:
-		    dasmoppar(ch, &V);
-		    append(LINK, " XOR ");
-		    dasmoppar(ch, &V);
+		    dasmoppar(ch, &ctx);
+		    append(outer, " XOR ");
+		    dasmoppar(ch, &ctx);
 		    break;
 
 		case 5:
-		    append(LINK, "NOT ");
-		    dasmoppar('\0', &V);
+		    append(outer, "NOT ");
+		    dasmoppar('\0', &ctx);
 		    break;
 
 		case 6:
-		    append(LINK, "RISE ");
-		    dasmoppar('\0', &V);
+		    append(outer, "RISE ");
+		    dasmoppar('\0', &ctx);
 		    break;
 
 		case 7:
-		    append(LINK, "FALL ");
-		    dasmoppar('\0', &V);
+		    append(outer, "FALL ");
+		    dasmoppar('\0', &ctx);
 		    break;
 
 		case 8:
-		    append(LINK, "ZERO");
+		    append(outer, "ZERO");
 		    break;
 
 		case 9:
-		    append(LINK, "ONE");
+		    append(outer, "ONE");
 		    break;
 
 		case 10:
-		    dasmop(LINK);
-		    append(LINK, " SAME ");
-		    dasmop(LINK);
+		    dasmop(outer);
+		    append(outer, " SAME ");
+		    dasmop(outer);
 		    break;
 
 		case 11:
-		    append(LINK, "##");
-		    i = getpseudo(&V);
+		    append(outer, "##");
+		    i = getpseudo(&ctx);
 		    sprintf(STR1, "%ld", i);
-		    append(LINK, STR1);
+		    append(outer, STR1);
 		    break;
 
 		case 12:
-		    append(LINK, "V");
-		    i = getpseudo(&V);
+		    append(outer, "V");
+		    i = getpseudo(&ctx);
 		    sprintf(STR1, "%ld", i);
-		    append(LINK, STR1);
+		    append(outer, STR1);
 		    break;
 
 		case 13:
-		    append(LINK, "FIX ");
-		    dasmoppar('\0', &V);
+		    append(outer, "FIX ");
+		    dasmoppar('\0', &ctx);
 		    break;
 
 		case 14:
-		    append(LINK, "AMP ");
-		    dasmoppar('\0', &V);
+		    append(outer, "AMP ");
+		    dasmoppar('\0', &ctx);
 		    break;
 
 		case 15:
-		    append(LINK, "WONE");
+		    append(outer, "WONE");
 		    break;
 
 		case 16:
-		    append(LINK, "#");
-		    sprintf(STR1, "%ld", LINK->proc[*LINK->pc - 1] + 1L);
-		    append(LINK, STR1);
-		    (*LINK->pc)++;
+		    append(outer, "#");
+		    sprintf(STR1, "%ld", outer->proc[*outer->pc - 1] + 1L);
+		    append(outer, STR1);
+		    (*outer->pc)++;
 		    break;
 
 		case 17:
-		    append(LINK, "STRONG ");
-		    dasmoppar('\0', &V);
+		    append(outer, "STRONG ");
+		    dasmoppar('\0', &ctx);
 		    break;
 
 		default:
 		    sprintf(STR1, "<%ld>", i);
-		    append(LINK, STR1);
+		    append(outer, STR1);
 		    break;
 	    }
 	    break;
 
 	case 12:
 	case 13:
-	    append(LINK, "#");
+	    append(outer, "#");
 	    sprintf(STR1, "%ld", (i & 31) + 1);
-	    append(LINK, STR1);
+	    append(outer, STR1);
 	    break;
 
 	case 14:
-	    sprintf(STR1, "%c", vr(i, &V));
-	    append(LINK, STR1);
+	    sprintf(STR1, "%c", vr(i, &ctx));
+	    append(outer, STR1);
 	    break;
 
 	case 15:
-	    append(LINK, "NOT ");
-	    sprintf(STR1, "%c", vr(i, &V));
-	    append(LINK, STR1);
+	    append(outer, "NOT ");
+	    sprintf(STR1, "%c", vr(i, &ctx));
+	    append(outer, STR1);
 	    break;
     }
 }
@@ -693,27 +693,27 @@ dasmop(struct LOC_dasm_16 *LINK)
 char *
 dasm_16(uchar *proc_, long *pc_)
 {
-    struct LOC_dasm_16 V;
+    struct dasm_16_ctx ctx;
 
-    V.bufsiz = 256;
-    V.buf = (char *)Malloc(V.bufsiz);
-    V.proc = proc_;
-    V.pc = pc_;
-    *V.buf = '\0';
+    ctx.bufsiz = 256;
+    ctx.buf = (char *)Malloc(ctx.bufsiz);
+    ctx.proc = proc_;
+    ctx.pc = pc_;
+    *ctx.buf = '\0';
     TRY(try1);
-	dasmop(&V);
-	if (V.proc[*V.pc - 1] == '\026')
+	dasmop(&ctx);
+	if (ctx.proc[*ctx.pc - 1] == '\026')
 	{ /*add comment*/
-	    if (*V.buf != '\0')
-		append(&V, "  ");
-	    dasmop(&V);
+	    if (*ctx.buf != '\0')
+		append(&ctx, "  ");
+	    dasmop(&ctx);
 	}
     RECOVER(try1);
 	if (P_escapecode == -20)
 	    _Escape(P_escapecode);
-	*V.buf = '\0';
+	*ctx.buf = '\0';
     ENDTRY(try1);
-    return V.buf;
+    return ctx.buf;
 }
 
 
@@ -745,8 +745,8 @@ indent_16(uchar *proc, long pc)
 }
 
 
-/* Local variables for length_16: */
-struct LOC_length_16
+/* Context shared by length_16() and its nested helper functions */
+struct length_16_ctx
 {
     uchar *proc;
     long pc;
@@ -759,19 +759,19 @@ struct LOC_length_16
  */
 
 static void
-instlen(struct LOC_length_16 *LINK)
+instlen(struct length_16_ctx *ctx)
 {
     uchar ch;
 
-    ch = LINK->proc[LINK->pc - 1];
-    LINK->pc++;
+    ch = ctx->proc[ctx->pc - 1];
+    ctx->pc++;
     switch (ch / 16)
     {
 	case 0:
 	    switch (ch)
 	    {
 		case 0:
-		    LINK->pc--;
+		    ctx->pc--;
 		    break;
 
 		case 1:
@@ -782,7 +782,7 @@ instlen(struct LOC_length_16 *LINK)
 
 		default:
 		    if (ch >= 3 && ch <= 14)
-			instlen(LINK);
+			instlen(ctx);
 		    break;
 	    }
 	    break;
@@ -793,37 +793,37 @@ instlen(struct LOC_length_16 *LINK)
 		case 0:
 		case 1:
 		case 8:
-		    LINK->pc += (LINK->proc[LINK->pc - 1] >= 128) + 1;
-		    instlen(LINK);
+		    ctx->pc += (ctx->proc[ctx->pc - 1] >= 128) + 1;
+		    instlen(ctx);
 		    break;
 
 		case 9:
 		case 10:
 		case 11:
-		    LINK->pc += (LINK->proc[LINK->pc - 1] >= 128) + 1;
+		    ctx->pc += (ctx->proc[ctx->pc - 1] >= 128) + 1;
 		    break;
 
 		case 6:
-		    LINK->pc += LINK->proc[LINK->pc - 1] - 31;
+		    ctx->pc += ctx->proc[ctx->pc - 1] - 31;
 		    break;
 
 		case 7:
-		    LINK->pc += LINK->proc[LINK->pc - 1] - 33;
+		    ctx->pc += ctx->proc[ctx->pc - 1] - 33;
 		    break;
 
 		case 2:
-		    LINK->pc += LINK->proc[LINK->pc] - 126;
+		    ctx->pc += ctx->proc[ctx->pc] - 126;
 		    break;
 
 		case 12:
 		case 13:
-		    instlen(LINK);
+		    instlen(ctx);
 		    break;
 
 		case 14:
 		case 15:
-		    LINK->pc++;
-		    instlen(LINK);
+		    ctx->pc++;
+		    instlen(ctx);
 		    break;
 	    }
 	    break;
@@ -833,7 +833,7 @@ instlen(struct LOC_length_16 *LINK)
 	case 4:
 	case 5:
 	case 6:
-	    instlen(LINK);
+	    instlen(ctx);
 	    break;
 
 	case 7:
@@ -856,8 +856,8 @@ instlen(struct LOC_length_16 *LINK)
 		case 3:
 		case 4:
 		case 10:
-		    instlen(LINK);
-		    instlen(LINK);
+		    instlen(ctx);
+		    instlen(ctx);
 		    break;
 
 		case 5:
@@ -866,7 +866,7 @@ instlen(struct LOC_length_16 *LINK)
 		case 13:
 		case 14:
 		case 17:
-		    instlen(LINK);
+		    instlen(ctx);
 		    break;
 
 		case 8:
@@ -876,12 +876,12 @@ instlen(struct LOC_length_16 *LINK)
 		    break;
 
 		case 16:
-		    LINK->pc++;
+		    ctx->pc++;
 		    break;
 
 		case 11:
 		case 12:
-		    LINK->pc += (LINK->proc[LINK->pc - 1] >= 128) + 1;
+		    ctx->pc += (ctx->proc[ctx->pc - 1] >= 128) + 1;
 		    break;
 	    }
 	    break;
@@ -898,21 +898,21 @@ instlen(struct LOC_length_16 *LINK)
 long
 length_16(uchar *proc_, long pc_)
 {
-    struct LOC_length_16 V;
+    struct length_16_ctx ctx;
     long savepc;
 
-    V.proc = proc_;
-    V.pc = pc_;
-    savepc = V.pc;
-    instlen(&V);
-    if (V.proc[V.pc - 1] == '\026') /*comment*/
-	instlen(&V);
-    return (V.pc - savepc);
+    ctx.proc = proc_;
+    ctx.pc = pc_;
+    savepc = ctx.pc;
+    instlen(&ctx);
+    if (ctx.proc[ctx.pc - 1] == '\026') /*comment*/
+	instlen(&ctx);
+    return (ctx.pc - savepc);
 }
 
 
-/* Local variables for assem_16: */
-struct LOC_assem_16
+/* Context shared by assem_16() and its nested helper functions */
+struct assem_16_ctx
 {
     uchar *proc;
     long *pc;
@@ -921,7 +921,7 @@ struct LOC_assem_16
     long procsiz;
 };
 
-static void assem(struct LOC_assem_16 *LINK);
+static void assem(struct assem_16_ctx *outer);
 
 /*
  *---------------------------------------------------------------------
@@ -930,10 +930,10 @@ static void assem(struct LOC_assem_16 *LINK);
  */
 
 static void
-store(short b, struct LOC_assem_16 *LINK)
+store(short b, struct assem_16_ctx *ctx)
 {
-    (*LINK->pc)++;
-    LINK->proc[*LINK->pc - 1] = b;
+    (*ctx->pc)++;
+    ctx->proc[*ctx->pc - 1] = b;
 }
 
 /*
@@ -943,7 +943,7 @@ store(short b, struct LOC_assem_16 *LINK)
  */
 
 static boolean
-strcheck(char *s, char *pref, struct LOC_assem_16 *LINK)
+strcheck(char *s, char *pref, struct assem_16_ctx *ctx)
 {
     if (strbegins(s, pref))
     {
@@ -954,10 +954,10 @@ strcheck(char *s, char *pref, struct LOC_assem_16 *LINK)
 	return false;
 }
 
-/* Local variables for assem: */
-struct LOC_assem
+/* Context shared by assem() and its nested helper functions */
+struct assem_ctx
 {
-    struct LOC_assem_16 *LINK;
+    struct assem_16_ctx *outer;
 };
 
 /*
@@ -967,316 +967,316 @@ struct LOC_assem
  */
 
 static void
-factor(struct LOC_assem *LINK)
+factor(struct assem_ctx *ctx)
 {
     long i, j, FORLIM;
     char STR2[6];
     char STR3[256];
 
-    if (LINK->LINK->s[0] == '\0')
+    if (ctx->outer->s[0] == '\0')
     {
-	LINK->LINK->snerr = true;
+	ctx->outer->snerr = true;
 	return;
     }
-    if (strcheck(LINK->LINK->s, "(", LINK->LINK))
+    if (strcheck(ctx->outer->s, "(", ctx->outer))
     {
-	assem(LINK->LINK);
-	if (!strcheck(LINK->LINK->s, ")", LINK->LINK))
-	    LINK->LINK->snerr = true;
+	assem(ctx->outer);
+	if (!strcheck(ctx->outer->s, ")", ctx->outer))
+	    ctx->outer->snerr = true;
 	return;
     }
-    if (!strncmp(LINK->LINK->s, "##", 2L) && isdigit(LINK->LINK->s[2]))
+    if (!strncmp(ctx->outer->s, "##", 2L) && isdigit(ctx->outer->s[2]))
     {
-	strcpy(LINK->LINK->s, LINK->LINK->s + 2);
+	strcpy(ctx->outer->s, ctx->outer->s + 2);
 	i = 0;
-	while (isdigit(LINK->LINK->s[0]))
+	while (isdigit(ctx->outer->s[0]))
 	{
-	    i = i * 10 + LINK->LINK->s[0] - 48;
-	    strcpy(LINK->LINK->s, LINK->LINK->s + 1);
+	    i = i * 10 + ctx->outer->s[0] - 48;
+	    strcpy(ctx->outer->s, ctx->outer->s + 1);
 	}
 	if (i > 28735)
 	{
-	    LINK->LINK->snerr = true;
+	    ctx->outer->snerr = true;
 	    return;
 	}
-	store(171, LINK->LINK);
-	j = *LINK->LINK->pc;
+	store(171, ctx->outer);
+	j = *ctx->outer->pc;
 	if (i < 64)
-	    store((int)(i + 64), LINK->LINK);
+	    store((int)(i + 64), ctx->outer);
 	else
 	{
-	    store((int)(((i - 64) & 127) + 128), LINK->LINK);
-	    store((int)((i - 64) / 128 + 32), LINK->LINK);
+	    store((int)(((i - 64) & 127) + 128), ctx->outer);
+	    store((int)((i - 64) / 128 + 32), ctx->outer);
 	}
-	if (strcheck(LINK->LINK->s, "=PULLDN", LINK->LINK))
+	if (strcheck(ctx->outer->s, "=PULLDN", ctx->outer))
 	{
-	    for (i = *LINK->LINK->pc; i >= j; i--)
-		LINK->LINK->proc[i] = LINK->LINK->proc[i - 1];
-	    (*LINK->LINK->pc)++;
-	    LINK->LINK->proc[j - 1] = '\034';
+	    for (i = *ctx->outer->pc; i >= j; i--)
+		ctx->outer->proc[i] = ctx->outer->proc[i - 1];
+	    (*ctx->outer->pc)++;
+	    ctx->outer->proc[j - 1] = '\034';
 	    return;
 	}
-	if (strcheck(LINK->LINK->s, "=PULLUP", LINK->LINK) ||
-	    strcheck(LINK->LINK->s, "=WONE", LINK->LINK))
+	if (strcheck(ctx->outer->s, "=PULLUP", ctx->outer) ||
+	    strcheck(ctx->outer->s, "=WONE", ctx->outer))
 	{
-	    for (i = *LINK->LINK->pc; i >= j; i--)
-		LINK->LINK->proc[i] = LINK->LINK->proc[i - 1];
-	    (*LINK->LINK->pc)++;
-	    LINK->LINK->proc[j - 1] = '\035';
+	    for (i = *ctx->outer->pc; i >= j; i--)
+		ctx->outer->proc[i] = ctx->outer->proc[i - 1];
+	    (*ctx->outer->pc)++;
+	    ctx->outer->proc[j - 1] = '\035';
 	    return;
 	}
-	if (strcheck(LINK->LINK->s, "=", LINK->LINK))
+	if (strcheck(ctx->outer->s, "=", ctx->outer))
 	{
-	    LINK->LINK->proc[j - 1] = '\020';
-	    assem(LINK->LINK);
+	    ctx->outer->proc[j - 1] = '\020';
+	    assem(ctx->outer);
 	    return;
 	}
-	if (strcheck(LINK->LINK->s, "<", LINK->LINK))
+	if (strcheck(ctx->outer->s, "<", ctx->outer))
 	{
-	    LINK->LINK->proc[j - 1] = '\021';
-	    assem(LINK->LINK);
+	    ctx->outer->proc[j - 1] = '\021';
+	    assem(ctx->outer);
 	}
 	return;
     }
-    if (strcheck(LINK->LINK->s, "#", LINK->LINK))
+    if (strcheck(ctx->outer->s, "#", ctx->outer))
     {
 	i = 0;
-	while (isdigit(LINK->LINK->s[0]))
+	while (isdigit(ctx->outer->s[0]))
 	{
-	    i = i * 10 + LINK->LINK->s[0] - 48;
-	    strcpy(LINK->LINK->s, LINK->LINK->s + 1);
+	    i = i * 10 + ctx->outer->s[0] - 48;
+	    strcpy(ctx->outer->s, ctx->outer->s + 1);
 	}
 	if (i < 1 || i > 256)
 	{
-	    LINK->LINK->snerr = true;
+	    ctx->outer->snerr = true;
 	    return;
 	}
-	if (strcheck(LINK->LINK->s, "=PULLDN", LINK->LINK))
+	if (strcheck(ctx->outer->s, "=PULLDN", ctx->outer))
 	{
-	    store(28, LINK->LINK);
+	    store(28, ctx->outer);
 	    if (i > 32)
 	    {
-		store(176, LINK->LINK);
-		store((int)(i - 1), LINK->LINK);
+		store(176, ctx->outer);
+		store((int)(i - 1), ctx->outer);
 	    }
 	    else
-		store((int)(i + 191), LINK->LINK);
+		store((int)(i + 191), ctx->outer);
 	    return;
 	}
-	if (strcheck(LINK->LINK->s, "=PULLUP", LINK->LINK) ||
-	    strcheck(LINK->LINK->s, "=WONE", LINK->LINK))
+	if (strcheck(ctx->outer->s, "=PULLUP", ctx->outer) ||
+	    strcheck(ctx->outer->s, "=WONE", ctx->outer))
 	{
-	    store(29, LINK->LINK);
+	    store(29, ctx->outer);
 	    if (i > 32)
 	    {
-		store(176, LINK->LINK);
-		store((int)(i - 1), LINK->LINK);
+		store(176, ctx->outer);
+		store((int)(i - 1), ctx->outer);
 	    }
 	    else
-		store((int)(i + 191), LINK->LINK);
+		store((int)(i + 191), ctx->outer);
 	    return;
 	}
-	if (strcheck(LINK->LINK->s, "=", LINK->LINK))
-	{
-	    if (i > 32)
-	    {
-		store(30, LINK->LINK);
-		store((int)(i - 1), LINK->LINK);
-	    }
-	    else
-		store((int)(i + 31), LINK->LINK);
-	    assem(LINK->LINK);
-	    return;
-	}
-	if (strcheck(LINK->LINK->s, "<", LINK->LINK))
+	if (strcheck(ctx->outer->s, "=", ctx->outer))
 	{
 	    if (i > 32)
 	    {
-		store(31, LINK->LINK);
-		store((int)(i - 1), LINK->LINK);
+		store(30, ctx->outer);
+		store((int)(i - 1), ctx->outer);
 	    }
 	    else
-		store((int)(i + 63), LINK->LINK);
-	    assem(LINK->LINK);
+		store((int)(i + 31), ctx->outer);
+	    assem(ctx->outer);
+	    return;
+	}
+	if (strcheck(ctx->outer->s, "<", ctx->outer))
+	{
+	    if (i > 32)
+	    {
+		store(31, ctx->outer);
+		store((int)(i - 1), ctx->outer);
+	    }
+	    else
+		store((int)(i + 63), ctx->outer);
+	    assem(ctx->outer);
 	    return;
 	}
 	if (i > 32)
 	{
-	    store(176, LINK->LINK);
-	    store((int)(i - 1), LINK->LINK);
+	    store(176, ctx->outer);
+	    store((int)(i - 1), ctx->outer);
 	}
 	else
-	    store((int)(i + 191), LINK->LINK);
+	    store((int)(i + 191), ctx->outer);
 	return;
     }
-    if (strcheck(LINK->LINK->s, "END", LINK->LINK))
+    if (strcheck(ctx->outer->s, "END", ctx->outer))
     {
-	store(2, LINK->LINK);
+	store(2, ctx->outer);
 	return;
     }
-    if (strcheck(LINK->LINK->s, "ELSE", LINK->LINK))
+    if (strcheck(ctx->outer->s, "ELSE", ctx->outer))
     {
-	store(15, LINK->LINK);
+	store(15, ctx->outer);
 	return;
     }
-    if (strcheck(LINK->LINK->s, "IF", LINK->LINK))
+    if (strcheck(ctx->outer->s, "IF", ctx->outer))
     {
-	if (strcheck(LINK->LINK->s, "NONE", LINK->LINK))
+	if (strcheck(ctx->outer->s, "NONE", ctx->outer))
 	{
-	    store(4, LINK->LINK);
-	    assem(LINK->LINK);
+	    store(4, ctx->outer);
+	    assem(ctx->outer);
 	    return;
 	}
-	if (!strncmp(LINK->LINK->s, "ZERO", 4L) && strlen(LINK->LINK->s) > 4)
+	if (!strncmp(ctx->outer->s, "ZERO", 4L) && strlen(ctx->outer->s) > 4)
 	{
-	    strcpy(LINK->LINK->s, LINK->LINK->s + 4);
-	    store(5, LINK->LINK);
-	    assem(LINK->LINK);
+	    strcpy(ctx->outer->s, ctx->outer->s + 4);
+	    store(5, ctx->outer);
+	    assem(ctx->outer);
 	    return;
 	}
-	if (!strncmp(LINK->LINK->s, "ONE", 3L) && strlen(LINK->LINK->s) > 3)
+	if (!strncmp(ctx->outer->s, "ONE", 3L) && strlen(ctx->outer->s) > 3)
 	{
-	    strcpy(LINK->LINK->s, LINK->LINK->s + 3);
-	    store(6, LINK->LINK);
-	    assem(LINK->LINK);
+	    strcpy(ctx->outer->s, ctx->outer->s + 3);
+	    store(6, ctx->outer);
+	    assem(ctx->outer);
 	    return;
 	}
-	if (strcheck(LINK->LINK->s, "CONN", LINK->LINK))
+	if (strcheck(ctx->outer->s, "CONN", ctx->outer))
 	{
-	    store(7, LINK->LINK);
-	    assem(LINK->LINK);
+	    store(7, ctx->outer);
+	    assem(ctx->outer);
 	    return;
 	}
-	if (strcheck(LINK->LINK->s, "ZN", LINK->LINK))
+	if (strcheck(ctx->outer->s, "ZN", ctx->outer))
 	{
-	    store(8, LINK->LINK);
-	    assem(LINK->LINK);
+	    store(8, ctx->outer);
+	    assem(ctx->outer);
 	}
 	else
 	{
-	    store(3, LINK->LINK);
-	    assem(LINK->LINK);
+	    store(3, ctx->outer);
+	    assem(ctx->outer);
 	}
 	return;
     }
-    if (strcheck(LINK->LINK->s, "CALL", LINK->LINK))
+    if (strcheck(ctx->outer->s, "CALL", ctx->outer))
     {
-	if (LINK->LINK->s[0] == '\0')
+	if (ctx->outer->s[0] == '\0')
 	{
-	    LINK->LINK->snerr = true;
+	    ctx->outer->snerr = true;
 	    return;
 	}
-	store(18, LINK->LINK);
-	store(255, LINK->LINK);
-	store((int)(strlen(LINK->LINK->s) + 128), LINK->LINK);
-	FORLIM = strlen(LINK->LINK->s) - 1;
+	store(18, ctx->outer);
+	store(255, ctx->outer);
+	store((int)(strlen(ctx->outer->s) + 128), ctx->outer);
+	FORLIM = strlen(ctx->outer->s) - 1;
 	for (i = 0; i <= FORLIM; i++)
-	    store(LINK->LINK->s[i], LINK->LINK);
-	strcpy(LINK->LINK->s, "\0");
+	    store(ctx->outer->s[i], ctx->outer);
+	strcpy(ctx->outer->s, "\0");
 	return;
     }
-    if (strcheck(LINK->LINK->s, "INST", LINK->LINK))
+    if (strcheck(ctx->outer->s, "INST", ctx->outer))
     {
-	store(23, LINK->LINK);
-	store(34, LINK->LINK);
-	j = *LINK->LINK->pc;
-	if (LINK->LINK->s[0] != '\0' && !LINK->LINK->snerr)
+	store(23, ctx->outer);
+	store(34, ctx->outer);
+	j = *ctx->outer->pc;
+	if (ctx->outer->s[0] != '\0' && !ctx->outer->snerr)
 	{
 	    i = 0;
-	    while (*LINK->LINK->s != '\0' && isdigit(LINK->LINK->s[0]))
+	    while (*ctx->outer->s != '\0' && isdigit(ctx->outer->s[0]))
 	    {
-		i = i * 10 + LINK->LINK->s[0] - 48;
-		strcpy(LINK->LINK->s, LINK->LINK->s + 1);
+		i = i * 10 + ctx->outer->s[0] - 48;
+		strcpy(ctx->outer->s, ctx->outer->s + 1);
 	    }
 	    if (i > 28735)
-		LINK->LINK->snerr = true;
+		ctx->outer->snerr = true;
 	    else
 	    {
 		if (i < 64)
 		{
-		    store((int)(i + 64), LINK->LINK);
-		    store(32, LINK->LINK);
+		    store((int)(i + 64), ctx->outer);
+		    store(32, ctx->outer);
 		}
 		else
 		{
-		    store((int)(((i - 64) & 127) + 128), LINK->LINK);
-		    store((int)((i - 64) / 128 + 32), LINK->LINK);
+		    store((int)(((i - 64) & 127) + 128), ctx->outer);
+		    store((int)((i - 64) / 128 + 32), ctx->outer);
 		}
 	    }
-	    LINK->LINK->proc[j - 1] += 2;
+	    ctx->outer->proc[j - 1] += 2;
 	}
-	if (!(strcheck(LINK->LINK->s, ",", LINK->LINK) &&
-	      LINK->LINK->s[0] != '\0') ||
-	    LINK->LINK->snerr)
+	if (!(strcheck(ctx->outer->s, ",", ctx->outer) &&
+	      ctx->outer->s[0] != '\0') ||
+	    ctx->outer->snerr)
 	    return;
 	i = 0;
-	while (*LINK->LINK->s != '\0' && isdigit(LINK->LINK->s[0]))
+	while (*ctx->outer->s != '\0' && isdigit(ctx->outer->s[0]))
 	{
-	    i = i * 10 + LINK->LINK->s[0] - 48;
-	    strcpy(LINK->LINK->s, LINK->LINK->s + 1);
+	    i = i * 10 + ctx->outer->s[0] - 48;
+	    strcpy(ctx->outer->s, ctx->outer->s + 1);
 	}
 	if (i > 28735)
-	    LINK->LINK->snerr = true;
+	    ctx->outer->snerr = true;
 	else
 	{
 	    if (i < 64)
 	    {
-		store((int)(i + 64), LINK->LINK);
-		store(32, LINK->LINK);
+		store((int)(i + 64), ctx->outer);
+		store(32, ctx->outer);
 	    }
 	    else
 	    {
-		store((int)(((i - 64) & 127) + 128), LINK->LINK);
-		store((int)((i - 64) / 128 + 32), LINK->LINK);
+		store((int)(((i - 64) & 127) + 128), ctx->outer);
+		store((int)((i - 64) / 128 + 32), ctx->outer);
 	    }
 	}
-	LINK->LINK->proc[j - 1] += 2;
+	ctx->outer->proc[j - 1] += 2;
 	return;
     }
-    if (strcheck(LINK->LINK->s, "NOT", LINK->LINK))
+    if (strcheck(ctx->outer->s, "NOT", ctx->outer))
     {
-	store(165, LINK->LINK);
-	i = *LINK->LINK->pc;
-	factor(LINK);
-	if (*LINK->LINK->pc == i + 1 &&
-	    LINK->LINK->proc[*LINK->LINK->pc - 1] / 16 == 14)
+	store(165, ctx->outer);
+	i = *ctx->outer->pc;
+	factor(ctx);
+	if (*ctx->outer->pc == i + 1 &&
+	    ctx->outer->proc[*ctx->outer->pc - 1] / 16 == 14)
 	{
-	    LINK->LINK->proc[i - 1] =
-		    LINK->LINK->proc[*LINK->LINK->pc - 1] + 16;
-	    *LINK->LINK->pc = i;
+	    ctx->outer->proc[i - 1] =
+		    ctx->outer->proc[*ctx->outer->pc - 1] + 16;
+	    *ctx->outer->pc = i;
 	}
 	return;
     }
-    if (strcheck(LINK->LINK->s, "RISE", LINK->LINK))
+    if (strcheck(ctx->outer->s, "RISE", ctx->outer))
     {
-	store(166, LINK->LINK);
-	factor(LINK);
+	store(166, ctx->outer);
+	factor(ctx);
 	return;
     }
-    if (strcheck(LINK->LINK->s, "FALL", LINK->LINK))
+    if (strcheck(ctx->outer->s, "FALL", ctx->outer))
     {
-	store(167, LINK->LINK);
-	factor(LINK);
+	store(167, ctx->outer);
+	factor(ctx);
 	return;
     }
-    if (strcheck(LINK->LINK->s, "0", LINK->LINK) ||
-	strcheck(LINK->LINK->s, "ZERO", LINK->LINK) ||
-	strcheck(LINK->LINK->s, "FALSE", LINK->LINK))
+    if (strcheck(ctx->outer->s, "0", ctx->outer) ||
+	strcheck(ctx->outer->s, "ZERO", ctx->outer) ||
+	strcheck(ctx->outer->s, "FALSE", ctx->outer))
     {
-	store(168, LINK->LINK);
+	store(168, ctx->outer);
 	return;
     }
-    if (strcheck(LINK->LINK->s, "1", LINK->LINK) ||
-	strcheck(LINK->LINK->s, "ONE", LINK->LINK) ||
-	strcheck(LINK->LINK->s, "TRUE", LINK->LINK))
+    if (strcheck(ctx->outer->s, "1", ctx->outer) ||
+	strcheck(ctx->outer->s, "ONE", ctx->outer) ||
+	strcheck(ctx->outer->s, "TRUE", ctx->outer))
     {
-	store(169, LINK->LINK);
+	store(169, ctx->outer);
 	return;
     }
-    if (strcheck(LINK->LINK->s, "FIX", LINK->LINK))
+    if (strcheck(ctx->outer->s, "FIX", ctx->outer))
     {
-	store(173, LINK->LINK);
-	factor(LINK);
+	store(173, ctx->outer);
+	factor(ctx);
 	return;
     }
     /*     else if strcheck(s, 'AMP') then
@@ -1288,94 +1288,94 @@ factor(struct LOC_assem *LINK)
           begin
              store(175);
           end   */
-    if (strcheck(LINK->LINK->s, "STRONG", LINK->LINK))
+    if (strcheck(ctx->outer->s, "STRONG", ctx->outer))
     {
-	store(177, LINK->LINK);
-	factor(LINK);
+	store(177, ctx->outer);
+	factor(ctx);
 	return;
     }
-    if (LINK->LINK->s[0] >= 'A' && LINK->LINK->s[0] <= 'P')
+    if (ctx->outer->s[0] >= 'A' && ctx->outer->s[0] <= 'P')
     {
-	i = LINK->LINK->s[0] - 65;
-	strcpy(LINK->LINK->s, LINK->LINK->s + 1);
-	if (!strcheck(LINK->LINK->s, "=", LINK->LINK))
+	i = ctx->outer->s[0] - 65;
+	strcpy(ctx->outer->s, ctx->outer->s + 1);
+	if (!strcheck(ctx->outer->s, "=", ctx->outer))
 	{
-	    store((int)(i + 224), LINK->LINK);
+	    store((int)(i + 224), ctx->outer);
 	    return;
 	}
 	sprintf(STR2, "NOT%c", (char)(i + 65));
-	if (strcheck(LINK->LINK->s, STR2, LINK->LINK))
+	if (strcheck(ctx->outer->s, STR2, ctx->outer))
 	{
-	    store((int)(i + 112), LINK->LINK);
+	    store((int)(i + 112), ctx->outer);
 	    return;
 	}
-	if (strcheck(LINK->LINK->s, "0", LINK->LINK) ||
-	    strcheck(LINK->LINK->s, "ZERO", LINK->LINK) ||
-	    strcheck(LINK->LINK->s, "FALSE", LINK->LINK))
+	if (strcheck(ctx->outer->s, "0", ctx->outer) ||
+	    strcheck(ctx->outer->s, "ZERO", ctx->outer) ||
+	    strcheck(ctx->outer->s, "FALSE", ctx->outer))
 	{
-	    store((int)(i + 128), LINK->LINK);
+	    store((int)(i + 128), ctx->outer);
 	    return;
 	}
-	if (strcheck(LINK->LINK->s, "1", LINK->LINK) ||
-	    strcheck(LINK->LINK->s, "ONE", LINK->LINK) ||
-	    strcheck(LINK->LINK->s, "TRUE", LINK->LINK))
-	    store((int)(i + 144), LINK->LINK);
+	if (strcheck(ctx->outer->s, "1", ctx->outer) ||
+	    strcheck(ctx->outer->s, "ONE", ctx->outer) ||
+	    strcheck(ctx->outer->s, "TRUE", ctx->outer))
+	    store((int)(i + 144), ctx->outer);
 	else
 	{
-	    store((int)(i + 96), LINK->LINK);
-	    assem(LINK->LINK);
+	    store((int)(i + 96), ctx->outer);
+	    assem(ctx->outer);
 	}
 	return;
     }
-    if (!(LINK->LINK->s[0] == 'V' && isdigit(LINK->LINK->s[1])))
+    if (!(ctx->outer->s[0] == 'V' && isdigit(ctx->outer->s[1])))
     {
-	LINK->LINK->snerr = true;
+	ctx->outer->snerr = true;
 	return;
     }
     i = 0;
-    strcpy(LINK->LINK->s, LINK->LINK->s + 1);
-    while (isdigit(LINK->LINK->s[0]))
+    strcpy(ctx->outer->s, ctx->outer->s + 1);
+    while (isdigit(ctx->outer->s[0]))
     {
-	i = i * 10 + LINK->LINK->s[0] - 48;
-	strcpy(LINK->LINK->s, LINK->LINK->s + 1);
+	i = i * 10 + ctx->outer->s[0] - 48;
+	strcpy(ctx->outer->s, ctx->outer->s + 1);
     }
     if (i > 28735)
     {
-	LINK->LINK->snerr = true;
+	ctx->outer->snerr = true;
 	return;
     }
-    store(172, LINK->LINK);
-    j = *LINK->LINK->pc;
+    store(172, ctx->outer);
+    j = *ctx->outer->pc;
     if (i < 64)
-	store((int)(i + 64), LINK->LINK);
+	store((int)(i + 64), ctx->outer);
     else
     {
-	store((int)(((i - 64) & 127) + 128), LINK->LINK);
-	store((int)((i - 64) / 128 + 32), LINK->LINK);
+	store((int)(((i - 64) & 127) + 128), ctx->outer);
+	store((int)((i - 64) / 128 + 32), ctx->outer);
     }
-    if (!strcheck(LINK->LINK->s, "=", LINK->LINK))
+    if (!strcheck(ctx->outer->s, "=", ctx->outer))
 	return;
     sprintf(STR3, "NOTV%ld", i);
-    if (strcheck(LINK->LINK->s, STR3, LINK->LINK))
+    if (strcheck(ctx->outer->s, STR3, ctx->outer))
     {
-	LINK->LINK->proc[j - 1] = '\031';
+	ctx->outer->proc[j - 1] = '\031';
 	return;
     }
-    if (strcheck(LINK->LINK->s, "0", LINK->LINK) ||
-	strcheck(LINK->LINK->s, "ZERO", LINK->LINK) ||
-	strcheck(LINK->LINK->s, "FALSE", LINK->LINK))
+    if (strcheck(ctx->outer->s, "0", ctx->outer) ||
+	strcheck(ctx->outer->s, "ZERO", ctx->outer) ||
+	strcheck(ctx->outer->s, "FALSE", ctx->outer))
     {
-	LINK->LINK->proc[j - 1] = '\032';
+	ctx->outer->proc[j - 1] = '\032';
 	return;
     }
-    if (strcheck(LINK->LINK->s, "1", LINK->LINK) ||
-	strcheck(LINK->LINK->s, "ONE", LINK->LINK) ||
-	strcheck(LINK->LINK->s, "TRUE", LINK->LINK))
-	LINK->LINK->proc[j - 1] = '\033';
+    if (strcheck(ctx->outer->s, "1", ctx->outer) ||
+	strcheck(ctx->outer->s, "ONE", ctx->outer) ||
+	strcheck(ctx->outer->s, "TRUE", ctx->outer))
+	ctx->outer->proc[j - 1] = '\033';
     else
     {
-	LINK->LINK->proc[j - 1] = '\030';
-	assem(LINK->LINK);
+	ctx->outer->proc[j - 1] = '\030';
+	assem(ctx->outer);
     }
 }
 
@@ -1386,42 +1386,42 @@ factor(struct LOC_assem *LINK)
  */
 
 static void
-assem(struct LOC_assem_16 *LINK)
+assem(struct assem_16_ctx *outer)
 {
-    struct LOC_assem V;
+    struct assem_ctx ctx;
     long i, j, i0;
 
-    V.LINK = LINK;
+    ctx.outer = outer;
     i = -1;
     i0 = -1;
     do
     {
-	store(1, LINK);
+	store(1, outer);
 	if (i0 == -1)
 	    i0 = i;
-	i = *LINK->pc;
-	factor(&V);
+	i = *outer->pc;
+	factor(&ctx);
 	j = -1;
-	if (strcheck(LINK->s, "AND", LINK))
+	if (strcheck(outer->s, "AND", outer))
 	    j = 0;
-	else if (strcheck(LINK->s, "NAND", LINK))
+	else if (strcheck(outer->s, "NAND", outer))
 	    j = 1;
-	else if (strcheck(LINK->s, "OR", LINK))
+	else if (strcheck(outer->s, "OR", outer))
 	    j = 2;
-	else if (strcheck(LINK->s, "NOR", LINK))
+	else if (strcheck(outer->s, "NOR", outer))
 	    j = 3;
-	else if (strcheck(LINK->s, "XOR", LINK))
+	else if (strcheck(outer->s, "XOR", outer))
 	    j = 4;
-	else if (strcheck(LINK->s, "SAME", LINK))
+	else if (strcheck(outer->s, "SAME", outer))
 	    j = 10;
 	if (j != -1)
 	{
-	    if (i0 != -1 && LINK->proc[i0 - 1] == j + 160)
+	    if (i0 != -1 && outer->proc[i0 - 1] == j + 160)
 	    {
 		if (j == 1 || j == 3)
 		    j--;
 	    }
-	    LINK->proc[i - 1] = (char)(j + 160);
+	    outer->proc[i - 1] = (char)(j + 160);
 	}
     } while (j != -1);
 }
@@ -1436,7 +1436,7 @@ assem(struct LOC_assem_16 *LINK)
 long
 assem_16(char *buf_, uchar *proc_, long *pc_)
 {
-    struct LOC_assem_16 V;
+    struct assem_16_ctx ctx;
     long Result;
     char *buf;
     long i, j, savepc;
@@ -1445,12 +1445,12 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
 
 
     buf = strdup(buf_);
-    V.s = strdup(buf_);
-    V.proc = proc_;
-    V.pc = pc_;
-    (*V.pc)--;
-    savepc = *V.pc;
-    *V.s = '\0';
+    ctx.s = strdup(buf_);
+    ctx.proc = proc_;
+    ctx.pc = pc_;
+    (*ctx.pc)--;
+    savepc = *ctx.pc;
+    *ctx.s = '\0';
     i = 1;
     while (i <= strlen(buf) &&
 	   (buf[i - 1] != '#' ||
@@ -1459,65 +1459,65 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
 	      isdigit(buf[i])))))
     {
 	if (buf[i - 1] > ' ')
-	    sprintf(V.s + strlen(V.s), "%c", toupper(buf[i - 1]));
+	    sprintf(ctx.s + strlen(ctx.s), "%c", toupper(buf[i - 1]));
 	i++;
     }
     /* p2c: Note: Null character at end of sprintf control string */
     STR2 = strdup(buf + i - 1);
     strcpy(buf, STR2);
     Free(STR2);
-    V.snerr = false;
-    if (V.s[0] == '\0')
+    ctx.snerr = false;
+    if (ctx.s[0] == '\0')
     {
-	store(1, &V);
+	store(1, &ctx);
 	Result = 1;
     }
     else
     {
-	assem(&V);
+	assem(&ctx);
 	i = 1;
-	while (strcheck(V.s, ";", &V))
+	while (strcheck(ctx.s, ";", &ctx))
 	{
-	    assem(&V);
+	    assem(&ctx);
 	    i++;
 	}
 	Result = i;
 	j = savepc;
-	FORLIM = *V.pc;
+	FORLIM = *ctx.pc;
 	for (i = savepc; i < FORLIM; i++)
 	{
-	    if (V.proc[i] != '\001')
+	    if (ctx.proc[i] != '\001')
 	    {
 		j++;
-		V.proc[j - 1] = V.proc[i];
+		ctx.proc[j - 1] = ctx.proc[i];
 	    }
 	}
-	*V.pc = j;
+	*ctx.pc = j;
     }
     if (*buf != '\0')
     {
 	strcpy(buf, buf + 1);
-	strcheck(buf, " ", &V);
-	store(22, &V);
-	store((int)(strlen(buf) + 32), &V);
+	strcheck(buf, " ", &ctx);
+	store(22, &ctx);
+	store((int)(strlen(buf) + 32), &ctx);
 	FORLIM = strlen(buf);
 	for (i = 0; i < FORLIM; i++)
-	    store(buf[i], &V);
+	    store(buf[i], &ctx);
     }
-    if (V.s[0] != '\0' || V.snerr)
+    if (ctx.s[0] != '\0' || ctx.snerr)
     {
-	*V.pc = savepc;
+	*ctx.pc = savepc;
 	Result = 0;
     }
-    V.proc[*V.pc] = '\0';
+    ctx.proc[*ctx.pc] = '\0';
     Free(buf);
-    Free(V.s);
+    Free(ctx.s);
     return Result;
 }
 
 
-/* Local variables for edit_16: */
-struct LOC_edit_16
+/* Context shared by edit_16() and its nested helper functions */
+struct edit_16_ctx
 {
     uchar **proc;
     long *proclen;
@@ -1534,21 +1534,21 @@ struct LOC_edit_16
  */
 
 static void
-resizeproc(long len, struct LOC_edit_16 *LINK)
+resizeproc(long len, struct edit_16_ctx *ctx)
 {
     long newlen;
     uchar *newproc;
 
-    if (*LINK->proclen >= len)
+    if (*ctx->proclen >= len)
 	return;
-    newlen = *LINK->proclen;
+    newlen = *ctx->proclen;
     while (newlen < len)
 	newlen *= 2;
     newproc = (uchar *)Malloc(newlen);
-    memmove((void *)newproc, (void *)(*LINK->proc), *LINK->proclen);
-    Free(*LINK->proc);
-    *LINK->proclen = newlen;
-    *LINK->proc = newproc;
+    memmove((void *)newproc, (void *)(*ctx->proc), *ctx->proclen);
+    Free(*ctx->proc);
+    *ctx->proclen = newlen;
+    *ctx->proc = newproc;
 }
 
 /*
@@ -1558,25 +1558,25 @@ resizeproc(long len, struct LOC_edit_16 *LINK)
  */
 
 static void
-dasminst(struct LOC_edit_16 *LINK)
+dasminst(struct edit_16_ctx *ctx)
 {
     long ind;
     char *buf;
 
-    ind = indent_16(*LINK->proc, LINK->pc);
+    ind = indent_16(*ctx->proc, ctx->pc);
     if (ind < 0)
     {
-	if (LINK->indent >= -ind)
+	if (ctx->indent >= -ind)
 	{
 	    printf("\b\b\b");
-	    LINK->indent += ind;
+	    ctx->indent += ind;
 	}
     }
     else if (ind > 0)
-	LINK->indent += ind;
-    else if ((*LINK->proc)[LINK->pc - 1] == '\017' && LINK->indent >= 3)
+	ctx->indent += ind;
+    else if ((*ctx->proc)[ctx->pc - 1] == '\017' && ctx->indent >= 3)
 	printf("\b\b\b");
-    buf = dasm_16(*LINK->proc, &LINK->pc);
+    buf = dasm_16(*ctx->proc, &ctx->pc);
     printf("%s\t", buf);
     Free(buf);
 }
@@ -1588,42 +1588,42 @@ dasminst(struct LOC_edit_16 *LINK)
  */
 
 static void
-showdef(struct LOC_edit_16 *LINK)
+showdef(struct edit_16_ctx *ctx)
 {
     long i, pc0, FORLIM;
 
-    LINK->x = 0;
-    LINK->y = -1;
-    pc0 = LINK->pc;
-    LINK->pc = LINK->pctop;
-    if ((*LINK->proc)[LINK->pctop - 1] == '\002')
-	LINK->indent = LINK->indtop + 3;
+    ctx->x = 0;
+    ctx->y = -1;
+    pc0 = ctx->pc;
+    ctx->pc = ctx->pctop;
+    if ((*ctx->proc)[ctx->pctop - 1] == '\002')
+	ctx->indent = ctx->indtop + 3;
     else
-	LINK->indent = LINK->indtop;
-    FORLIM = LINK->height;
+	ctx->indent = ctx->indtop;
+    FORLIM = ctx->height;
     for (i = 0; i <= FORLIM; i++)
     {
-	if (LINK->pc == pc0 && LINK->y < 0)
+	if (ctx->pc == pc0 && ctx->y < 0)
 	{
-	    if ((*LINK->proc)[LINK->pc - 1] == '\002')
-		LINK->x = LINK->indent - 3;
+	    if ((*ctx->proc)[ctx->pc - 1] == '\002')
+		ctx->x = ctx->indent - 3;
 	    else
-		LINK->x = LINK->indent;
-	    LINK->y = i;
+		ctx->x = ctx->indent;
+	    ctx->y = i;
 	}
 	nk_gotoxy(0, (int)i);
-	if (LINK->indent != 0)
-	    printf("%*c", (int)LINK->indent, ' ');
-	dasminst(LINK);
+	if (ctx->indent != 0)
+	    printf("%*c", (int)ctx->indent, ' ');
+	dasminst(ctx);
 	if (i == 0)
 	{
 	    nk_gotoxy(nc_curWindow->width - 10, 0);
-	    fputs(LINK->name, stdout);
+	    fputs(ctx->name, stdout);
 	}
     }
-    if (LINK->y < 0)
-	LINK->y = 0;
-    LINK->pc = pc0;
+    if (ctx->y < 0)
+	ctx->y = 0;
+    ctx->pc = pc0;
 }
 
 /*
@@ -1633,19 +1633,19 @@ showdef(struct LOC_edit_16 *LINK)
  */
 
 static boolean
-insertinst(long p, long n, struct LOC_edit_16 *LINK)
+insertinst(long p, long n, struct edit_16_ctx *ctx)
 {
     long i;
 
     i = p;
-    while ((*LINK->proc)[i - 1] != '\0')
+    while ((*ctx->proc)[i - 1] != '\0')
 	i++;
     if (i + n <= 1023)
     {
-	resizeproc(i + n, LINK);
+	resizeproc(i + n, ctx);
 	do
 	{
-	    (*LINK->proc)[i + n - 1] = (*LINK->proc)[i - 1];
+	    (*ctx->proc)[i + n - 1] = (*ctx->proc)[i - 1];
 	    i--;
 	} while (i >= p);
 	return true;
@@ -1661,16 +1661,16 @@ insertinst(long p, long n, struct LOC_edit_16 *LINK)
  */
 
 static void
-deleteinst(long p, long n, struct LOC_edit_16 *LINK)
+deleteinst(long p, long n, struct edit_16_ctx *ctx)
 {
     long i;
 
     i = p;
     do
     {
-	(*LINK->proc)[i - 1] = (*LINK->proc)[i + n - 1];
+	(*ctx->proc)[i - 1] = (*ctx->proc)[i + n - 1];
 	i++;
-    } while ((*LINK->proc)[i - 2] != '\0');
+    } while ((*ctx->proc)[i - 2] != '\0');
 }
 
 /*
@@ -1680,21 +1680,21 @@ deleteinst(long p, long n, struct LOC_edit_16 *LINK)
  */
 
 static long
-doassem(char *s, boolean repl, struct LOC_edit_16 *LINK)
+doassem(char *s, boolean repl, struct edit_16_ctx *ctx)
 {
     long Result, i, FORLIM;
 
-    LINK->instrptr = 1;
-    Result = assem_16(s, LINK->instr, &LINK->instrptr);
-    if (LINK->instrptr == 0)
+    ctx->instrptr = 1;
+    Result = assem_16(s, ctx->instr, &ctx->instrptr);
+    if (ctx->instrptr == 0)
 	return Result;
     if (repl)
-	deleteinst(LINK->pc, length_16(*LINK->proc, LINK->pc), LINK);
-    if (insertinst(LINK->pc, LINK->instrptr, LINK))
+	deleteinst(ctx->pc, length_16(*ctx->proc, ctx->pc), ctx);
+    if (insertinst(ctx->pc, ctx->instrptr, ctx))
     {
-	FORLIM = LINK->instrptr;
+	FORLIM = ctx->instrptr;
 	for (i = 1; i <= FORLIM; i++)
-	    (*LINK->proc)[i + LINK->pc - 2] = LINK->instr[i - 1];
+	    (*ctx->proc)[i + ctx->pc - 2] = ctx->instr[i - 1];
     }
     return Result;
 }
@@ -1706,18 +1706,18 @@ doassem(char *s, boolean repl, struct LOC_edit_16 *LINK)
  */
 
 static void
-bogusreadln(char *s, boolean hasdef, struct LOC_edit_16 *LINK)
+bogusreadln(char *s, boolean hasdef, struct edit_16_ctx *ctx)
 {
     long pos;
 
     if (s && !hasdef)
 	*s = '\0';
-    nk_ungetkey(LINK->ch);
+    nk_ungetkey(ctx->ch);
     pos = 1;
 
     /* p2c: Warning: Type mismatch in VAR parameter term */
-    newci_inputstring(s, im_keep, "\015\n\037\003\004", (char *)&LINK->ch,
-		      false, &pos);
+    newci_inputstring(s, im_keep, "\015\n\037\003\004", (char *)&ctx->ch, false,
+		      &pos);
 }
 
 
@@ -1730,7 +1730,7 @@ bogusreadln(char *s, boolean hasdef, struct LOC_edit_16 *LINK)
 void
 edit_16(uchar **proc_, long *proclen_, char *name_)
 {
-    struct LOC_edit_16 V;
+    struct edit_16_ctx ctx;
     long x1, y1, sx, sy;
     long pc0, pc1;
     char *sbuf = NULL;
@@ -1739,62 +1739,62 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
     char *STR1;
     char *STR2;
 
-    V.proc = proc_;
-    V.proclen = proclen_;
-    strcpy(V.name, name_);
-    V.height = nc_curWindow->height - 1;
-    V.pc = 1;
-    V.pctop = 1;
-    V.indtop = 0;
-    showdef(&V);
+    ctx.proc = proc_;
+    ctx.proclen = proclen_;
+    strcpy(ctx.name, name_);
+    ctx.height = nc_curWindow->height - 1;
+    ctx.pc = 1;
+    ctx.pctop = 1;
+    ctx.indtop = 0;
+    showdef(&ctx);
     do
     {
 	newci_inputmap();
-	if ((*V.proc)[V.pc - 1] == '\017')
-	    nc_gotoXY((int)P_imax2(V.x - 3, 0L), (int)V.y);
+	if ((*ctx.proc)[ctx.pc - 1] == '\017')
+	    nc_gotoXY((int)P_imax2(ctx.x - 3, 0L), (int)ctx.y);
 	else
-	    nc_gotoXY((int)V.x, (int)V.y);
-	V.ch = nk_getkey();
-	if (V.ch == '?')
+	    nc_gotoXY((int)ctx.x, (int)ctx.y);
+	ctx.ch = nk_getkey();
+	if (ctx.ch == '?')
 	{
 	    pc0 = 1;
-	    while ((*V.proc)[pc0 - 1] != '\0')
+	    while ((*ctx.proc)[pc0 - 1] != '\0')
 		pc0++;
 	    nc_gotoXY(0,
 		      (int)P_imax2(nc_curWindow->height - (pc0 + 15) / 16 - 1,
 				   0L));
 	    putchar('\013');
 	    pc0 = 1;
-	    pc1 = length_16(*V.proc, pc0);
-	    while ((*V.proc)[pc0 - 1] != '\0')
+	    pc1 = length_16(*ctx.proc, pc0);
+	    while ((*ctx.proc)[pc0 - 1] != '\0')
 	    {
 		if ((pc0 & 15) == 1 && pc0 > 1)
 		    putchar('\n');
-		if (pc0 == V.pc)
+		if (pc0 == ctx.pc)
 		    putchar(137);
-		printf("%.2X", (*V.proc)[pc0 - 1] & 0xff);
-		if (pc0 == V.pc)
+		printf("%.2X", (*ctx.proc)[pc0 - 1] & 0xff);
+		if (pc0 == ctx.pc)
 		    putchar(136);
 		pc0++;
 		pc1--;
 		if (pc1 <= 0)
 		{
 		    putchar('|');
-		    pc1 = length_16(*V.proc, pc0);
+		    pc1 = length_16(*ctx.proc, pc0);
 		}
 		else
 		    putchar(' ');
 	    }
-	    if (pc0 == V.pc)
+	    if (pc0 == ctx.pc)
 		printf("\21100\210\n");
 	    else
 		printf("00\n");
 	    printf("Press any key to continue...");
-	    V.ch = nk_getkey();
-	    V.ch = '\0';
-	    showdef(&V); /* was 152 */
+	    ctx.ch = nk_getkey();
+	    ctx.ch = '\0';
+	    showdef(&ctx); /* was 152 */
 	}
-	else if (V.ch == 25)
+	else if (ctx.ch == 25)
 	{ /* changed to 25 for recall buffer == ^Y */
 	    if (recallbuf && *recallbuf != '\0')
 	    {
@@ -1802,28 +1802,28 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		x1 = strposb(recallbuf, "\0", strlen(recallbuf) - 1L);
 		y1 = doassem(strpart(STR2, recallbuf, (int)(x1 + 1),
 				     (int)(strlen(recallbuf) - 1L)),
-			     false, &V);
+			     false, &ctx);
 		recallbuf[x1] = '\0';
 		/* p2c: Note: Modification of string length may translate incorrectly */
 		Free(STR2);
-		showdef(&V);
+		showdef(&ctx);
 	    }
 	}
-	else if (V.ch == '\b' || V.ch >= 150 && V.ch <= 162 ||
-		 V.ch >= ' ' && V.ch <= '\177')
+	else if (ctx.ch == '\b' || ctx.ch >= 150 && ctx.ch <= 162 ||
+		 ctx.ch >= ' ' && ctx.ch <= '\177')
 	{
-	    editing =
-		    (V.ch == '\b' || V.ch >= 157 && V.ch <= 162 ||
-		     V.ch == 154 || V.ch == 153 || V.ch == 151 || V.ch == 150);
+	    editing = (ctx.ch == '\b' || ctx.ch >= 157 && ctx.ch <= 162 ||
+		       ctx.ch == 154 || ctx.ch == 153 || ctx.ch == 151 ||
+		       ctx.ch == 150);
 	    if (editing)
 	    {
-		pc0 = V.pc;
+		pc0 = ctx.pc;
 		if (sbuf)
 		    Free(sbuf);
-		sbuf = dasm_16(*V.proc, &pc0);
-		if (V.ch == 161)
+		sbuf = dasm_16(*ctx.proc, &pc0);
+		if (ctx.ch == 161)
 		{ /*EDIT key*/
-		    V.ch = 150;
+		    ctx.ch = 150;
 		}
 	    }
 	    else
@@ -1835,85 +1835,85 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 	    {
 		sbuf = (char *)Malloc(1024);
 	    }
-	    bogusreadln(sbuf, editing, &V);
-	    y1 = doassem(sbuf, editing, &V);
+	    bogusreadln(sbuf, editing, &ctx);
+	    y1 = doassem(sbuf, editing, &ctx);
 	    if (y1 == 0)
 	    {
 		putchar('\007');
 		STR1 = (char *)Malloc(strlen(sbuf) + strlen("# ") + 1);
 		sprintf(STR1, "# %s", sbuf);
-		y1 = doassem(STR1, false, &V);
+		y1 = doassem(STR1, false, &ctx);
 		Free(STR1);
 	    }
-	    while (V.ch == '\015' && y1 > 1)
+	    while (ctx.ch == '\015' && y1 > 1)
 	    {
 		nk_ungetkey('\015');
 		y1--;
 	    }
-	    showdef(&V);
+	    showdef(&ctx);
 	}
-	if (V.ch < 32 && ((1L << V.ch) & 0x2400) != 0 &&
-	    (*V.proc)[V.pc - 1] != '\0')
+	if (ctx.ch < 32 && ((1L << ctx.ch) & 0x2400) != 0 &&
+	    (*ctx.proc)[ctx.pc - 1] != '\0')
 	{
-	    V.y++;
-	    if ((*V.proc)[V.pc - 1] < 32 &&
-		((1L << (*V.proc)[V.pc - 1]) & 0x7ff8) != 0)
-		V.x += 3;
-	    V.pc += length_16(*V.proc, V.pc);
-	    if ((*V.proc)[V.pc - 1] == '\002')
-		V.x -= 3;
-	    if (V.x < 0)
-		V.x = 0;
-	    if (V.y >= V.height)
+	    ctx.y++;
+	    if ((*ctx.proc)[ctx.pc - 1] < 32 &&
+		((1L << (*ctx.proc)[ctx.pc - 1]) & 0x7ff8) != 0)
+		ctx.x += 3;
+	    ctx.pc += length_16(*ctx.proc, ctx.pc);
+	    if ((*ctx.proc)[ctx.pc - 1] == '\002')
+		ctx.x -= 3;
+	    if (ctx.x < 0)
+		ctx.x = 0;
+	    if (ctx.y >= ctx.height)
 	    {
-		nk_gotoxy(0, (int)V.height);
+		nk_gotoxy(0, (int)ctx.height);
 		putchar('\n');
-		if ((*V.proc)[V.pctop - 1] < 32 &&
-		    ((1L << (*V.proc)[V.pctop - 1]) & 0x7ff8) != 0)
-		    V.indtop += 3;
-		V.pctop += length_16(*V.proc, V.pctop);
-		if ((*V.proc)[V.pctop - 1] == '\002')
-		    V.indtop -= 3;
-		if (V.indtop < 0)
-		    V.indtop = 0;
-		V.y = V.height - 1;
-		if ((*V.proc)[V.pc - 1] < 32 &&
-		    ((1L << (*V.proc)[V.pc - 1]) & 0x7ff8) != 0)
-		    nk_gotoxy((int)(V.x + 3), (int)V.height);
+		if ((*ctx.proc)[ctx.pctop - 1] < 32 &&
+		    ((1L << (*ctx.proc)[ctx.pctop - 1]) & 0x7ff8) != 0)
+		    ctx.indtop += 3;
+		ctx.pctop += length_16(*ctx.proc, ctx.pctop);
+		if ((*ctx.proc)[ctx.pctop - 1] == '\002')
+		    ctx.indtop -= 3;
+		if (ctx.indtop < 0)
+		    ctx.indtop = 0;
+		ctx.y = ctx.height - 1;
+		if ((*ctx.proc)[ctx.pc - 1] < 32 &&
+		    ((1L << (*ctx.proc)[ctx.pc - 1]) & 0x7ff8) != 0)
+		    nk_gotoxy((int)(ctx.x + 3), (int)ctx.height);
 		else
-		    nk_gotoxy((int)V.x, (int)V.height);
-		pc0 = V.pc;
-		V.pc += length_16(*V.proc, V.pc);
-		V.indent = V.x;
-		showdef(&V);
-		V.pc = pc0;
+		    nk_gotoxy((int)ctx.x, (int)ctx.height);
+		pc0 = ctx.pc;
+		ctx.pc += length_16(*ctx.proc, ctx.pc);
+		ctx.indent = ctx.x;
+		showdef(&ctx);
+		ctx.pc = pc0;
 	    }
 	}
-	else if (V.ch == '\037' && V.pc > 1)
+	else if (ctx.ch == '\037' && ctx.pc > 1)
 	{
-	    V.y--;
-	    if (V.y < 1 && V.pctop > 1)
+	    ctx.y--;
+	    if (ctx.y < 1 && ctx.pctop > 1)
 	    {
-		V.x = V.indtop;
-		if ((*V.proc)[V.pctop - 1] == '\002')
-		    V.indtop += 3;
-		pc0 = V.pctop;
-		V.pc = 1;
-		V.pctop = 1;
-		while (V.pc < pc0)
+		ctx.x = ctx.indtop;
+		if ((*ctx.proc)[ctx.pctop - 1] == '\002')
+		    ctx.indtop += 3;
+		pc0 = ctx.pctop;
+		ctx.pc = 1;
+		ctx.pctop = 1;
+		while (ctx.pc < pc0)
 		{
-		    V.pctop = V.pc;
-		    V.pc += length_16(*V.proc, V.pc);
+		    ctx.pctop = ctx.pc;
+		    ctx.pc += length_16(*ctx.proc, ctx.pc);
 		}
-		if ((*V.proc)[V.pctop - 1] < 32 &&
-		    ((1L << (*V.proc)[V.pctop - 1]) & 0x7ff8) != 0)
-		    V.indtop -= 3;
-		if (V.indtop < 0)
-		    V.indtop = 0;
-		if (V.pctop == 1 && V.indtop != 0)
+		if ((*ctx.proc)[ctx.pctop - 1] < 32 &&
+		    ((1L << (*ctx.proc)[ctx.pctop - 1]) & 0x7ff8) != 0)
+		    ctx.indtop -= 3;
+		if (ctx.indtop < 0)
+		    ctx.indtop = 0;
+		if (ctx.pctop == 1 && ctx.indtop != 0)
 		{
-		    V.indtop = 0;
-		    showdef(&V);
+		    ctx.indtop = 0;
+		    showdef(&ctx);
 		}
 		else
 		{
@@ -1921,48 +1921,48 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		    printf("%8c", ' ');
 		    nk_gotoxy(0, 0);
 		    putchar('\037');
-		    V.y = 1;
-		    nk_gotoxy((int)V.indtop, 0);
-		    if ((*V.proc)[V.pctop - 1] == '\002')
+		    ctx.y = 1;
+		    nk_gotoxy((int)ctx.indtop, 0);
+		    if ((*ctx.proc)[ctx.pctop - 1] == '\002')
 			printf("   ");
-		    V.pc = V.pctop;
-		    V.indent = V.indtop + 3;
-		    showdef(&V);
+		    ctx.pc = ctx.pctop;
+		    ctx.indent = ctx.indtop + 3;
+		    showdef(&ctx);
 		}
 	    }
 	    else
 	    {
-		if ((*V.proc)[V.pc - 1] == '\002')
-		    V.x += 3;
-		pc0 = V.pc;
-		V.pc = V.pctop;
-		pc1 = V.pctop;
+		if ((*ctx.proc)[ctx.pc - 1] == '\002')
+		    ctx.x += 3;
+		pc0 = ctx.pc;
+		ctx.pc = ctx.pctop;
+		pc1 = ctx.pctop;
 		while (pc1 < pc0)
 		{
-		    V.pc = pc1;
-		    pc1 += length_16(*V.proc, pc1);
+		    ctx.pc = pc1;
+		    pc1 += length_16(*ctx.proc, pc1);
 		}
-		if ((*V.proc)[V.pc - 1] < 32 &&
-		    ((1L << (*V.proc)[V.pc - 1]) & 0x7ff8) != 0)
-		    V.x -= 3;
-		if (V.x < 0)
-		    V.x = 0;
+		if ((*ctx.proc)[ctx.pc - 1] < 32 &&
+		    ((1L << (*ctx.proc)[ctx.pc - 1]) & 0x7ff8) != 0)
+		    ctx.x -= 3;
+		if (ctx.x < 0)
+		    ctx.x = 0;
 	    }
 	}
-	else if (V.ch == 9)
+	else if (ctx.ch == 9)
 	{ /* was 163, now 9 (^I), insert */
-	    if (insertinst(V.pc, 1L, &V))
-		(*V.proc)[V.pc - 1] = '\001';
-	    showdef(&V);
+	    if (insertinst(ctx.pc, 1L, &ctx))
+		(*ctx.proc)[ctx.pc - 1] = '\001';
+	    showdef(&ctx);
 	}
-	else if (V.ch == 11)
+	else if (ctx.ch == 11)
 	{ /* was 165, now 11 (^K), delete */
-	    if ((*V.proc)[V.pc - 1] != '\0')
+	    if ((*ctx.proc)[ctx.pc - 1] != '\0')
 	    {
-		pc0 = V.pc;
+		pc0 = ctx.pc;
 		if (sbuf)
 		    Free(sbuf);
-		sbuf = dasm_16(*V.proc, &pc0);
+		sbuf = dasm_16(*ctx.proc, &pc0);
 		if (recallbuf == NULL)
 		{
 		    recallbuf = strdup(sbuf);
@@ -1976,11 +1976,11 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		    strcat(recallbuf, sbuf);
 		    Free(STR2);
 		}
-		deleteinst(V.pc, length_16(*V.proc, V.pc), &V);
-		showdef(&V);
+		deleteinst(ctx.pc, length_16(*ctx.proc, ctx.pc), &ctx);
+		showdef(&ctx);
 	    }
 	}
-    } while (V.ch != '\003' && V.ch != '\004');
+    } while (ctx.ch != '\003' && ctx.ch != '\004');
     newci_inputunmap();
 
     if (sbuf)

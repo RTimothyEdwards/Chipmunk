@@ -300,8 +300,8 @@ Log_1_proc(log_action *act)
 #define yincr 11
 
 
-/* Local variables for Log_7_time: */
-struct LOC_Log_7_time
+/* Context shared by Log_7_time() and its nested helper functions */
+struct Log_7_time_ctx
 {
     log_action *act;
     short x, y;
@@ -314,7 +314,7 @@ struct LOC_Log_7_time
  */
 
 static void
-displaystate(log_simstatekinds state, struct LOC_Log_7_time *LINK)
+displaystate(log_simstatekinds state, struct Log_7_time_ctx *ctx)
 {
     switch (state)
     {
@@ -335,10 +335,10 @@ displaystate(log_simstatekinds state, struct LOC_Log_7_time *LINK)
 	    break;
 
 	default:
-	    m_color((long)LINK->act->color.backgr);
+	    m_color((long)ctx->act->color.backgr);
 	    break;
     }
-    m_fillrect(LINK->x - 3L, LINK->y - 3L, LINK->x + 3L, LINK->y + 3L);
+    m_fillrect(ctx->x - 3L, ctx->y - 3L, ctx->x + 3L, ctx->y + 3L);
 }
 
 /*
@@ -348,7 +348,7 @@ displaystate(log_simstatekinds state, struct LOC_Log_7_time *LINK)
  */
 
 static boolean
-attrsame(long i, struct LOC_Log_7_time *LINK)
+attrsame(long i, struct Log_7_time_ctx *ctx)
 {
     boolean Result;
 
@@ -372,7 +372,7 @@ attrsame(long i, struct LOC_Log_7_time *LINK)
  */
 
 static void
-touchwatch(log_grec *g, struct LOC_Log_7_time *LINK)
+touchwatch(log_grec *g, struct Log_7_time_ctx *ctx)
 {
     if (watchflag)
     {
@@ -395,9 +395,9 @@ touchwatch(log_grec *g, struct LOC_Log_7_time *LINK)
  */
 
 static void
-checkcolors(struct LOC_Log_7_time *LINK)
+checkcolors(struct Log_7_time_ctx *ctx)
 {
-    (*LINK->act->hook.getcolor)("TIME", &timecolor, log_dyellow);
+    (*ctx->act->hook.getcolor)("TIME", &timecolor, log_dyellow);
 }
 
 
@@ -410,15 +410,15 @@ checkcolors(struct LOC_Log_7_time *LINK)
 void
 Log_7_time(log_action *act_)
 {
-    struct LOC_Log_7_time V;
+    struct Log_7_time_ctx ctx;
     short i, i1, i2, i3;
     boolean refr, draw;
     log_action *act;
     char STR1[256];
     char STR2[256], STR3[256];
 
-    V.act = act_;
-    act = V.act;
+    ctx.act = act_;
+    act = ctx.act;
     switch (act->action)
     {
 	case act_newkind:
@@ -447,11 +447,11 @@ Log_7_time(log_action *act_)
 	    timeexists = false;
 	    timechanged = true;
 	    timeinit = true;
-	    checkcolors(&V);
+	    checkcolors(&ctx);
 	    break;
 
 	case act_color:
-	    checkcolors(&V);
+	    checkcolors(&ctx);
 	    break;
 
 	case act_pass:
@@ -490,16 +490,16 @@ Log_7_time(log_action *act_)
 		    draw = (refr || act->oldsimstate != oldoldsimstate);
 		    for (i = 0; i < timeattrs; i++)
 		    {
-			if (!attrsame((long)(i + 1), &V) || timeinit)
+			if (!attrsame((long)(i + 1), &ctx) || timeinit)
 			{
 			    switch (i + 1)
 			    {
 				case attr_time:
 				case attr_tstep:
 				case attr_perf:
-				    (*V.act->hook.realunit2)(timeattr[i].r, 4,
-							     "s",
-							     timeattr[i].disp);
+				    (*ctx.act->hook.realunit2)(
+					    timeattr[i].r, 4, "s",
+					    timeattr[i].disp);
 				    break;
 
 				case attr_fast:
@@ -509,10 +509,10 @@ Log_7_time(log_action *act_)
 
 				case attr_clock:
 				    i1 = timeattr[i].i / 3600;
-				    V.x = timeattr[i].i % 3600;
+				    ctx.x = timeattr[i].i % 3600;
 				    /* p2c: Note: Using % for possibly-negative arguments */
-				    i2 = V.x / 60;
-				    i3 = V.x % 60;
+				    i2 = ctx.x / 60;
+				    i3 = ctx.x % 60;
 				    sprintf(STR3, "%02d:%02d:%02d", i1, i2, i3);
 				    /* p2c: Note: Using % for possibly-negative arguments */
 				    strcpy(timeattr[i].disp, STR3);
@@ -520,10 +520,10 @@ Log_7_time(log_action *act_)
 
 				case attr_watch:
 				    i1 = timeattr[i].i / 6000;
-				    V.x = timeattr[i].i % 6000;
+				    ctx.x = timeattr[i].i % 6000;
 				    /* p2c: Note: Using % for possibly-negative arguments */
-				    i2 = V.x / 100;
-				    i3 = V.x % 100;
+				    i2 = ctx.x / 100;
+				    i3 = ctx.x % 100;
 				    sprintf(STR2, "%02d:%02d.%02d", i1, i2, i3);
 				    /* p2c: Note: Using % for possibly-negative arguments */
 				    strcpy(timeattr[i].disp, STR2);
@@ -549,32 +549,32 @@ Log_7_time(log_action *act_)
 		    timeinfo[i].y0 = timeinfo[i].y;
 		if (((long)act->actgate->vars) & 1)
 		{
-		    V.y = ystart;
+		    ctx.y = ystart;
 		    for (i = 0; i < timeattrs; i++)
 		    {
 			if (act->actgate->attr[i].b)
 			{
-			    timeinfo[i].y = V.y;
-			    V.y += yincr;
+			    timeinfo[i].y = ctx.y;
+			    ctx.y += yincr;
 			}
 			else
 			    timeinfo[i].y = -1;
 		    }
-		    act->actgate->vars = (na_long)(V.y * 2);
+		    act->actgate->vars = (na_long)(ctx.y * 2);
 		}
-		V.x = 0;
-		V.y = 0;
-		(*V.act->hook.xform)(act->actgate, &V.x, &V.y);
-		(*V.act->hook.hidecursorrect)(V.x - 50L, V.y - 3L, V.x + 50L,
-					      V.y + (long)act->actgate->vars /
-							      2L);
+		ctx.x = 0;
+		ctx.y = 0;
+		(*ctx.act->hook.xform)(act->actgate, &ctx.x, &ctx.y);
+		(*ctx.act->hook.hidecursorrect)(
+			ctx.x - 50L, ctx.y - 3L, ctx.x + 50L,
+			ctx.y + (long)act->actgate->vars / 2L);
 		m_color((long)act->color.backgr);
 		for (i = 0; i < timeattrs; i++)
 		{
 		    if ((refrtime ||
 			 strcmp(timeattr[i].disp0, timeattr[i].disp)) &&
 			timeinfo[i].y0 > 0)
-			m_centerstr((long)V.x, (long)(V.y + timeinfo[i].y0),
+			m_centerstr((long)ctx.x, (long)(ctx.y + timeinfo[i].y0),
 				    NULL, timeattr[i].disp0);
 		}
 		m_color((long)timecolor);
@@ -583,28 +583,28 @@ Log_7_time(log_action *act_)
 		    if ((refrtime ||
 			 strcmp(timeattr[i].disp0, timeattr[i].disp)) &&
 			timeinfo[i].y > 0)
-			m_centerstr((long)V.x, (long)(V.y + timeinfo[i].y),
+			m_centerstr((long)ctx.x, (long)(ctx.y + timeinfo[i].y),
 				    NULL, timeattr[i].disp);
 		}
 		if (old3simstate != oldoldsimstate || refr)
-		    displaystate(oldoldsimstate, &V);
-		(*V.act->hook.unhidecursor)();
+		    displaystate(oldoldsimstate, &ctx);
+		(*ctx.act->hook.unhidecursor)();
 	    }
 	    break;
 
 	case act_erasegate:
 	    timeinfo = (_REC_timeinfoarr *)act->actgate->info;
-	    V.x = 0;
-	    V.y = 0;
-	    (*act->hook.xform)(act->actgate, &V.x, &V.y);
+	    ctx.x = 0;
+	    ctx.y = 0;
+	    (*act->hook.xform)(act->actgate, &ctx.x, &ctx.y);
 	    m_color((long)act->color.backgr);
 	    for (i = 0; i < timeattrs; i++)
 	    {
 		if (timeinfo[i].y > 0)
-		    m_centerstr((long)V.x, (long)(V.y + timeinfo[i].y), NULL,
-				timeattr[i].disp);
+		    m_centerstr((long)ctx.x, (long)(ctx.y + timeinfo[i].y),
+				NULL, timeattr[i].disp);
 	    }
-	    displaystate(simst_null, &V);
+	    displaystate(simst_null, &ctx);
 	    break;
 
 	case act_newgate:
@@ -635,7 +635,7 @@ Log_7_time(log_action *act_)
 	case act_touchgate:
 	    if (act->actx == 2 && act->acty == 2)
 	    {
-		touchwatch(act->actgate, &V);
+		touchwatch(act->actgate, &ctx);
 		act->actflag = true;
 	    }
 	    break;
@@ -643,7 +643,7 @@ Log_7_time(log_action *act_)
 	case act_func:
 	    if (!strcmp(act->func, "STOPWATCH"))
 	    {
-		touchwatch(NULL, &V);
+		touchwatch(NULL, &ctx);
 		(*act->hook.clearfunc)();
 	    }
 	    break;
