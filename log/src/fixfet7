@@ -1,0 +1,3 @@
+#!/bin/sh
+# Convert FET7 gates in a LOG schematic file to SPC1 (keeps a copy as old<file>).
+cp "$1" "old$1" && sed -e s/FET7/SPC1/ < "old$1" > "$1"

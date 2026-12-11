@@ -1,11 +1,22 @@
+# Build products
 *.o
 *.a
-/bin/
-/lib/
-log-5.64/src/log
-log-5.64/src/loged
-log-5.64/src/tooldir.c
-log-5.64/src/simdir.c
-log-5.64/src/munch.temp
-log-5.64/src/ana/logdef.h
+/diglog
+/loged
+log/src/tooldir.c
+log/src/simdir.c
+
+# configure outputs (configure, Makefile.in, aclocal.m4 and build-aux/
+# are generated but deliberately committed)
+/Makefile
+/config.log
+/config.status
+.deps/
+.dirstamp
+autom4te.cache/
+*~
+
+# make dist
+/chipmunk-*.tar.gz
+
 CLAUDE.md

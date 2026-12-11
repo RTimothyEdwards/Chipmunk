@@ -94,48 +94,21 @@ Integrated circuit designers use it as an inexpensive tools for netlist
 creation; educators use it for introductory digital logic courses;
 weak-inversion MOS circuit designs use it to simulate small circuits. 
 
-Requirements
-------------
+Requirements and Compiling
+--------------------------
 
-This version of Log builds and runs on Linux with:
-
-   gcc (or another C compiler that accepts the old K&R-style code),
-   GNU make,
-   the X11 client library and headers (libX11-devel or libx11-dev).
-
-Monochrome, 8-bit, 16-bit, and 24-bit per pixel color displays are
-supported.
+This version of Log builds and runs on Linux with X11.  See README.md in
+the top-level directory for build and installation instructions
+("./configure; make; make install").  Monochrome, 8-bit, 16-bit, and
+24-bit per pixel color displays are supported.
 
 Support for the other platforms that earlier releases ran on (OS/2,
 AmigaOS, A/UX, MachTen, HP-UX, IRIX, Solaris, AIX, Ultrix, Digital Unix,
 FreeBSD) has been removed.
 
-
-Compiling Log
--------------
-
-The Psys library must be built first:
-
-   cd psys-1.59/src
-   make install
-
-Then build Log:
-
-   cd log-5.64/src
-   make install
-
-This creates the programs diglog, analog (a link to diglog), loged, and
-fixfet7 in the top-level bin/ directory.  To check basic functionality,
-run each of the three programs.  For each program, two windows should
-appear on program launch, one called newcrt and one called mylib.  Type
-:exit in the newcrt window to leave analog and diglog.  Type exit in the
-newcrt window to leave loged.  See the user documentation for
-information on using these tools.
-
-The location of the run-time library directory (log-5.64/lib) is
-compiled into the programs.  If the source tree is moved, either rebuild
-or set the environment variable LOGLIB to the new location of
-log-5.64/lib.
+The run-time library (lib/ in the source tree) is installed in
+<prefix>/share/chipmunk, and that location is compiled into the programs.
+The environment variable LOGLIB overrides it.
 
 
 Problems and Solutions
@@ -151,7 +124,7 @@ Log comes up in monochrome -- too few colors available
 Log comes up in monochrome -- too many colors available
 
    Log has code to handle displays with 16 bits per pixel and 24 bits
-   per pixel.  See the final section of log-5.64/lib/log.doc for
+   per pixel.  See the final section of lib/log.doc for
    information on working around problems.  The environment variable
    LOG_COLOR (bw, 8bit, 16bit, or 24bit) forces a particular depth.
 
@@ -160,7 +133,7 @@ Print spooling is broken
    Pressing File in the Log preview screens should send a PostScript
    file to a local printer, by writing a file to /tmp and printing the
    file using lpr.  If this is incorrect for your system, change the
-   print command in log-5.64/src/lplot.c (search for "lpr").
+   print command in log/src/lplot.c (search for "lpr").
 
 
 			    USING LOG

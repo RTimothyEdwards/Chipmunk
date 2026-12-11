@@ -41,18 +41,16 @@ been removed.
 			INSTALLING PSYS
 			---------- ----
 
-In the psys-1.59/src directory, run
-
-   make install
-
-This builds libp2c.a and copies the run-time support files (plot.font,
-texstuff.ps, untilstuff.ps) to the top-level lib/ directory.  Psys
-must be built before Log.
+Psys is built automatically, as a static library (libp2c.a) linked into
+the Log programs, by the top-level build ("./configure; make"); see
+README.md in the top-level directory.  Its run-time support files
+(plot.font, texstuff.ps, untilstuff.ps) are part of the run-time library
+in the top-level lib/ directory.
 
 Font problems
    The Chipmunk system expects the X fonts 8x13 and 6x10 to be
    available.  If you don't have them, search for the string
-   DefaultFont in psys-1.59/src/newcrt.c and psys-1.59/src/mylib.c,
+   DefaultFont in psys/src/newcrt.c and psys/src/mylib.c,
    and change the definitions to be similarly-sized fonts that are on
    your system.
 

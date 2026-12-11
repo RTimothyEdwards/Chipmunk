@@ -28,6 +28,67 @@ the mess of code resulting from the original automated Pascal-to-C
 conversion, and then continue with various development ideas which were
 previously not attempted due to the intractibility of the code base.
 
+## Building and installing
+
+Requirements: a C compiler (gcc), make, pkg-config, and the X11 client
+library and headers (`libX11-devel` on Fedora, `libx11-dev` on Debian or
+Ubuntu).
+
+    ./configure
+    make
+    sudo make install
+
+This installs, under the prefix (default `/usr/local`):
+
+* `bin/diglog`: the schematic editor with the digital simulator
+* `bin/analog`: a link to `diglog`, which starts it with the analog simulator
+* `bin/loged`: the gate (symbol) editor
+* `bin/fixfet7`: a small script that converts FET7 gates to SPC1 in a schematic
+* `share/chipmunk/`: the run-time library (gate libraries, configuration
+  files, plot font, lesson circuits, and documentation)
+
+Use `./configure --prefix=DIR` to install somewhere else.  At run time the
+environment variable `LOGLIB` overrides the location of the run-time
+library; for example, to run from the source tree without installing:
+
+    LOGLIB=$PWD/lib ./diglog
+
+To try it out, run `analog` on one of the lesson circuits:
+
+    analog /usr/local/share/chipmunk/lesson1.lgf
+
+Two windows appear, "mylib" (the editor) and "newcrt" (a text window).
+To leave analog or diglog, select Exit from the Misc menu (or type
+`:exit`); type `exit` in the newcrt window to leave loged.
+
+### Regenerating the build system
+
+The generated files `configure`, `Makefile.in`, `aclocal.m4`, and the
+scripts in `build-aux/` are committed to the repository, so autoconf and
+automake are not needed for an ordinary build.  After editing
+`configure.ac` or `Makefile.am`, regenerate them with
+
+    ./autogen.sh
+
+(which runs `autoreconf --force --install`), then run `./configure` and
+`make` as above.  The full sequence from a clean checkout is therefore
+
+    ./autogen.sh
+    ./configure
+    make
+    sudo make install
+
+`make dist` makes a source tarball, and `make distcheck` additionally
+verifies that the tarball builds, installs, and uninstalls cleanly.
+
+### Source layout
+
+* `psys/`: the "p-system" Pascal run-time and X11 graphics library
+  (`psys/src`, with headers in `psys/include/p2c`)
+* `log/src/`: the editor and the digital simulator (`log/src/ana/`: the
+  analog simulator and its device models)
+* `lib/`: the run-time library, installed as `share/chipmunk/`
+
 This software is released under the original GPL license held by Caltech,
 David Gillespie, and John Lazzaro.  See the LICENSE file for the original
 GPL license.
