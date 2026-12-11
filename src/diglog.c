@@ -309,7 +309,7 @@ typedef uchar igrouparray[log_million];
 typedef struct logmenurec {
   char name[17];
   char cmd[33];
-  boolean *bool;
+  boolean *flag;   /* setting shown as a check mark, or NULL */
 } logmenurec;   /* Pop-up menu options */
 
 typedef logmenurec logmenutype[8];
@@ -19671,7 +19671,7 @@ short num;
     y = line1 + 2;
     for (j = i * 2 - 2; j < i * 2; j++) {
       if (*menu[j].name != '\0') {
-	if (menu[j].bool != NULL && *menu[j].bool)
+	if (menu[j].flag != NULL && *menu[j].flag)
 	  m_color((long)gg.color.selword);
 	else if (menu[j].name[0] == '*')
 	  m_color((long)gg.color.redword);
@@ -19992,56 +19992,56 @@ char *name;
 
 
 
-static void definemenu(num, part, name, cmd, bool)
+static void definemenu(num, part, name, cmd, flagnum)
 short num, part;
 char *name, *cmd;
-short bool;
+short flagnum;
 {
   logmenurec *menu;
 
   menu = popupmenus[num - 1];
   strcpy(menu[part - 1].name, name);
   strcpy(menu[part - 1].cmd, cmd);
-  switch (bool) {
+  switch (flagnum) {
 
   case 1:
-    menu[part - 1].bool = &gg.invisible;
+    menu[part - 1].flag = &gg.invisible;
     break;
 
   case 2:
-    menu[part - 1].bool = &gg.textinvisible;
+    menu[part - 1].flag = &gg.textinvisible;
     break;
 
   case 3:
-    menu[part - 1].bool = &gg.markers;
+    menu[part - 1].flag = &gg.markers;
     break;
 
   case 4:
-    menu[part - 1].bool = &vlsi;
+    menu[part - 1].flag = &vlsi;
     break;
 
   case 5:
-    menu[part - 1].bool = &popup_grid;
+    menu[part - 1].flag = &popup_grid;
     break;
 
   case 6:
-    menu[part - 1].bool = &gg.probemode;
+    menu[part - 1].flag = &gg.probemode;
     break;
 
   case 7:
-    menu[part - 1].bool = &gg.glowmode;
+    menu[part - 1].flag = &gg.glowmode;
     break;
 
   case 8:
-    menu[part - 1].bool = &snapflag;
+    menu[part - 1].flag = &snapflag;
     break;
 
   case 9:
-    menu[part - 1].bool = &gg.pwrflag;
+    menu[part - 1].flag = &gg.pwrflag;
     break;
 
   default:
-    menu[part - 1].bool = NULL;
+    menu[part - 1].flag = NULL;
     break;
   }
 }
