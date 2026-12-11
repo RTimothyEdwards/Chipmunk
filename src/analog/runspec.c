@@ -75,31 +75,31 @@ Analog_32_action *act;
 
   WITH = act->inst;
 
-  strcpy(WITH->attr[N_fabrun - 1].UU.c, AnaGenFab.fabrun);
+  strcpy(WITH->attr[N_fabrun - 1].c, AnaGenFab.fabrun);
   WITH->attr[N_fabrun - 1].blnk = false;
   WITH->attr[N_fabrun - 1].changed = true;
 
-  WITH->attr[N_N_Na - 1].UU.r = AnaNFab.del_Na0;
+  WITH->attr[N_N_Na - 1].r = AnaNFab.del_Na0;
   WITH->attr[N_N_Na - 1].blnk = false;
   WITH->attr[N_N_Na - 1].changed = true;
 
-  WITH->attr[N_N_Mu - 1].UU.r = AnaNFab.del_mu;
+  WITH->attr[N_N_Mu - 1].r = AnaNFab.del_mu;
   WITH->attr[N_N_Mu - 1].blnk = false;
   WITH->attr[N_N_Mu - 1].changed = true;
 
-  WITH->attr[N_N_Qss - 1].UU.r = AnaNFab.Qss;
+  WITH->attr[N_N_Qss - 1].r = AnaNFab.Qss;
   WITH->attr[N_N_Qss - 1].blnk = false;
   WITH->attr[N_N_Qss - 1].changed = true;
 
-  WITH->attr[N_P_Na - 1].UU.r = AnaPFab.del_Na0;
+  WITH->attr[N_P_Na - 1].r = AnaPFab.del_Na0;
   WITH->attr[N_P_Na - 1].blnk = false;
   WITH->attr[N_P_Na - 1].changed = true;
 
-  WITH->attr[N_P_Mu - 1].UU.r = AnaPFab.del_mu;
+  WITH->attr[N_P_Mu - 1].r = AnaPFab.del_mu;
   WITH->attr[N_P_Mu - 1].blnk = false;
   WITH->attr[N_P_Mu - 1].changed = true;
 
-  WITH->attr[N_P_Qss - 1].UU.r = AnaPFab.Qss;
+  WITH->attr[N_P_Qss - 1].r = AnaPFab.Qss;
   WITH->attr[N_P_Qss - 1].blnk = false;
   WITH->attr[N_P_Qss - 1].changed = true;
 
@@ -123,91 +123,91 @@ Analog_32_action *act;
     else
       {
 	AnaChangedP = true;
-	strcpy(AnaGenFab.fabrun, WITH->attr[N_fabrun - 1].UU.c);
+	strcpy(AnaGenFab.fabrun, WITH->attr[N_fabrun - 1].c);
 	AnaParamUpdate();
 	Reload_Runspec(act);
       }
     break;
 
   case N_N_Na:
-    if (WITH->attr[Attrnum - 1].UU.r > AnaMaxNFab.del_Na0 ||
-	WITH->attr[Attrnum - 1].UU.r < AnaMinNFab.del_Na0 ||
+    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.del_Na0 ||
+	WITH->attr[Attrnum - 1].r < AnaMinNFab.del_Na0 ||
 	WITH->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.del_Na0 = WITH->attr[Attrnum - 1].UU.r;
+	AnaNFab.del_Na0 = WITH->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Runspec(act);
       }
     break;
 
   case N_N_Mu:
-    if (WITH->attr[Attrnum - 1].UU.r > AnaMaxNFab.del_mu ||
-	WITH->attr[Attrnum - 1].UU.r < AnaMinNFab.del_mu ||
+    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.del_mu ||
+	WITH->attr[Attrnum - 1].r < AnaMinNFab.del_mu ||
 	WITH->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.del_mu = WITH->attr[Attrnum - 1].UU.r;
+	AnaNFab.del_mu = WITH->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Runspec(act);
       }
     break;
 
   case N_N_Qss:
-    if (WITH->attr[Attrnum - 1].UU.r > AnaMaxNFab.Qss ||
-	WITH->attr[Attrnum - 1].UU.r < AnaMinNFab.Qss ||
+    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.Qss ||
+	WITH->attr[Attrnum - 1].r < AnaMinNFab.Qss ||
 	WITH->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.Qss = WITH->attr[Attrnum - 1].UU.r;
+	AnaNFab.Qss = WITH->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Runspec(act);
       }
     break;
 
   case N_P_Na:
-    if (WITH->attr[Attrnum - 1].UU.r > AnaMaxPFab.del_Na0 ||
-	WITH->attr[Attrnum - 1].UU.r < AnaMinPFab.del_Na0 ||
+    if (WITH->attr[Attrnum - 1].r > AnaMaxPFab.del_Na0 ||
+	WITH->attr[Attrnum - 1].r < AnaMinPFab.del_Na0 ||
 	WITH->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaPFab.del_Na0 = WITH->attr[Attrnum - 1].UU.r;
+	AnaPFab.del_Na0 = WITH->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Runspec(act);
       }
     break;
 
   case N_P_Mu:
-    if (WITH->attr[Attrnum - 1].UU.r > AnaMaxPFab.del_mu ||
-	WITH->attr[Attrnum - 1].UU.r < AnaMinPFab.del_mu ||
+    if (WITH->attr[Attrnum - 1].r > AnaMaxPFab.del_mu ||
+	WITH->attr[Attrnum - 1].r < AnaMinPFab.del_mu ||
 	WITH->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaPFab.del_mu = WITH->attr[Attrnum - 1].UU.r;
+	AnaPFab.del_mu = WITH->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Runspec(act);
       }
     break;
 
   case N_P_Qss:
-    if (WITH->attr[Attrnum - 1].UU.r > AnaMaxPFab.Qss ||
-	WITH->attr[Attrnum - 1].UU.r < AnaMinPFab.Qss ||
+    if (WITH->attr[Attrnum - 1].r > AnaMaxPFab.Qss ||
+	WITH->attr[Attrnum - 1].r < AnaMinPFab.Qss ||
 	WITH->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaPFab.Qss = WITH->attr[Attrnum - 1].UU.r;
+	AnaPFab.Qss = WITH->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Runspec(act);
       }
@@ -239,13 +239,13 @@ Analog_32_action *act;
   WITH = act->inst;
   if (AnaOldmodel && !WITH->attr[0].blnk) {
     AnaChangedP = true;
-    strcpy(AnaGenFab.fabrun, WITH->attr[N_fabrun - 1].UU.c);
-    AnaNFab.del_Na0  = WITH->attr[N_N_Na -1].UU.r;
-    AnaNFab.del_mu   = WITH->attr[N_N_Mu -1].UU.r;
-    AnaNFab.Qss      = WITH->attr[N_N_Qss -1].UU.r;
-    AnaPFab.del_Na0  = WITH->attr[N_P_Na -1].UU.r;
-    AnaPFab.del_mu   = WITH->attr[N_P_Mu -1].UU.r;
-    AnaPFab.Qss      = WITH->attr[N_P_Qss -1].UU.r;
+    strcpy(AnaGenFab.fabrun, WITH->attr[N_fabrun - 1].c);
+    AnaNFab.del_Na0  = WITH->attr[N_N_Na -1].r;
+    AnaNFab.del_mu   = WITH->attr[N_N_Mu -1].r;
+    AnaNFab.Qss      = WITH->attr[N_N_Qss -1].r;
+    AnaPFab.del_Na0  = WITH->attr[N_P_Na -1].r;
+    AnaPFab.del_mu   = WITH->attr[N_P_Mu -1].r;
+    AnaPFab.Qss      = WITH->attr[N_P_Qss -1].r;
     AnaParamUpdate();
   }
 }

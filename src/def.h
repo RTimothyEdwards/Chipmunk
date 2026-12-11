@@ -112,7 +112,7 @@ typedef union log_kflags {
 	     expanded : 1;
 	/* gate uses expanded format in GATES file */
     unsigned user1 : 1, user2 : 1;   /* simtype-defined flags */
-  } U3;
+  } ;
 } log_kflags;
 
 typedef struct log_vectorrec {
@@ -121,15 +121,15 @@ typedef struct log_vectorrec {
   union {
     struct {
       schar x2, y2, x3, y3, x4, y4;
-    } U99;
+    } ;
     struct {
       uchar ux2, uy2, num;
-    } U98;
+    } ;
     struct {
       uchar tsize, torg;
       Char *sp;
-    } U116;
-  } UU;
+    } ;
+  } ;
 } log_vectorrec;
 
 typedef log_vectorrec log_vectorrecs[log_million];
@@ -159,18 +159,18 @@ typedef struct log_kattrrec {
     struct {
       double r;
       Char u[4];
-    } U82;
+    } ;
     struct {
       long i1, i2;
-    } U73;
+    } ;
     Char *c;
     Char *sp;
     unsigned b : 1 ;
     struct {
       na_strlistrec *v;
       short nv, dv;
-    } U86;
-  } UU;
+    } ;
+  } ;
 } log_kattrrec;
 
 typedef log_kattrrec log_kattrrecs[log_million];
@@ -184,12 +184,12 @@ typedef struct log_gattrrec {
     double r;
     struct {
       long i1, i2;
-    } U73;
+    } ;
     Char *c;
     Char *sp;
     unsigned b : 1 ; 
     short nv;
-  } UU;
+  } ;
 } log_gattrrec;   /* Gate attribute entry */
 
 typedef log_gattrrec log_gattrrecs[log_million];

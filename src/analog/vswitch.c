@@ -149,18 +149,18 @@ double OldVideal;
   else
     Newtime = AnaAccum + AnaDtlast - time;
   if (State) {
-    if (Newtime >= Inst->attr[N_bRise - 1].UU.r)
-      return (Inst->attr[N_bVpulse - 1].UU.r);
+    if (Newtime >= Inst->attr[N_bRise - 1].r)
+      return (Inst->attr[N_bVpulse - 1].r);
     else {
-      Ratio = Newtime / Inst->attr[N_bRise - 1].UU.r;
-      return (Ratio * Inst->attr[N_bVpulse - 1].UU.r + (1 - Ratio) * OldVideal);
+      Ratio = Newtime / Inst->attr[N_bRise - 1].r;
+      return (Ratio * Inst->attr[N_bVpulse - 1].r + (1 - Ratio) * OldVideal);
     }
   } else {
-    if (Newtime >= Inst->attr[N_bFall - 1].UU.r)
-      return (Inst->attr[N_bVinit - 1].UU.r);
+    if (Newtime >= Inst->attr[N_bFall - 1].r)
+      return (Inst->attr[N_bVinit - 1].r);
     else {
-      Ratio = Newtime / Inst->attr[N_bFall - 1].UU.r;
-      return (Ratio * Inst->attr[N_bVinit - 1].UU.r + (1 - Ratio) * OldVideal);
+      Ratio = Newtime / Inst->attr[N_bFall - 1].r;
+      return (Ratio * Inst->attr[N_bVinit - 1].r + (1 - Ratio) * OldVideal);
     }
   }
 }
@@ -179,25 +179,25 @@ double OldVideal;
       Newtime = AnaAccum + AnaDt - time;
     else
       Newtime = AnaAccum + AnaDtlast - time;
-    if (Newtime < Inst->attr[N_mRise - 1].UU.r) {
-      Ratio = Newtime / Inst->attr[N_mRise - 1].UU.r;
-      return (Ratio * Inst->attr[N_mVpulse - 1].UU.r + (1 - Ratio) * OldVideal);
+    if (Newtime < Inst->attr[N_mRise - 1].r) {
+      Ratio = Newtime / Inst->attr[N_mRise - 1].r;
+      return (Ratio * Inst->attr[N_mVpulse - 1].r + (1 - Ratio) * OldVideal);
     } else {
-      Newtime -= Inst->attr[N_mRise - 1].UU.r;
-      if (Newtime < Inst->attr[N_mWidth - 1].UU.r)
-	return (Inst->attr[N_mVpulse - 1].UU.r);
+      Newtime -= Inst->attr[N_mRise - 1].r;
+      if (Newtime < Inst->attr[N_mWidth - 1].r)
+	return (Inst->attr[N_mVpulse - 1].r);
       else {
-	Newtime -= Inst->attr[N_mWidth - 1].UU.r;
-	if (Newtime < Inst->attr[N_mFall - 1].UU.r) {
-	  Ratio = Newtime / Inst->attr[N_mFall - 1].UU.r;
-	  return (Ratio * Inst->attr[N_mVinit - 1].UU.r +
-		  (1 - Ratio) * Inst->attr[N_mVpulse - 1].UU.r);
+	Newtime -= Inst->attr[N_mWidth - 1].r;
+	if (Newtime < Inst->attr[N_mFall - 1].r) {
+	  Ratio = Newtime / Inst->attr[N_mFall - 1].r;
+	  return (Ratio * Inst->attr[N_mVinit - 1].r +
+		  (1 - Ratio) * Inst->attr[N_mVpulse - 1].r);
 	} else
-	  return (Inst->attr[N_mVinit - 1].UU.r);
+	  return (Inst->attr[N_mVinit - 1].r);
       }
     }
   } else
-    return (Inst->attr[N_mVinit - 1].UU.r);
+    return (Inst->attr[N_mVinit - 1].r);
 }
 
 
@@ -225,7 +225,7 @@ Analog_32_action *act;
   Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
   Pin1 = Pin1Ptr->nodenum;
   VPin1 = Pin1Ptr->last;   /*Use with statement to get to internal variables*/
-  switch (WITH->attr[N_Type - 1].UU.nv) {
+  switch (WITH->attr[N_Type - 1].nv) {
 
   case Bistable:
     Fout = Bistablemaker(act->inst, VswitchVar->Time, VswitchVar->State, true,
@@ -273,7 +273,7 @@ Analog_32_action *act;
 
   case 1:
     WITH = act->inst;
-    switch (WITH->attr[N_Type - 1].UU.nv) {
+    switch (WITH->attr[N_Type - 1].nv) {
 
     case Bistable:
       Fout = Bistablemaker(act->inst, VswitchVar->Time, VswitchVar->State,
@@ -464,16 +464,16 @@ Analog_32_action *act;
   VswitchVar = (VswitchConst *)A_Gate->InstVar;
   WITH1 = act->inst;
   VswitchVar->Reset_Time = -1e20;
-  if (WITH1->attr[N_Type - 1].UU.nv != Bistable) {
-    VswitchVar->Reset_Videal = WITH1->attr[N_mVinit - 1].UU.r;
+  if (WITH1->attr[N_Type - 1].nv != Bistable) {
+    VswitchVar->Reset_Videal = WITH1->attr[N_mVinit - 1].r;
     VswitchVar->Reset_State = false;
     return;
   }
-  if (WITH1->attr[N_bState - 1].UU.nv == Off) {
-    VswitchVar->Reset_Videal = WITH1->attr[N_bVinit - 1].UU.r;
+  if (WITH1->attr[N_bState - 1].nv == Off) {
+    VswitchVar->Reset_Videal = WITH1->attr[N_bVinit - 1].r;
     VswitchVar->Reset_State = false;
   } else {
-    VswitchVar->Reset_Videal = WITH1->attr[N_bVpulse - 1].UU.r;
+    VswitchVar->Reset_Videal = WITH1->attr[N_bVpulse - 1].r;
     VswitchVar->Reset_State = true;
   }
 }
@@ -497,14 +497,14 @@ Analog_32_action *act;
     if (Inst->attr[Attrnum - 1].blnk)
       Result = false;
     else {
-      if (Inst->attr[N_Type - 1].UU.nv == Bistable) {
-	if (Inst->attr[N_bState - 1].UU.nv == Off)
+      if (Inst->attr[N_Type - 1].nv == Bistable) {
+	if (Inst->attr[N_bState - 1].nv == Off)
 	  VswitchVar->State = false;
 	else
 	  VswitchVar->State = true;
 	VswitchVar->OldVideal = VswitchVar->Videal;
       } else {
-	VswitchVar->OldVideal = Inst->attr[N_mVinit - 1].UU.r;
+	VswitchVar->OldVideal = Inst->attr[N_mVinit - 1].r;
 	VswitchVar->Videal = VswitchVar->OldVideal;
 	VswitchVar->State = false;
       }
@@ -515,19 +515,19 @@ Analog_32_action *act;
     break;
 
   case N_Res:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].UU.r >
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].r >
 	  AnaResTooBig || Inst->attr[Attrnum - 1].blnk)
       Result = false;
     else
-      VswitchVar->Conductance = 1 / Inst->attr[Attrnum - 1].UU.r;
+      VswitchVar->Conductance = 1 / Inst->attr[Attrnum - 1].r;
     break;
 
   case N_bVinit:
   case N_bVpulse:
   case N_mVinit:
   case N_mVpulse:
-    if (Inst->attr[Attrnum - 1].UU.r < AnaLowest ||
-	Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].UU.r > AnaHighest)
+    if (Inst->attr[Attrnum - 1].r < AnaLowest ||
+	Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].r > AnaHighest)
       Result = false;
     break;
 
@@ -536,8 +536,8 @@ Analog_32_action *act;
   case N_mRise:
   case N_mFall:
   case N_mWidth:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > AnaTimeTooBig)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > AnaTimeTooBig)
       Result = false;
     break;
 
@@ -590,18 +590,18 @@ Analog_32_action *act;
   VswitchVar->Videal = VswitchVar->OldVideal;
   AnaCapInit(act->inst);
   WITH = act->inst;
-  WITH->attr[N_Res - 1].UU.r = ICptr->ICRes;
-  WITH->attr[N_Type - 1].UU.nv = ICptr->ICType;
-  WITH->attr[N_bVinit - 1].UU.r = ICptr->ICbVinit;
-  WITH->attr[N_bVpulse - 1].UU.r = ICptr->ICbVpulse;
-  WITH->attr[N_mVinit - 1].UU.r = ICptr->ICmVinit;
-  WITH->attr[N_mVpulse - 1].UU.r = ICptr->ICmVpulse;
-  WITH->attr[N_bRise - 1].UU.r = ICptr->ICbRise;
-  WITH->attr[N_bFall - 1].UU.r = ICptr->ICbFall;
-  WITH->attr[N_mRise - 1].UU.r = ICptr->ICmRise;
-  WITH->attr[N_bState - 1].UU.nv = ICptr->ICbState;
-  WITH->attr[N_mFall - 1].UU.r = ICptr->ICmFall;
-  WITH->attr[N_mWidth - 1].UU.r = ICptr->ICmWidth;
+  WITH->attr[N_Res - 1].r = ICptr->ICRes;
+  WITH->attr[N_Type - 1].nv = ICptr->ICType;
+  WITH->attr[N_bVinit - 1].r = ICptr->ICbVinit;
+  WITH->attr[N_bVpulse - 1].r = ICptr->ICbVpulse;
+  WITH->attr[N_mVinit - 1].r = ICptr->ICmVinit;
+  WITH->attr[N_mVpulse - 1].r = ICptr->ICmVpulse;
+  WITH->attr[N_bRise - 1].r = ICptr->ICbRise;
+  WITH->attr[N_bFall - 1].r = ICptr->ICbFall;
+  WITH->attr[N_mRise - 1].r = ICptr->ICmRise;
+  WITH->attr[N_bState - 1].nv = ICptr->ICbState;
+  WITH->attr[N_mFall - 1].r = ICptr->ICmFall;
+  WITH->attr[N_mWidth - 1].r = ICptr->ICmWidth;
   for (Index = 0; Index <= Cstart - 2; Index++) {
     WITH->attr[Index].blnk = false;
     WITH->attr[Index].changed = true;
@@ -648,7 +648,7 @@ Analog_32_action *act;
   A_Gate = (Anainstlist *)act->inst->info;
   VswitchVar = (VswitchConst *)A_Gate->InstVar;
   WITH1 = act->inst;
-  VswitchVar->Conductance = 1 / WITH1->attr[N_Res - 1].UU.r;
+  VswitchVar->Conductance = 1 / WITH1->attr[N_Res - 1].r;
   fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &VswitchVar->Time);
   getc(*AnaLogglobals->actfile);
   fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
@@ -748,11 +748,11 @@ Analog_32_action *act;
   Pin1Ptr = (AnaExt_rec *)WITH1->pin[0]->info;
   VPin1 = Pin1Ptr->last;
   VswitchVar->NewLimit = (fabs(VswitchVar->NewVideal - VPin1) > 0.1);
-  if (WITH1->attr[N_Type - 1].UU.nv != Monostable)
+  if (WITH1->attr[N_Type - 1].nv != Monostable)
     return;
   if (VswitchVar->State && AnaAccum + AnaDtlast >
-	WITH1->attr[N_mRise - 1].UU.r + WITH1->attr[N_mFall - 1].UU.r +
-	WITH1->attr[N_mWidth - 1].UU.r + VswitchVar->Time)
+	WITH1->attr[N_mRise - 1].r + WITH1->attr[N_mFall - 1].r +
+	WITH1->attr[N_mWidth - 1].r + VswitchVar->Time)
     VswitchVar->NewState = false;
   else
     VswitchVar->NewState = VswitchVar->State;
@@ -767,7 +767,7 @@ Analog_32_action *act;
   AnaCapUpdate(act->inst);
   A_Gate = (Anainstlist *)act->inst->info;
   VswitchVar = (VswitchConst *)A_Gate->InstVar;
-  if (act->inst->attr[N_Type - 1].UU.nv == Monostable) {
+  if (act->inst->attr[N_Type - 1].nv == Monostable) {
     VswitchVar->OldState = VswitchVar->State;
     VswitchVar->State = VswitchVar->NewState;
   }
@@ -788,7 +788,7 @@ Analog_32_action *act;
   WITH1 = act->inst;
   if (AnaLogglobals->showpage != act->page)
     return;
-  if (WITH1->attr[N_Type - 1].UU.nv == Monostable) {
+  if (WITH1->attr[N_Type - 1].nv == Monostable) {
     if (VswitchVar->State != VswitchVar->OldState)
       Vswitchfill(act->inst, VswitchVar->State, false);
   }
@@ -811,7 +811,7 @@ Analog_32_action *act;
     return;
   A_Gate = (Anainstlist *)act->inst->info;
   VswitchVar = (VswitchConst *)A_Gate->InstVar;
-  if (WITH1->attr[N_Type - 1].UU.nv == Bistable) {
+  if (WITH1->attr[N_Type - 1].nv == Bistable) {
     VswitchVar->State = !VswitchVar->State;
     VswitchVar->Time = AnaAccum;
   } else {
@@ -876,7 +876,7 @@ Analog_32_action *act;
   }
   A_Gate = (Anainstlist *)act->inst->info;
   VswitchVar = (VswitchConst *)A_Gate->InstVar;
-  if (WITH->attr[N_Type - 1].UU.nv == Bistable) {
+  if (WITH->attr[N_Type - 1].nv == Bistable) {
     if (VswitchVar->State)
       AnaScoreboard("Bistable - On", (long)AnaMessGate2);
     else

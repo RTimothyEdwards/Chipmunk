@@ -26,13 +26,13 @@ typedef union na_word {
   unsigned short u;
   struct {
     Char c1, c2;
-  } U7;
+  } ;
   struct {
     uchar ub1, ub2;
-  } U8;
+  } ;
   struct {
     char sb1, sb2;
-  } U9;
+  } ;
   unsigned short b4;
   unsigned short b2;
   unsigned short b;
@@ -48,21 +48,21 @@ typedef union na_long {
   long i;
   struct {
     short i1, i2;
-  } U2;
+  } ;
   struct {
     short x, y;
-  } U3;
+  } ;
   struct {
     unsigned short u1, u2;
-  } U4;
+  } ;
   struct {
     char fill1;
     Signed int s3 : 24;
-  } U5;
+  } ;
   struct {
     uchar fill2;
     unsigned u3 : 24;
-  } U6;
+  } ;
   Char c[4];
   uchar ub[4];
   long sb;
@@ -84,11 +84,11 @@ typedef union na_long {
   union na_quadword *qap;
   struct {
     unsigned sign : 1, mag : 31;
-  } U27;
+  } ;
   long *setp;
   struct {
     na_word w1, w2;
-  } U99;
+  } ;
 } na_long;
 
 #undef na_long
@@ -97,7 +97,7 @@ typedef na_long na_longwordarray[];
 typedef union na_quadword {
   struct {
     long i1, i2;
-  } U1;
+  } ;
   short si[4];
   unsigned short su[4];
   Char c[8];
@@ -108,51 +108,51 @@ typedef union na_quadword {
   uchar b[8];
   struct {
     Anyptr sr1, sr2;
-  } U13;
+  } ;
   double r;
   Char str[8];
   struct {
     Char *sp1, *sp2;
-  } U16;
+  } ;
   struct {
     Anyptr p1, p2;
-  } U17;
+  } ;
   struct {
     double *rp1, *rp2;
-  } U18;
+  } ;
   struct {
     na_word *wp1, *wp2;
-  } U19;
+  } ;
   struct {
     na_long *lp1, *lp2;
-  } U20;
+  } ;
   struct {
     union na_quadword *qp1, *qp2;
-  } U21;
+  } ;
   struct {
     struct na_strlistrec *sl1, *sl2;
-  } U22;
+  } ;
   struct {
     Char *cap1, *cap2;
-  } U23;
+  } ;
   struct {
     na_word *wap1, *wap2;
-  } U24;
+  } ;
   struct {
     na_long *lap1, *lap2;
-  } U25;
+  } ;
   struct {
     union na_quadword *qap1, *qap2;
-  } U26;
+  } ;
   _PROCEDURE pr;
   struct {
     unsigned rsign : 1, rexp : 11, rmant1 : 20;
     long rmant2;
-  } U28;
+  } ;
   na_word w[4];
   struct {
     na_long l1, l2;
-  } U99;
+  } ;
 } na_quadword;
 
 typedef na_quadword na_quadwordarray[];

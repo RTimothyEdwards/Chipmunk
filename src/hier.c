@@ -190,11 +190,11 @@ boolean isinstgate(g)
 log_grec *g;
 {
   if (g->kind == attrkind)
-    return (attrinstof != 0 && *g->attr[attrinstof - 1].UU.c != '\0');
+    return (attrinstof != 0 && *g->attr[attrinstof - 1].c != '\0');
   attrkind = g->kind;
   (*lact->hook2->findattrnum)(g->kind, "inst-of", "CA", &attrinstof);
   (*lact->hook2->findattrnum)(g->kind, "gate-name", "CA", &attrinstname);
-  return (attrinstof != 0 && *g->attr[attrinstof - 1].UU.c != '\0');
+  return (attrinstof != 0 && *g->attr[attrinstof - 1].c != '\0');
 }
 
 
@@ -204,7 +204,7 @@ log_grec *g;
 short num;
   if (isinstgate(g)) {
     (*lact->hook2->findattrnum)(g->kind, "is-generic", "V", &num);
-    if (num == 0 || g->attr[num - 1].UU.nv != 0)
+    if (num == 0 || g->attr[num - 1].nv != 0)
       return true;
   }
   return false;
@@ -219,11 +219,11 @@ log_grec *g;
 
   if (isinstgate(g)) {
     WITH = &g->attr[attrinstof - 1];
-    if (strlen(WITH->UU.c) > 2 && *WITH->UU.c == '"' &&
-	strends(WITH->UU.c, "\""))
-      return (strpart(Result, WITH->UU.c, 2, (int)(strlen(WITH->UU.c) - 1L)));
+    if (strlen(WITH->c) > 2 && *WITH->c == '"' &&
+	strends(WITH->c, "\""))
+      return (strpart(Result, WITH->c, 2, (int)(strlen(WITH->c) - 1L)));
     else
-      return strcpy(Result, WITH->UU.c);
+      return strcpy(Result, WITH->c);
   } else
     return strcpy(Result, g->kind->name);
 }
@@ -240,7 +240,7 @@ log_grec *g;
     (*lact->hook2->findattrnum)(g->kind, "gate-name", "CA", &attrinstname);
   }
   if (attrinstname > 0)
-    return strcpy(Result, g->attr[attrinstname - 1].UU.c);
+    return strcpy(Result, g->attr[attrinstname - 1].c);
   else
     return strcpy(Result, "");
 }
@@ -499,9 +499,9 @@ log_action *act;
     WITH1 = &WITH->actgate->attr[WITH->actx - 1];
     ii = (ginstinfo *)WITH->actgate->info;
     if (WITH->actx == ii->instattr) {
-      if (*WITH1->UU.c != '\0' && *WITH1->UU.c != '"' &&
-	  !strends(WITH1->UU.c, "\"")) {
-	sprintf(STR2, "\"%s\"", WITH1->UU.c);
+      if (*WITH1->c != '\0' && *WITH1->c != '"' &&
+	  !strends(WITH1->c, "\"")) {
+	sprintf(STR2, "\"%s\"", WITH1->c);
 	(*WITH->hook2->setgattr)(WITH->actgate, (int)WITH->actx, STR2);
       }
     }
@@ -515,12 +515,12 @@ log_action *act;
       if (WITH->gattrstamp != WITH3->oldgattrstamp) {
 	WITH3->oldgattrstamp = WITH->gattrstamp;
 	if (WITH3->nameattr > 0 &&
-	    *WITH2->attr[WITH3->nameattr - 1].UU.c != '\0')
-	  strcpy(newname, WITH2->attr[WITH3->nameattr - 1].UU.c);
+	    *WITH2->attr[WITH3->nameattr - 1].c != '\0')
+	  strcpy(newname, WITH2->attr[WITH3->nameattr - 1].c);
 	else if (WITH3->instattr > 0 &&
-		 *WITH2->attr[WITH3->instattr - 1].UU.c != '\0')
-	  strpart(newname, WITH2->attr[WITH3->instattr - 1].UU.c, 2,
-		  (int)(strlen(WITH2->attr[WITH3->instattr - 1].UU.c) - 1L));
+		 *WITH2->attr[WITH3->instattr - 1].c != '\0')
+	  strpart(newname, WITH2->attr[WITH3->instattr - 1].c, 2,
+		  (int)(strlen(WITH2->attr[WITH3->instattr - 1].c) - 1L));
 	else
 	  *newname = '\0';
 	if (*newname != '\0') {
@@ -534,7 +534,7 @@ log_action *act;
 		  WITH2->kind->x2 - WITH2->kind->x1 - 3)
 		*newname = '\0';
 	    }
-	  } else if (!WITH2->attr[WITH3->dispattr - 1].UU.b)
+	  } else if (!WITH2->attr[WITH3->dispattr - 1].b)
 	    *newname = '\0';
 	}
 	if (*newname == '\0')

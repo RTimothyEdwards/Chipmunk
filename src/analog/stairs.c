@@ -87,7 +87,7 @@ boolean Erase;
   if (Erase)
     m_color((long)AnaLogglobals->color.backgr);
   else {
-    if (Inst->attr[N_Freeze - 1].UU.b)
+    if (Inst->attr[N_Freeze - 1].b)
       m_color((long)AnaColormap.C_Switchoff);
     else
       m_color((long)AnaColormap.C_Switchon);
@@ -136,39 +136,39 @@ boolean First;
 
   Found = false;
   if (First) {
-    if (Ftime < Inst->attr[N_tRdelay - 1].UU.r) {
-      Result = Inst->attr[N_tVstart - 1].UU.r;
+    if (Ftime < Inst->attr[N_tRdelay - 1].r) {
+      Result = Inst->attr[N_tVstart - 1].r;
       Found = true;
     } else
-      Ftime -= Inst->attr[N_tRdelay - 1].UU.r;
+      Ftime -= Inst->attr[N_tRdelay - 1].r;
   }
   if (Found)
     return Result;
-  if (Inst->attr[N_tNumsteps - 1].UU.U73.i1 == 0)
+  if (Inst->attr[N_tNumsteps - 1].i1 == 0)
     Vinc = 0.0;
   else
-    Vinc = (Inst->attr[N_tVend - 1].UU.r - Inst->attr[N_tVstart - 1].UU.r) /
-	   Inst->attr[N_tNumsteps - 1].UU.U73.i1;
-  Steplength = Inst->attr[N_tSteptime - 1].UU.r + Inst->attr[N_tTrantime - 1].UU.r;
-  Period = (Inst->attr[N_tNumsteps - 1].UU.U73.i1 + 1) * Steplength;
+    Vinc = (Inst->attr[N_tVend - 1].r - Inst->attr[N_tVstart - 1].r) /
+	   Inst->attr[N_tNumsteps - 1].i1;
+  Steplength = Inst->attr[N_tSteptime - 1].r + Inst->attr[N_tTrantime - 1].r;
+  Period = (Inst->attr[N_tNumsteps - 1].i1 + 1) * Steplength;
   if (Ftime > Period)
     Ftime -= Period * (long)(Ftime / Period);
   Step = (long)(Ftime / Steplength);
   Ftime -= Step * Steplength;
-  if (Ftime <= Inst->attr[N_tSteptime - 1].UU.r)
-    return (Inst->attr[N_tVstart - 1].UU.r + Step * Vinc);
+  if (Ftime <= Inst->attr[N_tSteptime - 1].r)
+    return (Inst->attr[N_tVstart - 1].r + Step * Vinc);
   else {
-    Ftime -= Inst->attr[N_tSteptime - 1].UU.r;
-    if (Step < Inst->attr[N_tNumsteps - 1].UU.U73.i1)
-      return (Ftime / Inst->attr[N_tTrantime - 1].UU.r *
-	      (Inst->attr[N_tVstart - 1].UU.r + (Step + 1) * Vinc) +
-	      (1 - Ftime / Inst->attr[N_tTrantime - 1].UU.r) *
-	      (Inst->attr[N_tVstart - 1].UU.r + Step * Vinc));
+    Ftime -= Inst->attr[N_tSteptime - 1].r;
+    if (Step < Inst->attr[N_tNumsteps - 1].i1)
+      return (Ftime / Inst->attr[N_tTrantime - 1].r *
+	      (Inst->attr[N_tVstart - 1].r + (Step + 1) * Vinc) +
+	      (1 - Ftime / Inst->attr[N_tTrantime - 1].r) *
+	      (Inst->attr[N_tVstart - 1].r + Step * Vinc));
     else
-      return (Ftime / Inst->attr[N_tTrantime - 1].UU.r *
-	      Inst->attr[N_tVstart - 1].UU.r +
-	      (1 - Ftime / Inst->attr[N_tTrantime - 1].UU.r) *
-	      (Inst->attr[N_tVstart - 1].UU.r + Step * Vinc));
+      return (Ftime / Inst->attr[N_tTrantime - 1].r *
+	      Inst->attr[N_tVstart - 1].r +
+	      (1 - Ftime / Inst->attr[N_tTrantime - 1].r) *
+	      (Inst->attr[N_tVstart - 1].r + Step * Vinc));
   }
   return Result;
 }
@@ -203,11 +203,11 @@ Analog_32_action *act;
   Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
   Pin2 = Pin2Ptr->nodenum;
   VPin2 = Pin2Ptr->last;   /*Use with statement to get to internal variables*/
-  if (WITH->attr[N_Freeze - 1].UU.b)
+  if (WITH->attr[N_Freeze - 1].b)
     Ftime = StairsVar->Timez;
   else
     Ftime = StairsVar->Timez + AnaDt;
-  switch (WITH->attr[N_Type - 1].UU.nv) {
+  switch (WITH->attr[N_Type - 1].nv) {
 
   case 0:
     Fout = Stairmaker(act->inst, Ftime, StairsVar->First);
@@ -265,11 +265,11 @@ Analog_32_action *act;
 
   case 1:
     WITH = act->inst;
-    if (WITH->attr[N_Freeze - 1].UU.b)
+    if (WITH->attr[N_Freeze - 1].b)
       Ftime = StairsVar->Timez;
     else
       Ftime = StairsVar->Timez + AnaDtlast;
-    switch (WITH->attr[N_Type - 1].UU.nv) {
+    switch (WITH->attr[N_Type - 1].nv) {
 
     case 0:
       Fout = Stairmaker(act->inst, Ftime, StairsVar->First);
@@ -281,11 +281,11 @@ Analog_32_action *act;
 
   case 2:
     WITH = act->inst;
-    if (WITH->attr[N_Freeze - 1].UU.b)
+    if (WITH->attr[N_Freeze - 1].b)
       Ftime = StairsVar->Timez;
     else
       Ftime = StairsVar->Timez + AnaDtlast;
-    switch (WITH->attr[N_Type - 1].UU.nv) {
+    switch (WITH->attr[N_Type - 1].nv) {
 
     case 0:
       Fout = Stairmaker(act->inst, Ftime, StairsVar->First);
@@ -453,35 +453,35 @@ long Attrnum;
     break;
 
   case N_Res:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].UU.r >
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].r >
 	  AnaResTooBig || Inst->attr[Attrnum - 1].blnk)
       Result = false;
     else
-      StairsVar->Conductance = 1 / Inst->attr[Attrnum - 1].UU.r;
+      StairsVar->Conductance = 1 / Inst->attr[Attrnum - 1].r;
     break;
 
   case N_tVstart:
-    if (Inst->attr[Attrnum - 1].UU.r < AnaLowest ||
-	Inst->attr[Attrnum - 1].UU.r > AnaHighest || Inst->attr[Attrnum - 1].blnk)
+    if (Inst->attr[Attrnum - 1].r < AnaLowest ||
+	Inst->attr[Attrnum - 1].r > AnaHighest || Inst->attr[Attrnum - 1].blnk)
       Result = false;
     break;
 
   case N_tVend:
-    if (Inst->attr[Attrnum - 1].UU.r < AnaLowest ||
-	Inst->attr[Attrnum - 1].UU.r > AnaHighest || Inst->attr[Attrnum - 1].blnk)
+    if (Inst->attr[Attrnum - 1].r < AnaLowest ||
+	Inst->attr[Attrnum - 1].r > AnaHighest || Inst->attr[Attrnum - 1].blnk)
       Result = false;
     break;
 
   case N_tNumsteps:
-    if (Inst->attr[N_tNumsteps - 1].UU.U73.i1 < 0 || Inst->attr[Attrnum - 1].blnk)
+    if (Inst->attr[N_tNumsteps - 1].i1 < 0 || Inst->attr[Attrnum - 1].blnk)
       Result = false;
     break;
 
   case N_tSteptime:
   case N_tTrantime:
   case N_tRdelay:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > AnaTimeTooBig)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > AnaTimeTooBig)
       Result = false;
     break;
   }
@@ -530,15 +530,15 @@ Analog_32_action *act;
   A_Gate->InstVar = (Anyptr)StairsVar;
   AnaCapInit(act->inst);
   WITH = act->inst;
-  WITH->attr[N_Freeze - 1].UU.b = ICptr->ICFreeze;
-  WITH->attr[N_Res - 1].UU.r = ICptr->ICRes;
-  WITH->attr[N_Type - 1].UU.nv = ICptr->ICType;
-  WITH->attr[N_tVstart - 1].UU.r = ICptr->ICtVstart;
-  WITH->attr[N_tVend - 1].UU.r = ICptr->ICtVend;
-  WITH->attr[N_tNumsteps - 1].UU.U73.i1 = ICptr->ICtNumsteps;
-  WITH->attr[N_tSteptime - 1].UU.r = ICptr->ICtSteptime;
-  WITH->attr[N_tTrantime - 1].UU.r = ICptr->ICtTrantime;
-  WITH->attr[N_tRdelay - 1].UU.r = ICptr->ICtRdelay;
+  WITH->attr[N_Freeze - 1].b = ICptr->ICFreeze;
+  WITH->attr[N_Res - 1].r = ICptr->ICRes;
+  WITH->attr[N_Type - 1].nv = ICptr->ICType;
+  WITH->attr[N_tVstart - 1].r = ICptr->ICtVstart;
+  WITH->attr[N_tVend - 1].r = ICptr->ICtVend;
+  WITH->attr[N_tNumsteps - 1].i1 = ICptr->ICtNumsteps;
+  WITH->attr[N_tSteptime - 1].r = ICptr->ICtSteptime;
+  WITH->attr[N_tTrantime - 1].r = ICptr->ICtTrantime;
+  WITH->attr[N_tRdelay - 1].r = ICptr->ICtRdelay;
   for (Index = 0; Index <= Cstart - 2; Index++) {
     WITH->attr[Index].blnk = false;
     WITH->attr[Index].changed = true;
@@ -585,7 +585,7 @@ Analog_32_action *act;
   A_Gate = (Anainstlist *)act->inst->info;
   StairsVar = (StairsConst *)A_Gate->InstVar;
   WITH1 = act->inst;
-  StairsVar->Conductance = 1 / WITH1->attr[N_Res - 1].UU.r;
+  StairsVar->Conductance = 1 / WITH1->attr[N_Res - 1].r;
   fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &StairsVar->Timez);
   getc(*AnaLogglobals->actfile);
   fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
@@ -641,7 +641,7 @@ Analog_32_action *act;
   StairsVar = (StairsConst *)A_Gate->InstVar;
   StairsVar->Timez = StairsVar->Reset_Time;
   StairsVar->First = StairsVar->Reset_First;
-  act->inst->attr[N_Freeze - 1].UU.b = StairsVar->Reset_Freeze;
+  act->inst->attr[N_Freeze - 1].b = StairsVar->Reset_Freeze;
   StairsVar->Limit = false;
   StairsVar->OldLimit = false;
   StairsVar->NewLimit = false;
@@ -661,7 +661,7 @@ Analog_32_action *act;
   StairsVar = (StairsConst *)A_Gate->InstVar;
   StairsVar->Reset_Time = StairsVar->Timez;
   StairsVar->Reset_First = StairsVar->First;
-  StairsVar->Reset_Freeze = act->inst->attr[N_Freeze - 1].UU.b;
+  StairsVar->Reset_Freeze = act->inst->attr[N_Freeze - 1].b;
 }
 
 Local Void Clear_Stairs(act)
@@ -713,7 +713,7 @@ Analog_32_action *act;
   WITH1 = act->inst;
   StairsVar->OldLimit = StairsVar->Limit;
   StairsVar->Limit = StairsVar->NewLimit;
-  if (!WITH1->attr[N_Freeze - 1].UU.b)
+  if (!WITH1->attr[N_Freeze - 1].b)
     StairsVar->Timez += AnaDtlast;
 }
 
@@ -728,17 +728,17 @@ Analog_32_action *act;
   A_Gate = (Anainstlist *)act->inst->info;
   StairsVar = (StairsConst *)A_Gate->InstVar;
   WITH1 = act->inst;
-  if (!WITH1->attr[N_Freeze - 1].UU.b) {
-    if (WITH1->attr[N_Type - 1].UU.nv == 1) {
+  if (!WITH1->attr[N_Freeze - 1].b) {
+    if (WITH1->attr[N_Type - 1].nv == 1) {
       if (StairsVar->First) {
-	if (StairsVar->Timez > WITH1->attr[N_tRdelay - 1].UU.r) {
+	if (StairsVar->Timez > WITH1->attr[N_tRdelay - 1].r) {
 	  StairsVar->First = false;
-	  StairsVar->Timez -= WITH1->attr[N_tRdelay - 1].UU.r;
+	  StairsVar->Timez -= WITH1->attr[N_tRdelay - 1].r;
 	}
       }
       if (!StairsVar->First) {
-	Period = (WITH1->attr[N_tNumsteps - 1].UU.U73.i1 + 1) *
-	    (WITH1->attr[N_tSteptime - 1].UU.r + WITH1->attr[N_tTrantime - 1].UU.r);
+	Period = (WITH1->attr[N_tNumsteps - 1].i1 + 1) *
+	    (WITH1->attr[N_tSteptime - 1].r + WITH1->attr[N_tTrantime - 1].r);
 	if (StairsVar->Timez > Period)
 	  StairsVar->Timez -= Period * (long)(StairsVar->Timez / Period);
       }
@@ -760,7 +760,7 @@ Analog_32_action *act;
   WITH1 = act->inst;
   if (WITH->actx != 1 && WITH->actx != 2 || WITH->acty != 0 && WITH->acty != 1)
     return;
-  WITH1->attr[N_Freeze - 1].UU.b = !WITH1->attr[N_Freeze - 1].UU.b;
+  WITH1->attr[N_Freeze - 1].b = !WITH1->attr[N_Freeze - 1].b;
   WITH->actflag = true;
   AnaChanged = true;
   Switchfill(act->inst, false);

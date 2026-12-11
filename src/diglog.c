@@ -1946,12 +1946,12 @@ short x, y;
 
   /* Modify x1 position for length of text on TO/FROM-type gates */
 
-  if (WITH->flag.U3.named && g->sig > 0) {
+  if (WITH->flag.named && g->sig > 0) {
      Char STR1[256];
      short xwid = m_strwidth(NULL, strrtrim(strcpy(STR1,
 	    gg.signaltab[g->sig - 1].name))) - NAMEGAP;
 
-     if (WITH->flag.U3.nright) {
+     if (WITH->flag.nright) {
 	if (xwid > loc_x2) loc_x2 = xwid;
      }
      else {
@@ -2176,7 +2176,7 @@ log_kattrrec **attr;
 	j3 = 1;
 	while (j3 < j && WITH->vra == 0) {
 	  if ((*attr)[j3 - 1].dtype == 'V') {
-	    l2 = (*attr)[j3 - 1].UU.U86.v;
+	    l2 = (*attr)[j3 - 1].v;
 	    while (l2 != NULL && strcicmp(l2->s, buf) != 0)
 	      l2 = l2->next;
 	    if (l2 != NULL) {
@@ -2215,11 +2215,11 @@ log_kattrrec **attr;
 	  WITH->opt = true;
       } while (WITH->dtype == 'O');
       if (WITH->dtype == 'F' || WITH->dtype == 'U' || WITH->dtype == 'R') {
-	*WITH->UU.U82.u = '\0';
+	*WITH->u = '\0';
 	if (WITH->dtype == 'F' || WITH->dtype == 'U') {
 	  while (l1->s[0] != ',' && l1->s[0] != ':') {
-	    if (l1->s[0] != ' ' && strlen(WITH->UU.U82.u) < 3)
-	      sprintf(WITH->UU.U82.u + strlen(WITH->UU.U82.u), "%c", l1->s[0]);
+	    if (l1->s[0] != ' ' && strlen(WITH->u) < 3)
+	      sprintf(WITH->u + strlen(WITH->u), "%c", l1->s[0]);
 	    strcpy(l1->s, l1->s + 1);
 	  }
 	  if (l1->s[0] == ',')
@@ -2232,35 +2232,35 @@ log_kattrrec **attr;
 	  sprintf(buf + strlen(buf), "%c", l1->s[0]);
 	  strcpy(l1->s, l1->s + 1);
 	}
-	WITH->UU.U82.r = 0.0;
+	WITH->r = 0.0;
 	WITH->blnk = true;
 	if (*buf != '\0') {
-	  readreal(buf, &WITH->UU.U82.r);
+	  readreal(buf, &WITH->r);
 	  WITH->blnk = false;
 	}
 	if (!haveprec)
 	  WITH->prec = 0;
       } else if (WITH->dtype == 'I') {
-	WITH->UU.U73.i1 = 0;
+	WITH->i1 = 0;
 	WITH->blnk = true;
 	while (isdigit(l1->s[0])) {
-	  WITH->UU.U73.i1 = WITH->UU.U73.i1 * 10 + l1->s[0] - 48;
+	  WITH->i1 = WITH->i1 * 10 + l1->s[0] - 48;
 	  strcpy(l1->s, l1->s + 1);
 	  WITH->blnk = false;
 	}
 	if (!haveprec)
 	  WITH->prec = 1;
       } else if (WITH->dtype == 'H') {
-	WITH->UU.U73.i1 = 0;
+	WITH->i1 = 0;
 	j1 = 0;
 	WITH->blnk = true;
 	while (l1->s[0] >= 'a' && l1->s[0] <= 'f' ||
 	       l1->s[0] >= 'A' && l1->s[0] <= 'F' || isdigit(l1->s[0])) {
-	  WITH->UU.U73.i1 = WITH->UU.U73.i1 * 10 + l1->s[0] - 48;
+	  WITH->i1 = WITH->i1 * 10 + l1->s[0] - 48;
 	  if (l1->s[0] >= 'A')
-	    WITH->UU.U73.i1 -= 7;
+	    WITH->i1 -= 7;
 	  if (l1->s[0] >= 'a')
-	    WITH->UU.U73.i1 -= 32;
+	    WITH->i1 -= 32;
 	  strcpy(l1->s, l1->s + 1);
 	  j1++;
 	  WITH->blnk = false;
@@ -2283,8 +2283,8 @@ log_kattrrec **attr;
 /* p2c: log.text, line 2200:
  * Note: Modification of string length may translate incorrectly [146] */
 	}
-	WITH->UU.c = (Char *)Malloc(WITH->prec + 1L);
-	strcpy(WITH->UU.c, buf);
+	WITH->c = (Char *)Malloc(WITH->prec + 1L);
+	strcpy(WITH->c, buf);
 	WITH->blnk = (*buf == '\0');
       } else if (WITH->dtype == 'A') {
 	j1 = strposc(l1->s, ':', 1L);
@@ -2292,16 +2292,16 @@ log_kattrrec **attr;
 	strrtrim(buf);
 	strcpy(l1->s, l1->s + j1 - 1);
 	WITH->prec = 255;
-	WITH->UU.sp = strdup(buf);
+	WITH->sp = strdup(buf);
 	WITH->blnk = (*buf == '\0');
       } else if (WITH->dtype == 'B') {
 	WITH->blnk = false;
 	if (l1->s[0] == 'y' || l1->s[0] == 'Y' || l1->s[0] == 't' ||
 	    l1->s[0] == 'T')
-	  WITH->UU.b = true;
+	  WITH->b = true;
 	else if (l1->s[0] == 'n' || l1->s[0] == 'N' || l1->s[0] == 'f' ||
 		 l1->s[0] == 'F')
-	  WITH->UU.b = false;
+	  WITH->b = false;
 	else
 	  WITH->blnk = true;
 	if (l1->s[0] == 'x' || l1->s[0] == 'X' || l1->s[0] == 'f' ||
@@ -2311,7 +2311,7 @@ log_kattrrec **attr;
 	  WITH->prec = 1;
       } else if (WITH->dtype == 'V') {
 	strlist_init(&l2);
-	WITH->UU.U86.nv = 0;
+	WITH->nv = 0;
 	do {
 	  *buf = '\0';
 	  while (l1->s[0] != ',' && l1->s[0] != ':') {
@@ -2322,21 +2322,21 @@ log_kattrrec **attr;
 	    strcpy(l1->s, l1->s + 1);
 	  l3 = strlist_append(&l2,
 	      strcpy(STR1, strltrim(strrtrim(strcpy(STR2, buf)))));
-	  l3->value = (na_long)((long)WITH->UU.U86.nv);
-	  WITH->UU.U86.nv++;
+	  l3->value = (na_long)((long)WITH->nv);
+	  WITH->nv++;
 	  strcpy(STR1, strltrim(l1->s));
 	  strcpy(l1->s, STR1);
 	} while (l1->s[0] != ':');
-	WITH->UU.U86.v = l2;
+	WITH->v = l2;
 	WITH->blnk = false;
 	if (haveprec)
-	  WITH->UU.U86.dv = WITH->prec;
+	  WITH->dv = WITH->prec;
 	else
-	  WITH->UU.U86.dv = 0;
+	  WITH->dv = 0;
 	WITH->prec = 1;
       } else {
 	WITH->dtype = 'R';
-	WITH->UU.U82.r = 0.0;
+	WITH->r = 0.0;
 	WITH->blnk = true;
 	if (!haveprec)
 	  WITH->prec = 0;
@@ -3284,15 +3284,15 @@ long scale, rot, xx, yy;
   Char buf[256];
   long FORLIM;
 
-  sc = v->UU.U116.tsize * scale;
+  sc = v->tsize * scale;
   if (sc >= log_scale0 * 70) {
-    tx = (v->UU.U116.torg % 3 - 1) * log_rotxx[rot] +
-	 (v->UU.U116.torg / 3 - 1) * log_rotyx[rot];
-    ty = (v->UU.U116.torg % 3 - 1) * log_rotxy[rot] +
-	 (v->UU.U116.torg / 3 - 1) * log_rotyy[rot];
-    i = strposc(v->UU.U116.sp, '$', 1L);
-    if (i > 0 && i < strlen(v->UU.U116.sp)) {
-      strcpy(buf, v->UU.U116.sp);
+    tx = (v->torg % 3 - 1) * log_rotxx[rot] +
+	 (v->torg / 3 - 1) * log_rotyx[rot];
+    ty = (v->torg % 3 - 1) * log_rotxy[rot] +
+	 (v->torg / 3 - 1) * log_rotyy[rot];
+    i = strposc(v->sp, '$', 1L);
+    if (i > 0 && i < strlen(v->sp)) {
+      strcpy(buf, v->sp);
       mode = 'X';
       while (i <= strlen(buf)) {
 	if (buf[i - 1] == '$' && i < strlen(buf)) {
@@ -3362,15 +3362,15 @@ long scale, rot, xx, yy;
     switch (tx) {
 
     case -1:
-      m_drawstr(xx, yy - (ty + 1) * 3, NULL, v->UU.U116.sp);
+      m_drawstr(xx, yy - (ty + 1) * 3, NULL, v->sp);
       break;
 
     case 0:
-      m_centerstr(xx, yy - (ty + 1) * 3, NULL, v->UU.U116.sp);
+      m_centerstr(xx, yy - (ty + 1) * 3, NULL, v->sp);
       break;
 
     case 1:
-      m_rightstr(xx, yy - (ty + 1) * 3, NULL, v->UU.U116.sp);
+      m_rightstr(xx, yy - (ty + 1) * 3, NULL, v->sp);
       break;
     }
     return;
@@ -3378,14 +3378,14 @@ long scale, rot, xx, yy;
   if (sc < log_scale0 * 40)
     return;
   if (sc >= log_scale0 * 50) {
-    if (!strsubset(v->UU.U116.sp, big1))
+    if (!strsubset(v->sp, big1))
       return;
-    buf[strlen(v->UU.U116.sp)] = '\0';
-    FORLIM = strlen(v->UU.U116.sp);
+    buf[strlen(v->sp)] = '\0';
+    FORLIM = strlen(v->sp);
 /* p2c: log.text, line 3242:
  * Note: Modification of string length may translate incorrectly [146] */
     for (i = 0; i < FORLIM; i++) {
-      j = strposc(big1, v->UU.U116.sp[i], 1L);
+      j = strposc(big1, v->sp[i], 1L);
       if (j <= 20)
 	buf[i] = (Char)(j + 127);
       else if (j <= 46)
@@ -3395,10 +3395,10 @@ long scale, rot, xx, yy;
       else
 	buf[i] = ' ';
     }
-    tx = (v->UU.U116.torg % 3 - 1) * log_rotxx[rot] +
-	 (v->UU.U116.torg / 3 - 1) * log_rotyx[rot];
-    ty = (v->UU.U116.torg % 3 - 1) * log_rotxy[rot] +
-	 (v->UU.U116.torg / 3 - 1) * log_rotyy[rot];
+    tx = (v->torg % 3 - 1) * log_rotxx[rot] +
+	 (v->torg / 3 - 1) * log_rotyx[rot];
+    ty = (v->torg % 3 - 1) * log_rotxy[rot] +
+	 (v->torg / 3 - 1) * log_rotyy[rot];
     switch (tx) {
 
     case -1:
@@ -3415,23 +3415,23 @@ long scale, rot, xx, yy;
     }
     return;
   }
-  if (!strsubset(v->UU.U116.sp, big2))
+  if (!strsubset(v->sp, big2))
     return;
-  buf[strlen(v->UU.U116.sp)] = '\0';
-  FORLIM = strlen(v->UU.U116.sp);
+  buf[strlen(v->sp)] = '\0';
+  FORLIM = strlen(v->sp);
 /* p2c: log.text, line 3268:
  * Note: Modification of string length may translate incorrectly [146] */
   for (i = 0; i < FORLIM; i++) {
-    j = strposc(big2, v->UU.U116.sp[i], 1L);
+    j = strposc(big2, v->sp[i], 1L);
     if (j <= 15)
       buf[i] = (Char)(j + 193);
     else
       buf[i] = ' ';
   }
-  tx = (v->UU.U116.torg % 3 - 1) * log_rotxx[rot] +
-       (v->UU.U116.torg / 3 - 1) * log_rotyx[rot];
-  ty = (v->UU.U116.torg % 3 - 1) * log_rotxy[rot] +
-       (v->UU.U116.torg / 3 - 1) * log_rotyy[rot];
+  tx = (v->torg % 3 - 1) * log_rotxx[rot] +
+       (v->torg / 3 - 1) * log_rotyx[rot];
+  ty = (v->torg % 3 - 1) * log_rotxy[rot] +
+       (v->torg / 3 - 1) * log_rotyy[rot];
   switch (tx) {
 
   case -1:
@@ -3516,17 +3516,17 @@ short x, y, g, c;
       case 'E':
       case 'r':
 	drawvector2(&k->vector[i], (long)(x + WITH1->x1),
-		    (long)(y + WITH1->y1), (long)(x + WITH1->UU.U99.x2),
-		    (long)(y + WITH1->UU.U99.y2));
+		    (long)(y + WITH1->y1), (long)(x + WITH1->x2),
+		    (long)(y + WITH1->y2));
 	break;
 
       case 'c':
       case 'F':
 	drawvector4(&k->vector[i], (long)(x + WITH1->x1),
-	  (long)(y + WITH1->y1), (long)(x + WITH1->UU.U99.x2),
-	  (long)(y + WITH1->UU.U99.y2), (long)(x + WITH1->UU.U99.x3),
-	  (long)(y + WITH1->UU.U99.y3), (long)(x + WITH1->UU.U99.x4),
-	  (long)(y + WITH1->UU.U99.y4));
+	  (long)(y + WITH1->y1), (long)(x + WITH1->x2),
+	  (long)(y + WITH1->y2), (long)(x + WITH1->x3),
+	  (long)(y + WITH1->y3), (long)(x + WITH1->x4),
+	  (long)(y + WITH1->y4));
 	break;
 
       case 't':
@@ -3589,8 +3589,8 @@ short x, y, g, c;
 	drawvector2(&k->vector[i],
 	  (long)(x + WITH1->x1 * rxx + WITH1->y1 * ryx),
 	  (long)(y + WITH1->x1 * rxy + WITH1->y1 * ryy),
-	  (long)(x + WITH1->UU.U99.x2 * rxx + WITH1->UU.U99.y2 * ryx),
-	  (long)(y + WITH1->UU.U99.x2 * rxy + WITH1->UU.U99.y2 * ryy));
+	  (long)(x + WITH1->x2 * rxx + WITH1->y2 * ryx),
+	  (long)(y + WITH1->x2 * rxy + WITH1->y2 * ryy));
 	break;
 
       case 'c':
@@ -3598,12 +3598,12 @@ short x, y, g, c;
 	drawvector4(&k->vector[i],
 	  (long)(x + WITH1->x1 * rxx + WITH1->y1 * ryx),
 	  (long)(y + WITH1->x1 * rxy + WITH1->y1 * ryy),
-	  (long)(x + WITH1->UU.U99.x2 * rxx + WITH1->UU.U99.y2 * ryx),
-	  (long)(y + WITH1->UU.U99.x2 * rxy + WITH1->UU.U99.y2 * ryy),
-	  (long)(x + WITH1->UU.U99.x3 * rxx + WITH1->UU.U99.y3 * ryx),
-	  (long)(y + WITH1->UU.U99.x3 * rxy + WITH1->UU.U99.y3 * ryy),
-	  (long)(x + WITH1->UU.U99.x4 * rxx + WITH1->UU.U99.y4 * ryx),
-	  (long)(y + WITH1->UU.U99.x4 * rxy + WITH1->UU.U99.y4 * ryy));
+	  (long)(x + WITH1->x2 * rxx + WITH1->y2 * ryx),
+	  (long)(y + WITH1->x2 * rxy + WITH1->y2 * ryy),
+	  (long)(x + WITH1->x3 * rxx + WITH1->y3 * ryx),
+	  (long)(y + WITH1->x3 * rxy + WITH1->y3 * ryy),
+	  (long)(x + WITH1->x4 * rxx + WITH1->y4 * ryx),
+	  (long)(y + WITH1->x4 * rxy + WITH1->y4 * ryy));
 	break;
 
       case 't':
@@ -3699,8 +3699,8 @@ short x, y, g, c;
       drawvector2(&k->vector[i],
 	(long)(x + (WITH1->x1 * rxx + WITH1->y1 * ryx) / k->bbmax),
 	(long)(y + (WITH1->x1 * rxy + WITH1->y1 * ryy) / k->bbmax),
-	(long)(x + (WITH1->UU.U99.x2 * rxx + WITH1->UU.U99.y2 * ryx) / k->bbmax),
-	(long)(y + (WITH1->UU.U99.x2 * rxy + WITH1->UU.U99.y2 * ryy) / k->bbmax));
+	(long)(x + (WITH1->x2 * rxx + WITH1->y2 * ryx) / k->bbmax),
+	(long)(y + (WITH1->x2 * rxy + WITH1->y2 * ryy) / k->bbmax));
       break;
 
     case 'c':
@@ -3708,17 +3708,17 @@ short x, y, g, c;
       drawvector4(&k->vector[i], (long)(x + (WITH1->x1 * rxx +
 		WITH1->y1 * ryx) / k->bbmax), (long)
 	  (y + (WITH1->x1 * rxy + WITH1->y1 * ryy) / k->bbmax), (long)
-	  (x + (WITH1->UU.U99.x2 * rxx + WITH1->UU.U99.y2 * ryx) / k->bbmax),
+	  (x + (WITH1->x2 * rxx + WITH1->y2 * ryx) / k->bbmax),
 	(long)
-	  (y + (WITH1->UU.U99.x2 * rxy + WITH1->UU.U99.y2 * ryy) / k->bbmax),
+	  (y + (WITH1->x2 * rxy + WITH1->y2 * ryy) / k->bbmax),
 	(long)
-	  (x + (WITH1->UU.U99.x3 * rxx + WITH1->UU.U99.y3 * ryx) / k->bbmax),
+	  (x + (WITH1->x3 * rxx + WITH1->y3 * ryx) / k->bbmax),
 	(long)
-	  (y + (WITH1->UU.U99.x3 * rxy + WITH1->UU.U99.y3 * ryy) / k->bbmax),
+	  (y + (WITH1->x3 * rxy + WITH1->y3 * ryy) / k->bbmax),
 	(long)
-	  (x + (WITH1->UU.U99.x4 * rxx + WITH1->UU.U99.y4 * ryx) / k->bbmax),
+	  (x + (WITH1->x4 * rxx + WITH1->y4 * ryx) / k->bbmax),
 	(long)
-	  (y + (WITH1->UU.U99.x4 * rxy + WITH1->UU.U99.y4 * ryy) / k->bbmax));
+	  (y + (WITH1->x4 * rxy + WITH1->y4 * ryy) / k->bbmax));
 /* p2c: log.text, line 3438: Note:
  * Line breaker spent 0.0+6.00 seconds, 5000 tries on line 3682 [251] */
       break;
@@ -3839,23 +3839,23 @@ short x, y, g, c;
 	  (long)(xx + (WITH1->x1 * rxx + WITH1->y1 * ryx) / log_scale0),
 	  (long)(yy + (WITH1->x1 * rxy + WITH1->y1 * ryy) / log_scale0),
 	  (long)
-	    (xx + (WITH1->UU.U99.x2 * rxx + WITH1->UU.U99.y2 * ryx) / log_scale0),
+	    (xx + (WITH1->x2 * rxx + WITH1->y2 * ryx) / log_scale0),
 	  (long)
 	  (yy +
-	   (WITH1->UU.U99.x2 * rxy + WITH1->UU.U99.y2 * ryy) / log_scale0));
+	   (WITH1->x2 * rxy + WITH1->y2 * ryy) / log_scale0));
 /* p2c: log.text, line 3556: Note:
  * Line breaker spent 1.0+1.00 seconds, 5000 tries on line 3806 [251] */
 	break;
 
       case 'C':
-	m_circle(xx + ((WITH1->x1 + WITH1->UU.U99.x2) * rxx + (WITH1->y1 +
-		    WITH1->UU.U99.y2) * ryx) / (log_scale0 * 2L),
-	  yy + ((WITH1->x1 + WITH1->UU.U99.x2) * rxy + (WITH1->y1 + WITH1->
-		      UU.U99.y2) * ryy) / (log_scale0 * 2L),
-	  P_imax2((long)abs((WITH1->x1 - WITH1->UU.U99.x2) * rxx +
-		    (WITH1->y1 - WITH1->UU.U99.y2) * ryx),
-	      (long)abs((WITH1->x1 - WITH1->UU.U99.x2) * ryx +
-		    (WITH1->y1 - WITH1->UU.U99.y2) * ryy)) /
+	m_circle(xx + ((WITH1->x1 + WITH1->x2) * rxx + (WITH1->y1 +
+		    WITH1->y2) * ryx) / (log_scale0 * 2L),
+	  yy + ((WITH1->x1 + WITH1->x2) * rxy + (WITH1->y1 + WITH1->
+		      y2) * ryy) / (log_scale0 * 2L),
+	  P_imax2((long)abs((WITH1->x1 - WITH1->x2) * rxx +
+		    (WITH1->y1 - WITH1->y2) * ryx),
+	      (long)abs((WITH1->x1 - WITH1->x2) * ryx +
+		    (WITH1->y1 - WITH1->y2) * ryy)) /
 	    (log_scale0 * 2));
 /* p2c: log.text, line 3556: Note:
  * Line breaker spent 0.0+5.00 seconds, 5000 tries on line 3820 [251] */
@@ -3865,14 +3865,14 @@ short x, y, g, c;
 	savecol = m_curcolor();
 	m_color(m_trans);
 	m_ellipse(
-	  xx + ((WITH1->x1 + WITH1->UU.U99.x2) * rxx +
-		(WITH1->y1 + WITH1->UU.U99.y2) * ryx) / (log_scale0 * 2L),
-	  yy + ((WITH1->x1 + WITH1->UU.U99.x2) * rxy +
-		(WITH1->y1 + WITH1->UU.U99.y2) * ryy) / (log_scale0 * 2L),
-	  ((WITH1->x1 - WITH1->UU.U99.x2) * rxx +
-	      (WITH1->y1 - WITH1->UU.U99.y2) * ryx) / (log_scale0 * 2L),
-	  ((WITH1->x1 - WITH1->UU.U99.x2) * ryx +
-	      (WITH1->y1 - WITH1->UU.U99.y2) * ryy) / (log_scale0 * 2L),
+	  xx + ((WITH1->x1 + WITH1->x2) * rxx +
+		(WITH1->y1 + WITH1->y2) * ryx) / (log_scale0 * 2L),
+	  yy + ((WITH1->x1 + WITH1->x2) * rxy +
+		(WITH1->y1 + WITH1->y2) * ryy) / (log_scale0 * 2L),
+	  ((WITH1->x1 - WITH1->x2) * rxx +
+	      (WITH1->y1 - WITH1->y2) * ryx) / (log_scale0 * 2L),
+	  ((WITH1->x1 - WITH1->x2) * ryx +
+	      (WITH1->y1 - WITH1->y2) * ryy) / (log_scale0 * 2L),
 	  savecol);
 /* p2c: log.text, line 3556: Note:
  * Line breaker spent 1.0+3.00 seconds, 5000 tries on line 3837 [251] */
@@ -3881,14 +3881,14 @@ short x, y, g, c;
 
       case 'E':
 	m_ellipse(
-	  xx + ((WITH1->x1 + WITH1->UU.U99.x2) * rxx +
-		(WITH1->y1 + WITH1->UU.U99.y2) * ryx) / (log_scale0 * 2L),
-	  yy + ((WITH1->x1 + WITH1->UU.U99.x2) * rxy +
-		(WITH1->y1 + WITH1->UU.U99.y2) * ryy) / (log_scale0 * 2L),
-	  ((WITH1->x1 - WITH1->UU.U99.x2) * rxx +
-	      (WITH1->y1 - WITH1->UU.U99.y2) * ryx) / (log_scale0 * 2L),
-	  ((WITH1->x1 - WITH1->UU.U99.x2) * ryx +
-	      (WITH1->y1 - WITH1->UU.U99.y2) * ryy) / (log_scale0 * 2L),
+	  xx + ((WITH1->x1 + WITH1->x2) * rxx +
+		(WITH1->y1 + WITH1->y2) * ryx) / (log_scale0 * 2L),
+	  yy + ((WITH1->x1 + WITH1->x2) * rxy +
+		(WITH1->y1 + WITH1->y2) * ryy) / (log_scale0 * 2L),
+	  ((WITH1->x1 - WITH1->x2) * rxx +
+	      (WITH1->y1 - WITH1->y2) * ryx) / (log_scale0 * 2L),
+	  ((WITH1->x1 - WITH1->x2) * ryx +
+	      (WITH1->y1 - WITH1->y2) * ryy) / (log_scale0 * 2L),
 	  m_curcolor());
 /* p2c: log.text, line 3556: Note:
  * Line breaker spent 1.0+2.00 seconds, 5000 tries on line 3853 [251] */
@@ -3899,16 +3899,16 @@ short x, y, g, c;
 	drawvector4(&WITH->vector[i], (long)(xx + (WITH1->x1 * rxx +
 		  WITH1->y1 * ryx) / log_scale0), (long)(yy +
 	      (WITH1->x1 * rxy + WITH1->y1 * ryy) / log_scale0), (long)(xx +
-	      (WITH1->UU.U99.x2 * rxx + WITH1->UU.U99.y2 * ryx) / log_scale0),
+	      (WITH1->x2 * rxx + WITH1->y2 * ryx) / log_scale0),
 	  (long)(yy +
-	      (WITH1->UU.U99.x2 * rxy + WITH1->UU.U99.y2 * ryy) / log_scale0),
+	      (WITH1->x2 * rxy + WITH1->y2 * ryy) / log_scale0),
 	  (long)(xx +
-	      (WITH1->UU.U99.x3 * rxx + WITH1->UU.U99.y3 * ryx) / log_scale0),
+	      (WITH1->x3 * rxx + WITH1->y3 * ryx) / log_scale0),
 	  (long)(yy +
-	      (WITH1->UU.U99.x3 * rxy + WITH1->UU.U99.y3 * ryy) / log_scale0),
+	      (WITH1->x3 * rxy + WITH1->y3 * ryy) / log_scale0),
 	  (long)(xx +
-	      (WITH1->UU.U99.x4 * rxx + WITH1->UU.U99.y4 * ryx) / log_scale0),
-	  (long)(yy + (WITH1->UU.U99.x4 * rxy + WITH1->UU.U99.y4 * ryy) /
+	      (WITH1->x4 * rxx + WITH1->y4 * ryx) / log_scale0),
+	  (long)(yy + (WITH1->x4 * rxy + WITH1->y4 * ryy) /
 		log_scale0));
 /* p2c: log.text, line 3556: Note:
  * Line breaker spent 0.0+6.00 seconds, 5000 tries on line 3873 [251] */
@@ -3939,11 +3939,11 @@ short x, y, gtype, sig, c;
   Char STR1[256];
 
   k = kind[(gtype & (log_kindoffset - 1)) - 1];
-  if (!(sig != 0 && k->flag.U3.named))
+  if (!(sig != 0 && k->flag.named))
     return;
   remcursor();
   m_color((long)c);
-  if (k->flag.U3.nright != (gtype / log_kindoffset == 0))
+  if (k->flag.nright != (gtype / log_kindoffset == 0))
     drawstr2((int)(x - m_strwidth(NULL,
 		     strrtrim(strcpy(STR1, gg.signaltab[sig - 1].name))) + NAMEGAP),
 	     y - 3, gg.signaltab[sig - 1].name);
@@ -4618,7 +4618,7 @@ Static Void refresh()
     working();
     g = gg.gbase[gg.curpage - 1];
     while (g != NULL) {
-      if (g->kind->flag.U3.visible)
+      if (g->kind->flag.visible)
 	drawgatex(g);
       g = g->next;
     }
@@ -5168,8 +5168,8 @@ Static Void historypointx(ht, x)
 log_htrec *ht;
 short *x;
 {
-  gg.actval = (ht->time - histgattr[histfirsttime - 1].UU.r) /
-	      histgattr[histsecdiv - 1].UU.r;
+  gg.actval = (ht->time - histgattr[histfirsttime - 1].r) /
+	      histgattr[histsecdiv - 1].r;
   if (gg.actval > histdivsacross) {
     *x = across * 2;
     return;
@@ -5279,7 +5279,7 @@ Static Void pass()
     else
       m_clip((long)histleft, 0L, (long)across, baseline - 1L);
   }
-  histsweep = histgattr[histsweeptype - 1].UU.nv;
+  histsweep = histgattr[histsweeptype - 1].nv;
   if (gg.resetflag) {
     stamp(&gg.resetstamp);
     gg.time = 0.0;
@@ -5288,7 +5288,7 @@ Static Void pass()
     if (histsweep == histsweep_contin ||
 	(histsweep == histsweep_onreset &&
 	 (histgattr[histstarttime - 1].blnk ||
-	  histgattr[histstarttime - 1].UU.r == 0)))
+	  histgattr[histstarttime - 1].r == 0)))
       gg.histactive = true;
     st = gg.toolbase;
     while (st != NULL) {
@@ -5333,10 +5333,10 @@ Static Void pass()
     if (WITH->blnk)
       histtime = gg.time;
     else
-      histtime = gg.time - WITH->UU.r;
+      histtime = gg.time - WITH->r;
   }
   if (gg.histactive && !histgattr[histmaxstep - 1].blnk) {
-    mintime = histgattr[histmaxstep - 1].UU.r;
+    mintime = histgattr[histmaxstep - 1].r;
     havetime = (mintime > 0);
     mintimetool = NULL;
   } else
@@ -5362,12 +5362,12 @@ Static Void pass()
     st = st->next;
   }
   if (gg.histactive && gg.pwrflag &&
-      htcount >= histgattr[histmaxcount - 1].UU.U73.i1 &&
-      histgattr[histsweeptype - 1].UU.nv != histsweep_contin) {
+      htcount >= histgattr[histmaxcount - 1].i1 &&
+      histgattr[histsweeptype - 1].nv != histsweep_contin) {
     m_saveclip();
     m_noclip();
     vmessage("Warning: scope memory is 100% full");
-    switch (histgattr[histfullaction - 1].UU.nv) {
+    switch (histgattr[histfullaction - 1].nv) {
 
     case 0:
       gg.histactive = false;
@@ -5386,17 +5386,17 @@ Static Void pass()
       if (mintime > 0) {
 	gg.simstate = simst_running;
 	if (histsweep == histsweep_onreset) {
-	  flag = (gg.time >= histgattr[histstarttime - 1].UU.r);
-	  flag2 = (gg.time >= histgattr[histstoptime - 1].UU.r);
+	  flag = (gg.time >= histgattr[histstarttime - 1].r);
+	  flag2 = (gg.time >= histgattr[histstoptime - 1].r);
 	}
 	gg.time += mintime;
 	gg.prevtimestep = mintime;
 	if (histsweep == histsweep_onreset) {
 	  if (!histgattr[histstarttime - 1].blnk && !flag &&
-	      gg.time >= histgattr[histstarttime - 1].UU.r)
+	      gg.time >= histgattr[histstarttime - 1].r)
 	    gg.histactive = true;
 	  if (!histgattr[histstoptime - 1].blnk && !flag2 &&
-	      gg.time >= histgattr[histstoptime - 1].UU.r)
+	      gg.time >= histgattr[histstoptime - 1].r)
 	    gg.histactive = false;
 	}
 	st = gg.toolbase;
@@ -5415,11 +5415,11 @@ Static Void pass()
 	}
 	if (gg.histactive && hncount > 0 &&
 	    (histgattr[histminstep - 1].blnk ||
-	     gg.time - histtime >= histgattr[histminstep - 1].UU.r)) {
-	  if (htcount >= histgattr[histmaxcount - 1].UU.U73.i1) {
+	     gg.time - histtime >= histgattr[histminstep - 1].r)) {
+	  if (htcount >= histgattr[histmaxcount - 1].i1) {
 	    if (gg.showpage == log_page_history)
 	      historypointx(gg.htbase, &hx1);
-	    while (htcount >= histgattr[histmaxcount - 1].UU.U73.i1) {
+	    while (htcount >= histgattr[histmaxcount - 1].i1) {
 	      ht = gg.htbase->next;
 	      Free(gg.htbase);
 	      gg.htbase = ht;
@@ -5438,7 +5438,7 @@ Static Void pass()
 	    }
 	  }
 	  if (gg.htbase == NULL) {
-	    histgattr[histfirsttime - 1].UU.r = gg.time;
+	    histgattr[histfirsttime - 1].r = gg.time;
 	    histgattr[histfirsttime - 1].changed = true;
 	    histonscreen = false;
 	  }
@@ -5484,7 +5484,7 @@ Static Void pass()
 	  htcount++;
 	  histtime = gg.time;
 	  if (histsweep != histsweep_contin) {
-	    i1 = histgattr[histmaxcount - 1].UU.U73.i1;
+	    i1 = histgattr[histmaxcount - 1].i1;
 	    if (htcount >= i1 * 9 / 10) {
 	      if (htcount == i1 * 9 / 10) {
 		m_noclip();
@@ -5880,29 +5880,29 @@ log_kattrrec *kattr;
     case 'R':
     case 'U':
     case 'F':
-      (*gattr)[i].UU.r = kattr[i].UU.U82.r;
+      (*gattr)[i].r = kattr[i].r;
       break;
 
     case 'I':
     case 'H':
-      (*gattr)[i].UU.U73.i1 = kattr[i].UU.U73.i1;
+      (*gattr)[i].i1 = kattr[i].i1;
       break;
 
     case 'C':
-      (*gattr)[i].UU.c = (Char *)Malloc(kattr[i].prec + 1L);
-      strcpy((*gattr)[i].UU.c, kattr[i].UU.c);
+      (*gattr)[i].c = (Char *)Malloc(kattr[i].prec + 1L);
+      strcpy((*gattr)[i].c, kattr[i].c);
       break;
 
     case 'A':
-      (*gattr)[i].UU.sp = strdup(kattr[i].UU.sp);
+      (*gattr)[i].sp = strdup(kattr[i].sp);
       break;
 
     case 'B':
-      (*gattr)[i].UU.b = kattr[i].UU.b;
+      (*gattr)[i].b = kattr[i].b;
       break;
 
     case 'V':
-      (*gattr)[i].UU.nv = kattr[i].UU.U86.dv;
+      (*gattr)[i].nv = kattr[i].dv;
       break;
     }
     (*gattr)[i].blnk = kattr[i].blnk;
@@ -5923,11 +5923,11 @@ log_kattrrec *kattr;
     switch (kattr[i].dtype) {
 
     case 'C':
-      Free((*gattr)[i].UU.c);
+      Free((*gattr)[i].c);
       break;
 
     case 'A':
-      strdispose(&(*gattr)[i].UU.sp);
+      strdispose(&(*gattr)[i].sp);
       break;
     }
   }
@@ -5950,12 +5950,12 @@ log_kattrrec *kattr;
     switch (kattr[i].dtype) {
 
     case 'C':
-      (*gattr)[i].UU.c = (Char *)Malloc(kattr[i].prec + 1L);
-      strcpy((*gattr)[i].UU.c, oldattr[i].UU.c);
+      (*gattr)[i].c = (Char *)Malloc(kattr[i].prec + 1L);
+      strcpy((*gattr)[i].c, oldattr[i].c);
       break;
 
     case 'A':
-      (*gattr)[i].UU.sp = strdup(oldattr[i].UU.sp);
+      (*gattr)[i].sp = strdup(oldattr[i].sp);
       break;
     }
   }
@@ -9974,7 +9974,7 @@ log_gattrrec *attrs;
     kindattr[i - 1] = NULL;
   }
   k = kind[(gtype & (log_kindoffset - 1)) - 1];
-  if (!k->flag.U3.named)
+  if (!k->flag.named)
     sig = 0;
   kindgroup[i - 1] = gtype;
   kindsig[i - 1] = sig;
@@ -12385,7 +12385,7 @@ boolean loadit;
 	kind[i - 1]->numvects = WITH1->numvects;
 	kind[i - 1]->numpins = WITH1->numpins;
 	kind[i - 1]->flag.i = WITH1->flag;
-	if (kind[i - 1]->flag.U3.expanded) {
+	if (kind[i - 1]->flag.expanded) {
 	  kind[i - 1]->bigprocsize = uncompress((long)WITH1->procsize, &V);
 	  kind[i - 1]->biglblsize = uncompress((long)WITH1->lblsize, &V);
 	  kind[i - 1]->numpnums = 0;
@@ -12422,7 +12422,7 @@ boolean loadit;
 	bound(kind[i - 1], (long)WITH->x1, (long)WITH->y1, &V);
 	bound(kind[i - 1], (long)WITH->x2, (long)WITH->y2, &V);
 	if (WITH->numvects != 0) {
-	  if (WITH->flag.U3.expanded) {
+	  if (WITH->flag.expanded) {
 	    tempvects = (log_vectorrec *)
 			Malloc(WITH->numvects * sizeof(log_vectorrec) * 2);
 	    j = 0;
@@ -12455,48 +12455,48 @@ boolean loadit;
 	      case 'E':
 		WITH2->x1 = readcoord(&V);
 		WITH2->y1 = readcoord(&V);
-		WITH2->UU.U99.x2 = readcoord(&V);
-		WITH2->UU.U99.y2 = readcoord(&V);
+		WITH2->x2 = readcoord(&V);
+		WITH2->y2 = readcoord(&V);
 		WITH2->numcoords = 2;
 		bound(kind[i - 1], (long)WITH2->x1, (long)WITH2->y1, &V);
-		bound(kind[i - 1], (long)WITH2->UU.U99.x2,
-		      (long)WITH2->UU.U99.y2, &V);
+		bound(kind[i - 1], (long)WITH2->x2,
+		      (long)WITH2->y2, &V);
 		break;
 
 	      case 'r':
 		WITH2->x1 = readcoord(&V);
 		WITH2->y1 = readcoord(&V);
-		WITH2->UU.U99.x2 = readcoord(&V);
-		WITH2->UU.U99.y2 = readcoord(&V);
-		WITH2->UU.U98.num = readcoord(&V);
+		WITH2->x2 = readcoord(&V);
+		WITH2->y2 = readcoord(&V);
+		WITH2->num = readcoord(&V);
 		WITH2->numcoords = 2;
 		bound(kind[i - 1], (long)WITH2->x1, (long)WITH2->y1, &V);
-		bound(kind[i - 1], (long)WITH2->UU.U99.x2,
-		      (long)WITH2->UU.U99.y2, &V);
+		bound(kind[i - 1], (long)WITH2->x2,
+		      (long)WITH2->y2, &V);
 		break;
 
 	      case 'F':
 	      case 'c':
 		WITH2->x1 = readcoord(&V);
 		WITH2->y1 = readcoord(&V);
-		WITH2->UU.U99.x2 = readcoord(&V);
-		WITH2->UU.U99.y2 = readcoord(&V);
-		WITH2->UU.U99.x3 = readcoord(&V);
-		WITH2->UU.U99.y3 = readcoord(&V);
-		WITH2->UU.U99.x4 = readcoord(&V);
-		WITH2->UU.U99.y4 = readcoord(&V);
+		WITH2->x2 = readcoord(&V);
+		WITH2->y2 = readcoord(&V);
+		WITH2->x3 = readcoord(&V);
+		WITH2->y3 = readcoord(&V);
+		WITH2->x4 = readcoord(&V);
+		WITH2->y4 = readcoord(&V);
 		WITH2->numcoords = 4;
 		bound(kind[i - 1], (long)WITH2->x1, (long)WITH2->y1, &V);
-		bound(kind[i - 1], (long)WITH2->UU.U99.x2,
-		      (long)WITH2->UU.U99.y2, &V);
-		bound(kind[i - 1], (long)WITH2->UU.U99.x3,
-		      (long)WITH2->UU.U99.y3, &V);
-		bound(kind[i - 1], (long)WITH2->UU.U99.x4,
-		      (long)WITH2->UU.U99.y4, &V);
+		bound(kind[i - 1], (long)WITH2->x2,
+		      (long)WITH2->y2, &V);
+		bound(kind[i - 1], (long)WITH2->x3,
+		      (long)WITH2->y3, &V);
+		bound(kind[i - 1], (long)WITH2->x4,
+		      (long)WITH2->y4, &V);
 		break;
 
 	      case 'p':
-		WITH2->UU.U98.num = readnum(&V);
+		WITH2->num = readnum(&V);
 		WITH2->x1 = readcoord(&V);
 		WITH2->y1 = readcoord(&V);
 		WITH2->numcoords = 1;
@@ -12504,20 +12504,20 @@ boolean loadit;
 		break;
 
 	      case 'b':
-		WITH2->UU.U98.num = readnum(&V);
+		WITH2->num = readnum(&V);
 		WITH2->x1 = readcoord(&V);
 		WITH2->y1 = readcoord(&V);
-		WITH2->UU.U99.x2 = readcoord(&V);
-		WITH2->UU.U99.y2 = readcoord(&V);
+		WITH2->x2 = readcoord(&V);
+		WITH2->y2 = readcoord(&V);
 		WITH2->numcoords = 2;
 		bound(kind[i - 1], (long)WITH2->x1, (long)WITH2->y1, &V);
-		bound(kind[i - 1], (long)WITH2->UU.U99.x2,
-		      (long)WITH2->UU.U99.y2, &V);
+		bound(kind[i - 1], (long)WITH2->x2,
+		      (long)WITH2->y2, &V);
 		break;
 
 	      case 't':
-		WITH2->UU.U116.tsize = readnum(&V);
-		WITH2->UU.U116.torg = readnum(&V) - 1;
+		WITH2->tsize = readnum(&V);
+		WITH2->torg = readnum(&V) - 1;
 		WITH2->x1 = readcoord(&V);
 		WITH2->y1 = readcoord(&V);
 		WITH2->numcoords = 1;
@@ -12528,7 +12528,7 @@ boolean loadit;
  * Note: Modification of string length may translate incorrectly [146] */
 		for (j00 = 0; j00 < j000; j00++)
 		  buf[j00] = (Char)readnum(&V);
-		WITH2->UU.U116.sp = strdup(buf);
+		WITH2->sp = strdup(buf);
 		break;
 
 	      default:
@@ -12555,14 +12555,14 @@ boolean loadit;
 	      WITH->vector[j].numcoords = 2;
 	      WITH->vector[j].x1 = GETFBUF(libf1[V.f - 1]->f, filerec).vec[V.p].x1;
 	      WITH->vector[j].y1 = GETFBUF(libf1[V.f - 1]->f, filerec).vec[V.p].y1;
-	      WITH->vector[j].UU.U99.x2 =
+	      WITH->vector[j].x2 =
 		GETFBUF(libf1[V.f - 1]->f, filerec).vec[V.p].x2;
-	      WITH->vector[j].UU.U99.y2 =
+	      WITH->vector[j].y2 =
 		GETFBUF(libf1[V.f - 1]->f, filerec).vec[V.p].y2;
 	      bound(kind[i - 1], (long)WITH->vector[j].x1,
 		    (long)WITH->vector[j].y1, &V);
-	      bound(kind[i - 1], (long)WITH->vector[j].UU.U99.x2,
-		    (long)WITH->vector[j].UU.U99.y2, &V);
+	      bound(kind[i - 1], (long)WITH->vector[j].x2,
+		    (long)WITH->vector[j].y2, &V);
 	      V.p++;
 	    }
 	  }
@@ -13746,45 +13746,45 @@ struct LOC_editattrs *LINK;
     switch (WITH->dtype) {
 
     case 'R':
-      fputs(realstr(STR1, LINK->gattr[i - 1].UU.r, WITH->prec), stdout);
+      fputs(realstr(STR1, LINK->gattr[i - 1].r, WITH->prec), stdout);
       break;
 
     case 'U':
-      fputs(realunit(STR1, LINK->gattr[i - 1].UU.r, WITH->prec,
-		     WITH->UU.U82.u, false), stdout);
+      fputs(realunit(STR1, LINK->gattr[i - 1].r, WITH->prec,
+		     WITH->u, false), stdout);
       break;
 
     case 'F':
       printf("%s%s",
-	     realstr(STR1, LINK->gattr[i - 1].UU.r, WITH->prec),
-	     WITH->UU.U82.u);
+	     realstr(STR1, LINK->gattr[i - 1].r, WITH->prec),
+	     WITH->u);
       break;
 
     case 'I':
-      printf("%*ld", WITH->prec, LINK->gattr[i - 1].UU.U73.i1);
+      printf("%*ld", WITH->prec, LINK->gattr[i - 1].i1);
       break;
 
     case 'H':
-      fputs(strhex(STR4, LINK->gattr[i - 1].UU.U73.i1, (long)WITH->prec),
+      fputs(strhex(STR4, LINK->gattr[i - 1].i1, (long)WITH->prec),
 	    stdout);
       break;
 
     case 'C':
-      printf("%.*s", txacross - WITH->x + 1, LINK->gattr[i - 1].UU.c);
+      printf("%.*s", txacross - WITH->x + 1, LINK->gattr[i - 1].c);
       break;
 
     case 'A':
-      printf("%.*s", txacross - WITH->x + 1, LINK->gattr[i - 1].UU.sp);
+      printf("%.*s", txacross - WITH->x + 1, LINK->gattr[i - 1].sp);
       break;
 
     case 'B':
       if (WITH->prec == 1) {
-	if (LINK->gattr[i - 1].UU.b)
+	if (LINK->gattr[i - 1].b)
 	  printf("Yes");
 	else
 	  printf("No");
       } else {
-	if (LINK->gattr[i - 1].UU.b)
+	if (LINK->gattr[i - 1].b)
 	  printf("True");
 	else
 	  printf("False");
@@ -13792,8 +13792,8 @@ struct LOC_editattrs *LINK;
       break;
 
     case 'V':
-      l1 = WITH->UU.U86.v;
-      while (l1 != NULL && (long)l1->value != LINK->gattr[i - 1].UU.nv)
+      l1 = WITH->v;
+      while (l1 != NULL && (long)l1->value != LINK->gattr[i - 1].nv)
 	l1 = l1->next;
       if (l1 != NULL)
 	fputs(l1->s, stdout);
@@ -13821,7 +13821,7 @@ struct LOC_editattrs *LINK;
   FORLIM = LINK->numattrs;
   for (i = 0; i < FORLIM; i++) {
     if (LINK->kattr[i].vra != 0 &&
-	LINK->kattr[i].vr != LINK->gattr[LINK->kattr[i].vra - 1].UU.nv) {
+	LINK->kattr[i].vr != LINK->gattr[LINK->kattr[i].vra - 1].nv) {
       if (!LINK->gattr[i].supr)
 	eraselabelline((long)LINK->kattr[i].y, LINK);
       LINK->gattr[i].supr = true;
@@ -13871,15 +13871,15 @@ struct LOC_editattrs *LINK;
   switch (WITH->dtype) {
 
   case 'R':
-    realstr(s, LINK->gattr[p - 1].UU.r, WITH->prec);
+    realstr(s, LINK->gattr[p - 1].r, WITH->prec);
     break;
 
   case 'U':
-    realunit(s, LINK->gattr[p - 1].UU.r, WITH->prec, "", false);
+    realunit(s, LINK->gattr[p - 1].r, WITH->prec, "", false);
     break;
 
   case 'F':
-    realstr(s, LINK->gattr[p - 1].UU.r, WITH->prec);
+    realstr(s, LINK->gattr[p - 1].r, WITH->prec);
     break;
   }
   strcat(s, " ");
@@ -14098,25 +14098,25 @@ long *attrstamp;
 	    case 'F':
 	      if (!WITH->blnk) {
 		r1 = scrnincr(V.p, &V);
-		saver = WITH->UU.r;
-		WITH->UU.r = cleanup(WITH->UU.r + r1, r1, &V);
+		saver = WITH->r;
+		WITH->r = cleanup(WITH->r + r1, r1, &V);
 		if (tryconfig(&V)) {
 		  drawvalue(V.p, false, &V);
 		  touched = true;
 		} else
-		  WITH->UU.r = saver;
+		  WITH->r = saver;
 	      }
 	      break;
 
 	    case 'I':
 	    case 'H':
 	      if (!WITH->blnk) {
-		WITH->UU.U73.i1++;
+		WITH->i1++;
 		if (tryconfig(&V)) {
 		  drawvalue(V.p, false, &V);
 		  touched = true;
 		} else
-		  WITH->UU.U73.i1--;
+		  WITH->i1--;
 	      }
 	      break;
 
@@ -14126,27 +14126,27 @@ long *attrstamp;
 	      break;
 
 	    case 'B':
-	      saveb = WITH->UU.b;
+	      saveb = WITH->b;
 	      saveb2 = WITH->blnk;
-	      WITH->UU.b = true;
+	      WITH->b = true;
 	      WITH->blnk = false;
 	      if (!tryconfig(&V)) {
-		WITH->UU.b = saveb;
+		WITH->b = saveb;
 		WITH->blnk = saveb2;
 	      }
-	      if (WITH->UU.b != saveb || WITH->blnk != saveb2) {
+	      if (WITH->b != saveb || WITH->blnk != saveb2) {
 		drawvalue(V.p, false, &V);
 		touched = true;
 	      }
 	      break;
 
 	    case 'V':
-	      savei = WITH->UU.nv;
-	      if (WITH->UU.nv < V.kattr[V.p - 1].UU.U86.nv - 1)
-		WITH->UU.nv++;
+	      savei = WITH->nv;
+	      if (WITH->nv < V.kattr[V.p - 1].nv - 1)
+		WITH->nv++;
 	      if (!tryconfig(&V))
-		WITH->UU.nv = savei;
-	      if (WITH->UU.nv != savei) {
+		WITH->nv = savei;
+	      if (WITH->nv != savei) {
 		maskvalues(&V);
 		drawvalue(V.p, false, &V);
 		touched = true;
@@ -14168,25 +14168,25 @@ long *attrstamp;
 	    case 'F':
 	      if (!WITH->blnk) {
 		r1 = scrnincr(V.p, &V);
-		saver = WITH->UU.r;
-		WITH->UU.r = cleanup(WITH->UU.r - r1, r1, &V);
+		saver = WITH->r;
+		WITH->r = cleanup(WITH->r - r1, r1, &V);
 		if (tryconfig(&V)) {
 		  drawvalue(V.p, false, &V);
 		  touched = true;
 		} else
-		  WITH->UU.r = saver;
+		  WITH->r = saver;
 	      }
 	      break;
 
 	    case 'I':
 	    case 'H':
 	      if (!WITH->blnk) {
-		WITH->UU.U73.i1--;
+		WITH->i1--;
 		if (tryconfig(&V)) {
 		  drawvalue(V.p, false, &V);
 		  touched = true;
 		} else
-		  WITH->UU.U73.i1++;
+		  WITH->i1++;
 	      }
 	      break;
 
@@ -14196,27 +14196,27 @@ long *attrstamp;
 	      break;
 
 	    case 'B':
-	      saveb = WITH->UU.b;
+	      saveb = WITH->b;
 	      saveb2 = WITH->blnk;
-	      WITH->UU.b = false;
+	      WITH->b = false;
 	      WITH->blnk = false;
 	      if (!tryconfig(&V)) {
-		WITH->UU.b = saveb;
+		WITH->b = saveb;
 		WITH->blnk = saveb2;
 	      }
-	      if (WITH->UU.b != saveb || WITH->blnk != saveb2) {
+	      if (WITH->b != saveb || WITH->blnk != saveb2) {
 		drawvalue(V.p, false, &V);
 		touched = true;
 	      }
 	      break;
 
 	    case 'V':
-	      savei = WITH->UU.nv;
-	      if (WITH->UU.nv > 0)
-		WITH->UU.nv--;
+	      savei = WITH->nv;
+	      if (WITH->nv > 0)
+		WITH->nv--;
 	      if (!tryconfig(&V))
-		WITH->UU.nv = savei;
-	      if (WITH->UU.nv != savei) {
+		WITH->nv = savei;
+	      if (WITH->nv != savei) {
 		maskvalues(&V);
 		drawvalue(V.p, false, &V);
 		touched = true;
@@ -14246,7 +14246,7 @@ long *attrstamp;
 	  strcpy(buf, STR1);
 	  saveb2 = touched;
 	  saveb = WITH->blnk;
-	  saver = WITH->UU.r;
+	  saver = WITH->r;
 	  if (*buf == '\0' ||
 	      !(buf[0] == '-' || buf[0] == '+' || buf[0] == '.' ||
 		isdigit(buf[0]))) {
@@ -14254,13 +14254,13 @@ long *attrstamp;
 	      WITH->blnk = true;
 	    else {
 	      WITH->blnk = false;
-	      WITH->UU.r = V.kattr[V.p - 1].UU.U82.r;
+	      WITH->r = V.kattr[V.p - 1].r;
 	    }
 	    touched = true;
 	  } else {
 	    TRY(try16);
 	      readreal(buf, &r1);
-	      WITH->UU.r = r1;
+	      WITH->r = r1;
 	      WITH->blnk = false;
 	      touched = true;
 	    RECOVER(try16);
@@ -14270,7 +14270,7 @@ long *attrstamp;
 	    ENDTRY(try16);
 	  }
 	  if (!tryconfig(&V)) {
-	    WITH->UU.r = saver;
+	    WITH->r = saver;
 	    WITH->blnk = saveb;
 	    touched = saveb2;
 	  }
@@ -14282,21 +14282,21 @@ long *attrstamp;
 	  strcpy(buf, STR1);
 	  saveb2 = touched;
 	  saveb = WITH->blnk;
-	  savei = WITH->UU.U73.i1;
+	  savei = WITH->i1;
 	  if (*buf == '\0' ||
 	      !(buf[0] == '+' || buf[0] == '-' || isdigit(buf[0]))) {
 	    if (V.kattr[V.p - 1].opt)
 	      WITH->blnk = true;
 	    else {
 	      WITH->blnk = false;
-	      WITH->UU.U73.i1 = V.kattr[V.p - 1].UU.U73.i1;
+	      WITH->i1 = V.kattr[V.p - 1].i1;
 	    }
 	    touched = true;
 	  } else {
 	    TRY(try17);
 	      j1 = strtol(buf, &STR2, 10);
 	      j = STR2 - buf + 1;
-	      WITH->UU.U73.i1 = j1;
+	      WITH->i1 = j1;
 	      WITH->blnk = false;
 	      touched = true;
 	    RECOVER(try17);
@@ -14306,7 +14306,7 @@ long *attrstamp;
 	    ENDTRY(try17);
 	  }
 	  if (!tryconfig(&V)) {
-	    WITH->UU.U73.i1 = savei;
+	    WITH->i1 = savei;
 	    WITH->blnk = saveb;
 	    touched = saveb2;
 	  }
@@ -14318,7 +14318,7 @@ long *attrstamp;
 	  strcpy(buf, STR1);
 	  saveb2 = touched;
 	  saveb = WITH->blnk;
-	  savei = WITH->UU.U73.i1;
+	  savei = WITH->i1;
 	  if (*buf == '\0' ||
 	      !(buf[0] >= 'a' && buf[0] <= 'f' ||
 		buf[0] >= 'A' && buf[0] <= 'F' || isdigit(buf[0]))) {
@@ -14326,12 +14326,12 @@ long *attrstamp;
 	      WITH->blnk = true;
 	    else {
 	      WITH->blnk = false;
-	      WITH->UU.U73.i1 = V.kattr[V.p - 1].UU.U73.i1;
+	      WITH->i1 = V.kattr[V.p - 1].i1;
 	    }
 	    touched = true;
 	  } else {
 	    TRY(try18);
-	      WITH->UU.U73.i1 = strtol(buf, NULL, 16);
+	      WITH->i1 = strtol(buf, NULL, 16);
 	      WITH->blnk = false;
 	      touched = true;
 	    RECOVER(try18);
@@ -14341,90 +14341,90 @@ long *attrstamp;
 	    ENDTRY(try18);
 	  }
 	  if (!tryconfig(&V)) {
-	    WITH->UU.U73.i1 = savei;
+	    WITH->i1 = savei;
 	    WITH->blnk = saveb;
 	    touched = saveb2;
 	  }
 	  break;
 
 	case 'C':
-	  strcpy(buf, WITH->UU.c);
+	  strcpy(buf, WITH->c);
 	  readlnpass(buf, 3);
-	  strcpy(savebuf, WITH->UU.c);
+	  strcpy(savebuf, WITH->c);
 	  strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 	  strcpy(buf, STR1);
 	  if (*buf == '\0' && !V.kattr[V.p - 1].opt)
-	    strcpy(buf, V.kattr[V.p - 1].UU.c);
+	    strcpy(buf, V.kattr[V.p - 1].c);
 	  else if (strlen(buf) > V.kattr[V.p - 1].prec) {
 	    buf[V.kattr[V.p - 1].prec] = '\0';
 /* p2c: log.text, line 13845:
  * Note: Modification of string length may translate incorrectly [146] */
 	  }
-	  strcpy(WITH->UU.c, buf);
+	  strcpy(WITH->c, buf);
 	  if (tryconfig(&V))
 	    touched = true;
 	  else
-	    strcpy(WITH->UU.c, savebuf);
-	  WITH->blnk = (*WITH->UU.c == '\0');
+	    strcpy(WITH->c, savebuf);
+	  WITH->blnk = (*WITH->c == '\0');
 	  break;
 
 	case 'A':
-	  strcpy(buf, WITH->UU.c);
+	  strcpy(buf, WITH->c);
 	  readlnpass(buf, 3);
-	  strcpy(savebuf, WITH->UU.sp);
+	  strcpy(savebuf, WITH->sp);
 	  strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 	  strcpy(buf, STR1);
 	  if (*buf == '\0' && !V.kattr[V.p - 1].opt)
-	    strcpy(buf, V.kattr[V.p - 1].UU.sp);
-	  strchange(&WITH->UU.sp, buf);
+	    strcpy(buf, V.kattr[V.p - 1].sp);
+	  strchange(&WITH->sp, buf);
 	  if (tryconfig(&V))
 	    touched = true;
 	  else
-	    strchange(&WITH->UU.sp, savebuf);
-	  WITH->blnk = (*WITH->UU.sp == '\0');
+	    strchange(&WITH->sp, savebuf);
+	  WITH->blnk = (*WITH->sp == '\0');
 	  break;
 
 	case 'B':
 	  saveb = WITH->blnk;
-	  saveb2 = WITH->UU.b;
+	  saveb2 = WITH->b;
 	  ch = inkey2();
 	  if (ch == '1' || ch == 'y' || ch == 'Y' || ch == 't' || ch == 'T') {
-	    WITH->UU.b = true;
+	    WITH->b = true;
 	    WITH->blnk = false;
 	  } else if (ch == '0' || ch == 'n' || ch == 'N' || ch == 'f' ||
 		     ch == 'F') {
-	    WITH->UU.b = false;
+	    WITH->b = false;
 	    WITH->blnk = false;
 	  } else if ((ch == '\003' || ch == '\015' || ch == 'x' || ch == 'X') &&
 		     V.kattr[V.p - 1].opt)
 	    WITH->blnk = true;
 	  else if (ch == '\003' || ch == '\015' || ch == 'z' || ch == 'Z') {
-	    WITH->UU.b = !WITH->UU.b;
+	    WITH->b = !WITH->b;
 	    WITH->blnk = false;
 	  }
 	  if (tryconfig(&V))
 	    touched = true;
 	  else {
 	    WITH->blnk = saveb;
-	    WITH->UU.b = saveb2;
+	    WITH->b = saveb2;
 	  }
 	  break;
 
 	case 'V':
 	  readlnpass(buf, 2);
-	  savei = WITH->UU.nv;
+	  savei = WITH->nv;
 	  strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 	  strcpy(buf, STR1);
-	  l1 = V.kattr[V.p - 1].UU.U86.v;
+	  l1 = V.kattr[V.p - 1].v;
 	  while (l1 != NULL && strcicmp(l1->s, buf) != 0)
 	    l1 = l1->next;
 	  if (l1 != NULL)
-	    WITH->UU.nv = (long)l1->value;
+	    WITH->nv = (long)l1->value;
 	  if (tryconfig(&V)) {
 	    maskvalues(&V);
 	    touched = true;
 	  } else
-	    WITH->UU.nv = savei;
+	    WITH->nv = savei;
 	  break;
 	}
 	stamp(attrstamp);
@@ -14611,20 +14611,20 @@ Char *buf;
     strcpy(buf, STR1);
     saveb2 = touched;
     saveb = WITH->blnk;
-    saver = WITH->UU.r;
+    saver = WITH->r;
     if (*buf == '\0' || !(buf[0] == '-' || buf[0] == '+' || buf[0] == '.' ||
 			  isdigit(buf[0]))) {
       if (V.kattr[V.p - 1].opt)
 	WITH->blnk = true;
       else {
 	WITH->blnk = false;
-	WITH->UU.r = V.kattr[V.p - 1].UU.U82.r;
+	WITH->r = V.kattr[V.p - 1].r;
       }
       touched = true;
     } else {
       TRY(try19);
 	readreal(buf, &r1);
-	WITH->UU.r = r1;
+	WITH->r = r1;
 	WITH->blnk = false;
 	touched = true;
       RECOVER(try19);
@@ -14633,7 +14633,7 @@ Char *buf;
       ENDTRY(try19);
     }
     if (!tryconfig_(&V)) {
-      WITH->UU.r = saver;
+      WITH->r = saver;
       WITH->blnk = saveb;
       touched = saveb2;
     }
@@ -14644,20 +14644,20 @@ Char *buf;
     strcpy(buf, STR1);
     saveb2 = touched;
     saveb = WITH->blnk;
-    savei = WITH->UU.U73.i1;
+    savei = WITH->i1;
     if (*buf == '\0' || !(buf[0] == '+' || buf[0] == '-' || isdigit(buf[0]))) {
       if (V.kattr[V.p - 1].opt)
 	WITH->blnk = true;
       else {
 	WITH->blnk = false;
-	WITH->UU.U73.i1 = V.kattr[V.p - 1].UU.U73.i1;
+	WITH->i1 = V.kattr[V.p - 1].i1;
       }
       touched = true;
     } else {
       TRY(try20);
 	j1 = strtol(buf, &STR2, 10);
 	j = STR2 - buf + 1;
-	WITH->UU.U73.i1 = j1;
+	WITH->i1 = j1;
 	WITH->blnk = false;
 	touched = true;
       RECOVER(try20);
@@ -14666,7 +14666,7 @@ Char *buf;
       ENDTRY(try20);
     }
     if (!tryconfig_(&V)) {
-      WITH->UU.U73.i1 = savei;
+      WITH->i1 = savei;
       WITH->blnk = saveb;
       touched = saveb2;
     }
@@ -14677,7 +14677,7 @@ Char *buf;
     strcpy(buf, STR1);
     saveb2 = touched;
     saveb = WITH->blnk;
-    savei = WITH->UU.U73.i1;
+    savei = WITH->i1;
     if (*buf == '\0' ||
 	!(buf[0] >= 'a' && buf[0] <= 'f' || buf[0] >= 'A' && buf[0] <= 'F' ||
 	  isdigit(buf[0]))) {
@@ -14685,12 +14685,12 @@ Char *buf;
 	WITH->blnk = true;
       else {
 	WITH->blnk = false;
-	WITH->UU.U73.i1 = V.kattr[V.p - 1].UU.U73.i1;
+	WITH->i1 = V.kattr[V.p - 1].i1;
       }
       touched = true;
     } else {
       TRY(try21);
-	WITH->UU.U73.i1 = strtol(buf, NULL, 16);
+	WITH->i1 = strtol(buf, NULL, 16);
 	WITH->blnk = false;
 	touched = true;
       RECOVER(try21);
@@ -14699,86 +14699,86 @@ Char *buf;
       ENDTRY(try21);
     }
     if (!tryconfig_(&V)) {
-      WITH->UU.U73.i1 = savei;
+      WITH->i1 = savei;
       WITH->blnk = saveb;
       touched = saveb2;
     }
     break;
 
   case 'C':
-    strcpy(savebuf, WITH->UU.c);
+    strcpy(savebuf, WITH->c);
     strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
     strcpy(buf, STR1);
     if (*buf == '\0' && !V.kattr[V.p - 1].opt)
-      strcpy(buf, V.kattr[V.p - 1].UU.c);
+      strcpy(buf, V.kattr[V.p - 1].c);
     else if (strlen(buf) > V.kattr[V.p - 1].prec) {
       buf[V.kattr[V.p - 1].prec] = '\0';
 /* p2c: log.text, line 14167:
  * Note: Modification of string length may translate incorrectly [146] */
     }
-    strcpy(WITH->UU.c, buf);
+    strcpy(WITH->c, buf);
     if (tryconfig_(&V))
       touched = true;
     else
-      strcpy(WITH->UU.c, savebuf);
-    WITH->blnk = (*WITH->UU.c == '\0');
+      strcpy(WITH->c, savebuf);
+    WITH->blnk = (*WITH->c == '\0');
     break;
 
   case 'A':
-    strcpy(savebuf, WITH->UU.sp);
+    strcpy(savebuf, WITH->sp);
     strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
     strcpy(buf, STR1);
     if (*buf == '\0' && !V.kattr[V.p - 1].opt)
-      strcpy(buf, V.kattr[V.p - 1].UU.sp);
-    strchange(&WITH->UU.sp, buf);
+      strcpy(buf, V.kattr[V.p - 1].sp);
+    strchange(&WITH->sp, buf);
     if (tryconfig_(&V))
       touched = true;
     else
-      strchange(&WITH->UU.sp, savebuf);
-    WITH->blnk = (*WITH->UU.sp == '\0');
+      strchange(&WITH->sp, savebuf);
+    WITH->blnk = (*WITH->sp == '\0');
     break;
 
   case 'B':
     saveb = WITH->blnk;
-    saveb2 = WITH->UU.b;
+    saveb2 = WITH->b;
     if (*buf == '\0')
       strcpy(buf, " ");
     if (buf[0] == '1' || buf[0] == 'y' || buf[0] == 'Y' || buf[0] == 't' ||
 	buf[0] == 'T') {
-      WITH->UU.b = true;
+      WITH->b = true;
       WITH->blnk = false;
     } else if (buf[0] == '0' || buf[0] == 'n' || buf[0] == 'N' ||
 	       buf[0] == 'f' || buf[0] == 'F') {
-      WITH->UU.b = false;
+      WITH->b = false;
       WITH->blnk = false;
     } else if ((buf[0] == 'x' || buf[0] == 'X' || buf[0] == ' ') &&
 	       V.kattr[V.p - 1].opt)
       WITH->blnk = true;
     else if (buf[0] == 'z' || buf[0] == 'Z' || buf[0] == ' ') {
-      WITH->UU.b = !WITH->UU.b;
+      WITH->b = !WITH->b;
       WITH->blnk = false;
     }
     if (tryconfig_(&V))
       touched = true;
     else {
       WITH->blnk = saveb;
-      WITH->UU.b = saveb2;
+      WITH->b = saveb2;
     }
     break;
 
   case 'V':
-    savei = WITH->UU.nv;
+    savei = WITH->nv;
     strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
     strcpy(buf, STR1);
-    l1 = V.kattr[V.p - 1].UU.U86.v;
+    l1 = V.kattr[V.p - 1].v;
     while (l1 != NULL && strcicmp(l1->s, buf) != 0)
       l1 = l1->next;
     if (l1 != NULL)
-      WITH->UU.nv = (long)l1->value;
+      WITH->nv = (long)l1->value;
     if (tryconfig_(&V))
       touched = true;
     else
-      WITH->UU.nv = savei;
+      WITH->nv = savei;
     break;
   }
   return touched;
@@ -14886,12 +14886,12 @@ log_grec *g;
   short i;
   log_krec *WITH;
 
-  if (g->kind->flag.U3.noflip) {
+  if (g->kind->flag.noflip) {
     configgate(g);
     return;
   }
   WITH = g->kind;
-  if (g->kind->flag.U3.toggle)
+  if (g->kind->flag.toggle)
     i = 0;
   else
     i = cureditmode;
@@ -14938,11 +14938,11 @@ Static Void flipkind()
   remcursor();
   i = (gg.t.x - kindgroupleft) / kindgroupspacing + 1;
   k = kindgroup[i - 1] & (log_kindoffset - 1);
-  if (kindgroup[i - 1] != 0 && !kind[k - 1]->flag.U3.noflip) {
+  if (kindgroup[i - 1] != 0 && !kind[k - 1]->flag.noflip) {
     clipoff();
     kdrawgatec(i, gg.color.backgr);
     z = kindgroup[i - 1] / log_kindoffset;
-    if (kind[k - 1]->flag.U3.named)
+    if (kind[k - 1]->flag.named)
       z = doflip(z, 2);
     else {
       switch (cureditmode) {
@@ -14977,7 +14977,7 @@ Static Void settofrom(g, name)
 log_grec **g;
 Char *name;
 {
-  if (!(*g)->kind->flag.U3.named)
+  if (!(*g)->kind->flag.named)
     return;
   disconnectgate(*g);
   clipon();
@@ -15006,7 +15006,7 @@ log_grec *g;
 
   alert();
   savecaps = nk_setcapslock(signalcaps);
-  rightface = (g->kind->flag.U3.nright != (g->rot == 0));
+  rightface = (g->kind->flag.nright != (g->rot == 0));
   gsignallabel(g->x, g->y, g, gg.color.backgr);
   *n = '\0';
   do {
@@ -15081,7 +15081,7 @@ log_grec *g;
 {
   short xx, yy;
 
-  if (g->kind->flag.U3.named) {
+  if (g->kind->flag.named) {
     adjustsignal(g);
     return;
   }
@@ -15098,7 +15098,7 @@ log_grec *g;
   if (gg.actflag)
     chpageplace((int)gg.curpage, g->x - g->kind->bbmax, g->y - g->kind->bbmax,
 		g->x + g->kind->bbmax, g->y + g->kind->bbmax);
-  else if (!gg.invisible || g->kind->flag.U3.visible)
+  else if (!gg.invisible || g->kind->flag.visible)
     flipgate(g);
 }
 
@@ -15305,7 +15305,7 @@ short num, *x, *y;
 
   i = k->numvects;
   while (i >= 1 && (k->vector[i - 1].vkind != 'p' ||
-		    k->vector[i - 1].UU.U98.num != num))
+		    k->vector[i - 1].num != num))
     i--;
   if (i >= 1) {
     *x = k->vector[i - 1].x1;
@@ -15323,14 +15323,14 @@ short num, *x1, *y1, *x2, *y2;
 
   i = k->numvects;
   while (i >= 1 && (k->vector[i - 1].vkind != 'b' ||
-		    k->vector[i - 1].UU.U98.num != num))
+		    k->vector[i - 1].num != num))
     i--;
   if (i < 1)
     return;
   k->x1 = k->vector[i - 1].x1;
   k->y1 = k->vector[i - 1].y1;
-  k->x2 = k->vector[i - 1].UU.U99.x2;
-  k->y2 = k->vector[i - 1].UU.U99.y2;
+  k->x2 = k->vector[i - 1].x2;
+  k->y2 = k->vector[i - 1].y2;
 }
 
 
@@ -15804,7 +15804,7 @@ Static Void histdelsignals()
 Static Void alignsigname(y)
 short *y;
 {
-  if (histgattr[histalignsigs - 1].UU.b)
+  if (histgattr[histalignsigs - 1].b)
     *y = histdown - (histdown - *y + unit / 2) / unit * unit;
 }
 
@@ -15874,21 +15874,21 @@ Static Void haproc1()
   log_gattrrec *WITH;
 
   WITH = &histgattr[histcurcount - 1];
-  if (WITH->UU.U73.i1 != htcount) {
-    WITH->UU.U73.i1 = htcount;
+  if (WITH->i1 != htcount) {
+    WITH->i1 = htcount;
     WITH->blnk = false;
     WITH->changed = true;
   }
   WITH = &histgattr[histcurtime - 1];
-  if (WITH->UU.r != gg.time) {
-    WITH->UU.r = gg.time;
+  if (WITH->r != gg.time) {
+    WITH->r = gg.time;
     WITH->blnk = false;
     WITH->changed = true;
   }
   WITH = &histgattr[histcurtstep - 1];
-  if (WITH->UU.r == gg.prevtimestep)
+  if (WITH->r == gg.prevtimestep)
     return;
-  WITH->UU.r = gg.prevtimestep;
+  WITH->r = gg.prevtimestep;
   WITH->blnk = false;
   WITH->changed = true;
 }
@@ -15902,25 +15902,25 @@ Static Void haproc2()
   switch (gg.actx) {
 
   case histtrigsig:
-    if (!strcmp(WITH->UU.c, "(none)"))
+    if (!strcmp(WITH->c, "(none)"))
       histtrig = 0;
     else
-      histtrig = getsignal(0, WITH->UU.c);
+      histtrig = getsignal(0, WITH->c);
     break;
 
   case histstarttime:
-    if (WITH->UU.r <= 0)
+    if (WITH->r <= 0)
       WITH->blnk = true;
-    if (!WITH->blnk && WITH->UU.r >= histgattr[histstoptime - 1].UU.r) {
+    if (!WITH->blnk && WITH->r >= histgattr[histstoptime - 1].r) {
       histgattr[histstoptime - 1].blnk = true;
       histgattr[histstoptime - 1].changed = true;
     }
     break;
 
   case histstoptime:
-    if (WITH->UU.r < 0)
+    if (WITH->r < 0)
       WITH->blnk = true;
-    if (!WITH->blnk && WITH->UU.r <= histgattr[histstarttime - 1].UU.r) {
+    if (!WITH->blnk && WITH->r <= histgattr[histstarttime - 1].r) {
       histgattr[histstarttime - 1].blnk = true;
       histgattr[histstarttime - 1].changed = true;
     }
@@ -15928,18 +15928,18 @@ Static Void haproc2()
 
   case histminstep:
   case histmaxstep:
-    if (WITH->UU.r <= 0)
+    if (WITH->r <= 0)
       WITH->blnk = true;
     break;
 
   case histsecdiv:
-    if (WITH->UU.r <= 0)
+    if (WITH->r <= 0)
       gg.actflag = false;
     break;
 
   case histmaxcount:
-    if (WITH->UU.U73.i1 < 2)
-      WITH->UU.U73.i1 = 2;
+    if (WITH->i1 < 2)
+      WITH->i1 = 2;
     break;
 
   case histcurcount:
@@ -16037,7 +16037,7 @@ struct LOC_historycommand *LINK;
   short yy, besty;
 
   time = (double)(x - histleft) / histdivision *
-	 histgattr[histsecdiv - 1].UU.r + histgattr[histfirsttime - 1].UU.r;
+	 histgattr[histsecdiv - 1].r + histgattr[histfirsttime - 1].r;
   ht = gg.htbase;
   ht0 = NULL;
   while (ht != NULL && ht->time < time) {
@@ -16260,7 +16260,7 @@ struct LOC_historycommand *LINK;
   m_clip((long)histleft, 0L, (long)across, (long)histdown);
   V.ht = gg.htbase;
   ht1 = gg.htbase;
-  while (ht1 != NULL && ht1->time < histgattr[histfirsttime - 1].UU.r) {
+  while (ht1 != NULL && ht1->time < histgattr[histfirsttime - 1].r) {
     V.ht = ht1;
     ht1 = ht1->next;
   }
@@ -16351,7 +16351,7 @@ struct LOC_historycommand *LINK;
   Void (*TEMP5) PV();
   Void (*TEMP6) PV();
 
-  flag = histgattr[histalignsigs - 1].UU.b;
+  flag = histgattr[histalignsigs - 1].b;
   TEMP = haproc1;
   TEMP5 = haproc2;
   TEMP6 = haproc3;
@@ -16585,7 +16585,7 @@ struct LOC_historycommand *LINK;
       m_drawline((long)LINK->gridx1, 0L, (long)LINK->gridx1, (long)histdown);
       m_drawline((long)LINK->gridx2, 0L, (long)LINK->gridx2, (long)histdown);
       gg.actval = (double)abs(LINK->gridx2 - LINK->gridx1) / histdivision;
-      realunit(LINK->gridstr, gg.actval * histgattr[histsecdiv - 1].UU.r, 4,
+      realunit(LINK->gridstr, gg.actval * histgattr[histsecdiv - 1].r, 4,
 	       "s", true);
       break;
 
@@ -16595,8 +16595,8 @@ struct LOC_historycommand *LINK;
     case 102:
       m_drawline((long)LINK->gridx2, 0L, (long)LINK->gridx2, (long)histdown);
       gg.actval = (double)(LINK->gridx2 - histleft) / histdivision;
-      realunit(LINK->gridstr, gg.actval * histgattr[histsecdiv - 1].UU.r +
-			      histgattr[histfirsttime - 1].UU.r, 4, "s",
+      realunit(LINK->gridstr, gg.actval * histgattr[histsecdiv - 1].r +
+			      histgattr[histfirsttime - 1].r, 4, "s",
 	       true);
       break;
 
@@ -16612,7 +16612,7 @@ struct LOC_historycommand *LINK;
       gg.actval = (double)abs(LINK->gridx2 - LINK->gridx1) / histdivision;
       if (gg.actval != 0)
 	realunit(LINK->gridstr,
-		 1 / (gg.actval * histgattr[histsecdiv - 1].UU.r), 4, "Hz",
+		 1 / (gg.actval * histgattr[histsecdiv - 1].r), 4, "Hz",
 		 true);
       break;
 
@@ -16645,7 +16645,7 @@ struct LOC_historycommand *LINK;
     case 202:
       LINK->gridtime =
 	(double)(LINK->gridx2 - histleft) / histdivision *
-	histgattr[histsecdiv - 1].UU.r + histgattr[histfirsttime - 1].UU.r;
+	histgattr[histsecdiv - 1].r + histgattr[histfirsttime - 1].r;
       LINK->gridval2 = valueattime(histgridhn, LINK->gridtime, LINK);
       historyvaluey(histgridhn, LINK->gridval2, &LINK->gridval, &LINK->valuey);
       m_drawline((long)LINK->gridx2, 0L, (long)LINK->gridx2, (long)histdown);
@@ -16669,7 +16669,7 @@ struct LOC_historycommand *LINK;
       m_drawline((long)LINK->gridx1, (long)LINK->gridy1, (long)LINK->gridx2,
 		 (long)LINK->gridy2);
       if (LINK->gridx1 != LINK->gridx2) {
-	gg.actval2 = (LINK->gridx2 - LINK->gridx1) * histgattr[histsecdiv - 1].UU.r;
+	gg.actval2 = (LINK->gridx2 - LINK->gridx1) * histgattr[histsecdiv - 1].r;
 	gg.actval = (LINK->gridy1 - LINK->gridy2) / gg.actval2;
 	gg.actval2 /= histdivision;
 	gg.actval3 = (double)LINK->gridy1 / histdivision;
@@ -16829,14 +16829,14 @@ Static Void historycommand()
     refrgridmode(&V);
     ch = '\0';
     do {
-      if (histgattr[histsweeptype - 1].UU.nv == histsweep_contin &&
+      if (histgattr[histsweeptype - 1].nv == histsweep_contin &&
 	  gg.histactive) {
 	passetc(&V);
-	flag = (gg.time < histgattr[histfirsttime - 1].UU.r +
-			  histdivsacross * histgattr[histsecdiv - 1].UU.r);
+	flag = (gg.time < histgattr[histfirsttime - 1].r +
+			  histdivsacross * histgattr[histsecdiv - 1].r);
 	if (!flag && histonscreen) {
-	  histgattr[histfirsttime - 1].UU.r =
-	    gg.time - histdivsacross * histgattr[histsecdiv - 1].UU.r * 0.1;
+	  histgattr[histfirsttime - 1].r =
+	    gg.time - histdivsacross * histgattr[histsecdiv - 1].r * 0.1;
 	  ch = ' ';
 	}
 	histonscreen = flag;
@@ -17015,7 +17015,7 @@ Static Void historycommand()
       V.rflag = true;
     } else if (ch == '<') {
       do {
-	histgattr[histsecdiv - 1].UU.r *= 2;
+	histgattr[histsecdiv - 1].r *= 2;
 	t = timers_sysclock() + knobwait;
 	do {
 	} while (!(timers_sysclock() > t || pollkbd2()));
@@ -17026,7 +17026,7 @@ Static Void historycommand()
       } while (!V.rflag);
     } else if (ch == '>') {
       do {
-	histgattr[histsecdiv - 1].UU.r /= 2;
+	histgattr[histsecdiv - 1].r /= 2;
 	t = timers_sysclock() + knobwait;
 	do {
 	} while (!(timers_sysclock() > t || pollkbd2()));
@@ -17037,8 +17037,8 @@ Static Void historycommand()
       } while (!V.rflag);
     } else if (ch < 32 && ((1L << ch) & 0x10000100L) != 0) {
       scrollpos = 0;
-      gg.actval = -histgattr[histfirsttime - 1].UU.r /
-		  histgattr[histsecdiv - 1].UU.r;
+      gg.actval = -histgattr[histfirsttime - 1].r /
+		  histgattr[histsecdiv - 1].r;
       if (gg.actval < -histdivsacross)
 	scrollmin = -across * 2;
       else
@@ -17079,10 +17079,10 @@ Static Void historycommand()
       if (scrollpos == scrollmin)
 	newhistfirsttime = 0.0;
       else
-	newhistfirsttime = histgattr[histfirsttime - 1].UU.r +
-	    (double)scrollpos / histdivision * histgattr[histsecdiv - 1].UU.r;
-      if (histgattr[histfirsttime - 1].UU.r != newhistfirsttime) {
-	histgattr[histfirsttime - 1].UU.r = newhistfirsttime;
+	newhistfirsttime = histgattr[histfirsttime - 1].r +
+	    (double)scrollpos / histdivision * histgattr[histsecdiv - 1].r;
+      if (histgattr[histfirsttime - 1].r != newhistfirsttime) {
+	histgattr[histfirsttime - 1].r = newhistfirsttime;
 	histgattr[histfirsttime - 1].changed = true;
 	V.rflag = true;
       }
@@ -17246,28 +17246,28 @@ struct LOC_savepage *LINK;
   case 'R':
   case 'U':
   case 'F':
-    Result = (ga->blnk == ka->blnk && ga->UU.r == ka->UU.U82.r);
+    Result = (ga->blnk == ka->blnk && ga->r == ka->r);
     break;
 
   case 'I':
   case 'H':
-    Result = (ga->blnk == ka->blnk && ga->UU.U73.i1 == ka->UU.U73.i1);
+    Result = (ga->blnk == ka->blnk && ga->i1 == ka->i1);
     break;
 
   case 'C':
-    Result = (strcmp(ga->UU.c, ka->UU.c) == 0);
+    Result = (strcmp(ga->c, ka->c) == 0);
     break;
 
   case 'A':
-    Result = (strcmp(ga->UU.sp, ka->UU.sp) == 0);
+    Result = (strcmp(ga->sp, ka->sp) == 0);
     break;
 
   case 'B':
-    Result = (ga->blnk == ka->blnk && ga->UU.b == ka->UU.b);
+    Result = (ga->blnk == ka->blnk && ga->b == ka->b);
     break;
 
   case 'V':
-    Result = (ga->UU.nv == ka->UU.U86.dv);
+    Result = (ga->nv == ka->dv);
     break;
   }
   return Result;
@@ -17342,28 +17342,28 @@ struct LOC_savepage *LINK;
 	case 'U':
 	case 'F':
 	  fprintf(*f, "%s\n",
-		  realstr(STR2, gattr[i - 1].UU.r, kattr[i - 1].prec));
+		  realstr(STR2, gattr[i - 1].r, kattr[i - 1].prec));
 	  break;
 
 	case 'I':
 	case 'H':
-	  fprintf(*f, "%ld\n", gattr[i - 1].UU.U73.i1);
+	  fprintf(*f, "%ld\n", gattr[i - 1].i1);
 	  break;
 
 	case 'C':
-	  fprintf(*f, "%s\n", gattr[i - 1].UU.c);
+	  fprintf(*f, "%s\n", gattr[i - 1].c);
 	  break;
 
 	case 'A':
-	  fprintf(*f, "%s\n", gattr[i - 1].UU.sp);
+	  fprintf(*f, "%s\n", gattr[i - 1].sp);
 	  break;
 
 	case 'B':
-	  fprintf(*f, "%d\n", gattr[i - 1].UU.b);
+	  fprintf(*f, "%d\n", gattr[i - 1].b);
 	  break;
 
 	case 'V':
-	  fprintf(*f, "%d\n", gattr[i - 1].UU.nv);
+	  fprintf(*f, "%d\n", gattr[i - 1].nv);
 	  break;
 	}
       }
@@ -18038,11 +18038,11 @@ short count;
 	switch (kattr[jj - 1].dtype) {
 
 	case 'C':
-	  *(*gattr)[jj - 1].UU.c = '\0';
+	  *(*gattr)[jj - 1].c = '\0';
 	  break;
 
 	case 'A':
-	  strchange(&(*gattr)[jj - 1].UU.sp, "");
+	  strchange(&(*gattr)[jj - 1].sp, "");
 	  break;
 	}
       } else {
@@ -18053,13 +18053,13 @@ short count;
 	case 'U':
 	case 'F':
 	  if (ch == 'F' || ch == 'U' || ch == 'R')
-	    fscanf(*f, "%lg", &(*gattr)[jj - 1].UU.r);
+	    fscanf(*f, "%lg", &(*gattr)[jj - 1].r);
 	  break;
 
 	case 'I':
 	case 'H':
 	  if (ch == 'H' || ch == 'I')
-	    fscanf(*f, "%ld", &(*gattr)[jj - 1].UU.U73.i1);
+	    fscanf(*f, "%ld", &(*gattr)[jj - 1].i1);
 	  break;
 
 	case 'C':
@@ -18067,7 +18067,7 @@ short count;
 	    *buf = '\0';
 	    fscanf(*f, "%[^\n]", buf);
 	    if (strlen(buf) <= kattr[jj - 1].prec)
-	      strcpy((*gattr)[jj - 1].UU.c, buf);
+	      strcpy((*gattr)[jj - 1].c, buf);
 	  }
 	  break;
 
@@ -18075,7 +18075,7 @@ short count;
 	  if (ch == 'A' || ch == 'C') {
 	    *buf = '\0';
 	    fscanf(*f, "%[^\n]", buf);
-	    strchange(&(*gattr)[jj - 1].UU.sp, buf);
+	    strchange(&(*gattr)[jj - 1].sp, buf);
 	  }
 	  break;
 
@@ -18084,15 +18084,15 @@ short count;
 	    ch = getc(*f);
 	    if (ch == '\n')
 	      ch = ' ';
-	    (*gattr)[jj - 1].UU.b = (ch == 't' || ch == 'T' || ch == '1');
+	    (*gattr)[jj - 1].b = (ch == 't' || ch == 'T' || ch == '1');
 	  }
 	  break;
 
 	case 'V':
 	  if (ch == 'V') {
-	    fscanf(*f, "%hd", &(*gattr)[jj - 1].UU.nv);
-	    if ((*gattr)[jj - 1].UU.nv >= kattr[jj - 1].UU.U86.nv)
-	      (*gattr)[jj - 1].UU.nv = 0;
+	    fscanf(*f, "%hd", &(*gattr)[jj - 1].nv);
+	    if ((*gattr)[jj - 1].nv >= kattr[jj - 1].nv)
+	      (*gattr)[jj - 1].nv = 0;
 	  }
 	  break;
 	}
@@ -18114,7 +18114,7 @@ typedef struct wirerec {
   union {
     log_hwrec *hw;
     log_vwrec *vw;
-  } UU;
+  } ;
 } wirerec;
 
 typedef wirerec wirearray[log_million];
@@ -18439,7 +18439,7 @@ Char *reason_;
 	  hw->node = n;
 	  hw->wcolr = x;
 	  wp[i].horiz = true;
-	  wp[i].UU.hw = hw;
+	  wp[i].hw = hw;
 	} else if (x1 == x2) {
 	  newvw(&vw);
 	  vw->x = x1;
@@ -18448,7 +18448,7 @@ Char *reason_;
 	  vw->node = n;
 	  vw->wcolr = x;
 	  wp[i].horiz = false;
-	  wp[i].UU.vw = vw;
+	  wp[i].vw = vw;
 	} else
 	  loadfail("Wire is not horizontal or vertical", &V);
       }
@@ -18467,14 +18467,14 @@ Char *reason_;
 	  fscanf(V.f, "%hd", &j);
 	  if (wp[j - 1].horiz) {
 	    if (s->hwire == NULL)
-	      s->hwire = wp[j - 1].UU.hw;
+	      s->hwire = wp[j - 1].hw;
 	    else
-	      s->hwire2 = wp[j - 1].UU.hw;
+	      s->hwire2 = wp[j - 1].hw;
 	  } else {
 	    if (s->vwire == NULL)
-	      s->vwire = wp[j - 1].UU.vw;
+	      s->vwire = wp[j - 1].vw;
 	    else
-	      s->vwire2 = wp[j - 1].UU.vw;
+	      s->vwire2 = wp[j - 1].vw;
 	  }
 	}
 	fscanf(V.f, "%*[^\n]");
@@ -21315,7 +21315,7 @@ Static Void initialize()
 
   if (swtab[7].used > 0)
     {
-       m_set_display_name(swtab[7].UU.s);
+       m_set_display_name(swtab[7].s);
     }
 
   tabletaddr = 0;
@@ -21396,11 +21396,11 @@ Static Void initialize()
   tracefname = (Char *)Malloc(256);
   *tracefname = '\0';
   if (swtab[3].used > 0)
-    strcpy(dumpfname, swtab[3].UU.s);
+    strcpy(dumpfname, swtab[3].s);
   if (swtab[4].used > 0)
-    strcpy(tracefname, swtab[4].UU.s);
+    strcpy(tracefname, swtab[4].s);
   else if (swtab[2].used > 0)
-    strcpy(tracefname, swtab[2].UU.s);
+    strcpy(tracefname, swtab[2].s);
   if (*tracefname != '\0')
     newci_fixfname(tracefname, "text", "");
   gg.traceflag = (swtab[2].used > 0);
@@ -21409,10 +21409,10 @@ Static Void initialize()
 
   gg.homedirname = (Char *)Malloc(256);
   if (swtab[5].used > 0) {
-    if (*swtab[5].UU.s == '\0')
+    if (*swtab[5].s == '\0')
       sethomedirname("", &V);
     else
-      sethomedirname(swtab[5].UU.s, &V);
+      sethomedirname(swtab[5].s, &V);
   } else
     sethomedirname("~/log", &V);
   cursorhide = false;
@@ -21468,7 +21468,7 @@ Static Void initialize()
   flag = false;
 
   if (swtab[0].used > 0)
-    strcpy(cnfname, swtab[0].UU.s);
+    strcpy(cnfname, swtab[0].s);
   if (*cnfname == '\0' && swtab[1].used == 0)
     strcpy(cnfname, "*");
 
@@ -21492,8 +21492,8 @@ Static Void initialize()
     }
     displaynews = false;
   }
-  if (swtab[6].used > 0 && *swtab[6].UU.s != '\0') {
-    sprintf(STR3, "TOOL %s", swtab[6].UU.s);
+  if (swtab[6].used > 0 && *swtab[6].s != '\0') {
+    sprintf(STR3, "TOOL %s", swtab[6].s);
     l2 = strlist_append(&thingstodo, STR3);
     displaynews = false;
     justonecommand = true;

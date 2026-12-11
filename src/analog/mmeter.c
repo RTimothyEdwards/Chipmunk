@@ -172,21 +172,21 @@ Analog_32_action *act;
   A_Node = (AnaExt_rec *)WITH->pin[0]->info;
   if (A_Node->refcnt == 0) {
     WITH1->NewValue = 0.0;
-    if (WITH->attr[N_Function - 1].UU.nv == Vdisplay)
+    if (WITH->attr[N_Function - 1].nv == Vdisplay)
       strcpy(WITH1->NewOutStr, WITH2->InitVsymbol);
     else
       strcpy(WITH1->NewOutStr, WITH2->InitIsymbol);
     WITH1->NewBlank = true;
     return;
   }
-  if (WITH->attr[N_Function - 1].UU.nv == Vdisplay) {
+  if (WITH->attr[N_Function - 1].nv == Vdisplay) {
     WITH1->NewValue = A_Node->now;
     if (fabs(WITH1->NewValue) < AnaVardone_Epsilon)
       (*AnaLogglobals->hook.realunit)(0.0,
-	(int)WITH->attr[N_Prec - 1].UU.U73.i1, "V", Newout);
+	(int)WITH->attr[N_Prec - 1].i1, "V", Newout);
     else
       (*AnaLogglobals->hook.realunit)(WITH1->NewValue,
-	(int)WITH->attr[N_Prec - 1].UU.U73.i1, "V", Newout);
+	(int)WITH->attr[N_Prec - 1].i1, "V", Newout);
     strcpy(WITH1->NewOutStr, Newout);
     WITH1->NewBlank = false;
     return;
@@ -196,10 +196,10 @@ Analog_32_action *act;
     WITH1->NewBlank = false;
     if (fabs(WITH1->NewValue) < 1e-15)
       (*AnaLogglobals->hook.realunit)(0.0,
-	(int)WITH->attr[N_Prec - 1].UU.U73.i1, "A", Newout);
+	(int)WITH->attr[N_Prec - 1].i1, "A", Newout);
     else
       (*AnaLogglobals->hook.realunit)(WITH1->NewValue,
-	(int)WITH->attr[N_Prec - 1].UU.U73.i1, "A", Newout);
+	(int)WITH->attr[N_Prec - 1].i1, "A", Newout);
     strcpy(WITH1->NewOutStr, Newout);
     return;
   }
@@ -229,13 +229,13 @@ Analog_32_action *act;
   if (Intptr->NewBlank)
     WITH2->blnk = true;
   else {
-    WITH2->UU.r = Intptr->NewValue;
+    WITH2->r = Intptr->NewValue;
     WITH2->blnk = false;
   }
   WITH2 = &WITH->attr[N_Format - 1];
   if (!Intptr->OldValid)
-    strcpy(Intptr->OldOutStr, WITH2->UU.c);
-  strcpy(WITH2->UU.c, Intptr->NewOutStr);
+    strcpy(Intptr->OldOutStr, WITH2->c);
+  strcpy(WITH2->c, Intptr->NewOutStr);
   WITH2->changed = true;
 }  /*Update_Mmeter*/
 
@@ -269,7 +269,7 @@ Analog_32_action *act;
     m_drawstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
   else
     m_rightstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
-  if (WITH->attr[N_Function - 1].UU.nv == Vdisplay)
+  if (WITH->attr[N_Function - 1].nv == Vdisplay)
     m_color((long)AnaColormap.C_Vmeter);
   else
     m_color((long)AnaColormap.C_Imeter);
@@ -294,7 +294,7 @@ Analog_32_action *act;
   log_grec *WITH;
   long FORLIM;
 
-  if (act->inst->attr[N_Function - 1].UU.nv != 1)   /*If a current meter*/
+  if (act->inst->attr[N_Function - 1].nv != 1)   /*If a current meter*/
     return;
   WITH = act->inst;
   Mx = WITH->pinpos[0].x;
@@ -350,7 +350,7 @@ Analog_32_action *act;
   (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
   if (WITH1->Valid) {
     WITH1->Valid = false;
-    if (strcmp(WITH1->OldOutStr, WITH->attr[N_Format - 1].UU.c)) {
+    if (strcmp(WITH1->OldOutStr, WITH->attr[N_Format - 1].c)) {
       m_color((long)AnaLogglobals->color.backgr);
       if (Left)
 	m_drawstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
@@ -358,14 +358,14 @@ Analog_32_action *act;
 	m_rightstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
     }
   }
-  if (WITH->attr[N_Function - 1].UU.nv == Vdisplay)
+  if (WITH->attr[N_Function - 1].nv == Vdisplay)
     m_color((long)AnaColormap.C_Vmeter);
   else
     m_color((long)AnaColormap.C_Imeter);
   if (Left)
-    m_drawstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].UU.c);
+    m_drawstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
   else
-    m_rightstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].UU.c);
+    m_rightstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
   (*AnaLogglobals->hook.unhidecursor)();
 }  /*Refresh_Mmeter*/
 
@@ -411,9 +411,9 @@ Analog_32_action *act;
       m_rightstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
   } else {
     if (Left)
-      m_drawstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].UU.c);
+      m_drawstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
     else
-      m_rightstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].UU.c);
+      m_rightstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
   }
   (*AnaLogglobals->hook.unhidecursor)();
 }  /*Erase_Mmeter*/
@@ -530,25 +530,25 @@ Analog_32_action *act;
     if (!WITH->ok || WITH->inst->attr[N_Present - 1].blnk)
       return;
     WITH2 = WITH->inst;
-    Lastval = WITH2->attr[N_Present - 1].UU.r;
-    if (WITH2->attr[N_Function - 1].UU.nv == 0) {
+    Lastval = WITH2->attr[N_Present - 1].r;
+    if (WITH2->attr[N_Function - 1].nv == 0) {
       if (fabs(Lastval) < AnaVardone_Epsilon)
 	{ Lastval = 0.0; }
       (*AnaLogglobals->hook.realunit)(Lastval,
-      (int)WITH2->attr[N_Prec - 1].UU.U73.i1, "V", Newout);
+      (int)WITH2->attr[N_Prec - 1].i1, "V", Newout);
     } else {
       if (fabs(Lastval) < 1e-15)
 	{ Lastval = 0.0; }
       (*AnaLogglobals->hook.realunit)(Lastval,
-      (int)WITH2->attr[N_Prec - 1].UU.U73.i1, "A", Newout);
+      (int)WITH2->attr[N_Prec - 1].i1, "A", Newout);
     }
     if (Intptr->Valid) {
       Intptr->Valid = false;
       strcpy(Oldout, Intptr->OldOutStr);
     } else
-      strcpy(Oldout, WITH2->attr[N_Format - 1].UU.c);
+      strcpy(Oldout, WITH2->attr[N_Format - 1].c);
     WITH3 = &WITH2->attr[N_Format - 1];
-    strcpy(WITH3->UU.c, Newout);
+    strcpy(WITH3->c, Newout);
     WITH3->changed = true;
     if (!AnaGate_On_Display(WITH->inst))
       return;
@@ -560,7 +560,7 @@ Analog_32_action *act;
       m_drawstr((long)tx, (long)ty, NULL, Oldout);
     else
       m_rightstr((long)tx, (long)ty, NULL, Oldout);
-    if (WITH2->attr[N_Function - 1].UU.nv == Vdisplay)
+    if (WITH2->attr[N_Function - 1].nv == Vdisplay)
       m_color((long)AnaColormap.C_Vmeter);
     else
       m_color((long)AnaColormap.C_Imeter);
@@ -578,9 +578,9 @@ Analog_32_action *act;
     Intptr->Valid = false;
     strcpy(Oldout, Intptr->OldOutStr);
   } else
-    strcpy(Oldout, WITH2->attr[N_Format - 1].UU.c);
+    strcpy(Oldout, WITH2->attr[N_Format - 1].c);
   WITH3 = &WITH2->attr[N_Format - 1];
-  strcpy(WITH3->UU.c, WITH1->InitVsymbol);
+  strcpy(WITH3->c, WITH1->InitVsymbol);
   WITH3->changed = true;
   WITH3 = &WITH2->attr[N_Present - 1];
   WITH3->blnk = true;
@@ -595,14 +595,14 @@ Analog_32_action *act;
     m_drawstr((long)tx, (long)ty, NULL, Oldout);
   else
     m_rightstr((long)tx, (long)ty, NULL, Oldout);
-  if (WITH2->attr[N_Function - 1].UU.nv == Vdisplay)
+  if (WITH2->attr[N_Function - 1].nv == Vdisplay)
     m_color((long)AnaColormap.C_Vmeter);
   else
     m_color((long)AnaColormap.C_Imeter);
   if (Left)
-    m_drawstr((long)tx, (long)ty, NULL, WITH2->attr[N_Format - 1].UU.c);
+    m_drawstr((long)tx, (long)ty, NULL, WITH2->attr[N_Format - 1].c);
   else
-    m_rightstr((long)tx, (long)ty, NULL, WITH2->attr[N_Format - 1].UU.c);
+    m_rightstr((long)tx, (long)ty, NULL, WITH2->attr[N_Format - 1].c);
   (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -635,7 +635,7 @@ Analog_32_action *act;
       Intptr->Valid = false;
       strcpy(Oldout, Intptr->OldOutStr);
     } else
-      strcpy(Oldout, WITH->attr[N_Format - 1].UU.c);
+      strcpy(Oldout, WITH->attr[N_Format - 1].c);
     (*AnaLogglobals->hook.hidecursor)();
     Mmeter_Locate((long)WITH->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
@@ -646,15 +646,15 @@ Analog_32_action *act;
       m_rightstr((long)tx, (long)ty, NULL, Oldout);
   }
   WITH2 = &WITH->attr[N_Format - 1];
-  strcpy(WITH2->UU.c, WITH1->InitVsymbol);
+  strcpy(WITH2->c, WITH1->InitVsymbol);
   WITH2->changed = true;
   WITH2 = &WITH->attr[N_Present - 1];
   WITH2->blnk = true;
   WITH2->changed = true;
   if (act->page != AnaLogglobals->showpage)
     return;
-  strcpy(Oldout, WITH->attr[N_Format - 1].UU.c);
-  if (WITH->attr[N_Function - 1].UU.nv == Vdisplay)
+  strcpy(Oldout, WITH->attr[N_Format - 1].c);
+  if (WITH->attr[N_Function - 1].nv == Vdisplay)
     m_color((long)AnaColormap.C_Vmeter);
   else
     m_color((long)AnaColormap.C_Imeter);
@@ -693,7 +693,7 @@ Analog_32_action *act;
     Intptr->Valid = false;
     strcpy(Oldout, Intptr->OldOutStr);
   } else
-    strcpy(Oldout, WITH->attr[N_Format - 1].UU.c);
+    strcpy(Oldout, WITH->attr[N_Format - 1].c);
   (*AnaLogglobals->hook.hidecursor)();
   Mmeter_Locate((long)WITH->rot, &tx, &ty, &Left);
   (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
@@ -704,7 +704,7 @@ Analog_32_action *act;
     m_rightstr((long)tx, (long)ty, NULL, Oldout);
   (*AnaLogglobals->hook.unhidecursor)();
   WITH2 = &WITH->attr[N_Format - 1];
-  strcpy(WITH2->UU.c, WITH1->InitVsymbol);
+  strcpy(WITH2->c, WITH1->InitVsymbol);
   WITH2->changed = true;
   WITH2 = &WITH->attr[N_Present - 1];
   WITH2->blnk = true;
@@ -725,13 +725,13 @@ Analog_32_action *act;
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICMmeter *)Cellptr->Ainfo;
   WITH = act->inst;
-  strcpy(WITH->attr[N_Format - 1].UU.c, ICptr->InitVsymbol);
+  strcpy(WITH->attr[N_Format - 1].c, ICptr->InitVsymbol);
   WITH->attr[N_Format - 1].blnk = false;
   WITH->attr[N_Format - 1].changed = true;
-  WITH->attr[N_Prec - 1].UU.U73.i1 = ICptr->Initprec;
+  WITH->attr[N_Prec - 1].i1 = ICptr->Initprec;
   WITH->attr[N_Prec - 1].blnk = false;
   WITH->attr[N_Prec - 1].changed = true;
-  WITH->attr[N_Function - 1].UU.nv = 0;
+  WITH->attr[N_Function - 1].nv = 0;
   WITH->attr[N_Function - 1].blnk = false;
   WITH->attr[N_Function - 1].changed = true;
   NewIV = (Imeterrec *)Malloc(sizeof(Imeterrec));

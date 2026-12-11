@@ -179,10 +179,10 @@ Analog_32_action *act;
     WITH1->NewBlank = false;
     if (fabs(WITH1->NewValue) < 1e-15)
       (*AnaLogglobals->hook.realunit)(0.0,
-	(int)WITH->attr[N_Prec - 1].UU.U73.i1, "A", WITH1->NewOutStr);
+	(int)WITH->attr[N_Prec - 1].i1, "A", WITH1->NewOutStr);
     else
       (*AnaLogglobals->hook.realunit)(WITH1->NewValue,
-	(int)WITH->attr[N_Prec - 1].UU.U73.i1, "A", WITH1->NewOutStr);
+	(int)WITH->attr[N_Prec - 1].i1, "A", WITH1->NewOutStr);
     Inode = (AnaExt_rec *)act->inst->pin[1]->info;
     Inode->now += WITH1->NewValue;
     return;
@@ -213,13 +213,13 @@ Analog_32_action *act;
   if (Intptr->NewBlank)
     WITH2->blnk = true;
   else {
-    WITH2->UU.r = Intptr->NewValue;
+    WITH2->r = Intptr->NewValue;
     WITH2->blnk = false;
   }
   WITH2 = &WITH->attr[N_Format - 1];
   if (!Intptr->OldValid)
-    strcpy(Intptr->OldOutStr, WITH2->UU.c);
-  strcpy(WITH2->UU.c, Intptr->NewOutStr);
+    strcpy(Intptr->OldOutStr, WITH2->c);
+  strcpy(WITH2->c, Intptr->NewOutStr);
   WITH2->changed = true;
 }  /*Update_Iscope*/
 
@@ -332,7 +332,7 @@ Analog_32_action *act;
   (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
   if (WITH1->Valid) {
     WITH1->Valid = false;
-    if (strcmp(WITH1->OldOutStr, WITH->attr[N_Format - 1].UU.c)) {
+    if (strcmp(WITH1->OldOutStr, WITH->attr[N_Format - 1].c)) {
       m_color((long)AnaLogglobals->color.backgr);
       if (Left)
 	m_drawstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
@@ -342,9 +342,9 @@ Analog_32_action *act;
   }
   m_color((long)AnaColormap.C_Imeter);
   if (Left)
-    m_drawstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].UU.c);
+    m_drawstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
   else
-    m_rightstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].UU.c);
+    m_rightstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
   (*AnaLogglobals->hook.unhidecursor)();
 }  /*Refresh_Iscope*/
 
@@ -390,9 +390,9 @@ Analog_32_action *act;
       m_rightstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
   } else {
     if (Left)
-      m_drawstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].UU.c);
+      m_drawstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
     else
-      m_rightstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].UU.c);
+      m_rightstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
   }
   (*AnaLogglobals->hook.unhidecursor)();
 }  /*Erase_Iscope*/
@@ -511,18 +511,18 @@ Analog_32_action *act;
   if (!WITH->ok || WITH->inst->attr[N_Present - 1].blnk)
     return;
   WITH2 = WITH->inst;
-  Lastval = WITH2->attr[N_Present - 1].UU.r;
+  Lastval = WITH2->attr[N_Present - 1].r;
   if (fabs(Lastval) < 1e-15)
     Lastval = 0.0;
   (*AnaLogglobals->hook.realunit)(Lastval,
-    (int)WITH2->attr[N_Prec - 1].UU.U73.i1, "A", Newout);
+    (int)WITH2->attr[N_Prec - 1].i1, "A", Newout);
   if (Intptr->Valid) {
     Intptr->Valid = false;
     strcpy(Oldout, Intptr->OldOutStr);
   } else
-    strcpy(Oldout, WITH2->attr[N_Format - 1].UU.c);
+    strcpy(Oldout, WITH2->attr[N_Format - 1].c);
   WITH3 = &WITH2->attr[N_Format - 1];
-  strcpy(WITH3->UU.c, Newout);
+  strcpy(WITH3->c, Newout);
   WITH3->changed = true;
   if (!AnaGate_On_Display(WITH->inst))
     return;
@@ -571,7 +571,7 @@ Analog_32_action *act;
       Intptr->Valid = false;
       strcpy(Oldout, Intptr->OldOutStr);
     } else
-      strcpy(Oldout, WITH->attr[N_Format - 1].UU.c);
+      strcpy(Oldout, WITH->attr[N_Format - 1].c);
     (*AnaLogglobals->hook.hidecursor)();
     Iscope_Locate((long)WITH->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
@@ -582,14 +582,14 @@ Analog_32_action *act;
       m_rightstr((long)tx, (long)ty, NULL, Oldout);
   }
   WITH2 = &WITH->attr[N_Format - 1];
-  strcpy(WITH2->UU.c, WITH1->InitVsymbol);
+  strcpy(WITH2->c, WITH1->InitVsymbol);
   WITH2->changed = true;
   WITH2 = &WITH->attr[N_Present - 1];
   WITH2->blnk = true;
   WITH2->changed = true;
   if (act->page != AnaLogglobals->showpage)
     return;
-  strcpy(Oldout, WITH->attr[N_Format - 1].UU.c);
+  strcpy(Oldout, WITH->attr[N_Format - 1].c);
   m_color((long)AnaColormap.C_Imeter);
   if (Left)
     m_drawstr((long)tx, (long)ty, NULL, Oldout);
@@ -626,7 +626,7 @@ Analog_32_action *act;
     Intptr->Valid = false;
     strcpy(Oldout, Intptr->OldOutStr);
   } else
-    strcpy(Oldout, WITH->attr[N_Format - 1].UU.c);
+    strcpy(Oldout, WITH->attr[N_Format - 1].c);
   (*AnaLogglobals->hook.hidecursor)();
   Iscope_Locate((long)WITH->rot, &tx, &ty, &Left);
   (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
@@ -637,7 +637,7 @@ Analog_32_action *act;
     m_rightstr((long)tx, (long)ty, NULL, Oldout);
   (*AnaLogglobals->hook.unhidecursor)();
   WITH2 = &WITH->attr[N_Format - 1];
-  strcpy(WITH2->UU.c, WITH1->InitVsymbol);
+  strcpy(WITH2->c, WITH1->InitVsymbol);
   WITH2->changed = true;
   WITH2 = &WITH->attr[N_Present - 1];
   WITH2->blnk = true;
@@ -658,10 +658,10 @@ Analog_32_action *act;
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICIscope *)Cellptr->Ainfo;
   WITH = act->inst;
-  strcpy(WITH->attr[N_Format - 1].UU.c, ICptr->InitVsymbol);
+  strcpy(WITH->attr[N_Format - 1].c, ICptr->InitVsymbol);
   WITH->attr[N_Format - 1].blnk = false;
   WITH->attr[N_Format - 1].changed = true;
-  WITH->attr[N_Prec - 1].UU.U73.i1 = ICptr->Initprec;
+  WITH->attr[N_Prec - 1].i1 = ICptr->Initprec;
   WITH->attr[N_Prec - 1].blnk = false;
   WITH->attr[N_Prec - 1].changed = true;
   NewIV = (Imeterrec *)Malloc(sizeof(Imeterrec));

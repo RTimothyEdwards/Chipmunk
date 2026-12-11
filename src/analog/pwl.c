@@ -661,15 +661,15 @@ long Attrnum;
   switch (Attrnum)
   {
     case N_DataFile:
-      if (strcmp (Inst->attr[N_DataFile - 1].UU.c, D_NoDataFile))
+      if (strcmp (Inst->attr[N_DataFile - 1].c, D_NoDataFile))
       {
-        datafile = fopen (Inst->attr[N_DataFile - 1].UU.c, "r");
+        datafile = fopen (Inst->attr[N_DataFile - 1].c, "r");
         if (!datafile || !CheckPWLFile (datafile) ||
             Inst->attr[Attrnum - 1].blnk)
           Result = false;
         else
-	  LoadPWLVar (PWLVar, Inst->attr[N_DataFile - 1].UU.c,
-			      Inst->attr[N_Radius - 1].UU.r);
+	  LoadPWLVar (PWLVar, Inst->attr[N_DataFile - 1].c,
+			      Inst->attr[N_Radius - 1].r);
         if (datafile) fclose (datafile);
       }
       else
@@ -678,11 +678,11 @@ long Attrnum;
       break;
 
     case N_Radius:
-      if (Inst->attr[N_Radius - 1].UU.r <= 0 || Inst->attr[N_Radius - 1].blnk)
+      if (Inst->attr[N_Radius - 1].r <= 0 || Inst->attr[N_Radius - 1].blnk)
         Result = false;
       else
-	LoadPWLVar (PWLVar, Inst->attr[N_DataFile - 1].UU.c, 
-                            Inst->attr[N_Radius - 1].UU.r);
+	LoadPWLVar (PWLVar, Inst->attr[N_DataFile - 1].c, 
+                            Inst->attr[N_Radius - 1].r);
       break;
   }
 
@@ -736,8 +736,8 @@ Analog_32_action *act;
   AnaCapInit(act->inst);
   WITH = act->inst;
 
-  strcpy (WITH->attr[N_DataFile - 1].UU.c, ICptr->ICDataFile);
-  WITH->attr[N_Radius - 1].UU.r = ICptr->ICRadius;
+  strcpy (WITH->attr[N_DataFile - 1].c, ICptr->ICDataFile);
+  WITH->attr[N_Radius - 1].r = ICptr->ICRadius;
 
   for (Index = 0; Index <= Cstart - 2; Index++)
   {
@@ -787,8 +787,8 @@ Analog_32_action *act;
   PWLVar = (PWLConst *)A_Gate->InstVar;
   WITH1 = act->inst;
 
-  LoadPWLVar (PWLVar, WITH1->attr[N_DataFile - 1].UU.c,
-                      WITH1->attr[N_Radius - 1].UU.r);
+  LoadPWLVar (PWLVar, WITH1->attr[N_DataFile - 1].c,
+                      WITH1->attr[N_Radius - 1].r);
 }
 
 

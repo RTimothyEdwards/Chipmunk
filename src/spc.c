@@ -1435,7 +1435,7 @@ struct LOC_dologspc *LINK;
 	else if (t->strength < 0) {
 	  if (-t->strength <= g->kind->numattrs &&
 	      g->kind->attr[-t->strength - 1].dtype == 'I')
-	    i = g->attr[-t->strength - 1].UU.U73.i1;
+	    i = g->attr[-t->strength - 1].i1;
 	}
 	switch (tolower(t->kind))
 	{
@@ -1459,42 +1459,42 @@ struct LOC_dologspc *LINK;
 	        switch (g->kind->attr[attrCount].dtype) {
 		  case 'I':
 		      fprintf (LINK->outf,
-		        " %d", g->attr[attrCount].UU.U73.i1);
+		        " %d", g->attr[attrCount].i1);
 		    break;
 		  case 'H':
 		    fprintf (LINK->outf,
-		      " %x", g->attr[attrCount].UU.U73.i1);
+		      " %x", g->attr[attrCount].i1);
 		    break;
 		  case 'R':
 		  case 'U':
 		  case 'F':
 		    fprintf (LINK->outf,
-		      " %g", g->attr[attrCount].UU.r);
+		      " %g", g->attr[attrCount].r);
 		    break;
 		  case 'C':
 		    fprintf (LINK->outf,
-		      " %s", g->attr[attrCount].UU.c);
+		      " %s", g->attr[attrCount].c);
 		    break;
 		  case 'A':
 		    fprintf (LINK->outf,
-		      " %s", g->kind->attr[attrCount].UU.sp);
+		      " %s", g->kind->attr[attrCount].sp);
 		    break;
 		  case 'B':
 		    if (g->kind->attr[attrCount].prec == 2)
 		      fprintf (LINK->outf, " %s",
-			g->kind->attr[attrCount].UU.b ? "True" : "False");
+			g->kind->attr[attrCount].b ? "True" : "False");
 		    else
 		      fprintf (LINK->outf,
-		        " %s", g->kind->attr[attrCount].UU.b ? "Yes" : "No");
+		        " %s", g->kind->attr[attrCount].b ? "Yes" : "No");
 		    break;
 		  case 'V':
 		    strCount = 0;
 		    na_slr =
-		      g->kind->attr[attrCount].UU.U86.v;  /* na_strlistrec */
+		      g->kind->attr[attrCount].v;  /* na_strlistrec */
 		    strcpy (STR1, "");
 		    while (na_slr) {
-		      if (strCount == g->kind->attr[attrCount].UU.U86.nv) {
-		        strcpy (STR1, g->kind->attr[attrCount].UU.U86.v->s);
+		      if (strCount == g->kind->attr[attrCount].nv) {
+		        strcpy (STR1, g->kind->attr[attrCount].v->s);
 		        break;
 		      }
 		      na_slr = na_slr->next;
@@ -1559,7 +1559,7 @@ struct LOC_dologspc *LINK;
 	      nBulk);				/* n-bulk */
 	    m_ctr ++;
 	    fprintf (LINK->outf, "L=%gUM W=%gUM\n",
-              default_L, g->attr[N_Ratio - 1].UU.r * default_L);
+              default_L, g->attr[N_Ratio - 1].r * default_L);
 	    break;
 	  case 'j':	/* 3-pin PFET7T */
 	    fprintf (LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
@@ -1569,7 +1569,7 @@ struct LOC_dologspc *LINK;
 	      nBulk);				/* n-bulk */
 	    m_ctr ++;
 	    fprintf (LINK->outf, "L=%gUM W=%gUM\n",
-              lambda*g->attr[10].UU.r, lambda*g->attr[9].UU.r);
+              lambda*g->attr[10].r, lambda*g->attr[9].r);
 	    break;
 	  case 'n':	/* 3-pin NFET with implicit 4th pin and geometry */
 	    fprintf (LINK->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr, 
@@ -1579,7 +1579,7 @@ struct LOC_dologspc *LINK;
 	      pBulk);				/* p-bulk */
             m_ctr ++;
 	    fprintf (LINK->outf, "L=%gUM W=%gUM\n",
-	      default_L, g->attr[N_Ratio - 1].UU.r * default_L);
+	      default_L, g->attr[N_Ratio - 1].r * default_L);
 	    break;
 	  case 'i':	/* 3-pin NFET7T */
 	    fprintf (LINK->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr, 
@@ -1589,10 +1589,10 @@ struct LOC_dologspc *LINK;
 	      pBulk);				/* p-bulk */
             m_ctr ++;
 	    fprintf (LINK->outf, "L=%gUM W=%gUM\n",
-	      lambda*g->attr[10].UU.r, lambda*g->attr[9].UU.r);
+	      lambda*g->attr[10].r, lambda*g->attr[9].r);
 	    break;
 	  case 'x':	/* 4-pin NFET with explicit geometry (NSPC1) */
-	    for (split = 1; split <= (long) g->attr[N_Number - 1].UU.r;
+	    for (split = 1; split <= (long) g->attr[N_Number - 1].r;
 		 split++)
 	    {
 	      fprintf (LINK->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr,
@@ -1602,8 +1602,8 @@ struct LOC_dologspc *LINK;
                 (Char *)g->pin[3]->temp);         /* p-bulk */
 	      m_ctr ++;
               fprintf (LINK->outf, "L=%gUM W=%gUM\n",
-                g->attr[N_L - 1].UU.r,
-                g->attr[N_W - 1].UU.r / g->attr[N_Number - 1].UU.r);
+                g->attr[N_L - 1].r,
+                g->attr[N_W - 1].r / g->attr[N_Number - 1].r);
 	    }
             break;
 	  case 'k':	/* 4-pin NFET7F */
@@ -1614,10 +1614,10 @@ struct LOC_dologspc *LINK;
                 (Char *)g->pin[3]->temp);         /* p-bulk */
 	      m_ctr ++;
               fprintf (LINK->outf, "L=%gUM W=%gUM\n",
-                lambda*g->attr[13].UU.r, lambda*g->attr[12].UU.r);
+                lambda*g->attr[13].r, lambda*g->attr[12].r);
             break;
 	  case 'y':	/* 4-pin PFET with explicit geometry (PSPC1) */
-	    for (split = 1; split <= (long) g->attr[N_Number - 1].UU.r;
+	    for (split = 1; split <= (long) g->attr[N_Number - 1].r;
 		 split++)
             {
 	      fprintf (LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
@@ -1627,8 +1627,8 @@ struct LOC_dologspc *LINK;
                 (Char *)g->pin[3]->temp);         /* n-bulk */
               m_ctr ++;
 	      fprintf (LINK->outf, "L=%gUM W=%gUM\n",
-                g->attr[N_L - 1].UU.r,
-                g->attr[N_W - 1].UU.r / g->attr[N_Number - 1].UU.r);
+                g->attr[N_L - 1].r,
+                g->attr[N_W - 1].r / g->attr[N_Number - 1].r);
 	    }
             break;
 	  case 'l':	/* 4-pin PFET7F */
@@ -1639,7 +1639,7 @@ struct LOC_dologspc *LINK;
                 (Char *)g->pin[3]->temp);         /* n-bulk */
               m_ctr ++;
 	      fprintf (LINK->outf, "L=%gUM W=%gUM\n",
-                lambda*g->attr[13].UU.r, lambda*g->attr[12].UU.r);
+                lambda*g->attr[13].r, lambda*g->attr[12].r);
             break;
 	  case 'z':	/* 4-pin PFET with implicit geometry */
 	    fprintf (LINK->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
@@ -1649,30 +1649,30 @@ struct LOC_dologspc *LINK;
               (Char *)g->pin[3]->temp);         /* n-bulk */
             m_ctr ++;
             fprintf (LINK->outf, "L=%gUM W=%gUM\n",
-              default_L, g->attr[N_Ratio_6 - 1].UU.r * default_L);
+              default_L, g->attr[N_Ratio_6 - 1].r * default_L);
             break;
 	  case 'r':	/* 2-pin floating resistor */
 	    fprintf (LINK->outf, "R%ld %s %s %g\n", r_ctr,
 	      (Char *)g->pin[0]->temp,
 	      (Char *)g->pin[1]->temp,
-	      g->attr[N_Res - 1].UU.r);
+	      g->attr[N_Res - 1].r);
 	    r_ctr ++;
 	    break;
 	  case 'c':	/* 2-pin floating capacitor */
             fprintf (LINK->outf, "C%ld %s %s %g\n", c_ctr,
               (Char *)g->pin[0]->temp,
               (Char *)g->pin[1]->temp,
-              g->attr[N_Cap - 1].UU.r);
+              g->attr[N_Cap - 1].r);
 	    c_ctr ++;
             break;
 	  case 'h':	/* 2-pin differential current source */
-	    switch (g->attr[N_Type - 1].UU.nv)
+	    switch (g->attr[N_Type - 1].nv)
             {
               case 0:   /* dc mode */
                 fprintf (LINK->outf, "I%ld %s %s %g\n", i_ctr,
                   (Char *)g->pin[0]->temp,
                   (Char *)g->pin[1]->temp,
-                  g->attr[N_Dc - 1].UU.r);
+                  g->attr[N_Dc - 1].r);
                 i_ctr ++;
                 break;
               case 1:
@@ -1680,13 +1680,13 @@ struct LOC_dologspc *LINK;
                   "I%ld %s %s PULSE (%g %g %g %g %g %g %g)\n", i_ctr,
                   (Char *)g->pin[0]->temp,
                   (Char *)g->pin[1]->temp,
-                  g->attr[N_pIinit - 1].UU.r,
-                  g->attr[N_pIpulse - 1].UU.r,
-                  g->attr[N_pDelay - 1].UU.r,
-                  g->attr[N_pRise - 1].UU.r,
-                  g->attr[N_pFall - 1].UU.r,
-                  g->attr[N_pWidth - 1].UU.r,
-                  g->attr[N_pPeriod - 1].UU.r);
+                  g->attr[N_pIinit - 1].r,
+                  g->attr[N_pIpulse - 1].r,
+                  g->attr[N_pDelay - 1].r,
+                  g->attr[N_pRise - 1].r,
+                  g->attr[N_pFall - 1].r,
+                  g->attr[N_pWidth - 1].r,
+                  g->attr[N_pPeriod - 1].r);
                 i_ctr ++;
                 break;
               case 2:
@@ -1694,28 +1694,28 @@ struct LOC_dologspc *LINK;
                   "I%ld %s %s SIN (%g %g %g %g 0.0 %g)\n", i_ctr,
                   (Char *)g->pin[0]->temp,
                   (Char *)g->pin[1]->temp,
-                  g->attr[N_sOffset - 1].UU.r,
-                  g->attr[N_sAmp - 1].UU.r,
-                  g->attr[N_sFreq - 1].UU.r,
-                  g->attr[N_sDelay - 1].UU.r,
-                  g->attr[N_sPhase - 1].UU.r);
+                  g->attr[N_sOffset - 1].r,
+                  g->attr[N_sAmp - 1].r,
+                  g->attr[N_sFreq - 1].r,
+                  g->attr[N_sDelay - 1].r,
+                  g->attr[N_sPhase - 1].r);
                 i_ctr ++;
                 break;
             }
 	    break;
 	  case 'v':	/* 2-pin differential voltage source */
-	    switch (g->attr[N_Type - 1].UU.nv)
+	    switch (g->attr[N_Type - 1].nv)
             {
               case 0:   /* dc mode */
                 fprintf (LINK->outf, "R%ld %s vNode%ld %g\n",
                   r_ctr,
                   (Char *)g->pin[0]->temp,
                   v_ctr,
-                  g->attr[N_VRes - 1].UU.r);
+                  g->attr[N_VRes - 1].r);
                 fprintf (LINK->outf, "V%ld vNode%ld %s %g\n", v_ctr,
                   v_ctr,
                   (Char *)g->pin[1]->temp,
-                  g->attr[N_Dc - 1].UU.r);
+                  g->attr[N_Dc - 1].r);
                 r_ctr ++;
                 v_ctr ++;
                 break;
@@ -1724,18 +1724,18 @@ struct LOC_dologspc *LINK;
                   r_ctr,
                   (Char *)g->pin[0]->temp,
                   v_ctr,
-                  g->attr[N_VRes - 1].UU.r);
+                  g->attr[N_VRes - 1].r);
                 fprintf(LINK->outf,
                   "V%ld vNode%ld %s PULSE (%g %g %g %g %g %g %g)\n", v_ctr,
                   v_ctr,
                   (Char *)g->pin[1]->temp,
-                  g->attr[N_pVinit - 1].UU.r,
-                  g->attr[N_pVpulse - 1].UU.r,
-                  g->attr[N_pDelay - 1].UU.r,
-                  g->attr[N_pRise - 1].UU.r,
-                  g->attr[N_pFall - 1].UU.r,
-                  g->attr[N_pWidth - 1].UU.r,
-                  g->attr[N_pPeriod - 1].UU.r);
+                  g->attr[N_pVinit - 1].r,
+                  g->attr[N_pVpulse - 1].r,
+                  g->attr[N_pDelay - 1].r,
+                  g->attr[N_pRise - 1].r,
+                  g->attr[N_pFall - 1].r,
+                  g->attr[N_pWidth - 1].r,
+                  g->attr[N_pPeriod - 1].r);
                 v_ctr ++;
                 r_ctr ++;
                 break;
@@ -1744,16 +1744,16 @@ struct LOC_dologspc *LINK;
                   r_ctr,
                   (Char *)g->pin[0]->temp,
                   v_ctr,
-                  g->attr[N_VRes - 1].UU.r);
+                  g->attr[N_VRes - 1].r);
                 fprintf (LINK->outf,
                   "V%ld vNode%ld %s SIN (%g %g %g %g 0.0 %g)\n", v_ctr,
                   v_ctr,
                   (Char *)g->pin[1]->temp,
-                  g->attr[N_sOffset - 1].UU.r,
-                  g->attr[N_sAmp - 1].UU.r,
-                  g->attr[N_sFreq - 1].UU.r,
-                  g->attr[N_sDelay - 1].UU.r,
-                  g->attr[N_sPhase - 1].UU.r);
+                  g->attr[N_sOffset - 1].r,
+                  g->attr[N_sAmp - 1].r,
+                  g->attr[N_sFreq - 1].r,
+                  g->attr[N_sDelay - 1].r,
+                  g->attr[N_sPhase - 1].r);
                 v_ctr ++;
                 r_ctr ++;
                 break;

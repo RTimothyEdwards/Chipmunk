@@ -35,7 +35,7 @@ typedef struct newci_parserec {
 	Char *s;
 	_PROCEDURE p;
 	_PROCEDURE p1;
-    } UU;
+    } ;
 } newci_parserec;
 
 typedef newci_parserec newci_parsetab[1000000L];

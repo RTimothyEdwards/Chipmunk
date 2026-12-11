@@ -233,9 +233,9 @@ Analog_32_action *act;
   dI3dV1 = -dIedB;
   dI3dV2 = -dIedC;
   dI3dV3 = -dIedE;
-  if (WITH->attr[N_Cbc - 1].UU.r != 0) {   /*C base-collector*/
+  if (WITH->attr[N_Cbc - 1].r != 0) {   /*C base-collector*/
     if (AnaChangedDt)
-      Npn2Var->TauCbc = WITH->attr[N_Cbc - 1].UU.r / AnaDt;
+      Npn2Var->TauCbc = WITH->attr[N_Cbc - 1].r / AnaDt;
     Icap = Npn2Var->TauCbc * (VMem1 - VMem2 - Vbc);   /*4*/
     MinI2 -= Icap;
     dI2dV1 -= Npn2Var->TauCbc;
@@ -245,9 +245,9 @@ Analog_32_action *act;
     dI1dV2 -= Npn2Var->TauCbc;
   }
   /*3*/
-  if (WITH->attr[N_Cbe - 1].UU.r != 0) {   /*C base-emitter*/
+  if (WITH->attr[N_Cbe - 1].r != 0) {   /*C base-emitter*/
     if (AnaChangedDt)
-      Npn2Var->TauCbe = WITH->attr[N_Cbe - 1].UU.r / AnaDt;
+      Npn2Var->TauCbe = WITH->attr[N_Cbe - 1].r / AnaDt;
     Icap = Npn2Var->TauCbe * (VMem1 - VMem3 - Vbe);
     MinI3 -= Icap;
     dI3dV1 -= Npn2Var->TauCbe;
@@ -328,9 +328,9 @@ Analog_32_action *act;
 
   case 1:
     WITH = act->inst;
-    if (WITH->attr[N_Cbc - 1].UU.r != 0)   /*C base-collector*/
+    if (WITH->attr[N_Cbc - 1].r != 0)   /*C base-collector*/
       act->Iin = NPN2Var->TauCbc * (VPin1 - VPin2 - VMem1 + VMem2) + act->Iin;
-    if (WITH->attr[N_Cbe - 1].UU.r != 0)   /*C base-emitter*/
+    if (WITH->attr[N_Cbe - 1].r != 0)   /*C base-emitter*/
       act->Iin = NPN2Var->TauCbe * (VPin1 - VPin3 - VMem1 + VMem3) + act->Iin;
 
     Vbe = VPin1 - VPin3;
@@ -354,7 +354,7 @@ Analog_32_action *act;
 
   case 2:
     WITH = act->inst;
-    if (WITH->attr[N_Cbc - 1].UU.r != 0)
+    if (WITH->attr[N_Cbc - 1].r != 0)
       act->Iin = NPN2Var->TauCbc * (VPin2 - VPin1 - VMem2 + VMem1) + act->Iin;
 
     Vbe = VPin1 - VPin3;
@@ -379,7 +379,7 @@ Analog_32_action *act;
 
   case 3:
     WITH = act->inst;
-    if (WITH->attr[N_Cbe - 1].UU.r != 0)
+    if (WITH->attr[N_Cbe - 1].r != 0)
       act->Iin = NPN2Var->TauCbe * (VPin3 - VPin1 - VMem3 + VMem1) + act->Iin;
 
     Vbe = VPin1 - VPin3;
@@ -576,93 +576,93 @@ long Attrnum;
   switch (Attrnum) {
 
   case N_betaF:
-    if (Inst->attr[Attrnum - 1].UU.r < 1e-10 ||
-	Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].UU.r > 1e10)
+    if (Inst->attr[Attrnum - 1].r < 1e-10 ||
+	Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].r > 1e10)
       Result = false;
     else {
-      NPN2Var->betaF = Inst->attr[N_betaF - 1].UU.r;
+      NPN2Var->betaF = Inst->attr[N_betaF - 1].r;
       MAKE_ICEO(NPN2Var);
       MAKE_IECO(NPN2Var);
       NPN2Var->For1 = NPN2Var->ICEO *
-	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
+	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
       NPN2Var->R1 = NPN2Var->IECO *
-	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
+	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
     }
     break;
 
   case N_betaR:
-    if (Inst->attr[Attrnum - 1].UU.r < 1e-10 ||
-	Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].UU.r > 1e10)
+    if (Inst->attr[Attrnum - 1].r < 1e-10 ||
+	Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].r > 1e10)
       Result = false;
     else {
-      NPN2Var->betaR = Inst->attr[N_betaR - 1].UU.r;
+      NPN2Var->betaR = Inst->attr[N_betaR - 1].r;
       MAKE_ICEO(NPN2Var);
       MAKE_IECO(NPN2Var);
       NPN2Var->For1 = NPN2Var->ICEO *
-	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
+	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
       NPN2Var->R1 = NPN2Var->IECO *
-	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
+	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
     }
     break;
 
   case N_Va:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk)
       Result = false;
     else
-      NPN2Var->Va = Inst->attr[N_Va - 1].UU.r;
+      NPN2Var->Va = Inst->attr[N_Va - 1].r;
     break;
 
   case N_Is:
-    if (Inst->attr[Attrnum - 1].UU.r < AnaITooSmall ||
+    if (Inst->attr[Attrnum - 1].r < AnaITooSmall ||
 	Inst->attr[Attrnum - 1].blnk)
       Result = false;
     else {
-      NPN2Var->Is = Inst->attr[N_Is - 1].UU.r;
+      NPN2Var->Is = Inst->attr[N_Is - 1].r;
       MAKE_ICEO(NPN2Var);
       MAKE_IECO(NPN2Var);
       NPN2Var->For1 = NPN2Var->ICEO *
-	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
+	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
       NPN2Var->R1 = NPN2Var->IECO *
-	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
+	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
     }
     break;
 
   case N_Ktq:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > 1)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > 1)
       Result = false;
     else {
-      NPN2Var->lam = 1 / Inst->attr[N_Ktq - 1].UU.r;
+      NPN2Var->lam = 1 / Inst->attr[N_Ktq - 1].r;
       NPN2Var->For1 = NPN2Var->ICEO *
-	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
+	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
       NPN2Var->R1 = NPN2Var->IECO *
-	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
-      NPN2Var->For2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r);
-      NPN2Var->R2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r);
+	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
+      NPN2Var->For2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow - 1].r);
+      NPN2Var->R2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow - 1].r);
     }
     break;
 
   case N_Vcrow:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > 1.5)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > 1.5)
       Result = false;
     else {
       NPN2Var->For1 = NPN2Var->ICEO *
-	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
+	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
       NPN2Var->R1 = NPN2Var->IECO *
-	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
-      NPN2Var->For2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r);
-      NPN2Var->R2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow - 1].UU.r);
+	  (AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
+      NPN2Var->For2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow - 1].r);
+      NPN2Var->R2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow - 1].r);
     }
     break;
   }
@@ -725,28 +725,28 @@ Analog_32_action *act;
   A_Gate->Pininfo[1].Cap = ICptr->InitCdb;
   A_Gate->Pininfo[2].Cap = ICptr->InitCsb;
   WITH = act->inst;
-  WITH->attr[N_Cbc - 1].UU.r = ICptr->InitCbc;   /*Cbc*/
+  WITH->attr[N_Cbc - 1].r = ICptr->InitCbc;   /*Cbc*/
   WITH->attr[N_Cbc - 1].blnk = false;
   WITH->attr[N_Cbc - 1].changed = true;
-  WITH->attr[N_Cbe - 1].UU.r = ICptr->InitCbe;   /*Cbe*/
+  WITH->attr[N_Cbe - 1].r = ICptr->InitCbe;   /*Cbe*/
   WITH->attr[N_Cbe - 1].blnk = false;
   WITH->attr[N_Cbe - 1].changed = true;
-  WITH->attr[N_betaF - 1].UU.r = ICptr->ICbetaF;
+  WITH->attr[N_betaF - 1].r = ICptr->ICbetaF;
   WITH->attr[N_betaF - 1].blnk = false;
   WITH->attr[N_betaF - 1].changed = true;
-  WITH->attr[N_betaR - 1].UU.r = ICptr->ICbetaR;
+  WITH->attr[N_betaR - 1].r = ICptr->ICbetaR;
   WITH->attr[N_betaR - 1].blnk = false;
   WITH->attr[N_betaR - 1].changed = true;
-  WITH->attr[N_Va - 1].UU.r = ICptr->ICVa;
+  WITH->attr[N_Va - 1].r = ICptr->ICVa;
   WITH->attr[N_Va - 1].blnk = false;
   WITH->attr[N_Va - 1].changed = true;
-  WITH->attr[N_Is - 1].UU.r = ICptr->ICIs;
+  WITH->attr[N_Is - 1].r = ICptr->ICIs;
   WITH->attr[N_Is - 1].blnk = false;
   WITH->attr[N_Is - 1].changed = true;
-  WITH->attr[N_Ktq - 1].UU.r = ICptr->ICKtq;
+  WITH->attr[N_Ktq - 1].r = ICptr->ICKtq;
   WITH->attr[N_Ktq - 1].blnk = false;
   WITH->attr[N_Ktq - 1].changed = true;
-  WITH->attr[N_Vcrow - 1].UU.r = ICptr->ICVcrow;
+  WITH->attr[N_Vcrow - 1].r = ICptr->ICVcrow;
   WITH->attr[N_Vcrow - 1].blnk = false;
   WITH->attr[N_Vcrow - 1].changed = true;
 }
@@ -799,47 +799,47 @@ Analog_32_action *act;
     A_Gate->Pininfo[1].Cap = ICptr->InitCdb;
     A_Gate->Pininfo[2].Cap = ICptr->InitCsb;
     WITH = act->inst;
-    WITH->attr[N_Cbc - 1].UU.r = ICptr->InitCbc;   /*Cbc*/
+    WITH->attr[N_Cbc - 1].r = ICptr->InitCbc;   /*Cbc*/
     WITH->attr[N_Cbc - 1].blnk = false;
     WITH->attr[N_Cbc - 1].changed = true;
-    WITH->attr[N_Cbe - 1].UU.r = ICptr->InitCbe;   /*Cbe*/
+    WITH->attr[N_Cbe - 1].r = ICptr->InitCbe;   /*Cbe*/
     WITH->attr[N_Cbe - 1].blnk = false;
     WITH->attr[N_Cbe - 1].changed = true;
-    WITH->attr[N_betaF - 1].UU.r = ICptr->ICbetaF;
+    WITH->attr[N_betaF - 1].r = ICptr->ICbetaF;
     WITH->attr[N_betaF - 1].blnk = false;
     WITH->attr[N_betaF - 1].changed = true;
-    WITH->attr[N_betaR - 1].UU.r = ICptr->ICbetaR;
+    WITH->attr[N_betaR - 1].r = ICptr->ICbetaR;
     WITH->attr[N_betaR - 1].blnk = false;
     WITH->attr[N_betaR - 1].changed = true;
-    WITH->attr[N_Va - 1].UU.r = ICptr->ICVa;
+    WITH->attr[N_Va - 1].r = ICptr->ICVa;
     WITH->attr[N_Va - 1].blnk = false;
     WITH->attr[N_Va - 1].changed = true;
-    WITH->attr[N_Is - 1].UU.r = ICptr->ICIs;
+    WITH->attr[N_Is - 1].r = ICptr->ICIs;
     WITH->attr[N_Is - 1].blnk = false;
     WITH->attr[N_Is - 1].changed = true;
-    WITH->attr[N_Ktq - 1].UU.r = ICptr->ICKtq;
+    WITH->attr[N_Ktq - 1].r = ICptr->ICKtq;
     WITH->attr[N_Ktq - 1].blnk = false;
     WITH->attr[N_Ktq - 1].changed = true;
-    WITH->attr[N_Vcrow - 1].UU.r = ICptr->ICVcrow;
+    WITH->attr[N_Vcrow - 1].r = ICptr->ICVcrow;
     WITH->attr[N_Vcrow - 1].blnk = false;
     WITH->attr[N_Vcrow - 1].changed = true;
   }
   WITH = act->inst;
-  Npn2Var->betaF = WITH->attr[N_betaF - 1].UU.r;
-  Npn2Var->betaR = WITH->attr[N_betaR - 1].UU.r;
-  Npn2Var->Is = WITH->attr[N_Is - 1].UU.r;
-  Npn2Var->Va = WITH->attr[N_Va - 1].UU.r;
+  Npn2Var->betaF = WITH->attr[N_betaF - 1].r;
+  Npn2Var->betaR = WITH->attr[N_betaR - 1].r;
+  Npn2Var->Is = WITH->attr[N_Is - 1].r;
+  Npn2Var->Va = WITH->attr[N_Va - 1].r;
   MAKE_ICEO(Npn2Var);
   MAKE_IECO(Npn2Var);
-  Npn2Var->lam = 1 / WITH->attr[N_Ktq - 1].UU.r;
+  Npn2Var->lam = 1 / WITH->attr[N_Ktq - 1].r;
   Npn2Var->For1 = Npn2Var->ICEO *
-		  (AnaExpo(Npn2Var->lam * WITH->attr[N_Vcrow - 1].UU.r) - 1) /
-		  WITH->attr[N_Vcrow - 1].UU.r;
+		  (AnaExpo(Npn2Var->lam * WITH->attr[N_Vcrow - 1].r) - 1) /
+		  WITH->attr[N_Vcrow - 1].r;
   Npn2Var->R1 = Npn2Var->IECO *
-		(AnaExpo(Npn2Var->lam * WITH->attr[N_Vcrow - 1].UU.r) - 1) /
-		WITH->attr[N_Vcrow - 1].UU.r;
-  Npn2Var->For2 = AnaExpo(-Npn2Var->lam * WITH->attr[N_Vcrow - 1].UU.r);
-  Npn2Var->R2 = AnaExpo(-Npn2Var->lam * WITH->attr[N_Vcrow - 1].UU.r);
+		(AnaExpo(Npn2Var->lam * WITH->attr[N_Vcrow - 1].r) - 1) /
+		WITH->attr[N_Vcrow - 1].r;
+  Npn2Var->For2 = AnaExpo(-Npn2Var->lam * WITH->attr[N_Vcrow - 1].r);
+  Npn2Var->R2 = AnaExpo(-Npn2Var->lam * WITH->attr[N_Vcrow - 1].r);
   Npn2Var->TauCbc = 0.0;
   Npn2Var->TauCbe = 0.0;
 }
@@ -901,8 +901,8 @@ Analog_32_action *act;
   }
   sprintf(STR5, "Vce = %s", AnaProbeVoltStr(STR4, Pin2 - Pin3));
   AnaScoreboard(STR5, (long)AnaMessGate2);
-  if (Pin1 - Pin3 > WITH->attr[N_Vcrow - 1].UU.r ||
-      Pin1 - Pin2 > WITH->attr[N_Vcrow - 1].UU.r)
+  if (Pin1 - Pin3 > WITH->attr[N_Vcrow - 1].r ||
+      Pin1 - Pin2 > WITH->attr[N_Vcrow - 1].r)
     AnaScoreboard("Too much base current", (long)AnaMessGate3);
   else {
     sprintf(STR5, "Vbe = %s", AnaProbeVoltStr(STR4, Pin1 - Pin3));
@@ -944,8 +944,8 @@ Analog_32_action *act;
   VPin1 = Pin1Ptr->last;
   Vpin2 = Pin2Ptr->last;
   Vpin3 = Pin3Ptr->last;
-  NPN2Var->NewLimit = (VPin1 - Vpin3 >= WITH1->attr[N_Vcrow - 1].UU.r ||
-		       VPin1 - Vpin2 >= WITH1->attr[N_Vcrow - 1].UU.r);
+  NPN2Var->NewLimit = (VPin1 - Vpin3 >= WITH1->attr[N_Vcrow - 1].r ||
+		       VPin1 - Vpin2 >= WITH1->attr[N_Vcrow - 1].r);
 }
 
 Local Void Update_NPN2(act)

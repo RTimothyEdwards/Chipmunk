@@ -224,11 +224,11 @@ long Attrnum;
   switch (Attrnum) {
 
   case N_Res:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > AnaResTooBig)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > AnaResTooBig)
       Result = false;
     else
-      ResfloatVar->Conductance = 1 / Inst->attr[N_Res - 1].UU.r;
+      ResfloatVar->Conductance = 1 / Inst->attr[N_Res - 1].r;
     break;
   }
   return Result;
@@ -265,7 +265,7 @@ Analog_32_action *act;
   A_Gate->InstVar = (Anyptr)ResfloatVar;
   AnaCapInit(act->inst);
   WITH = act->inst;
-  WITH->attr[N_Res - 1].UU.r = ICptr->ICRes;
+  WITH->attr[N_Res - 1].r = ICptr->ICRes;
   WITH->attr[N_Res - 1].blnk = false;
   WITH->attr[N_Res - 1].changed = true;
 }
@@ -310,7 +310,7 @@ Analog_32_action *act;
   A_Gate = (Anainstlist *)act->inst->info;
   ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
   WITH1 = act->inst;
-  ResfloatVar->Conductance = 1 / WITH1->attr[N_Res - 1].UU.r;
+  ResfloatVar->Conductance = 1 / WITH1->attr[N_Res - 1].r;
 }
 
 

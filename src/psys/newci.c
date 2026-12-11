@@ -209,20 +209,20 @@ char *bad;
       case 'B':
 	break;
       case 'I':
-	tab[i].UU.i = atol(P_argv[1]+2);
+	tab[i].i = atol(P_argv[1]+2);
 	break;
       case 'R':
-	sscanf(P_argv[1]+2, "%lf", &tab[i].UU.r);
+	sscanf(P_argv[1]+2, "%lf", &tab[i].r);
 	break;
       case 'S':
-	tab[i].UU.s = P_argv[1]+2;
+	tab[i].s = P_argv[1]+2;
 	break;
       case 'M':
 	if (P_argc > 2 && !P_argv[1][2]) {
-	  tab[i].UU.s = P_argv[2];
+	  tab[i].s = P_argv[2];
 	  newci_eatargument();
 	} else {
-	  tab[i].UU.s = P_argv[1]+2;
+	  tab[i].s = P_argv[1]+2;
 	}
 	break;
       }

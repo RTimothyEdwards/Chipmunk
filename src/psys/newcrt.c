@@ -370,13 +370,13 @@ int x1, y1, x2, y2;
 	nc_setHighlight(p->i & ~0377);
 	if (bigendian)
 	  {
-	    for (len = 0; len+i <= x2 && p[len].U1.h == p->U1.h; len++)
-	      linebuf[len] = p[len].U1.c;
+	    for (len = 0; len+i <= x2 && p[len].h == p->h; len++)
+	      linebuf[len] = p[len].c;
 	  }
 	else
 	  {
-	    for (len = 0; len+i <= x2 && p[len].U1.c == p->U1.c; len++)
-	      linebuf[len] = p[len].U1.h;
+	    for (len = 0; len+i <= x2 && p[len].c == p->c; len++)
+	      linebuf[len] = p[len].h;
 	  }
 	XDrawImageString(m_display, nc_window, nc_gc,
 			 i * nc_fontwidth,
@@ -410,20 +410,20 @@ void nc_refreshScreen()
     for (i = 0, p = nc_screen; i < TextW * TextH; i++, p++)
       if (bigendian)
 	{
-	  if (p->U1.c != ' ') {
+	  if (p->c != ' ') {
 	    nc_setHighlight(p->i & ~0377);
 	    XDrawImageString(m_display, nc_window, nc_gc,
 			     i%TextW * nc_fontwidth,
-			     i/TextW * nc_fontheight + ascent, &p->U1.c, 1);
+			     i/TextW * nc_fontheight + ascent, &p->c, 1);
 	  }
 	}
       else
 	{
-	  if (p->U1.h != ' ') {
+	  if (p->h != ' ') {
 	    nc_setHighlight(p->i & ~0377);
 	    XDrawImageString(m_display, nc_window, nc_gc,
 			     i%TextW * nc_fontwidth,
-			     i/TextW * nc_fontheight + ascent, &p->U1.h, 1);
+			     i/TextW * nc_fontheight + ascent, &p->h, 1);
 	  }
 	}
     nc_setHighlight(savehighlight);

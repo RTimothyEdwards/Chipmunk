@@ -34,7 +34,7 @@
 typedef union CRTWORD {
     struct {
 	Char HIGHLIGHTBYTE, CHARACTER;
-    } U1;
+    } ;
     short WHOLEWORD;
 } CRTWORD;
 
@@ -201,7 +201,7 @@ typedef union TIMERDATA {
     timerec MATCH;
     struct {
 	long RESOLUTION, RANGE;
-    } U2;
+    } ;
 } TIMERDATA;
 
 
@@ -309,7 +309,7 @@ typedef union descriprec {
 	Signed int counts : 16, maxcountx : 16, maxcounty : 16,
 		   maxcountz : 16;
 	unsigned promptack : 1, nprompts : 3, proximity : 1, nbuttons : 3;
-    } U1;
+    } ;
     Char darray[11];
 } descriprec;
 
@@ -377,7 +377,7 @@ typedef union HPHIL_COMM_REC_TYPE {
 	long extend;
 	short xloc, yloc, zloc, codetype, ncodes;
 	Char codes[16];
-    } U1;
+    } ;
     Char barray[54];
 } HPHIL_COMM_REC_TYPE;
 

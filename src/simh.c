@@ -139,9 +139,9 @@ typedef struct instrrec {
   union {
     struct {
       struct instrrec *arg1, *arg2, *arg3, *next;
-    } U1;
+    } ;
     struct instrrec *args[4];
-  } UU;
+  } ;
 } instrrec;
 
 typedef log_16_value unarytype[3];
@@ -489,11 +489,11 @@ log_grec *g;
     if (g->attr[num - 1].blnk)
       hdef->optlevel = 1000;
     else
-      hdef->optlevel = g->attr[num - 1].UU.U73.i1;
+      hdef->optlevel = g->attr[num - 1].i1;
   }
   num = findgattr(g, "opt-when", "V", 0);
   if (num != 0) {
-    switch (g->attr[num - 1].UU.nv) {
+    switch (g->attr[num - 1].nv) {
 
     case 1:
       hdef->optmode = opt_dump;
@@ -510,16 +510,16 @@ log_grec *g;
   }
   num = findgattr(g, "opt-delay", "B", 0);
   if (num != 0)
-    hdef->optdelay = g->attr[num - 1].UU.b;
+    hdef->optdelay = g->attr[num - 1].b;
   num = findgattr(g, "disp", "B", 0);
   if (num != 0)
-    hdef->wantnote = g->attr[num - 1].UU.b;
+    hdef->wantnote = g->attr[num - 1].b;
   num = findgattr(g, "stats", "B", 0);
   if (num != 0)
-    hdef->wantstats = g->attr[num - 1].UU.b;
+    hdef->wantstats = g->attr[num - 1].b;
   num = findgattr(g, "dump", "V", 0);
   if (num != 0) {
-    switch (g->attr[num - 1].UU.nv) {
+    switch (g->attr[num - 1].nv) {
 
     case 1:
       hdef->dumpmode = dump_dump;
@@ -539,8 +539,8 @@ log_grec *g;
     }
   }
   num = findgattr(g, "write-file", "A", 0);
-  if (num != 0 && g->attr[num - 1].UU.sp != NULL)
-    strchange(&hdef->writefile, g->attr[num - 1].UU.sp);
+  if (num != 0 && g->attr[num - 1].sp != NULL)
+    strchange(&hdef->writefile, g->attr[num - 1].sp);
 }
 
 
@@ -556,62 +556,62 @@ log_grec *g;
   if (num != 0) {
     WITH = &g->attr[num - 1];
     if (hdef == NULL)
-      WITH->UU.U73.i1 = 1000;
+      WITH->i1 = 1000;
     else
-      WITH->UU.U73.i1 = hdef->optlevel;
-    WITH->blnk = (WITH->UU.U73.i1 == 1000);
+      WITH->i1 = hdef->optlevel;
+    WITH->blnk = (WITH->i1 == 1000);
   }
   num = findgattr(g, "opt-when", "V", 0);
   if (num != 0) {
     if (hdef == NULL)
-      g->attr[num - 1].UU.nv = 0;
+      g->attr[num - 1].nv = 0;
     else {
       switch (hdef->optmode) {
 
       case opt_dump:
-	g->attr[num - 1].UU.nv = 1;
+	g->attr[num - 1].nv = 1;
 	break;
 
       case opt_request:
-	g->attr[num - 1].UU.nv = 2;
+	g->attr[num - 1].nv = 2;
 	break;
 
       default:
-	g->attr[num - 1].UU.nv = 0;
+	g->attr[num - 1].nv = 0;
 	break;
       }
     }
   }
   num = findgattr(g, "opt-delay", "B", 0);
   if (num != 0)
-    g->attr[num - 1].UU.b = (hdef != NULL && hdef->optdelay);
+    g->attr[num - 1].b = (hdef != NULL && hdef->optdelay);
   num = findgattr(g, "disp", "B", 0);
   if (num != 0)
-    g->attr[num - 1].UU.b = (hdef != NULL && hdef->wantnote);
+    g->attr[num - 1].b = (hdef != NULL && hdef->wantnote);
   num = findgattr(g, "stats", "B", 0);
   if (num != 0)
-    g->attr[num - 1].UU.b = (hdef != NULL && hdef->wantstats);
+    g->attr[num - 1].b = (hdef != NULL && hdef->wantstats);
   num = findgattr(g, "dump", "V", 0);
   if (num != 0) {
     if (hdef == NULL)
-      g->attr[num - 1].UU.nv = 0;
+      g->attr[num - 1].nv = 0;
     else {
       switch (hdef->dumpmode) {
 
       case dump_dump:
-	g->attr[num - 1].UU.nv = 1;
+	g->attr[num - 1].nv = 1;
 	break;
 
       case dump_big:
-	g->attr[num - 1].UU.nv = 2;
+	g->attr[num - 1].nv = 2;
 	break;
 
       case dump_write:
-	g->attr[num - 1].UU.nv = 3;
+	g->attr[num - 1].nv = 3;
 	break;
 
       default:
-	g->attr[num - 1].UU.nv = 0;
+	g->attr[num - 1].nv = 0;
 	break;
       }
     }
@@ -619,7 +619,7 @@ log_grec *g;
   num = findgattr(g, "write-file", "A", 0);
   if (num != 0) {
     if (hdef != NULL)
-      strchange(&g->attr[num - 1].UU.sp, hdef->writefile);
+      strchange(&g->attr[num - 1].sp, hdef->writefile);
   }
 }
 
@@ -647,7 +647,7 @@ log_grec *g;
     else {
       i = findgattr(g, "inst-of", "CA", 0);
       if (i > 0)
-	return (findhdef(g->attr[i - 1].UU.c, true));
+	return (findhdef(g->attr[i - 1].c, true));
       else {
 	sprintf(STR2, "\"%s\"", g->kind->name);
 	return (findhdef(STR2, true));
@@ -747,10 +747,10 @@ struct LOC_compilepage *LINK;
 {
   *ip = (instrrec *)Malloc(sizeof(instrrec));
   (*ip)->opcode = op_zero;
-  (*ip)->UU.U1.arg1 = NULL;
-  (*ip)->UU.U1.arg2 = NULL;
-  (*ip)->UU.U1.arg3 = NULL;
-  (*ip)->UU.U1.next = NULL;
+  (*ip)->arg1 = NULL;
+  (*ip)->arg2 = NULL;
+  (*ip)->arg3 = NULL;
+  (*ip)->next = NULL;
 }
 
 Local Void disposetree(ip, LINK)
@@ -759,10 +759,10 @@ struct LOC_compilepage *LINK;
 {
   if (*ip == NULL)
     return;
-  disposetree(&(*ip)->UU.U1.arg1, LINK);
-  disposetree(&(*ip)->UU.U1.arg2, LINK);
-  disposetree(&(*ip)->UU.U1.arg3, LINK);
-  disposetree(&(*ip)->UU.U1.next, LINK);
+  disposetree(&(*ip)->arg1, LINK);
+  disposetree(&(*ip)->arg2, LINK);
+  disposetree(&(*ip)->arg3, LINK);
+  disposetree(&(*ip)->next, LINK);
   Free(*ip);
 }
 
@@ -799,33 +799,33 @@ struct LOC_dumptree *LINK;
       fprintf(LINK->f, "[%s]", LINK->buf);
       ind2 += strlen(LINK->buf) + 2;
     }
-    if (ip->UU.U1.arg1 != NULL || ip->UU.U1.arg2 != NULL ||
-	ip->UU.U1.arg3 != NULL) {
+    if (ip->arg1 != NULL || ip->arg2 != NULL ||
+	ip->arg3 != NULL) {
       putc('(', LINK->f);
       ind2++;
-      if (ip->UU.U1.arg1 != NULL)
-	dump(ip->UU.U1.arg1, ind2, LINK);
-      if (ip->UU.U1.arg2 != NULL || ip->UU.U1.arg3 != NULL) {
+      if (ip->arg1 != NULL)
+	dump(ip->arg1, ind2, LINK);
+      if (ip->arg2 != NULL || ip->arg3 != NULL) {
 	fprintf(LINK->f, ",\n");
 	fprintf(LINK->f, "%*s", (int)ind2, "");
-	if (ip->UU.U1.arg2 != NULL)
-	  dump(ip->UU.U1.arg2, ind2, LINK);
-	if (ip->UU.U1.arg3 != NULL) {
+	if (ip->arg2 != NULL)
+	  dump(ip->arg2, ind2, LINK);
+	if (ip->arg3 != NULL) {
 	  fprintf(LINK->f, ",\n");
 	  fprintf(LINK->f, "%*s", (int)ind2, "");
-	  dump(ip->UU.U1.arg3, ind2, LINK);
+	  dump(ip->arg3, ind2, LINK);
 	}
       }
       putc(')', LINK->f);
     }
-    if (ip->UU.U1.next != NULL) {
+    if (ip->next != NULL) {
       fprintf(LINK->f, ";\n");
       fprintf(LINK->f, "%*s", (int)indent, "");
     }
     if (ip == LINK->iphigh)
       putc(136, LINK->f);
 /* p2c: logsimh.text, line 746: Note: Character >= 128 encountered [281] */
-    ip = ip->UU.U1.next;
+    ip = ip->next;
   }
 }
 
@@ -1017,24 +1017,24 @@ struct LOC_compilepage *LINK;
 	  V.ip->opcode = op_ifzn;
 	  break;
 	}
-	V.ip->UU.U1.arg1 = parseterm(LINK);
-	V.ip->UU.U1.arg2 = NULL;
-	V.ip->UU.U1.arg3 = NULL;
-	ipp = &V.ip->UU.U1.arg2;
+	V.ip->arg1 = parseterm(LINK);
+	V.ip->arg2 = NULL;
+	V.ip->arg3 = NULL;
+	ipp = &V.ip->arg2;
 	while (LINK->proc[LINK->pc - 1] >= 32 ||
 	       ((1L << LINK->proc[LINK->pc - 1]) & 0x8005L) == 0) {
 	  ip1 = parseterm(LINK);
 	  *ipp = ip1;
-	  ipp = &ip1->UU.U1.next;
+	  ipp = &ip1->next;
 	}
 	if (LINK->proc[LINK->pc - 1] == '\017') {
 	  LINK->pc++;
-	  ipp = &V.ip->UU.U1.arg3;
+	  ipp = &V.ip->arg3;
 	  while (LINK->proc[LINK->pc - 1] >= 32 ||
 		 ((1L << LINK->proc[LINK->pc - 1]) & 0x5) == 0) {
 	    ip1 = parseterm(LINK);
 	    *ipp = ip1;
-	    ipp = &ip1->UU.U1.next;
+	    ipp = &ip1->next;
 	  }
 	}
 	if (LINK->proc[LINK->pc - 1] == '\002')
@@ -1054,14 +1054,14 @@ struct LOC_compilepage *LINK;
 	LINK->oldinstrcount++;
 	V.ip->opcode = op_pineq;
 	V.ip->ival = LINK->baseppin + getpnum(&V);
-	V.ip->UU.U1.arg1 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
 	break;
 
       case 1:   /*ppin<x*/
 	LINK->oldinstrcount++;
 	V.ip->opcode = op_pinoc;
 	V.ip->ival = LINK->baseppin + getpnum(&V);
-	V.ip->UU.U1.arg1 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
 	break;
 
       case 2:   /*CALL*/
@@ -1073,7 +1073,7 @@ struct LOC_compilepage *LINK;
 	  if (*logsima_action.lact->actstr != '\0') {
 	    tempvars = LINK->g->vars;
 	    V.ip->opcode = op_iftrue;
-	    ipp = &V.ip->UU.U1.arg2;
+	    ipp = &V.ip->arg2;
 	    for (i = 0; i <= 15; i++) {   /*ord('P') - i*/
 	      if (strposc(logsima_action.lact->actstr, (Char)(i + 'A'), 1L) !=
 		  0) {
@@ -1081,12 +1081,12 @@ struct LOC_compilepage *LINK;
 		newinstr(ipp, LINK);
 		(*ipp)->opcode = op_vareq;
 		(*ipp)->ival = LINK->basepvar + i;
-		newinstr(&(*ipp)->UU.U1.arg1, LINK);
+		newinstr(&(*ipp)->arg1, LINK);
 		if ((((unsigned long)tempvars) & (1L << (15 - i))) != 0)
-		  (*ipp)->UU.U1.arg1->opcode = op_one;
+		  (*ipp)->arg1->opcode = op_one;
 		else
-		  (*ipp)->UU.U1.arg1->opcode = op_zero;
-		ipp = &(*ipp)->UU.U1.next;
+		  (*ipp)->arg1->opcode = op_zero;
+		ipp = &(*ipp)->next;
 	      }
 	    }
 	  } else
@@ -1123,46 +1123,46 @@ struct LOC_compilepage *LINK;
 	LINK->oldinstrcount++;
 	V.ip->opcode = op_vareq;
 	V.ip->ival = LINK->basepvar + getpnum(&V);
-	V.ip->UU.U1.arg1 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
 	break;
 
       case 9:   /*pvar=not pvar*/
 	LINK->oldinstrcount++;
 	V.ip->opcode = op_vareq;
 	V.ip->ival = LINK->basepvar + getpnum(&V);
-	newinstr(&V.ip->UU.U1.arg1, LINK);
-	V.ip->UU.U1.arg1->opcode = op_not;
-	newinstr(&V.ip->UU.U1.arg1->UU.U1.arg1, LINK);
-	V.ip->UU.U1.arg1->UU.U1.arg1->opcode = op_var;
-	V.ip->UU.U1.arg1->UU.U1.arg1->ival = V.ip->ival;
+	newinstr(&V.ip->arg1, LINK);
+	V.ip->arg1->opcode = op_not;
+	newinstr(&V.ip->arg1->arg1, LINK);
+	V.ip->arg1->arg1->opcode = op_var;
+	V.ip->arg1->arg1->ival = V.ip->ival;
 	break;
 
       case 10:   /*pvar=zero*/
 	LINK->oldinstrcount++;
 	V.ip->opcode = op_vareq;
 	V.ip->ival = LINK->basepvar + getpnum(&V);
-	newinstr(&V.ip->UU.U1.arg1, LINK);
-	V.ip->UU.U1.arg1->opcode = op_zero;
+	newinstr(&V.ip->arg1, LINK);
+	V.ip->arg1->opcode = op_zero;
 	break;
 
       case 11:   /*pvar=one*/
 	LINK->oldinstrcount++;
 	V.ip->opcode = op_vareq;
 	V.ip->ival = LINK->basepvar + getpnum(&V);
-	newinstr(&V.ip->UU.U1.arg1, LINK);
-	V.ip->UU.U1.arg1->opcode = op_one;
+	newinstr(&V.ip->arg1, LINK);
+	V.ip->arg1->opcode = op_one;
 	break;
 
       case 12:   /*pin=PULLDN*/
 	LINK->oldinstrcount++;
 	V.ip->opcode = op_pulldn;
-	V.ip->UU.U1.arg1 = parsepin(&V);
+	V.ip->arg1 = parsepin(&V);
 	break;
 
       case 13:   /*pin=PULLUP*/
 	LINK->oldinstrcount++;
 	V.ip->opcode = op_pullup;
-	V.ip->UU.U1.arg1 = parsepin(&V);
+	V.ip->arg1 = parsepin(&V);
 	break;
 
       case 14:   /*high pin=x*/
@@ -1170,7 +1170,7 @@ struct LOC_compilepage *LINK;
 	V.ip->opcode = op_pineq;
 	V.ip->ival = findpin(LINK->proc[LINK->pc - 1] + 1L, &V);
 	LINK->pc++;
-	V.ip->UU.U1.arg1 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
 	break;
 
       case 15:   /*high pin<x*/
@@ -1178,7 +1178,7 @@ struct LOC_compilepage *LINK;
 	V.ip->opcode = op_pinoc;
 	V.ip->ival = findpin(LINK->proc[LINK->pc - 1] + 1L, &V);
 	LINK->pc++;
-	V.ip->UU.U1.arg1 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
 	break;
 
       default:
@@ -1192,7 +1192,7 @@ struct LOC_compilepage *LINK;
       LINK->oldinstrcount++;
       V.ip->opcode = op_pineq;
       V.ip->ival = findpin(V.ins - 31, &V);
-      V.ip->UU.U1.arg1 = parseterm(LINK);
+      V.ip->arg1 = parseterm(LINK);
       break;
 
     case 4:
@@ -1200,41 +1200,41 @@ struct LOC_compilepage *LINK;
       LINK->oldinstrcount++;
       V.ip->opcode = op_pinoc;
       V.ip->ival = findpin(V.ins - 63, &V);
-      V.ip->UU.U1.arg1 = parseterm(LINK);
+      V.ip->arg1 = parseterm(LINK);
       break;
 
     case 6:   /*var=x*/
       LINK->oldinstrcount++;
       V.ip->opcode = op_vareq;
       V.ip->ival = findvar(V.ins & 15, &V);
-      V.ip->UU.U1.arg1 = parseterm(LINK);
+      V.ip->arg1 = parseterm(LINK);
       break;
 
     case 7:   /*var=not var*/
       LINK->oldinstrcount++;
       V.ip->opcode = op_vareq;
       V.ip->ival = findvar(V.ins & 15, &V);
-      newinstr(&V.ip->UU.U1.arg1, LINK);
-      V.ip->UU.U1.arg1->opcode = op_not;
-      newinstr(&V.ip->UU.U1.arg1->UU.U1.arg1, LINK);
-      V.ip->UU.U1.arg1->UU.U1.arg1->opcode = op_var;
-      V.ip->UU.U1.arg1->UU.U1.arg1->ival = V.ip->ival;
+      newinstr(&V.ip->arg1, LINK);
+      V.ip->arg1->opcode = op_not;
+      newinstr(&V.ip->arg1->arg1, LINK);
+      V.ip->arg1->arg1->opcode = op_var;
+      V.ip->arg1->arg1->ival = V.ip->ival;
       break;
 
     case 8:   /*var=zero*/
       LINK->oldinstrcount++;
       V.ip->opcode = op_vareq;
       V.ip->ival = findvar(V.ins & 15, &V);
-      newinstr(&V.ip->UU.U1.arg1, LINK);
-      V.ip->UU.U1.arg1->opcode = op_zero;
+      newinstr(&V.ip->arg1, LINK);
+      V.ip->arg1->opcode = op_zero;
       break;
 
     case 9:   /*var=one*/
       LINK->oldinstrcount++;
       V.ip->opcode = op_vareq;
       V.ip->ival = findvar(V.ins & 15, &V);
-      newinstr(&V.ip->UU.U1.arg1, LINK);
-      V.ip->UU.U1.arg1->opcode = op_one;
+      newinstr(&V.ip->arg1, LINK);
+      V.ip->arg1->opcode = op_one;
       break;
 
     case 10:
@@ -1243,47 +1243,47 @@ struct LOC_compilepage *LINK;
 
       case 0:   /*AND*/
 	V.ip->opcode = op_and;
-	V.ip->UU.U1.arg1 = parseterm(LINK);
-	V.ip->UU.U1.arg2 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
+	V.ip->arg2 = parseterm(LINK);
 	break;
 
       case 1:   /*NAND*/
 	V.ip->opcode = op_nand;
-	V.ip->UU.U1.arg1 = parseterm(LINK);
-	V.ip->UU.U1.arg2 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
+	V.ip->arg2 = parseterm(LINK);
 	break;
 
       case 2:   /*OR*/
 	V.ip->opcode = op_or;
-	V.ip->UU.U1.arg1 = parseterm(LINK);
-	V.ip->UU.U1.arg2 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
+	V.ip->arg2 = parseterm(LINK);
 	break;
 
       case 3:   /*NOR*/
 	V.ip->opcode = op_nor;
-	V.ip->UU.U1.arg1 = parseterm(LINK);
-	V.ip->UU.U1.arg2 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
+	V.ip->arg2 = parseterm(LINK);
 	break;
 
       case 4:   /*XOR*/
 	V.ip->opcode = op_xor;
-	V.ip->UU.U1.arg1 = parseterm(LINK);
-	V.ip->UU.U1.arg2 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
+	V.ip->arg2 = parseterm(LINK);
 	break;
 
       case 5:   /*NOT*/
 	V.ip->opcode = op_not;
-	V.ip->UU.U1.arg1 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
 	break;
 
       case 6:   /*RISE*/
 	V.ip->opcode = op_rise;
-	V.ip->UU.U1.arg1 = parsepin(&V);
+	V.ip->arg1 = parsepin(&V);
 	break;
 
       case 7:   /*FALL*/
 	V.ip->opcode = op_fall;
-	V.ip->UU.U1.arg1 = parsepin(&V);
+	V.ip->arg1 = parsepin(&V);
 	break;
 
       case 8:   /*ZERO*/
@@ -1297,8 +1297,8 @@ struct LOC_compilepage *LINK;
 
       case 10:   /*SAME*/
 	V.ip->opcode = op_same;
-	V.ip->UU.U1.arg1 = parsepin(&V);
-	V.ip->UU.U1.arg2 = parsepin(&V);
+	V.ip->arg1 = parsepin(&V);
+	V.ip->arg2 = parsepin(&V);
 	break;
 
       case 11:   /*ppin*/
@@ -1313,7 +1313,7 @@ struct LOC_compilepage *LINK;
 
       case 13:   /*FIX*/
 	V.ip->opcode = op_fix0;
-	V.ip->UU.U1.arg1 = parseterm(LINK);
+	V.ip->arg1 = parseterm(LINK);
 	break;
 
       case 14:   /*AMP*/
@@ -1328,7 +1328,7 @@ struct LOC_compilepage *LINK;
 
       case 17:   /*STRONG*/
 	V.ip->opcode = op_strong;
-	V.ip->UU.U1.arg1 = parsepin(&V);
+	V.ip->arg1 = parsepin(&V);
 	break;
 
       default:
@@ -1350,9 +1350,9 @@ struct LOC_compilepage *LINK;
 
     case 15:   /*NOT var*/
       V.ip->opcode = op_not;
-      newinstr(&V.ip->UU.U1.arg1, LINK);
-      V.ip->UU.U1.arg1->opcode = op_var;
-      V.ip->UU.U1.arg1->ival = findvar(V.ins & 15, &V);
+      newinstr(&V.ip->arg1, LINK);
+      V.ip->arg1->opcode = op_var;
+      V.ip->arg1->ival = findvar(V.ins & 15, &V);
       break;
 
     default:
@@ -1691,7 +1691,7 @@ struct LOC_compilepage *LINK;
 	  dumptree(stdout, LINK->ip1, NULL, LINK);
 	}
 	*ipp = LINK->ip1;
-	ipp = &LINK->ip1->UU.U1.next;
+	ipp = &LINK->ip1->next;
       }
       LINK->curpvar += LINK->numvar;
     }
@@ -1705,11 +1705,11 @@ struct LOC_compilepage *LINK;
   if (vddsig->np->simtype == logsima_tool_16 &&
       (long)vddsig->np->temp != LONG_MIN) {
     newinstr(&ip, LINK);
-    ip->UU.U1.next = LINK->ipbase;
+    ip->next = LINK->ipbase;
     ip->opcode = op_pineq;
     ip->ival = (long)vddsig->np->temp;
-    newinstr(&ip->UU.U1.arg1, LINK);
-    ip->UU.U1.arg1->opcode = op_one;
+    newinstr(&ip->arg1, LINK);
+    ip->arg1->opcode = op_one;
     LINK->ipbase = ip;
     LINK->oldinstrcount++;
   }
@@ -1717,11 +1717,11 @@ struct LOC_compilepage *LINK;
       (long)gndsig->np->temp == LONG_MIN)
     return;
   newinstr(&ip, LINK);
-  ip->UU.U1.next = LINK->ipbase;
+  ip->next = LINK->ipbase;
   ip->opcode = op_pineq;
   ip->ival = (long)gndsig->np->temp;
-  newinstr(&ip->UU.U1.arg1, LINK);
-  ip->UU.U1.arg1->opcode = op_zero;
+  newinstr(&ip->arg1, LINK);
+  ip->arg1->opcode = op_zero;
   LINK->ipbase = ip;
   LINK->oldinstrcount++;
 }  /*parsegates*/
@@ -1743,12 +1743,12 @@ struct LOC_compilepage *LINK;
   case op_or:
   case op_nor:
   case op_xor:
-    Result = (checkconn(ip->UU.U1.arg1, LINK) ||
-	      checkconn(ip->UU.U1.arg2, LINK));
+    Result = (checkconn(ip->arg1, LINK) ||
+	      checkconn(ip->arg2, LINK));
     break;
 
   case op_not:
-    Result = checkconn(ip->UU.U1.arg1, LINK);
+    Result = checkconn(ip->arg1, LINK);
     break;
 
   case op_same:
@@ -1791,11 +1791,11 @@ struct LOC_compilepage *LINK;
 /* p2c: logsimh.text, line 3879: Note:
  * Line breaker spent 4.0+1.00 seconds, 5000 tries on line 1761 [251] */
     return false;
-  else if (!cmptrees(ip1->UU.U1.arg1, ip2->UU.U1.arg1, LINK))
+  else if (!cmptrees(ip1->arg1, ip2->arg1, LINK))
     return false;
-  else if (!cmptrees(ip1->UU.U1.arg2, ip2->UU.U1.arg2, LINK))
+  else if (!cmptrees(ip1->arg2, ip2->arg2, LINK))
     return false;
-  else if (!cmptrees(ip1->UU.U1.arg3, ip2->UU.U1.arg3, LINK))
+  else if (!cmptrees(ip1->arg3, ip2->arg3, LINK))
     return false;
   else
     return true;
@@ -1809,9 +1809,9 @@ struct LOC_compilepage *LINK;
     return false;
   else
     return (cmptrees(ip1, ip2, LINK) ||
-	    treecontains(ip1->UU.U1.arg1, ip2, LINK) ||
-	    treecontains(ip1->UU.U1.arg2, ip2, LINK) ||
-	    treecontains(ip1->UU.U1.arg3, ip2, LINK));
+	    treecontains(ip1->arg1, ip2, LINK) ||
+	    treecontains(ip1->arg2, ip2, LINK) ||
+	    treecontains(ip1->arg3, ip2, LINK));
 }
 
 Local boolean treerefers(ip, num, LINK)
@@ -1823,9 +1823,9 @@ struct LOC_compilepage *LINK;
 
   if (ip == NULL)
     return false;
-  if (treerefers(ip->UU.U1.arg1, num, LINK) ||
-      treerefers(ip->UU.U1.arg2, num, LINK) ||
-      treerefers(ip->UU.U1.arg3, num, LINK))
+  if (treerefers(ip->arg1, num, LINK) ||
+      treerefers(ip->arg2, num, LINK) ||
+      treerefers(ip->arg3, num, LINK))
     return true;
   switch (ip->opcode) {
 
@@ -1878,9 +1878,9 @@ struct LOC_compilepage *LINK;
 
   if (ip == NULL)
     return false;
-  if (cyclicdefn(ip->UU.U1.arg1, num, inside, LINK) ||
-      cyclicdefn(ip->UU.U1.arg2, num, inside, LINK) ||
-      cyclicdefn(ip->UU.U1.arg3, num, inside, LINK))
+  if (cyclicdefn(ip->arg1, num, inside, LINK) ||
+      cyclicdefn(ip->arg2, num, inside, LINK) ||
+      cyclicdefn(ip->arg3, num, inside, LINK))
     return true;
   switch (ip->opcode) {
 
@@ -1892,7 +1892,7 @@ struct LOC_compilepage *LINK;
       if (LINK->hasstats && WITH->defn != NULL && LINK->optdelay &&
 	  WITH->wasdef == 1 && WITH->defn->opcode == op_pineq) {
 	WITH->wasdef = 2;   /*avoid recursion*/
-	Result = cyclicdefn(WITH->defn->UU.U1.arg1, num, true, LINK);
+	Result = cyclicdefn(WITH->defn->arg1, num, true, LINK);
 	WITH->wasdef = 1;
       } else
 	Result = false;
@@ -1926,10 +1926,10 @@ struct LOC_compilepage *LINK;
 
   ip = (instrrec *)Malloc(sizeof(instrrec));
   ip->opcode = code;
-  ip->UU.U1.arg1 = NULL;
-  ip->UU.U1.arg2 = NULL;
-  ip->UU.U1.arg3 = NULL;
-  ip->UU.U1.next = NULL;
+  ip->arg1 = NULL;
+  ip->arg2 = NULL;
+  ip->arg3 = NULL;
+  ip->next = NULL;
   LINK->changed = true;
   return ip;
 }
@@ -1943,10 +1943,10 @@ struct LOC_compilepage *LINK;
 
   ip = (instrrec *)Malloc(sizeof(instrrec));
   ip->opcode = code;
-  ip->UU.U1.arg1 = a1;
-  ip->UU.U1.arg2 = NULL;
-  ip->UU.U1.arg3 = NULL;
-  ip->UU.U1.next = NULL;
+  ip->arg1 = a1;
+  ip->arg2 = NULL;
+  ip->arg3 = NULL;
+  ip->next = NULL;
   LINK->changed = true;
   return ip;
 }
@@ -1960,10 +1960,10 @@ struct LOC_compilepage *LINK;
 
   ip = (instrrec *)Malloc(sizeof(instrrec));
   ip->opcode = code;
-  ip->UU.U1.arg1 = a1;
-  ip->UU.U1.arg2 = a2;
-  ip->UU.U1.arg3 = NULL;
-  ip->UU.U1.next = NULL;
+  ip->arg1 = a1;
+  ip->arg2 = a2;
+  ip->arg3 = NULL;
+  ip->next = NULL;
   LINK->changed = true;
   return ip;
 }
@@ -1977,10 +1977,10 @@ struct LOC_compilepage *LINK;
 
   ip = (instrrec *)Malloc(sizeof(instrrec));
   ip->opcode = code;
-  ip->UU.U1.arg1 = a1;
-  ip->UU.U1.arg2 = a2;
-  ip->UU.U1.arg3 = a3;
-  ip->UU.U1.next = NULL;
+  ip->arg1 = a1;
+  ip->arg2 = a2;
+  ip->arg3 = a3;
+  ip->next = NULL;
   LINK->changed = true;
   return ip;
 }
@@ -2011,10 +2011,10 @@ struct LOC_compilepage *LINK;
   ip2 = (instrrec *)Malloc(sizeof(instrrec));
   ip2->opcode = ip->opcode;
   ip2->ival = ip->ival;
-  ip2->UU.U1.arg1 = copytree(ip->UU.U1.arg1, LINK);
-  ip2->UU.U1.arg2 = copytree(ip->UU.U1.arg2, LINK);
-  ip2->UU.U1.arg3 = copytree(ip->UU.U1.arg3, LINK);
-  ip2->UU.U1.next = copytree(ip->UU.U1.next, LINK);
+  ip2->arg1 = copytree(ip->arg1, LINK);
+  ip2->arg2 = copytree(ip->arg2, LINK);
+  ip2->arg3 = copytree(ip->arg3, LINK);
+  ip2->next = copytree(ip->next, LINK);
   Result = ip2;
   switch (ip2->opcode) {
 
@@ -2058,9 +2058,9 @@ struct LOC_compilepage *LINK;
 {
   ip->opcode = op_iffalse;
   LINK->changed = true;
-  disposetree(&ip->UU.U1.arg1, LINK);
-  disposetree(&ip->UU.U1.arg2, LINK);
-  disposetree(&ip->UU.U1.arg3, LINK);
+  disposetree(&ip->arg1, LINK);
+  disposetree(&ip->arg2, LINK);
+  disposetree(&ip->arg3, LINK);
 }
 
 /* Change in "goodness" if we did makenot(arg) */
@@ -2083,12 +2083,12 @@ struct LOC_compilepage *LINK;
     break;
 
   case op_xor:
-    Result = invertable(arg->UU.U1.arg1, LINK) + invertable(arg->UU.U1.arg2, LINK);
+    Result = invertable(arg->arg1, LINK) + invertable(arg->arg2, LINK);
     break;
 
   case op_not:
-    if (LINK->truevars && arg->UU.U1.arg1->opcode == op_var &&
-	arg->UU.U1.arg1->ival < 16)
+    if (LINK->truevars && arg->arg1->opcode == op_var &&
+	arg->arg1->ival < 16)
       Result = 0;   /*doesn't help since NOT V is primitive*/
     else
       Result = 1;
@@ -2117,16 +2117,16 @@ struct LOC_compilepage *LINK;
   switch (arg->opcode) {
 
   case op_not:
-    Result = arg->UU.U1.arg1;
+    Result = arg->arg1;
     Free(arg);
     break;
 
   case op_xor:
-    if (invertable(arg->UU.U1.arg1, LINK) >= 0) {
-      arg->UU.U1.arg1 = makenot(arg->UU.U1.arg1, LINK);
+    if (invertable(arg->arg1, LINK) >= 0) {
+      arg->arg1 = makenot(arg->arg1, LINK);
       Result = arg;
-    } else if (invertable(arg->UU.U1.arg2, LINK) >= 0) {
-      arg->UU.U1.arg2 = makenot(arg->UU.U1.arg2, LINK);
+    } else if (invertable(arg->arg2, LINK) >= 0) {
+      arg->arg2 = makenot(arg->arg2, LINK);
       Result = arg;
     } else
       Result = makeinstr1(op_not, arg, LINK);
@@ -2155,7 +2155,7 @@ struct LOC_compilepage *LINK;
     break;
 
   default:
-    Result = exprcost(ip->UU.U1.arg1, LINK) + exprcost(ip->UU.U1.arg2, LINK) + 1;
+    Result = exprcost(ip->arg1, LINK) + exprcost(ip->arg2, LINK) + 1;
     break;
   }
   return Result;
@@ -2242,9 +2242,9 @@ instrops ident;
 struct LOC_simplify *LINK;
 {
   /* Move more complicated argument to arg2 */
-  if ((*ip)->UU.U1.arg1->UU.U1.arg1 != NULL &&
-      (*ip)->UU.U1.arg2->UU.U1.arg1 == NULL)
-    swapinstrs(&(*ip)->UU.U1.arg1, &(*ip)->UU.U1.arg2, LINK->LINK);
+  if ((*ip)->arg1->arg1 != NULL &&
+      (*ip)->arg2->arg1 == NULL)
+    swapinstrs(&(*ip)->arg1, &(*ip)->arg2, LINK->LINK);
 
 }
 
@@ -2264,272 +2264,272 @@ struct LOC_simplify *LINK;
       switch ((*ip)->opcode) {
 
       case op_and:
-	simplexpr(&(*ip)->UU.U1.arg1, log_none, LINK);
-	simplexpr(&(*ip)->UU.U1.arg2, log_none, LINK);
-	if ((*ip)->UU.U1.arg1->opcode == op_one)
-	  replacetree(ip, makefix1(copytree((*ip)->UU.U1.arg2, LINK->LINK),
+	simplexpr(&(*ip)->arg1, log_none, LINK);
+	simplexpr(&(*ip)->arg2, log_none, LINK);
+	if ((*ip)->arg1->opcode == op_one)
+	  replacetree(ip, makefix1(copytree((*ip)->arg2, LINK->LINK),
 				   LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_none)
-	  replacetree(ip, copytree((*ip)->UU.U1.arg2, LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_one)
-	  replacetree(ip, makefix1(copytree((*ip)->UU.U1.arg1, LINK->LINK),
+	else if ((*ip)->arg1->opcode == op_none)
+	  replacetree(ip, copytree((*ip)->arg2, LINK->LINK), LINK->LINK);
+	else if ((*ip)->arg2->opcode == op_one)
+	  replacetree(ip, makefix1(copytree((*ip)->arg1, LINK->LINK),
 				   LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_none)
-	  replacetree(ip, copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_zero ||
-		 (*ip)->UU.U1.arg2->opcode == op_zero)
+	else if ((*ip)->arg2->opcode == op_none)
+	  replacetree(ip, copytree((*ip)->arg1, LINK->LINK), LINK->LINK);
+	else if ((*ip)->arg1->opcode == op_zero ||
+		 (*ip)->arg2->opcode == op_zero)
 	  chgop(*ip, op_zero, LINK->LINK);
-	else if (invertable((*ip)->UU.U1.arg1, LINK->LINK) +
-		 invertable((*ip)->UU.U1.arg2, LINK->LINK) > 0)
+	else if (invertable((*ip)->arg1, LINK->LINK) +
+		 invertable((*ip)->arg2, LINK->LINK) > 0)
 	  replacetree(ip, makeinstr2(op_nor,
-	      makenot(copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK),
-	      makenot(copytree((*ip)->UU.U1.arg2, LINK->LINK), LINK->LINK),
+	      makenot(copytree((*ip)->arg1, LINK->LINK), LINK->LINK),
+	      makenot(copytree((*ip)->arg2, LINK->LINK), LINK->LINK),
 	      LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_fix1)
+	else if ((*ip)->arg1->opcode == op_fix1)
 	  replacetree(ip, makefix1(makeinstr2(op_and,
-			  copytree((*ip)->UU.U1.arg1->UU.U1.arg1, LINK->LINK),
-			  copytree((*ip)->UU.U1.arg2, LINK->LINK),
+			  copytree((*ip)->arg1->arg1, LINK->LINK),
+			  copytree((*ip)->arg2, LINK->LINK),
 			  LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_fix1)
+	else if ((*ip)->arg2->opcode == op_fix1)
 	  replacetree(ip, makefix1(makeinstr2(op_and,
-			  copytree((*ip)->UU.U1.arg1, LINK->LINK),
-			  copytree((*ip)->UU.U1.arg2->UU.U1.arg1, LINK->LINK),
+			  copytree((*ip)->arg1, LINK->LINK),
+			  copytree((*ip)->arg2->arg1, LINK->LINK),
 			  LINK->LINK), LINK->LINK), LINK->LINK);
-	else if (cmptrees((*ip)->UU.U1.arg1, (*ip)->UU.U1.arg2, LINK->LINK))
-	  replacetree(ip, copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK);
+	else if (cmptrees((*ip)->arg1, (*ip)->arg2, LINK->LINK))
+	  replacetree(ip, copytree((*ip)->arg1, LINK->LINK), LINK->LINK);
 	else
 	  arith(ip, op_one, LINK);
 	break;
 
       case op_nand:
-	simplexpr(&(*ip)->UU.U1.arg1, log_none, LINK);
-	simplexpr(&(*ip)->UU.U1.arg2, log_none, LINK);
-	if ((*ip)->UU.U1.arg1->opcode == op_one)
+	simplexpr(&(*ip)->arg1, log_none, LINK);
+	simplexpr(&(*ip)->arg2, log_none, LINK);
+	if ((*ip)->arg1->opcode == op_one)
 	  replacetree(ip,
-	    makenot(makefix1(copytree((*ip)->UU.U1.arg2, LINK->LINK),
+	    makenot(makefix1(copytree((*ip)->arg2, LINK->LINK),
 			     LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_none)
-	  replacetree(ip, makenot(copytree((*ip)->UU.U1.arg2, LINK->LINK),
+	else if ((*ip)->arg1->opcode == op_none)
+	  replacetree(ip, makenot(copytree((*ip)->arg2, LINK->LINK),
 				  LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_one)
+	else if ((*ip)->arg2->opcode == op_one)
 	  replacetree(ip,
-	    makenot(makefix1(copytree((*ip)->UU.U1.arg1, LINK->LINK),
+	    makenot(makefix1(copytree((*ip)->arg1, LINK->LINK),
 			     LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_none)
-	  replacetree(ip, makenot(copytree((*ip)->UU.U1.arg1, LINK->LINK),
+	else if ((*ip)->arg2->opcode == op_none)
+	  replacetree(ip, makenot(copytree((*ip)->arg1, LINK->LINK),
 				  LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_zero ||
-		 (*ip)->UU.U1.arg2->opcode == op_zero)
+	else if ((*ip)->arg1->opcode == op_zero ||
+		 (*ip)->arg2->opcode == op_zero)
 	  chgop(*ip, op_one, LINK->LINK);
-	else if (invertable((*ip)->UU.U1.arg1, LINK->LINK) +
-		 invertable((*ip)->UU.U1.arg2, LINK->LINK) > 0)
+	else if (invertable((*ip)->arg1, LINK->LINK) +
+		 invertable((*ip)->arg2, LINK->LINK) > 0)
 	  replacetree(ip, makeinstr2(op_or,
-	      makenot(copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK),
-	      makenot(copytree((*ip)->UU.U1.arg2, LINK->LINK), LINK->LINK),
+	      makenot(copytree((*ip)->arg1, LINK->LINK), LINK->LINK),
+	      makenot(copytree((*ip)->arg2, LINK->LINK), LINK->LINK),
 	      LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_fix1)
+	else if ((*ip)->arg1->opcode == op_fix1)
 	  replacetree(ip, makefix0(makeinstr2(op_nand,
-			  copytree((*ip)->UU.U1.arg1->UU.U1.arg1, LINK->LINK),
-			  copytree((*ip)->UU.U1.arg2, LINK->LINK),
+			  copytree((*ip)->arg1->arg1, LINK->LINK),
+			  copytree((*ip)->arg2, LINK->LINK),
 			  LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_fix1)
+	else if ((*ip)->arg2->opcode == op_fix1)
 	  replacetree(ip, makefix0(makeinstr2(op_nand,
-			  copytree((*ip)->UU.U1.arg1, LINK->LINK),
-			  copytree((*ip)->UU.U1.arg2->UU.U1.arg1, LINK->LINK),
+			  copytree((*ip)->arg1, LINK->LINK),
+			  copytree((*ip)->arg2->arg1, LINK->LINK),
 			  LINK->LINK), LINK->LINK), LINK->LINK);
-	else if (cmptrees((*ip)->UU.U1.arg1, (*ip)->UU.U1.arg2, LINK->LINK))
-	  replacetree(ip, makenot(copytree((*ip)->UU.U1.arg1, LINK->LINK),
+	else if (cmptrees((*ip)->arg1, (*ip)->arg2, LINK->LINK))
+	  replacetree(ip, makenot(copytree((*ip)->arg1, LINK->LINK),
 				  LINK->LINK), LINK->LINK);
 	else
 	  arith(ip, op_one, LINK);
 	break;
 
       case op_or:
-	simplexpr(&(*ip)->UU.U1.arg1, log_none, LINK);
-	simplexpr(&(*ip)->UU.U1.arg2, log_none, LINK);
-	if ((*ip)->UU.U1.arg1->opcode == op_zero)
-	  replacetree(ip, makefix0(copytree((*ip)->UU.U1.arg2, LINK->LINK),
+	simplexpr(&(*ip)->arg1, log_none, LINK);
+	simplexpr(&(*ip)->arg2, log_none, LINK);
+	if ((*ip)->arg1->opcode == op_zero)
+	  replacetree(ip, makefix0(copytree((*ip)->arg2, LINK->LINK),
 				   LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_none)
-	  replacetree(ip, copytree((*ip)->UU.U1.arg2, LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_zero)
-	  replacetree(ip, makefix0(copytree((*ip)->UU.U1.arg1, LINK->LINK),
+	else if ((*ip)->arg1->opcode == op_none)
+	  replacetree(ip, copytree((*ip)->arg2, LINK->LINK), LINK->LINK);
+	else if ((*ip)->arg2->opcode == op_zero)
+	  replacetree(ip, makefix0(copytree((*ip)->arg1, LINK->LINK),
 				   LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_none)
-	  replacetree(ip, copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_one ||
-		 (*ip)->UU.U1.arg2->opcode == op_one)
+	else if ((*ip)->arg2->opcode == op_none)
+	  replacetree(ip, copytree((*ip)->arg1, LINK->LINK), LINK->LINK);
+	else if ((*ip)->arg1->opcode == op_one ||
+		 (*ip)->arg2->opcode == op_one)
 	  chgop(*ip, op_one, LINK->LINK);
-	else if (invertable((*ip)->UU.U1.arg1, LINK->LINK) +
-		 invertable((*ip)->UU.U1.arg2, LINK->LINK) > 0)
+	else if (invertable((*ip)->arg1, LINK->LINK) +
+		 invertable((*ip)->arg2, LINK->LINK) > 0)
 	  replacetree(ip, makeinstr2(op_nand,
-	      makenot(copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK),
-	      makenot(copytree((*ip)->UU.U1.arg2, LINK->LINK), LINK->LINK),
+	      makenot(copytree((*ip)->arg1, LINK->LINK), LINK->LINK),
+	      makenot(copytree((*ip)->arg2, LINK->LINK), LINK->LINK),
 	      LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_fix0)
+	else if ((*ip)->arg1->opcode == op_fix0)
 	  replacetree(ip, makefix0(makeinstr2(op_or,
-			  copytree((*ip)->UU.U1.arg1->UU.U1.arg1, LINK->LINK),
-			  copytree((*ip)->UU.U1.arg2, LINK->LINK),
+			  copytree((*ip)->arg1->arg1, LINK->LINK),
+			  copytree((*ip)->arg2, LINK->LINK),
 			  LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_fix0)
+	else if ((*ip)->arg2->opcode == op_fix0)
 	  replacetree(ip, makefix0(makeinstr2(op_or,
-			  copytree((*ip)->UU.U1.arg1, LINK->LINK),
-			  copytree((*ip)->UU.U1.arg2->UU.U1.arg1, LINK->LINK),
+			  copytree((*ip)->arg1, LINK->LINK),
+			  copytree((*ip)->arg2->arg1, LINK->LINK),
 			  LINK->LINK), LINK->LINK), LINK->LINK);
-	else if (cmptrees((*ip)->UU.U1.arg1, (*ip)->UU.U1.arg2, LINK->LINK))
-	  replacetree(ip, copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK);
+	else if (cmptrees((*ip)->arg1, (*ip)->arg2, LINK->LINK))
+	  replacetree(ip, copytree((*ip)->arg1, LINK->LINK), LINK->LINK);
 	else
 	  arith(ip, op_zero, LINK);
 	break;
 
       case op_nor:
-	simplexpr(&(*ip)->UU.U1.arg1, log_none, LINK);
-	simplexpr(&(*ip)->UU.U1.arg2, log_none, LINK);
-	if ((*ip)->UU.U1.arg1->opcode == op_zero)
+	simplexpr(&(*ip)->arg1, log_none, LINK);
+	simplexpr(&(*ip)->arg2, log_none, LINK);
+	if ((*ip)->arg1->opcode == op_zero)
 	  replacetree(ip,
-	    makenot(makefix0(copytree((*ip)->UU.U1.arg2, LINK->LINK),
+	    makenot(makefix0(copytree((*ip)->arg2, LINK->LINK),
 			     LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_none)
-	  replacetree(ip, makenot(copytree((*ip)->UU.U1.arg2, LINK->LINK),
+	else if ((*ip)->arg1->opcode == op_none)
+	  replacetree(ip, makenot(copytree((*ip)->arg2, LINK->LINK),
 				  LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_zero)
+	else if ((*ip)->arg2->opcode == op_zero)
 	  replacetree(ip,
-	    makenot(makefix0(copytree((*ip)->UU.U1.arg1, LINK->LINK),
+	    makenot(makefix0(copytree((*ip)->arg1, LINK->LINK),
 			     LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_none)
-	  replacetree(ip, makenot(copytree((*ip)->UU.U1.arg1, LINK->LINK),
+	else if ((*ip)->arg2->opcode == op_none)
+	  replacetree(ip, makenot(copytree((*ip)->arg1, LINK->LINK),
 				  LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_one ||
-		 (*ip)->UU.U1.arg2->opcode == op_one)
+	else if ((*ip)->arg1->opcode == op_one ||
+		 (*ip)->arg2->opcode == op_one)
 	  chgop(*ip, op_zero, LINK->LINK);
-	else if (invertable((*ip)->UU.U1.arg1, LINK->LINK) +
-		 invertable((*ip)->UU.U1.arg2, LINK->LINK) > 0)
+	else if (invertable((*ip)->arg1, LINK->LINK) +
+		 invertable((*ip)->arg2, LINK->LINK) > 0)
 	  replacetree(ip, makeinstr2(op_and,
-	      makenot(copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK),
-	      makenot(copytree((*ip)->UU.U1.arg2, LINK->LINK), LINK->LINK),
+	      makenot(copytree((*ip)->arg1, LINK->LINK), LINK->LINK),
+	      makenot(copytree((*ip)->arg2, LINK->LINK), LINK->LINK),
 	      LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_fix0)
+	else if ((*ip)->arg1->opcode == op_fix0)
 	  replacetree(ip, makefix1(makeinstr2(op_nor,
-			  copytree((*ip)->UU.U1.arg1->UU.U1.arg1, LINK->LINK),
-			  copytree((*ip)->UU.U1.arg2, LINK->LINK),
+			  copytree((*ip)->arg1->arg1, LINK->LINK),
+			  copytree((*ip)->arg2, LINK->LINK),
 			  LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_fix0)
+	else if ((*ip)->arg2->opcode == op_fix0)
 	  replacetree(ip, makefix1(makeinstr2(op_nor,
-			  copytree((*ip)->UU.U1.arg1, LINK->LINK),
-			  copytree((*ip)->UU.U1.arg2->UU.U1.arg1, LINK->LINK),
+			  copytree((*ip)->arg1, LINK->LINK),
+			  copytree((*ip)->arg2->arg1, LINK->LINK),
 			  LINK->LINK), LINK->LINK), LINK->LINK);
-	else if (cmptrees((*ip)->UU.U1.arg1, (*ip)->UU.U1.arg2, LINK->LINK))
-	  replacetree(ip, makenot(copytree((*ip)->UU.U1.arg1, LINK->LINK),
+	else if (cmptrees((*ip)->arg1, (*ip)->arg2, LINK->LINK))
+	  replacetree(ip, makenot(copytree((*ip)->arg1, LINK->LINK),
 				  LINK->LINK), LINK->LINK);
 	else
 	  arith(ip, op_zero, LINK);
 	break;
 
       case op_xor:
-	simplexpr(&(*ip)->UU.U1.arg1, log_none, LINK);
-	simplexpr(&(*ip)->UU.U1.arg2, log_none, LINK);
-	if ((*ip)->UU.U1.arg1->opcode == op_zero)
-	  replacetree(ip, makefix0(copytree((*ip)->UU.U1.arg2, LINK->LINK),
+	simplexpr(&(*ip)->arg1, log_none, LINK);
+	simplexpr(&(*ip)->arg2, log_none, LINK);
+	if ((*ip)->arg1->opcode == op_zero)
+	  replacetree(ip, makefix0(copytree((*ip)->arg2, LINK->LINK),
 				   LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_one)
+	else if ((*ip)->arg1->opcode == op_one)
 	  replacetree(ip,
-	    makenot(makefix0(copytree((*ip)->UU.U1.arg2, LINK->LINK),
+	    makenot(makefix0(copytree((*ip)->arg2, LINK->LINK),
 			     LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_none)
-	  replacetree(ip, copytree((*ip)->UU.U1.arg2, LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_zero)
-	  replacetree(ip, makefix0(copytree((*ip)->UU.U1.arg1, LINK->LINK),
+	else if ((*ip)->arg1->opcode == op_none)
+	  replacetree(ip, copytree((*ip)->arg2, LINK->LINK), LINK->LINK);
+	else if ((*ip)->arg2->opcode == op_zero)
+	  replacetree(ip, makefix0(copytree((*ip)->arg1, LINK->LINK),
 				   LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_one)
+	else if ((*ip)->arg2->opcode == op_one)
 	  replacetree(ip,
-	    makenot(makefix0(copytree((*ip)->UU.U1.arg1, LINK->LINK),
+	    makenot(makefix0(copytree((*ip)->arg1, LINK->LINK),
 			     LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_none)
-	  replacetree(ip, copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK);
-	else if (invertable((*ip)->UU.U1.arg1, LINK->LINK) +
-		 invertable((*ip)->UU.U1.arg2, LINK->LINK) > 1)
+	else if ((*ip)->arg2->opcode == op_none)
+	  replacetree(ip, copytree((*ip)->arg1, LINK->LINK), LINK->LINK);
+	else if (invertable((*ip)->arg1, LINK->LINK) +
+		 invertable((*ip)->arg2, LINK->LINK) > 1)
 	  replacetree(ip, makenot(makeinstr2(op_xor,
-		makenot(copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK),
-		makenot(copytree((*ip)->UU.U1.arg2, LINK->LINK), LINK->LINK),
+		makenot(copytree((*ip)->arg1, LINK->LINK), LINK->LINK),
+		makenot(copytree((*ip)->arg2, LINK->LINK), LINK->LINK),
 		LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->opcode == op_fix0)
+	else if ((*ip)->arg1->opcode == op_fix0)
 	  replacetree(ip, makefix0(makeinstr2(op_xor,
-			  copytree((*ip)->UU.U1.arg1->UU.U1.arg1, LINK->LINK),
-			  copytree((*ip)->UU.U1.arg2, LINK->LINK),
+			  copytree((*ip)->arg1->arg1, LINK->LINK),
+			  copytree((*ip)->arg2, LINK->LINK),
 			  LINK->LINK), LINK->LINK), LINK->LINK);
-	else if ((*ip)->UU.U1.arg2->opcode == op_fix0)
+	else if ((*ip)->arg2->opcode == op_fix0)
 	  replacetree(ip, makefix0(makeinstr2(op_xor,
-			  copytree((*ip)->UU.U1.arg1, LINK->LINK),
-			  copytree((*ip)->UU.U1.arg2->UU.U1.arg1, LINK->LINK),
+			  copytree((*ip)->arg1, LINK->LINK),
+			  copytree((*ip)->arg2->arg1, LINK->LINK),
 			  LINK->LINK), LINK->LINK), LINK->LINK);
-	else if (cmptrees((*ip)->UU.U1.arg1, (*ip)->UU.U1.arg2, LINK->LINK))
+	else if (cmptrees((*ip)->arg1, (*ip)->arg2, LINK->LINK))
 	  chgop(*ip, op_zero, LINK->LINK);
 	else
 	  arith(ip, op_zero, LINK);
 	break;
 
       case op_same:
-	if ((*ip)->UU.U1.arg1->ival == (*ip)->UU.U1.arg2->ival)
+	if ((*ip)->arg1->ival == (*ip)->arg2->ival)
 	  chgop(*ip, op_one, LINK->LINK);
-	else if ((*ip)->UU.U1.arg1->ival >= 0 || (*ip)->UU.U1.arg2->ival >= 0)
+	else if ((*ip)->arg1->ival >= 0 || (*ip)->arg2->ival >= 0)
 	  chgop(*ip, op_zero, LINK->LINK);
 	break;
 
       case op_rise:
       case op_fall:
-	WITH = &LINK->LINK->things[(*ip)->UU.U1.arg1->ival + LINK->LINK->thingnodes];
+	WITH = &LINK->LINK->things[(*ip)->arg1->ival + LINK->LINK->thingnodes];
 	if ((((1L << ((long)log_zero)) | (1L << ((long)log_one))) &
 	     (~WITH->poss)) != 0)
 	  chgop(*ip, op_zero, LINK->LINK);
 	break;
 
       case op_not:
-	simplexpr(&(*ip)->UU.U1.arg1, unarynot[(long)nonelike], LINK);
-	switch ((*ip)->UU.U1.arg1->opcode) {
+	simplexpr(&(*ip)->arg1, unarynot[(long)nonelike], LINK);
+	switch ((*ip)->arg1->opcode) {
 
 	case op_and:
 	  replacetree(ip, makeinstr2(op_nand,
-			copytree((*ip)->UU.U1.arg1->UU.U1.arg1, LINK->LINK),
-			copytree((*ip)->UU.U1.arg1->UU.U1.arg2, LINK->LINK),
+			copytree((*ip)->arg1->arg1, LINK->LINK),
+			copytree((*ip)->arg1->arg2, LINK->LINK),
 			LINK->LINK), LINK->LINK);
 	  break;
 
 	case op_nand:
 	  replacetree(ip, makeinstr2(op_and,
-			copytree((*ip)->UU.U1.arg1->UU.U1.arg1, LINK->LINK),
-			copytree((*ip)->UU.U1.arg1->UU.U1.arg2, LINK->LINK),
+			copytree((*ip)->arg1->arg1, LINK->LINK),
+			copytree((*ip)->arg1->arg2, LINK->LINK),
 			LINK->LINK), LINK->LINK);
 	  break;
 
 	case op_or:
 	  replacetree(ip, makeinstr2(op_nor,
-			copytree((*ip)->UU.U1.arg1->UU.U1.arg1, LINK->LINK),
-			copytree((*ip)->UU.U1.arg1->UU.U1.arg2, LINK->LINK),
+			copytree((*ip)->arg1->arg1, LINK->LINK),
+			copytree((*ip)->arg1->arg2, LINK->LINK),
 			LINK->LINK), LINK->LINK);
 	  break;
 
 	case op_nor:
 	  replacetree(ip, makeinstr2(op_or,
-			copytree((*ip)->UU.U1.arg1->UU.U1.arg1, LINK->LINK),
-			copytree((*ip)->UU.U1.arg1->UU.U1.arg2, LINK->LINK),
+			copytree((*ip)->arg1->arg1, LINK->LINK),
+			copytree((*ip)->arg1->arg2, LINK->LINK),
 			LINK->LINK), LINK->LINK);
 	  break;
 
 	case op_not:
-	  replacetree(ip, copytree((*ip)->UU.U1.arg1->UU.U1.arg1, LINK->LINK),
+	  replacetree(ip, copytree((*ip)->arg1->arg1, LINK->LINK),
 		      LINK->LINK);
 	  break;
 
 	case op_fix0:
 	  replacetree(ip,
-	    makefix1(makenot(copytree((*ip)->UU.U1.arg1->UU.U1.arg1,
+	    makefix1(makenot(copytree((*ip)->arg1->arg1,
 				      LINK->LINK), LINK->LINK), LINK->LINK),
 	    LINK->LINK);
 	  break;
 
 	case op_fix1:
 	  replacetree(ip,
-	    makefix0(makenot(copytree((*ip)->UU.U1.arg1->UU.U1.arg1,
+	    makefix0(makenot(copytree((*ip)->arg1->arg1,
 				      LINK->LINK), LINK->LINK), LINK->LINK),
 	    LINK->LINK);
 	  break;
@@ -2549,33 +2549,33 @@ struct LOC_simplify *LINK;
 	break;
 
       case op_fix0:
-	simplexpr(&(*ip)->UU.U1.arg1, log_zero, LINK);
-	if ((*ip)->UU.U1.arg1->opcode == op_none)
+	simplexpr(&(*ip)->arg1, log_zero, LINK);
+	if ((*ip)->arg1->opcode == op_none)
 	  chgop(*ip, op_zero, LINK->LINK);
-	else if (((1L << ((long)(*ip)->UU.U1.arg1->opcode)) &
+	else if (((1L << ((long)(*ip)->arg1->opcode)) &
 		  ((1L << ((long)op_zero)) | (1L << ((long)op_one)))) != 0)
-	  chgop(*ip, (*ip)->UU.U1.arg1->opcode, LINK->LINK);
-	else if (checkconn((*ip)->UU.U1.arg1, LINK->LINK) ||
+	  chgop(*ip, (*ip)->arg1->opcode, LINK->LINK);
+	else if (checkconn((*ip)->arg1, LINK->LINK) ||
 		 nonelike == log_zero)
-	  replacetree(ip, copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK);
+	  replacetree(ip, copytree((*ip)->arg1, LINK->LINK), LINK->LINK);
 	break;
 
       case op_fix1:
-	simplexpr(&(*ip)->UU.U1.arg1, log_one, LINK);
-	if ((*ip)->UU.U1.arg1->opcode == op_none)
+	simplexpr(&(*ip)->arg1, log_one, LINK);
+	if ((*ip)->arg1->opcode == op_none)
 	  chgop(*ip, op_one, LINK->LINK);
-	else if (((1L << ((long)(*ip)->UU.U1.arg1->opcode)) &
+	else if (((1L << ((long)(*ip)->arg1->opcode)) &
 		  ((1L << ((long)op_zero)) | (1L << ((long)op_one)))) != 0)
-	  chgop(*ip, (*ip)->UU.U1.arg1->opcode, LINK->LINK);
-	else if (checkconn((*ip)->UU.U1.arg1, LINK->LINK) ||
+	  chgop(*ip, (*ip)->arg1->opcode, LINK->LINK);
+	else if (checkconn((*ip)->arg1, LINK->LINK) ||
 		 nonelike == log_one)
-	  replacetree(ip, copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK);
+	  replacetree(ip, copytree((*ip)->arg1, LINK->LINK), LINK->LINK);
 	break;
 
       case op_strong:
-	WITH = &LINK->LINK->things[(*ip)->UU.U1.arg1->ival + LINK->LINK->thingnodes];
+	WITH = &LINK->LINK->things[(*ip)->arg1->ival + LINK->LINK->thingnodes];
 	if (WITH->wasstrong) {
-	  replacetree(ip, copytree((*ip)->UU.U1.arg1, LINK->LINK), LINK->LINK);
+	  replacetree(ip, copytree((*ip)->arg1, LINK->LINK), LINK->LINK);
 	  chgop(*ip, op_pin, LINK->LINK);   /*from op_pinref*/
 	}
 	break;
@@ -2599,9 +2599,9 @@ struct LOC_simplify *LINK;
 	    break;
 	  }
 	}
-	disposetree(&(*ip)->UU.U1.arg1, LINK->LINK);
-	disposetree(&(*ip)->UU.U1.arg2, LINK->LINK);
-	disposetree(&(*ip)->UU.U1.arg3, LINK->LINK);
+	disposetree(&(*ip)->arg1, LINK->LINK);
+	disposetree(&(*ip)->arg2, LINK->LINK);
+	disposetree(&(*ip)->arg3, LINK->LINK);
 	break;
 
       case op_pin:
@@ -2615,12 +2615,12 @@ struct LOC_simplify *LINK;
 	  chgop(*ip, op_none, LINK->LINK);
 	else if (LINK->LINK->hasstats && WITH->defn != NULL &&
 		 LINK->LINK->optdelay && WITH->wasdef == 1 &&
-		 WITH->wasused <= expansioncost(WITH->defn->UU.U1.arg1,
+		 WITH->wasused <= expansioncost(WITH->defn->arg1,
 						LINK->LINK) &&
 		 WITH->defn->opcode == op_pineq &&
 		 (WITH->wasused == 1 && i >= LINK->LINK->numports ||
-		  !cyclicdefn(WITH->defn->UU.U1.arg1, i, true, LINK->LINK)))
-	  replacetree(ip, copytree(WITH->defn->UU.U1.arg1, LINK->LINK),
+		  !cyclicdefn(WITH->defn->arg1, i, true, LINK->LINK)))
+	  replacetree(ip, copytree(WITH->defn->arg1, LINK->LINK),
 		      LINK->LINK);
 	break;
 
@@ -2632,11 +2632,11 @@ struct LOC_simplify *LINK;
 	  chgop(*ip, op_one, LINK->LINK);
 	else if (LINK->LINK->hasstats && WITH->defn != NULL &&
 		 LINK->LINK->optlevel >= 3 && WITH->wasdef == 1 &&
-		 WITH->wasused <= expansioncost(WITH->defn->UU.U1.arg1,
+		 WITH->wasused <= expansioncost(WITH->defn->arg1,
 						LINK->LINK) &&
 		 WITH->defn->opcode == op_vareq)
 	  replacetree(ip,
-		      makefix1(copytree(WITH->defn->UU.U1.arg1, LINK->LINK),
+		      makefix1(copytree(WITH->defn->arg1, LINK->LINK),
 			       LINK->LINK), LINK->LINK);
 	break;
 
@@ -2784,9 +2784,9 @@ struct LOC_simplstmt *LINK;
     return;
   }
   ip3 = *ip;
-  while (ip3->UU.U1.next != NULL)
-    ip3 = ip3->UU.U1.next;
-  ip3->UU.U1.next = ip2;
+  while (ip3->next != NULL)
+    ip3 = ip3->next;
+  ip3->next = ip2;
 }
 
 /* Insert list ip2 at front of list ip */
@@ -2799,9 +2799,9 @@ struct LOC_simplstmt *LINK;
   if (ip2 == NULL)
     return;
   ip3 = ip2;
-  while (ip3->UU.U1.next != NULL)
-    ip3 = ip3->UU.U1.next;
-  ip3->UU.U1.next = *ip;
+  while (ip3->next != NULL)
+    ip3 = ip3->next;
+  ip3->next = *ip;
   *ip = ip2;
 }
 
@@ -2813,7 +2813,7 @@ struct LOC_simplstmt *LINK;
   while (ip != NULL) {
     if (ip->opcode == op_pineq && ip->ival == ival)
       killstmt(ip, LINK->LINK->LINK);
-    ip = ip->UU.U1.next;
+    ip = ip->next;
   }
 }
 
@@ -2828,10 +2828,10 @@ struct LOC_simplstmt *LINK;
   long SET1[257];
 
   for (i = 0; i <= 2; i++) {
-    ip2 = ip->UU.args[i];
+    ip2 = ip->args[i];
     while (ip2 != NULL) {
       builddefvusev(ip2, defv, usev, LINK);
-      ip2 = ip2->UU.U1.next;
+      ip2 = ip2->next;
     }
   }
   switch (ip->opcode) {
@@ -2858,10 +2858,10 @@ struct LOC_simplstmt *LINK;
   if (!*good)
     return;
   for (i = 0; i <= 2; i++) {
-    ip2 = ip->UU.args[i];
+    ip2 = ip->args[i];
     while (ip2 != NULL) {
       checkdefvusev(ip2, defv, usev, good, LINK);
-      ip2 = ip2->UU.U1.next;
+      ip2 = ip2->next;
     }
   }
   switch (ip->opcode) {
@@ -2895,7 +2895,7 @@ struct LOC_simplstmt *LINK;
     ip2 = *ipp2;
     localchg = false;
     if ((ip2->opcode == LINK->ip->opcode || ip2->opcode == otherif) &&
-	cmptrees(ip2->UU.U1.arg1, LINK->ip->UU.U1.arg1, LINK->LINK->LINK))
+	cmptrees(ip2->arg1, LINK->ip->arg1, LINK->LINK->LINK))
     {  /*possible candidate for combination*/
       if (defv1 == NULL) {
 	i = setbytes(LINK->LINK->LINK->savecurpvar, LINK->LINK->LINK);
@@ -2910,39 +2910,39 @@ struct LOC_simplstmt *LINK;
       P_expset(defv1, 0L);
       P_expset(usev1, 0L);
       builddefvusev(ip2, defv1, usev1, LINK);
-      ip3 = ip2->UU.U1.next;
+      ip3 = ip2->next;
       good1 = true;
       good2 = true;
       while (ip3 != LINK->ip && (good1 || good2)) {
 	checkdefvusev(ip3, defv1, usev1, &good1, LINK);
 	checkdefvusev(ip3, defv2, usev2, &good2, LINK);
-	ip3 = ip3->UU.U1.next;
+	ip3 = ip3->next;
       }
       if (good1) {   /*move earlier one later*/
-	*ipp2 = ip2->UU.U1.next;
+	*ipp2 = ip2->next;
 	if (ip2->opcode == otherif) {
-	  insertlist(&LINK->ip->UU.U1.arg2, ip2->UU.U1.arg3, LINK);
-	  insertlist(&LINK->ip->UU.U1.arg3, ip2->UU.U1.arg2, LINK);
+	  insertlist(&LINK->ip->arg2, ip2->arg3, LINK);
+	  insertlist(&LINK->ip->arg3, ip2->arg2, LINK);
 	} else {
-	  insertlist(&LINK->ip->UU.U1.arg2, ip2->UU.U1.arg2, LINK);
-	  insertlist(&LINK->ip->UU.U1.arg3, ip2->UU.U1.arg3, LINK);
+	  insertlist(&LINK->ip->arg2, ip2->arg2, LINK);
+	  insertlist(&LINK->ip->arg3, ip2->arg3, LINK);
 	}
-	if (ip2->UU.U1.next == LINK->ip)
+	if (ip2->next == LINK->ip)
 	  LINK->ipp = ipp2;
-	disposetree(&ip2->UU.U1.arg1, LINK->LINK->LINK);
+	disposetree(&ip2->arg1, LINK->LINK->LINK);
 	Free(ip2);
 	LINK->LINK->LINK->changed = true;
 	localchg = true;
       } else if (good2) {
-	*LINK->ipp = LINK->ip->UU.U1.next;
+	*LINK->ipp = LINK->ip->next;
 	if (ip2->opcode == otherif) {
-	  appendlist(&ip2->UU.U1.arg2, LINK->ip->UU.U1.arg3, LINK);
-	  appendlist(&ip2->UU.U1.arg3, LINK->ip->UU.U1.arg2, LINK);
+	  appendlist(&ip2->arg2, LINK->ip->arg3, LINK);
+	  appendlist(&ip2->arg3, LINK->ip->arg2, LINK);
 	} else {
-	  appendlist(&ip2->UU.U1.arg2, LINK->ip->UU.U1.arg2, LINK);
-	  appendlist(&ip2->UU.U1.arg3, LINK->ip->UU.U1.arg3, LINK);
+	  appendlist(&ip2->arg2, LINK->ip->arg2, LINK);
+	  appendlist(&ip2->arg3, LINK->ip->arg3, LINK);
 	}
-	disposetree(&LINK->ip->UU.U1.arg1, LINK->LINK->LINK);
+	disposetree(&LINK->ip->arg1, LINK->LINK->LINK);
 	Free(LINK->ip);
 	LINK->ipp = ipp2;
 	LINK->ip = ip2;
@@ -2951,7 +2951,7 @@ struct LOC_simplstmt *LINK;
       }
     }
     if (!localchg)
-      ipp2 = &ip2->UU.U1.next;
+      ipp2 = &ip2->next;
   }
 
   /*move later one earlier*/
@@ -2963,21 +2963,21 @@ struct LOC_simplstmt *LINK;
 {
   instrrec *ip2, *ip3, *ip4;
 
-  ip2 = LINK->ip->UU.U1.arg2;
-  ip3 = LINK->ip->UU.U1.arg3;
+  ip2 = LINK->ip->arg2;
+  ip3 = LINK->ip->arg3;
   if (ip2 == NULL || ip3 == NULL)
     return;
   /*for now, we examine only the final stmts of the branches,*/
   /*thus avoiding all variable-side-effect problems*/
-  while (ip2->UU.U1.next != NULL)
-    ip2 = ip2->UU.U1.next;
-  while (ip3->UU.U1.next != NULL)
-    ip3 = ip3->UU.U1.next;
+  while (ip2->next != NULL)
+    ip2 = ip2->next;
+  while (ip3->next != NULL)
+    ip3 = ip3->next;
   if (!(cmptrees(ip2, ip3, LINK->LINK->LINK) && ip2->opcode != op_iffalse))
     return;
   ip4 = copytree(ip3, LINK->LINK->LINK);
-  ip4->UU.U1.next = LINK->ip->UU.U1.next;
-  LINK->ip->UU.U1.next = ip4;
+  ip4->next = LINK->ip->next;
+  LINK->ip->next = ip4;
   killstmt(ip2, LINK->LINK->LINK);
   killstmt(ip3, LINK->LINK->LINK);
 }
@@ -3013,28 +3013,28 @@ struct LOC_simplify *LINK;
 
       case op_if:
       case op_ifzero:
-	simplexpr(&V.ip->UU.U1.arg1, log_one, LINK);
+	simplexpr(&V.ip->arg1, log_one, LINK);
 	break;
 
       case op_ifzn:
       case op_ifone:
-	simplexpr(&V.ip->UU.U1.arg1, log_zero, LINK);
+	simplexpr(&V.ip->arg1, log_zero, LINK);
 	break;
 
       default:
-	simplexpr(&V.ip->UU.U1.arg1, log_none, LINK);
+	simplexpr(&V.ip->arg1, log_none, LINK);
 	break;
       }
       oldtrail = LINK->tbase;
       LINK->simplevel++;
 
       LINK->tbase = NULL;   /*simplify the "then" part*/
-      simplstmt(&V.ip->UU.U1.arg2, LINK);
+      simplstmt(&V.ip->arg2, LINK);
       thentrail = LINK->tbase;
       untrail(thentrail, &V);
 
       LINK->tbase = NULL;   /*simplify the "else" part*/
-      simplstmt(&V.ip->UU.U1.arg3, LINK);
+      simplstmt(&V.ip->arg3, LINK);
       elsetrail = LINK->tbase;
       untrail(elsetrail, &V);
 
@@ -3074,7 +3074,7 @@ struct LOC_simplify *LINK;
 	     (thentrail->oldposs == 1L << ((long)log_one) &&
 	      elsetrail->oldposs == 1L << ((long)log_zero))))
 	{  /*found an inverter or buffer*/
-	  ip1 = copytree(V.ip->UU.U1.arg1, LINK->LINK);
+	  ip1 = copytree(V.ip->arg1, LINK->LINK);
 	  switch (V.ip->opcode) {
 
 	  case op_if:
@@ -3097,10 +3097,10 @@ struct LOC_simplify *LINK;
 	    ip1 = makenot(ip1, LINK->LINK);
 	  ip1 = makeinstr1(op_pineq, ip1, LINK->LINK);
 	  ip1->ival = num - LINK->LINK->thingnodes;
-	  cleanpineq(V.ip->UU.U1.arg2, (long)ip1->ival, &V);
-	  cleanpineq(V.ip->UU.U1.arg3, (long)ip1->ival, &V);
+	  cleanpineq(V.ip->arg2, (long)ip1->ival, &V);
+	  cleanpineq(V.ip->arg3, (long)ip1->ival, &V);
 	  insertlist(V.ipp, ip1, &V);
-	  V.ipp = &ip1->UU.U1.next;
+	  V.ipp = &ip1->next;
 	}
 	chgposs(num, thentrail->oldposs | elsetrail->oldposs, LINK);
 	if (thentrail->oldstrong && elsetrail->oldstrong)
@@ -3108,22 +3108,22 @@ struct LOC_simplify *LINK;
 	eattrail(&thentrail, &V);
 	eattrail(&elsetrail, &V);
       }
-      if (V.ip->UU.U1.arg2 == NULL) {   /*THEN part is empty*/
-	if (V.ip->UU.U1.arg3 == NULL)   /*both parts are empty!*/
+      if (V.ip->arg2 == NULL) {   /*THEN part is empty*/
+	if (V.ip->arg3 == NULL)   /*both parts are empty!*/
 	  killstmt(V.ip, LINK->LINK);
 	else {
 	  chgop(V.ip, numbertoif(~ifnum, &V), LINK->LINK);
-	  swapinstrs(&V.ip->UU.U1.arg2, &V.ip->UU.U1.arg3, LINK->LINK);
+	  swapinstrs(&V.ip->arg2, &V.ip->arg3, LINK->LINK);
 	}
       } else {
-	ip1 = V.ip->UU.U1.arg1;
+	ip1 = V.ip->arg1;
 	switch (ip1->opcode) {
 
 	case op_not:
 	case op_nand:
 	case op_nor:
-	  replacetree(&V.ip->UU.U1.arg1,
-		      makenot(copytree(V.ip->UU.U1.arg1, LINK->LINK),
+	  replacetree(&V.ip->arg1,
+		      makenot(copytree(V.ip->arg1, LINK->LINK),
 			      LINK->LINK), LINK->LINK);
 	  switch (V.ip->opcode) {
 
@@ -3151,8 +3151,8 @@ struct LOC_simplify *LINK;
 	  break;
 
 	case op_fix0:
-	  replacetree(&V.ip->UU.U1.arg1,
-		      copytree(ip1->UU.U1.arg1, LINK->LINK), LINK->LINK);
+	  replacetree(&V.ip->arg1,
+		      copytree(ip1->arg1, LINK->LINK), LINK->LINK);
 	  switch (V.ip->opcode) {
 
 	  case op_if:
@@ -3179,8 +3179,8 @@ struct LOC_simplify *LINK;
 	  break;
 
 	case op_fix1:
-	  replacetree(&V.ip->UU.U1.arg1,
-		      copytree(ip1->UU.U1.arg1, LINK->LINK), LINK->LINK);
+	  replacetree(&V.ip->arg1,
+		      copytree(ip1->arg1, LINK->LINK), LINK->LINK);
 	  switch (V.ip->opcode) {
 
 	  case op_ifone:
@@ -3227,7 +3227,7 @@ struct LOC_simplify *LINK;
 	    chgop(V.ip, op_iffalse, LINK->LINK);
 	  break;
 	}
-	if (!LINK->LINK->changed && checkconn(V.ip->UU.U1.arg1, LINK->LINK)) {
+	if (!LINK->LINK->changed && checkconn(V.ip->arg1, LINK->LINK)) {
 	  switch (V.ip->opcode) {
 
 	  case op_ifone:
@@ -3257,15 +3257,15 @@ struct LOC_simplify *LINK;
 
     case op_iftrue:
     case op_iffalse:
-      disposetree(&V.ip->UU.U1.arg1, LINK->LINK);
+      disposetree(&V.ip->arg1, LINK->LINK);
       if (V.ip->opcode == op_iftrue) {
-	disposetree(&V.ip->UU.U1.arg3, LINK->LINK);
-	ip1 = V.ip->UU.U1.arg2;
+	disposetree(&V.ip->arg3, LINK->LINK);
+	ip1 = V.ip->arg2;
       } else {
-	disposetree(&V.ip->UU.U1.arg2, LINK->LINK);
-	ip1 = V.ip->UU.U1.arg3;
+	disposetree(&V.ip->arg2, LINK->LINK);
+	ip1 = V.ip->arg3;
       }
-      *V.ipp = V.ip->UU.U1.next;
+      *V.ipp = V.ip->next;
       insertlist(V.ipp, ip1, &V);
       Free(V.ip);
       LINK->LINK->changed = true;
@@ -3277,20 +3277,20 @@ struct LOC_simplify *LINK;
       if (!LINK->LINK->hasstats || num < LINK->LINK->numports ||
 	  (WITH->wasused > 0 &&
 	   !(WITH->wasused == 1 &&
-	     treerefers(V.ip->UU.U1.arg1, num, LINK->LINK)))) {
+	     treerefers(V.ip->arg1, num, LINK->LINK)))) {
 	ip1 = WITH->defn;
 	WITH->defn = NULL;   /*don't recursively expand!*/
-	simplexpr(&V.ip->UU.U1.arg1, log_none, LINK);
-	if (ip1 != NULL && !treerefers(V.ip->UU.U1.arg1, num, LINK->LINK))
+	simplexpr(&V.ip->arg1, log_none, LINK);
+	if (ip1 != NULL && !treerefers(V.ip->arg1, num, LINK->LINK))
 	  WITH->defn = V.ip;
-	if (V.ip->UU.U1.arg1->opcode == op_one)
+	if (V.ip->arg1->opcode == op_one)
 	  chgposs2(num, 1L << ((long)log_one), true, LINK);
-	else if (V.ip->UU.U1.arg1->opcode == op_zero)
+	else if (V.ip->arg1->opcode == op_zero)
 	  chgposs2(num, 1L << ((long)log_zero), true, LINK);
-	else if (V.ip->UU.U1.arg1->opcode == op_none) {
+	else if (V.ip->arg1->opcode == op_none) {
 	  WITH->defn = NULL;
 	  killstmt(V.ip, LINK->LINK);
-	} else if (checkconn(V.ip->UU.U1.arg1, LINK->LINK))
+	} else if (checkconn(V.ip->arg1, LINK->LINK))
 	  chgposs2(num, (1L << ((long)log_zero)) | (1L << ((long)log_one)),
 		   true, LINK);
       } else
@@ -3304,21 +3304,21 @@ struct LOC_simplify *LINK;
 	  num < LINK->LINK->numports) {
 	ip1 = WITH->defn;
 	WITH->defn = NULL;   /*don't recursively expand!*/
-	simplexpr(&V.ip->UU.U1.arg1, log_one, LINK);
-	if (ip1 != NULL && !treerefers(V.ip->UU.U1.arg1, num, LINK->LINK))
+	simplexpr(&V.ip->arg1, log_one, LINK);
+	if (ip1 != NULL && !treerefers(V.ip->arg1, num, LINK->LINK))
 	  WITH->defn = V.ip;
-	if (V.ip->UU.U1.arg1->opcode == op_one ||
-	    V.ip->UU.U1.arg1->opcode == op_none) {
+	if (V.ip->arg1->opcode == op_one ||
+	    V.ip->arg1->opcode == op_none) {
 	  WITH->defn = NULL;
 	  killstmt(V.ip, LINK->LINK);
-	} else if (V.ip->UU.U1.arg1->opcode == op_zero)
+	} else if (V.ip->arg1->opcode == op_zero)
 	  chgposs(num, 1L << ((long)log_zero), LINK);
       } else
 	killstmt(V.ip, LINK->LINK);
       break;
 
     case op_pullup:
-      num = V.ip->UU.U1.arg1->ival + LINK->LINK->thingnodes;
+      num = V.ip->arg1->ival + LINK->LINK->thingnodes;
       WITH = &LINK->LINK->things[num];
       if ((!LINK->LINK->hasstats || WITH->wasused > 0 ||
 	   num < LINK->LINK->numports) && !WITH->wasstrong) {
@@ -3326,17 +3326,17 @@ struct LOC_simplify *LINK;
 	/**/
 	if (LINK->LINK->hasstats && WITH->wasdef == 1) {
 	  chgop(V.ip, op_pineq, LINK->LINK);
-	  V.ip->ival = V.ip->UU.U1.arg1->ival;
-	  chgop(V.ip->UU.U1.arg1, op_one, LINK->LINK);
+	  V.ip->ival = V.ip->arg1->ival;
+	  chgop(V.ip->arg1, op_one, LINK->LINK);
 	} else {
 	  chgposs(num, WITH->poss & (~(1L << ((long)log_none))), LINK);
-	  ip1 = V.ip->UU.U1.next;
+	  ip1 = V.ip->next;
 	  while (ip1 != NULL)   /*eliminate redundant pullup's*/
 	  {  /* (useful for compiling transistors) */
 	    if (ip1->opcode == op_pullup && cmptrees(V.ip, ip1, LINK->LINK))
 		  /*optimized for speed*/
 		    killstmt(ip1, LINK->LINK);
-	    ip1 = ip1->UU.U1.next;
+	    ip1 = ip1->next;
 	  }
 	}
       } else
@@ -3344,7 +3344,7 @@ struct LOC_simplify *LINK;
       break;
 
     case op_pulldn:
-      num = V.ip->UU.U1.arg1->ival + LINK->LINK->thingnodes;
+      num = V.ip->arg1->ival + LINK->LINK->thingnodes;
       WITH = &LINK->LINK->things[num];
       if ((!LINK->LINK->hasstats || WITH->wasused > 0 ||
 	   num < LINK->LINK->numports) && !WITH->wasstrong) {
@@ -3352,17 +3352,17 @@ struct LOC_simplify *LINK;
 	/**/
 	if (LINK->LINK->hasstats && WITH->wasdef == 1) {
 	  chgop(V.ip, op_pineq, LINK->LINK);
-	  V.ip->ival = V.ip->UU.U1.arg1->ival;
-	  chgop(V.ip->UU.U1.arg1, op_zero, LINK->LINK);
+	  V.ip->ival = V.ip->arg1->ival;
+	  chgop(V.ip->arg1, op_zero, LINK->LINK);
 	} else {
 	  chgposs(num, WITH->poss & (~(1L << ((long)log_none))), LINK);
-	  ip1 = V.ip->UU.U1.next;
+	  ip1 = V.ip->next;
 	  while (ip1 != NULL)   /*eliminate redundant pulldn's*/
 	  {  /* (useful for compiling transistors) */
 	    if (ip1->opcode == op_pulldn && cmptrees(V.ip, ip1, LINK->LINK))
 		  /*optimized for speed*/
 		    killstmt(ip1, LINK->LINK);
-	    ip1 = ip1->UU.U1.next;
+	    ip1 = ip1->next;
 	  }
 	}
       } else
@@ -3375,11 +3375,11 @@ struct LOC_simplify *LINK;
       if (!LINK->LINK->hasstats ||
 	  (WITH->wasused > 0 &&
 	   !(WITH->wasused == 1 &&
-	     treerefers(V.ip->UU.U1.arg1, num, LINK->LINK)))) {
-	simplexpr(&V.ip->UU.U1.arg1, log_one, LINK);
-	if (V.ip->UU.U1.arg1->opcode == op_one)
+	     treerefers(V.ip->arg1, num, LINK->LINK)))) {
+	simplexpr(&V.ip->arg1, log_one, LINK);
+	if (V.ip->arg1->opcode == op_one)
 	  chgposs(num, 1L << ((long)log_one), LINK);
-	else if (V.ip->UU.U1.arg1->opcode == op_zero)
+	else if (V.ip->arg1->opcode == op_zero)
 	  chgposs(num, 1L << ((long)log_zero), LINK);
 	else
 	  chgposs(num, (1L << ((long)log_zero)) | (1L << ((long)log_one)),
@@ -3391,7 +3391,7 @@ struct LOC_simplify *LINK;
     case op_alwaysconn:
       num = V.ip->ival + LINK->LINK->thingnodes;
       LINK->LINK->things[num].alwaysconn = true;
-      *V.ipp = V.ip->UU.U1.next;
+      *V.ipp = V.ip->next;
       Free(V.ip);
       LINK->LINK->changed = true;
       break;
@@ -3400,7 +3400,7 @@ struct LOC_simplify *LINK;
     if (LINK->LINK->changed)
       oldch = true;
     else
-      V.ipp = &V.ip->UU.U1.next;
+      V.ipp = &V.ip->next;
   }
   LINK->LINK->changed = oldch;
 
@@ -3435,12 +3435,12 @@ struct LOC_compilepage *LINK;
   noderec *WITH;
 
   while (ip != NULL) {
-    if (ip->UU.U1.arg1 != NULL)
-      scan(ip->UU.U1.arg1, scanlevel + 1, LINK);
-    if (ip->UU.U1.arg2 != NULL)
-      scan(ip->UU.U1.arg2, scanlevel + 1, LINK);
-    if (ip->UU.U1.arg3 != NULL)
-      scan(ip->UU.U1.arg3, scanlevel + 1, LINK);
+    if (ip->arg1 != NULL)
+      scan(ip->arg1, scanlevel + 1, LINK);
+    if (ip->arg2 != NULL)
+      scan(ip->arg2, scanlevel + 1, LINK);
+    if (ip->arg3 != NULL)
+      scan(ip->arg3, scanlevel + 1, LINK);
     switch (ip->opcode) {
 
     case op_pin:
@@ -3458,14 +3458,14 @@ struct LOC_compilepage *LINK;
     case op_pinoc:
       WITH = &LINK->things[ip->ival + LINK->thingnodes];
       WITH->isdef++;
-      if (ip->UU.U1.arg1->opcode == op_one)
+      if (ip->arg1->opcode == op_one)
 	WITH->nextposs |= 1L << ((long)log_one);
-      else if (ip->UU.U1.arg1->opcode == op_zero)
+      else if (ip->arg1->opcode == op_zero)
 	WITH->nextposs |= 1L << ((long)log_zero);
       else
 	WITH->nextposs |= (1L << ((long)log_zero)) | (1L << ((long)log_one));
       if (scanlevel == 1 &&
-	  !treerefers(ip->UU.U1.arg1, ip->ival + LINK->thingnodes, LINK))
+	  !treerefers(ip->arg1, ip->ival + LINK->thingnodes, LINK))
 	WITH->defn = ip;
       else
 	WITH->defn = NULL;
@@ -3473,7 +3473,7 @@ struct LOC_compilepage *LINK;
 
     case op_pullup:
     case op_pulldn:
-      WITH = &LINK->things[ip->UU.U1.arg1->ival + LINK->thingnodes];
+      WITH = &LINK->things[ip->arg1->ival + LINK->thingnodes];
       WITH->isused--;   /*counteract recursive call*/
       WITH->isdef++;
       WITH->nextposs |= (1L << ((long)log_zero)) | (1L << ((long)log_one));
@@ -3487,20 +3487,20 @@ struct LOC_compilepage *LINK;
     case op_vareq:
       WITH = &LINK->things[ip->ival + LINK->thingvars];
       WITH->isdef++;
-      if (ip->UU.U1.arg1->opcode == op_one)
+      if (ip->arg1->opcode == op_one)
 	WITH->nextposs |= 1L << ((long)log_one);
-      else if (ip->UU.U1.arg1->opcode == op_zero)
+      else if (ip->arg1->opcode == op_zero)
 	WITH->nextposs |= 1L << ((long)log_zero);
       else
 	WITH->nextposs = (1L << ((long)log_zero)) | (1L << ((long)log_one));
       if (scanlevel == 1 &&
-	  !treerefers(ip->UU.U1.arg1, ip->ival + LINK->thingvars, LINK))
+	  !treerefers(ip->arg1, ip->ival + LINK->thingvars, LINK))
 	WITH->defn = ip;
       else
 	WITH->defn = NULL;
       break;
     }
-    ip = ip->UU.U1.next;
+    ip = ip->next;
   }
 }
 
@@ -3562,12 +3562,12 @@ instrrec *ip;
 struct LOC_compilepage *LINK;
 {
   while (ip != NULL) {
-    if (ip->UU.U1.arg1 != NULL)
-      clean(ip->UU.U1.arg1, LINK);
-    if (ip->UU.U1.arg2 != NULL)
-      clean(ip->UU.U1.arg2, LINK);
-    if (ip->UU.U1.arg3 != NULL)
-      clean(ip->UU.U1.arg3, LINK);
+    if (ip->arg1 != NULL)
+      clean(ip->arg1, LINK);
+    if (ip->arg2 != NULL)
+      clean(ip->arg2, LINK);
+    if (ip->arg3 != NULL)
+      clean(ip->arg3, LINK);
     switch (ip->opcode) {
 
     case op_pin:
@@ -3584,14 +3584,14 @@ struct LOC_compilepage *LINK;
 
     case op_fix1:
       ip->opcode = op_not;
-      ip->UU.U1.arg1 = makeinstr1(op_fix0, makenot(ip->UU.U1.arg1, LINK), LINK);
+      ip->arg1 = makeinstr1(op_fix0, makenot(ip->arg1, LINK), LINK);
       break;
 
     case op_none:   /*should never occur*/
       ip->opcode = op_one;
       break;
     }
-    ip = ip->UU.U1.next;
+    ip = ip->next;
   }
 }
 
@@ -3668,21 +3668,21 @@ struct LOC_codegen *LINK;
 	store(8L, LINK);
 	break;
       }
-      genlist(ip->UU.U1.arg1, LINK);
-      genlist(ip->UU.U1.arg2, LINK);
-      if (ip->UU.U1.arg3 != NULL) {
+      genlist(ip->arg1, LINK);
+      genlist(ip->arg2, LINK);
+      if (ip->arg3 != NULL) {
 	store(15L, LINK);   /*ELSE*/
-	genlist(ip->UU.U1.arg3, LINK);
+	genlist(ip->arg3, LINK);
       }
       store(2L, LINK);   /*END*/
       break;
 
     case op_iftrue:   /*if simplify was not called enough times*/
-      genlist(ip->UU.U1.arg2, LINK);
+      genlist(ip->arg2, LINK);
       break;
 
     case op_iffalse:
-      genlist(ip->UU.U1.arg3, LINK);
+      genlist(ip->arg3, LINK);
       break;
 
     case op_pineq:
@@ -3695,7 +3695,7 @@ struct LOC_codegen *LINK;
 	store(-ip->ival - 1L, LINK);
       } else
 	store(31L - ip->ival, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
+      genlist(ip->arg1, LINK);
       break;
 
     case op_pinoc:
@@ -3708,40 +3708,40 @@ struct LOC_codegen *LINK;
 	store(-ip->ival - 1L, LINK);
       } else
 	store(63L - ip->ival, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
+      genlist(ip->arg1, LINK);
       break;
 
     case op_vareq:
       LINK->LINK->instrcount++;
       if (ip->ival < 16) {
-	if (ip->UU.U1.arg1->opcode == op_not &&
-	    ip->UU.U1.arg1->UU.U1.arg1->opcode == op_var &&
-	    ip->UU.U1.arg1->UU.U1.arg1->ival == ip->ival)
+	if (ip->arg1->opcode == op_not &&
+	    ip->arg1->arg1->opcode == op_var &&
+	    ip->arg1->arg1->ival == ip->ival)
 	  store(ip->ival + 112L, LINK);
-	else if (ip->UU.U1.arg1->opcode == op_zero)
+	else if (ip->arg1->opcode == op_zero)
 	  store(ip->ival + 128L, LINK);
-	else if (ip->UU.U1.arg1->opcode == op_one)
+	else if (ip->arg1->opcode == op_one)
 	  store(ip->ival + 144L, LINK);
 	else {
 	  store(ip->ival + 96L, LINK);
-	  genlist(ip->UU.U1.arg1, LINK);
+	  genlist(ip->arg1, LINK);
 	}
       } else {
-	if (ip->UU.U1.arg1->opcode == op_not &&
-	    ip->UU.U1.arg1->UU.U1.arg1->opcode == op_var &&
-	    ip->UU.U1.arg1->UU.U1.arg1->ival == ip->ival) {
+	if (ip->arg1->opcode == op_not &&
+	    ip->arg1->arg1->opcode == op_var &&
+	    ip->arg1->arg1->ival == ip->ival) {
 	  store(25L, LINK);
 	  storepnum(ip->ival - 16L, false, LINK);
-	} else if (ip->UU.U1.arg1->opcode == op_zero) {
+	} else if (ip->arg1->opcode == op_zero) {
 	  store(26L, LINK);
 	  storepnum(ip->ival - 16L, false, LINK);
-	} else if (ip->UU.U1.arg1->opcode == op_one) {
+	} else if (ip->arg1->opcode == op_one) {
 	  store(27L, LINK);
 	  storepnum(ip->ival - 16L, false, LINK);
 	} else {
 	  store(24L, LINK);
 	  storepnum(ip->ival - 16L, false, LINK);
-	  genlist(ip->UU.U1.arg1, LINK);
+	  genlist(ip->arg1, LINK);
 	}
       }
       break;
@@ -3749,62 +3749,62 @@ struct LOC_codegen *LINK;
     case op_pulldn:
       LINK->LINK->instrcount++;
       store(28L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
+      genlist(ip->arg1, LINK);
       break;
 
     case op_pullup:
       LINK->LINK->instrcount++;
       store(29L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
+      genlist(ip->arg1, LINK);
       break;
 
     case op_and:
       store(160L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
-      genlist(ip->UU.U1.arg2, LINK);
+      genlist(ip->arg1, LINK);
+      genlist(ip->arg2, LINK);
       break;
 
     case op_nand:
       store(161L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
-      genlist(ip->UU.U1.arg2, LINK);
+      genlist(ip->arg1, LINK);
+      genlist(ip->arg2, LINK);
       break;
 
     case op_or:
       store(162L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
-      genlist(ip->UU.U1.arg2, LINK);
+      genlist(ip->arg1, LINK);
+      genlist(ip->arg2, LINK);
       break;
 
     case op_nor:
       store(163L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
-      genlist(ip->UU.U1.arg2, LINK);
+      genlist(ip->arg1, LINK);
+      genlist(ip->arg2, LINK);
       break;
 
     case op_xor:
       store(164L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
-      genlist(ip->UU.U1.arg2, LINK);
+      genlist(ip->arg1, LINK);
+      genlist(ip->arg2, LINK);
       break;
 
     case op_not:
-      if (ip->UU.U1.arg1->opcode == op_var && ip->UU.U1.arg1->ival < 16)
-	store(ip->UU.U1.arg1->ival + 240L, LINK);
+      if (ip->arg1->opcode == op_var && ip->arg1->ival < 16)
+	store(ip->arg1->ival + 240L, LINK);
       else {
 	store(165L, LINK);
-	genlist(ip->UU.U1.arg1, LINK);
+	genlist(ip->arg1, LINK);
       }
       break;
 
     case op_rise:
       store(166L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
+      genlist(ip->arg1, LINK);
       break;
 
     case op_fall:
       store(167L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
+      genlist(ip->arg1, LINK);
       break;
 
     case op_zero:
@@ -3817,18 +3817,18 @@ struct LOC_codegen *LINK;
 
     case op_same:
       store(170L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
-      genlist(ip->UU.U1.arg2, LINK);
+      genlist(ip->arg1, LINK);
+      genlist(ip->arg2, LINK);
       break;
 
     case op_fix0:
       store(173L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
+      genlist(ip->arg1, LINK);
       break;
 
     case op_strong:
       store(177L, LINK);
-      genlist(ip->UU.U1.arg1, LINK);
+      genlist(ip->arg1, LINK);
       break;
 
     case op_pin:
@@ -3863,7 +3863,7 @@ struct LOC_codegen *LINK;
       error(STR2, LINK->LINK);
       break;
     }
-    ip = ip->UU.U1.next;
+    ip = ip->next;
   }
 }
 
@@ -4603,12 +4603,12 @@ log_grec *g;
   short i;
 
   i = findgattr(g, "gate-name", "CA", 0);
-  if (i == 0 || *g->attr[i - 1].UU.c == '\0')
+  if (i == 0 || *g->attr[i - 1].c == '\0')
     i = findgattr(g, "inst-of", "CA", 0);
-  if (i == 0 || *g->attr[i - 1].UU.c == '\0')
+  if (i == 0 || *g->attr[i - 1].c == '\0')
     return strcpy(Result, g->kind->name);
   else
-    return strcpy(Result, g->attr[i - 1].UU.c);
+    return strcpy(Result, g->attr[i - 1].c);
 }
 
 
@@ -4785,9 +4785,9 @@ log_grec *g;
       sprintf(STR2, "\"%s\"", g->kind->name);
       ii->hdef = findhdef(STR2, true);
     } else {
-      ii->hdef = findhdef(g->attr[i - 1].UU.c, true);
-      if (ii->hdef != NULL && strcmp(ii->hdef->name, g->attr[i - 1].UU.c)) {
-	strcpy(g->attr[i - 1].UU.c, ii->hdef->name);
+      ii->hdef = findhdef(g->attr[i - 1].c, true);
+      if (ii->hdef != NULL && strcmp(ii->hdef->name, g->attr[i - 1].c)) {
+	strcpy(g->attr[i - 1].c, ii->hdef->name);
 	g->attr[i - 1].changed = true;
 	ii->oldattrstamp = 0;
       }
@@ -4972,9 +4972,9 @@ log_16_action *act;
     ii = (instinfo *)WITH1->info;
     ii->attrchg = true;
     if (WITH->actx == ii->instattr) {
-      if (*WITH2->UU.c != '\0' && *WITH2->UU.c != '"' &&
-	  !strends(WITH2->UU.c, "\"")) {
-	sprintf(STR2, "\"%s\"", WITH2->UU.c);
+      if (*WITH2->c != '\0' && *WITH2->c != '"' &&
+	  !strends(WITH2->c, "\"")) {
+	sprintf(STR2, "\"%s\"", WITH2->c);
 	(*WITH->hook2->setgattr)(WITH->actgate, (int)WITH->actx, STR2);
       }
     }
@@ -5005,12 +5005,12 @@ log_16_action *act;
       if (WITH->gattrstamp != ii->oldattrstamp) {
 	ii->oldattrstamp = WITH->gattrstamp;
 	j = ii->nameattr;
-	if (j > 0 && *WITH1->attr[j - 1].UU.c != '\0')
-	  strcpy(attr1, WITH1->attr[j - 1].UU.c);
+	if (j > 0 && *WITH1->attr[j - 1].c != '\0')
+	  strcpy(attr1, WITH1->attr[j - 1].c);
 	else {
 	  j = ii->instattr;
-	  if (j > 0 && *WITH1->attr[j - 1].UU.c != '\0') {
-	    strcpy(attr1, WITH1->attr[j - 1].UU.c);
+	  if (j > 0 && *WITH1->attr[j - 1].c != '\0') {
+	    strcpy(attr1, WITH1->attr[j - 1].c);
 	    if (*attr1 == '"' && strends(attr1, "\""))
 	      strcpy(attr1,
 		     strpart(STR1, attr1, 2, (int)(strlen(attr1) - 1L)));
@@ -5029,7 +5029,7 @@ log_16_action *act;
 	      attr2 = (m_strwidth(NULL, attr1) <=
 		       WITH1->kind->x2 - WITH1->kind->x1 - 3);
 	  } else
-	    attr2 = WITH1->attr[j - 1].UU.b;
+	    attr2 = WITH1->attr[j - 1].b;
 	}
 	if (!attr2)
 	  drawflag = (ii->wasdrawn != NULL);
@@ -5271,15 +5271,15 @@ log_16_action *act;
     else {
       namegattr(aname, WITH->actgate, (int)WITH->actx);
       if (!strcmp(aname, "opt")) {
-	if (WITH2->UU.U73.i1 < 0)
-	  WITH2->UU.U73.i1 = 0;
-	if (WITH2->UU.U73.i1 >= 1000)
+	if (WITH2->i1 < 0)
+	  WITH2->i1 = 0;
+	if (WITH2->i1 >= 1000)
 	  WITH2->blnk = true;
 	if (WITH2->blnk)
-	  WITH2->UU.U73.i1 = 1000;
-	cip->hdef->optlevel = WITH2->UU.U73.i1;
+	  WITH2->i1 = 1000;
+	cip->hdef->optlevel = WITH2->i1;
       } else if (!strcmp(aname, "opt-when")) {
-	switch (WITH2->UU.nv) {
+	switch (WITH2->nv) {
 
 	case 1:
 	  cip->hdef->optmode = opt_dump;
@@ -5294,13 +5294,13 @@ log_16_action *act;
 	  break;
 	}
       } else if (!strcmp(aname, "opt-delay"))
-	cip->hdef->optdelay = WITH2->UU.b;
+	cip->hdef->optdelay = WITH2->b;
       else if (!strcmp(aname, "disp"))
-	cip->hdef->wantnote = WITH2->UU.b;
+	cip->hdef->wantnote = WITH2->b;
       else if (!strcmp(aname, "stats"))
-	cip->hdef->wantstats = WITH2->UU.b;
+	cip->hdef->wantstats = WITH2->b;
       else if (!strcmp(aname, "dump")) {
-	switch (WITH2->UU.nv) {
+	switch (WITH2->nv) {
 
 	case 1:
 	  cip->hdef->dumpmode = dump_dump;
@@ -5319,9 +5319,9 @@ log_16_action *act;
 	  break;
 	}
       } else if (!strcmp(aname, "write-file")) {
-	strcpy(aname, WITH2->UU.sp);
+	strcpy(aname, WITH2->sp);
 	newci_fixfname(aname, "def", "");
-	strchange(&WITH2->UU.sp, aname);
+	strchange(&WITH2->sp, aname);
 	strchange(&cip->hdef->writefile, aname);
       }
     }

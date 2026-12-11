@@ -275,9 +275,9 @@ Analog_32_action *act;
   dI1dV1 = 0.0;
   dI1dV2 = 0.0;
   dI1dV3 = 0.0;
-  if (WITH->attr[N_Cgd - 1].UU.r != 0) {   /*C gate-drain*/
+  if (WITH->attr[N_Cgd - 1].r != 0) {   /*C gate-drain*/
     if (AnaChangedDt)
-      NfetVar->TauCgd = WITH->attr[N_Cgd - 1].UU.r / AnaDt;
+      NfetVar->TauCgd = WITH->attr[N_Cgd - 1].r / AnaDt;
     ICap = NfetVar->TauCgd * (VMem1 - VMem2 - Vgd);   /*4*/
     MinI2 -= ICap;
     dI2dV1 -= NfetVar->TauCgd;
@@ -287,9 +287,9 @@ Analog_32_action *act;
     dI1dV2 -= NfetVar->TauCgd;
   }
   /*3*/
-  if (WITH->attr[N_Cgs - 1].UU.r != 0) {   /*C gate-source*/
+  if (WITH->attr[N_Cgs - 1].r != 0) {   /*C gate-source*/
     if (AnaChangedDt)
-      NfetVar->TauCgs = WITH->attr[N_Cgs - 1].UU.r / AnaDt;
+      NfetVar->TauCgs = WITH->attr[N_Cgs - 1].r / AnaDt;
     ICap = NfetVar->TauCgs * (VMem1 - VMem3 - Vgs);
     MinI3 -= ICap;
     dI3dV1 -= NfetVar->TauCgs;
@@ -364,9 +364,9 @@ Analog_32_action *act;
     VPin1 = Pin1Ptr->now;
     VPin2 = Pin2Ptr->now;
     VPin3 = Pin3Ptr->now;
-    if (WITH1->attr[N_Cgd - 1].UU.r != 0)   /*C gate-drain*/
+    if (WITH1->attr[N_Cgd - 1].r != 0)   /*C gate-drain*/
       act->Iin = NfetVar->TauCgd * (VPin1 - VPin2 - VMem1 + VMem2) + act->Iin;
-    if (WITH1->attr[N_Cgs - 1].UU.r != 0)   /*C gate-source*/
+    if (WITH1->attr[N_Cgs - 1].r != 0)   /*C gate-source*/
       act->Iin = NfetVar->TauCgs * (VPin1 - VPin3 - VMem1 + VMem3) + act->Iin;
     AnaCapIin(act);
     break;
@@ -386,14 +386,14 @@ Analog_32_action *act;
     switch (act->pin) {
 
     case 2:
-      if (WITH1->attr[N_Cgd - 1].UU.r != 0) {
+      if (WITH1->attr[N_Cgd - 1].r != 0) {
 	VMem2 = A_Gate->Pininfo[1].Vmem;
 	act->Iin = NfetVar->TauCgd * (VPin2 - VPin1 - VMem2 + VMem1) + act->Iin;
       }
       break;
 
     case 3:
-      if (WITH1->attr[N_Cgs - 1].UU.r != 0) {
+      if (WITH1->attr[N_Cgs - 1].r != 0) {
 	VMem3 = A_Gate->Pininfo[2].Vmem;
 	act->Iin = NfetVar->TauCgs * (VPin3 - VPin1 - VMem3 + VMem1) + act->Iin;
       }
@@ -623,76 +623,76 @@ long Attrnum;
   switch (Attrnum) {
 
   case N_Ratio:
-    if (Inst->attr[N_Ratio - 1].UU.r < 0 || Inst->attr[N_Ratio - 1].blnk ||
-	Inst->attr[N_Ratio - 1].UU.r > 1e20)
+    if (Inst->attr[N_Ratio - 1].r < 0 || Inst->attr[N_Ratio - 1].blnk ||
+	Inst->attr[N_Ratio - 1].r > 1e20)
       Result = false;
     else {
-      NfetVar->Kn1 = Inst->attr[N_Ratio - 1].UU.r * Inst->attr[N_Leakage - 1].UU.r;
+      NfetVar->Kn1 = Inst->attr[N_Ratio - 1].r * Inst->attr[N_Leakage - 1].r;
       NfetVar->Kn4 = NfetVar->Kn1 *
-		     AnaExpo(NfetVar->Kn2 * Inst->attr[N_Vt - 1].UU.r) /
-		     (Inst->attr[N_Vt - 1].UU.r * Inst->attr[N_Vt - 1].UU.r);
+		     AnaExpo(NfetVar->Kn2 * Inst->attr[N_Vt - 1].r) /
+		     (Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
       NfetVar->TwoKn4 = 2 * NfetVar->Kn4;
     }
     break;
 
   case N_Vt:
-    if (Inst->attr[N_Vt - 1].UU.r < -AnaVdd ||
-	Inst->attr[N_Vt - 1].UU.r > AnaVdd || Inst->attr[N_Vt - 1].blnk ||
-	Inst->attr[N_Vt - 1].UU.r == 0)
+    if (Inst->attr[N_Vt - 1].r < -AnaVdd ||
+	Inst->attr[N_Vt - 1].r > AnaVdd || Inst->attr[N_Vt - 1].blnk ||
+	Inst->attr[N_Vt - 1].r == 0)
       Result = false;
     else {
       NfetVar->Kn4 = NfetVar->Kn1 *
-		     AnaExpo(NfetVar->Kn2 * Inst->attr[N_Vt - 1].UU.r) /
-		     (Inst->attr[N_Vt - 1].UU.r * Inst->attr[N_Vt - 1].UU.r);
+		     AnaExpo(NfetVar->Kn2 * Inst->attr[N_Vt - 1].r) /
+		     (Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
       NfetVar->TwoKn4 = 2 * NfetVar->Kn4;
-      NfetVar->Kn5 = AnaExpo(-NfetVar->Kn2 * Inst->attr[N_Vt - 1].UU.r);
+      NfetVar->Kn5 = AnaExpo(-NfetVar->Kn2 * Inst->attr[N_Vt - 1].r);
     }
     break;
 
   case N_Leakage:
-    if ((unsigned)Inst->attr[N_Leakage - 1].UU.r > 1 ||
+    if ((unsigned)Inst->attr[N_Leakage - 1].r > 1 ||
 	Inst->attr[N_Leakage - 1].blnk)
       Result = false;
     else {
-      NfetVar->Kn1 = Inst->attr[N_Ratio - 1].UU.r * Inst->attr[N_Leakage - 1].UU.r;
+      NfetVar->Kn1 = Inst->attr[N_Ratio - 1].r * Inst->attr[N_Leakage - 1].r;
       NfetVar->Kn4 = NfetVar->Kn1 *
-		     AnaExpo(NfetVar->Kn2 * Inst->attr[N_Vt - 1].UU.r) /
-		     (Inst->attr[N_Vt - 1].UU.r * Inst->attr[N_Vt - 1].UU.r);
+		     AnaExpo(NfetVar->Kn2 * Inst->attr[N_Vt - 1].r) /
+		     (Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
       NfetVar->TwoKn4 = 2 * NfetVar->Kn4;
     }
     break;
 
   case N_FitFactor:
-    if ((unsigned)Inst->attr[N_FitFactor - 1].UU.r > 20 ||
+    if ((unsigned)Inst->attr[N_FitFactor - 1].r > 20 ||
 	Inst->attr[N_FitFactor - 1].blnk)
       Result = false;
     else
-      NfetVar->Kn3 = Inst->attr[N_FitFactor - 1].UU.r;
+      NfetVar->Kn3 = Inst->attr[N_FitFactor - 1].r;
     break;
 
   case N_Ktqn:
-    if ((unsigned)Inst->attr[N_Ktqn - 1].UU.r > 1 || Inst->attr[N_Ktqn - 1].blnk)
+    if ((unsigned)Inst->attr[N_Ktqn - 1].r > 1 || Inst->attr[N_Ktqn - 1].blnk)
       Result = false;
     else {
-      NfetVar->V0 = Inst->attr[N_Ktqn - 1].UU.r;
+      NfetVar->V0 = Inst->attr[N_Ktqn - 1].r;
       NfetVar->Kn2 = 1 / NfetVar->V0;
       NfetVar->Kn4 = NfetVar->Kn1 *
-		     AnaExpo(NfetVar->Kn2 * Inst->attr[N_Vt - 1].UU.r) /
-		     (Inst->attr[N_Vt - 1].UU.r * Inst->attr[N_Vt - 1].UU.r);
+		     AnaExpo(NfetVar->Kn2 * Inst->attr[N_Vt - 1].r) /
+		     (Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
       NfetVar->TwoKn4 = 2 * NfetVar->Kn4;
-      NfetVar->Kn5 = AnaExpo(-NfetVar->Kn2 * Inst->attr[N_Vt - 1].UU.r);
+      NfetVar->Kn5 = AnaExpo(-NfetVar->Kn2 * Inst->attr[N_Vt - 1].r);
     }
     break;
 
   case N_Early:
-    if (Inst->attr[N_Early - 1].UU.r <= 0 ||
-	Inst->attr[N_Early - 1].UU.r > AnaVTooBig)
+    if (Inst->attr[N_Early - 1].r <= 0 ||
+	Inst->attr[N_Early - 1].r > AnaVTooBig)
       Result = false;
     else {
       if (Inst->attr[N_Early - 1].blnk)
 	NfetVar->InvVcross = 0.0;
       else
-	NfetVar->InvVcross = 1 / Inst->attr[N_Early - 1].UU.r;
+	NfetVar->InvVcross = 1 / Inst->attr[N_Early - 1].r;
     }
     break;
   }
@@ -753,28 +753,28 @@ Analog_32_action *act;
   A_Gate->Pininfo[1].Cap = ICptr->InitCdb;
   A_Gate->Pininfo[2].Cap = ICptr->InitCsb;
   WITH = act->inst;
-  WITH->attr[N_Cgd - 1].UU.r = ICptr->InitCgd;   /*Cgd*/
+  WITH->attr[N_Cgd - 1].r = ICptr->InitCgd;   /*Cgd*/
   WITH->attr[N_Cgd - 1].blnk = false;
   WITH->attr[N_Cgd - 1].changed = true;
-  WITH->attr[N_Cgs - 1].UU.r = ICptr->InitCgs;   /*Cgs*/
+  WITH->attr[N_Cgs - 1].r = ICptr->InitCgs;   /*Cgs*/
   WITH->attr[N_Cgs - 1].blnk = false;
   WITH->attr[N_Cgs - 1].changed = true;
-  WITH->attr[N_Ratio - 1].UU.r = ICptr->InitRatio;   /*W/L*/
+  WITH->attr[N_Ratio - 1].r = ICptr->InitRatio;   /*W/L*/
   WITH->attr[N_Ratio - 1].blnk = false;
   WITH->attr[N_Ratio - 1].changed = true;
-  WITH->attr[N_Vt - 1].UU.r = ICptr->InitVt;   /*Vt*/
+  WITH->attr[N_Vt - 1].r = ICptr->InitVt;   /*Vt*/
   WITH->attr[N_Vt - 1].blnk = false;
   WITH->attr[N_Vt - 1].changed = true;
-  WITH->attr[N_Leakage - 1].UU.r = ICptr->InitLeakage;   /*leakage current*/
+  WITH->attr[N_Leakage - 1].r = ICptr->InitLeakage;   /*leakage current*/
   WITH->attr[N_Leakage - 1].blnk = false;
   WITH->attr[N_Leakage - 1].changed = true;
-  WITH->attr[N_FitFactor - 1].UU.r = ICptr->InitFitFactor;   /*fit factor*/
+  WITH->attr[N_FitFactor - 1].r = ICptr->InitFitFactor;   /*fit factor*/
   WITH->attr[N_FitFactor - 1].blnk = false;
   WITH->attr[N_FitFactor - 1].changed = true;
-  WITH->attr[N_Ktqn - 1].UU.r = ICptr->InitKtqn;   /*Kt/qn*/
+  WITH->attr[N_Ktqn - 1].r = ICptr->InitKtqn;   /*Kt/qn*/
   WITH->attr[N_Ktqn - 1].blnk = false;
   WITH->attr[N_Ktqn - 1].changed = true;
-  WITH->attr[N_Early - 1].UU.r = ICptr->InitEarly;
+  WITH->attr[N_Early - 1].r = ICptr->InitEarly;
   WITH->attr[N_Early - 1].blnk = false;
   WITH->attr[N_Early - 1].changed = true;
 }
@@ -825,45 +825,45 @@ Analog_32_action *act;
     A_Gate->Pininfo[1].Cap = ICptr->InitCdb;
     A_Gate->Pininfo[2].Cap = ICptr->InitCsb;
     WITH = act->inst;
-    WITH->attr[N_Cgd - 1].UU.r = ICptr->InitCgd;   /*Cgd*/
+    WITH->attr[N_Cgd - 1].r = ICptr->InitCgd;   /*Cgd*/
     WITH->attr[N_Cgd - 1].blnk = false;
     WITH->attr[N_Cgd - 1].changed = true;
-    WITH->attr[N_Cgs - 1].UU.r = ICptr->InitCgs;   /*Cgs*/
+    WITH->attr[N_Cgs - 1].r = ICptr->InitCgs;   /*Cgs*/
     WITH->attr[N_Cgs - 1].blnk = false;
     WITH->attr[N_Cgs - 1].changed = true;
-    WITH->attr[N_Vt - 1].UU.r = ICptr->InitVt;   /*Vt*/
+    WITH->attr[N_Vt - 1].r = ICptr->InitVt;   /*Vt*/
     WITH->attr[N_Vt - 1].blnk = false;
     WITH->attr[N_Vt - 1].changed = true;
-    WITH->attr[N_Leakage - 1].UU.r = ICptr->InitLeakage;   /*leakage current*/
+    WITH->attr[N_Leakage - 1].r = ICptr->InitLeakage;   /*leakage current*/
     WITH->attr[N_Leakage - 1].blnk = false;
     WITH->attr[N_Leakage - 1].changed = true;
-    WITH->attr[N_FitFactor - 1].UU.r = ICptr->InitFitFactor;   /*fit factor*/
+    WITH->attr[N_FitFactor - 1].r = ICptr->InitFitFactor;   /*fit factor*/
     WITH->attr[N_FitFactor - 1].blnk = false;
     WITH->attr[N_FitFactor - 1].changed = true;
-    WITH->attr[N_Ktqn - 1].UU.r = ICptr->InitKtqn;   /*Kt/qn*/
+    WITH->attr[N_Ktqn - 1].r = ICptr->InitKtqn;   /*Kt/qn*/
     WITH->attr[N_Ktqn - 1].blnk = false;
     WITH->attr[N_Ktqn - 1].changed = true;
-    WITH->attr[N_Early - 1].UU.r = ICptr->InitEarly;
+    WITH->attr[N_Early - 1].r = ICptr->InitEarly;
     WITH->attr[N_Early - 1].blnk = false;
     WITH->attr[N_Early - 1].changed = true;
   }
   WITH = act->inst;
-  NfetVar->V0 = WITH->attr[N_Ktqn - 1].UU.r;   /*kt/qn*/
-  NfetVar->Kn1 = WITH->attr[N_Ratio - 1].UU.r * WITH->attr[N_Leakage - 1].UU.r;
+  NfetVar->V0 = WITH->attr[N_Ktqn - 1].r;   /*kt/qn*/
+  NfetVar->Kn1 = WITH->attr[N_Ratio - 1].r * WITH->attr[N_Leakage - 1].r;
       /*diode leakage current*(W/L)*/
   NfetVar->Kn2 = 1 / NfetVar->V0;   /*qn/kt*/
-  NfetVar->Kn3 = WITH->attr[N_FitFactor - 1].UU.r;
+  NfetVar->Kn3 = WITH->attr[N_FitFactor - 1].r;
       /*Tanch(kn3*x) ~=.99 when x=1*/
-  NfetVar->Kn4 = NfetVar->Kn1 * AnaExpo(NfetVar->Kn2 * WITH->attr[N_Vt - 1].UU.r) /
-		 (WITH->attr[N_Vt - 1].UU.r * WITH->attr[N_Vt - 1].UU.r);
+  NfetVar->Kn4 = NfetVar->Kn1 * AnaExpo(NfetVar->Kn2 * WITH->attr[N_Vt - 1].r) /
+		 (WITH->attr[N_Vt - 1].r * WITH->attr[N_Vt - 1].r);
       /*Kn1*Expo(Kn2*Vtn)/(Vtn*Vtn)*/
   NfetVar->TwoKn4 = 2 * NfetVar->Kn4;   /*2*Kn4*/
-  NfetVar->Kn5 = AnaExpo(-NfetVar->Kn2 * WITH->attr[N_Vt - 1].UU.r);
+  NfetVar->Kn5 = AnaExpo(-NfetVar->Kn2 * WITH->attr[N_Vt - 1].r);
       /*Expo(-Kn2*Vtn)*/
   if (WITH->attr[N_Early - 1].blnk)
     NfetVar->InvVcross = 0.0;
   else
-    NfetVar->InvVcross = 1 / WITH->attr[N_Early - 1].UU.r;
+    NfetVar->InvVcross = 1 / WITH->attr[N_Early - 1].r;
   NfetVar->TauCgd = 0.0;
   NfetVar->TauCgs = 0.0;
 }

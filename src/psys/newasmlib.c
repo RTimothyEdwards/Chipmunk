@@ -1261,8 +1261,8 @@ long a, b;
         else
             b = -b;
         q = na_umul64(a, b);
-        q.U1.i2 = - q.U1.i2;
-        q.U1.i1 = - q.U1.i1 - (q.U1.i2 != 0);
+        q.i2 = - q.i2;
+        q.i1 = - q.i1 - (q.i2 != 0);
     }
     if (a < 0) {
         a = -a;
@@ -1282,15 +1282,15 @@ long a, b;
     boolean c;
     unsigned long t;
 
-    q.U1.i1 = al * bl;
+    q.i1 = al * bl;
     t = bh * al;
     c = 0;
-    na_addc(&q.U1.i1, t << 16, &c);
-    q.U1.i2 = ah * bh + (t >> 16) + c;
+    na_addc(&q.i1, t << 16, &c);
+    q.i2 = ah * bh + (t >> 16) + c;
     t = ah * bl;
     c = 0;
-    na_addc(&q.U1.i1, t << 16, &c);
-    q.U1.i2 += (t >> 16) + c;
+    na_addc(&q.i1, t << 16, &c);
+    q.i2 += (t >> 16) + c;
     return q;
 }
 

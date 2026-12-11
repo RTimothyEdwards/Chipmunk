@@ -82,18 +82,18 @@ struct LOC_Log_mygates_sram8k *LINK;
     n = 0;
   else if (n > ramsize)
     n = ramsize;
-  if (n != WITH2->attr[attr_addrhex - 1].UU.U73.i1)
+  if (n != WITH2->attr[attr_addrhex - 1].i1)
     WITH2->attr[attr_addrhex - 1].changed = true;
-  if (n != WITH2->attr[attr_addrdec - 1].UU.U73.i1)
+  if (n != WITH2->attr[attr_addrdec - 1].i1)
     WITH2->attr[attr_addrdec - 1].changed = true;
-  if (LINK->ram[n] != WITH2->attr[attr_valhex - 1].UU.U73.i1)
+  if (LINK->ram[n] != WITH2->attr[attr_valhex - 1].i1)
     WITH2->attr[attr_valhex - 1].changed = true;
-  if (LINK->ram[n] != WITH2->attr[attr_valdec - 1].UU.U73.i1)
+  if (LINK->ram[n] != WITH2->attr[attr_valdec - 1].i1)
     WITH2->attr[attr_valdec - 1].changed = true;
-  WITH2->attr[attr_addrhex - 1].UU.U73.i1 = n;
-  WITH2->attr[attr_addrdec - 1].UU.U73.i1 = n;
-  WITH2->attr[attr_valhex - 1].UU.U73.i1 = LINK->ram[n];
-  WITH2->attr[attr_valdec - 1].UU.U73.i1 = LINK->ram[n];
+  WITH2->attr[attr_addrhex - 1].i1 = n;
+  WITH2->attr[attr_addrdec - 1].i1 = n;
+  WITH2->attr[attr_valhex - 1].i1 = LINK->ram[n];
+  WITH2->attr[attr_valdec - 1].i1 = LINK->ram[n];
 }
 
 Local Void poke(n, LINK)
@@ -112,14 +112,14 @@ struct LOC_Log_mygates_sram8k *LINK;
     n = 0;
   else if (n > 255)
     n = 255;
-  LINK->ram[WITH2->attr[attr_addrdec - 1].UU.U73.i1] = n;
-  if (WITH2->attr[attr_mode - 1].UU.nv != 1) {
-    peek(WITH2->attr[attr_addrdec - 1].UU.U73.i1 + 1, LINK);
+  LINK->ram[WITH2->attr[attr_addrdec - 1].i1] = n;
+  if (WITH2->attr[attr_mode - 1].nv != 1) {
+    peek(WITH2->attr[attr_addrdec - 1].i1 + 1, LINK);
     return;
   }
-  WITH2->attr[attr_valdec - 1].UU.U73.i1 = n;
+  WITH2->attr[attr_valdec - 1].i1 = n;
   WITH2->attr[attr_valdec - 1].changed = true;
-  WITH2->attr[attr_valhex - 1].UU.U73.i1 = n;
+  WITH2->attr[attr_valhex - 1].i1 = n;
   WITH2->attr[attr_valhex - 1].changed = true;
 }
 
@@ -147,19 +147,19 @@ struct LOC_Log_mygates_sram8k *LINK;
 
   case attr_addrdec:
   case attr_addrhex:
-    peek(WITH3->UU.U73.i1, LINK);
+    peek(WITH3->i1, LINK);
     break;
 
   case attr_valdec:
   case attr_valhex:
-    if (WITH2->attr[attr_mode - 1].UU.nv != 0)
-      poke(WITH3->UU.U73.i1, LINK);
+    if (WITH2->attr[attr_mode - 1].nv != 0)
+      poke(WITH3->i1, LINK);
     else
       WITH1->actflag = false;
     break;
 
   case attr_savename:
-    strcpy(buf, WITH3->UU.c);
+    strcpy(buf, WITH3->c);
     newci_fixfname(buf, "ram", "");
     TRY(try1);
       if (textfile != NULL)
@@ -172,8 +172,8 @@ struct LOC_Log_mygates_sram8k *LINK;
 	goto _Ltry1;
       }
       lineflag = true;
-      FORLIM = WITH2->attr[attr_savemax - 1].UU.U73.i1;
-      for (index_ = WITH2->attr[attr_savemin - 1].UU.U73.i1;
+      FORLIM = WITH2->attr[attr_savemax - 1].i1;
+      for (index_ = WITH2->attr[attr_savemin - 1].i1;
 	   index_ <= FORLIM;
 	   index_++) {
 	if (lineflag)
@@ -194,11 +194,11 @@ struct LOC_Log_mygates_sram8k *LINK;
       if (P_escapecode == -20)
 	_Escape(P_escapecode);
     ENDTRY(try1);
-    *WITH3->UU.c = '\0';
+    *WITH3->c = '\0';
     break;
 
   case attr_loadname:
-    strcpy(buf, WITH3->UU.c);
+    strcpy(buf, WITH3->c);
     newci_fixfname(buf, "ram", "");
     TRY(try2);
       if (textfile != NULL)
@@ -231,8 +231,8 @@ struct LOC_Log_mygates_sram8k *LINK;
       if (P_escapecode == -20)
 	_Escape(P_escapecode);
     ENDTRY(try2);
-    *WITH3->UU.c = '\0';
-    peek(WITH2->attr[attr_addrdec - 1].UU.U73.i1, LINK);
+    *WITH3->c = '\0';
+    peek(WITH2->attr[attr_addrdec - 1].i1, LINK);
     break;
   }
   if (textfile != NULL)
@@ -336,7 +336,7 @@ log_16_action *act_;
     break;
 
   case act_16_configgate:
-    peek(WITH2->attr[attr_addrdec - 1].UU.U73.i1, &V);
+    peek(WITH2->attr[attr_addrdec - 1].i1, &V);
     break;
 
   case act_16_configchgate:
@@ -345,19 +345,19 @@ log_16_action *act_;
     break;
 
   case act_16_write:
-    if (WITH2->attr[attr_saveit - 1].UU.b) {
+    if (WITH2->attr[attr_saveit - 1].b) {
       V.ram = (uchar *)WITH2->info;
-      FORLIM = WITH2->attr[attr_savemax - 1].UU.U73.i1;
-      for (addr = WITH2->attr[attr_savemin - 1].UU.U73.i1; addr <= FORLIM; addr++)
+      FORLIM = WITH2->attr[attr_savemax - 1].i1;
+      for (addr = WITH2->attr[attr_savemin - 1].i1; addr <= FORLIM; addr++)
 	fprintf(*WITH1->actfile, "%d\n", V.ram[addr]);
     }
     break;
 
   case act_16_read:
-    if (WITH2->attr[attr_saveit - 1].UU.b) {
+    if (WITH2->attr[attr_saveit - 1].b) {
       V.ram = (uchar *)WITH2->info;
-      FORLIM = WITH2->attr[attr_savemax - 1].UU.U73.i1;
-      for (addr = WITH2->attr[attr_savemin - 1].UU.U73.i1; addr <= FORLIM; addr++) {
+      FORLIM = WITH2->attr[attr_savemax - 1].i1;
+      for (addr = WITH2->attr[attr_savemin - 1].i1; addr <= FORLIM; addr++) {
 	fscanf(*WITH1->actfile, "%d%*[^\n]", &TEMP);
 	getc(*WITH1->actfile);
 	V.ram[addr] = TEMP;
@@ -552,7 +552,7 @@ struct LOC_Log_mygates_ascdisp *LINK;
 	WITH1->chgflag = true;
 	(*WITH->hook2->findattrnum)(WITH->actgate->kind, "erase-bs", "B",
 				    &attrnum);
-	if (attrnum != 0 && WITH->actgate->attr[attrnum - 1].UU.b)
+	if (attrnum != 0 && WITH->actgate->attr[attrnum - 1].b)
 	  WITH1->scrn[WITH1->ypos][WITH1->xpos] = ' ';
       }
       break;
@@ -586,7 +586,7 @@ struct LOC_Log_mygates_ascdisp *LINK;
       WITH1->chgflag = true;
       (*WITH->hook2->findattrnum)(WITH->actgate->kind, "auto-lf", "B",
 				  &attrnum);
-      if (attrnum != 0 && WITH->actgate->attr[attrnum - 1].UU.b)
+      if (attrnum != 0 && WITH->actgate->attr[attrnum - 1].b)
 	drawchar('\n', LINK);
       break;
 
@@ -614,7 +614,7 @@ struct LOC_Log_mygates_ascdisp *LINK;
   if (WITH1->xpos >= width_) {
     (*WITH->hook2->findattrnum)(WITH->actgate->kind, "auto-wrap", "B",
 				&attrnum);
-    if (attrnum != 0 && WITH->actgate->attr[attrnum - 1].UU.b) {
+    if (attrnum != 0 && WITH->actgate->attr[attrnum - 1].b) {
       WITH1->xpos = 0;
       if (WITH1->ypos < height_ - 1)
 	WITH1->ypos++;
@@ -741,7 +741,7 @@ log_16_action *act;
       keyx = (WITH->actx + 11) / 2;
       keyy = (WITH->acty + 5) / 2;
       if (keyy != 4 || (unsigned long)keyx < 32 && ((1L << keyx) & 0x1f9) != 0) {
-	asciimode = (WITH1->attr[0].UU.nv == 0);
+	asciimode = (WITH1->attr[0].nv == 0);
 	if (asciimode && keyy == 3 && keyx == 10) {
 	  TEMP = ((((unsigned long)WITH1->vars) & (1L << 6)) == 0);
 	  WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 6)));

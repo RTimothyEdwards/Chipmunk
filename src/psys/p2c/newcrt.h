@@ -111,7 +111,7 @@ typedef Char nc_commandArray[256];
 typedef union nc_crtword {
     struct {
       Char h, c;
-    } U1;
+    } ;
     short i;
 } nc_crtword;
 

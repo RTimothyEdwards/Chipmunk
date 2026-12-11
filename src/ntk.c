@@ -1184,7 +1184,7 @@ struct LOC_dologntk *LINK;
 	else if (t->strength < 0) {
 	  if (-t->strength <= g->kind->numattrs &&
 	      g->kind->attr[-t->strength - 1].dtype == 'I')
-	    i = g->attr[-t->strength - 1].UU.U73.i1;
+	    i = g->attr[-t->strength - 1].i1;
 	}
 	if ( g->kind->numpins == 3)
 	  {

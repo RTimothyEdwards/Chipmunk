@@ -143,7 +143,7 @@ Analog_32_action *act;
       ThermalVar->Changed = false;
       m_color((long)AnaLogglobals->color.backgr);
       m_centerstr((long)Tx, (long)Ty, NULL, ThermalVar->OldDisplay);
-      switch (act->inst->attr[N_Selection - 1].UU.nv)
+      switch (act->inst->attr[N_Selection - 1].nv)
 	{
 	case Kdisplay:
 	  {
@@ -215,17 +215,17 @@ Analog_32_action *act;
   switch (Attrnum) {
 
   case N_Kelvin:
-    if (WITH->attr[Attrnum - 1].UU.r > 10000 ||
-	WITH->attr[Attrnum - 1].UU.r <= 0 || WITH->attr[Attrnum - 1].blnk)
+    if (WITH->attr[Attrnum - 1].r > 10000 ||
+	WITH->attr[Attrnum - 1].r <= 0 || WITH->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaPhysical.T = WITH->attr[Attrnum - 1].UU.r;
+	AnaPhysical.T = WITH->attr[Attrnum - 1].r;
 	AnaParamUpdate();
-	WITH->attr[N_Kelvin-1].UU.r = AnaPhysical.T;
-	WITH->attr[N_Celsius-1].UU.r = AnaPhysical.T - 273;
-	WITH->attr[N_Fahrenheit-1].UU.r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
+	WITH->attr[N_Kelvin-1].r = AnaPhysical.T;
+	WITH->attr[N_Celsius-1].r = AnaPhysical.T - 273;
+	WITH->attr[N_Fahrenheit-1].r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
 	WITH->attr[N_Kelvin - 1].blnk = false;
 	WITH->attr[N_Fahrenheit - 1].blnk = false;
 	WITH->attr[N_Celsius - 1].blnk = false;
@@ -238,17 +238,17 @@ Analog_32_action *act;
     break;
 
   case N_Celsius:
-    if (WITH->attr[Attrnum - 1].UU.r > 10000 ||
-	WITH->attr[Attrnum - 1].UU.r <= -273 || WITH->attr[Attrnum - 1].blnk)
+    if (WITH->attr[Attrnum - 1].r > 10000 ||
+	WITH->attr[Attrnum - 1].r <= -273 || WITH->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaPhysical.T = WITH->attr[Attrnum - 1].UU.r + 273;
+	AnaPhysical.T = WITH->attr[Attrnum - 1].r + 273;
 	AnaParamUpdate();
-	WITH->attr[N_Kelvin-1].UU.r = AnaPhysical.T;
-	WITH->attr[N_Celsius-1].UU.r = AnaPhysical.T - 273;
-	WITH->attr[N_Fahrenheit-1].UU.r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
+	WITH->attr[N_Kelvin-1].r = AnaPhysical.T;
+	WITH->attr[N_Celsius-1].r = AnaPhysical.T - 273;
+	WITH->attr[N_Fahrenheit-1].r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
 	WITH->attr[N_Kelvin - 1].blnk = false;
 	WITH->attr[N_Fahrenheit - 1].blnk = false;
 	WITH->attr[N_Celsius - 1].blnk = false;
@@ -262,17 +262,17 @@ Analog_32_action *act;
 
 
   case N_Fahrenheit:
-    if (WITH->attr[Attrnum - 1].UU.r > 10000 ||
-	WITH->attr[Attrnum - 1].UU.r <= -459.4 || WITH->attr[Attrnum - 1].blnk)
+    if (WITH->attr[Attrnum - 1].r > 10000 ||
+	WITH->attr[Attrnum - 1].r <= -459.4 || WITH->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaPhysical.T = (WITH->attr[Attrnum - 1].UU.r-32)*(5.0/9.0) + 273;
+	AnaPhysical.T = (WITH->attr[Attrnum - 1].r-32)*(5.0/9.0) + 273;
 	AnaParamUpdate();
-	WITH->attr[N_Kelvin-1].UU.r = AnaPhysical.T;
-	WITH->attr[N_Celsius-1].UU.r = AnaPhysical.T - 273;
-	WITH->attr[N_Fahrenheit-1].UU.r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
+	WITH->attr[N_Kelvin-1].r = AnaPhysical.T;
+	WITH->attr[N_Celsius-1].r = AnaPhysical.T - 273;
+	WITH->attr[N_Fahrenheit-1].r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
 	WITH->attr[N_Kelvin - 1].blnk = false;
 	WITH->attr[N_Fahrenheit - 1].blnk = false;
 	WITH->attr[N_Celsius - 1].blnk = false;
@@ -302,9 +302,9 @@ Analog_32_action *act;
   if (!act->ok)
     return;
   WITH = act->inst;
-  WITH->attr[N_Kelvin-1].UU.r = AnaPhysical.T;
-  WITH->attr[N_Celsius-1].UU.r = AnaPhysical.T - 273;
-  WITH->attr[N_Fahrenheit-1].UU.r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
+  WITH->attr[N_Kelvin-1].r = AnaPhysical.T;
+  WITH->attr[N_Celsius-1].r = AnaPhysical.T - 273;
+  WITH->attr[N_Fahrenheit-1].r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
   WITH->attr[N_Kelvin - 1].blnk = false;
   WITH->attr[N_Fahrenheit - 1].blnk = false;
   WITH->attr[N_Celsius - 1].blnk = false;
@@ -322,7 +322,7 @@ Analog_32_action *act;
   WITH = act->inst;
   if (AnaOldmodel && !WITH->attr[0].blnk) {
     AnaChangedP = true;
-    AnaPhysical.T = WITH->attr[N_Kelvin - 1].UU.r;
+    AnaPhysical.T = WITH->attr[N_Kelvin - 1].r;
     AnaParamUpdate();
   }
 }
@@ -341,7 +341,7 @@ Analog_32_action *act;
   ThermalVar = (ThermalConst *)Malloc(sizeof(ThermalConst));
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICThermal *)Cellptr->Ainfo;
-  act->inst->attr[N_Selection - 1].UU.nv = ICptr->InitUnits;
+  act->inst->attr[N_Selection - 1].nv = ICptr->InitUnits;
   act->inst->attr[N_Selection - 1].blnk = false;
   act->inst->attr[N_Selection - 1].changed = true;
 
@@ -355,7 +355,7 @@ Analog_32_action *act;
   Openconfig_Thermal(&Newact);
   ThermalVar->Changed = false;
   
-  switch (act->inst->attr[N_Selection - 1].UU.nv)
+  switch (act->inst->attr[N_Selection - 1].nv)
     {
       case Kdisplay:
 	{

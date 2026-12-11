@@ -416,59 +416,59 @@ long Attrnum;
   switch (Attrnum) {
 
   case N_Voffset:
-    if (fabs(Inst->attr[Attrnum - 1].UU.r) > AnaVdd || Inst->attr[Attrnum - 1].blnk)
+    if (fabs(Inst->attr[Attrnum - 1].r) > AnaVdd || Inst->attr[Attrnum - 1].blnk)
       Result = false;
     else
-      TCAmpVar->HalfOffset = Inst->attr[Attrnum - 1].UU.r / 2;
+      TCAmpVar->HalfOffset = Inst->attr[Attrnum - 1].r / 2;
     break;
 
   case N_Ipos:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk)
       Result = false;
     break;
 
   case N_Ineg:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || AmpRange == Hwr ||
+    if (Inst->attr[Attrnum - 1].r <= 0 || AmpRange == Hwr ||
 	Inst->attr[Attrnum - 1].blnk)
       Result = false;
     break;
 
   case N_IKtqn:
-    if ((unsigned)Inst->attr[N_IKtqn - 1].UU.r > 1 || Inst->attr[N_IKtqn - 1].blnk)
+    if ((unsigned)Inst->attr[N_IKtqn - 1].r > 1 || Inst->attr[N_IKtqn - 1].blnk)
       Result = false;
     else {
-      TCAmpVar->IV0 = Inst->attr[N_IKtqn - 1].UU.r;
+      TCAmpVar->IV0 = Inst->attr[N_IKtqn - 1].r;
       TCAmpVar->IKn2 = 1 / TCAmpVar->IV0;
       TCAmpVar->HalfIKn2 = TCAmpVar->IKn2 / 2;
     }
     break;
 
   case N_Vt:
-    if (Inst->attr[N_Vt - 1].UU.r < -AnaVdd ||
-	Inst->attr[N_Vt - 1].UU.r > AnaVdd || Inst->attr[N_Vt - 1].blnk ||
-	Inst->attr[N_Vt - 1].UU.r == 0)
+    if (Inst->attr[N_Vt - 1].r < -AnaVdd ||
+	Inst->attr[N_Vt - 1].r > AnaVdd || Inst->attr[N_Vt - 1].blnk ||
+	Inst->attr[N_Vt - 1].r == 0)
       Result = false;
     else {
       TCAmpVar->Kn4 = TCAmpVar->Kn1 *
-		      AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].UU.r) /
-		      (Inst->attr[N_Vt - 1].UU.r * Inst->attr[N_Vt - 1].UU.r);
+		      AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].r) /
+		      (Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
       TCAmpVar->Kp4 = TCAmpVar->Kn4 / 3;
       TCAmpVar->TwoKn4 = 2 * TCAmpVar->Kn4;
       TCAmpVar->TwoKp4 = 2 * TCAmpVar->Kp4;
-      TCAmpVar->Kn5 = AnaExpo(-TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].UU.r);
+      TCAmpVar->Kn5 = AnaExpo(-TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].r);
     }
     break;
 
   case N_Leakage:
-    if ((unsigned)Inst->attr[N_Leakage - 1].UU.r > 1 ||
+    if ((unsigned)Inst->attr[N_Leakage - 1].r > 1 ||
 	Inst->attr[N_Leakage - 1].blnk)
       Result = false;
     else {
-      TCAmpVar->Kn1 = Inst->attr[N_Leakage - 1].UU.r;
+      TCAmpVar->Kn1 = Inst->attr[N_Leakage - 1].r;
       TCAmpVar->Kp1 = TCAmpVar->Kn1 / 3;
       TCAmpVar->Kn4 = TCAmpVar->Kn1 *
-		      AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].UU.r) /
-		      (Inst->attr[N_Vt - 1].UU.r * Inst->attr[N_Vt - 1].UU.r);
+		      AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].r) /
+		      (Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
       TCAmpVar->Kp4 = TCAmpVar->Kn4 / 3;
       TCAmpVar->TwoKn4 = 2 * TCAmpVar->Kn4;
       TCAmpVar->TwoKp4 = 2 * TCAmpVar->Kp4;
@@ -476,30 +476,30 @@ long Attrnum;
     break;
 
   case N_Early:
-    if (Inst->attr[N_Early - 1].UU.r <= 0 ||
-	Inst->attr[N_Early - 1].UU.r > AnaVTooBig)
+    if (Inst->attr[N_Early - 1].r <= 0 ||
+	Inst->attr[N_Early - 1].r > AnaVTooBig)
       Result = false;
     else {
       if (Inst->attr[N_Early - 1].blnk)
 	TCAmpVar->InvVcross = 0.0;
       else
-	TCAmpVar->InvVcross = 1 / Inst->attr[N_Early - 1].UU.r;
+	TCAmpVar->InvVcross = 1 / Inst->attr[N_Early - 1].r;
     }
     break;
 
   case N_Ktqn:
-    if ((unsigned)Inst->attr[N_Ktqn - 1].UU.r > 1 || Inst->attr[N_Ktqn - 1].blnk)
+    if ((unsigned)Inst->attr[N_Ktqn - 1].r > 1 || Inst->attr[N_Ktqn - 1].blnk)
       Result = false;
     else {
-      TCAmpVar->V0 = Inst->attr[N_Ktqn - 1].UU.r;
+      TCAmpVar->V0 = Inst->attr[N_Ktqn - 1].r;
       TCAmpVar->Kn2 = 1 / TCAmpVar->V0;
       TCAmpVar->Kn4 = TCAmpVar->Kn1 *
-		      AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].UU.r) /
-		      (Inst->attr[N_Vt - 1].UU.r * Inst->attr[N_Vt - 1].UU.r);
+		      AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].r) /
+		      (Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
       TCAmpVar->Kp4 = TCAmpVar->Kn4 / 3;
       TCAmpVar->TwoKn4 = 2 * TCAmpVar->Kn4;
       TCAmpVar->TwoKp4 = 2 * TCAmpVar->Kp4;
-      TCAmpVar->Kn5 = AnaExpo(-TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].UU.r);
+      TCAmpVar->Kn5 = AnaExpo(-TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].r);
     }
     break;
   }
@@ -586,40 +586,40 @@ Analog_32_action *act;
     break;
   }
   WITH = act->inst;
-  WITH->attr[N_Voffset - 1].UU.r = ICptr->InitVoffset;
+  WITH->attr[N_Voffset - 1].r = ICptr->InitVoffset;
   WITH->attr[N_Voffset - 1].blnk = false;
   WITH->attr[N_Voffset - 1].changed = true;
-  WITH->attr[N_Ipos - 1].UU.r = ICptr->InitIpos;
+  WITH->attr[N_Ipos - 1].r = ICptr->InitIpos;
   WITH->attr[N_Ipos - 1].blnk = false;
   WITH->attr[N_Ipos - 1].changed = true;
-  WITH->attr[N_Ineg - 1].UU.r = ICptr->InitIneg;
+  WITH->attr[N_Ineg - 1].r = ICptr->InitIneg;
   if (AmpRange == Hwr)
     WITH->attr[N_Ineg - 1].blnk = true;
   else
     WITH->attr[N_Ineg - 1].blnk = false;
   WITH->attr[N_Ineg - 1].changed = true;
-  WITH->attr[N_IKtqn - 1].UU.r = ICptr->InitIKtqn;
+  WITH->attr[N_IKtqn - 1].r = ICptr->InitIKtqn;
   WITH->attr[N_IKtqn - 1].blnk = false;
   WITH->attr[N_IKtqn - 1].changed = true;
-  WITH->attr[N_Leakage - 1].UU.r = ICptr->InitLeakage;
+  WITH->attr[N_Leakage - 1].r = ICptr->InitLeakage;
   WITH->attr[N_Leakage - 1].blnk = false;
   WITH->attr[N_Leakage - 1].changed = true;
-  WITH->attr[N_Vt - 1].UU.r = ICptr->InitVt;
+  WITH->attr[N_Vt - 1].r = ICptr->InitVt;
   WITH->attr[N_Vt - 1].blnk = false;
   WITH->attr[N_Vt - 1].changed = true;
-  WITH->attr[N_Early - 1].UU.r = ICptr->InitEarly;
+  WITH->attr[N_Early - 1].r = ICptr->InitEarly;
   WITH->attr[N_Early - 1].blnk = false;
   WITH->attr[N_Early - 1].changed = true;
-  WITH->attr[N_Ktqn - 1].UU.r = ICptr->InitKtqn;
+  WITH->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
   WITH->attr[N_Ktqn - 1].blnk = false;
   WITH->attr[N_Ktqn - 1].changed = true;
-  WITH->attr[N_CapVset - 1].UU.r = ICptr->InitCapVset;
+  WITH->attr[N_CapVset - 1].r = ICptr->InitCapVset;
   WITH->attr[N_CapVset - 1].blnk = false;
   WITH->attr[N_CapVset - 1].changed = true;
-  WITH->attr[N_CapVout - 1].UU.r = ICptr->InitCapVout;
+  WITH->attr[N_CapVout - 1].r = ICptr->InitCapVout;
   WITH->attr[N_CapVout - 1].blnk = false;
   WITH->attr[N_CapVout - 1].changed = true;
-  WITH->attr[N_CapVdiff - 1].UU.r = ICptr->InitCapVdiff;
+  WITH->attr[N_CapVdiff - 1].r = ICptr->InitCapVdiff;
   WITH->attr[N_CapVdiff - 1].blnk = false;
   WITH->attr[N_CapVdiff - 1].changed = true;
 }
@@ -688,66 +688,66 @@ Analog_32_action *act;
       break;
     }
     WITH = act->inst;
-    WITH->attr[N_Voffset - 1].UU.r = ICptr->InitVoffset;
+    WITH->attr[N_Voffset - 1].r = ICptr->InitVoffset;
     WITH->attr[N_Voffset - 1].blnk = false;
     WITH->attr[N_Voffset - 1].changed = true;
-    WITH->attr[N_Ipos - 1].UU.r = ICptr->InitIpos;
+    WITH->attr[N_Ipos - 1].r = ICptr->InitIpos;
     WITH->attr[N_Ipos - 1].blnk = false;
     WITH->attr[N_Ipos - 1].changed = true;
-    WITH->attr[N_Ineg - 1].UU.r = ICptr->InitIneg;
+    WITH->attr[N_Ineg - 1].r = ICptr->InitIneg;
     if (AmpRange == Hwr)
       WITH->attr[N_Ineg - 1].blnk = true;
     else
       WITH->attr[N_Ineg - 1].blnk = false;
     WITH->attr[N_Ineg - 1].changed = true;
-    WITH->attr[N_IKtqn - 1].UU.r = ICptr->InitIKtqn;
+    WITH->attr[N_IKtqn - 1].r = ICptr->InitIKtqn;
     WITH->attr[N_IKtqn - 1].blnk = false;
     WITH->attr[N_IKtqn - 1].changed = true;
-    WITH->attr[N_Leakage - 1].UU.r = ICptr->InitLeakage;
+    WITH->attr[N_Leakage - 1].r = ICptr->InitLeakage;
     WITH->attr[N_Leakage - 1].blnk = false;
     WITH->attr[N_Leakage - 1].changed = true;
-    WITH->attr[N_Vt - 1].UU.r = ICptr->InitVt;
+    WITH->attr[N_Vt - 1].r = ICptr->InitVt;
     WITH->attr[N_Vt - 1].blnk = false;
     WITH->attr[N_Vt - 1].changed = true;
-    WITH->attr[N_Early - 1].UU.r = ICptr->InitEarly;
+    WITH->attr[N_Early - 1].r = ICptr->InitEarly;
     WITH->attr[N_Early - 1].blnk = false;
     WITH->attr[N_Early - 1].changed = true;
-    WITH->attr[N_Ktqn - 1].UU.r = ICptr->InitKtqn;
+    WITH->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
     WITH->attr[N_Ktqn - 1].blnk = false;
     WITH->attr[N_Ktqn - 1].changed = true;
-    WITH->attr[N_CapVset - 1].UU.r = ICptr->InitCapVset;
+    WITH->attr[N_CapVset - 1].r = ICptr->InitCapVset;
     WITH->attr[N_CapVset - 1].blnk = false;
     WITH->attr[N_CapVset - 1].changed = true;
-    WITH->attr[N_CapVout - 1].UU.r = ICptr->InitCapVout;
+    WITH->attr[N_CapVout - 1].r = ICptr->InitCapVout;
     WITH->attr[N_CapVout - 1].blnk = false;
     WITH->attr[N_CapVout - 1].changed = true;
-    WITH->attr[N_CapVdiff - 1].UU.r = ICptr->InitCapVdiff;
+    WITH->attr[N_CapVdiff - 1].r = ICptr->InitCapVdiff;
     WITH->attr[N_CapVdiff - 1].blnk = false;
     WITH->attr[N_CapVdiff - 1].changed = true;
   }
   WITH = act->inst;
-  TCAmpVar->HalfOffset = WITH->attr[N_Voffset - 1].UU.r / 2;
-  TCAmpVar->IV0 = WITH->attr[N_IKtqn - 1].UU.r;   /*kt/qn for tanh*/
+  TCAmpVar->HalfOffset = WITH->attr[N_Voffset - 1].r / 2;
+  TCAmpVar->IV0 = WITH->attr[N_IKtqn - 1].r;   /*kt/qn for tanh*/
   TCAmpVar->IKn2 = 1 / TCAmpVar->IV0;   /*qn/kt for tanh*/
   TCAmpVar->HalfIKn2 = TCAmpVar->IKn2 / 2;
-  TCAmpVar->V0 = WITH->attr[N_Ktqn - 1].UU.r;   /*kt/qn*/
-  TCAmpVar->Kn1 = WITH->attr[N_Leakage - 1].UU.r;
+  TCAmpVar->V0 = WITH->attr[N_Ktqn - 1].r;   /*kt/qn*/
+  TCAmpVar->Kn1 = WITH->attr[N_Leakage - 1].r;
       /*n diode leakage current*(W/L)*/
   TCAmpVar->Kp1 = TCAmpVar->Kn1 / 3;   /*p diode leakage current*(W/L)*/
   TCAmpVar->Kn2 = 1 / TCAmpVar->V0;   /*qn/kt*/
   TCAmpVar->Kn4 = TCAmpVar->Kn1 *
-		  AnaExpo(TCAmpVar->Kn2 * WITH->attr[N_Vt - 1].UU.r) /
-		  (WITH->attr[N_Vt - 1].UU.r * WITH->attr[N_Vt - 1].UU.r);
+		  AnaExpo(TCAmpVar->Kn2 * WITH->attr[N_Vt - 1].r) /
+		  (WITH->attr[N_Vt - 1].r * WITH->attr[N_Vt - 1].r);
       /*Kn1*Expo(Kn2*Vtn)/(Vtn*Vtn)*/
   TCAmpVar->Kp4 = TCAmpVar->Kn4 / 3;   /*p equivalent*/
   TCAmpVar->TwoKn4 = 2 * TCAmpVar->Kn4;   /*2*Kn4*/
   TCAmpVar->TwoKp4 = 2 * TCAmpVar->Kp4;   /*2*Kp4*/
-  TCAmpVar->Kn5 = AnaExpo(-TCAmpVar->Kn2 * WITH->attr[N_Vt - 1].UU.r);
+  TCAmpVar->Kn5 = AnaExpo(-TCAmpVar->Kn2 * WITH->attr[N_Vt - 1].r);
       /*Expo(-Kn2*Vtn)*/
   if (WITH->attr[N_Early - 1].blnk)
     TCAmpVar->InvVcross = 0.0;
   else
-    TCAmpVar->InvVcross = 1 / WITH->attr[N_Early - 1].UU.r;
+    TCAmpVar->InvVcross = 1 / WITH->attr[N_Early - 1].r;
 }
 
 
@@ -812,7 +812,7 @@ Analog_32_action *act;
     VPinSet = PinSetPtr->last;
     break;
   }
-  TCAmpVar->NewLimit = (VPinSet >= WITH1->attr[N_Vt - 1].UU.r ||
+  TCAmpVar->NewLimit = (VPinSet >= WITH1->attr[N_Vt - 1].r ||
 			VPinplus >= AnaVdd && VPinMinus >= AnaVdd);
 }
 
@@ -948,7 +948,7 @@ Analog_32_action *act;
     AnaScoreboard("$", (long)AnaMessGate4);
     return;
   }
-  if (Pin4 > WITH->attr[N_Vt - 1].UU.r)
+  if (Pin4 > WITH->attr[N_Vt - 1].r)
     AnaScoreboard("Iset out of subthreshold", (long)AnaMessGate2);
   else {
     if (Pin1 < Pin4 && Pin2 < Pin4)
@@ -962,7 +962,7 @@ Analog_32_action *act;
       AnaScoreboard(STR2, (long)AnaMessGate2);
     }
   }
-  if (fabs(Pin1 - Pin2) < 2 * WITH->attr[N_Ktqn - 1].UU.r)
+  if (fabs(Pin1 - Pin2) < 2 * WITH->attr[N_Ktqn - 1].r)
     AnaScoreboard("Tanh linear", (long)AnaMessGate3);
   else
     AnaScoreboard("Tanh saturated", (long)AnaMessGate3);
@@ -1449,15 +1449,15 @@ Analog_32_action *act;
   dResPositivedVout = -TCAmpVar->InvVcross;
   dResNegativedVout = TCAmpVar->InvVcross;
 
-  IresTempPos = ResPositive * WITH->attr[N_Ipos - 1].UU.r;
-  IresTempNeg = ResNegative * WITH->attr[N_Ineg - 1].UU.r;
+  IresTempPos = ResPositive * WITH->attr[N_Ipos - 1].r;
+  IresTempNeg = ResNegative * WITH->attr[N_Ineg - 1].r;
   Ires = BlendDel * IresTempNeg + InvBlendDel * IresTempPos;
 
   dIresTemp = IresTempPos - IresTempNeg;
   dIresdV1 = dBlendDeldV2 * dIresTemp;
   dIresdV2 = -dIresdV1;
-  dIresdVout = BlendDel * TCAmpVar->InvVcross * WITH->attr[N_Ineg - 1].UU.r -
-      InvBlendDel * TCAmpVar->InvVcross * WITH->attr[N_Ipos - 1].UU.r;
+  dIresdVout = BlendDel * TCAmpVar->InvVcross * WITH->attr[N_Ineg - 1].r -
+      InvBlendDel * TCAmpVar->InvVcross * WITH->attr[N_Ipos - 1].r;
 
 
 
@@ -1481,7 +1481,7 @@ Analog_32_action *act;
   Delta4 = VPin4 - VMem4;
 
   if (AnaChangedDt)
-    TCAmpVar->TauVset = WITH->attr[N_CapVset - 1].UU.r / AnaDt;
+    TCAmpVar->TauVset = WITH->attr[N_CapVset - 1].r / AnaDt;
   Icap = TCAmpVar->TauVset * (Delta4 - Delta1);   /*CapVset - Vplus*/
   MinI4 = -Icap;
   dI4dV1 = -TCAmpVar->TauVset;
@@ -1505,7 +1505,7 @@ Analog_32_action *act;
   dI3dV4 -= TCAmpVar->TauVset;
 
   if (AnaChangedDt)
-    TCAmpVar->TauVout = WITH->attr[N_CapVout - 1].UU.r / AnaDt;
+    TCAmpVar->TauVout = WITH->attr[N_CapVout - 1].r / AnaDt;
   Icap = TCAmpVar->TauVout * (Delta3 - Delta2);   /*CapVout Minus*/
   MinI3 -= Icap;
   dI3dV2 -= TCAmpVar->TauVout;
@@ -1522,7 +1522,7 @@ Analog_32_action *act;
   dI1dV3 = -TCAmpVar->TauVout;
 
   if (AnaChangedDt)
-    TCAmpVar->TauVdiff = WITH->attr[N_CapVdiff - 1].UU.r / AnaDt;
+    TCAmpVar->TauVdiff = WITH->attr[N_CapVdiff - 1].r / AnaDt;
   Icap = TCAmpVar->TauVdiff * (Delta2 - Delta1);   /*CapVdiff*/
   MinI2 -= Icap;
   dI2dV1 = -TCAmpVar->TauVdiff;
@@ -1774,9 +1774,9 @@ Analog_32_action *act;
     }
 
     TCRes = (BlendDel * (1 + VPin3 * TCAmpVar->InvVcross) *
-	     WITH->attr[N_Ineg - 1].UU.r +
+	     WITH->attr[N_Ineg - 1].r +
 	     InvBlendDel * (1 + (AnaVdd - VPin3) * TCAmpVar->InvVcross) *
-	     WITH->attr[N_Ipos - 1].UU.r) * TCtanch;
+	     WITH->attr[N_Ipos - 1].r) * TCtanch;
 
     Delta3 = VPin3 - VMem3;
     act->Iin = TCAmpVar->TauVout * (Delta3 - VPin2 + VMem2) - Ibot - Ihigh -
@@ -2074,14 +2074,14 @@ Analog_32_action *act;
 
   TCtanch = AnaTanch(Del * TCAmpVar->HalfIKn2);
   dTCTanchdV1 = (1 - TCtanch * TCtanch) * TCAmpVar->HalfIKn2;
-  Absv = -TCtanch * BlendDel * WITH->attr[N_Ipos - 1].UU.r;
+  Absv = -TCtanch * BlendDel * WITH->attr[N_Ipos - 1].r;
   dAbsvdV1 = (TCtanch * dBlendDeldV2 - dTCTanchdV1 * BlendDel) *
-	     WITH->attr[N_Ipos - 1].UU.r;
+	     WITH->attr[N_Ipos - 1].r;
 
   if (AmpRange == Fwr) {
-    Absv = TCtanch * InvBlendDel * WITH->attr[N_Ineg - 1].UU.r + Absv;
+    Absv = TCtanch * InvBlendDel * WITH->attr[N_Ineg - 1].r + Absv;
     dAbsvdV1 = (dTCTanchdV1 * InvBlendDel + TCtanch * dBlendDeldV2) *
-	       WITH->attr[N_Ineg - 1].UU.r + dAbsvdV1;
+	       WITH->attr[N_Ineg - 1].r + dAbsvdV1;
   }
 
 
@@ -2203,7 +2203,7 @@ Analog_32_action *act;
   Delta4 = VPin4 - VMem4;
 
   if (AnaChangedDt)
-    TCAmpVar->TauVset = WITH->attr[N_CapVset - 1].UU.r / AnaDt;
+    TCAmpVar->TauVset = WITH->attr[N_CapVset - 1].r / AnaDt;
   Icap = TCAmpVar->TauVset * (Delta4 - Delta1);   /*CapVset - Vplus*/
   MinI4 = -Icap;
   dI4dV1 = -TCAmpVar->TauVset;
@@ -2227,7 +2227,7 @@ Analog_32_action *act;
   dI3dV4 -= TCAmpVar->TauVset;
 
   if (AnaChangedDt)
-    TCAmpVar->TauVout = WITH->attr[N_CapVout - 1].UU.r / AnaDt;
+    TCAmpVar->TauVout = WITH->attr[N_CapVout - 1].r / AnaDt;
   Icap = TCAmpVar->TauVout * (Delta3 - Delta2);   /*CapVout Minus*/
   MinI3 -= Icap;
   dI3dV2 -= TCAmpVar->TauVout;
@@ -2244,7 +2244,7 @@ Analog_32_action *act;
   dI1dV3 = -TCAmpVar->TauVout;
 
   if (AnaChangedDt)
-    TCAmpVar->TauVdiff = WITH->attr[N_CapVdiff - 1].UU.r / AnaDt;
+    TCAmpVar->TauVdiff = WITH->attr[N_CapVdiff - 1].r / AnaDt;
   Icap = TCAmpVar->TauVdiff * (Delta2 - Delta1);   /*CapVdiff*/
   MinI2 -= Icap;
   dI2dV1 = -TCAmpVar->TauVdiff;
@@ -2414,9 +2414,9 @@ Analog_32_action *act;
 	   TCAmpVar->Kn4 * Vstr * Vstr * (1 - BlendVstr);
 
     TCtanch = AnaTanch(Del * TCAmpVar->HalfIKn2);
-    Absv = -TCtanch * BlendDel * WITH->attr[N_Ipos - 1].UU.r;
+    Absv = -TCtanch * BlendDel * WITH->attr[N_Ipos - 1].r;
     if (AmpRange == Fwr)
-      Absv = TCtanch * InvBlendDel * WITH->attr[N_Ineg - 1].UU.r + Absv;
+      Absv = TCtanch * InvBlendDel * WITH->attr[N_Ineg - 1].r + Absv;
 
     if (Sign == Zero && AmpRange == Hwr) {
       Vtop1 = VPin3 - AnaVdd;

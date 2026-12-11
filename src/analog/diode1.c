@@ -324,39 +324,39 @@ long Attrnum;
   switch (Attrnum) {
 
   case N_Is:
-    if (Inst->attr[Attrnum - 1].UU.r < AnaITooSmall ||
+    if (Inst->attr[Attrnum - 1].r < AnaITooSmall ||
 	Inst->attr[Attrnum - 1].blnk)
       Result = false;
     else {
-      Diode1Var->Is = Inst->attr[N_Is - 1].UU.r;
+      Diode1Var->Is = Inst->attr[N_Is - 1].r;
       Diode1Var->K1 = Diode1Var->Is *
-	  (AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
+	  (AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
     }
     break;
 
   case N_Ktqn:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > 1)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > 1)
       Result = false;
     else {
-      Diode1Var->lam = 1 / Inst->attr[N_Ktqn - 1].UU.r;
+      Diode1Var->lam = 1 / Inst->attr[N_Ktqn - 1].r;
       Diode1Var->K1 = Diode1Var->Is *
-	  (AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
-      Diode1Var->K2 = AnaExpo(-Diode1Var->lam * Inst->attr[N_Vcrow - 1].UU.r);
+	  (AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
+      Diode1Var->K2 = AnaExpo(-Diode1Var->lam * Inst->attr[N_Vcrow - 1].r);
     }
     break;
 
   case N_Vcrow:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > 1.5)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > 1.5)
       Result = false;
     else {
       Diode1Var->K1 = Diode1Var->Is *
-	  (AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow - 1].UU.r) - 1) /
-	  Inst->attr[N_Vcrow - 1].UU.r;
-      Diode1Var->K2 = AnaExpo(-Diode1Var->lam * Inst->attr[N_Vcrow - 1].UU.r);
+	  (AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow - 1].r) - 1) /
+	  Inst->attr[N_Vcrow - 1].r;
+      Diode1Var->K2 = AnaExpo(-Diode1Var->lam * Inst->attr[N_Vcrow - 1].r);
     }
     break;
   }
@@ -403,13 +403,13 @@ Analog_32_action *act;
   A_Gate->Pininfo[0].Cap = ICptr->InitCcb;
   A_Gate->Pininfo[1].Cap = ICptr->InitCab;
   WITH = act->inst;
-  WITH->attr[N_Is - 1].UU.r = ICptr->ICIs;
+  WITH->attr[N_Is - 1].r = ICptr->ICIs;
   WITH->attr[N_Is - 1].blnk = false;
   WITH->attr[N_Is - 1].changed = true;
-  WITH->attr[N_Ktqn - 1].UU.r = ICptr->ICKtqn;
+  WITH->attr[N_Ktqn - 1].r = ICptr->ICKtqn;
   WITH->attr[N_Ktqn - 1].blnk = false;
   WITH->attr[N_Ktqn - 1].changed = true;
-  WITH->attr[N_Vcrow - 1].UU.r = ICptr->ICVcrow;
+  WITH->attr[N_Vcrow - 1].r = ICptr->ICVcrow;
   WITH->attr[N_Vcrow - 1].blnk = false;
   WITH->attr[N_Vcrow - 1].changed = true;
 }
@@ -461,23 +461,23 @@ Analog_32_action *act;
     A_Gate->Pininfo[0].Cap = ICptr->InitCcb;
     A_Gate->Pininfo[1].Cap = ICptr->InitCab;
     WITH = act->inst;
-    WITH->attr[N_Is - 1].UU.r = ICptr->ICIs;
+    WITH->attr[N_Is - 1].r = ICptr->ICIs;
     WITH->attr[N_Is - 1].blnk = false;
     WITH->attr[N_Is - 1].changed = true;
-    WITH->attr[N_Ktqn - 1].UU.r = ICptr->ICKtqn;
+    WITH->attr[N_Ktqn - 1].r = ICptr->ICKtqn;
     WITH->attr[N_Ktqn - 1].blnk = false;
     WITH->attr[N_Ktqn - 1].changed = true;
-    WITH->attr[N_Vcrow - 1].UU.r = ICptr->ICVcrow;
+    WITH->attr[N_Vcrow - 1].r = ICptr->ICVcrow;
     WITH->attr[N_Vcrow - 1].blnk = false;
     WITH->attr[N_Vcrow - 1].changed = true;
   }
   WITH = act->inst;
-  Diode1Var->Is = WITH->attr[N_Is - 1].UU.r;
-  Diode1Var->lam = 1 / WITH->attr[N_Ktqn - 1].UU.r;
+  Diode1Var->Is = WITH->attr[N_Is - 1].r;
+  Diode1Var->lam = 1 / WITH->attr[N_Ktqn - 1].r;
   Diode1Var->K1 = Diode1Var->Is *
-      (AnaExpo(Diode1Var->lam * WITH->attr[N_Vcrow - 1].UU.r) - 1) /
-      WITH->attr[N_Vcrow - 1].UU.r;
-  Diode1Var->K2 = AnaExpo(-Diode1Var->lam * WITH->attr[N_Vcrow - 1].UU.r);
+      (AnaExpo(Diode1Var->lam * WITH->attr[N_Vcrow - 1].r) - 1) /
+      WITH->attr[N_Vcrow - 1].r;
+  Diode1Var->K2 = AnaExpo(-Diode1Var->lam * WITH->attr[N_Vcrow - 1].r);
 }
 
 Local Void Probe_Diode1(act)
@@ -529,7 +529,7 @@ Analog_32_action *act;
   }
   sprintf(STR2, "dV = %s", AnaProbeVoltStr(STR3, d));
   AnaScoreboard(STR2, (long)AnaMessGate2);
-  if (d >= WITH->attr[N_Vcrow - 1].UU.r)
+  if (d >= WITH->attr[N_Vcrow - 1].r)
     AnaScoreboard("Diode in Ohmic Region", (long)AnaMessGate3);
   else
     AnaScoreboard("$", (long)AnaMessGate3);
@@ -567,7 +567,7 @@ Analog_32_action *act;
   Pin2Ptr = (AnaExt_rec *)WITH1->pin[1]->info;
   VPin1 = Pin1Ptr->last;
   Vpin2 = Pin2Ptr->last;
-  Diode1Var->NewLimit = (VPin1 - Vpin2 >= WITH1->attr[N_Vcrow - 1].UU.r);
+  Diode1Var->NewLimit = (VPin1 - Vpin2 >= WITH1->attr[N_Vcrow - 1].r);
 }
 
 Local Void Update_Diode1(act)

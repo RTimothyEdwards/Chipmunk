@@ -329,9 +329,9 @@ plot_devrec *rec;
       s[i] = '\0';
       plot_out(s);
       s[0] = 'R';
-      if (rec->q1.U1.i1 != 0 && !fast)
+      if (rec->q1.i1 != 0 && !fast)
 	plot_out(s);
-      rec->q1.U1.i1 = -1;
+      rec->q1.i1 = -1;
     }
     break;
 
@@ -806,9 +806,9 @@ plot_devrec *rec;
 
   case plot_act_text:
     if (rec->y2 < 14) {
-      showstring(rec->q1.U16.sp1, rec->x1, rec->y1, rec->x2, rec->y2,
-		 rec->q3.U1.i1, rec->q3.U1.i2, rec->q1.U1.i2, rec->q2.r, &V);
-      rec->q1.U1.i1 = 0;
+      showstring(rec->q1.sp1, rec->x1, rec->y1, rec->x2, rec->y2,
+		 rec->q3.i1, rec->q3.i2, rec->q1.i2, rec->q2.r, &V);
+      rec->q1.i1 = 0;
     }
     break;
 
@@ -820,26 +820,26 @@ plot_devrec *rec;
     writecoord(rec->y2, &V);
     writecoord(ps_maxx - rec->x2, &V);
     strcat(V.s, "BOX ");
-    if (rec->q1.U1.i1 == 0)
+    if (rec->q1.i1 == 0)
       strcat(V.s, "S");
     else
       strcat(V.s, "F");
     plot_out(V.s);
-    rec->q1.U1.i1 = -1;
+    rec->q1.i1 = -1;
     break;
 
   case plot_act_polygon:
     dostroke(&V);
     *V.s = '\0';
-    writecoord((long)rec->q1.U25.lap2[0], &V);
-    writecoord(ps_maxx - (long)rec->q1.U25.lap1[0], &V);
+    writecoord((long)rec->q1.lap2[0], &V);
+    writecoord(ps_maxx - (long)rec->q1.lap1[0], &V);
     strcat(V.s, "M");
     plot_out(V.s);
     FORLIM = rec->x1;
     for (i = 1; i < FORLIM; i++) {
       *V.s = '\0';
-      writecoord((long)rec->q1.U25.lap2[i], &V);
-      writecoord(ps_maxx - (long)rec->q1.U25.lap1[i], &V);
+      writecoord((long)rec->q1.lap2[i], &V);
+      writecoord(ps_maxx - (long)rec->q1.lap1[i], &V);
       strcat(V.s, "D");
       plot_out(V.s);
     }
@@ -1048,9 +1048,9 @@ plot_devrec *rec;
 
   case plot_act_text:
     dostroke_(&V);
-    if (rec->y2 == 14 && strlen(rec->q1.U16.sp1) == 1) {   /*ugh!*/
+    if (rec->y2 == 14 && strlen(rec->q1.sp1) == 1) {   /*ugh!*/
       strcpy(V.s, "i (``");
-      strcat(V.s, rec->q1.U16.sp1);
+      strcat(V.s, rec->q1.sp1);
       strcat(V.s, "` 0 ");
       writecoord_(rec->x1, &V);
       writecoord_(rec->y1, &V);
@@ -1066,14 +1066,14 @@ plot_devrec *rec;
 	writereal_(rec->q2.r, &V);
       }
       strcat(V.s, "](``");
-      strcat(V.s, rec->q1.U16.sp1);
+      strcat(V.s, rec->q1.sp1);
       strcat(V.s, "` ");
       writecoord_(rec->x1, &V);
       writecoord_(rec->y1, &V);
       strcat(V.s, ")");
     }
     plot_out(V.s);
-    rec->q1.U1.i1 = 0;
+    rec->q1.i1 = 0;
     break;
   }
 }
@@ -1180,9 +1180,9 @@ plot_devrec *rec;
 
   case plot_act_polygon:
     if (rec->x2 == 0)
-      m_drawpoly(rec->x1, (int *)rec->q1.U25.lap1, (int *)rec->q1.U25.lap2);
+      m_drawpoly(rec->x1, (int *)rec->q1.lap1, (int *)rec->q1.lap2);
     else
-      m_fillpoly(rec->x1, (int *)rec->q1.U25.lap1, (int *)rec->q1.U25.lap2);
+      m_fillpoly(rec->x1, (int *)rec->q1.lap1, (int *)rec->q1.lap2);
     rec->x1 = 0;
     break;
 
@@ -1651,8 +1651,8 @@ _PROCEDURE devproc;
   proc = devproc;
   outmode = out_normal;
   outf = NULL;
-  rec.q1.U1.i1 = 0;
-  rec.q1.U1.i2 = 0;
+  rec.q1.i1 = 0;
+  rec.q1.i2 = 0;
   rec.act = plot_act_init;
   if (proc.link != NULL)
     (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
@@ -2297,14 +2297,14 @@ long x1, y1, x2, y2, rx, ry, pat;
   rec.act = plot_act_box;
   plot_xform(x1, y1, &rec.x1, &rec.y1);
   plot_xform(x2, y2, &rec.x2, &rec.y2);
-  plot_relxform(rx, ry, &rec.q2.U1.i1, &rec.q2.U1.i2);
-  rec.q1.U1.i1 = pat;
-  rec.q1.U1.i2 = 0;
+  plot_relxform(rx, ry, &rec.q2.i1, &rec.q2.i2);
+  rec.q1.i1 = pat;
+  rec.q1.i2 = 0;
   if (proc.link != NULL)
     (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
   else
     (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
-  if (rec.q1.U1.i1 != pat)
+  if (rec.q1.i1 != pat)
     return;
   plot_move(x1, y1);
   plot_draw(x1, y2);
@@ -2323,14 +2323,14 @@ long pat;
   rec.act = plot_act_box;
   plot_rxform(x1, y1, &rec.x1, &rec.y1);
   plot_rxform(x2, y2, &rec.x2, &rec.y2);
-  plot_rrelxform(rx, ry, &rec.q2.U1.i1, &rec.q2.U1.i2);
-  rec.q1.U1.i1 = pat;
-  rec.q1.U1.i2 = 0;
+  plot_rrelxform(rx, ry, &rec.q2.i1, &rec.q2.i2);
+  rec.q1.i1 = pat;
+  rec.q1.i2 = 0;
   if (proc.link != NULL)
     (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
   else
     (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
-  if (rec.q1.U1.i1 != pat)
+  if (rec.q1.i1 != pat)
     return;
   plot_rmove(x1, y1);
   plot_rdraw(x1, y2);
@@ -2509,8 +2509,8 @@ long pat;
   rec.act = plot_act_polygon;
   rec.x1 = n;
   rec.x2 = pat;
-  rec.q1.U17.p1 = (Anyptr)xx;
-  rec.q1.U17.p2 = (Anyptr)yy;
+  rec.q1.p1 = (Anyptr)xx;
+  rec.q1.p2 = (Anyptr)yy;
   if (proc.link != NULL)
     (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
   else
@@ -3377,15 +3377,15 @@ long mode;
     rec.y2 = 0;
   else
     rec.y2 = curft->num;
-  rec.q1.U16.sp1 = s;
-  rec.q1.U1.i2 = cscsc * scale_ / cssc;
-  rec.q3.U1.i1 = csnum * sc;
-  rec.q3.U1.i2 = csden * scale_;
+  rec.q1.sp1 = s;
+  rec.q1.i2 = cscsc * scale_ / cssc;
+  rec.q3.i1 = csnum * sc;
+  rec.q3.i2 = csden * scale_;
   if (proc.link != NULL)
     (*(Void(*) PP((plot_devrec *rec, Anyptr _link)))proc.proc)(&rec, proc.link);
   else
     (*(Void(*) PP((plot_devrec *rec)))proc.proc)(&rec);
-  return (rec.q1.U1.i1 == 0);
+  return (rec.q1.i1 == 0);
 }
 
 

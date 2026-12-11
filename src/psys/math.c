@@ -305,8 +305,8 @@ long a, b;
   if (b == LONG_MIN) {
     if (a == LONG_MIN || a == 0)
       _Escape(-4);
-    q1.U1.i1 = 0;
-    q1.U1.i2 = LONG_MIN;
+    q1.i1 = 0;
+    q1.i2 = LONG_MIN;
     b = (unsigned long) b % a;
   }
   while (b > 32767) {
@@ -717,23 +717,23 @@ double r;
   na_quadword q;
 
   if (r == 0) {
-    q.U1.i1 = 0;
-    q.U1.i2 = 0;
-    q.U28.rexp = 1;
+    q.i1 = 0;
+    q.i2 = 0;
+    q.rexp = 1;
     return (q.r);
   }
   q.r = r;
-  q.U28.rmant2++;
-  if (q.U28.rmant2 != 0)
+  q.rmant2++;
+  if (q.rmant2 != 0)
     return (q.r);
-  if (q.U28.rmant1 < 1048575L) {
-    q.U28.rmant1++;
+  if (q.rmant1 < 1048575L) {
+    q.rmant1++;
     return (q.r);
   }
-  q.U28.rmant1 = 0;
-  if (q.U28.rexp >= 2046)
+  q.rmant1 = 0;
+  if (q.rexp >= 2046)
     _Escape(-6);
-  q.U28.rexp++;
+  q.rexp++;
   return (q.r);
 }
 
@@ -747,16 +747,16 @@ double r;
     return 0.0;
   else {
     q.r = r;
-    q.U28.rmant2--;
-    if (q.U28.rmant2 != -1)
+    q.rmant2--;
+    if (q.rmant2 != -1)
       return (q.r);
-    if (q.U28.rmant1 > 0) {
-      q.U28.rmant1--;
+    if (q.rmant1 > 0) {
+      q.rmant1--;
       return (q.r);
     }
-    q.U28.rmant1 = 1048575L;
-    if (q.U28.rexp > 1) {
-      q.U28.rexp--;
+    q.rmant1 = 1048575L;
+    if (q.rexp > 1) {
+      q.rexp--;
       return (q.r);
     }
     if (false)

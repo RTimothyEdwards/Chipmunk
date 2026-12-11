@@ -137,11 +137,11 @@ typedef struct timeattrrec {
   union {
     struct {
       long i, i0;
-    } U1;
+    } ;
     struct {
       double r, r0;
-    } U2;
-  } UU;
+    } ;
+  } ;
 } timeattrrec;
 
 typedef timeattrrec timeattrarr[timeattrs];
@@ -320,11 +320,11 @@ struct LOC_Log_7_time *LINK;
   switch (timeattr[i - 1].dtype) {
 
   case 1:
-     Result = (timeattr[i - 1].UU.U2.r == timeattr[i - 1].UU.U2.r0);
+     Result = (timeattr[i - 1].r == timeattr[i - 1].r0);
     break;
 
   case 2:
-    Result = (timeattr[i - 1].UU.U1.i == timeattr[i - 1].UU.U1.i0);
+    Result = (timeattr[i - 1].i == timeattr[i - 1].i0);
     break;
   }
   return Result;
@@ -340,9 +340,9 @@ struct LOC_Log_7_time *LINK;
   }
   watchflag = true;
   watchtime = sysclock();
-  if (g == NULL || g->attr[attr_watch - 1].UU.b)
+  if (g == NULL || g->attr[attr_watch - 1].b)
     return;
-  g->attr[attr_watch - 1].UU.b = true;
+  g->attr[attr_watch - 1].b = true;
   timechanged = true;
   g->vars = (na_long)(((long)g->vars) | 1);
 }
@@ -375,13 +375,13 @@ log_action *act_;
     perftime = 0;
     for (i = 0; i <= 2; i++) {
       timeattr[i].dtype = 1;
-      timeattr[i].UU.U2.r = 0;
-      timeattr[i].UU.U2.r0 = 0;
+      timeattr[i].r = 0;
+      timeattr[i].r0 = 0;
     }
     for (i = 3; i <= 5; i++) {
       timeattr[i].dtype = 2;
-      timeattr[i].UU.U1.i = 0.0;
-      timeattr[i].UU.U1.i0 = 0.0;
+      timeattr[i].i = 0.0;
+      timeattr[i].i0 = 0.0;
     }
     for (i = 0; i < timeattrs; i++) {
       timeattr[i].disp = (Char *)Malloc(81);
@@ -407,26 +407,26 @@ log_action *act_;
 	  switch (timeattr[i].dtype) {
 
 	  case 1:
-	    timeattr[i].UU.U2.r0 = timeattr[i].UU.U2.r;
+	    timeattr[i].r0 = timeattr[i].r;
 	    break;
 
 	  case 2:
-	    timeattr[i].UU.U1.i0 = timeattr[i].UU.U1.i;
+	    timeattr[i].i0 = timeattr[i].i;
 	    break;
 	  }
 	  strcpy(timeattr[i].disp0, timeattr[i].disp);
 	}
-	timeattr[attr_time - 1].UU.U2.r = WITH->time;
-	timeattr[attr_tstep - 1].UU.U2.r = WITH->prevtimestep;
+	timeattr[attr_time - 1].r = WITH->time;
+	timeattr[attr_tstep - 1].r = WITH->prevtimestep;
 	if (WITH->oldsimstate == simst_running) {
 	  perftime = sysclock();
-	  timeattr[attr_perf - 1].UU.U2.r = (perftime - oldperftime) / 100.0;
+	  timeattr[attr_perf - 1].r = (perftime - oldperftime) / 100.0;
 	  oldperftime = perftime;
 	}
-	timeattr[attr_fast - 1].UU.U1.i = WITH->fastspeed;
-	timeattr[attr_clock - 1].UU.U1.i = sysclock() / 100;
+	timeattr[attr_fast - 1].i = WITH->fastspeed;
+	timeattr[attr_clock - 1].i = sysclock() / 100;
 	if (watchflag)
-	  timeattr[attr_watch - 1].UU.U1.i = sysclock() - watchtime;
+	  timeattr[attr_watch - 1].i = sysclock() - watchtime;
 	refr = (WITH->refrflag || timechanged);
 	draw = (refr || WITH->oldsimstate != oldoldsimstate);
 	for (i = 0; i < timeattrs; i++) {
@@ -436,18 +436,18 @@ log_action *act_;
 	    case attr_time:
 	    case attr_tstep:
 	    case attr_perf:
-	      (*V.act->hook.realunit2)(timeattr[i].UU.U2.r, 4, "s",
+	      (*V.act->hook.realunit2)(timeattr[i].r, 4, "s",
 				       timeattr[i].disp);
 	      break;
 
 	    case attr_fast:
-	      sprintf(STR1, "%ld", timeattr[i].UU.U1.i);
+	      sprintf(STR1, "%ld", timeattr[i].i);
 	      strcpy(timeattr[i].disp, STR1);
 	      break;
 
 	    case attr_clock:
-	      i1 = timeattr[i].UU.U1.i / 3600;
-	      V.x = timeattr[i].UU.U1.i % 3600;
+	      i1 = timeattr[i].i / 3600;
+	      V.x = timeattr[i].i % 3600;
 /* p2c: logcom.text, line 328:
  * Note: Using % for possibly-negative arguments [317] */
 	      i2 = V.x / 60;
@@ -459,8 +459,8 @@ log_action *act_;
 	      break;
 
 	    case attr_watch:
-	      i1 = timeattr[i].UU.U1.i / 6000;
-	      V.x = timeattr[i].UU.U1.i % 6000;
+	      i1 = timeattr[i].i / 6000;
+	      V.x = timeattr[i].i % 6000;
 /* p2c: logcom.text, line 338:
  * Note: Using % for possibly-negative arguments [317] */
 	      i2 = V.x / 100;
@@ -489,7 +489,7 @@ log_action *act_;
       if (((long)WITH->actgate->vars) & 1) {
 	V.y = ystart;
 	for (i = 0; i < timeattrs; i++) {
-	  if (WITH->actgate->attr[i].UU.b) {
+	  if (WITH->actgate->attr[i].b) {
 	    timeinfo[i].y = V.y;
 	    V.y += yincr;
 	  } else

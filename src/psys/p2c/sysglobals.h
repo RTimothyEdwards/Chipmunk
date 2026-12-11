@@ -201,7 +201,7 @@ typedef struct fib {
     union {
 	Char ftitle[fidleng + 1];
 	Char fbuffer[fblksize];
-    } UU;
+    } ;
 } fib;
 
 typedef enum {
@@ -225,7 +225,7 @@ typedef struct unitentry {
 	     uisfixed : 1, ureportchange : 1, pad : 1, uisblkd : 1;
     union {
 	long umaxbytes;
-    } UU;
+    } ;
 } unitentry;
 
 typedef unitentry unitabletype[maxunit + 1];

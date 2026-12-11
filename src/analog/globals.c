@@ -446,8 +446,8 @@ long Attrnum;
 
   AnaResult = true;
   if (!Inst->attr[Attrnum - 1].blnk) {
-    if (Inst->attr[Attrnum - 1].UU.r > AnaHighest ||
-	Inst->attr[Attrnum - 1].UU.r < AnaLowest)
+    if (Inst->attr[Attrnum - 1].r > AnaHighest ||
+	Inst->attr[Attrnum - 1].r < AnaLowest)
       return false;
   }
   return AnaResult;
@@ -464,11 +464,11 @@ boolean OkZero;
   AnaResult = true;
   if (OkZero) {
     if (Inst->attr[Attrnum - 1].blnk ||
-	(unsigned)Inst->attr[Attrnum - 1].UU.r > AnaCapTooBig)
+	(unsigned)Inst->attr[Attrnum - 1].r > AnaCapTooBig)
       return false;
   } else {
-    if (Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].UU.r <
-	  AnaCapTooSmall || Inst->attr[Attrnum - 1].UU.r > AnaCapTooBig)
+    if (Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].r <
+	  AnaCapTooSmall || Inst->attr[Attrnum - 1].r > AnaCapTooBig)
       return false;
   }
   return AnaResult;
@@ -482,8 +482,8 @@ long Attrnum;
   boolean AnaResult;
 
   AnaResult = true;
-  if (!Inst->attr[Attrnum - 1].blnk && (Inst->attr[Attrnum - 1].UU.U73.i1 < 1 ||
-	Inst->attr[Attrnum - 1].UU.U73.i1 > 3))
+  if (!Inst->attr[Attrnum - 1].blnk && (Inst->attr[Attrnum - 1].i1 < 1 ||
+	Inst->attr[Attrnum - 1].i1 > 3))
     return false;
   return AnaResult;
 }
@@ -712,19 +712,19 @@ boolean first;
   for (Index = 0; Index < Numpins; Index++) {
     WITH1 = &A_Gate->Pininfo[Index];
     Address = base + Index * 3;
-    if (inst->attr[Address - 1].UU.r != WITH1->Vmem) {
-      inst->attr[Address - 1].UU.r = WITH1->Vmem;
+    if (inst->attr[Address - 1].r != WITH1->Vmem) {
+      inst->attr[Address - 1].r = WITH1->Vmem;
       inst->attr[Address - 1].changed = true;
     }
     if (first) {
-      inst->attr[Address].UU.r = WITH1->Vreset;
-      inst->attr[Address + 1].UU.r = WITH1->Cap;
+      inst->attr[Address].r = WITH1->Vreset;
+      inst->attr[Address + 1].r = WITH1->Cap;
       inst->attr[Address].changed = true;
       inst->attr[Address + 1].changed = true;
     }
   }
   for (Index = -1; Index <= Numpins * 3 - 2; Index++) {
-    if (inst->attr[base + Index].UU.r == AnaNotyet)
+    if (inst->attr[base + Index].r == AnaNotyet)
       inst->attr[base + Index].blnk = true;
     else
       inst->attr[base + Index].blnk = false;
@@ -842,8 +842,8 @@ boolean *Ok;
 
   case 0:
     if (!inst->attr[attrnum - 1].blnk &&
-	(inst->attr[attrnum - 1].UU.r < AnaLowest ||
-	 inst->attr[attrnum - 1].UU.r > AnaHighest))
+	(inst->attr[attrnum - 1].r < AnaLowest ||
+	 inst->attr[attrnum - 1].r > AnaHighest))
       *Ok = false;
     else {
       CapNodeptr = (AnaExt_rec *)inst->pin[Nodenum - 1]->info;
@@ -851,9 +851,9 @@ boolean *Ok;
 	NodevalSet(inst->pin[Nodenum - 1], (double)AnaNotyet, false);
 	CapNodeptr->ltimestep = AnaNotyet;
       } else {
-	NodevalSet(inst->pin[Nodenum - 1], inst->attr[attrnum - 1].UU.r,
+	NodevalSet(inst->pin[Nodenum - 1], inst->attr[attrnum - 1].r,
 		   false);
-	CapNodeptr->ltimestep = inst->attr[attrnum - 1].UU.r;
+	CapNodeptr->ltimestep = inst->attr[attrnum - 1].r;
       }
       AnaCapattrload(base, inst, true);
     }
@@ -861,14 +861,14 @@ boolean *Ok;
 
   case 1:
     if (!inst->attr[attrnum - 1].blnk &&
-	(inst->attr[attrnum - 1].UU.r < AnaLowest ||
-	 inst->attr[attrnum - 1].UU.r > AnaHighest))
+	(inst->attr[attrnum - 1].r < AnaLowest ||
+	 inst->attr[attrnum - 1].r > AnaHighest))
       *Ok = false;
     else {
       if (inst->attr[attrnum - 1].blnk)
 	NodevalSet(inst->pin[Nodenum - 1], (double)AnaNotyet, true);
       else {
-	NodevalSet(inst->pin[Nodenum - 1], inst->attr[attrnum - 1].UU.r, true);
+	NodevalSet(inst->pin[Nodenum - 1], inst->attr[attrnum - 1].r, true);
 	AnaErase = false;
 	AnaScoreboard("#", (long)AnaMessFlags);
       }
@@ -877,12 +877,12 @@ boolean *Ok;
     break;
 
   case 2:
-    if (inst->attr[attrnum - 1].blnk || inst->attr[attrnum - 1].UU.r <
-	  AnaCapTooSmall || inst->attr[attrnum - 1].UU.r > AnaCapTooBig)
+    if (inst->attr[attrnum - 1].blnk || inst->attr[attrnum - 1].r <
+	  AnaCapTooSmall || inst->attr[attrnum - 1].r > AnaCapTooBig)
       *Ok = false;
     else {
       inst->attr[attrnum - 1].changed = true;
-      A_Gate->Pininfo[Nodenum - 1].Cap = inst->attr[attrnum - 1].UU.r;
+      A_Gate->Pininfo[Nodenum - 1].Cap = inst->attr[attrnum - 1].r;
     }
     break;
   }

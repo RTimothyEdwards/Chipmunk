@@ -64,7 +64,7 @@ typedef struct ne_functionrec {
     struct {
       _PROCEDURE ipr;
       unsigned arg1 : 3, arg2 : 3, arg3 : 3, arg4 : 3;
-    } U5;
+    } ;
 /* p2c: numex.text, line 78: Note:
  * Field width for ARG1 assumes enum ne_datatype has 5 elements [105] */
     _PROCEDURE rpr;
@@ -72,8 +72,8 @@ typedef struct ne_functionrec {
     struct {
       na_quadword qw2;
       ne_datatype ptypes[ne_maxargs];
-    } U99;
-  } UU;
+    } ;
+  } ;
 } ne_functionrec;
 
 typedef struct ne_nexrec *ne_nexptrarray[ne_maxargs];
@@ -97,29 +97,29 @@ typedef struct ne_nexrec {
       long *ip;
       na_strlist *ips;
       struct ne_nexrec *p1, *p2, *p3, *p4;
-    } U10;
+    } ;
     struct {
       double *rp;
       na_strlist *rps;
-    } U11;
+    } ;
     struct {
       Char **sp;
       na_strlist *sps;
-    } U12;
+    } ;
     struct {
       ne_functionrec *fp;
       na_strlist *fps;
-    } U15;
+    } ;
     struct {
       struct ne_nexrec **ep;
       /*!*/
       na_strlist *eps;
-    } U16;
+    } ;
     struct {
       na_quadword qw2;
       ne_nexptrarray pvals;
-    } U99;
-  } UU;
+    } ;
+  } ;
 } ne_nexrec;
 
 

@@ -373,22 +373,22 @@ log_16_action *act;
   case act_16_sim:
     if (resetcounter > 0)
       WITH1->info = (na_long)0;
-    if ((isstable || WITH1->attr[0].UU.nv != 2) && (long)WITH1->info < 1) {
-      switch (WITH1->attr[0].UU.nv) {
+    if ((isstable || WITH1->attr[0].nv != 2) && (long)WITH1->info < 1) {
+      switch (WITH1->attr[0].nv) {
 
       case 0:
-	if (WITH1->attr[1].UU.U73.i1 == 0)
+	if (WITH1->attr[1].i1 == 0)
 	  WITH1->info = (na_long)0;
 	else
-	  WITH1->info = (na_long)(100 / WITH1->attr[1].UU.U73.i1);
+	  WITH1->info = (na_long)(100 / WITH1->attr[1].i1);
 	break;
 
       case 1:
-	WITH1->info = (na_long)WITH1->attr[2].UU.U73.i1;
+	WITH1->info = (na_long)WITH1->attr[2].i1;
 	break;
 
       case 2:
-	WITH1->info = (na_long)WITH1->attr[3].UU.U73.i1;
+	WITH1->info = (na_long)WITH1->attr[3].i1;
 	break;
       }
       if (resetcounter > 0) {
@@ -396,7 +396,7 @@ log_16_action *act;
 	WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (1L << 2));
 	P_clrbits_S(*(unsigned long *)&(WITH1->vars), 2, 1);
       } else {
-	switch (WITH1->attr[4].UU.nv) {
+	switch (WITH1->attr[4].nv) {
 
 	case 0:
 	  TEMP = ((((unsigned long)WITH1->vars) & (1L << 0)) == 0);
@@ -436,7 +436,7 @@ log_16_action *act;
 	}
       }
     }
-    switch (WITH1->attr[0].UU.nv) {
+    switch (WITH1->attr[0].nv) {
 
     case 0:
       if (newsystime > oldsystime && newsystime < oldsystime + 10000)
@@ -480,8 +480,8 @@ log_16_action *act;
     case 2:
     case 3:
     case 4:
-      if (WITH1->attr[WITH->actx - 1].UU.U73.i1 <= 0 ||
-	  WITH1->attr[WITH->actx - 1].UU.U73.i1 > 32767)
+      if (WITH1->attr[WITH->actx - 1].i1 <= 0 ||
+	  WITH1->attr[WITH->actx - 1].i1 > 32767)
 	WITH->actflag = false;
       break;
     }
@@ -632,7 +632,7 @@ log_16_action *act;
   switch (act->action) {
 
   case act_16_draw:
-    if (WITH->pwrflag && diggattr[digonoff - 1].UU.nv != 0) {
+    if (WITH->pwrflag && diggattr[digonoff - 1].nv != 0) {
       pin1 = (nodeinfo *)WITH1->pin[0]->info;
       pin2 = (nodeinfo *)WITH1->pin[1]->info;
       flag = (pin1->v == log_one);
@@ -1136,7 +1136,7 @@ log_16_action *act;
     }
     if (WITH->pwrflag) {
       maketimebid = false;
-      if (diggattr[digonoff - 1].UU.nv != 0) {
+      if (diggattr[digonoff - 1].nv != 0) {
 	(*WITH->hook.clearconflicts)(logsima_tool_16);
 	clearnodes(WITH->nbase);
 	if (vddsig->np->simtype == logsima_tool_16)
@@ -1149,7 +1149,7 @@ log_16_action *act;
 	FORLIM = WITH->numpages;
 	for (pg = 0; pg < FORLIM; pg++)
 	  executegates(&maketimebid, WITH->gbase[pg]);
-	nexttimebid = diggattr[digtimestep - 1].UU.r;
+	nexttimebid = diggattr[digtimestep - 1].r;
       }
       passready = maketimebid;
     }
@@ -1281,34 +1281,34 @@ log_action *lact;
   WITH = lact;
   if (!strcmp(WITH->func, "DIGON")) {
     (*WITH->hook.clearfunc)();
-    diggattr[digonoff - 1].UU.nv = 1;
+    diggattr[digonoff - 1].nv = 1;
     (*WITH->hook.vmessage)("Digital simulation is ON");
     return;
   }
   if (!strcmp(WITH->func, "DIGOFF")) {
     (*WITH->hook.clearfunc)();
-    diggattr[digonoff - 1].UU.nv = 0;
+    diggattr[digonoff - 1].nv = 0;
     (*WITH->hook.vmessage)("Digital simulation is OFF");
     return;
   }
   if (!strcmp(WITH->func, "DIGONOFF")) {
-    flag = (diggattr[digonoff - 1].UU.nv != 0);
+    flag = (diggattr[digonoff - 1].nv != 0);
     (*WITH->hook.getbool)(WITH->funcarg, &flag);
-    diggattr[digonoff - 1].UU.nv = flag;
+    diggattr[digonoff - 1].nv = flag;
     (*WITH->hook.clearfunc)();
     (*WITH->hook.vmessageflag)("Digital simulation is ",
-			       diggattr[digonoff - 1].UU.nv != 0);
+			       diggattr[digonoff - 1].nv != 0);
     return;
   }
   if (!strcmp(WITH->func, "STABILIZE")) {
     (*WITH->hook.clearfunc)();
     stabtime = timers_sysclock() +
-	       (long)floor(diggattr[stabdelay - 1].UU.r * 100 + 0.5);
+	       (long)floor(diggattr[stabdelay - 1].r * 100 + 0.5);
     stabilizing = true;
     return;
   }
   if (!strcmp(WITH->func, "DIGSTEP")) {
-    (*WITH->hook.getreal)(WITH->funcarg, &diggattr[digtimestep - 1].UU.r,
+    (*WITH->hook.getreal)(WITH->funcarg, &diggattr[digtimestep - 1].r,
 			  1e-8);
     (*WITH->hook.clearfunc)();
   }
@@ -1322,7 +1322,7 @@ log_action *lact;
 
   WITH = lact;
   if (!strcmp(WITH->func, "STABDELAY")) {
-    (*WITH->hook.getreal)(WITH->funcarg, &diggattr[stabdelay - 1].UU.r, 5.0);
+    (*WITH->hook.getreal)(WITH->funcarg, &diggattr[stabdelay - 1].r, 5.0);
     (*WITH->hook.clearfunc)();
   }
 }
@@ -1426,7 +1426,7 @@ Static Void digproc2()
 
   case 1:
   case 2:
-    if (WITH->UU.r <= 0)
+    if (WITH->r <= 0)
       logsima_action.lact->actflag = false;
     break;
   }
@@ -1720,11 +1720,11 @@ log_action *lact;
     break;
 
   case act_histval:
-    WITH->actval *= WITH->actgattr[histsize - 1].UU.r;
-    if (!WITH->actgattr[histvis - 1].UU.b)
+    WITH->actval *= WITH->actgattr[histsize - 1].r;
+    if (!WITH->actgattr[histvis - 1].b)
       WITH->acty = -1;
     else
-      WITH->acty = histcolortable[WITH->actgattr[histcolor - 1].UU.nv];
+      WITH->acty = histcolortable[WITH->actgattr[histcolor - 1].nv];
     break;
 
   case act_histstr:

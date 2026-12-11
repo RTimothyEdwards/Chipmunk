@@ -88,7 +88,7 @@ Analog_32_action *act;
   VMem2 = A_Gate->Pininfo[1].Vmem;
       /*Use with statement to get to internal variables*/
   if (AnaChangedDt)
-    CapfloatVar->Tau = WITH->attr[N_Cap - 1].UU.r / AnaDt;
+    CapfloatVar->Tau = WITH->attr[N_Cap - 1].r / AnaDt;
   MinI1 = CapfloatVar->Tau * (VPin2 - VPin1 + VMem1 - VMem2);
   MinI2 = -MinI1;
   dI1dV1 = CapfloatVar->Tau;
@@ -229,8 +229,8 @@ long Attrnum;
   switch (Attrnum) {
 
   case N_Cap:
-    if (Inst->attr[Attrnum - 1].UU.r < 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > AnaCapTooBig)
+    if (Inst->attr[Attrnum - 1].r < 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > AnaCapTooBig)
       Result = false;
     break;
   }
@@ -270,7 +270,7 @@ Analog_32_action *act;
   A_Gate->InstVar = (Anyptr)CapfloatVar;
   AnaCapInit(act->inst);
   WITH = act->inst;
-  WITH->attr[N_Cap - 1].UU.r = ICptr->ICCap;
+  WITH->attr[N_Cap - 1].r = ICptr->ICCap;
   WITH->attr[N_Cap - 1].blnk = false;
   WITH->attr[N_Cap - 1].changed = true;
 }

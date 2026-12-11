@@ -100,36 +100,36 @@ log_grec *Inst;
   A_Gate = (Anainstlist *)Inst->info;
   PfetVar = (PfetConst *)A_Gate->InstVar;
 
-  Wdrawn  = (Inst->attr[N_Wdrawn - 1].UU.r*AnaGenFab.lambda)*1e6;
-  Ldrawn  = (Inst->attr[N_Ldrawn - 1].UU.r*AnaGenFab.lambda)*1e6;
+  Wdrawn  = (Inst->attr[N_Wdrawn - 1].r*AnaGenFab.lambda)*1e6;
+  Ldrawn  = (Inst->attr[N_Ldrawn - 1].r*AnaGenFab.lambda)*1e6;
   Leff    = (Ldrawn - AnaPFab.deltaL*1e6);
   Weff    = (Wdrawn - AnaPFab.deltaW*1e6);
-  del_Na  = Inst->attr[N_NaOffset - 1].UU.r*AnaPFab.del_Na0*
+  del_Na  = Inst->attr[N_NaOffset - 1].r*AnaPFab.del_Na0*
             (1 - Leff*AnaPFab.del_NaS);
   rho     = AnaPhysical.q*AnaPFab.Na*del_Na;
   phi_f   = AnaPhysical.Ut*log((AnaPFab.Na*del_Na)/AnaGenFab.ni);
   phi_b   = 2*phi_f;
   Vfb   = -AnaGenFab.phi_ms +
-           (AnaPFab.Qss + Inst->attr[N_QssOffset - 1].UU.r)/AnaPFab.Cox;
+           (AnaPFab.Qss + Inst->attr[N_QssOffset - 1].r)/AnaPFab.Cox;
   beta  = AnaPFab.mu*1e-4*
-          (Inst->attr[N_MuOffset - 1].UU.r)*AnaPFab.Cox*(Weff/Leff);
+          (Inst->attr[N_MuOffset - 1].r)*AnaPFab.Cox*(Weff/Leff);
 
   PfetVar->Cgs = Wdrawn*AnaPFab.linCgs;
   PfetVar->Cgd = Wdrawn*AnaPFab.linCgs;
-  Inst->attr[2].UU.r = Wdrawn*Ldrawn*AnaPFab.aCgw;
-  A_Gate->Pininfo[0].Cap = Inst->attr[2].UU.r;
+  Inst->attr[2].r = Wdrawn*Ldrawn*AnaPFab.aCgw;
+  A_Gate->Pininfo[0].Cap = Inst->attr[2].r;
   Inst->attr[2].blnk = false;
   Inst->attr[2].changed = true;
-  Inst->attr[5].UU.r = (Inst->attr[N_DArea - 1].UU.r*1e6)*AnaPFab.aCactive;
-  A_Gate->Pininfo[1].Cap = Inst->attr[5].UU.r;
+  Inst->attr[5].r = (Inst->attr[N_DArea - 1].r*1e6)*AnaPFab.aCactive;
+  A_Gate->Pininfo[1].Cap = Inst->attr[5].r;
   Inst->attr[5].blnk = false;
   Inst->attr[5].changed = true;
-  Inst->attr[8].UU.r = (Inst->attr[N_SArea - 1].UU.r*1e6)*AnaPFab.aCactive;
-  A_Gate->Pininfo[2].Cap = Inst->attr[8].UU.r;
+  Inst->attr[8].r = (Inst->attr[N_SArea - 1].r*1e6)*AnaPFab.aCactive;
+  A_Gate->Pininfo[2].Cap = Inst->attr[8].r;
   Inst->attr[8].blnk = false;
   Inst->attr[8].changed = true;
-  Inst->attr[11].UU.r = (Inst->attr[N_WArea - 1].UU.r*1e6)*AnaPFab.aCwell;
-  A_Gate->Pininfo[3].Cap = Inst->attr[11].UU.r;
+  Inst->attr[11].r = (Inst->attr[N_WArea - 1].r*1e6)*AnaPFab.aCwell;
+  A_Gate->Pininfo[3].Cap = Inst->attr[11].r;
   Inst->attr[11].blnk = false;
   Inst->attr[11].changed = true;
 
@@ -774,72 +774,72 @@ long Attrnum;
   switch (Attrnum) {
 
   case N_Wdrawn:
-    if (Inst->attr[N_Wdrawn - 1].UU.r < 0.01 || 
+    if (Inst->attr[N_Wdrawn - 1].r < 0.01 || 
         Inst->attr[N_Wdrawn - 1].blnk ||
-	Inst->attr[N_Wdrawn - 1].UU.r > 1e6)
+	Inst->attr[N_Wdrawn - 1].r > 1e6)
       Result = false;
     else 
 	Pfetconsts(Inst, Attrnum);
     break;
 
   case N_Ldrawn:
-    if (Inst->attr[N_Ldrawn - 1].UU.r < 0.01 || 
+    if (Inst->attr[N_Ldrawn - 1].r < 0.01 || 
         Inst->attr[N_Ldrawn - 1].blnk ||
-	Inst->attr[N_Ldrawn - 1].UU.r > 1e6)
+	Inst->attr[N_Ldrawn - 1].r > 1e6)
       Result = false;
     else
 	Pfetconsts(Inst);
     break;
 
   case N_SArea:
-    if (Inst->attr[N_SArea - 1].UU.r < 1e-12 || 
+    if (Inst->attr[N_SArea - 1].r < 1e-12 || 
         Inst->attr[N_SArea - 1].blnk ||
-	Inst->attr[N_SArea - 1].UU.r > 1e6)
+	Inst->attr[N_SArea - 1].r > 1e6)
       Result = false;
     else 
       Pfetconsts(Inst, Attrnum);
     break;
 
   case N_DArea:
-    if (Inst->attr[N_DArea - 1].UU.r < 1e-12 || 
+    if (Inst->attr[N_DArea - 1].r < 1e-12 || 
         Inst->attr[N_DArea - 1].blnk ||
-	Inst->attr[N_DArea - 1].UU.r > 1e6)
+	Inst->attr[N_DArea - 1].r > 1e6)
       Result = false;
     else 
       Pfetconsts(Inst, Attrnum);
     break;
 
   case N_WArea:
-    if (Inst->attr[N_WArea - 1].UU.r < 1e-12 || 
+    if (Inst->attr[N_WArea - 1].r < 1e-12 || 
         Inst->attr[N_WArea - 1].blnk ||
-	Inst->attr[N_WArea - 1].UU.r > 1e6)
+	Inst->attr[N_WArea - 1].r > 1e6)
       Result = false;
     else 
       Pfetconsts(Inst, Attrnum);
     break;
 
   case N_NaOffset:
-    if (Inst->attr[N_NaOffset - 1].UU.r < 1e-10 || 
+    if (Inst->attr[N_NaOffset - 1].r < 1e-10 || 
         Inst->attr[N_NaOffset - 1].blnk ||
-	Inst->attr[N_NaOffset - 1].UU.r > 1e6)
+	Inst->attr[N_NaOffset - 1].r > 1e6)
       Result = false;
     else 
       Pfetconsts(Inst, Attrnum);
     break;
 
   case N_MuOffset:
-    if (Inst->attr[N_MuOffset - 1].UU.r < 1e-10 || 
+    if (Inst->attr[N_MuOffset - 1].r < 1e-10 || 
         Inst->attr[N_MuOffset - 1].blnk ||
-	Inst->attr[N_MuOffset - 1].UU.r > 1e6)
+	Inst->attr[N_MuOffset - 1].r > 1e6)
       Result = false;
     else 
       Pfetconsts(Inst, Attrnum);
     break;
 
   case N_QssOffset:
-    if (Inst->attr[N_QssOffset - 1].UU.r < -1000 || 
+    if (Inst->attr[N_QssOffset - 1].r < -1000 || 
         Inst->attr[N_QssOffset - 1].blnk ||
-	Inst->attr[N_QssOffset - 1].UU.r > 1000)
+	Inst->attr[N_QssOffset - 1].r > 1000)
       Result = false;
     else 
       Pfetconsts(Inst, Attrnum);
@@ -900,34 +900,34 @@ Analog_32_action *act;
   A_Gate->InstVar = (Anyptr)PfetVar;
   AnaCapInit(act->inst);   /*6*/
   WITH = act->inst;
-  WITH->attr[N_Wdrawn - 1].UU.r = ICptr->InitWdrawn;   /**/
+  WITH->attr[N_Wdrawn - 1].r = ICptr->InitWdrawn;   /**/
   WITH->attr[N_Wdrawn - 1].blnk = false;
   WITH->attr[N_Wdrawn - 1].changed = true;
-  WITH->attr[N_Ldrawn - 1].UU.r = ICptr->InitLdrawn;   /**/
+  WITH->attr[N_Ldrawn - 1].r = ICptr->InitLdrawn;   /**/
   WITH->attr[N_Ldrawn - 1].blnk = false;
   WITH->attr[N_Ldrawn - 1].changed = true;
-  WITH->attr[N_SArea  - 1].UU.r = ICptr->InitSArea;   /**/
+  WITH->attr[N_SArea  - 1].r = ICptr->InitSArea;   /**/
   WITH->attr[N_SArea  - 1].blnk = false;
   WITH->attr[N_SArea  - 1].changed = true;
-  WITH->attr[N_DArea  - 1].UU.r = ICptr->InitDArea;   /**/
+  WITH->attr[N_DArea  - 1].r = ICptr->InitDArea;   /**/
   WITH->attr[N_DArea  - 1].blnk = false;
   WITH->attr[N_DArea  - 1].changed = true;
-  WITH->attr[N_WArea  - 1].UU.r = ICptr->InitWArea;   /**/
+  WITH->attr[N_WArea  - 1].r = ICptr->InitWArea;   /**/
   WITH->attr[N_WArea  - 1].blnk = false;
   WITH->attr[N_WArea  - 1].changed = true;
-  WITH->attr[N_NaOffset - 1].UU.r = ICptr->InitNaOffset;   /**/
+  WITH->attr[N_NaOffset - 1].r = ICptr->InitNaOffset;   /**/
   WITH->attr[N_NaOffset - 1].blnk = false;
   WITH->attr[N_NaOffset - 1].changed = true;
-  WITH->attr[N_MuOffset - 1].UU.r = ICptr->InitMuOffset;   /**/
+  WITH->attr[N_MuOffset - 1].r = ICptr->InitMuOffset;   /**/
   WITH->attr[N_MuOffset - 1].blnk = false;
   WITH->attr[N_MuOffset - 1].changed = true;
-  WITH->attr[N_QssOffset - 1].UU.r = ICptr->InitQssOffset;   /**/
+  WITH->attr[N_QssOffset - 1].r = ICptr->InitQssOffset;   /**/
   WITH->attr[N_QssOffset - 1].blnk = false;
   WITH->attr[N_QssOffset - 1].changed = true;
-  WITH->attr[N_Vt - 1].UU.r = 0;   /**/
+  WITH->attr[N_Vt - 1].r = 0;   /**/
   WITH->attr[N_Vt - 1].blnk = true;
   WITH->attr[N_Vt - 1].changed = true;
-  WITH->attr[N_Kappa - 1].UU.r = 0;   /**/
+  WITH->attr[N_Kappa - 1].r = 0;   /**/
   WITH->attr[N_Kappa - 1].blnk = true;
   WITH->attr[N_Kappa - 1].changed = true;
   Pfetconsts(WITH);
@@ -976,34 +976,34 @@ Analog_32_action *act;
     Cellptr = (AnaCell_rec *)act->inst->kind->info;
     ICptr = (ICPfet *)Cellptr->Ainfo;
     WITH = act->inst;
-    WITH->attr[N_Wdrawn - 1].UU.r = ICptr->InitWdrawn;   /**/
+    WITH->attr[N_Wdrawn - 1].r = ICptr->InitWdrawn;   /**/
     WITH->attr[N_Wdrawn - 1].blnk = false;
     WITH->attr[N_Wdrawn - 1].changed = true;
-    WITH->attr[N_Ldrawn - 1].UU.r = ICptr->InitLdrawn;   /**/
+    WITH->attr[N_Ldrawn - 1].r = ICptr->InitLdrawn;   /**/
     WITH->attr[N_Ldrawn - 1].blnk = false;
     WITH->attr[N_Ldrawn - 1].changed = true;
-    WITH->attr[N_SArea  - 1].UU.r = ICptr->InitSArea;   /**/
+    WITH->attr[N_SArea  - 1].r = ICptr->InitSArea;   /**/
     WITH->attr[N_SArea  - 1].blnk = false;
     WITH->attr[N_SArea  - 1].changed = true;
-    WITH->attr[N_DArea  - 1].UU.r = ICptr->InitDArea;   /**/
+    WITH->attr[N_DArea  - 1].r = ICptr->InitDArea;   /**/
     WITH->attr[N_DArea  - 1].blnk = false;
     WITH->attr[N_DArea  - 1].changed = true;
-    WITH->attr[N_WArea  - 1].UU.r = ICptr->InitWArea;   /**/
+    WITH->attr[N_WArea  - 1].r = ICptr->InitWArea;   /**/
     WITH->attr[N_WArea  - 1].blnk = false;
     WITH->attr[N_WArea  - 1].changed = true;
-    WITH->attr[N_NaOffset - 1].UU.r = ICptr->InitNaOffset;   /**/
+    WITH->attr[N_NaOffset - 1].r = ICptr->InitNaOffset;   /**/
     WITH->attr[N_NaOffset - 1].blnk = false;
     WITH->attr[N_NaOffset - 1].changed = true;
-    WITH->attr[N_MuOffset - 1].UU.r = ICptr->InitMuOffset;   /**/
+    WITH->attr[N_MuOffset - 1].r = ICptr->InitMuOffset;   /**/
     WITH->attr[N_MuOffset - 1].blnk = false;
     WITH->attr[N_MuOffset - 1].changed = true;
-    WITH->attr[N_QssOffset - 1].UU.r = ICptr->InitQssOffset;   /**/
+    WITH->attr[N_QssOffset - 1].r = ICptr->InitQssOffset;   /**/
     WITH->attr[N_QssOffset - 1].blnk = false;
     WITH->attr[N_QssOffset - 1].changed = true;
-    WITH->attr[N_Vt - 1].UU.r = 0;   /**/
+    WITH->attr[N_Vt - 1].r = 0;   /**/
     WITH->attr[N_Vt - 1].blnk = true;
     WITH->attr[N_Vt - 1].changed = true;
-    WITH->attr[N_Kappa - 1].UU.r = 0;   /**/
+    WITH->attr[N_Kappa - 1].r = 0;   /**/
     WITH->attr[N_Kappa - 1].blnk = true;
     WITH->attr[N_Kappa - 1].changed = true;
   }
@@ -1105,10 +1105,10 @@ Analog_32_action *act;
   PfetVar = (PfetConst *)A_Gate->InstVar;
   act->inst->attr[N_Vt - 1].blnk = false;
   act->inst->attr[N_Vt - 1].changed = true;
-  act->inst->attr[N_Vt - 1].UU.r = PfetVar->NewVt;
+  act->inst->attr[N_Vt - 1].r = PfetVar->NewVt;
   act->inst->attr[N_Kappa - 1].blnk = false;
   act->inst->attr[N_Kappa - 1].changed = true;
-  act->inst->attr[N_Kappa - 1].UU.r = PfetVar->Newkappa;
+  act->inst->attr[N_Kappa - 1].r = PfetVar->Newkappa;
 }
 
 

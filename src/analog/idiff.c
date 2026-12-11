@@ -105,7 +105,7 @@ boolean Erase;
   if (Erase)
     m_color((long)AnaLogglobals->color.backgr);
   else {
-    if (Inst->attr[N_Freeze - 1].UU.b)
+    if (Inst->attr[N_Freeze - 1].b)
       m_color((long)AnaColormap.C_Switchoff);
     else
       m_color((long)AnaColormap.C_Switchon);
@@ -149,46 +149,46 @@ boolean First;
 
   Found = false;
   if (First) {
-    if (Ftime < Inst->attr[N_pRDelay - 1].UU.r) {
-      Result = Inst->attr[N_pIinit - 1].UU.r;
+    if (Ftime < Inst->attr[N_pRDelay - 1].r) {
+      Result = Inst->attr[N_pIinit - 1].r;
       Found = true;
     } else
-      Ftime -= Inst->attr[N_pRDelay - 1].UU.r;
+      Ftime -= Inst->attr[N_pRDelay - 1].r;
   }
   if (Found)
     return Result;
-  if (Ftime > Inst->attr[N_pPeriod - 1].UU.r)
-    Ftime -= Inst->attr[N_pPeriod - 1].UU.r *
-	     (long)(Ftime / Inst->attr[N_pPeriod - 1].UU.r);
-  if (Ftime < Inst->attr[N_pDelay - 1].UU.r) {
-    Result = Inst->attr[N_pIinit - 1].UU.r;
+  if (Ftime > Inst->attr[N_pPeriod - 1].r)
+    Ftime -= Inst->attr[N_pPeriod - 1].r *
+	     (long)(Ftime / Inst->attr[N_pPeriod - 1].r);
+  if (Ftime < Inst->attr[N_pDelay - 1].r) {
+    Result = Inst->attr[N_pIinit - 1].r;
     Found = true;
   } else
-    Ftime -= Inst->attr[N_pDelay - 1].UU.r;
+    Ftime -= Inst->attr[N_pDelay - 1].r;
   if (!Found) {
-    if (Ftime < Inst->attr[N_pRise - 1].UU.r) {
+    if (Ftime < Inst->attr[N_pRise - 1].r) {
       Result =
-	Ftime / Inst->attr[N_pRise - 1].UU.r * Inst->attr[N_pIpulse - 1].UU.r +
-	(1 - Ftime / Inst->attr[N_pRise - 1].UU.r) * Inst->attr[N_pIinit - 1].UU.r;
+	Ftime / Inst->attr[N_pRise - 1].r * Inst->attr[N_pIpulse - 1].r +
+	(1 - Ftime / Inst->attr[N_pRise - 1].r) * Inst->attr[N_pIinit - 1].r;
       Found = true;
     } else
-      Ftime -= Inst->attr[N_pRise - 1].UU.r;
+      Ftime -= Inst->attr[N_pRise - 1].r;
   }
   if (!Found) {
-    if (Ftime < Inst->attr[N_pWidth - 1].UU.r) {
-      Result = Inst->attr[N_pIpulse - 1].UU.r;
+    if (Ftime < Inst->attr[N_pWidth - 1].r) {
+      Result = Inst->attr[N_pIpulse - 1].r;
       Found = true;
     } else
-      Ftime -= Inst->attr[N_pWidth - 1].UU.r;
+      Ftime -= Inst->attr[N_pWidth - 1].r;
   }
   if (Found)
     return Result;
-  if (Ftime < Inst->attr[N_pFall - 1].UU.r)
-    return (Ftime / Inst->attr[N_pFall - 1].UU.r * Inst->attr[N_pIinit - 1].UU.r +
-	    (1 - Ftime / Inst->attr[N_pFall - 1].UU.r) *
-	    Inst->attr[N_pIpulse - 1].UU.r);
+  if (Ftime < Inst->attr[N_pFall - 1].r)
+    return (Ftime / Inst->attr[N_pFall - 1].r * Inst->attr[N_pIinit - 1].r +
+	    (1 - Ftime / Inst->attr[N_pFall - 1].r) *
+	    Inst->attr[N_pIpulse - 1].r);
   else
-    return (Inst->attr[N_pIinit - 1].UU.r);
+    return (Inst->attr[N_pIinit - 1].r);
   return Result;
 }
 
@@ -221,14 +221,14 @@ Analog_32_action *act;
   Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
   Pin2 = Pin2Ptr->nodenum;
   VPin2 = Pin2Ptr->last;   /*Use with statement to get to internal variables*/
-  if (WITH->attr[N_Freeze - 1].UU.b)
+  if (WITH->attr[N_Freeze - 1].b)
     Ftime = IDiffVar->Time;
   else
     Ftime = IDiffVar->Time + AnaDt;
-  switch (WITH->attr[N_Type - 1].UU.nv) {
+  switch (WITH->attr[N_Type - 1].nv) {
 
   case 0:
-    Fout = WITH->attr[N_Dc - 1].UU.r;
+    Fout = WITH->attr[N_Dc - 1].r;
     break;
 
   case 1:
@@ -236,19 +236,19 @@ Analog_32_action *act;
     break;
 
   case 2:
-    if (Ftime < WITH->attr[N_sDelay - 1].UU.r)
-      Fout = WITH->attr[N_sOffset - 1].UU.r + WITH->attr[N_sAmp - 1].UU.r *
-	       sin(6.2831853 * (WITH->attr[N_sPhase - 1].UU.r / 360));
+    if (Ftime < WITH->attr[N_sDelay - 1].r)
+      Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
+	       sin(6.2831853 * (WITH->attr[N_sPhase - 1].r / 360));
     else
-      Fout = WITH->attr[N_sOffset - 1].UU.r + WITH->attr[N_sAmp - 1].UU.r *
-	       sin(6.2831853 * (WITH->attr[N_sFreq - 1].UU.r *
-				(Ftime - WITH->attr[N_sDelay - 1].UU.r) +
-				WITH->attr[N_sPhase - 1].UU.r / 360));
+      Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
+	       sin(6.2831853 * (WITH->attr[N_sFreq - 1].r *
+				(Ftime - WITH->attr[N_sDelay - 1].r) +
+				WITH->attr[N_sPhase - 1].r / 360));
 /* p2c: tools.text, line 4796: Note:
  * Line breaker spent 2.0+1.00 seconds, 5000 tries on line 224 [251] */
     break;
   }
-  Th = VPin2 - VPin1 + WITH->attr[N_Crowbar - 1].UU.r;
+  Th = VPin2 - VPin1 + WITH->attr[N_Crowbar - 1].r;
   if (fabs(Th) < 0.1) {
     Etemp = AnaExpo(7080 * Th);
     Blend = 1 / (1 + Etemp);
@@ -311,14 +311,14 @@ Analog_32_action *act;
 
   case 1:
     WITH = act->inst;
-    if (WITH->attr[N_Freeze - 1].UU.b)
+    if (WITH->attr[N_Freeze - 1].b)
       Ftime = IDiffVar->Time;
     else
       Ftime = IDiffVar->Time + AnaDtlast;
-    switch (WITH->attr[N_Type - 1].UU.nv) {
+    switch (WITH->attr[N_Type - 1].nv) {
 
     case 0:
-      Fout = WITH->attr[N_Dc - 1].UU.r;
+      Fout = WITH->attr[N_Dc - 1].r;
       break;
 
     case 1:
@@ -326,19 +326,19 @@ Analog_32_action *act;
       break;
 
     case 2:
-      if (Ftime < WITH->attr[N_sDelay - 1].UU.r)
-	Fout = WITH->attr[N_sOffset - 1].UU.r + WITH->attr[N_sAmp - 1].UU.r *
-		 sin(6.2831853 * (WITH->attr[N_sPhase - 1].UU.r / 360));
+      if (Ftime < WITH->attr[N_sDelay - 1].r)
+	Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
+		 sin(6.2831853 * (WITH->attr[N_sPhase - 1].r / 360));
       else
-	Fout = WITH->attr[N_sOffset - 1].UU.r + WITH->attr[N_sAmp - 1].UU.r *
-		 sin(6.2831853 * (WITH->attr[N_sFreq - 1].UU.r *
-				  (Ftime - WITH->attr[N_sDelay - 1].UU.r) +
-				  WITH->attr[N_sPhase - 1].UU.r / 360));
+	Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
+		 sin(6.2831853 * (WITH->attr[N_sFreq - 1].r *
+				  (Ftime - WITH->attr[N_sDelay - 1].r) +
+				  WITH->attr[N_sPhase - 1].r / 360));
 /* p2c: tools.text, line 4796: Note:
  * Line breaker spent 3.0+1.00 seconds, 5000 tries on line 314 [251] */
       break;
     }
-    Th = Vpin2 - VPin1 + WITH->attr[N_Crowbar - 1].UU.r;
+    Th = Vpin2 - VPin1 + WITH->attr[N_Crowbar - 1].r;
     if (fabs(Th) < 0.1)
       act->Iin = Fout / (1 + AnaExpo(7080 * Th)) + act->Iin;
     else {
@@ -350,14 +350,14 @@ Analog_32_action *act;
 
   case 2:
     WITH = act->inst;
-    if (WITH->attr[N_Freeze - 1].UU.b)
+    if (WITH->attr[N_Freeze - 1].b)
       Ftime = IDiffVar->Time;
     else
       Ftime = IDiffVar->Time + AnaDtlast;
-    switch (WITH->attr[N_Type - 1].UU.nv) {
+    switch (WITH->attr[N_Type - 1].nv) {
 
     case 0:
-      Fout = WITH->attr[N_Dc - 1].UU.r;
+      Fout = WITH->attr[N_Dc - 1].r;
       break;
 
     case 1:
@@ -365,19 +365,19 @@ Analog_32_action *act;
       break;
 
     case 2:
-      if (Ftime < WITH->attr[N_sDelay - 1].UU.r)
-	Fout = WITH->attr[N_sOffset - 1].UU.r + WITH->attr[N_sAmp - 1].UU.r *
-		 sin(6.2831853 * (WITH->attr[N_sPhase - 1].UU.r / 360));
+      if (Ftime < WITH->attr[N_sDelay - 1].r)
+	Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
+		 sin(6.2831853 * (WITH->attr[N_sPhase - 1].r / 360));
       else
-	Fout = WITH->attr[N_sOffset - 1].UU.r + WITH->attr[N_sAmp - 1].UU.r *
-		 sin(6.2831853 * (WITH->attr[N_sFreq - 1].UU.r *
-				  (Ftime - WITH->attr[N_sDelay - 1].UU.r) +
-				  WITH->attr[N_sPhase - 1].UU.r / 360));
+	Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
+		 sin(6.2831853 * (WITH->attr[N_sFreq - 1].r *
+				  (Ftime - WITH->attr[N_sDelay - 1].r) +
+				  WITH->attr[N_sPhase - 1].r / 360));
 /* p2c: tools.text, line 4796: 
  * Note: Line breaker spent 3.0 seconds, 5000 tries on line 353 [251] */
       break;
     }
-    Th = Vpin2 - VPin1 + WITH->attr[N_Crowbar - 1].UU.r;
+    Th = Vpin2 - VPin1 + WITH->attr[N_Crowbar - 1].r;
     if (fabs(Th) < 0.1)
       act->Iin = act->Iin - Fout / (1 + AnaExpo(7080 * Th));
     else {
@@ -627,82 +627,82 @@ long Attrnum;
     break;
 
   case N_Dc:
-    if (Inst->attr[Attrnum - 1].UU.r < 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > AnaITooBig)
+    if (Inst->attr[Attrnum - 1].r < 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > AnaITooBig)
       Result = false;
     break;
 
   case N_Crowbar:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > AnaVdd)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > AnaVdd)
       Result = false;
     break;
 
   case N_sOffset:
-    if (Inst->attr[Attrnum - 1].UU.r < 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r - Inst->attr[N_sAmp - 1].UU.r < 0 ||
-	Inst->attr[Attrnum - 1].UU.r + Inst->attr[N_sAmp - 1].UU.r < 0 ||
-	Inst->attr[Attrnum - 1].UU.r > AnaITooBig)
+    if (Inst->attr[Attrnum - 1].r < 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r - Inst->attr[N_sAmp - 1].r < 0 ||
+	Inst->attr[Attrnum - 1].r + Inst->attr[N_sAmp - 1].r < 0 ||
+	Inst->attr[Attrnum - 1].r > AnaITooBig)
       Result = false;
     break;
 
   case N_sAmp:
-    if (Inst->attr[N_sOffset - 1].UU.r - Inst->attr[Attrnum - 1].UU.r < 0 ||
-	Inst->attr[N_sOffset - 1].UU.r + Inst->attr[Attrnum - 1].UU.r < 0 ||
+    if (Inst->attr[N_sOffset - 1].r - Inst->attr[Attrnum - 1].r < 0 ||
+	Inst->attr[N_sOffset - 1].r + Inst->attr[Attrnum - 1].r < 0 ||
 	Inst->attr[Attrnum - 1].blnk ||
-	(unsigned)Inst->attr[Attrnum - 1].UU.r > AnaITooBig)
+	(unsigned)Inst->attr[Attrnum - 1].r > AnaITooBig)
       Result = false;
     break;
 
   case N_sFreq:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > AnaFreqTooBig)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > AnaFreqTooBig)
       Result = false;
     break;
 
   case N_sPhase:
     if (Inst->attr[Attrnum - 1].blnk ||
-	fabs(Inst->attr[Attrnum - 1].UU.r) > AnaPhaseTooBig)
+	fabs(Inst->attr[Attrnum - 1].r) > AnaPhaseTooBig)
       Result = false;
     break;
 
   case N_sDelay:
-    if (Inst->attr[Attrnum - 1].UU.r < 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > AnaTimeTooBig)
+    if (Inst->attr[Attrnum - 1].r < 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > AnaTimeTooBig)
       Result = false;
     break;
 
   case N_pIinit:
   case N_pIpulse:
-    if (Inst->attr[Attrnum - 1].UU.r < 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > AnaITooBig)
+    if (Inst->attr[Attrnum - 1].r < 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > AnaITooBig)
       Result = false;
     break;
 
   case N_pRise:
   case N_pFall:
   case N_pPeriod:
-    if (Inst->attr[Attrnum - 1].UU.r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[N_pDelay - 1].UU.r + Inst->attr[N_pRise - 1].UU.r +
-	Inst->attr[N_pFall - 1].UU.r + Inst->attr[N_pWidth - 1].UU.r -
-	1e-13 * Inst->attr[N_pPeriod - 1].UU.r > Inst->attr[N_pPeriod - 1].UU.r ||
-	Inst->attr[Attrnum - 1].UU.r > AnaTimeTooBig)
+    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[N_pDelay - 1].r + Inst->attr[N_pRise - 1].r +
+	Inst->attr[N_pFall - 1].r + Inst->attr[N_pWidth - 1].r -
+	1e-13 * Inst->attr[N_pPeriod - 1].r > Inst->attr[N_pPeriod - 1].r ||
+	Inst->attr[Attrnum - 1].r > AnaTimeTooBig)
       Result = false;
     break;
 
   case N_pDelay:
   case N_pWidth:
-    if (Inst->attr[Attrnum - 1].UU.r < 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[N_pDelay - 1].UU.r + Inst->attr[N_pRise - 1].UU.r +
-	Inst->attr[N_pFall - 1].UU.r + Inst->attr[N_pWidth - 1].UU.r -
-	1e-13 * Inst->attr[N_pPeriod - 1].UU.r > Inst->attr[N_pPeriod - 1].UU.r ||
-	Inst->attr[Attrnum - 1].UU.r > AnaTimeTooBig)
+    if (Inst->attr[Attrnum - 1].r < 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[N_pDelay - 1].r + Inst->attr[N_pRise - 1].r +
+	Inst->attr[N_pFall - 1].r + Inst->attr[N_pWidth - 1].r -
+	1e-13 * Inst->attr[N_pPeriod - 1].r > Inst->attr[N_pPeriod - 1].r ||
+	Inst->attr[Attrnum - 1].r > AnaTimeTooBig)
       Result = false;
     break;
 
   case N_pRDelay:
-    if (Inst->attr[Attrnum - 1].UU.r < 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].UU.r > AnaTimeTooBig)
+    if (Inst->attr[Attrnum - 1].r < 0 || Inst->attr[Attrnum - 1].blnk ||
+	Inst->attr[Attrnum - 1].r > AnaTimeTooBig)
       Result = false;
     break;
   }
@@ -748,23 +748,23 @@ Analog_32_action *act;
   A_Gate->InstVar = (Anyptr)IDiffVar;
   AnaCapInit(act->inst);
   WITH = act->inst;
-  WITH->attr[N_Freeze - 1].UU.b = ICptr->ICFreeze;
-  WITH->attr[N_Crowbar - 1].UU.r = ICptr->ICCrowbar;
-  WITH->attr[N_Type - 1].UU.nv = ICptr->ICType;
-  WITH->attr[N_Dc - 1].UU.r = ICptr->ICdc;
-  WITH->attr[N_pIinit - 1].UU.r = ICptr->ICpIinit;
-  WITH->attr[N_pIpulse - 1].UU.r = ICptr->ICpIpulse;
-  WITH->attr[N_pDelay - 1].UU.r = ICptr->ICpDelay;
-  WITH->attr[N_pRise - 1].UU.r = ICptr->ICpRise;
-  WITH->attr[N_pFall - 1].UU.r = ICptr->ICpFall;
-  WITH->attr[N_pWidth - 1].UU.r = ICptr->ICpWidth;
-  WITH->attr[N_pPeriod - 1].UU.r = ICptr->ICpPeriod;
-  WITH->attr[N_pRDelay - 1].UU.r = ICptr->ICpRDelay;
-  WITH->attr[N_sOffset - 1].UU.r = ICptr->ICsOffset;
-  WITH->attr[N_sAmp - 1].UU.r = ICptr->ICsAmp;
-  WITH->attr[N_sFreq - 1].UU.r = ICptr->ICsFreq;
-  WITH->attr[N_sPhase - 1].UU.r = ICptr->ICsPhase;
-  WITH->attr[N_sDelay - 1].UU.r = ICptr->ICsDelay;
+  WITH->attr[N_Freeze - 1].b = ICptr->ICFreeze;
+  WITH->attr[N_Crowbar - 1].r = ICptr->ICCrowbar;
+  WITH->attr[N_Type - 1].nv = ICptr->ICType;
+  WITH->attr[N_Dc - 1].r = ICptr->ICdc;
+  WITH->attr[N_pIinit - 1].r = ICptr->ICpIinit;
+  WITH->attr[N_pIpulse - 1].r = ICptr->ICpIpulse;
+  WITH->attr[N_pDelay - 1].r = ICptr->ICpDelay;
+  WITH->attr[N_pRise - 1].r = ICptr->ICpRise;
+  WITH->attr[N_pFall - 1].r = ICptr->ICpFall;
+  WITH->attr[N_pWidth - 1].r = ICptr->ICpWidth;
+  WITH->attr[N_pPeriod - 1].r = ICptr->ICpPeriod;
+  WITH->attr[N_pRDelay - 1].r = ICptr->ICpRDelay;
+  WITH->attr[N_sOffset - 1].r = ICptr->ICsOffset;
+  WITH->attr[N_sAmp - 1].r = ICptr->ICsAmp;
+  WITH->attr[N_sFreq - 1].r = ICptr->ICsFreq;
+  WITH->attr[N_sPhase - 1].r = ICptr->ICsPhase;
+  WITH->attr[N_sDelay - 1].r = ICptr->ICsDelay;
   for (Index = 0; Index <= Cstart - 2; Index++) {
     WITH->attr[Index].blnk = false;
     WITH->attr[Index].changed = true;
@@ -863,7 +863,7 @@ Analog_32_action *act;
   IDiffVar = (IDiffConst *)A_Gate->InstVar;
   IDiffVar->Time = IDiffVar->Reset_Time;
   IDiffVar->First = IDiffVar->Reset_First;
-  act->inst->attr[N_Freeze - 1].UU.b = IDiffVar->Reset_Freeze;
+  act->inst->attr[N_Freeze - 1].b = IDiffVar->Reset_Freeze;
   IDiffVar->Limit = false;
   IDiffVar->OldLimit = false;
   IDiffVar->NewLimit = false;
@@ -883,7 +883,7 @@ Analog_32_action *act;
   IdiffVar = (IDiffConst *)A_Gate->InstVar;
   IdiffVar->Reset_Time = IdiffVar->Time;
   IdiffVar->Reset_First = IdiffVar->First;
-  IdiffVar->Reset_Freeze = act->inst->attr[N_Freeze - 1].UU.b;
+  IdiffVar->Reset_Freeze = act->inst->attr[N_Freeze - 1].b;
 }
 
 Local Void Clear_Idiff(act)
@@ -919,7 +919,7 @@ Analog_32_action *act;
   VPin1 = Pin1Ptr->now;
   Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
   VPin2 = Pin2Ptr->now;
-  IDiffVar->NewLimit = (VPin2 - VPin1 + WITH->attr[N_Crowbar - 1].UU.r > -0.0004);
+  IDiffVar->NewLimit = (VPin2 - VPin1 + WITH->attr[N_Crowbar - 1].r > -0.0004);
 }
 
 Local Void Update_IDiff(act)
@@ -935,7 +935,7 @@ Analog_32_action *act;
   WITH1 = act->inst;
   IDiffVar->OldLimit = IDiffVar->Limit;
   IDiffVar->Limit = IDiffVar->NewLimit;
-  if (!WITH1->attr[N_Freeze - 1].UU.b)
+  if (!WITH1->attr[N_Freeze - 1].b)
     IDiffVar->Time += AnaDtlast;
 }
 
@@ -949,18 +949,18 @@ Analog_32_action *act;
   A_Gate = (Anainstlist *)act->inst->info;
   IDiffVar = (IDiffConst *)A_Gate->InstVar;
   WITH1 = act->inst;
-  if (!WITH1->attr[N_Freeze - 1].UU.b) {
-    if (WITH1->attr[N_Type - 1].UU.nv == 1) {
+  if (!WITH1->attr[N_Freeze - 1].b) {
+    if (WITH1->attr[N_Type - 1].nv == 1) {
       if (IDiffVar->First) {
-	if (IDiffVar->Time > WITH1->attr[N_pRDelay - 1].UU.r) {
+	if (IDiffVar->Time > WITH1->attr[N_pRDelay - 1].r) {
 	  IDiffVar->First = false;
-	  IDiffVar->Time -= WITH1->attr[N_pRDelay - 1].UU.r;
+	  IDiffVar->Time -= WITH1->attr[N_pRDelay - 1].r;
 	}
       }
       if (!IDiffVar->First) {
-	if (IDiffVar->Time > WITH1->attr[N_pPeriod - 1].UU.r)
-	  IDiffVar->Time -= WITH1->attr[N_pPeriod - 1].UU.r *
-	      (long)(IDiffVar->Time / WITH1->attr[N_pPeriod - 1].UU.r);
+	if (IDiffVar->Time > WITH1->attr[N_pPeriod - 1].r)
+	  IDiffVar->Time -= WITH1->attr[N_pPeriod - 1].r *
+	      (long)(IDiffVar->Time / WITH1->attr[N_pPeriod - 1].r);
       }
     }
   }
@@ -979,7 +979,7 @@ Analog_32_action *act;
   WITH1 = act->inst;
   if (WITH->actx != 1 && WITH->actx != 2 || WITH->acty != 0 && WITH->acty != 1)
     return;
-  WITH1->attr[N_Freeze - 1].UU.b = !WITH1->attr[N_Freeze - 1].UU.b;
+  WITH1->attr[N_Freeze - 1].b = !WITH1->attr[N_Freeze - 1].b;
   WITH->actflag = true;
   AnaChanged = true;
   Switchfill(act->inst, false);
@@ -1036,7 +1036,7 @@ Analog_32_action *act;
   Node2 = Node2Ptr->ltimestep;
   A_Gate = (Anainstlist *)act->inst->info;
   IdiffVar = (IDiffConst *)A_Gate->InstVar;
-  switch (WITH->attr[N_Type - 1].UU.nv) {
+  switch (WITH->attr[N_Type - 1].nv) {
 
   case 0:
     sprintf(STR1, "%s (DC)", Gatename);
@@ -1062,9 +1062,9 @@ Analog_32_action *act;
     AnaScoreboard("Voltage limited", (long)AnaMessGate2);
   else
     AnaScoreboard("Full current delivered", (long)AnaMessGate2);
-  if (WITH->attr[N_Type - 1].UU.nv == 0) {
+  if (WITH->attr[N_Type - 1].nv == 0) {
     sprintf(STR6, "I = %s (Ideal)",
-	    AnaProbeAmpStr(STR4, WITH->attr[N_Dc - 1].UU.r));
+	    AnaProbeAmpStr(STR4, WITH->attr[N_Dc - 1].r));
     AnaScoreboard(STR6, (long)AnaMessGate3);
   } else
     AnaScoreboard("$", (long)AnaMessGate3);

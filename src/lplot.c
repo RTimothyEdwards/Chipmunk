@@ -200,36 +200,36 @@ Static Void lplotproc2()
   switch (WITH->actx) {
 
   case plotaddr:
-    if (WITH1->UU.U73.i1 < 1 || WITH1->UU.U73.i1 > 63)
+    if (WITH1->i1 < 1 || WITH1->i1 > 63)
       WITH->actflag = false;
     break;
 
   case sizecode:
-    if (strlen(WITH1->UU.c) == 1)
-      WITH1->UU.c[0] = toupper(WITH1->UU.c[0]);
-    else if (strcmp(WITH1->UU.c, autosize))
-      strcpy(WITH1->UU.c, autosize);
+    if (strlen(WITH1->c) == 1)
+      WITH1->c[0] = toupper(WITH1->c[0]);
+    else if (strcmp(WITH1->c, autosize))
+      strcpy(WITH1->c, autosize);
     break;
 
   case psfilename:
-    strcpy(buf, WITH1->UU.c);
+    strcpy(buf, WITH1->c);
     newci_fixfname(buf, "ps", "");
-    if (strcmp(buf, WITH1->UU.c))
-      strcpy(WITH1->UU.c, buf);
+    if (strcmp(buf, WITH1->c))
+      strcpy(WITH1->c, buf);
     break;
 
   case hpglfilename:
-    strcpy(buf, WITH1->UU.c);
+    strcpy(buf, WITH1->c);
     newci_fixfname(buf, "hpgl", "");
-    if (strcmp(buf, WITH1->UU.c))
-      strcpy(WITH1->UU.c, buf);
+    if (strcmp(buf, WITH1->c))
+      strcpy(WITH1->c, buf);
     break;
 
   case fffilename:
-    strcpy(buf, WITH1->UU.c);
+    strcpy(buf, WITH1->c);
     newci_fixfname(buf, "ff", "");
-    if (strcmp(buf, WITH1->UU.c))
-      strcpy(WITH1->UU.c, buf);
+    if (strcmp(buf, WITH1->c))
+      strcpy(WITH1->c, buf);
     break;
   }
 }
@@ -270,7 +270,7 @@ Static Void fileproc2()
   switch (WITH->actx) {
 
   case sdotsize:
-    if (WITH1->UU.r <= 0)
+    if (WITH1->r <= 0)
       WITH->actflag = false;
     break;
   }
@@ -307,13 +307,13 @@ Static Void changexfunc()
   log_gattrrec *WITH;
 
   WITH = &datagattr[x_label - 1];
-  if (!strcmp(WITH->UU.c, xfun) && strcmp(datagattr[x_func - 1].UU.c, xfun) ||
-      *WITH->UU.c == '\0') {
-    strcpy(WITH->UU.c, datagattr[x_func - 1].UU.c);
-    WITH->blnk = (*WITH->UU.c == '\0');
+  if (!strcmp(WITH->c, xfun) && strcmp(datagattr[x_func - 1].c, xfun) ||
+      *WITH->c == '\0') {
+    strcpy(WITH->c, datagattr[x_func - 1].c);
+    WITH->blnk = (*WITH->c == '\0');
     WITH->changed = true;
   }
-  strcpy(xfun, datagattr[x_func - 1].UU.c);
+  strcpy(xfun, datagattr[x_func - 1].c);
 }
 
 
@@ -322,13 +322,13 @@ Static Void changeyfunc()
   log_gattrrec *WITH;
 
   WITH = &datagattr[y_label - 1];
-  if (!strcmp(WITH->UU.c, yfun) && strcmp(datagattr[y_func - 1].UU.c, yfun) ||
-      *WITH->UU.c == '\0') {
-    strcpy(WITH->UU.c, datagattr[y_func - 1].UU.c);
-    WITH->blnk = (*WITH->UU.c == '\0');
+  if (!strcmp(WITH->c, yfun) && strcmp(datagattr[y_func - 1].c, yfun) ||
+      *WITH->c == '\0') {
+    strcpy(WITH->c, datagattr[y_func - 1].c);
+    WITH->blnk = (*WITH->c == '\0');
     WITH->changed = true;
   }
-  strcpy(yfun, datagattr[y_func - 1].UU.c);
+  strcpy(yfun, datagattr[y_func - 1].c);
 }
 
 
@@ -337,9 +337,9 @@ long i, j;
 {
   double r;
 
-  r = datagattr[i - 1].UU.r;
-  datagattr[i - 1].UU.r = datagattr[j - 1].UU.r;
-  datagattr[j - 1].UU.r = r;
+  r = datagattr[i - 1].r;
+  datagattr[i - 1].r = datagattr[j - 1].r;
+  datagattr[j - 1].r = r;
   datagattr[i - 1].changed = true;
   datagattr[j - 1].changed = true;
 }
@@ -360,18 +360,18 @@ Static Void dataproc2()
 
   case x_min:
     if (!WITH1->blnk && !datagattr[x_max - 1].blnk) {
-      if (WITH1->UU.r == datagattr[x_max - 1].UU.r)
+      if (WITH1->r == datagattr[x_max - 1].r)
 	WITH->actflag = false;
-      else if (WITH1->UU.r > datagattr[x_max - 1].UU.r)
+      else if (WITH1->r > datagattr[x_max - 1].r)
 	swap_((long)x_min, (long)x_max);
     }
     break;
 
   case x_max:
     if (!WITH1->blnk && !datagattr[x_min - 1].blnk) {
-      if (WITH1->UU.r == datagattr[x_min - 1].UU.r)
+      if (WITH1->r == datagattr[x_min - 1].r)
 	WITH->actflag = false;
-      else if (WITH1->UU.r < datagattr[x_min - 1].UU.r)
+      else if (WITH1->r < datagattr[x_min - 1].r)
 	swap_((long)x_min, (long)x_max);
     }
     break;
@@ -382,18 +382,18 @@ Static Void dataproc2()
 
   case y_min:
     if (!WITH1->blnk && !datagattr[y_max - 1].blnk) {
-      if (WITH1->UU.r == datagattr[y_max - 1].UU.r)
+      if (WITH1->r == datagattr[y_max - 1].r)
 	WITH->actflag = false;
-      else if (WITH1->UU.r > datagattr[y_max - 1].UU.r)
+      else if (WITH1->r > datagattr[y_max - 1].r)
 	swap_((long)y_min, (long)y_max);
     }
     break;
 
   case y_max:
     if (!WITH1->blnk && !datagattr[y_min - 1].blnk) {
-      if (WITH1->UU.r == datagattr[y_min - 1].UU.r)
+      if (WITH1->r == datagattr[y_min - 1].r)
 	WITH->actflag = false;
-      else if (WITH1->UU.r < datagattr[y_min - 1].UU.r)
+      else if (WITH1->r < datagattr[y_min - 1].r)
 	swap_((long)y_min, (long)y_max);
     }
     break;
@@ -412,8 +412,8 @@ Static Void configdata()
   Void (*TEMP1) PV();
   Void (*TEMP2) PV();
 
-  strcpy(xfun, datagattr[x_func - 1].UU.c);
-  strcpy(yfun, datagattr[y_func - 1].UU.c);
+  strcpy(xfun, datagattr[x_func - 1].c);
+  strcpy(yfun, datagattr[y_func - 1].c);
   TEMP = dataproc1;
   TEMP1 = dataproc2;
   TEMP2 = dataproc3;
@@ -571,9 +571,9 @@ struct LOC_Log_lplot_proc *LINK;
     if (lplotgattr[plotaddr - 1].blnk)
       addr = 0;
     else
-      addr = lplotgattr[plotaddr - 1].UU.U73.i1;
-    if (strlen(lplotgattr[sizecode - 1].UU.c) == 1)
-      size = lplotgattr[sizecode - 1].UU.c[0];
+      addr = lplotgattr[plotaddr - 1].i1;
+    if (strlen(lplotgattr[sizecode - 1].c) == 1)
+      size = lplotgattr[sizecode - 1].c[0];
     else
       size = 'X';
     TRY(try1);
@@ -602,7 +602,7 @@ struct LOC_Log_lplot_proc *LINK;
 
   case lplot_file:
     strcpy(fn,
-      lplotgattr[psfilename + lplotgattr[plotfiletype - 1].UU.nv - 1].UU.c);
+      lplotgattr[psfilename + lplotgattr[plotfiletype - 1].nv - 1].c);
     i = strposc(fn, '|', 1L);
     if (i != 0) {
       strcpy(LINK->pspipe, strltrim(strcpy(STR2, fn + i)));
@@ -637,12 +637,12 @@ struct LOC_Log_lplot_proc *LINK;
 	P_ioresult = FileNotFound;
 	goto _Ltry2;
       }
-      if (strlen(lplotgattr[sizecode - 1].UU.c) == 1)
-	size = lplotgattr[sizecode - 1].UU.c[0];
+      if (strlen(lplotgattr[sizecode - 1].c) == 1)
+	size = lplotgattr[sizecode - 1].c[0];
       else
 	size = defsizecode;
-      LINK->psfile = (lplotgattr[plotfiletype - 1].UU.nv == 0);
-      switch (lplotgattr[plotfiletype - 1].UU.nv) {
+      LINK->psfile = (lplotgattr[plotfiletype - 1].nv == 0);
+      switch (lplotgattr[plotfiletype - 1].nv) {
 
       case 0:
 	plot_initps(&LINK->outf);
@@ -667,9 +667,9 @@ struct LOC_Log_lplot_proc *LINK;
     break;
   }
   LINK->plotdev = device;
-  strcpy(LINK->prefstr, lplotgattr[prefixchar - 1].UU.c);
+  strcpy(LINK->prefstr, lplotgattr[prefixchar - 1].c);
   plot_ctrlchars(LINK->prefstr, "XF\0S\0BPUO");
-  LINK->quality = lplotgattr[plotqual - 1].UU.nv;
+  LINK->quality = lplotgattr[plotqual - 1].nv;
   switch (LINK->quality) {
 
   case 0:
@@ -701,7 +701,7 @@ struct LOC_Log_lplot_proc *LINK;
     i = orientation;
     break;
   }
-  switch (lplotgattr[i - 1].UU.nv) {
+  switch (lplotgattr[i - 1].nv) {
 
   case 0:
     plot_window(x1, y1, x2, y2);
@@ -716,15 +716,15 @@ struct LOC_Log_lplot_proc *LINK;
     break;
   }
 
-  i = lplotgattr[showborder - 1].UU.nv;
+  i = lplotgattr[showborder - 1].nv;
   if (i == 2 || (i == 1 && LINK->plotdev == lplot_screen)) {
     plot_color(getcolor("BORDER", defcolor, LINK));
-    plot_linestyle(filegattr[border_style -1].UU.U73.i1);
+    plot_linestyle(filegattr[border_style -1].i1);
     plot_box(x1, y1, x2, y2, 0L);
     plot_linestyle(0L);
   }
 
-  if (lplotgattr[clipwindow - 1].UU.b)
+  if (lplotgattr[clipwindow - 1].b)
     plot_clip();
 }
 
@@ -1030,27 +1030,27 @@ struct LOC_plotfile *LINK;
 	      FORLIM1 = k1->numvects;
 	      for (j = 0; j < FORLIM1; j++) {
 		WITH1 = &k1->vector[j];
-		if (WITH1->vkind == 'v' && (WITH1->x1 == WITH1->UU.U99.x2) !=
-					   (WITH1->y1 == WITH1->UU.U99.y2)) {
+		if (WITH1->vkind == 'v' && (WITH1->x1 == WITH1->x2) !=
+					   (WITH1->y1 == WITH1->y2)) {
 		  vx1 = g1->x * 5 + WITH1->x1 * rxx + WITH1->y1 * ryx;
 		  vy1 = g1->y * 5 + WITH1->x1 * rxy + WITH1->y1 * ryy;
-		  vx2 = g1->x * 5 + WITH1->UU.U99.x2 * rxx + WITH1->UU.U99.y2 * ryx;
-		  vy2 = g1->y * 5 + WITH1->UU.U99.x2 * rxy + WITH1->UU.U99.y2 * ryy;
-		  if (vy1 == WITH1->UU.U99.y3 && vy2 == WITH1->UU.U99.y3) {
+		  vx2 = g1->x * 5 + WITH1->x2 * rxx + WITH1->y2 * ryx;
+		  vy2 = g1->y * 5 + WITH1->x2 * rxy + WITH1->y2 * ryy;
+		  if (vy1 == WITH1->y3 && vy2 == WITH1->y3) {
 		    sortints(&vx1, &vx2, LINK->LINK->LINK);
-		    if (vx1 <= WITH1->UU.U99.x3 && WITH1->UU.U99.x3 <= vx2) {
-		      if (vx1 < WITH1->UU.U99.x3)
+		    if (vx1 <= WITH1->x3 && WITH1->x3 <= vx2) {
+		      if (vx1 < WITH1->x3)
 			dirs |= 1L << ((long)west);
-		      if (vx2 > WITH1->UU.U99.x3)
+		      if (vx2 > WITH1->x3)
 			dirs |= 1L << ((long)east);
 		    }
-		  } else if (vx1 == WITH1->UU.U99.x3 &&
-			     vx2 == WITH1->UU.U99.x3) {
+		  } else if (vx1 == WITH1->x3 &&
+			     vx2 == WITH1->x3) {
 		    sortints(&vy1, &vy2, LINK->LINK->LINK);
-		    if (vy1 <= WITH1->UU.U99.y3 && WITH1->UU.U99.y3 <= vy2) {
-		      if (vy1 < WITH1->UU.U99.y3)
+		    if (vy1 <= WITH1->y3 && WITH1->y3 <= vy2) {
+		      if (vy1 < WITH1->y3)
 			dirs |= 1L << ((long)north);
-		      if (vy2 > WITH1->UU.U99.y3)
+		      if (vy2 > WITH1->y3)
 			dirs |= 1L << ((long)south);
 		    }
 		  }
@@ -1088,23 +1088,23 @@ struct LOC_plotfile *LINK;
   Char STR3[256];
 
   if (LINK->LINK->LINK->plotdev == lplot_screen
-	&& v->UU.U116.tsize < filegattr[gate_text_limit -1].UU.U73.i1)
+	&& v->tsize < filegattr[gate_text_limit -1].i1)
     return;
 
-  plot_selfont(lplotgattr[sigfontnum - 1].UU.U73.i1);
-  plot_charsize(sc_ * filegattr[gate_font_size -1].UU.U73.i1
-                  * v->UU.U116.tsize / dft_siz, com_den, 2L);
+  plot_selfont(lplotgattr[sigfontnum - 1].i1);
+  plot_charsize(sc_ * filegattr[gate_font_size -1].i1
+                  * v->tsize / dft_siz, com_den, 2L);
   plot_charorient(0.0, false);
   xx = LINK->g1->x * sc_ + v->x1 * log_rotxx[LINK->g1->rot] +
        v->y1 * log_rotyx[LINK->g1->rot];
   yy = -LINK->g1->y * sc_ - v->x1 * log_rotxy[LINK->g1->rot] -
        v->y1 * log_rotyy[LINK->g1->rot];
-  tx = (v->UU.U116.torg % 3 - 1) * log_rotxx[LINK->g1->rot] +
-       (v->UU.U116.torg / 3 - 1) * log_rotyx[LINK->g1->rot];
-  ty = (v->UU.U116.torg % 3 - 1) * log_rotxy[LINK->g1->rot] +
-       (v->UU.U116.torg / 3 - 1) * log_rotyy[LINK->g1->rot];
+  tx = (v->torg % 3 - 1) * log_rotxx[LINK->g1->rot] +
+       (v->torg / 3 - 1) * log_rotyx[LINK->g1->rot];
+  ty = (v->torg % 3 - 1) * log_rotxy[LINK->g1->rot] +
+       (v->torg / 3 - 1) * log_rotyy[LINK->g1->rot];
   sprintf(STR3, "%.1s%.1s", "UCL" + ty + 1, "LCR" + tx + 1);
-  plot_genstring(xx, yy, STR3, v->UU.U116.sp);
+  plot_genstring(xx, yy, STR3, v->sp);
 }
 
 Local Char *nodename(Result, num, LINK)
@@ -1249,7 +1249,7 @@ $end$*/
       g->temp = (na_long)(((unsigned long)g->temp) | (((long)flag) << 0));
       g->temp = (na_long)(((unsigned long)g->temp) & (~(1L << 1)));
       g->temp = (na_long)(((unsigned long)g->temp) |
-			  (((long)(flag || !(g->kind->flag.U3.named &&
+			  (((long)(flag || !(g->kind->flag.named &&
 					     g->sig != 0))) << 1));
       g->temp = (na_long)(((unsigned long)g->temp) & (~(1L << 2)));
       g->temp = (na_long)(((unsigned long)g->temp) | (((long)flag) << 2));
@@ -1335,36 +1335,36 @@ $end$*/
 	      case 'v':
 		plot_move(V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx,
 			  -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy);
-		plot_draw(V.g1->x * sc_ + WITH2->UU.U99.x2 * rxx +
-			  WITH2->UU.U99.y2 * ryx,
-		  -V.g1->y * sc_ - WITH2->UU.U99.x2 * rxy - WITH2->UU.U99.y2 * ryy);
+		plot_draw(V.g1->x * sc_ + WITH2->x2 * rxx +
+			  WITH2->y2 * ryx,
+		  -V.g1->y * sc_ - WITH2->x2 * rxy - WITH2->y2 * ryy);
 		break;
 
 	      case 'F':
 		xarr[0] = V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx;
 		yarr[0] = -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy;
-		xarr[1] = V.g1->x * sc_ + WITH2->UU.U99.x2 * rxx +
-			  WITH2->UU.U99.y2 * ryx;
-		yarr[1] = -V.g1->y * sc_ - WITH2->UU.U99.x2 * rxy -
-			  WITH2->UU.U99.y2 * ryy;
-		xarr[2] = V.g1->x * sc_ + WITH2->UU.U99.x3 * rxx +
-			  WITH2->UU.U99.y3 * ryx;
-		yarr[2] = -V.g1->y * sc_ - WITH2->UU.U99.x3 * rxy -
-			  WITH2->UU.U99.y3 * ryy;
-		xarr[3] = V.g1->x * sc_ + WITH2->UU.U99.x4 * rxx +
-			  WITH2->UU.U99.y4 * ryx;
-		yarr[3] = -V.g1->y * sc_ - WITH2->UU.U99.x4 * rxy -
-			  WITH2->UU.U99.y4 * ryy;
+		xarr[1] = V.g1->x * sc_ + WITH2->x2 * rxx +
+			  WITH2->y2 * ryx;
+		yarr[1] = -V.g1->y * sc_ - WITH2->x2 * rxy -
+			  WITH2->y2 * ryy;
+		xarr[2] = V.g1->x * sc_ + WITH2->x3 * rxx +
+			  WITH2->y3 * ryx;
+		yarr[2] = -V.g1->y * sc_ - WITH2->x3 * rxy -
+			  WITH2->y3 * ryy;
+		xarr[3] = V.g1->x * sc_ + WITH2->x4 * rxx +
+			  WITH2->y4 * ryx;
+		yarr[3] = -V.g1->y * sc_ - WITH2->x4 * rxy -
+			  WITH2->y4 * ryy;
 		plot_polygon(4L, xarr, yarr, 1L);
 		break;
 
 	      case 'C':
 		xarr[0] = V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx;
 		yarr[0] = -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy;
-		xarr[1] = V.g1->x * sc_ + WITH2->UU.U99.x2 * rxx +
-			  WITH2->UU.U99.y2 * ryx;
-		yarr[1] = -V.g1->y * sc_ - WITH2->UU.U99.x2 * rxy -
-			  WITH2->UU.U99.y2 * ryy;
+		xarr[1] = V.g1->x * sc_ + WITH2->x2 * rxx +
+			  WITH2->y2 * ryx;
+		yarr[1] = -V.g1->y * sc_ - WITH2->x2 * rxy -
+			  WITH2->y2 * ryy;
 		xarr[2] = P_imax2(labs(xarr[0] - xarr[1]),
 				  labs(yarr[0] - yarr[1]));
 		plot_rrellipse((xarr[0] + xarr[1]) / 2.0,
@@ -1376,10 +1376,10 @@ $end$*/
 	      case 'E':
 		xarr[0] = V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx;
 		yarr[0] = -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy;
-		xarr[1] = V.g1->x * sc_ + WITH2->UU.U99.x2 * rxx +
-			  WITH2->UU.U99.y2 * ryx;
-		yarr[1] = -V.g1->y * sc_ - WITH2->UU.U99.x2 * rxy -
-			  WITH2->UU.U99.y2 * ryy;
+		xarr[1] = V.g1->x * sc_ + WITH2->x2 * rxx +
+			  WITH2->y2 * ryx;
+		yarr[1] = -V.g1->y * sc_ - WITH2->x2 * rxy -
+			  WITH2->y2 * ryy;
 		plot_rrellipse((xarr[0] + xarr[1]) / 2.0,
 		  (yarr[0] + yarr[1]) / 2.0, labs(xarr[0] - xarr[1]) / 2.0,
 		  labs(yarr[0] - yarr[1]) / 2.0, (long)(WITH2->vkind == 'E'));
@@ -1388,17 +1388,17 @@ $end$*/
 	      case 'c':
 		plot_bezier(V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx,
 		  -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy,
-		  V.g1->x * sc_ + WITH2->UU.U99.x2 * rxx + WITH2->UU.U99.y2 *
-		      ryx, -V.g1->y * sc_ - WITH2->UU.U99.x2 * rxy -
-		    WITH2->UU.U99.y2 * ryy,
-		  V.g1->x * sc_ + WITH2->UU.U99.x3 * rxx +
-		    WITH2->UU.U99.y3 * ryx,
-		  -V.g1->y * sc_ - WITH2->UU.U99.x3 * rxy -
-		    WITH2->UU.U99.y3 * ryy,
-		  V.g1->x * sc_ + WITH2->UU.U99.x4 * rxx +
-		    WITH2->UU.U99.y4 * ryx,
-		  -V.g1->y * sc_ - WITH2->UU.U99.x4 * rxy -
-		    WITH2->UU.U99.y4 * ryy, 0L);
+		  V.g1->x * sc_ + WITH2->x2 * rxx + WITH2->y2 *
+		      ryx, -V.g1->y * sc_ - WITH2->x2 * rxy -
+		    WITH2->y2 * ryy,
+		  V.g1->x * sc_ + WITH2->x3 * rxx +
+		    WITH2->y3 * ryx,
+		  -V.g1->y * sc_ - WITH2->x3 * rxy -
+		    WITH2->y3 * ryy,
+		  V.g1->x * sc_ + WITH2->x4 * rxx +
+		    WITH2->y4 * ryx,
+		  -V.g1->y * sc_ - WITH2->x4 * rxy -
+		    WITH2->y4 * ryy, 0L);
 /* p2c: lplot.text, line 2601: Note:
  * Line breaker spent 0.0+6.00 seconds, 5000 tries on line 1383 [251] */
 		break;
@@ -1407,10 +1407,10 @@ $end$*/
 		plot_roundbox(
 		  V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx,
 		  -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy,
-		  V.g1->x * sc_ + WITH2->UU.U99.x2 * rxx +
-		  WITH2->UU.U99.y2 * ryx,
-		  -V.g1->y * sc_ - WITH2->UU.U99.x2 * rxy -
-		    WITH2->UU.U99.y2 * ryy, 0L, 0L,
+		  V.g1->x * sc_ + WITH2->x2 * rxx +
+		  WITH2->y2 * ryx,
+		  -V.g1->y * sc_ - WITH2->x2 * rxy -
+		    WITH2->y2 * ryy, 0L, 0L,
 		  0L);
 /* p2c: lplot.text, line 2601: 
  * Note: Line breaker spent 2.0 seconds, 5000 tries on line 1396 [251] */
@@ -1422,7 +1422,7 @@ $end$*/
 	      }
 	    }
 	  } else {
-	    plot_charsize(sc_ * filegattr[node_font_size -1].UU.U73.i1, com_den, 1L);
+	    plot_charsize(sc_ * filegattr[node_font_size -1].i1, com_den, 1L);
 	    switch (V.g1->rot) {
 
 	    case 0:
@@ -1520,8 +1520,8 @@ $end$*/
 		strword(sl1->s, name);
 		y1 = (long)floor(atof(name) + 0.5);
 		strword(sl1->s, name);
-		plot_selfont(lplotgattr[sigfontnum - 1].UU.U73.i1);
-		plot_charsize(sc_ * filegattr[gate_font_size -1].UU.U73.i1
+		plot_selfont(lplotgattr[sigfontnum - 1].i1);
+		plot_charsize(sc_ * filegattr[gate_font_size -1].i1
                             * strtol(name, NULL, 0) / dft_siz, com_den, 2L);
 		switch (x2) {
 
@@ -1575,10 +1575,10 @@ $end$*/
 	V.g1->temp = (na_long)(((unsigned long)V.g1->temp) | (1L << 0));
       }
     } while (V.g1 != NULL);
-    if (filegattr[shownums - 1].UU.b) {
+    if (filegattr[shownums - 1].b) {
       plot_color(getcolor("NODE", "GATE", LINK->LINK));
       plot_selfont(1L);
-      plot_charsize(sc_ * filegattr[node_font_size -1].UU.U73.i1, com_den, 1L);
+      plot_charsize(sc_ * filegattr[node_font_size -1].i1, com_den, 1L);
       plot_charorient(0.0, false);
       do {
 	d = LONG_MAX;
@@ -1609,8 +1609,8 @@ $end$*/
     }
     if (!WITH->textinvisible) {
       plot_color(getcolor("SIGNAL", "GATE", LINK->LINK));
-      plot_selfont(lplotgattr[sigfontnum - 1].UU.U73.i1);
-      plot_charsize(sc_ * filegattr[signal_font_size -1].UU.U73.i1, com_den, 2L);
+      plot_selfont(lplotgattr[sigfontnum - 1].i1);
+      plot_charsize(sc_ * filegattr[signal_font_size -1].i1, com_den, 2L);
       plot_charorient(0.0, false);
       do {
 	d = LONG_MAX;
@@ -1629,7 +1629,7 @@ $end$*/
 	if (V.g1 != NULL) {
 	  strcpy(name, WITH->signaltab[V.g1->sig - 1].name);
 	  munchlabel(name, LINK->LINK);
-	  if (V.g1->kind->flag.U3.nright == (V.g1->rot == 0))
+	  if (V.g1->kind->flag.nright == (V.g1->rot == 0))
 	    plot_genstring(V.g1->x * sc_ - sig_ofs, -V.g1->y * sc_, "cl", name);
 	  else
 	    plot_genstring(V.g1->x * sc_ + sig_ofs, -V.g1->y * sc_, "cr", name);
@@ -1714,7 +1714,7 @@ $end$*/
     } while (hw1 != NULL || vw1 != NULL);
     if (!filegattr[sdotsize - 1].blnk) {
       plot_color(getcolor("SOLDER", "WIRE", LINK->LINK));
-      soldersize = filegattr[sdotsize - 1].UU.r;
+      soldersize = filegattr[sdotsize - 1].r;
       do {
 	d = LONG_MAX;
 	s1 = NULL;
@@ -1744,7 +1744,7 @@ $end$*/
     }
     if (!WITH->textinvisible) {
       plot_color(getcolor("DASHBOX", "LABELTEXT", LINK->LINK));
-      plot_linestyle(filegattr[box_style -1].UU.U73.i1);
+      plot_linestyle(filegattr[box_style -1].i1);
       b = WITH->bbase[WITH->curpage - 1];
       while (b != NULL) {
 	plot_move(b->x1 * sc_, -b->y1 * sc_);
@@ -1759,8 +1759,8 @@ $end$*/
       }
       plot_linestyle(0L);
       plot_color(getcolor("LABELTEXT", "DASHBOX", LINK->LINK));
-      plot_selfont(lplotgattr[fontnum - 1].UU.U73.i1);
-      plot_charsize(sc_ * filegattr[label_font_size -1].UU.U73.i1, com_den, 3L);
+      plot_selfont(lplotgattr[fontnum - 1].i1);
+      plot_charsize(sc_ * filegattr[label_font_size -1].i1, com_den, 3L);
       plot_charorient(0.0, false);
       l = WITH->lbase[WITH->curpage - 1];
       while (l != NULL) {
@@ -2221,7 +2221,7 @@ struct LOC_doplotdata *LINK;
       LINK->vars[i] = 0.0;
     for (i = 1; i <= numuvars; i++) {
       TRY(try7);
-	LINK->vars[i - 1] = ne_revalexpr(varsgattr[uservar1 + i - 2].UU.c,
+	LINK->vars[i - 1] = ne_revalexpr(varsgattr[uservar1 + i - 2].c,
 					 &nedesc);
       RECOVER(try7);
 	sprintf(STR4, "%s while computing %c",
@@ -2233,22 +2233,22 @@ struct LOC_doplotdata *LINK;
 	  goto _Ltry6;
       ENDTRY(try7);
     }
-    if (*datagattr[x_func - 1].UU.c == '\0') {
+    if (*datagattr[x_func - 1].c == '\0') {
       (*lp_gg->hook.message)("No X-axis function to plot");
       nofuncs = true;
     }
-    if (*datagattr[y_func - 1].UU.c == '\0') {
+    if (*datagattr[y_func - 1].c == '\0') {
       (*lp_gg->hook.message)("No Y-axis function to plot");
       nofuncs = true;
     }
     if (!nofuncs) {
-      ne_compile(datagattr[x_func - 1].UU.c, &xnex, &nedesc);
-      ne_compile(datagattr[y_func - 1].UU.c, &ynex, &nedesc);
+      ne_compile(datagattr[x_func - 1].c, &xnex, &nedesc);
+      ne_compile(datagattr[y_func - 1].c, &ynex, &nedesc);
       ne_constantlist(&xnex, &nedesc, LINK->constants);
       ne_constantlist(&ynex, &nedesc, LINK->constants);
       if ((ne_opkind)xnex->op == ne_error) {
 	sprintf(STR4, "%s in X-axis function",
-		neerror(STR1, (ne_errorkind)xnex->UU.err, LINK));
+		neerror(STR1, (ne_errorkind)xnex->err, LINK));
 	(*lp_gg->hook.message)(STR4);
 	nogood = true;
       } else if (xnex->op < 32 &&
@@ -2261,7 +2261,7 @@ struct LOC_doplotdata *LINK;
       }
       if ((ne_opkind)ynex->op == ne_error) {
 	sprintf(STR4, "%s in Y-axis function",
-		neerror(STR1, (ne_errorkind)xnex->UU.err, LINK));
+		neerror(STR1, (ne_errorkind)xnex->err, LINK));
 	(*lp_gg->hook.message)(STR4);
 	nogood = true;
       } else if (ynex->op < 32 &&
@@ -2351,7 +2351,7 @@ Local Char *isitlog(Result, n)
 Char *Result;
 long n;
 {
-  if (datagattr[n - 1].UU.nv == 1)
+  if (datagattr[n - 1].nv == 1)
     return strcpy(Result, "log");
   else
     return strcpy(Result, "linear");
@@ -2376,7 +2376,7 @@ struct LOC_doplotdata *LINK;
     mam_setup_generic();
     plot_getwindow(&x1, &y1, &x2, &y2);
     setwindow(x1, y1, x2, y2, LINK->LINK);
-    i = datagattr[biglabels - 1].UU.nv;
+    i = datagattr[biglabels - 1].nv;
     if (i == 2 || i == 1 && LINK->LINK->plotdev == lplot_screen) {
       stupid = mam_defcharsize;
       stupid *= 3;
@@ -2389,19 +2389,19 @@ struct LOC_doplotdata *LINK;
     if (datagattr[x_min - 1].blnk || datagattr[x_max - 1].blnk)
       mam_scale_generic(1L, &LINK->xvec, LINK->finalsize);
     else 
-      mam_range(1L, datagattr[x_min - 1].UU.r, datagattr[x_max - 1].UU.r);
+      mam_range(1L, datagattr[x_min - 1].r, datagattr[x_max - 1].r);
     if (datagattr[y_min - 1].blnk || datagattr[y_max - 1].blnk)
       mam_scale_generic(2L, &LINK->yvec, LINK->finalsize);
     else
-      mam_range(2L, datagattr[y_min - 1].UU.r, datagattr[y_max - 1].UU.r);
-    mam_axis(datagattr[x_label - 1].UU.c, datagattr[x_units - 1].UU.c,
-	     isitlog(STR1, (long)x_scale), datagattr[y_label - 1].UU.c,
-	     datagattr[y_units - 1].UU.c, isitlog(STR2, (long)y_scale));
+      mam_range(2L, datagattr[y_min - 1].r, datagattr[y_max - 1].r);
+    mam_axis(datagattr[x_label - 1].c, datagattr[x_units - 1].c,
+	     isitlog(STR1, (long)x_scale), datagattr[y_label - 1].c,
+	     datagattr[y_units - 1].c, isitlog(STR2, (long)y_scale));
     mam_getrange(1L,&mintmp,&maxtmp,&inttmp);
     mam_getrange(2L,&mintmp,&maxtmp,&inttmp);
     WITH1 = &datagattr[datastyle - 1];
-    if (WITH1->UU.nv != 0) {
-      switch (WITH1->UU.nv) {
+    if (WITH1->nv != 0) {
+      switch (WITH1->nv) {
 
       case 2:
 	mam_datastyle(2L);
@@ -2418,7 +2418,7 @@ struct LOC_doplotdata *LINK;
       mam_plot(&LINK->xvec, &LINK->yvec, LINK->finalsize);
     }
     WITH1 = &datagattr[datasymbol - 1];
-    switch (WITH1->UU.nv) {
+    switch (WITH1->nv) {
 
     case 1:
       mam_splot(&LINK->xvec, &LINK->yvec, LINK->finalsize, '*');
@@ -2431,11 +2431,11 @@ struct LOC_doplotdata *LINK;
     case 6:
       mam_symbolfont(14L);
       mam_symboloffset(0.0, 0.0);
-      mam_splot(&LINK->xvec, &LINK->yvec, LINK->finalsize, WITH1->UU.nv + 63);
+      mam_splot(&LINK->xvec, &LINK->yvec, LINK->finalsize, WITH1->nv + 63);
       break;
     }
-    if (*datagattr[titlestring - 1].UU.c != '\0')
-      mam_title(datagattr[titlestring - 1].UU.c);
+    if (*datagattr[titlestring - 1].c != '\0')
+      mam_title(datagattr[titlestring - 1].c);
     mam_close_generic();
     disposedata(LINK);
   }
@@ -2492,17 +2492,17 @@ struct LOC_Log_lplot_proc *LINK;
   strcpy(xfunc, xfunc_);
   strcpy(yfunc, yfunc_);
   WITH = lp_gg;
-  strcpy(xfun, datagattr[x_func - 1].UU.c);
+  strcpy(xfun, datagattr[x_func - 1].c);
   if (*xfunc != '\0' && strcmp(xfunc, xfun)) {
-    strcpy(datagattr[x_func - 1].UU.c, xfunc);
+    strcpy(datagattr[x_func - 1].c, xfunc);
     datagattr[x_func - 1].blnk = false;
     datagattr[x_min - 1].blnk = true;
     datagattr[x_max - 1].blnk = true;
     changexfunc();
   }
-  strcpy(yfun, datagattr[y_func - 1].UU.c);
+  strcpy(yfun, datagattr[y_func - 1].c);
   if (*yfunc != '\0' && strcmp(yfunc, yfun)) {
-    strcpy(datagattr[y_func - 1].UU.c, yfunc);
+    strcpy(datagattr[y_func - 1].c, yfunc);
     datagattr[y_func - 1].blnk = false;
     datagattr[y_min - 1].blnk = true;
     datagattr[y_max - 1].blnk = true;
@@ -2704,7 +2704,7 @@ struct LOC_parsecommand *LINK;
 
   (*lp_gg->hook.getint)(LINK->args, &i, LONG_MAX);
   if (i != LONG_MAX) {
-    ga->UU.U73.i1 = i;
+    ga->i1 = i;
     ga->blnk = false;
   } else
     ga->blnk = true;
@@ -2741,8 +2741,8 @@ struct LOC_Log_lplot_proc *LINK;
      (*WITH->hook.getword)(V.args, buf);
      newci_fixfname(buf, "ps", "");
      WITH1 = &lplotgattr[psfilename - 1];
-     if (strcmp(buf, WITH1->UU.c))
-       strcpy(WITH1->UU.c, buf);
+     if (strcmp(buf, WITH1->c))
+       strcpy(WITH1->c, buf);
      sprintf(STR3, "LPLOT:  plotting to %s", buf);
      (*WITH->hook.message)(STR3);
   } else if (!strcmp(cmd, "COLOR")) {
@@ -2774,7 +2774,7 @@ struct LOC_Log_lplot_proc *LINK;
   } else if (!strcmp(cmd, "FONT"))
     plot_fontfile(V.args);
   else if (!strcmp(cmd, "PSFILE"))
-    strcpy(lplotgattr[psfilename - 1].UU.c, V.args);
+    strcpy(lplotgattr[psfilename - 1].c, V.args);
   else if (!strcmp(cmd, "HEADER"))
     plot_headerfile(V.args, false);
   else if (!strcmp(cmd, "PLOTTER"))
@@ -2786,9 +2786,9 @@ struct LOC_Log_lplot_proc *LINK;
   else if (!strcmp(cmd, "SIZE")) {
     (*WITH->hook.getword)(V.args, buf);
     if (strlen(buf) == 1)
-      strcpy(lplotgattr[sizecode - 1].UU.c, buf);
+      strcpy(lplotgattr[sizecode - 1].c, buf);
     else
-      strcpy(lplotgattr[sizecode - 1].UU.c, autosize);
+      strcpy(lplotgattr[sizecode - 1].c, autosize);
   } else if (!strcmp(cmd, "CONFIG"))
     configlplot();
   else if (!strcmp(cmd, "NODOTS")) {
@@ -2828,7 +2828,7 @@ struct LOC_Log_lplot_proc *LINK;
   } else if (!strcmp(cmd, "BOXSTYLE")) {
     getintattr(&filegattr[box_style - 1], &V);
   } else if (!strcmp(cmd, "LINEWIDTH")) {
-    lw = filegattr[ps_line_width - 1].UU.r;
+    lw = filegattr[ps_line_width - 1].r;
     plot_linewidth(lw);
   } else if (!strcmp(cmd, "GATETEXTLIMIT")) {
     getintattr(&filegattr[gate_text_limit - 1], &V);

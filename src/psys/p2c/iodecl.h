@@ -149,7 +149,7 @@ typedef union io_funny_proc {
     _PROCEDURE real_proc;
     struct {
 	Anyptr *dummy_pr, *dummy_sl;
-    } U0;
+    } ;
 } io_funny_proc;
 
 typedef struct io_temp_type {

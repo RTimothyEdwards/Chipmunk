@@ -583,7 +583,7 @@ boolean Voltage;
   if (Voltage) {
     if (Histnode->refcnt > 0) {
       Globals->actval = Histnode->ltimestep;
-      Globals->actgattr[AnaH_Present - 1].UU.r = Histnode->ltimestep;
+      Globals->actgattr[AnaH_Present - 1].r = Histnode->ltimestep;
       Globals->actgattr[AnaH_Present - 1].blnk = false;
       Globals->actgattr[AnaH_Present - 1].changed = true;
       return;
@@ -595,7 +595,7 @@ boolean Voltage;
   }
   if (Histnode->ltimestep != AnaNotyet) {
     Globals->actval = Histnode->ltimestep;
-    Globals->actgattr[AnaH_Present - 1].UU.r = Histnode->ltimestep;
+    Globals->actgattr[AnaH_Present - 1].r = Histnode->ltimestep;
     Globals->actgattr[AnaH_Present - 1].blnk = false;
     Globals->actgattr[AnaH_Present - 1].changed = true;
     return;
@@ -610,26 +610,26 @@ Static Void log_histval_32(Globals, Voltage)
 log_action *Globals;
 boolean Voltage;
 {
-  switch (Globals->actgattr[AnaH_Method - 1].UU.nv) {
+  switch (Globals->actgattr[AnaH_Method - 1].nv) {
 
   case AnaLinear:
     Globals->actval =
-      (Globals->actval - Globals->actgattr[AnaH_LinOffset - 1].UU.r) /
-      Globals->actgattr[AnaH_Scale - 1].UU.r;
+      (Globals->actval - Globals->actgattr[AnaH_LinOffset - 1].r) /
+      Globals->actgattr[AnaH_Scale - 1].r;
     break;
 
   case AnaLog:
-    if (fabs(Globals->actval) < Globals->actgattr[AnaH_Vzero - 1].UU.r)
-      Globals->actval = -Globals->actgattr[AnaH_LogOffset - 1].UU.r;
+    if (fabs(Globals->actval) < Globals->actgattr[AnaH_Vzero - 1].r)
+      Globals->actval = -Globals->actgattr[AnaH_LogOffset - 1].r;
     else
       Globals->actval =
 	AnaInvLn10 *
-	log(fabs(Globals->actval) / Globals->actgattr[AnaH_Vzero - 1].UU.r) -
-	Globals->actgattr[AnaH_LogOffset - 1].UU.r;
+	log(fabs(Globals->actval) / Globals->actgattr[AnaH_Vzero - 1].r) -
+	Globals->actgattr[AnaH_LogOffset - 1].r;
     break;
   }
-  if (Globals->actgattr[AnaH_PhosVis - 1].UU.b)
-    Globals->acty = Variantmap((long)Globals->actgattr[AnaH_Color - 1].UU.nv);
+  if (Globals->actgattr[AnaH_PhosVis - 1].b)
+    Globals->acty = Variantmap((long)Globals->actgattr[AnaH_Color - 1].nv);
   else
     Globals->acty = -1;
 }
@@ -650,30 +650,30 @@ boolean Voltage;
   log_action *WITH;
 
   WITH = Globals;
-  if (!WITH->actgattr[AnaH_PhosVis - 1].UU.b)
+  if (!WITH->actgattr[AnaH_PhosVis - 1].b)
     return;
   if (Voltage)
     strcpy(Unit, "V");
   else
     strcpy(Unit, "A");
-  switch (WITH->actgattr[AnaH_Method - 1].UU.nv) {
+  switch (WITH->actgattr[AnaH_Method - 1].nv) {
 
   case AnaLinear:
     switch (WITH->acty) {
 
     case Delta:
     case Slope:
-      Temp = WITH->actval * WITH->actgattr[AnaH_Scale - 1].UU.r;
+      Temp = WITH->actval * WITH->actgattr[AnaH_Scale - 1].r;
       break;
 
     case Absolute:
     case Value:
-      Temp = WITH->actval * WITH->actgattr[AnaH_Scale - 1].UU.r +
-	     WITH->actgattr[AnaH_LinOffset - 1].UU.r;
+      Temp = WITH->actval * WITH->actgattr[AnaH_Scale - 1].r +
+	     WITH->actgattr[AnaH_LinOffset - 1].r;
       break;
     }
     (*Globals->hook.realunit)(Temp,
-			      (int)WITH->actgattr[AnaH_Sigdig - 1].UU.U73.i1,
+			      (int)WITH->actgattr[AnaH_Sigdig - 1].i1,
 			      Unit, WITH->actstr);
     break;
 
@@ -683,25 +683,25 @@ boolean Voltage;
     case Delta:
       Temp = AnaExpo(AnaLn10 * WITH->actval);
       (*Globals->hook.realunit)(Temp,
-	(int)WITH->actgattr[AnaH_Sigdig - 1].UU.U73.i1, "", WITH->actstr);
+	(int)WITH->actgattr[AnaH_Sigdig - 1].i1, "", WITH->actstr);
       strcat(WITH->actstr, " Ratio");
       break;
 
     case Absolute:
     case Value:
-      if (WITH->actval <= -WITH->actgattr[AnaH_LogOffset - 1].UU.r)
-	Temp = WITH->actgattr[AnaH_Vzero - 1].UU.r;
+      if (WITH->actval <= -WITH->actgattr[AnaH_LogOffset - 1].r)
+	Temp = WITH->actgattr[AnaH_Vzero - 1].r;
       else
-	Temp = WITH->actgattr[AnaH_Vzero - 1].UU.r * AnaExpo(
-	      AnaLn10 * (WITH->actval + WITH->actgattr[AnaH_LogOffset - 1].UU.r));
+	Temp = WITH->actgattr[AnaH_Vzero - 1].r * AnaExpo(
+	      AnaLn10 * (WITH->actval + WITH->actgattr[AnaH_LogOffset - 1].r));
       (*Globals->hook.realunit)(Temp,
-	(int)WITH->actgattr[AnaH_Sigdig - 1].UU.U73.i1, Unit, WITH->actstr);
+	(int)WITH->actgattr[AnaH_Sigdig - 1].i1, Unit, WITH->actstr);
       break;
 
     case Slope:
       Temp = AnaExpo(AnaLn10 * WITH->actval * WITH->actval2) / WITH->actval2;
       (*Globals->hook.realunit)(Temp,
-	(int)WITH->actgattr[AnaH_Sigdig - 1].UU.U73.i1, "", WITH->actstr);
+	(int)WITH->actgattr[AnaH_Sigdig - 1].i1, "", WITH->actstr);
       strcat(WITH->actstr, " Ratio");
       break;
     }
@@ -724,28 +724,28 @@ boolean voltage;
   switch (Globals->actx) {
 
   case AnaH_Sigdig:
-    if (Globals->actgattr[Globals->actx - 1].UU.U73.i1 <= 0 ||
+    if (Globals->actgattr[Globals->actx - 1].i1 <= 0 ||
 	Globals->actgattr[Globals->actx - 1].blnk)
       Globals->actflag = false;
     break;
 
   case AnaH_Scale:
-    if (Globals->actgattr[Globals->actx - 1].UU.r == 0 ||
+    if (Globals->actgattr[Globals->actx - 1].r == 0 ||
 	Globals->actgattr[Globals->actx - 1].blnk ||
-	fabs(Globals->actgattr[AnaH_LinOffset - 1].UU.r) >
-	fabs(Globals->actgattr[AnaH_Scale - 1].UU.r * 1e5))
+	fabs(Globals->actgattr[AnaH_LinOffset - 1].r) >
+	fabs(Globals->actgattr[AnaH_Scale - 1].r * 1e5))
       Globals->actflag = false;
     break;
 
   case AnaH_LinOffset:
     if (Globals->actgattr[Globals->actx - 1].blnk ||
-	fabs(Globals->actgattr[AnaH_LinOffset - 1].UU.r) >
-	fabs(Globals->actgattr[AnaH_Scale - 1].UU.r * 1e5))
+	fabs(Globals->actgattr[AnaH_LinOffset - 1].r) >
+	fabs(Globals->actgattr[AnaH_Scale - 1].r * 1e5))
       Globals->actflag = false;
     break;
 
   case AnaH_Vzero:
-    if (Globals->actgattr[Globals->actx - 1].UU.r <= 0 ||
+    if (Globals->actgattr[Globals->actx - 1].r <= 0 ||
 	Globals->actgattr[Globals->actx - 1].blnk)
       Globals->actflag = false;
     break;
