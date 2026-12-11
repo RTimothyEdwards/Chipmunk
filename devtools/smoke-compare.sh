@@ -2,7 +2,7 @@
 #
 # smoke-compare.sh --
 #
-#   Compare two sets of screenshots made by smoke-test.sh.  Reports the
+#   Compare two sets of screenshots and files made by smoke-test.sh.  Reports the
 #   number of differing pixels per image (0 = identical), ignoring the
 #   areas that show the simulation time and the time of day, which
 #   differ from run to run.
@@ -33,6 +33,20 @@ for a in "$1"/*.png; do
 	    echo "$name: $n"
 	    [ "${n%% *}" = 0 ] || status=1 ;;
     esac
+done
+for a in "$1"/*.gate "$1"/*.text "$1"/*.ps; do
+    [ -f "$a" ] || continue
+    name=`basename $a`
+    case $name in
+	*.text)   # starts with "# Created by LOGED on <date>"
+	    grep -v '^# Created by LOGED on' "$a" >"$tmp/a.txt"
+	    grep -v '^# Created by LOGED on' "$2/$name" >"$tmp/b.txt" 2>/dev/null
+	    cmp -s "$tmp/a.txt" "$tmp/b.txt" ;;
+	*)
+	    cmp -s "$a" "$2/$name" ;;
+    esac
+    if [ $? = 0 ]; then echo "$name: identical"
+    else echo "$name: DIFFERS"; status=1; fi
 done
 rm -rf "$tmp"
 exit $status

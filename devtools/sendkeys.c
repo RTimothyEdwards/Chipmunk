@@ -28,8 +28,8 @@ int main(int argc, char **argv) {
   Window w = strtoul(argv[1], NULL, 0);
   for (char *p = argv[2]; *p; p++) {
     if (*p == '\n') { send(d, w, XK_Return, 0); continue; }
-    char b[2] = {*p, 0}; KeySym ks = XStringToKeysym(b);
-    if (*p == ':') ks = XK_colon; else if (*p == ' ') ks = XK_space;
+    /* for printable ASCII, the keysym value is the character code */
+    KeySym ks = (KeySym)(unsigned char)*p;
     KeyCode kc = XKeysymToKeycode(d, ks);
     unsigned st = (XkbKeycodeToKeysym(d, kc, 0, 0) != ks) ? ShiftMask : 0;
     send(d, w, ks, st);

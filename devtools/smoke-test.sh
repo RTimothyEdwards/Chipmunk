@@ -4,7 +4,8 @@
 #
 #   Run diglog, analog and loged on a virtual X display (Xvfb) through a
 #   fixed set of scenes and save a screenshot of each, so that two builds
-#   can be compared.
+#   can be compared.  loged also saves the gate library, a gate as text
+#   and a gate as PostScript (loged-*.gate/.text/.ps in OUTDIR).
 #
 #   Usage:  devtools/smoke-test.sh BINDIR LIBDIR OUTDIR
 #       BINDIR  directory containing diglog and loged (a build directory)
@@ -69,10 +70,28 @@ for g in 7400 and inv; do
 " 3
     shot mylib loged-gate-$g
 done
+# loged writes: the whole library (save), the current gate as text
+# (write) and as PostScript (dump); compared byte for byte
+keys newcrt 'save smoke.gate
+' 3
+keys newcrt 'write
+' 2
+keys newcrt 'dump smoke.ps
+' 3
 keys newcrt 'exit
 ' 1
 stop
+for f in smoke.gate INV.text smoke.ps; do
+    [ -f "$tmp/$f" ] && cp "$tmp/$f" "$out/loged-$f"
+done
 
 kill $xvfb 2>/dev/null
 rm -rf "$tmp"
 ls "$out"/*.png | wc -l | sed 's/$/ screenshots/'
+# loading and saving the library must reproduce it exactly
+if cmp -s "$out/loged-smoke.gate" "$libdir/chipmunk.gate"; then
+    echo "loged: saved library is identical to chipmunk.gate"
+else
+    echo "loged: SAVED LIBRARY DIFFERS FROM chipmunk.gate"
+fi
+ls "$out"/loged-*.gate "$out"/loged-*.text "$out"/loged-*.ps 2>/dev/null | wc -l | sed 's/$/ files written by loged/'
