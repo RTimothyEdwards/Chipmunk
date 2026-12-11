@@ -1,0 +1,11 @@
+*.o
+*.a
+/bin/
+/lib/
+log-5.64/src/log
+log-5.64/src/loged
+log-5.64/src/tooldir.c
+log-5.64/src/simdir.c
+log-5.64/src/munch.temp
+log-5.64/src/ana/logdef.h
+CLAUDE.md
