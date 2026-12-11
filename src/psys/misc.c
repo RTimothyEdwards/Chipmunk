@@ -8,6 +8,12 @@
 #include <pwd.h>
 #endif
 
+/*
+ *---------------------------------------------------------------------
+ * misc_upc --
+ *---------------------------------------------------------------------
+ */
+
 void
 misc_upc(char *s)
 {
@@ -17,6 +23,12 @@ misc_upc(char *s)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * misc_getioerrmsg --
+ *---------------------------------------------------------------------
+ */
+
 void
 misc_getioerrmsg(s, i)
     char *s;
@@ -24,6 +36,12 @@ misc_getioerrmsg(s, i)
 {
     sprintf(s, "misc_getioerrmsg Error number %ld", i);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * misc_printerror --
+ *---------------------------------------------------------------------
+ */
 
 void
 misc_printerror(esc, ior)
@@ -37,6 +55,12 @@ misc_printerror(esc, ior)
 /* tilde-expansion for platforms with passwd mechanisms.
  * this replaces a leading ~/ with the user's home directory,
  * or, ~foo with foo's home directory, if foo is a recognised user.
+ */
+
+/*
+ *---------------------------------------------------------------------
+ * tilde_expand --
+ *---------------------------------------------------------------------
  */
 
 char *
@@ -78,6 +102,12 @@ tilde_expand(s)
 }
 
 #else
+
+/*
+ *---------------------------------------------------------------------
+ * tilde_expand --
+ *---------------------------------------------------------------------
+ */
 
 /* simple tilde expansion for platforms without usernames/password mechanisms.
  * replace a leading '~' with the value of the $HOME environment variable.

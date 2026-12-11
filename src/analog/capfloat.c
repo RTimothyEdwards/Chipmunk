@@ -49,10 +49,13 @@ typedef struct ICCapfloat
 } ICCapfloat;
 
 
-/****************************************************************************/
-/*            Procedure To Simulate Cell In Algorithm                        */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Ex_Capfloat --
+ *
+ * Procedure To Simulate Cell In Algorithm
+ *---------------------------------------------------------------------
+ */
 
 static void
 Ex_Capfloat(act)
@@ -108,10 +111,13 @@ Ex_Capfloat(act)
 } /*Ex_Capfloat*/
 
 
-/****************************************************************************/
-/*          Procedure To Supply Current  Out of a Cell To Current Meters    */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Iin_Capfloat --
+ *
+ * Procedure To Supply Current  Out of a Cell To Current Meters
+ *---------------------------------------------------------------------
+ */
 
 static void
 Iin_Capfloat(act)
@@ -158,6 +164,12 @@ Iin_Capfloat(act)
 } /*Iin_Capfloat*/
 
 
+/*
+ *---------------------------------------------------------------------
+ * GetCnf_Capfloat --
+ *---------------------------------------------------------------------
+ */
+
 static void
 GetCnf_Capfloat(NewIC)
     ICCapfloat *NewIC;
@@ -187,9 +199,13 @@ GetCnf_Capfloat(NewIC)
 }
 
 
-/****************************************************************************/
-/*                          Installation Procedure                           */
-/****************************************************************************/
+/*
+ *---------------------------------------------------------------------
+ * initlib_Capfloat --
+ *
+ * Installation Procedure
+ *---------------------------------------------------------------------
+ */
 
 static void
 initlib_Capfloat(act)
@@ -217,6 +233,12 @@ initlib_Capfloat(act)
 } /*Capfloat_Initlib*/
 
 
+/*
+ *---------------------------------------------------------------------
+ * Capfloatcheck --
+ *---------------------------------------------------------------------
+ */
+
 static boolean
 Capfloatcheck(Inst, Attrnum)
     log_grec *Inst;
@@ -243,6 +265,12 @@ Capfloatcheck(Inst, Attrnum)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Attr_Capfloat --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Attr_Capfloat(act)
     Analog_32_action *act;
@@ -256,6 +284,12 @@ Attr_Capfloat(act)
 	act->ok = Capfloatcheck(act->inst, Attrnum);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Newgate_Capfloat --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Newgate_Capfloat(act)
@@ -280,6 +314,12 @@ Newgate_Capfloat(act)
     inst->attr[N_Cap - 1].changed = true;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Copygate_Capfloat --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Copygate_Capfloat(act)
     Analog_32_action *act;
@@ -298,6 +338,12 @@ Copygate_Capfloat(act)
     AnaCapCopy(act->inst);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Dispose_Capfloat --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Dispose_Capfloat(act)
     Analog_32_action *act;
@@ -310,6 +356,12 @@ Dispose_Capfloat(act)
     Free(CapfloatVar);
     AnaCapDispose(act->inst); /*7*/
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Readgate_Capfloat --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Readgate_Capfloat(act)
@@ -325,6 +377,12 @@ Readgate_Capfloat(act)
     /*Set any internals variables to */
     inst = act->inst;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Probe_Capfloat --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Probe_Capfloat(act)
@@ -392,6 +450,12 @@ Probe_Capfloat(act)
 /*                 Library Listing For  Cell Capfloat                    */
 /*==========================================================================*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * Log_capfloat_initlib_32 --
+ *---------------------------------------------------------------------
+ */
 
 void
 Log_capfloat_initlib_32(act)

@@ -82,6 +82,12 @@ typedef struct ICIswitch1
 } ICIswitch1;
 
 
+/*
+ *---------------------------------------------------------------------
+ * Iswitch1fill --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Iswitch1fill(Inst, State, Erase)
     log_grec *Inst;
@@ -108,6 +114,12 @@ Iswitch1fill(Inst, State, Erase)
     m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Limitfill --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Limitfill(Inst, Limitflag, Erase)
@@ -136,6 +148,12 @@ Limitfill(Inst, Limitflag, Erase)
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Bistablemaker --
+ *---------------------------------------------------------------------
+ */
 
 static double
 Bistablemaker(Inst, time, State, Ex, OldIideal)
@@ -174,6 +192,12 @@ Bistablemaker(Inst, time, State, Ex, OldIideal)
     }
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Monostablemaker --
+ *---------------------------------------------------------------------
+ */
 
 static double
 Monostablemaker(Inst, time, State, Ex, OldIideal)
@@ -220,9 +244,13 @@ Monostablemaker(Inst, time, State, Ex, OldIideal)
 }
 
 
-/****************************************************************************/
-/*            Procedure To Simulate Cell In Algorithm                        */
-/****************************************************************************/
+/*
+ *---------------------------------------------------------------------
+ * Ex_Iswitch1 --
+ *
+ * Procedure To Simulate Cell In Algorithm
+ *---------------------------------------------------------------------
+ */
 
 static void
 Ex_Iswitch1(act)
@@ -286,10 +314,13 @@ Ex_Iswitch1(act)
 } /*Ex_Iswitch1*/
 
 
-/****************************************************************************/
-/*          Procedure To Supply Current  Out of a Cell To Current Meters    */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Iin_Iswitch1 --
+ *
+ * Procedure To Supply Current  Out of a Cell To Current Meters
+ *---------------------------------------------------------------------
+ */
 
 static void
 Iin_Iswitch1(act)
@@ -343,6 +374,12 @@ Iin_Iswitch1(act)
     }
 } /*Iin_Iswitch1*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * GetCnf_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 GetCnf_Iswitch1(NewIC)
@@ -478,9 +515,13 @@ GetCnf_Iswitch1(NewIC)
 }
 
 
-/****************************************************************************/
-/*                          Installation Procedure                           */
-/****************************************************************************/
+/*
+ *---------------------------------------------------------------------
+ * initlib_Iswitch1 --
+ *
+ * Installation Procedure
+ *---------------------------------------------------------------------
+ */
 
 static void
 initlib_Iswitch1(act)
@@ -517,6 +558,12 @@ initlib_Iswitch1(act)
 } /*Iswitch1_Initlib*/
 
 
+/*
+ *---------------------------------------------------------------------
+ * ResetInit_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 ResetInit_Iswitch1(act)
     Analog_32_action *act;
@@ -547,6 +594,12 @@ ResetInit_Iswitch1(act)
     }
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Iswitch1check --
+ *---------------------------------------------------------------------
+ */
 
 static boolean
 Iswitch1check(Inst, Attrnum, act)
@@ -624,6 +677,12 @@ Iswitch1check(Inst, Attrnum, act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Attr_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Attr_Iswitch1(act)
     Analog_32_action *act;
@@ -637,6 +696,12 @@ Attr_Iswitch1(act)
 	act->ok = Iswitch1check(act->inst, Attrnum, act);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Newgate_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Newgate_Iswitch1(act)
@@ -683,6 +748,12 @@ Newgate_Iswitch1(act)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Copygate_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Copygate_Iswitch1(act)
     Analog_32_action *act;
@@ -700,6 +771,12 @@ Copygate_Iswitch1(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Dispose_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Dispose_Iswitch1(act)
     Analog_32_action *act;
@@ -712,6 +789,12 @@ Dispose_Iswitch1(act)
     Free(Iswitch1Var);
     AnaCapDispose(act->inst); /*7*/
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Readgate_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Readgate_Iswitch1(act)
@@ -748,6 +831,12 @@ Readgate_Iswitch1(act)
     Iswitch1Var->Iideal = Iswitch1Var->OldIideal;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Writegate_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Writegate_Iswitch1(act)
     Analog_32_action *act;
@@ -770,6 +859,12 @@ Writegate_Iswitch1(act)
     fprintf(*AnaLogglobals->actfile, "% .5E\n", Iswitch1Var->Reset_Iideal);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Reset_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Reset_Iswitch1(act)
@@ -795,6 +890,12 @@ Reset_Iswitch1(act)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Set_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Set_Iswitch1(act)
     Analog_32_action *act;
@@ -811,6 +912,12 @@ Set_Iswitch1(act)
     Iswitch1Var->Reset_Time = Iswitch1Var->Time - AnaAccum;
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * PreUpdate_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 PreUpdate_Iswitch1(act)
@@ -841,6 +948,12 @@ PreUpdate_Iswitch1(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Update_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Update_Iswitch1(act)
     Analog_32_action *act;
@@ -861,6 +974,12 @@ Update_Iswitch1(act)
     Iswitch1Var->Limit = Iswitch1Var->NewLimit;
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Display_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Display_Iswitch1(act)
@@ -884,6 +1003,12 @@ Display_Iswitch1(act)
 	Limitfill(act->inst, Iswitch1Var->Limit, false);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Touch_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Touch_Iswitch1(act)
@@ -921,6 +1046,12 @@ Touch_Iswitch1(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Refresh_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Refresh_Iswitch1(act)
     Analog_32_action *act;
@@ -934,6 +1065,12 @@ Refresh_Iswitch1(act)
     Limitfill(act->inst, Iswitch1Var->Limit, false);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Erase_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Erase_Iswitch1(act)
     Analog_32_action *act;
@@ -946,6 +1083,12 @@ Erase_Iswitch1(act)
     Iswitch1fill(act->inst, Iswitch1Var->State, true);
     Limitfill(act->inst, Iswitch1Var->Limit, true);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Probe_Iswitch1 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Probe_Iswitch1(act)
@@ -1001,6 +1144,12 @@ Probe_Iswitch1(act)
 /*                 Library Listing For Cell Iswitch1                            */
 /*=============================================================================*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * Log_iswitch1_initlib_32 --
+ *---------------------------------------------------------------------
+ */
 
 void
 Log_iswitch1_initlib_32(act)

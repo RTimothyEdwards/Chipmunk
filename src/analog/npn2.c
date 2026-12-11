@@ -63,10 +63,13 @@ typedef struct ICNPN2
 } ICNPN2;
 
 
-/****************************************************************************/
-/*            Procedure To Light 'Limiting' Light                           */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Limitfill --
+ *
+ * Procedure To Light 'Limiting' Light
+ *---------------------------------------------------------------------
+ */
 
 static void
 Limitfill(Inst, Limitflag, Erase)
@@ -96,30 +99,25 @@ Limitfill(Inst, Limitflag, Erase)
 }
 
 
-/****************************************************************************/
-/*            Procedure To Simulate Cell In Algorithm                       */
-/*                                                                          */
-/*   Model used:                                                            */
-/*                                                                          */
-/*       Base = VPin1, Emitter = VPin3 Collector = VPin2                    */
-/*									    */
-/*  ICEO = Is / betaF							    */
-/*  IECO = Is / betaR				    			    */
-/*                                                                          */
-/*  Ifor = ICEO * (Exp((Vbase - Vemit)/Vo) - 1)				    */
-/*  Irev = IECO * (Exp((Vbase - Vcoll)/Vo) - 1)				    */
-/*                                                                          */
-/*  IBase = Ifor - Irev							    */
-/*  IColl = betaF * Ifor - (1 + betaR) * Irev				    */
-/*  IEmit = -(IBase + IColl)						    */
-/*									    */
-/*   2nd-order Model (Early effect):					    */
-/*                                                                          */
-/*  IColl = (betaF * Ifor - betaR * Irev) *				    */
-/*	    (1 - (((Vbase - Vemit) + (Vbase - Vcoll)) / |Va|)) - Irev 	    */
-/*                                                                          */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Ex_NPN2 --
+ *
+ * Procedure To Simulate Cell In Algorithm
+ * Model used:
+ * Base = VPin1, Emitter = VPin3 Collector = VPin2
+ * ICEO = Is / betaF
+ * IECO = Is / betaR
+ * Ifor = ICEO * (Exp((Vbase - Vemit)/Vo) - 1)
+ * Irev = IECO * (Exp((Vbase - Vcoll)/Vo) - 1)
+ * IBase = Ifor - Irev
+ * IColl = betaF * Ifor - (1 + betaR) * Irev
+ * IEmit = -(IBase + IColl)
+ * 2nd-order Model (Early effect):
+ * IColl = (betaF * Ifor - betaR * Irev) *
+ * (1 - (((Vbase - Vemit) + (Vbase - Vcoll)) / |Va|)) - Irev
+ *---------------------------------------------------------------------
+ */
 
 static void
 Ex_NPN2(act)
@@ -297,10 +295,13 @@ Ex_NPN2(act)
 } /*Ex_NPN2*/
 
 
-/****************************************************************************/
-/*          Procedure To Supply Current  Out of a Cell To Current Meters    */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Iin_NPN2 --
+ *
+ * Procedure To Supply Current  Out of a Cell To Current Meters
+ *---------------------------------------------------------------------
+ */
 
 static void
 Iin_NPN2(act)
@@ -422,6 +423,12 @@ Iin_NPN2(act)
     }
 } /*Iin_NPN2*/
 
+/*
+ *---------------------------------------------------------------------
+ * GetCnf_NPN2 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 GetCnf_NPN2(NewIC)
     ICNPN2 *NewIC;
@@ -541,9 +548,13 @@ GetCnf_NPN2(NewIC)
 }
 
 
-/****************************************************************************/
-/*                          Installation Procedure                           */
-/****************************************************************************/
+/*
+ *---------------------------------------------------------------------
+ * initlib_NPN2 --
+ *
+ * Installation Procedure
+ *---------------------------------------------------------------------
+ */
 
 static void
 initlib_NPN2(act)
@@ -586,6 +597,12 @@ initlib_NPN2(act)
 #define MAKE_ICEO(n) ((n)->ICEO = (n)->Is / (n)->betaF)
 #define MAKE_IECO(n) ((n)->IECO = (n)->Is / (n)->betaR)
 
+
+/*
+ *---------------------------------------------------------------------
+ * NPN2check --
+ *---------------------------------------------------------------------
+ */
 
 static boolean
 NPN2check(Inst, Attrnum)
@@ -727,6 +744,12 @@ NPN2check(Inst, Attrnum)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Attr_NPN2 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Attr_NPN2(act)
     Analog_32_action *act;
@@ -746,6 +769,12 @@ Attr_NPN2(act)
 	act->ok = NPN2check(act->inst, Attrnum);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Newgate_NPN2 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Newgate_NPN2(act)
@@ -812,6 +841,12 @@ Newgate_NPN2(act)
     inst->attr[N_Vcrow - 1].changed = true;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Copygate_NPN2 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Copygate_NPN2(act)
     Analog_32_action *act;
@@ -830,6 +865,12 @@ Copygate_NPN2(act)
     AnaCapCopy(act->inst);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Dispose_NPN2 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Dispose_NPN2(act)
     Analog_32_action *act;
@@ -842,6 +883,12 @@ Dispose_NPN2(act)
     Free(NPN2Var);
     AnaCapDispose(act->inst); /*7*/
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Readgate_Npn2 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Readgate_Npn2(act)
@@ -908,6 +955,12 @@ Readgate_Npn2(act)
     Npn2Var->TauCbc = 0.0;
     Npn2Var->TauCbe = 0.0;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Probe_Npn2 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Probe_Npn2(act)
@@ -978,6 +1031,12 @@ Probe_Npn2(act)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Reset_NPN2 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Reset_NPN2(act)
     Analog_32_action *act;
@@ -994,6 +1053,12 @@ Reset_NPN2(act)
     if (AnaLogglobals->showpage == act->page)
 	Limitfill(act->inst, NPN2Var->Limit, false);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * PreUpdate_NPN2 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 PreUpdate_NPN2(act)
@@ -1018,6 +1083,12 @@ PreUpdate_NPN2(act)
 			 VPin1 - Vpin2 >= inst->attr[N_Vcrow - 1].r);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Update_NPN2 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Update_NPN2(act)
     Analog_32_action *act;
@@ -1031,6 +1102,12 @@ Update_NPN2(act)
     NPN2Var->OldLimit = NPN2Var->Limit;
     NPN2Var->Limit = NPN2Var->NewLimit;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Display_NPN2 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Display_NPN2(act)
@@ -1051,6 +1128,12 @@ Display_NPN2(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Refresh_NPN2 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Refresh_NPN2(act)
     Analog_32_action *act;
@@ -1062,6 +1145,12 @@ Refresh_NPN2(act)
     NPN2Var = (NPN2Const *)A_Gate->InstVar;
     Limitfill(act->inst, NPN2Var->Limit, false);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Erase_NPN2 --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Erase_NPN2(act)
@@ -1080,6 +1169,12 @@ Erase_NPN2(act)
 /*                 Library Listing For  Cell NPN2                    */
 /*==========================================================================*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * Log_NPN2_INITLIB_32 --
+ *---------------------------------------------------------------------
+ */
 
 void
 Log_NPN2_INITLIB_32(act)

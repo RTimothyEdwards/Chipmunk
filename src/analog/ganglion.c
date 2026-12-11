@@ -105,10 +105,13 @@ typedef enum
 } Exposign;
 
 
-/****************************************************************************/
-/*            Procedure To Light 'Limiting' Light                           */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Limitfill --
+ *
+ * Procedure To Light 'Limiting' Light
+ *---------------------------------------------------------------------
+ */
 
 static void
 Limitfill(Inst, Limitflag, Erase)
@@ -138,9 +141,13 @@ Limitfill(Inst, Limitflag, Erase)
 }
 
 
-/****************************************************************************/
-/*                   Cell Installation Procedures                           */
-/****************************************************************************/
+/*
+ *---------------------------------------------------------------------
+ * GetCnf_Ganglion --
+ *
+ * Cell Installation Procedures
+ *---------------------------------------------------------------------
+ */
 
 static void
 GetCnf_Ganglion(NewIC)
@@ -279,6 +286,12 @@ GetCnf_Ganglion(NewIC)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * INITLIB_GANGLION --
+ *---------------------------------------------------------------------
+ */
+
 static void
 INITLIB_GANGLION(act)
     Analog_32_action *act;
@@ -333,6 +346,12 @@ INITLIB_GANGLION(act)
       TimeTooBig=1e60;
       TimeTooSmall=1e-60;*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * Ganglioncheck --
+ *---------------------------------------------------------------------
+ */
 
 static boolean
 Ganglioncheck(Inst, Attrnum)
@@ -444,6 +463,12 @@ Ganglioncheck(Inst, Attrnum)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Attr_Ganglion --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Attr_Ganglion(act)
     Analog_32_action *act;
@@ -464,6 +489,12 @@ Attr_Ganglion(act)
 	act->ok = Ganglioncheck(act->inst, Attrnum);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Newgate_Ganglion --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Newgate_Ganglion(act)
@@ -539,6 +570,12 @@ Newgate_Ganglion(act)
     inst->attr[N_Ktqn - 1].changed = true;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Copygate_Ganglion --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Copygate_Ganglion(act)
     Analog_32_action *act;
@@ -556,6 +593,12 @@ Copygate_Ganglion(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Dispose_Ganglion --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Dispose_Ganglion(act)
     Analog_32_action *act;
@@ -569,6 +612,12 @@ Dispose_Ganglion(act)
     AnaCapDispose(act->inst);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Readgate_Ganglion --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Readgate_Ganglion(act)
@@ -645,6 +694,12 @@ Readgate_Ganglion(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Reset_Ganglion --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Reset_Ganglion(act)
     Analog_32_action *act;
@@ -661,6 +716,12 @@ Reset_Ganglion(act)
     if (AnaLogglobals->showpage == act->page)
 	Limitfill(act->inst, GanglionVar->Limit, false);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * PreUpdate_Ganglion --
+ *---------------------------------------------------------------------
+ */
 
 static void
 PreUpdate_Ganglion(act)
@@ -689,6 +750,12 @@ PreUpdate_Ganglion(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Update_Ganglion --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Update_Ganglion(act)
     Analog_32_action *act;
@@ -703,6 +770,12 @@ Update_Ganglion(act)
     GanglionVar->Limit = GanglionVar->NewLimit;
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Display_Ganglion --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Display_Ganglion(act)
@@ -723,6 +796,12 @@ Display_Ganglion(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Refresh_Ganglion --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Refresh_Ganglion(act)
     Analog_32_action *act;
@@ -735,6 +814,12 @@ Refresh_Ganglion(act)
     Limitfill(act->inst, GanglionVar->Limit, false);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Erase_Ganglion --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Erase_Ganglion(act)
@@ -749,10 +834,13 @@ Erase_Ganglion(act)
 }
 
 
-/****************************************************************************/
-/*            Procedure To Simulate Cell In Algorithm                        */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Ex_Ganglion --
+ *
+ * Procedure To Simulate Cell In Algorithm
+ *---------------------------------------------------------------------
+ */
 
 static void
 Ex_Ganglion(act)
@@ -937,10 +1025,13 @@ Ex_Ganglion(act)
 } /*Ex_Ganglion*/
 
 
-/****************************************************************************/
-/*          Procedure To Supply Current  Out of a Cell To Current Meters    */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Iin_Ganglion --
+ *
+ * Procedure To Supply Current  Out of a Cell To Current Meters
+ *---------------------------------------------------------------------
+ */
 
 static void
 Iin_Ganglion(act)
@@ -1063,6 +1154,12 @@ Iin_Ganglion(act)
 } /*Iin_Ganglion*/
 
 
+/*
+ *---------------------------------------------------------------------
+ * Probe_Ganglion --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Probe_Ganglion(act)
     Analog_32_action *act;
@@ -1111,6 +1208,12 @@ Probe_Ganglion(act)
     AnaScoreboard(STR3, (long)AnaMessGate2);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Log_ganglion_initlib_32 --
+ *---------------------------------------------------------------------
+ */
 
 void
 Log_ganglion_initlib_32(act)

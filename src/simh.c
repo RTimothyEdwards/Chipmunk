@@ -203,6 +203,12 @@ static short templatecolor, kindcolor, darkwordcolor;
 static hdefrec *hdefbase;
 
 
+/*
+ *---------------------------------------------------------------------
+ * findgattr --
+ *---------------------------------------------------------------------
+ */
+
 static short
 findgattr(g, name, kinds, def)
     log_grec *g;
@@ -226,6 +232,12 @@ findgattr(g, name, kinds, def)
 	return 0;
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * namegattr --
+ *---------------------------------------------------------------------
+ */
 
 static char *
 namegattr(Result, g, i)
@@ -256,6 +268,12 @@ namegattr(Result, g, i)
 #define messagey 28
 #define messagespc 9
 
+
+/*
+ *---------------------------------------------------------------------
+ * refrcontrol --
+ *---------------------------------------------------------------------
+ */
 
 static void
 refrcontrol(g, force)
@@ -375,6 +393,12 @@ refrcontrol(g, force)
 #undef messagespc
 
 
+/*
+ *---------------------------------------------------------------------
+ * showcontrol --
+ *---------------------------------------------------------------------
+ */
+
 static void
 showcontrol(hdef, msg)
     hdefrec *hdef;
@@ -420,6 +444,12 @@ showcontrol(hdef, msg)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * showerrormsg --
+ *---------------------------------------------------------------------
+ */
+
 static void
 showerrormsg(hdef, msg_)
     hdefrec *hdef;
@@ -444,6 +474,12 @@ showerrormsg(hdef, msg_)
 	showcontrol(hdef, msg);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * dasmhdef --
+ *---------------------------------------------------------------------
+ */
 
 static void
 dasmhdef(f, hdef, incldef)
@@ -478,6 +514,12 @@ dasmhdef(f, hdef, incldef)
 	fprintf(f, "# Warning: final indentation level was %ld\n", indent / 3);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * findhdef --
+ *---------------------------------------------------------------------
+ */
 
 static hdefrec *
 findhdef(name, make)
@@ -527,6 +569,12 @@ findhdef(name, make)
     }
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * grabcontrolattrs --
+ *---------------------------------------------------------------------
+ */
 
 static void
 grabcontrolattrs(hdef, g)
@@ -597,6 +645,12 @@ grabcontrolattrs(hdef, g)
 	strchange(&hdef->writefile, g->attr[num - 1].sp);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * storecontrolattrs --
+ *---------------------------------------------------------------------
+ */
 
 static void
 storecontrolattrs(hdef, g)
@@ -686,6 +740,12 @@ storecontrolattrs(hdef, g)
 
 #define want "LOGSIMH_LOG_16_INST"
 
+
+/*
+ *---------------------------------------------------------------------
+ * isinstance --
+ *---------------------------------------------------------------------
+ */
 
 static hdefrec *
 isinstance(g)
@@ -797,6 +857,12 @@ struct LOC_compilepage
 
 static instrrec *parseterm(struct LOC_compilepage *LINK);
 
+/*
+ *---------------------------------------------------------------------
+ * error --
+ *---------------------------------------------------------------------
+ */
+
 static void
 error(msg, LINK)
     char *msg;
@@ -806,6 +872,12 @@ error(msg, LINK)
     showerrormsg(LINK->hdef, msg);
     LINK->okay = false;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * newinstr --
+ *---------------------------------------------------------------------
+ */
 
 static void
 newinstr(ip, LINK)
@@ -819,6 +891,12 @@ newinstr(ip, LINK)
     (*ip)->arg3 = NULL;
     (*ip)->next = NULL;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * disposetree --
+ *---------------------------------------------------------------------
+ */
 
 static void
 disposetree(ip, LINK)
@@ -843,6 +921,12 @@ struct LOC_dumptree
     char buf[256];
     long i;
 };
+
+/*
+ *---------------------------------------------------------------------
+ * dump --
+ *---------------------------------------------------------------------
+ */
 
 static void
 dump(ip, indent, LINK)
@@ -904,6 +988,12 @@ dump(ip, indent, LINK)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * dumptree --
+ *---------------------------------------------------------------------
+ */
+
 static void
 dumptree(f_, ip, iphigh_, LINK)
     FILE *f_;
@@ -919,6 +1009,12 @@ dumptree(f_, ip, iphigh_, LINK)
     putc('\n', V.f);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * debugtree --
+ *---------------------------------------------------------------------
+ */
+
 static void
 debugtree(ip, iphigh, LINK)
     instrrec *ip, *iphigh;
@@ -929,6 +1025,12 @@ debugtree(ip, iphigh, LINK)
     dumptree(stdout, ip, iphigh, LINK);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * isinert --
+ *---------------------------------------------------------------------
+ */
 
 static boolean
 isinert(g, LINK)
@@ -948,6 +1050,12 @@ struct LOC_parseterm
     boolean done;
 };
 
+/*
+ *---------------------------------------------------------------------
+ * badop --
+ *---------------------------------------------------------------------
+ */
+
 static void
 badop(LINK)
     struct LOC_parseterm *LINK;
@@ -958,6 +1066,12 @@ badop(LINK)
 	    LINK->ins & 0xff);
     error(STR2, LINK->LINK);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * parsepin --
+ *---------------------------------------------------------------------
+ */
 
 static instrrec *
 parsepin(LINK)
@@ -972,6 +1086,12 @@ parsepin(LINK)
 	badop(LINK);
     return ip;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * getpnum --
+ *---------------------------------------------------------------------
+ */
 
 static long
 getpnum(LINK)
@@ -993,6 +1113,12 @@ getpnum(LINK)
     return Result;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * findpin --
+ *---------------------------------------------------------------------
+ */
+
 static long
 findpin(i, LINK)
     long i;
@@ -1000,6 +1126,12 @@ findpin(i, LINK)
 {
     return ((long)LINK->LINK->gpins[i - 1]->temp);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * findvar --
+ *---------------------------------------------------------------------
+ */
 
 static long
 findvar(i, LINK)
@@ -1013,6 +1145,12 @@ findvar(i, LINK)
 	LINK->LINK->numvar = i + 1;
     return Result;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * checkcomment --
+ *---------------------------------------------------------------------
+ */
 
 static void
 checkcomment(LINK)
@@ -1039,6 +1177,12 @@ checkcomment(LINK)
 
 
 /* Parse a GDL definition into a tree */
+
+/*
+ *---------------------------------------------------------------------
+ * parseterm --
+ *---------------------------------------------------------------------
+ */
 
 static instrrec *
 parseterm(LINK)
@@ -1473,6 +1617,12 @@ parseterm(LINK)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * getpindata --
+ *---------------------------------------------------------------------
+ */
+
 /* Find out which pins are inputs and which are outputs */
 static void
 getpindata(pindata, numpins, proc, LINK)
@@ -1563,6 +1713,12 @@ getpindata(pindata, numpins, proc, LINK)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * setbytes --
+ *---------------------------------------------------------------------
+ */
+
 static long
 setbytes(bits, LINK)
     long bits;
@@ -1576,6 +1732,12 @@ struct LOC_parsegates
 {
     struct LOC_compilepage *LINK;
 };
+
+/*
+ *---------------------------------------------------------------------
+ * subupdate --
+ *---------------------------------------------------------------------
+ */
 
 static void
 subupdate(g1, LINK)
@@ -1608,6 +1770,12 @@ subupdate(g1, LINK)
 	ports[i - 1]->temp = (na_long)(-i);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * parsegates --
+ *---------------------------------------------------------------------
+ */
 
 static void
 parsegates(LINK)
@@ -1881,6 +2049,12 @@ parsegates(LINK)
 
 /* Simplify a procedure tree */
 
+/*
+ *---------------------------------------------------------------------
+ * checkconn --
+ *---------------------------------------------------------------------
+ */
+
 static boolean
 checkconn(ip, LINK)
     instrrec *ip;
@@ -1924,6 +2098,12 @@ checkconn(ip, LINK)
     return Result;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * cmptrees --
+ *---------------------------------------------------------------------
+ */
+
 static boolean
 cmptrees(ip1, ip2, LINK)
     instrrec *ip1, *ip2;
@@ -1951,6 +2131,12 @@ cmptrees(ip1, ip2, LINK)
 	return true;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * treecontains --
+ *---------------------------------------------------------------------
+ */
+
 static boolean
 treecontains(ip1, ip2, LINK)
     instrrec *ip1, *ip2;
@@ -1964,6 +2150,12 @@ treecontains(ip1, ip2, LINK)
 		treecontains(ip1->arg2, ip2, LINK) ||
 		treecontains(ip1->arg3, ip2, LINK));
 }
+
+/*
+ *---------------------------------------------------------------------
+ * treerefers --
+ *---------------------------------------------------------------------
+ */
 
 static boolean
 treerefers(ip, num, LINK)
@@ -2018,6 +2210,12 @@ $end$*/
     return Result;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * cyclicdefn --
+ *---------------------------------------------------------------------
+ */
+
 static boolean
 cyclicdefn(ip, num, inside, LINK)
     instrrec *ip;
@@ -2061,6 +2259,12 @@ cyclicdefn(ip, num, inside, LINK)
     return Result;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * swapinstrs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 swapinstrs(ip1, ip2, LINK)
     instrrec **ip1, **ip2;
@@ -2073,6 +2277,12 @@ swapinstrs(ip1, ip2, LINK)
     *ip2 = iptemp;
     LINK->changed = true;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * makeinstr0 --
+ *---------------------------------------------------------------------
+ */
 
 static instrrec *
 makeinstr0(code, LINK)
@@ -2090,6 +2300,12 @@ makeinstr0(code, LINK)
     LINK->changed = true;
     return ip;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * makeinstr1 --
+ *---------------------------------------------------------------------
+ */
 
 static instrrec *
 makeinstr1(code, a1, LINK)
@@ -2109,6 +2325,12 @@ makeinstr1(code, a1, LINK)
     return ip;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * makeinstr2 --
+ *---------------------------------------------------------------------
+ */
+
 static instrrec *
 makeinstr2(code, a1, a2, LINK)
     instrops code;
@@ -2126,6 +2348,12 @@ makeinstr2(code, a1, a2, LINK)
     LINK->changed = true;
     return ip;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * makeinstr3 --
+ *---------------------------------------------------------------------
+ */
 
 static instrrec *
 makeinstr3(code, a1, a2, a3, LINK)
@@ -2145,6 +2373,12 @@ makeinstr3(code, a1, a2, a3, LINK)
     return ip;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * makefix0 --
+ *---------------------------------------------------------------------
+ */
+
 static instrrec *
 makefix0(arg, LINK)
     instrrec *arg;
@@ -2153,6 +2387,12 @@ makefix0(arg, LINK)
     return (makeinstr1(op_fix0, arg, LINK));
 }
 
+/*
+ *---------------------------------------------------------------------
+ * makefix1 --
+ *---------------------------------------------------------------------
+ */
+
 static instrrec *
 makefix1(arg, LINK)
     instrrec *arg;
@@ -2160,6 +2400,12 @@ makefix1(arg, LINK)
 {
     return (makeinstr1(op_fix1, arg, LINK));
 }
+
+/*
+ *---------------------------------------------------------------------
+ * copytree --
+ *---------------------------------------------------------------------
+ */
 
 static instrrec *
 copytree(ip, LINK)
@@ -2195,6 +2441,12 @@ copytree(ip, LINK)
     return Result;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * replacetree --
+ *---------------------------------------------------------------------
+ */
+
 static void
 replacetree(ip, ip2, LINK)
     instrrec **ip, *ip2;
@@ -2204,6 +2456,12 @@ replacetree(ip, ip2, LINK)
     *ip = ip2;
     LINK->changed = true;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * chgop --
+ *---------------------------------------------------------------------
+ */
 
 static void
 chgop(ip, opc, LINK)
@@ -2218,6 +2476,12 @@ chgop(ip, opc, LINK)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * killstmt --
+ *---------------------------------------------------------------------
+ */
+
 static void
 killstmt(ip, LINK)
     instrrec *ip;
@@ -2229,6 +2493,12 @@ killstmt(ip, LINK)
     disposetree(&ip->arg2, LINK);
     disposetree(&ip->arg3, LINK);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * invertable --
+ *---------------------------------------------------------------------
+ */
 
 /* Change in "goodness" if we did makenot(arg) */
 static long
@@ -2276,6 +2546,12 @@ invertable(arg, LINK)
     return Result;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * makenot --
+ *---------------------------------------------------------------------
+ */
+
 static instrrec *
 makenot(arg, LINK)
     instrrec *arg;
@@ -2313,6 +2589,12 @@ makenot(arg, LINK)
     return Result;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * exprcost --
+ *---------------------------------------------------------------------
+ */
+
 static long
 exprcost(ip, LINK)
     instrrec *ip;
@@ -2334,6 +2616,12 @@ exprcost(ip, LINK)
     }
     return Result;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * expansioncost --
+ *---------------------------------------------------------------------
+ */
 
 static long
 expansioncost(ip, LINK)
@@ -2375,6 +2663,12 @@ struct LOC_simplify
     trailrec *tbase;
 };
 
+/*
+ *---------------------------------------------------------------------
+ * chgposs2 --
+ *---------------------------------------------------------------------
+ */
+
 static void
 chgposs2(i, newposs, newstrong, LINK)
     long i;
@@ -2406,6 +2700,12 @@ chgposs2(i, newposs, newstrong, LINK)
     node->strong = newstrong;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * chgposs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 chgposs(i, newposs, LINK)
     long i;
@@ -2414,6 +2714,12 @@ chgposs(i, newposs, LINK)
 {
     chgposs2(i, newposs, LINK->LINK->things[i].strong, LINK);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * arith --
+ *---------------------------------------------------------------------
+ */
 
 static void
 arith(ip, ident, LINK)
@@ -2425,6 +2731,12 @@ arith(ip, ident, LINK)
     if ((*ip)->arg1->arg1 != NULL && (*ip)->arg2->arg1 == NULL)
 	swapinstrs(&(*ip)->arg1, &(*ip)->arg2, LINK->LINK);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * simplexpr --
+ *---------------------------------------------------------------------
+ */
 
 static void
 simplexpr(ip, nonelike, LINK)
@@ -3018,6 +3330,12 @@ struct LOC_simplstmt
     instrrec **ipbase, *ip, **ipp;
 };
 
+/*
+ *---------------------------------------------------------------------
+ * iftonumber --
+ *---------------------------------------------------------------------
+ */
+
 static long
 iftonumber(ip, LINK)
     instrrec *ip;
@@ -3061,6 +3379,12 @@ iftonumber(ip, LINK)
     }
     return Result;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * numbertoif --
+ *---------------------------------------------------------------------
+ */
 
 static instrops
 numbertoif(i, LINK)
@@ -3106,6 +3430,12 @@ numbertoif(i, LINK)
     return Result;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * untrail --
+ *---------------------------------------------------------------------
+ */
+
 static void
 untrail(tp, LINK)
     trailrec *tp;
@@ -3127,6 +3457,12 @@ untrail(tp, LINK)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * eattrail --
+ *---------------------------------------------------------------------
+ */
+
 static void
 eattrail(tb, LINK)
     trailrec **tb;
@@ -3138,6 +3474,12 @@ eattrail(tb, LINK)
     Free(*tb);
     *tb = tp;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * appendlist --
+ *---------------------------------------------------------------------
+ */
 
 /* Append list ip2 to end of list ip */
 static void
@@ -3160,6 +3502,12 @@ appendlist(ip, ip2, LINK)
     ip3->next = ip2;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * insertlist --
+ *---------------------------------------------------------------------
+ */
+
 /* Insert list ip2 at front of list ip */
 static void
 insertlist(ip, ip2, LINK)
@@ -3177,6 +3525,12 @@ insertlist(ip, ip2, LINK)
     *ip = ip2;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * cleanpineq --
+ *---------------------------------------------------------------------
+ */
+
 static void
 cleanpineq(ip, ival, LINK)
     instrrec *ip;
@@ -3190,6 +3544,12 @@ cleanpineq(ip, ival, LINK)
 	ip = ip->next;
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * builddefvusev --
+ *---------------------------------------------------------------------
+ */
 
 static void
 builddefvusev(ip, defv, usev, LINK)
@@ -3222,6 +3582,12 @@ builddefvusev(ip, defv, usev, LINK)
 	    break;
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * checkdefvusev --
+ *---------------------------------------------------------------------
+ */
 
 static void
 checkdefvusev(ip, defv, usev, good, LINK)
@@ -3257,6 +3623,12 @@ checkdefvusev(ip, defv, usev, good, LINK)
 	    break;
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * trymoveif --
+ *---------------------------------------------------------------------
+ */
 
 /*try to combine two "if x"'s into one*/
 static void
@@ -3350,6 +3722,12 @@ trymoveif(LINK)
     /*move later one earlier*/
 }
 
+/*
+ *---------------------------------------------------------------------
+ * tryfactorif --
+ *---------------------------------------------------------------------
+ */
+
 /*try to factor common statements out of "if" and "else" branches*/
 static void
 tryfactorif(LINK)
@@ -3375,6 +3753,12 @@ tryfactorif(LINK)
     killstmt(ip2, LINK->LINK->LINK);
     killstmt(ip3, LINK->LINK->LINK);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * simplstmt --
+ *---------------------------------------------------------------------
+ */
 
 static void
 simplstmt(ipbase_, LINK)
@@ -3854,6 +4238,12 @@ simplstmt(ipbase_, LINK)
     /*both parts*/
 }
 
+/*
+ *---------------------------------------------------------------------
+ * simplify --
+ *---------------------------------------------------------------------
+ */
+
 static void
 simplify(ipbase, LINK)
     instrrec **ipbase;
@@ -3872,6 +4262,12 @@ simplify(ipbase, LINK)
     simplstmt(ipbase, &V);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * scan --
+ *---------------------------------------------------------------------
+ */
 
 /* Scan to find usage of variables and nodes */
 static void
@@ -3960,6 +4356,12 @@ scan(ip, scanlevel, LINK)
 
 
 /* Assign optimal variable names; also assign internal node numbers */
+/*
+ *---------------------------------------------------------------------
+ * assignvars --
+ *---------------------------------------------------------------------
+ */
+
 /* Concentrates most often-used variables in the faster A through P */
 static void
 assignvars(LINK)
@@ -4019,6 +4421,12 @@ assignvars(LINK)
 
 /* Clean up node and variable numbers */
 
+/*
+ *---------------------------------------------------------------------
+ * clean --
+ *---------------------------------------------------------------------
+ */
+
 static void
 clean(ip, LINK)
     instrrec *ip;
@@ -4067,6 +4475,12 @@ struct LOC_codegen
     uchar *proc;
 };
 
+/*
+ *---------------------------------------------------------------------
+ * store --
+ *---------------------------------------------------------------------
+ */
+
 static void
 store(b, LINK)
     long b;
@@ -4076,6 +4490,12 @@ store(b, LINK)
     if (LINK->genflag)
 	LINK->proc[LINK->LINK->pc - 1] = (char)b;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * storepnum --
+ *---------------------------------------------------------------------
+ */
 
 static void
 storepnum(i, twobytes, LINK)
@@ -4093,6 +4513,12 @@ storepnum(i, twobytes, LINK)
     if (twobytes)
 	store(32L, LINK);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * genlist --
+ *---------------------------------------------------------------------
+ */
 
 static void
 genlist(ip, LINK)
@@ -4366,6 +4792,12 @@ genlist(ip, LINK)
 
 /* Generate a GDL definition from a tree */
 
+/*
+ *---------------------------------------------------------------------
+ * codegen --
+ *---------------------------------------------------------------------
+ */
+
 static void
 codegen(genflag_, LINK)
     boolean genflag_;
@@ -4401,6 +4833,12 @@ codegen(genflag_, LINK)
     /*  store(34);  {*/
 } /*codegen*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * writestats --
+ *---------------------------------------------------------------------
+ */
 
 static void
 writestats(f, pref, LINK)
@@ -4456,6 +4894,12 @@ writestats(f, pref, LINK)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * dodump --
+ *---------------------------------------------------------------------
+ */
+
 static void
 dodump(LINK)
     struct LOC_compilepage *LINK;
@@ -4490,6 +4934,12 @@ dodump(LINK)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * dowritefile --
+ *---------------------------------------------------------------------
+ */
+
 static void
 dowritefile(fn_, LINK)
     char *fn_;
@@ -4521,6 +4971,12 @@ dowritefile(fn_, LINK)
 	fclose(f);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * showstats --
+ *---------------------------------------------------------------------
+ */
 
 static void
 showstats(LINK)
@@ -4556,6 +5012,12 @@ showstats(LINK)
 /* The following procedure compiles a page into a single gate definition.
    It works by converting each GDL procedure into tree form, combining the
    trees, simplifying, then converting the resulting tree back into GDL. */
+
+/*
+ *---------------------------------------------------------------------
+ * compilepage --
+ *---------------------------------------------------------------------
+ */
 
 static void
 compilepage(hdef_)
@@ -5067,6 +5529,12 @@ compilepage(hdef_)
 
 /* Make sure hdef's compiled information is up-to-date */
 
+/*
+ *---------------------------------------------------------------------
+ * updatehdef --
+ *---------------------------------------------------------------------
+ */
+
 static void
 updatehdef(hdef)
     hdefrec *hdef;
@@ -5194,6 +5662,12 @@ updatehdef(hdef)
 
 /* Reallocate if necessary a gate's ports, internal nodes, and internal variables */
 
+/*
+ *---------------------------------------------------------------------
+ * instname --
+ *---------------------------------------------------------------------
+ */
+
 static char *
 instname(Result, g)
     char *Result;
@@ -5210,6 +5684,12 @@ instname(Result, g)
 	return strcpy(Result, g->attr[i - 1].c);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * reallocgate --
+ *---------------------------------------------------------------------
+ */
 
 static void
 reallocgate(g, clearit)
@@ -5307,6 +5787,12 @@ struct LOC_reconnectgate
     long lastwest;
 };
 
+/*
+ *---------------------------------------------------------------------
+ * check --
+ *---------------------------------------------------------------------
+ */
+
 static void
 check(dir, conn, port, LINK)
     char *dir;
@@ -5335,6 +5821,12 @@ check(dir, conn, port, LINK)
 
 
 /* Reconnect a gate's ports to its pins */
+
+/*
+ *---------------------------------------------------------------------
+ * reconnectgate --
+ *---------------------------------------------------------------------
+ */
 
 static void
 reconnectgate(g_)
@@ -5367,6 +5859,12 @@ reconnectgate(g_)
 
 
 /* Make sure an instance gate is up-to-date */
+
+/*
+ *---------------------------------------------------------------------
+ * updateinstance --
+ *---------------------------------------------------------------------
+ */
 
 static void
 updateinstance(g)
@@ -5446,6 +5944,12 @@ updateinstance(g)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * initcolors_h --
+ *---------------------------------------------------------------------
+ */
+
 static void
 initcolors_h()
 {
@@ -5463,6 +5967,12 @@ initcolors_h()
 
 #define nummap "0.,+123-456*789/E()^"
 
+
+/*
+ *---------------------------------------------------------------------
+ * showinstpins --
+ *---------------------------------------------------------------------
+ */
 
 static void
 showinstpins(g)
@@ -5500,6 +6010,12 @@ showinstpins(g)
 
 #undef nummap
 
+
+/*
+ *---------------------------------------------------------------------
+ * Log_16_inst --
+ *---------------------------------------------------------------------
+ */
 
 void
 Log_16_inst(act)
@@ -5797,6 +6313,12 @@ Log_16_inst(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Log_dig_inst --
+ *---------------------------------------------------------------------
+ */
+
 void
 Log_dig_inst(act)
     log_16_action *act;
@@ -5804,6 +6326,12 @@ Log_dig_inst(act)
     Log_16_inst(act);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Log_16_digh --
+ *---------------------------------------------------------------------
+ */
 
 void
 Log_16_digh(act)

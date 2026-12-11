@@ -66,6 +66,12 @@ GR_CURRENT grCurrent;
 static int show_all_mylib_calls, show_all_X_calls, show_flushes, show_pen_calls,
 	show_key_calls, sync_all_calls;
 
+/*
+ *---------------------------------------------------------------------
+ * init_debug_flags --
+ *---------------------------------------------------------------------
+ */
+
 static void
 init_debug_flags()
 {
@@ -138,6 +144,12 @@ static struct timezone tzp;
 
 static char *timername;
 
+/*
+ *---------------------------------------------------------------------
+ * starttimer --
+ *---------------------------------------------------------------------
+ */
+
 void
 starttimer(name)
     char *name;
@@ -146,6 +158,12 @@ starttimer(name)
 
     gettimeofday(&first, &tzp);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * stoptimer --
+ *---------------------------------------------------------------------
+ */
 
 void
 stoptimer()
@@ -371,6 +389,12 @@ static XSizeHints WinSizeHints = {
 
 static char *progname = "mylib";
 
+/*
+ *---------------------------------------------------------------------
+ * GeneralTransform --
+ *---------------------------------------------------------------------
+ */
+
 void
 GeneralTransform(x, y)
     int *x, *y;
@@ -383,6 +407,12 @@ GeneralTransform(x, y)
     *x = newx;
     *y = newy;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * DeltaTransform --
+ *---------------------------------------------------------------------
+ */
 
 void
 DeltaTransform(x, y)
@@ -397,6 +427,12 @@ DeltaTransform(x, y)
     *y = newy;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * LimitedTransform --
+ *---------------------------------------------------------------------
+ */
+
 void
 LimitedTransform(x, y)
     int *x, *y;
@@ -409,6 +445,12 @@ LimitedTransform(x, y)
     *x = newx;
     *y = newy;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * GeneralUnTransform --
+ *---------------------------------------------------------------------
+ */
 
 void
 GeneralUnTransform(x, y)
@@ -427,6 +469,12 @@ GeneralUnTransform(x, y)
     *y = newy;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_cache --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_cache(newstate)
     int newstate;
@@ -438,6 +486,12 @@ m_cache(newstate)
     }
     nocache = !newstate;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_choosecolors --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_choosecolors(colorset)
@@ -469,6 +523,12 @@ m_choosecolors(colorset)
 static int ScrDepth;
 int red_size, green_size, blue_size, red_shift, green_shift, blue_shift;
 int red_mask, green_mask, blue_mask;
+
+/*
+ *---------------------------------------------------------------------
+ * DisplayInitialize --
+ *---------------------------------------------------------------------
+ */
 
 void
 DisplayInitialize()
@@ -927,6 +987,12 @@ DisplayInitialize()
 #define wol_down_arrow "\n"
 #define wol_up_arrow "\037"
 
+/*
+ *---------------------------------------------------------------------
+ * mapkey --
+ *---------------------------------------------------------------------
+ */
+
 void
 mapkey()
 {
@@ -958,6 +1024,12 @@ mapkey()
     XRebindKeysym(m_display, XK_KP_BackTab, NULL, 0, (unsigned char *)"", 0);
 #endif
 }
+
+/*
+ *---------------------------------------------------------------------
+ * WindowInitialize --
+ *---------------------------------------------------------------------
+ */
 
 void
 WindowInitialize()
@@ -1306,6 +1378,12 @@ static unsigned char black_dashed[LINESTIPPLELENGTH] = { 1, 7, 1, 7 };
 
 static unsigned char *default_linestyle[ColorsInSet];
 
+/*
+ *---------------------------------------------------------------------
+ * FigureOutBWLine --
+ *---------------------------------------------------------------------
+ */
+
 static unsigned char *
 FigureOutBWLine(r, g, b)
     int r, g, b;
@@ -1325,6 +1403,12 @@ FigureOutBWLine(r, g, b)
 	return NULL;
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * do_init_screen --
+ *---------------------------------------------------------------------
+ */
 
 static void
 do_init_screen(full)
@@ -1503,6 +1587,12 @@ do_init_screen(full)
 /* Added X display name support.  WES 7/17/91 */
 
 
+/*
+ *---------------------------------------------------------------------
+ * m_set_display_name --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_set_display_name(display_name)
     char *display_name;
@@ -1515,6 +1605,12 @@ m_set_display_name(display_name)
 	strcpy(m_display_name, display_name);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_init_screen --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_init_screen()
 {
@@ -1522,6 +1618,12 @@ m_init_screen()
 
     do_init_screen(0);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_init_graphics --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_init_graphics()
@@ -1538,12 +1640,24 @@ m_init_graphics()
 #endif
 
 
+/*
+ *---------------------------------------------------------------------
+ * m_init_graphics_nopen --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_init_graphics_nopen()
 {
     Mfprintf(stderr, "m_init_graphics_nopen()\n");
     do_init_screen(1);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_init_dzg --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_init_dzg()
@@ -1554,6 +1668,12 @@ m_init_dzg()
     flip = 0;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_init_colors --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_init_colors()
 {
@@ -1562,12 +1682,24 @@ m_init_colors()
     m_choosecolors(0);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_init_pen --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_init_pen(hpib_address)
     int hpib_address;
 {
     Mfprintf(stderr, "m_init_pen(%d)\n", hpib_address);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_version --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_version(version)
@@ -1579,6 +1711,12 @@ m_version(version)
 	fprintf(stderr, "Mylib:  m_version(%d) not supported\n", version);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_curversion --
+ *---------------------------------------------------------------------
+ */
+
 long
 m_curversion()
 {
@@ -1586,6 +1724,12 @@ m_curversion()
 
     return (0);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_modern --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_modern(flag)
@@ -1609,6 +1753,12 @@ m_modern(flag)
 static XPoint pointbuf[16][BUF_SIZE];
 static int pointbuf_size[16];
 
+/*
+ *---------------------------------------------------------------------
+ * buffer_point --
+ *---------------------------------------------------------------------
+ */
+
 static void
 buffer_point(color, x, y)
     int color, x, y;
@@ -1623,6 +1773,12 @@ buffer_point(color, x, y)
     }
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * flush_points --
+ *---------------------------------------------------------------------
+ */
 
 static void
 flush_points()
@@ -1643,6 +1799,12 @@ flush_points()
 static XSegment linebuf[16][BUF_SIZE];
 static int linebuf_size[16];
 
+/*
+ *---------------------------------------------------------------------
+ * buffer_line --
+ *---------------------------------------------------------------------
+ */
+
 static void
 buffer_line(color, x1, y1, x2, y2)
     int color, x1, y1, x2, y2;
@@ -1658,6 +1820,12 @@ buffer_line(color, x1, y1, x2, y2)
     }
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * flush_lines --
+ *---------------------------------------------------------------------
+ */
 
 static void
 flush_lines()
@@ -1679,6 +1847,12 @@ flush_lines()
 static XRectangle rectbuf[16][BUF_SIZE];
 static int rectbuf_size[16];
 
+/*
+ *---------------------------------------------------------------------
+ * buffer_rect --
+ *---------------------------------------------------------------------
+ */
+
 static void
 buffer_rect(color, x, y, width, height)
     int color, x, y, width, height;
@@ -1695,6 +1869,12 @@ buffer_rect(color, x, y, width, height)
     }
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * flush_rects --
+ *---------------------------------------------------------------------
+ */
 
 static void
 flush_rects()
@@ -1716,6 +1896,12 @@ flush_rects()
 static XRectangle fillrectbuf[16][BUF_SIZE];
 static int fillrectbuf_size[16];
 
+/*
+ *---------------------------------------------------------------------
+ * buffer_fillrect --
+ *---------------------------------------------------------------------
+ */
+
 static void
 buffer_fillrect(color, x, y, width, height)
     int color, x, y, width, height;
@@ -1732,6 +1918,12 @@ buffer_fillrect(color, x, y, width, height)
     }
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * flush_fillrects --
+ *---------------------------------------------------------------------
+ */
 
 static void
 flush_fillrects()
@@ -1750,6 +1942,12 @@ flush_fillrects()
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * flush_buffers --
+ *---------------------------------------------------------------------
+ */
+
 static void
 flush_buffers()
 {
@@ -1763,6 +1961,12 @@ flush_buffers()
 /*                                                                           */
 /*****************************************************************************/
 
+
+/*
+ *---------------------------------------------------------------------
+ * m_clear --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_clear()
@@ -1781,6 +1985,12 @@ m_clear()
 	XFlush(m_display);
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_clearwindow --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_clearwindow(from, lines)
@@ -1801,6 +2011,12 @@ m_clearwindow(from, lines)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_vsync --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_vsync()
 {
@@ -1808,6 +2024,12 @@ m_vsync()
 }
 
 int m_clip_x1, m_clip_y1, m_clip_x2, m_clip_y2;
+
+/*
+ *---------------------------------------------------------------------
+ * m_clip --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_clip(x1, y1, x2, y2)
@@ -1866,6 +2088,12 @@ m_clip(x1, y1, x2, y2)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_noclip --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_noclip()
 {
@@ -1903,6 +2131,12 @@ m_noclip()
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_transform --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_transform(xx, yx, xy, yy, d, ax, ay)
     int xx, yx, xy, yy, d, ax, ay;
@@ -1922,6 +2156,12 @@ m_transform(xx, yx, xy, yy, d, ax, ay)
     trans_addy = ay;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_notransform --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_notransform()
 {
@@ -1931,6 +2171,12 @@ m_notransform()
     trans = 0;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_upside_down --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_upside_down()
 {
@@ -1939,6 +2185,12 @@ m_upside_down()
     flip = 0;
     trans = 0;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_rotscale --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_rotscale(rot, scale, ax, ay)
@@ -1955,6 +2207,12 @@ m_rotscale(rot, scale, ax, ay)
     m_transform(c, -s, -s, -c, 256, ax, m_down - ay);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_rotscaled --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_rotscaled(rot, scale, ax, ay)
     double rot, scale;
@@ -1968,6 +2226,12 @@ m_rotscaled(rot, scale, ax, ay)
 static int cursor_is_on = 0;
 static int curcursor = 1000000;
 static int cursx, cursy;
+
+/*
+ *---------------------------------------------------------------------
+ * turncursoroff --
+ *---------------------------------------------------------------------
+ */
 
 static void
 turncursoroff()
@@ -1989,6 +2253,12 @@ turncursoroff()
 	}
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * turncursoron --
+ *---------------------------------------------------------------------
+ */
 
 static void
 turncursoron()
@@ -2021,6 +2291,12 @@ turncursoron()
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_nocursor --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_nocursor()
 {
@@ -2037,6 +2313,12 @@ m_nocursor()
 }
 
 static m_tablet_info mouse;
+
+/*
+ *---------------------------------------------------------------------
+ * m_cursor --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_cursor(x, y)
@@ -2093,6 +2375,12 @@ static struct
     { XC_gobbler, m_yellow },
 };
 
+/*
+ *---------------------------------------------------------------------
+ * m_choosecursor --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_choosecursor(n)
     int n;
@@ -2133,6 +2421,12 @@ m_choosecursor(n)
 	XFlush(m_display);
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_colormode --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_colormode(c)
@@ -2278,6 +2572,12 @@ m_colormode(c)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_color --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_color(newcolor)
     int newcolor;
@@ -2297,6 +2597,12 @@ m_color(newcolor)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_curcolor --
+ *---------------------------------------------------------------------
+ */
+
 long
 m_curcolor()
 {
@@ -2305,6 +2611,12 @@ m_curcolor()
     return (currentcolor);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_curcolormode --
+ *---------------------------------------------------------------------
+ */
+
 long
 m_curcolormode()
 {
@@ -2312,6 +2624,12 @@ m_curcolormode()
 
     return (currentmode);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_setcolor --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_setcolor(c, r, g, b)
@@ -2408,6 +2726,12 @@ m_setcolor(c, r, g, b)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * m_seecolor --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_seecolor(c, r, g, b)
     int c, *r, *g, *b;
@@ -2423,6 +2747,12 @@ m_seecolor(c, r, g, b)
     else
 	*r = *g = *b = 0;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_setcolors --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_setcolors(r, g, b)
@@ -2522,6 +2852,12 @@ m_setcolors(r, g, b)
 #endif /* HIRES */
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_seecolors --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_seecolors(r, g, b)
     m_colorarray r, g, b;
@@ -2537,6 +2873,12 @@ m_seecolors(r, g, b)
 	b[i + 1] = m_colors[ColorSets][i].blue / 4369;
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_vsetcolors --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_vsetcolors(first, num, r, g, b)
@@ -2644,6 +2986,12 @@ m_vsetcolors(first, num, r, g, b)
 #endif /* HIRES */
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_vseecolors --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_vseecolors(first, num, r, g, b)
     int first, num;
@@ -2667,6 +3015,12 @@ static int linestyles[16] = {
 };
 static int currentlinestyle = 0;
 static int linewidth = 0;
+
+/*
+ *---------------------------------------------------------------------
+ * m_linestyle --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_linestyle(s)
@@ -2795,6 +3149,12 @@ m_linestyle(s)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_nolinestyle --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_nolinestyle()
 {
@@ -2832,6 +3192,12 @@ m_nolinestyle()
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_curlinestyle --
+ *---------------------------------------------------------------------
+ */
+
 long
 m_curlinestyle()
 {
@@ -2839,6 +3205,12 @@ m_curlinestyle()
 
     return (currentlinestyle);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_setlinestyle --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_setlinestyle(s, mask)
@@ -2862,6 +3234,12 @@ m_setlinestyle(s, mask)
 		s);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_seelinestyle --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_seelinestyle(s, mask)
     int s, *mask;
@@ -2870,6 +3248,12 @@ m_seelinestyle(s, mask)
 
     *mask = linestyles[s];
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_linewidth --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_linewidth(w)
@@ -2946,6 +3330,12 @@ m_linewidth(w)
 	}
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_nolinewidth --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_nolinewidth()
@@ -3032,6 +3422,12 @@ m_nolinewidth()
 
 static int curx = 0, cury = 0;
 
+/*
+ *---------------------------------------------------------------------
+ * m_move --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_move(x, y)
     int x, y;
@@ -3044,6 +3440,12 @@ m_move(x, y)
     cury = y;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_moverel --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_moverel(dx, dy)
     int dx, dy;
@@ -3055,6 +3457,12 @@ m_moverel(dx, dy)
     curx += dx;
     cury += dy;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * hitdet_line --
+ *---------------------------------------------------------------------
+ */
 
 int
 hitdet_line(x1, y1, x2, y2)
@@ -3122,6 +3530,12 @@ hitdet_line(x1, y1, x2, y2)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_draw --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_draw(x, y)
     int x, y;
@@ -3163,6 +3577,12 @@ m_draw(x, y)
 	XFlush(m_display);
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_drawrel --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_drawrel(dx, dy)
@@ -3207,6 +3627,12 @@ m_drawrel(dx, dy)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_move2 --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_move2(x, y)
     int x, y;
@@ -3219,6 +3645,12 @@ m_move2(x, y)
     cury = y;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_moverel2 --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_moverel2(dx, dy)
     int dx, dy;
@@ -3230,6 +3662,12 @@ m_moverel2(dx, dy)
     curx += dx;
     cury += dy;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_seeposn --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_seeposn(x, y)
@@ -3247,6 +3685,12 @@ m_seeposn(x, y)
     *x = curx;
     *y = cury;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_drawline --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_drawline(x1, y1, x2, y2)
@@ -3292,6 +3736,12 @@ m_drawline(x1, y1, x2, y2)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * hitdet_drawrect --
+ *---------------------------------------------------------------------
+ */
+
 int
 hitdet_drawrect(x1, y1, x2, y2)
     int x1, y1, x2, y2;
@@ -3308,6 +3758,12 @@ hitdet_drawrect(x1, y1, x2, y2)
 	return 1;
     return 0;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_drawrect --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_drawrect(x1, y1, x2, y2)
@@ -3371,6 +3827,12 @@ m_drawrect(x1, y1, x2, y2)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * hitdet_fillrect --
+ *---------------------------------------------------------------------
+ */
+
 int
 hitdet_fillrect(x1, y1, x2, y2)
     int x1, y1, x2, y2;
@@ -3380,6 +3842,12 @@ hitdet_fillrect(x1, y1, x2, y2)
 	    (y1 >= m_clip_y1 || y2 >= m_clip_y1) &&
 	    (y1 <= m_clip_y2 || y2 <= m_clip_y2));
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_fillrect --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_fillrect(x1, y1, x2, y2)
@@ -3444,6 +3912,12 @@ m_fillrect(x1, y1, x2, y2)
     }
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * m_grid --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_grid(x1, y1, x2, y2, dx, dy, ax, ay)
@@ -3651,6 +4125,12 @@ m_grid(x1, y1, x2, y2, dx, dy, ax, ay)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * hitdet_point --
+ *---------------------------------------------------------------------
+ */
+
 int
 hitdet_point(x, y)
     int x, y;
@@ -3658,6 +4138,12 @@ hitdet_point(x, y)
     return (x >= m_clip_x1 && x <= m_clip_x2 && y >= m_clip_y1 &&
 	    y <= m_clip_y2);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_drawpoint --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_drawpoint(x, y)
@@ -3696,6 +4182,12 @@ m_drawpoint(x, y)
 	XFlush(m_display);
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * hitdet_ellipse --
+ *---------------------------------------------------------------------
+ */
 
 int
 hitdet_ellipse(x, y, rx, ry, filled)
@@ -3796,6 +4288,12 @@ hitdet_ellipse(x, y, rx, ry, filled)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_circle --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_circle(x, y, r)
     int x, y, r;
@@ -3831,6 +4329,12 @@ m_circle(x, y, r)
 	XFlush(m_display);
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_ellipse --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_ellipse(x, y, rx, ry, c)
@@ -3879,6 +4383,12 @@ m_ellipse(x, y, rx, ry, c)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_ellipse2 --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_ellipse2(x, y, rx, ry, c1, c2)
     int x, y, rx, ry, c1, c2;
@@ -3926,6 +4436,12 @@ m_ellipse2(x, y, rx, ry, c1, c2)
 	XFlush(m_display);
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_drawarc --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_drawarc(x, y, rx, ry, theta1, theta2, rotate, chord)
@@ -4116,6 +4632,12 @@ m_drawarc(x, y, rx, ry, theta1, theta2, rotate, chord)
 
 typedef long pts[506];
 
+/*
+ *---------------------------------------------------------------------
+ * m_fillarc --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_fillarc(x, y, rx, ry, theta1, theta2, rotate, chord)
     long x, y, rx, ry;
@@ -4220,6 +4742,12 @@ m_fillarc(x, y, rx, ry, theta1, theta2, rotate, chord)
 #endif
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_roundrect --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_roundrect(x1, y1, x2, y2, rx, ry, c)
     int x1, y1, x2, y2, rx, ry, c;
@@ -4275,6 +4803,12 @@ m_roundrect(x1, y1, x2, y2, rx, ry, c)
 	XFlush(m_display);
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_roundrect2 --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_roundrect2(x1, y1, x2, y2, rx, ry, c1, c2)
@@ -4335,6 +4869,12 @@ static XPoint bezbuf[2048];
 static int bezbufp;
 static int bezthresh;
 
+/*
+ *---------------------------------------------------------------------
+ * hitdet_bezier --
+ *---------------------------------------------------------------------
+ */
+
 int
 hitdet_bezier(x1, y1, x2, y2, x3, y3, x4, y4)
     int x1, y1, x2, y2, x3, y3, x4, y4;
@@ -4387,6 +4927,12 @@ hitdet_bezier(x1, y1, x2, y2, x3, y3, x4, y4)
 			  (y4 + y3) >> 1, x4, y4));
 }
 
+/*
+ *---------------------------------------------------------------------
+ * dobezier --
+ *---------------------------------------------------------------------
+ */
+
 void
 dobezier(x1, y1, x2, y2, x3, y3, x4, y4, fx, fy)
     int x1, y1, x2, y2, x3, y3, x4, y4, fx, fy;
@@ -4415,6 +4961,12 @@ dobezier(x1, y1, x2, y2, x3, y3, x4, y4, fx, fy)
 		 y4, fx, fy);
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_bezier --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_bezier(x1, y1, x2, y2, x3, y3, x4, y4)
@@ -4458,6 +5010,12 @@ m_bezier(x1, y1, x2, y2, x3, y3, x4, y4)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_bezier2 --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_bezier2(x1, y1, x2, y2, x3, y3, x4, y4, thresh)
     int x1, y1, x2, y2, x3, y3, x4, y4, thresh;
@@ -4500,6 +5058,12 @@ m_bezier2(x1, y1, x2, y2, x3, y3, x4, y4, thresh)
 	XFlush(m_display);
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_cbezier --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_cbezier(x1, y1, x2, y2, x3, y3, x4, y4, thresh)
@@ -4564,6 +5128,12 @@ struct LOC_polycurve
     int meef;
 };
 
+/*
+ *---------------------------------------------------------------------
+ * polycurve_doit --
+ *---------------------------------------------------------------------
+ */
+
 static void
 polycurve_doit(x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5, LINK_polycurve)
     long x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5;
@@ -4601,6 +5171,12 @@ polycurve_doit(x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5, LINK_polycurve)
 		   LINK_polycurve);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_polycurve --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_polycurve(x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5)
     double x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5;
@@ -4617,6 +5193,12 @@ m_polycurve(x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5)
 		   (long)floor(SCALE * x5 + 0.5), (long)floor(SCALE * y5 + 0.5),
 		   &V_polycurve);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * hitdet_drawpoly --
+ *---------------------------------------------------------------------
+ */
 
 int
 hitdet_drawpoly(n, points)
@@ -4637,6 +5219,12 @@ hitdet_drawpoly(n, points)
     }
     return 0;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_drawpoly --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_drawpoly(n, x, y)
@@ -4701,6 +5289,12 @@ m_drawpoly(n, x, y)
    entirely outside polygon.  Thus, we can simply check if any one point
    in the rectangle is in the polygon. */
 
+/*
+ *---------------------------------------------------------------------
+ * hitdet_fillpoly --
+ *---------------------------------------------------------------------
+ */
+
 int
 hitdet_fillpoly(n, points)
     int n;
@@ -4730,7 +5324,11 @@ hitdet_fillpoly(n, points)
     return (count & 1);
 }
 
+/* The #else version below is not compiled.  clang-format cannot follow
+   it, so formatting is turned off there. */
+/* clang-format off */
 #else
+
 
 #define SWAPINTS(x, y) \
     {                  \
@@ -4739,145 +5337,166 @@ hitdet_fillpoly(n, points)
 	(y) = _t;      \
     }
 
-    struct hitdet_edge
-    {
-	int x1, y1, x2, y2, dir, curx;
-    };
+struct hitdet_edge
+{
+    int x1, y1, x2, y2, dir, curx;
+};
 
-    int hitdet_fillpoly_comp(e1, e2) struct hitdet_edge *e1, *e2;
+/*
+ *---------------------------------------------------------------------
+ * hitdet_fillpoly_comp --
+ *---------------------------------------------------------------------
+ */
+
+int
+hitdet_fillpoly_comp(e1, e2)
+    struct hitdet_edge *e1, *e2;
+{
+    return e1->y1 - e2->y1;
+}
+
+/*
+ *---------------------------------------------------------------------
+ * hitdet_fillpoly --
+ *---------------------------------------------------------------------
+ */
+
+int
+hitdet_fillpoly(n, x, y)
+    int n, x[], y[];
+{
+    int i, j, count, cury1, cury2, first, last;
+    struct hitdet_edge *edges, *e, tedge;
+
+    printf("\n\n\n\nhitdet_fillpoly called...\n"); /***/
+
+    /* Create edges array */
+    edges = (struct hitdet_edge *)calloc(n, sizeof(struct hitdet_edge));
+    edges[0].x2 = x[0];
+    edges[0].y2 = y[0];
+    TRNSFRM(edges[0].x2, edges[0].y2);
+    printf("edges[0] = (%d,%d)\n", edges[0].x2, edges[0].y2); /***/
+    for (i = 1, e = &edges[1]; i < n; i++, e++)
     {
-	return e1->y1 - e2->y1;
+	e->x1 = e[-1].x2;
+	e->y1 = e[-1].y2;
+	e->x2 = x[i];
+	e->y2 = y[i];
+	TRNSFRM(e->x2, e->y2);
+	printf("edges[%d] = (%d,%d)\n", i, edges[i].x2, edges[i].y2); /***/
+    }
+    edges[0].x1 = edges[n - 1].x2;
+    edges[0].y1 = edges[n - 1].y2;
+
+    /* Sort each edge so y1 <= y2 */
+    for (i = 0, e = edges; i < n; i++, e++)
+    {
+	if (e->y1 > e->y2)
+	{
+	    SWAPINTS(e->x1, e->x2);
+	    SWAPINTS(e->y1, e->y2);
+	    e->dir = -1;
+	}
+	else
+	    e->dir = 1;
+	printf("edges[%d] = (%d,%d) - (%d,%d)\n",                      /***/
+	       i, edges[i].x1, edges[i].y1, edges[i].x2, edges[i].y2); /***/
     }
 
-    int hitdet_fillpoly(n, x, y) int n, x[], y[];
+    /* Sort edges in order of increasing y1 */
+    qsort(edges, n, sizeof(struct hitdet_edge), hitdet_fillpoly_comp);
+    for (i = 0; i < n; i++)                                            /***/
+	printf("edges[%d] = (%d,%d) - (%d,%d)\n",                      /***/
+	       i, edges[i].x1, edges[i].y1, edges[i].x2, edges[i].y2); /***/
+
+    /* Initialize "active" list */
+    first = 0;
+    last = 0;
+    cury1 = edges[0].y1;
+    if (cury1 < m_clip_y1)
+	cury1 = m_clip_y1;
+    while (cury1 <= m_clip_y2)
     {
-	int i, j, count, cury1, cury2, first, last;
-	struct hitdet_edge *edges, *e, tedge;
+	/* Collect things into active list */
+	while (last < n && edges[last].y1 <= cury1)
+	    last++;
 
-	printf("\n\n\n\nhitdet_fillpoly called...\n"); /***/
-
-	/* Create edges array */
-	edges = (struct hitdet_edge *)calloc(n, sizeof(struct hitdet_edge));
-	edges[0].x2 = x[0];
-	edges[0].y2 = y[0];
-	TRNSFRM(edges[0].x2, edges[0].y2);
-	printf("edges[0] = (%d,%d)\n", edges[0].x2, edges[0].y2); /***/
-	for (i = 1, e = &edges[1]; i < n; i++, e++)
+	/* Find next y position of interest */
+	if (last < n)
 	{
-	    e->x1 = e[-1].x2;
-	    e->y1 = e[-1].y2;
-	    e->x2 = x[i];
-	    e->y2 = y[i];
-	    TRNSFRM(e->x2, e->y2);
-	    printf("edges[%d] = (%d,%d)\n", i, edges[i].x2, edges[i].y2); /***/
-	}
-	edges[0].x1 = edges[n - 1].x2;
-	edges[0].y1 = edges[n - 1].y2;
-
-	/* Sort each edge so y1 <= y2 */
-	for (i = 0, e = edges; i < n; i++, e++)
-	{
-	    if (e->y1 > e->y2)
-	    {
-		SWAPINTS(e->x1, e->x2);
-		SWAPINTS(e->y1, e->y2);
-		e->dir = -1;
-	    }
-	    else
-		e->dir = 1;
-	    printf("edges[%d] = (%d,%d) - (%d,%d)\n",                      /***/
-		   i, edges[i].x1, edges[i].y1, edges[i].x2, edges[i].y2); /***/
-	}
-
-	/* Sort edges in order of increasing y1 */
-	qsort(edges, n, sizeof(struct hitdet_edge), hitdet_fillpoly_comp);
-	for (i = 0; i < n; i++)                                            /***/
-	    printf("edges[%d] = (%d,%d) - (%d,%d)\n",                      /***/
-		   i, edges[i].x1, edges[i].y1, edges[i].x2, edges[i].y2); /***/
-
-	/* Initialize "active" list */
-	first = 0;
-	last = 0;
-	cury1 = edges[0].y1;
-	if (cury1 < m_clip_y1)
-	    cury1 = m_clip_y1;
-	while (cury1 <= m_clip_y2)
-	{
-	    /* Collect things into active list */
-	    while (last < n && edges[last].y1 <= cury1)
-		last++;
-
-	    /* Find next y position of interest */
-	    if (last < n)
-	    {
-		cury2 = edges[last].y1;
-		if (cury2 > m_clip_y2)
-		    cury2 = m_clip_y2 + 1;
-	    }
-	    else
+	    cury2 = edges[last].y1;
+	    if (cury2 > m_clip_y2)
 		cury2 = m_clip_y2 + 1;
-	    printf("cury1 = %d, cury2 = %d, first=%d, last=%d\n", /***/
-		   cury1, cury2, first, last);                    /***/
+	}
+	else
+	    cury2 = m_clip_y2 + 1;
+	printf("cury1 = %d, cury2 = %d, first=%d, last=%d\n", /***/
+	       cury1, cury2, first, last);                    /***/
 
-	    /* Compute x-coordinate of each edge at this y position */
-	    for (i = first, e = &edges[first]; i < last; i++, e++)
-	    {
-		e->curx = e->x1 +
-			  (cury2 - e->y1) * (e->x2 - e->x1) / (e->y2 - e->y1);
-	    }
-
-	    /* Sort active list on x, dropping edges if necessary */
-	    /* (Insertion sort because list is likely almost-sorted already) */
-	    for (i = first + 1; i < last; i++)
-	    {
-		e = &edges[i];
-		j = i;
-		while (j > first && (e->y2 <= cury1 || e->curx < e[-1].curx))
-		{
-		    tedge = e[0];
-		    e[0] = e[-1];
-		    e[-1] = tedge;
-		    j--, e--;
-		}
-	    }
-	    while (first < last && edges[first].y2 <= cury1)
-		first++;
-	    printf("first = %d, last = %d\n", first, last);     /***/
-	    for (i = first; i < last; i++)                      /***/
-		printf("edges[%d] = (%d,%d) - (%d,%d) at %d\n", /***/
-		       i, edges[i].x1, edges[i].y1, edges[i].x2,
-		       edges[i].y2,    /***/
-		       edges[i].curx); /***/
-
-	    /* Check if any trapezoids intersect clipping rectangle */
-	    for (i = first; i < last; i = j)
-	    {
-		j = i;
-		count = 0;
-		do
-		{
-		    count += edges[j].dir;
-		    j++;
-		} while (count != 0 && j < last);
-		if (edges[i].curx <= m_clip_x2 &&
-		    edges[j - 1].curx >= m_clip_x1)
-		{
-		    free(edges);
-		    return 1; /* Found a visible trapezoid */
-		}
-	    }
-
-	    /* Advance to next y position */
-	    cury1 = cury2;
+	/* Compute x-coordinate of each edge at this y position */
+	for (i = first, e = &edges[first]; i < last; i++, e++)
+	{
+	    e->curx =
+		    e->x1 + (cury2 - e->y1) * (e->x2 - e->x1) / (e->y2 - e->y1);
 	}
 
-	/* No trapezoids intersect */
-	free(edges);
-	return 0;
+	/* Sort active list on x, dropping edges if necessary */
+	/* (Insertion sort because list is likely almost-sorted already) */
+	for (i = first + 1; i < last; i++)
+	{
+	    e = &edges[i];
+	    j = i;
+	    while (j > first && (e->y2 <= cury1 || e->curx < e[-1].curx))
+	    {
+		tedge = e[0];
+		e[0] = e[-1];
+		e[-1] = tedge;
+		j--, e--;
+	    }
+	}
+	while (first < last && edges[first].y2 <= cury1)
+	    first++;
+	printf("first = %d, last = %d\n", first, last);                   /***/
+	for (i = first; i < last; i++)                                    /***/
+	    printf("edges[%d] = (%d,%d) - (%d,%d) at %d\n",               /***/
+		   i, edges[i].x1, edges[i].y1, edges[i].x2, edges[i].y2, /***/
+		   edges[i].curx);                                        /***/
+
+	/* Check if any trapezoids intersect clipping rectangle */
+	for (i = first; i < last; i = j)
+	{
+	    j = i;
+	    count = 0;
+	    do
+	    {
+		count += edges[j].dir;
+		j++;
+	    } while (count != 0 && j < last);
+	    if (edges[i].curx <= m_clip_x2 && edges[j - 1].curx >= m_clip_x1)
+	    {
+		free(edges);
+		return 1; /* Found a visible trapezoid */
+	    }
+	}
+
+	/* Advance to next y position */
+	cury1 = cury2;
     }
 
-#endif
+    /* No trapezoids intersect */
+    free(edges);
+    return 0;
+}
 
+    #endif
+/* clang-format on */
+
+
+/*
+ *---------------------------------------------------------------------
+ * m_fillpoly --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_fillpoly(n, x, y)
@@ -4928,6 +5547,12 @@ m_fillpoly(n, x, y)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_displaytext --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_displaytext(str)
     char *str;
@@ -4973,6 +5598,12 @@ m_displaytext(str)
 #endif
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_drawstr --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_drawstr(x, y, f, str)
     int x, y;
@@ -5014,6 +5645,12 @@ m_drawstr(x, y, f, str)
 	XFlush(m_display);
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_centerstr --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_centerstr(x, y, f, str)
@@ -5060,6 +5697,12 @@ m_centerstr(x, y, f, str)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_rightstr --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_rightstr(x, y, f, str)
     int x, y;
@@ -5104,6 +5747,12 @@ m_rightstr(x, y, f, str)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_strwidth --
+ *---------------------------------------------------------------------
+ */
+
 long
 m_strwidth(f, str) /* daveg, 10/6/89 */
 char *f, *str;
@@ -5129,6 +5778,12 @@ m_picturevar *p;
 
 /* This function raises the graphics window above the alpha window */
 
+/*
+ *---------------------------------------------------------------------
+ * m_graphics_on --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_graphics_on()
 {
@@ -5147,6 +5802,12 @@ m_graphics_on()
 
 /* This function raises the alpha window above the graphics window */
 
+/*
+ *---------------------------------------------------------------------
+ * m_alpha_on --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_alpha_on()
 {
@@ -5162,6 +5823,12 @@ m_alpha_on()
     return;
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * m_readpen --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_readpen(pen)
@@ -5271,6 +5938,12 @@ m_readpen(pen)
     mouse.near_ = pen->near_;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_trackpen --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_trackpen(pen)
     m_tablet_info *pen;
@@ -5282,6 +5955,12 @@ m_trackpen(pen)
     /*  fprintf(stderr, "m_cursor(%d, %d)   from m_trackpen\n", pen->x, pen->y);  */
     m_cursor(pen->x, pen->y);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_trackpen2 --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_trackpen2(pen)
@@ -5443,6 +6122,12 @@ m_trackpen2(pen)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * m_waitpen --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_waitpen(pen)
     m_tablet_info *pen;
@@ -5474,6 +6159,12 @@ m_waitpen(pen)
     m_trackpen(pen);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * m_pollkbd --
+ *---------------------------------------------------------------------
+ */
 
 boolean
 m_pollkbd()
@@ -5559,6 +6250,12 @@ m_pollkbd()
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * m_inkey --
+ *---------------------------------------------------------------------
+ */
+
 uchar
 m_inkey()
 {
@@ -5612,6 +6309,12 @@ m_inkey()
 	}
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_inkeyn --
+ *---------------------------------------------------------------------
+ */
 
 uchar
 m_inkeyn()
@@ -5668,6 +6371,12 @@ m_inkeyn()
 	}
     }
 }
+
+/*
+ *---------------------------------------------------------------------
+ * m_testkey --
+ *---------------------------------------------------------------------
+ */
 
 uchar
 m_testkey()
@@ -5730,6 +6439,12 @@ m_testkey()
 #define popupw 110
 #define popuph 70
 
+
+/*
+ *---------------------------------------------------------------------
+ * m_yes_or_no --
+ *---------------------------------------------------------------------
+ */
 
 boolean
 m_yes_or_no(prompt)
@@ -5961,6 +6676,12 @@ m_yes_or_no(prompt)
 /* The following added by daveg, 10/6/89 */
 
 
+/*
+ *---------------------------------------------------------------------
+ * m_makechar --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_makechar(cp, a, b, c, d, e, f)
     void **cp;
@@ -5969,6 +6690,12 @@ m_makechar(cp, a, b, c, d, e, f)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * m_changechar --
+ *---------------------------------------------------------------------
+ */
+
 void
 m_changechar(cp, a, b, c, d, e)
     void **cp;
@@ -5976,6 +6703,12 @@ m_changechar(cp, a, b, c, d, e)
 {
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * m_drawchar --
+ *---------------------------------------------------------------------
+ */
 
 void
 m_drawchar(cp)

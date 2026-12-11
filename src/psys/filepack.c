@@ -13,6 +13,12 @@
 #include <p2c/sysglobals.h>
 #endif
 
+/*
+ *---------------------------------------------------------------------
+ * fp_open_dir --
+ *---------------------------------------------------------------------
+ */
+
 void
 fp_open_dir(dirfib, dirname, dirinfo)
     fib *dirfib;
@@ -22,12 +28,24 @@ fp_open_dir(dirfib, dirname, dirinfo)
     fprintf(stderr, "FILEPACK kluge: fp_open_dir not yet supported\n");
 }
 
+/*
+ *---------------------------------------------------------------------
+ * fp_close_dir --
+ *---------------------------------------------------------------------
+ */
+
 void
 fp_close_dir(dfib)
     fib *dfib;
 {
     fprintf(stderr, "FILEPACK kluge: fp_close_dir not yet supported\n");
 }
+
+/*
+ *---------------------------------------------------------------------
+ * fp_cat_dir --
+ *---------------------------------------------------------------------
+ */
 
 void
 fp_cat_dir(dfib, numfiles, where)
@@ -38,6 +56,12 @@ fp_cat_dir(dfib, numfiles, where)
     fprintf(stderr, "FILEPACK kluge: fp_cat_dir not yet supported\n");
     *numfiles = 0;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * fp_change --
+ *---------------------------------------------------------------------
+ */
 
 void
 fp_change(filename1, filename2)
@@ -66,6 +90,12 @@ fp_change(filename1, filename2)
 	unlink(filename1);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * fp_getwd --
+ *---------------------------------------------------------------------
+ */
+
 boolean
 fp_getwd(path, rootname)
     char *path, *rootname;
@@ -73,6 +103,12 @@ fp_getwd(path, rootname)
     rootname[0] = '\0';
     getcwd(path, fidleng + 1);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * fp_remove --
+ *---------------------------------------------------------------------
+ */
 
 void
 fp_remove(filename)

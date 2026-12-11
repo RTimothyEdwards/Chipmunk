@@ -71,6 +71,12 @@ typedef struct ICStairs
 } ICStairs;
 
 
+/*
+ *---------------------------------------------------------------------
+ * Switchfill --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Switchfill(Inst, Erase)
     log_grec *Inst;
@@ -97,6 +103,12 @@ Switchfill(Inst, Erase)
     m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Limitfill --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Limitfill(Inst, Limitflag, Erase)
@@ -125,6 +137,12 @@ Limitfill(Inst, Limitflag, Erase)
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Stairmaker --
+ *---------------------------------------------------------------------
+ */
 
 static double
 Stairmaker(Inst, Ftime, First)
@@ -182,9 +200,13 @@ Stairmaker(Inst, Ftime, First)
 }
 
 
-/****************************************************************************/
-/*            Procedure To Simulate Cell In Algorithm                        */
-/****************************************************************************/
+/*
+ *---------------------------------------------------------------------
+ * Ex_Stairs --
+ *
+ * Procedure To Simulate Cell In Algorithm
+ *---------------------------------------------------------------------
+ */
 
 static void
 Ex_Stairs(act)
@@ -245,10 +267,13 @@ Ex_Stairs(act)
 } /*Ex_Stairs*/
 
 
-/****************************************************************************/
-/*          Procedure To Supply Current  Out of a Cell To Current Meters    */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Iin_Stairs --
+ *
+ * Procedure To Supply Current  Out of a Cell To Current Meters
+ *---------------------------------------------------------------------
+ */
 
 static void
 Iin_Stairs(act)
@@ -311,6 +336,12 @@ Iin_Stairs(act)
 	    break;
     }
 } /*Iin_Stairs*/
+
+/*
+ *---------------------------------------------------------------------
+ * GetCnf_Stairs --
+ *---------------------------------------------------------------------
+ */
 
 static void
 GetCnf_Stairs(NewIC)
@@ -414,9 +445,13 @@ GetCnf_Stairs(NewIC)
 }
 
 
-/****************************************************************************/
-/*                          Installation Procedure                           */
-/****************************************************************************/
+/*
+ *---------------------------------------------------------------------
+ * initlib_Stairs --
+ *
+ * Installation Procedure
+ *---------------------------------------------------------------------
+ */
 
 static void
 initlib_Stairs(act)
@@ -452,6 +487,12 @@ initlib_Stairs(act)
     act->kind->info = (void *)NewCell;
 } /*Stairs_Initlib*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * Stairscheck --
+ *---------------------------------------------------------------------
+ */
 
 static boolean
 Stairscheck(Inst, Attrnum)
@@ -518,6 +559,12 @@ Stairscheck(Inst, Attrnum)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Attr_Stairs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Attr_Stairs(act)
     Analog_32_action *act;
@@ -531,6 +578,12 @@ Attr_Stairs(act)
 	act->ok = Stairscheck(act->inst, Attrnum);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Newgate_Stairs --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Newgate_Stairs(act)
@@ -575,6 +628,12 @@ Newgate_Stairs(act)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Copygate_Stairs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Copygate_Stairs(act)
     Analog_32_action *act;
@@ -592,6 +651,12 @@ Copygate_Stairs(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Dispose_Stairs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Dispose_Stairs(act)
     Analog_32_action *act;
@@ -604,6 +669,12 @@ Dispose_Stairs(act)
     Free(StairsVar);
     AnaCapDispose(act->inst); /*7*/
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Readgate_Stairs --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Readgate_Stairs(act)
@@ -639,6 +710,12 @@ Readgate_Stairs(act)
     StairsVar->Reset_Freeze = (*STR1 == 'T' || *STR1 == 't');
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Writegate_Stairs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Writegate_Stairs(act)
     Analog_32_action *act;
@@ -663,6 +740,12 @@ Writegate_Stairs(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Reset_Stairs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Reset_Stairs(act)
     Analog_32_action *act;
@@ -686,6 +769,12 @@ Reset_Stairs(act)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Set_Stairs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Set_Stairs(act)
     Analog_32_action *act;
@@ -699,6 +788,12 @@ Set_Stairs(act)
     StairsVar->Reset_First = StairsVar->First;
     StairsVar->Reset_Freeze = act->inst->attr[N_Freeze - 1].b;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Clear_Stairs --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Clear_Stairs(act)
@@ -717,6 +812,12 @@ Clear_Stairs(act)
     StairsVar->Reset_First = true;
     StairsVar->Reset_Freeze = ICptr->ICFreeze;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * PreUpdate_Stairs --
+ *---------------------------------------------------------------------
+ */
 
 static void
 PreUpdate_Stairs(act)
@@ -738,6 +839,12 @@ PreUpdate_Stairs(act)
     StairsVar->NewLimit = (fabs(VPin1 - VPin2 - StairsVar->Videal) > 0.1);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Update_Stairs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Update_Stairs(act)
     Analog_32_action *act;
@@ -755,6 +862,12 @@ Update_Stairs(act)
     if (!inst->attr[N_Freeze - 1].b)
 	StairsVar->Timez += AnaDtlast;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Display_Stairs --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Display_Stairs(act)
@@ -797,6 +910,12 @@ Display_Stairs(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Touch_Stairs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Touch_Stairs(act)
     Analog_32_action *act;
@@ -816,6 +935,12 @@ Touch_Stairs(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Erase_Stairs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Erase_Stairs(Inst)
     log_grec *Inst;
@@ -829,6 +954,12 @@ Erase_Stairs(Inst)
     Limitfill(Inst, StairsVar->Limit, true);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Refresh_Stairs --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Refresh_Stairs(Inst)
     log_grec *Inst;
@@ -841,6 +972,12 @@ Refresh_Stairs(Inst)
     Switchfill(Inst, false);
     Limitfill(Inst, StairsVar->Limit, false);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Probe_Stairs --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Probe_Stairs(act)
@@ -893,6 +1030,12 @@ $End$*/
 /*                 Library Listing For Cell Stairs                            */
 /*=============================================================================*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * Log_stairs_initlib_32 --
+ *---------------------------------------------------------------------
+ */
 
 void
 Log_stairs_initlib_32(act)

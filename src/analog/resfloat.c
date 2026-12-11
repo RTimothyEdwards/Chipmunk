@@ -49,10 +49,13 @@ typedef struct ICResfloat
 } ICResfloat;
 
 
-/****************************************************************************/
-/*            Procedure To Simulate Cell In Algorithm                        */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Ex_Resfloat --
+ *
+ * Procedure To Simulate Cell In Algorithm
+ *---------------------------------------------------------------------
+ */
 
 static void
 Ex_Resfloat(act)
@@ -103,10 +106,13 @@ Ex_Resfloat(act)
 } /*Ex_Resfloat*/
 
 
-/****************************************************************************/
-/*          Procedure To Supply Current  Out of a Cell To Current Meters    */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Iin_Resfloat --
+ *
+ * Procedure To Supply Current  Out of a Cell To Current Meters
+ *---------------------------------------------------------------------
+ */
 
 static void
 Iin_Resfloat(act)
@@ -151,6 +157,12 @@ Iin_Resfloat(act)
 } /*Iin_Resfloat*/
 
 
+/*
+ *---------------------------------------------------------------------
+ * GetCnf_Resfloat --
+ *---------------------------------------------------------------------
+ */
+
 static void
 GetCnf_Resfloat(NewIC)
     ICResfloat *NewIC;
@@ -180,9 +192,13 @@ GetCnf_Resfloat(NewIC)
 }
 
 
-/****************************************************************************/
-/*                          Installation Procedure                           */
-/****************************************************************************/
+/*
+ *---------------------------------------------------------------------
+ * initlib_Resfloat --
+ *
+ * Installation Procedure
+ *---------------------------------------------------------------------
+ */
 
 static void
 initlib_Resfloat(act)
@@ -209,6 +225,12 @@ initlib_Resfloat(act)
     act->kind->info = (void *)NewCell;
 } /*Resfloat_Initlib*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * Resfloatcheck --
+ *---------------------------------------------------------------------
+ */
 
 static boolean
 Resfloatcheck(Inst, Attrnum)
@@ -237,6 +259,12 @@ Resfloatcheck(Inst, Attrnum)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Attr_Resfloat --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Attr_Resfloat(act)
     Analog_32_action *act;
@@ -250,6 +278,12 @@ Attr_Resfloat(act)
 	act->ok = Resfloatcheck(act->inst, Attrnum);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Newgate_Resfloat --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Newgate_Resfloat(act)
@@ -274,6 +308,12 @@ Newgate_Resfloat(act)
     inst->attr[N_Res - 1].changed = true;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Copygate_Resfloat --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Copygate_Resfloat(act)
     Analog_32_action *act;
@@ -292,6 +332,12 @@ Copygate_Resfloat(act)
     AnaCapCopy(act->inst);
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Dispose_Resfloat --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Dispose_Resfloat(act)
     Analog_32_action *act;
@@ -304,6 +350,12 @@ Dispose_Resfloat(act)
     Free(ResfloatVar);
     AnaCapDispose(act->inst); /*7*/
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Readgate_Resfloat --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Readgate_Resfloat(act)
@@ -320,6 +372,12 @@ Readgate_Resfloat(act)
     ResfloatVar->Conductance = 1 / inst->attr[N_Res - 1].r;
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Probe_Resfloat --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Probe_Resfloat(act)
@@ -387,6 +445,12 @@ Probe_Resfloat(act)
 /*                 Library Listing For  Cell Resfloat                    */
 /*==========================================================================*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * Log_resfloat_initlib_32 --
+ *---------------------------------------------------------------------
+ */
 
 void
 Log_resfloat_initlib_32(act)

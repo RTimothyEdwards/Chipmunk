@@ -8,6 +8,12 @@
 #include <p2c/sysglobals.h>
 
 
+/*
+ *---------------------------------------------------------------------
+ * lunix_intToDate --
+ *---------------------------------------------------------------------
+ */
+
 void
 lunix_intToDate(long idate, daterec *date, timerec *time)
 {

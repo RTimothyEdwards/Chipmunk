@@ -83,6 +83,12 @@ typedef struct ICVswitch
 } ICVswitch;
 
 
+/*
+ *---------------------------------------------------------------------
+ * Vswitchfill --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Vswitchfill(Inst, State, Erase)
     log_grec *Inst;
@@ -109,6 +115,12 @@ Vswitchfill(Inst, State, Erase)
     m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Limitfill --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Limitfill(Inst, Limitflag, Erase)
@@ -137,6 +149,12 @@ Limitfill(Inst, Limitflag, Erase)
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Bistablemaker --
+ *---------------------------------------------------------------------
+ */
 
 static double
 Bistablemaker(Inst, time, State, Ex, OldVideal)
@@ -175,6 +193,12 @@ Bistablemaker(Inst, time, State, Ex, OldVideal)
     }
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Monostablemaker --
+ *---------------------------------------------------------------------
+ */
 
 static double
 Monostablemaker(Inst, time, State, Ex, OldVideal)
@@ -221,9 +245,13 @@ Monostablemaker(Inst, time, State, Ex, OldVideal)
 }
 
 
-/****************************************************************************/
-/*            Procedure To Simulate Cell In Algorithm                        */
-/****************************************************************************/
+/*
+ *---------------------------------------------------------------------
+ * Ex_Vswitch --
+ *
+ * Procedure To Simulate Cell In Algorithm
+ *---------------------------------------------------------------------
+ */
 
 static void
 Ex_Vswitch(act)
@@ -270,10 +298,13 @@ Ex_Vswitch(act)
 } /*Ex_Vswitch*/
 
 
-/****************************************************************************/
-/*          Procedure To Supply Current  Out of a Cell To Current Meters    */
-/****************************************************************************/
-
+/*
+ *---------------------------------------------------------------------
+ * Iin_Vswitch --
+ *
+ * Procedure To Supply Current  Out of a Cell To Current Meters
+ *---------------------------------------------------------------------
+ */
 
 static void
 Iin_Vswitch(act)
@@ -320,6 +351,12 @@ Iin_Vswitch(act)
     }
 } /*Iin_Vswitch*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * GetCnf_Vswitch --
+ *---------------------------------------------------------------------
+ */
 
 static void
 GetCnf_Vswitch(NewIC)
@@ -455,9 +492,13 @@ GetCnf_Vswitch(NewIC)
 }
 
 
-/****************************************************************************/
-/*                          Installation Procedure                           */
-/****************************************************************************/
+/*
+ *---------------------------------------------------------------------
+ * initlib_Vswitch --
+ *
+ * Installation Procedure
+ *---------------------------------------------------------------------
+ */
 
 static void
 initlib_Vswitch(act)
@@ -494,6 +535,12 @@ initlib_Vswitch(act)
 } /*Vswitch_Initlib*/
 
 
+/*
+ *---------------------------------------------------------------------
+ * ResetInit_Vswitch --
+ *---------------------------------------------------------------------
+ */
+
 static void
 ResetInit_Vswitch(act)
     Analog_32_action *act;
@@ -524,6 +571,12 @@ ResetInit_Vswitch(act)
     }
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Vswitchcheck --
+ *---------------------------------------------------------------------
+ */
 
 static boolean
 Vswitchcheck(Inst, Attrnum, act)
@@ -604,6 +657,12 @@ Vswitchcheck(Inst, Attrnum, act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Attr_Vswitch --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Attr_Vswitch(act)
     Analog_32_action *act;
@@ -617,6 +676,12 @@ Attr_Vswitch(act)
 	act->ok = Vswitchcheck(act->inst, Attrnum, act);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Newgate_Vswitch --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Newgate_Vswitch(act)
@@ -664,6 +729,12 @@ Newgate_Vswitch(act)
     }
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Copygate_Vswitch --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Copygate_Vswitch(act)
     Analog_32_action *act;
@@ -681,6 +752,12 @@ Copygate_Vswitch(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Dispose_Vswitch --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Dispose_Vswitch(act)
     Analog_32_action *act;
@@ -693,6 +770,12 @@ Dispose_Vswitch(act)
     Free(VswitchVar);
     AnaCapDispose(act->inst); /*7*/
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Readgate_Vswitch --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Readgate_Vswitch(act)
@@ -730,6 +813,12 @@ Readgate_Vswitch(act)
     VswitchVar->Videal = VswitchVar->OldVideal;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Writegate_Vswitch --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Writegate_Vswitch(act)
     Analog_32_action *act;
@@ -752,6 +841,12 @@ Writegate_Vswitch(act)
     fprintf(*AnaLogglobals->actfile, "% .5E\n", VswitchVar->Reset_Videal);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Reset_Vswitch --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Reset_Vswitch(act)
@@ -778,6 +873,12 @@ Reset_Vswitch(act)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * Set_Vswitch --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Set_Vswitch(act)
     Analog_32_action *act;
@@ -794,6 +895,12 @@ Set_Vswitch(act)
     VswitchVar->Reset_Time = VswitchVar->Time - AnaAccum;
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * PreUpdate_Vswitch --
+ *---------------------------------------------------------------------
+ */
 
 static void
 PreUpdate_Vswitch(act)
@@ -822,6 +929,12 @@ PreUpdate_Vswitch(act)
 	VswitchVar->NewState = VswitchVar->State;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Update_Vswitch --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Update_Vswitch(act)
     Analog_32_action *act;
@@ -841,6 +954,12 @@ Update_Vswitch(act)
     VswitchVar->OldLimit = VswitchVar->Limit;
     VswitchVar->Limit = VswitchVar->NewLimit;
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Display_Vswitch --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Display_Vswitch(act)
@@ -864,6 +983,12 @@ Display_Vswitch(act)
 	Limitfill(act->inst, VswitchVar->Limit, false);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Touch_Vswitch --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Touch_Vswitch(act)
@@ -900,6 +1025,12 @@ Touch_Vswitch(act)
     AnaChanged = true;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * Refresh_Vswitch --
+ *---------------------------------------------------------------------
+ */
+
 static void
 Refresh_Vswitch(act)
     Analog_32_action *act;
@@ -912,6 +1043,12 @@ Refresh_Vswitch(act)
     Vswitchfill(act->inst, VswitchVar->State, false);
     Limitfill(act->inst, VswitchVar->Limit, false);
 }
+
+/*
+ *---------------------------------------------------------------------
+ * Erase_Vswitch --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Erase_Vswitch(act)
@@ -926,6 +1063,12 @@ Erase_Vswitch(act)
     Limitfill(act->inst, VswitchVar->Limit, true);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * Probe_Vswitch --
+ *---------------------------------------------------------------------
+ */
 
 static void
 Probe_Vswitch(act)
@@ -981,6 +1124,12 @@ Probe_Vswitch(act)
 /*                 Library Listing For Cell Vswitch                            */
 /*=============================================================================*/
 
+
+/*
+ *---------------------------------------------------------------------
+ * Log_vswitch_initlib_32 --
+ *---------------------------------------------------------------------
+ */
 
 void
 Log_vswitch_initlib_32(act)
