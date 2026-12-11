@@ -2129,7 +2129,7 @@ plot_velocity(double vel)
     sprintf(s, "%20.2f", vel);
     i = strlen(s) + 1;
     s[i - 1] = '\0';
-    sprintf(STR3, "VS%s;", strcpy(STR1, strltrim(s)));
+    sprintf(STR3, "VS%s;", strltrim(s));
     /* p2c: Note: Modification of string length may translate incorrectly */
     plot_out(STR3);
 }
@@ -3440,7 +3440,7 @@ plot_loadfonts(long *which_)
 		ix[nm->num - 1] = loadme;
 		nm->s[8] = '\0';
 		strmove(8, fnm[i].nam, 1, nm->s, 1);
-		strcpy(nm->s, strrtrim(strcpy(STR1, nm->s)));
+		strrtrim(nm->s);
 		nm1 = plot_namebase->next;
 		while (nm1 != NULL && strcmp(nm1->s, nm->s))
 		    nm1 = nm1->next;

@@ -133,9 +133,7 @@ log_edit_32(log_action *act)
     } while (Ch != 'Y' && Ch != 'y' && Ch != 'N' && Ch != 'n');
     if (Ch == 'Y' || Ch == 'y')
     {
-	strcpy(STR1, strltrim(Newname));
-	strcpy(Newname, STR1);
-	strcpy(Newname, strrtrim(strcpy(STR2, Newname)));
+	strtrim(Newname);
 	sprintf(Response, "%s_LOG_%s_INITLIB_32", Newname, Newname);
 	len = strlen(Response);
 	for (Index = 0; Index < len; Index++)
@@ -150,9 +148,7 @@ log_edit_32(log_action *act)
 	    printf("<modulename>_<Procname> : ");
 	    gets(Response);
 	} while (strlen(Response) < 1);
-	strcpy(STR1, strltrim(Response));
-	strcpy(Response, STR1);
-	strcpy(Response, strrtrim(strcpy(STR2, Response)));
+	strtrim(Response);
 	len = strlen(Response);
 	for (Index = 0; Index < len; Index++)
 	    act->actproc[Index] = Response[Index];

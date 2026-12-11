@@ -262,8 +262,7 @@ edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
 	ch = 'N';
     if (ch != 'Y')
 	return;
-    strcpy(STR3, strltrim(strrtrim(strcpy(STR2, buf))));
-    strcpy(buf, STR3);
+    strtrim(buf);
     len = strlen(buf);
     for (i = 0; i < len; i++)
 	proc[i] = buf[i];
@@ -792,8 +791,7 @@ edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
 	ch = 'N';
     if (ch != 'Y')
 	return;
-    strcpy(STR3, strltrim(strrtrim(strcpy(STR2, buf))));
-    strcpy(buf, STR3);
+    strtrim(buf);
     proc[0] = '\001';
     len = strlen(buf);
     for (i = 1; i <= len; i++)

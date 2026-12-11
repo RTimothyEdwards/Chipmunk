@@ -172,8 +172,6 @@ GetCnf_Capfloat(ICCapfloat *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -184,8 +182,7 @@ GetCnf_Capfloat(ICCapfloat *NewIC)
 	    if (!strcmp(Keyword, "CAP"))
 	    {
 		TRY(try1);
-		    NewIC->ICCap = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICCap = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICCap = 1e-12;
 		ENDTRY(try1);

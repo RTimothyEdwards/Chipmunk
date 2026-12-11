@@ -2119,8 +2119,7 @@ label_axis(plottype plotype, long axis_type, long labelstart, long labelstart2)
 	    sprintf(labelstr, "%*.*f", (int)(ndigs + 3), (int)ndigs, labelval);
 	    len = strlen(labelstr) + 1;
 	    labelstr[len - 1] = '\0';
-	    strcpy(STR1, strltrim(labelstr));
-	    strcpy(labelstr, STR1);
+	    strtriml(labelstr);
 	    /* p2c: Note: Modification of string length may translate incorrectly */
 	    /*DAVE 5/22/86*/
 	    if (wallpaper)

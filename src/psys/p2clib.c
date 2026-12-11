@@ -279,6 +279,35 @@ strrtrim(register char *s)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * strtriml --
+ *
+ * Remove blanks from the left end of a string, in place.
+ *---------------------------------------------------------------------
+ */
+
+void
+strtriml(char *s)
+{
+    strcpy(s, strltrim(s)); /* strcpy handles overlap; see p2c.h */
+}
+
+/*
+ *---------------------------------------------------------------------
+ * strtrim --
+ *
+ * Remove blanks from both ends of a string, in place.
+ *---------------------------------------------------------------------
+ */
+
+void
+strtrim(char *s)
+{
+    strrtrim(s);
+    strtriml(s);
+}
+
 /* Store in "ret" "num" copies of string "s".  Return "ret". */
 
 /*

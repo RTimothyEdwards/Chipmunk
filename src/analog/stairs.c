@@ -338,8 +338,6 @@ GetCnf_Stairs(ICStairs *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -357,8 +355,7 @@ GetCnf_Stairs(ICStairs *NewIC)
 	    if (!strcmp(Keyword, "RES"))
 	    {
 		TRY(try1);
-		    NewIC->ICRes = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICRes = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICRes = 50.0;
 		ENDTRY(try1);
@@ -377,8 +374,7 @@ GetCnf_Stairs(ICStairs *NewIC)
 		if (!strcmp(Keyword, "VSTART"))
 		{
 		    TRY(try2);
-			NewIC->ICtVstart = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICtVstart = strtod(Arg, NULL);
 		    RECOVER(try2);
 			NewIC->ICtVstart = 0.0;
 		    ENDTRY(try2);
@@ -386,8 +382,7 @@ GetCnf_Stairs(ICStairs *NewIC)
 		if (!strcmp(Keyword, "VEND"))
 		{
 		    TRY(try3);
-			NewIC->ICtVend = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICtVend = strtod(Arg, NULL);
 		    RECOVER(try3);
 			NewIC->ICtVend = AnaVdd;
 		    ENDTRY(try3);
@@ -395,8 +390,7 @@ GetCnf_Stairs(ICStairs *NewIC)
 		if (!strcmp(Keyword, "NUMSTEPS"))
 		{
 		    TRY(try4);
-			NewIC->ICtNumsteps = strtol(Arg, &STR1, 10);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICtNumsteps = strtol(Arg, NULL, 10);
 		    RECOVER(try4);
 			NewIC->ICtNumsteps = 5;
 		    ENDTRY(try4);
@@ -404,8 +398,7 @@ GetCnf_Stairs(ICStairs *NewIC)
 		if (!strcmp(Keyword, "STEPTIME"))
 		{
 		    TRY(try5);
-			NewIC->ICtSteptime = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICtSteptime = strtod(Arg, NULL);
 		    RECOVER(try5);
 			NewIC->ICtSteptime = AnaDtmax * 10;
 		    ENDTRY(try5);
@@ -413,8 +406,7 @@ GetCnf_Stairs(ICStairs *NewIC)
 		if (!strcmp(Keyword, "TRAN"))
 		{
 		    TRY(try6);
-			NewIC->ICtTrantime = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICtTrantime = strtod(Arg, NULL);
 		    RECOVER(try6);
 			NewIC->ICtTrantime = AnaDtmax * 2;
 		    ENDTRY(try6);
@@ -422,8 +414,7 @@ GetCnf_Stairs(ICStairs *NewIC)
 		if (!strcmp(Keyword, "RDELAY"))
 		{
 		    TRY(try7);
-			NewIC->ICtRdelay = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICtRdelay = strtod(Arg, NULL);
 		    RECOVER(try7);
 			NewIC->ICtRdelay = 0.0;
 		    ENDTRY(try7);

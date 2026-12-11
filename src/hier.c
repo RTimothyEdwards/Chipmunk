@@ -339,7 +339,7 @@ defndirectory(short pg)
     while (lp != NULL)
     {
 	if (commandlabel(lp, buf, buf2) && !strcmp(buf, "NAME") &&
-	    *strcpy(STR1, strltrim(buf2)) != '\0' && *buf2 != '(')
+	    *strltrim(buf2) != '\0' && *buf2 != '(')
 	{
 	    if (strlist_cifind(dir, buf2) != NULL)
 	    {

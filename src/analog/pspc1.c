@@ -570,8 +570,6 @@ GetCnf_Pspc1(ICPfet *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -582,8 +580,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "NUMBER"))
 	    {
 		TRY(try13);
-		    NewIC->InitW = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitW = strtod(Arg, NULL);
 		RECOVER(try13);
 		    NewIC->InitNumber = 1;
 		ENDTRY(try13);
@@ -591,8 +588,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "W"))
 	    {
 		TRY(try12);
-		    NewIC->InitW = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitW = strtod(Arg, NULL);
 		RECOVER(try12);
 		    NewIC->InitW = 4.0;
 		ENDTRY(try12);
@@ -600,8 +596,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "L"))
 	    {
 		TRY(try13);
-		    NewIC->InitL = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitL = strtod(Arg, NULL);
 		RECOVER(try13);
 		    NewIC->InitL = 4.0;
 		ENDTRY(try13);
@@ -609,8 +604,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    /*
       if (!strcmp(Keyword, "W/L")) {
 	TRY(try1);
-	  WITH->InitRatio = strtod(Arg, &STR1);
-	  Dummy = STR1 - Arg + 1;
+	  WITH->InitRatio = strtod(Arg, NULL);
 	RECOVER(try1);
 	  WITH->InitRatio = 1.0;
 	ENDTRY(try1);
@@ -619,8 +613,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "VT"))
 	    {
 		TRY(try2);
-		    NewIC->InitVt = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitVt = strtod(Arg, NULL);
 		RECOVER(try2);
 		    NewIC->InitVt = 0.9;
 		ENDTRY(try2);
@@ -628,8 +621,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "BETA"))
 	    {
 		TRY(try3);
-		    NewIC->InitBeta = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitBeta = strtod(Arg, NULL);
 		RECOVER(try3);
 		    NewIC->InitBeta = 50e-6;
 		ENDTRY(try3);
@@ -637,8 +629,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "KAPPA"))
 	    {
 		TRY(try4);
-		    NewIC->InitKappa = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitKappa = strtod(Arg, NULL);
 		RECOVER(try4);
 		    NewIC->InitKappa = 1.0;
 		ENDTRY(try4);
@@ -646,8 +637,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "KT/Q"))
 	    {
 		TRY(try5);
-		    NewIC->InitKtq = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitKtq = strtod(Arg, NULL);
 		RECOVER(try5);
 		    NewIC->InitKtq = 0.025;
 		ENDTRY(try5);
@@ -655,8 +645,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "CB"))
 	    {
 		TRY(try14);
-		    NewIC->InitCb = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCb = strtod(Arg, NULL);
 		RECOVER(try14);
 		    NewIC->InitCb = 10e-15;
 		ENDTRY(try14);
@@ -664,8 +653,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "CGS"))
 	    {
 		TRY(try6);
-		    NewIC->InitCgs = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCgs = strtod(Arg, NULL);
 		RECOVER(try6);
 		    NewIC->InitCgs = 10e-15;
 		ENDTRY(try6);
@@ -673,8 +661,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "CGD"))
 	    {
 		TRY(try7);
-		    NewIC->InitCgd = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCgd = strtod(Arg, NULL);
 		RECOVER(try7);
 		    NewIC->InitCgd = 10e-15;
 		ENDTRY(try7);
@@ -682,8 +669,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "CGB"))
 	    {
 		TRY(try8);
-		    NewIC->InitCgb = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCgb = strtod(Arg, NULL);
 		RECOVER(try8);
 		    NewIC->InitCgb = 10e-15;
 		ENDTRY(try8);
@@ -691,8 +677,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "CDB"))
 	    {
 		TRY(try9);
-		    NewIC->InitCdb = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCdb = strtod(Arg, NULL);
 		RECOVER(try9);
 		    NewIC->InitCdb = 10e-15;
 		ENDTRY(try9);
@@ -700,8 +685,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "CSB"))
 	    {
 		TRY(try10);
-		    NewIC->InitCsb = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCsb = strtod(Arg, NULL);
 		RECOVER(try10);
 		    NewIC->InitCsb = 10e-15;
 		ENDTRY(try10);
@@ -709,8 +693,7 @@ GetCnf_Pspc1(ICPfet *NewIC)
 	    if (!strcmp(Keyword, "EARLY"))
 	    {
 		TRY(try11);
-		    NewIC->InitEarly = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitEarly = strtod(Arg, NULL);
 		RECOVER(try11);
 		    NewIC->InitEarly = 50.0;
 		ENDTRY(try11);

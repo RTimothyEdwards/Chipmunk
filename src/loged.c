@@ -2111,7 +2111,7 @@ roshapes(char *s_, char *gname_)
 	    {
 		name[8] = '\0';
 		strmove(8, GETFBUF(f, oldrec).name, 1, name, 1);
-		strcpy(name, strrtrim(strcpy(STR3, name)));
+		strrtrim(name);
 		useit = false;
 		if (comparestr(name, gname))
 		{
@@ -2448,7 +2448,7 @@ rshapes(char *s_, char *gname_)
 			name[ctx.j - 1] = (char)((uchar)name[ctx.j - 1] - 128);
 		    }
 		}
-		strcpy(name, strrtrim(strcpy(STR2, name)));
+		strrtrim(name);
 		useit = false;
 		if (comparestr(name, gname) && comparegroup((int)gr, ggroup))
 		{
@@ -8105,8 +8105,7 @@ commandline(void)
     *s = '\0';
     for (i = 2; i < P_argc; i++)
 	sprintf(s + strlen(s), " %s", P_argv[i]);
-    strcpy(STR2, strltrim(strrtrim(strcpy(STR1, s))));
-    strcpy(s, STR2);
+    strtrim(s);
     readfile(filename, s);
 }
 
@@ -8265,8 +8264,7 @@ main(int argc, char *argv[])
 		    nc_gotoXY(0, (int)(scrheight - 5));
 		    putchar('\t');
 		    nc_gotoXY(0, (int)(scrheight - 3));
-		    strcpy(STR3, strltrim(command));
-		    strcpy(command, STR3);
+		    strtriml(command);
 		    TRY(try19);
 			if (*command == '\0' && P_eof(stdin))
 			{

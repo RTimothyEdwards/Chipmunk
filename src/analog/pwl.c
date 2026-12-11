@@ -608,8 +608,6 @@ GetCnf_PWL(ICPWL *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     FILE *datafile;
     char badPWLFile = 0;
@@ -646,8 +644,7 @@ GetCnf_PWL(ICPWL *NewIC)
 	    if (!strcmp(Keyword, "RADIUS"))
 	    {
 		TRY(try1);
-		    NewIC->ICRadius = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICRadius = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICRadius = D_Radius;
 		ENDTRY(try1);

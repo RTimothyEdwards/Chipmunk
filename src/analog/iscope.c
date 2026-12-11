@@ -459,10 +459,8 @@ GetCnf_Iscope(ICIscope *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
     char STR1[256];
     char STR2[256];
-    char *STR3;
 
     do
     {
@@ -473,8 +471,7 @@ GetCnf_Iscope(ICIscope *NewIC)
 	    if (!strcmp(Keyword, "VNULL"))
 	    {
 		strcpy(Keyword, Arg);
-		strcpy(STR1, strltrim(strrtrim(strcpy(STR2, Keyword))));
-		strcpy(Keyword, STR1);
+		strtrim(Keyword);
 		/* Strread(Arg,1,Dummy,KeyWord); */
 		if (strlen(Keyword) > 32)
 		    Keyword[32] = '\0';
@@ -484,8 +481,7 @@ GetCnf_Iscope(ICIscope *NewIC)
 	    if (!strcmp(Keyword, "INULL"))
 	    {
 		strcpy(Keyword, Arg);
-		strcpy(STR1, strltrim(strrtrim(strcpy(STR2, Keyword))));
-		strcpy(Keyword, STR1);
+		strtrim(Keyword);
 		/* Strread(Arg,1,Dummy,KeyWord); */
 		if (strlen(Keyword) > 32)
 		    Keyword[32] = '\0';
@@ -495,8 +491,7 @@ GetCnf_Iscope(ICIscope *NewIC)
 	    if (!strcmp(Keyword, "PREC"))
 	    {
 		TRY(try1);
-		    NewIC->Initprec = strtol(Arg, &STR3, 10);
-		    Dummy = STR3 - Arg + 1;
+		    NewIC->Initprec = strtol(Arg, NULL, 10);
 		RECOVER(try1);
 		    NewIC->Initprec = 3;
 		ENDTRY(try1);

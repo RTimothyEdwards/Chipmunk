@@ -165,8 +165,6 @@ GetCnf_Resfloat(ICResfloat *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -177,8 +175,7 @@ GetCnf_Resfloat(ICResfloat *NewIC)
 	    if (!strcmp(Keyword, "RES"))
 	    {
 		TRY(try1);
-		    NewIC->ICRes = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICRes = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICRes = 1000.0;
 		ENDTRY(try1);

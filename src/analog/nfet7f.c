@@ -658,8 +658,6 @@ GetCnf_Nfet7F(ICNfet *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -670,8 +668,7 @@ GetCnf_Nfet7F(ICNfet *NewIC)
 	    if (!strcmp(Keyword, "WDRAWN"))
 	    {
 		TRY(try1);
-		    NewIC->InitWdrawn = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitWdrawn = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->InitWdrawn = 28;
 		ENDTRY(try1);
@@ -679,8 +676,7 @@ GetCnf_Nfet7F(ICNfet *NewIC)
 	    if (!strcmp(Keyword, "LDRAWN"))
 	    {
 		TRY(try2);
-		    NewIC->InitLdrawn = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitLdrawn = strtod(Arg, NULL);
 		RECOVER(try2);
 		    NewIC->InitLdrawn = 14;
 		ENDTRY(try2);
@@ -688,8 +684,7 @@ GetCnf_Nfet7F(ICNfet *NewIC)
 	    if (!strcmp(Keyword, "SAREA"))
 	    {
 		TRY(try3);
-		    NewIC->InitSArea = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitSArea = strtod(Arg, NULL);
 		RECOVER(try3);
 		    NewIC->InitSArea = 36e-6;
 		ENDTRY(try3);
@@ -697,8 +692,7 @@ GetCnf_Nfet7F(ICNfet *NewIC)
 	    if (!strcmp(Keyword, "DAREA"))
 	    {
 		TRY(try4);
-		    NewIC->InitDArea = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitDArea = strtod(Arg, NULL);
 		RECOVER(try4);
 		    NewIC->InitDArea = 36e-6;
 		ENDTRY(try4);
@@ -706,8 +700,7 @@ GetCnf_Nfet7F(ICNfet *NewIC)
 	    if (!strcmp(Keyword, "WAREA"))
 	    {
 		TRY(try5);
-		    NewIC->InitWArea = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitWArea = strtod(Arg, NULL);
 		RECOVER(try5);
 		    NewIC->InitWArea = 100e-6;
 		ENDTRY(try5);
@@ -715,8 +708,7 @@ GetCnf_Nfet7F(ICNfet *NewIC)
 	    if (!strcmp(Keyword, "NAOFFSET"))
 	    {
 		TRY(try6);
-		    NewIC->InitNaOffset = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitNaOffset = strtod(Arg, NULL);
 		RECOVER(try6);
 		    NewIC->InitNaOffset = 1.0;
 		ENDTRY(try6);
@@ -724,8 +716,7 @@ GetCnf_Nfet7F(ICNfet *NewIC)
 	    if (!strcmp(Keyword, "MUOFFSET"))
 	    {
 		TRY(try5);
-		    NewIC->InitMuOffset = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitMuOffset = strtod(Arg, NULL);
 		RECOVER(try5);
 		    NewIC->InitMuOffset = 1;
 		ENDTRY(try5);
@@ -733,8 +724,7 @@ GetCnf_Nfet7F(ICNfet *NewIC)
 	    if (!strcmp(Keyword, "QSSOFFSET"))
 	    {
 		TRY(try5);
-		    NewIC->InitQssOffset = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitQssOffset = strtod(Arg, NULL);
 		RECOVER(try5);
 		    NewIC->InitQssOffset = 0;
 		ENDTRY(try5);

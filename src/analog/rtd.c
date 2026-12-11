@@ -473,8 +473,6 @@ GetCnf_RTD(ICRTD *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -495,8 +493,7 @@ GetCnf_RTD(ICRTD *NewIC)
 	    if (!strcmp(Keyword, "SHARPNESS"))
 	    {
 		TRY(try1);
-		    NewIC->ICSharpness = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICSharpness = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICSharpness = D_Sharpness;
 		ENDTRY(try1);
@@ -504,8 +501,7 @@ GetCnf_RTD(ICRTD *NewIC)
 
 	    if (!strcmp(Keyword, "NDRSV"))
 	    {
-		TRY(try1) NewIC->ICNDRSV = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		TRY(try1) NewIC->ICNDRSV = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICNDRSV = D_NDRSV;
 		ENDTRY(try1);
@@ -514,8 +510,7 @@ GetCnf_RTD(ICRTD *NewIC)
 	    if (!strcmp(Keyword, "NDREV"))
 	    {
 		TRY(try1);
-		    NewIC->ICNDREV = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICNDREV = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICNDREV = D_NDREV;
 		ENDTRY(try1);
@@ -524,8 +519,7 @@ GetCnf_RTD(ICRTD *NewIC)
 	    if (!strcmp(Keyword, "VLLYC"))
 	    {
 		TRY(try1);
-		    NewIC->ICVllyC = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICVllyC = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICVllyC = D_VllyC;
 		ENDTRY(try1);
@@ -534,8 +528,7 @@ GetCnf_RTD(ICRTD *NewIC)
 	    if (!strcmp(Keyword, "TAILC"))
 	    {
 		TRY(try1);
-		    NewIC->ICTailC = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICTailC = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICTailC = D_TailC;
 		ENDTRY(try1);
@@ -544,8 +537,7 @@ GetCnf_RTD(ICRTD *NewIC)
 	    if (!strcmp(Keyword, "TAILV"))
 	    {
 		TRY(try1);
-		    NewIC->ICTailV = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICTailV = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICTailV = D_TailV;
 		ENDTRY(try1);
@@ -558,8 +550,7 @@ GetCnf_RTD(ICRTD *NewIC)
 		if (!strcmp(Keyword, "EONSRES"))
 		{
 		    TRY(try1);
-			NewIC->ICeOnsRes = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICeOnsRes = strtod(Arg, NULL);
 		    RECOVER(try1);
 			NewIC->ICeOnsRes = D_eOnsRes;
 		    ENDTRY(try1);
@@ -573,8 +564,7 @@ GetCnf_RTD(ICRTD *NewIC)
 		if (!strcmp(Keyword, "AONSC"))
 		{
 		    TRY(try1);
-			NewIC->ICaOnsC = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICaOnsC = strtod(Arg, NULL);
 		    RECOVER(try1);
 			NewIC->ICaOnsC = D_aOnsC;
 		    ENDTRY(try1);
@@ -583,8 +573,7 @@ GetCnf_RTD(ICRTD *NewIC)
 		if (!strcmp(Keyword, "AONSV"))
 		{
 		    TRY(try2);
-			NewIC->ICaOnsV = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICaOnsV = strtod(Arg, NULL);
 		    RECOVER(try2);
 			NewIC->ICaOnsV = D_aOnsV;
 		    ENDTRY(try2);

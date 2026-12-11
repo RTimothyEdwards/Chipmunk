@@ -1183,11 +1183,10 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 	    wid -= 2;
     }
     if (strends(buf, " "))
-	strcpy(buf, strrtrim(strcpy(STR2, buf)));
+	strrtrim(buf);
     if (*buf == ' ')
     {
-	strcpy(STR3, strltrim(buf));
-	strcpy(buf, STR3);
+	strtriml(buf);
     }
     if (nowid)
 	pwid = LONG_MAX;

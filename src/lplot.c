@@ -670,8 +670,8 @@ getcolor(char *name_, char *def, struct Log_lplot_proc_ctx *ctx)
     char STR2[256];
 
     strcpy(name, name_);
-    strcpy(STR1, strltrim(strrtrim(strupper(STR2, name))));
-    strcpy(name, STR1);
+    strupper(name, name);
+    strtrim(name);
     l1 = strlist_find(colors, name);
     if (l1 != NULL)
 	l2 = (na_strlist *)l1->value;

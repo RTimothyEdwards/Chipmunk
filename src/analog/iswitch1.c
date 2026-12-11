@@ -373,8 +373,6 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -385,8 +383,7 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
 	    if (!strcmp(Keyword, "CROWBAR"))
 	    {
 		TRY(try1);
-		    NewIC->ICCrowbar = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICCrowbar = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICCrowbar = 0.1;
 		ENDTRY(try1);
@@ -405,8 +402,7 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
 		if (!strcmp(Keyword, "IINIT"))
 		{
 		    TRY(try2);
-			NewIC->ICbIinit = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICbIinit = strtod(Arg, NULL);
 		    RECOVER(try2);
 			NewIC->ICbIinit = 0.0;
 		    ENDTRY(try2);
@@ -414,8 +410,7 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
 		if (!strcmp(Keyword, "IPULSE"))
 		{
 		    TRY(try3);
-			NewIC->ICbIpulse = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICbIpulse = strtod(Arg, NULL);
 		    RECOVER(try3);
 			NewIC->ICbIpulse = 10e-9;
 		    ENDTRY(try3);
@@ -423,8 +418,7 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
 		if (!strcmp(Keyword, "RISE"))
 		{
 		    TRY(try4);
-			NewIC->ICbRise = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICbRise = strtod(Arg, NULL);
 		    RECOVER(try4);
 			NewIC->ICbRise = 3 * AnaDtmax;
 		    ENDTRY(try4);
@@ -432,8 +426,7 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
 		if (!strcmp(Keyword, "FALL"))
 		{
 		    TRY(try5);
-			NewIC->ICbFall = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICbFall = strtod(Arg, NULL);
 		    RECOVER(try5);
 			NewIC->ICbFall = 3 * AnaDtmax;
 		    ENDTRY(try5);
@@ -453,8 +446,7 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
 		if (!strcmp(Keyword, "IINIT"))
 		{
 		    TRY(try6);
-			NewIC->ICmIinit = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICmIinit = strtod(Arg, NULL);
 		    RECOVER(try6);
 			NewIC->ICmIinit = 0.0;
 		    ENDTRY(try6);
@@ -462,8 +454,7 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
 		if (!strcmp(Keyword, "IPULSE"))
 		{
 		    TRY(try7);
-			NewIC->ICmIpulse = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICmIpulse = strtod(Arg, NULL);
 		    RECOVER(try7);
 			NewIC->ICmIpulse = 10e-9;
 		    ENDTRY(try7);
@@ -471,8 +462,7 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
 		if (!strcmp(Keyword, "RISE"))
 		{
 		    TRY(try8);
-			NewIC->ICmRise = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICmRise = strtod(Arg, NULL);
 		    RECOVER(try8);
 			NewIC->ICmRise = 3 * AnaDtmax;
 		    ENDTRY(try8);
@@ -480,8 +470,7 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
 		if (!strcmp(Keyword, "FALL"))
 		{
 		    TRY(try9);
-			NewIC->ICmFall = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICmFall = strtod(Arg, NULL);
 		    RECOVER(try9);
 			NewIC->ICmFall = 3 * AnaDtmax;
 		    ENDTRY(try9);
@@ -489,8 +478,7 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
 		if (!strcmp(Keyword, "WIDTH"))
 		{
 		    TRY(try10);
-			NewIC->ICmWidth = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICmWidth = strtod(Arg, NULL);
 		    RECOVER(try10);
 			NewIC->ICmWidth = 6 * AnaDtmax;
 		    ENDTRY(try10);

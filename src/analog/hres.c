@@ -158,8 +158,6 @@ GetCnf_Hres(ICHres *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -170,8 +168,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "VOFFSET"))
 	    {
 		TRY(try1);
-		    NewIC->InitVoffset = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitVoffset = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->InitVoffset = 0.0;
 		ENDTRY(try1);
@@ -179,8 +176,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "IPOS"))
 	    {
 		TRY(try2);
-		    NewIC->InitIpos = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitIpos = strtod(Arg, NULL);
 		RECOVER(try2);
 		    NewIC->InitIpos = 1.0;
 		ENDTRY(try2);
@@ -188,8 +184,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "INEG"))
 	    {
 		TRY(try3);
-		    NewIC->InitIneg = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitIneg = strtod(Arg, NULL);
 		RECOVER(try3);
 		    NewIC->InitIneg = 1.0;
 		ENDTRY(try3);
@@ -197,8 +192,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "IKT/QN"))
 	    {
 		TRY(try4);
-		    NewIC->InitIKtqn = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitIKtqn = strtod(Arg, NULL);
 		RECOVER(try4);
 		    NewIC->InitIKtqn = 0.04;
 		ENDTRY(try4);
@@ -206,8 +200,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "I0"))
 	    {
 		TRY(try5);
-		    NewIC->InitLeakage = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitLeakage = strtod(Arg, NULL);
 		RECOVER(try5);
 		    NewIC->InitLeakage = 5e-17;
 		ENDTRY(try5);
@@ -215,8 +208,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "VT"))
 	    {
 		TRY(try6);
-		    NewIC->InitVt = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitVt = strtod(Arg, NULL);
 		RECOVER(try6);
 		    NewIC->InitVt = 0.9;
 		ENDTRY(try6);
@@ -224,8 +216,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "EARLY"))
 	    {
 		TRY(try7);
-		    NewIC->InitEarly = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitEarly = strtod(Arg, NULL);
 		RECOVER(try7);
 		    NewIC->InitEarly = 50.0;
 		ENDTRY(try7);
@@ -233,8 +224,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "KT/QN"))
 	    {
 		TRY(try8);
-		    NewIC->InitKtqn = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitKtqn = strtod(Arg, NULL);
 		RECOVER(try8);
 		    NewIC->InitKtqn = 0.04;
 		ENDTRY(try8);
@@ -242,8 +232,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "CAPVLOW"))
 	    {
 		TRY(try9);
-		    NewIC->InitCapVlow = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCapVlow = strtod(Arg, NULL);
 		RECOVER(try9);
 		    NewIC->InitCapVlow = 10e-15;
 		ENDTRY(try9);
@@ -251,8 +240,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "CAPVHIGH"))
 	    {
 		TRY(try10);
-		    NewIC->InitCapVhigh = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCapVhigh = strtod(Arg, NULL);
 		RECOVER(try10);
 		    NewIC->InitCapVhigh = 10e-15;
 		ENDTRY(try10);
@@ -260,8 +248,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "CAPVDIFF"))
 	    {
 		TRY(try11);
-		    NewIC->InitCapVdiff = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCapVdiff = strtod(Arg, NULL);
 		RECOVER(try11);
 		    NewIC->InitCapVdiff = 10e-15;
 		ENDTRY(try11);
@@ -269,8 +256,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "CGBVIN"))
 	    {
 		TRY(try12);
-		    NewIC->InitCgbVin = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCgbVin = strtod(Arg, NULL);
 		RECOVER(try12);
 		    NewIC->InitCgbVin = 10e-15;
 		ENDTRY(try12);
@@ -278,8 +264,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "CGBVOUT"))
 	    {
 		TRY(try13);
-		    NewIC->InitCgbVout = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCgbVout = strtod(Arg, NULL);
 		RECOVER(try13);
 		    NewIC->InitCgbVout = 10e-15;
 		ENDTRY(try13);
@@ -287,8 +272,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "CDBVLOW"))
 	    {
 		TRY(try14);
-		    NewIC->InitCdbVlow = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCdbVlow = strtod(Arg, NULL);
 		RECOVER(try14);
 		    NewIC->InitCdbVlow = 10e-15;
 		ENDTRY(try14);
@@ -296,8 +280,7 @@ GetCnf_Hres(ICHres *NewIC)
 	    if (!strcmp(Keyword, "CGBVHIGH"))
 	    {
 		TRY(try15);
-		    NewIC->InitCgbVhigh = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCgbVhigh = strtod(Arg, NULL);
 		RECOVER(try15);
 		    NewIC->InitCgbVhigh = 10e-15;
 		ENDTRY(try15);

@@ -1939,8 +1939,7 @@ readreal(char *s_, double *r)
     *r = strtod(s, &STR1);
     i = STR1 - s + 1;
     strcpy(s, s + i - 1);
-    strcpy(STR2, strltrim(s));
-    strcpy(s, STR2);
+    strtriml(s);
     dounits(s, r);
 }
 
@@ -1958,8 +1957,7 @@ strwordx(char *buf, char *wrd)
     char STR1[256];
     char STR2[256];
 
-    strcpy(STR1, strltrim(strrtrim(strcpy(STR2, buf))));
-    strcpy(buf, STR1);
+    strtrim(buf);
     if (*buf != '"')
     {
 	strword(buf, wrd);
@@ -1985,8 +1983,7 @@ getword(char *buf, char *wrd)
     char STR1[256];
     char STR2[256];
 
-    strcpy(STR1, strltrim(strrtrim(strcpy(STR2, buf))));
-    strcpy(buf, STR1);
+    strtrim(buf);
     if (*buf == '"')
 	strwordx(buf, wrd);
     else
@@ -2421,8 +2418,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 	    kattr = &(*attr)[j - 1];
 	    kattr->vr = 0;
 	    kattr->vra = 0;
-	    strcpy(STR1, strltrim(l1->s));
-	    strcpy(l1->s, STR1);
+	    strtriml(l1->s);
 	    while (*l1->s == '[')
 	    {
 		j2 = strposc(l1->s, ']', 1L);
@@ -2432,8 +2428,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 				    strpart(STR1, l1->s, 2, j2 - 1));
 		l2->value = (na_long)((long)j);
 		strcpy(l1->s, l1->s + j2);
-		strcpy(STR1, strltrim(l1->s));
-		strcpy(l1->s, STR1);
+		strtriml(l1->s);
 	    }
 	    j2 = strposc(l1->s, ';', 1L);
 	    if (j2 != 0 && j2 < j1)
@@ -2460,8 +2455,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 	    }
 	    if (l1->s[0] == ' ')
 	    {
-		strcpy(STR1, strltrim(l1->s));
-		strcpy(l1->s, STR1);
+		strtriml(l1->s);
 	    }
 	    kattr->prec = 0;
 	    haveprec = false;
@@ -2473,8 +2467,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 	    }
 	    if (l1->s[0] == ' ')
 	    {
-		strcpy(STR1, strltrim(l1->s));
-		strcpy(l1->s, STR1);
+		strtriml(l1->s);
 	    }
 	    kattr->opt = false;
 	    do
@@ -2505,8 +2498,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 		    }
 		    if (l1->s[0] == ',')
 			strcpy(l1->s, l1->s + 1);
-		    strcpy(STR1, strltrim(l1->s));
-		    strcpy(l1->s, STR1);
+		    strtriml(l1->s);
 		}
 		*buf = '\0';
 		while (l1->s[0] != ':')
@@ -2625,8 +2617,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 					strltrim(strrtrim(strcpy(STR2, buf)))));
 		    l3->value = (na_long)((long)kattr->nv);
 		    kattr->nv++;
-		    strcpy(STR1, strltrim(l1->s));
-		    strcpy(l1->s, STR1);
+		    strtriml(l1->s);
 		} while (l1->s[0] != ':');
 		kattr->v = l2;
 		kattr->blnk = false;
@@ -7889,8 +7880,7 @@ getsignal(short d, char *n_)
     log_sigrec *sig;
 
     strcpy(n, n_);
-    strcpy(STR1, strltrim(strrtrim(strcpy(STR2, n))));
-    strcpy(n, STR1);
+    strtrim(n);
     if (*n == '\0')
 	i = d;
     else
@@ -14487,7 +14477,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 
     strcpy(n, n_);
     working();
-    strcpy(n, strrtrim(strcpy(STR1, strltrim(n))));
+    strtrim(n);
     found = false;
     count = 0;
     for (i0 = 1; i0 <= idxsize; i0++)
@@ -16753,8 +16743,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		    case 'U':
 		    case 'F':
 			readlnpass(buf, 2);
-			strcpy(STR1, strltrim(buf));
-			strcpy(buf, STR1);
+			strtriml(buf);
 			saveb2 = touched;
 			saveb = gattr->blnk;
 			saver = gattr->r;
@@ -16793,8 +16782,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 
 		    case 'I':
 			readlnpass(buf, 2);
-			strcpy(STR1, strltrim(buf));
-			strcpy(buf, STR1);
+			strtriml(buf);
 			saveb2 = touched;
 			saveb = gattr->blnk;
 			savei = gattr->i1;
@@ -16834,8 +16822,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 
 		    case 'H':
 			readlnpass(buf, 2);
-			strcpy(STR1, strltrim(buf));
-			strcpy(buf, STR1);
+			strtriml(buf);
 			saveb2 = touched;
 			saveb = gattr->blnk;
 			savei = gattr->i1;
@@ -16876,8 +16863,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			strcpy(buf, gattr->c);
 			readlnpass(buf, 3);
 			strcpy(savebuf, gattr->c);
-			strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
-			strcpy(buf, STR1);
+			strtrim(buf);
 			if (*buf == '\0' && !ctx.kattr[ctx.p - 1].opt)
 			    strcpy(buf, ctx.kattr[ctx.p - 1].c);
 			else if (strlen(buf) > ctx.kattr[ctx.p - 1].prec)
@@ -16897,8 +16883,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			strcpy(buf, gattr->c);
 			readlnpass(buf, 3);
 			strcpy(savebuf, gattr->sp);
-			strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
-			strcpy(buf, STR1);
+			strtrim(buf);
 			if (*buf == '\0' && !ctx.kattr[ctx.p - 1].opt)
 			    strcpy(buf, ctx.kattr[ctx.p - 1].sp);
 			strchange(&gattr->sp, buf);
@@ -16947,8 +16932,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		    case 'V':
 			readlnpass(buf, 2);
 			savei = gattr->nv;
-			strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
-			strcpy(buf, STR1);
+			strtrim(buf);
 			l1 = ctx.kattr[ctx.p - 1].v;
 			while (l1 != NULL && strcicmp(l1->s, buf) != 0)
 			    l1 = l1->next;
@@ -17204,8 +17188,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	case 'R':
 	case 'U':
 	case 'F':
-	    strcpy(STR1, strltrim(buf));
-	    strcpy(buf, STR1);
+	    strtriml(buf);
 	    saveb2 = touched;
 	    saveb = gattr->blnk;
 	    saver = gattr->r;
@@ -17242,8 +17225,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	    break;
 
 	case 'I':
-	    strcpy(STR1, strltrim(buf));
-	    strcpy(buf, STR1);
+	    strtriml(buf);
 	    saveb2 = touched;
 	    saveb = gattr->blnk;
 	    savei = gattr->i1;
@@ -17281,8 +17263,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	    break;
 
 	case 'H':
-	    strcpy(STR1, strltrim(buf));
-	    strcpy(buf, STR1);
+	    strtriml(buf);
 	    saveb2 = touched;
 	    saveb = gattr->blnk;
 	    savei = gattr->i1;
@@ -17320,8 +17301,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 
 	case 'C':
 	    strcpy(savebuf, gattr->c);
-	    strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
-	    strcpy(buf, STR1);
+	    strtrim(buf);
 	    if (*buf == '\0' && !ctx.kattr[ctx.p - 1].opt)
 		strcpy(buf, ctx.kattr[ctx.p - 1].c);
 	    else if (strlen(buf) > ctx.kattr[ctx.p - 1].prec)
@@ -17339,8 +17319,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 
 	case 'A':
 	    strcpy(savebuf, gattr->sp);
-	    strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
-	    strcpy(buf, STR1);
+	    strtrim(buf);
 	    if (*buf == '\0' && !ctx.kattr[ctx.p - 1].opt)
 		strcpy(buf, ctx.kattr[ctx.p - 1].sp);
 	    strchange(&gattr->sp, buf);
@@ -17387,8 +17366,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 
 	case 'V':
 	    savei = gattr->nv;
-	    strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
-	    strcpy(buf, STR1);
+	    strtrim(buf);
 	    l1 = ctx.kattr[ctx.p - 1].v;
 	    while (l1 != NULL && strcicmp(l1->s, buf) != 0)
 		l1 = l1->next;
@@ -20218,7 +20196,7 @@ historycommand(void)
 		    if (!strcmp(STR2, EXEC))
 			*name = '\0';
 		    else
-			strcpy(name, strrtrim(strcpy(STR3, name)));
+			strrtrim(name);
 		    remcursor();
 		    clipoff();
 		    i = getsignal(0, name);
@@ -20955,8 +20933,7 @@ namecommand(void)
 	strcpy(filename, gg.funcarg);
     if (*filename != '\0')
     {
-	if (!strcmp(filename, "\"\"") ||
-	    *strcpy(STR3, strltrim(filename)) == '\0')
+	if (!strcmp(filename, "\"\"") || *strltrim(filename) == '\0')
 	    Free(curfilename[gg.curpage - 1]);
 	else
 	{
@@ -23099,7 +23076,8 @@ statusdisplay(char *name_)
 	    whichmax++;
 	tp = tp->next;
     }
-    strupper(name, strcpy(STR2, strltrim(strrtrim(strcpy(STR3, name)))));
+    strtrim(name);
+    strupper(name, name);
     if (!strcmp(name, "LOG"))
 	which = -2;
     else if (!strcmp(name, "MEMORY"))
@@ -23464,7 +23442,8 @@ getcolor(char *name_, short *val, short def)
     char STR3[256];
 
     strcpy(name, name_);
-    strupper(name, strcpy(STR2, strltrim(strrtrim(strcpy(STR3, name)))));
+    strtrim(name);
+    strupper(name, name);
     cp = strlist_find(colorbase, name);
     if (cp != NULL)
 	*val = (long)cp->value;
@@ -23738,8 +23717,8 @@ getcolorname(char *w_)
     char STR2[256];
 
     strcpy(w, w_);
-    strcpy(STR1, strltrim(strrtrim(strupper(STR2, w))));
-    strcpy(w, STR1);
+    strupper(w, w);
+    strtrim(w);
     i = 15;
     while (i >= 0 && strcmp(cnames[i], w))
 	i--;

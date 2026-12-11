@@ -195,8 +195,6 @@ GetCnf_Moscap(ICMoscap *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -211,8 +209,7 @@ GetCnf_Moscap(ICMoscap *NewIC)
 	    if (!strcmp(Keyword, "LINCAP"))
 	    {
 		TRY(try1);
-		    NewIC->InitLinCap = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitLinCap = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->InitLinCap = 2e-12;
 		ENDTRY(try1);
@@ -220,8 +217,7 @@ GetCnf_Moscap(ICMoscap *NewIC)
 	    if (!strcmp(Keyword, "NONLINCAP"))
 	    {
 		TRY(try2);
-		    NewIC->InitNonCap = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitNonCap = strtod(Arg, NULL);
 		RECOVER(try2);
 		    NewIC->InitNonCap = 2e-12;
 		ENDTRY(try2);
@@ -229,8 +225,7 @@ GetCnf_Moscap(ICMoscap *NewIC)
 	    if (!strcmp(Keyword, "VTN"))
 	    {
 		TRY(try3);
-		    NewIC->InitVtn = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitVtn = strtod(Arg, NULL);
 		RECOVER(try3);
 		    NewIC->InitVtn = 0.9;
 		ENDTRY(try3);
@@ -238,8 +233,7 @@ GetCnf_Moscap(ICMoscap *NewIC)
 	    if (!strcmp(Keyword, "VTP"))
 	    {
 		TRY(try4);
-		    NewIC->InitVtp = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitVtp = strtod(Arg, NULL);
 		RECOVER(try4);
 		    NewIC->InitVtp = 0.9;
 		ENDTRY(try4);
@@ -247,8 +241,7 @@ GetCnf_Moscap(ICMoscap *NewIC)
 	    if (!strcmp(Keyword, "KT/QN"))
 	    {
 		TRY(try5);
-		    NewIC->InitKtqn = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitKtqn = strtod(Arg, NULL);
 		RECOVER(try5);
 		    NewIC->InitKtqn = 0.04;
 		ENDTRY(try5);

@@ -151,8 +151,6 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -163,8 +161,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "CAPVINGND"))
 	    {
 		TRY(try1);
-		    NewIC->InitCapVinGnd = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCapVinGnd = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->InitCapVinGnd = 4e-12;
 		ENDTRY(try1);
@@ -172,8 +169,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "CAPVINVOUT"))
 	    {
 		TRY(try2);
-		    NewIC->InitCapVinVout = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCapVinVout = strtod(Arg, NULL);
 		RECOVER(try2);
 		    NewIC->InitCapVinVout = 1e-12;
 		ENDTRY(try2);
@@ -181,8 +177,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "THRESHOLD"))
 	    {
 		TRY(try3);
-		    NewIC->InitThreshold = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitThreshold = strtod(Arg, NULL);
 		RECOVER(try3);
 		    NewIC->InitThreshold = 1.7;
 		ENDTRY(try3);
@@ -190,8 +185,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "OUTRES"))
 	    {
 		TRY(try4);
-		    NewIC->InitOutRes = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitOutRes = strtod(Arg, NULL);
 		RECOVER(try4);
 		    NewIC->InitOutRes = 50.0;
 		ENDTRY(try4);
@@ -199,8 +193,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "CAPVLEAK"))
 	    {
 		TRY(try5);
-		    NewIC->InitCapVleak = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCapVleak = strtod(Arg, NULL);
 		RECOVER(try5);
 		    NewIC->InitCapVleak = 10e-15;
 		ENDTRY(try5);
@@ -208,8 +201,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "STEEPNESS"))
 	    {
 		TRY(try6);
-		    NewIC->InitSteepness = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitSteepness = strtod(Arg, NULL);
 		RECOVER(try6);
 		    NewIC->InitSteepness = 25.0;
 		ENDTRY(try6);
@@ -217,8 +209,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "I0"))
 	    {
 		TRY(try7);
-		    NewIC->InitLeakage = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitLeakage = strtod(Arg, NULL);
 		RECOVER(try7);
 		    NewIC->InitLeakage = 5e-17;
 		ENDTRY(try7);
@@ -226,8 +217,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "VT"))
 	    {
 		TRY(try8);
-		    NewIC->InitVt = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitVt = strtod(Arg, NULL);
 		RECOVER(try8);
 		    NewIC->InitVt = 0.9;
 		ENDTRY(try8);
@@ -235,8 +225,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "EARLY"))
 	    {
 		TRY(try9);
-		    NewIC->InitEarly = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitEarly = strtod(Arg, NULL);
 		RECOVER(try9);
 		    NewIC->InitEarly = 50.0;
 		ENDTRY(try9);
@@ -244,8 +233,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "KT/QN"))
 	    {
 		TRY(try10);
-		    NewIC->InitKtqn = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitKtqn = strtod(Arg, NULL);
 		RECOVER(try10);
 		    NewIC->InitKtqn = 0.04;
 		ENDTRY(try10);
@@ -253,8 +241,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "CBVIN"))
 	    {
 		TRY(try11);
-		    NewIC->InitCbVin = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCbVin = strtod(Arg, NULL);
 		RECOVER(try11);
 		    NewIC->InitCbVin = 10e-15;
 		ENDTRY(try11);
@@ -262,8 +249,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "CBVOUT"))
 	    {
 		TRY(try12);
-		    NewIC->InitCbVout = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCbVout = strtod(Arg, NULL);
 		RECOVER(try12);
 		    NewIC->InitCbVout = 10e-15;
 		ENDTRY(try12);
@@ -271,8 +257,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    if (!strcmp(Keyword, "CBVLEAK"))
 	    {
 		TRY(try13);
-		    NewIC->InitCbVleak = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCbVleak = strtod(Arg, NULL);
 		RECOVER(try13);
 		    NewIC->InitCbVleak = 10e-15;
 		ENDTRY(try13);

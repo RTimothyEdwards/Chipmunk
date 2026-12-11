@@ -429,8 +429,6 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -441,8 +439,7 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 	    if (!strcmp(Keyword, "BETAF"))
 	    {
 		TRY(try1);
-		    NewIC->ICbetaF = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICbetaF = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICbetaF = 100.0;
 		ENDTRY(try1);
@@ -450,8 +447,7 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 	    if (!strcmp(Keyword, "VCROW"))
 	    {
 		TRY(try2);
-		    NewIC->ICVcrow = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICVcrow = strtod(Arg, NULL);
 		RECOVER(try2);
 		    NewIC->ICVcrow = 0.8;
 		ENDTRY(try2);
@@ -459,8 +455,7 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 	    if (!strcmp(Keyword, "BETAR"))
 	    {
 		TRY(try3);
-		    NewIC->ICbetaR = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICbetaR = strtod(Arg, NULL);
 		RECOVER(try3);
 		    NewIC->ICbetaR = 0.4;
 		ENDTRY(try3);
@@ -468,8 +463,7 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 	    if (!strcmp(Keyword, "IS"))
 	    {
 		TRY(try4);
-		    NewIC->ICIs = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICIs = strtod(Arg, NULL);
 		RECOVER(try4);
 		    NewIC->ICIs = 1.3e-16;
 		ENDTRY(try4);
@@ -477,8 +471,7 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 	    if (!strcmp(Keyword, "VA"))
 	    {
 		TRY(try5);
-		    NewIC->ICVa = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICVa = strtod(Arg, NULL);
 		RECOVER(try5);
 		    NewIC->ICVa = 20.0;
 		ENDTRY(try5);
@@ -486,8 +479,7 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 	    if (!strcmp(Keyword, "KT/Q"))
 	    {
 		TRY(try6);
-		    NewIC->ICKtq = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICKtq = strtod(Arg, NULL);
 		RECOVER(try6);
 		    NewIC->ICKtq = 0.025;
 		ENDTRY(try6);
@@ -495,8 +487,7 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 	    if (!strcmp(Keyword, "CBE"))
 	    {
 		TRY(try7);
-		    NewIC->InitCbe = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCbe = strtod(Arg, NULL);
 		RECOVER(try7);
 		    NewIC->InitCbe = 10e-15;
 		ENDTRY(try7);
@@ -504,8 +495,7 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 	    if (!strcmp(Keyword, "CBC"))
 	    {
 		TRY(try8);
-		    NewIC->InitCbc = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCbc = strtod(Arg, NULL);
 		RECOVER(try8);
 		    NewIC->InitCbc = 10e-15;
 		ENDTRY(try8);
@@ -513,8 +503,7 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 	    if (!strcmp(Keyword, "CBSUB"))
 	    {
 		TRY(try9);
-		    NewIC->InitCgb = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCgb = strtod(Arg, NULL);
 		RECOVER(try9);
 		    NewIC->InitCgb = 10e-15;
 		ENDTRY(try9);
@@ -522,8 +511,7 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 	    if (!strcmp(Keyword, "CCSUB"))
 	    {
 		TRY(try10);
-		    NewIC->InitCdb = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCdb = strtod(Arg, NULL);
 		RECOVER(try10);
 		    NewIC->InitCdb = 10e-15;
 		ENDTRY(try10);
@@ -531,8 +519,7 @@ GetCnf_NPN2(ICNPN2 *NewIC)
 	    if (!strcmp(Keyword, "CESUB"))
 	    {
 		TRY(try11);
-		    NewIC->InitCsb = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->InitCsb = strtod(Arg, NULL);
 		RECOVER(try11);
 		    NewIC->InitCsb = 10e-15;
 		ENDTRY(try11);

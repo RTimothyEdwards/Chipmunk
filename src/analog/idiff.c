@@ -452,8 +452,6 @@ GetCnf_IDiff(ICIDiff *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    long Dummy;
-    char *STR1;
 
     do
     {
@@ -471,8 +469,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 	    if (!strcmp(Keyword, "CROWBAR"))
 	    {
 		TRY(try1);
-		    NewIC->ICCrowbar = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICCrowbar = strtod(Arg, NULL);
 		RECOVER(try1);
 		    NewIC->ICCrowbar = 0.1;
 		ENDTRY(try1);
@@ -494,8 +491,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 	    if (!strcmp(Keyword, "DC"))
 	    {
 		TRY(try2);
-		    NewIC->ICdc = strtod(Arg, &STR1);
-		    Dummy = STR1 - Arg + 1;
+		    NewIC->ICdc = strtod(Arg, NULL);
 		RECOVER(try2);
 		    NewIC->ICdc = 1e-9;
 		ENDTRY(try2);
@@ -506,8 +502,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "OFFSET"))
 		{
 		    TRY(try3);
-			NewIC->ICsOffset = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICsOffset = strtod(Arg, NULL);
 		    RECOVER(try3);
 			NewIC->ICsOffset = 5e-9;
 		    ENDTRY(try3);
@@ -515,8 +510,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "AMP"))
 		{
 		    TRY(try4);
-			NewIC->ICsAmp = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICsAmp = strtod(Arg, NULL);
 		    RECOVER(try4);
 			NewIC->ICsAmp = 1e-9;
 		    ENDTRY(try4);
@@ -524,8 +518,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "FREQ"))
 		{
 		    TRY(try5);
-			NewIC->ICsFreq = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICsFreq = strtod(Arg, NULL);
 		    RECOVER(try5);
 			NewIC->ICsFreq = 1 / (AnaDtmax * 10);
 		    ENDTRY(try5);
@@ -533,8 +526,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "PHASE"))
 		{
 		    TRY(try6);
-			NewIC->ICsPhase = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICsPhase = strtod(Arg, NULL);
 		    RECOVER(try6);
 			NewIC->ICsPhase = 0.0;
 		    ENDTRY(try6);
@@ -542,8 +534,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "DELAY"))
 		{
 		    TRY(try7);
-			NewIC->ICsDelay = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICsDelay = strtod(Arg, NULL);
 		    RECOVER(try7);
 			NewIC->ICsDelay = 0.0;
 		    ENDTRY(try7);
@@ -555,8 +546,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "IINIT"))
 		{
 		    TRY(try8);
-			NewIC->ICpIinit = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICpIinit = strtod(Arg, NULL);
 		    RECOVER(try8);
 			NewIC->ICpIinit = 0.0;
 		    ENDTRY(try8);
@@ -564,8 +554,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "IPULSE"))
 		{
 		    TRY(try9);
-			NewIC->ICpIpulse = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICpIpulse = strtod(Arg, NULL);
 		    RECOVER(try9);
 			NewIC->ICpIpulse = 100e-9;
 		    ENDTRY(try9);
@@ -573,8 +562,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "DELAY"))
 		{
 		    TRY(try10);
-			NewIC->ICpDelay = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICpDelay = strtod(Arg, NULL);
 		    RECOVER(try10);
 			NewIC->ICpDelay = 6 * AnaDtmax;
 		    ENDTRY(try10);
@@ -582,8 +570,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "RISE"))
 		{
 		    TRY(try11);
-			NewIC->ICpRise = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICpRise = strtod(Arg, NULL);
 		    RECOVER(try11);
 			NewIC->ICpRise = AnaDtmax * 3;
 		    ENDTRY(try11);
@@ -591,8 +578,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "FALL"))
 		{
 		    TRY(try12);
-			NewIC->ICpFall = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICpFall = strtod(Arg, NULL);
 		    RECOVER(try12);
 			NewIC->ICpFall = AnaDtmax * 3;
 		    ENDTRY(try12);
@@ -600,8 +586,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "WIDTH"))
 		{
 		    TRY(try13);
-			NewIC->ICpWidth = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICpWidth = strtod(Arg, NULL);
 		    RECOVER(try13);
 			NewIC->ICpWidth = 6 * AnaDtmax;
 		    ENDTRY(try13);
@@ -609,8 +594,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "PERIOD"))
 		{
 		    TRY(try14);
-			NewIC->ICpPeriod = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICpPeriod = strtod(Arg, NULL);
 		    RECOVER(try14);
 			NewIC->ICpPeriod = 20 * AnaDtmax;
 		    ENDTRY(try14);
@@ -618,8 +602,7 @@ GetCnf_IDiff(ICIDiff *NewIC)
 		if (!strcmp(Keyword, "RDELAY"))
 		{
 		    TRY(try15);
-			NewIC->ICpRDelay = strtod(Arg, &STR1);
-			Dummy = STR1 - Arg + 1;
+			NewIC->ICpRDelay = strtod(Arg, NULL);
 		    RECOVER(try15);
 			NewIC->ICpRDelay = 0.0;
 		    ENDTRY(try15);

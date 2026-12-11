@@ -205,6 +205,8 @@ extern long ipow(long, long);
 extern char *strsub(char *, char *, int, int);
 extern char *strltrim(char *);
 extern char *strrtrim(char *);
+extern void strtriml(char *);
+extern void strtrim(char *);
 extern char *strrpt(char *, char *, int);
 extern char *strpad(char *, char *, int, int);
 extern int strpos2(char *, char *, int);
