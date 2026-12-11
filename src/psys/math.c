@@ -1049,10 +1049,8 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 {
     long i, j, pwid, maxlen, expon;
     boolean nowid, carry, minus;
-    char *STR1;
-    char STR2[256];
-    char STR3[256];
-    char STR4[256];
+    char *end;
+    char text[256];
 
     buf[0] = '\0';
     nowid = (wid < 0);
@@ -1166,8 +1164,8 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 	expon = LONG_MAX;
     else
     {
-	expon = strtol(buf + i, &STR1, 10);
-	j = STR1 - buf + 1;
+	expon = strtol(buf + i, &end, 10);
+	j = end - buf + 1;
 	buf[i - 1] = '\0';
 	/* p2c: Note: Modification of string length may translate incorrectly */
 	if (expon < 0)
@@ -1220,7 +1218,7 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 	}
 	if (carry)
 	{
-	    sprintf(buf, "1%s", strcpy(STR4, buf));
+	    sprintf(buf, "1%s", strcpy(text, buf));
 	    if (strends(buf, "0"))
 		buf[strlen(buf) - 1] = '\0';
 	}
@@ -1240,14 +1238,14 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 	    i--;
 	if (i > 0)
 	{
-	    sprintf(buf, "-%s", strcpy(STR4, buf));
+	    sprintf(buf, "-%s", strcpy(text, buf));
 	    wid++;
 	}
     }
     if ((long)strlen(buf) < wid)
     {
-	sprintf(STR4, "%*s%s", (int)(wid - strlen(buf)), "", buf);
-	strcpy(buf, STR4);
+	sprintf(text, "%*s%s", (int)(wid - strlen(buf)), "", buf);
+	strcpy(buf, text);
     }
     if (expon != LONG_MAX)
     {
@@ -3003,7 +3001,7 @@ ma_strfmtcomplex2(char *ma_Result, ma_complex a, long wid, long prec,
     long i;
     boolean rz, iz, flag, usespace, useparen;
     long len;
-    char STR1[256];
+    char text[256];
 
     formatreal(buf, a.re, -1L, prec, flags, min, max);
     formatreal(buf2, a.im, -1L, prec, flags, min, max);
@@ -3028,7 +3026,7 @@ ma_strfmtcomplex2(char *ma_Result, ma_complex a, long wid, long prec,
     {
 	if (useparen)
 	{
-	    sprintf(buf, "(%s", strcpy(STR1, buf));
+	    sprintf(buf, "(%s", strcpy(text, buf));
 	    strcat(buf, ",");
 	    if (usespace)
 		strcat(buf, " ");
@@ -3055,8 +3053,8 @@ ma_strfmtcomplex2(char *ma_Result, ma_complex a, long wid, long prec,
 		if (usespace && !rz)
 		{
 		    strcat(buf, " ");
-		    sprintf(STR1, " %s", buf2 + 1);
-		    strcpy(buf2 + 1, STR1);
+		    sprintf(text, " %s", buf2 + 1);
+		    strcpy(buf2 + 1, text);
 		}
 	    }
 	    else
@@ -3090,8 +3088,8 @@ ma_strfmtcomplex2(char *ma_Result, ma_complex a, long wid, long prec,
     }
     if (strlen(buf) < wid)
     {
-	sprintf(STR1, "%*s%s", (int)(wid - strlen(buf)), "", buf);
-	strcpy(buf, STR1);
+	sprintf(text, "%*s%s", (int)(wid - strlen(buf)), "", buf);
+	strcpy(buf, text);
     }
     return strcpy(ma_Result, buf);
 }
@@ -3185,7 +3183,7 @@ ma_strsubreadcomplex(char *buf_, long first, long *pos, ma_complex *a)
     ma_complex val;
     long j;
     boolean comma, parens, hasleft;
-    char *STR1;
+    char *end;
 
     ctx.buf = buf_;
     ctx.i = first;
@@ -3223,8 +3221,8 @@ ma_strsubreadcomplex(char *buf_, long first, long *pos, ma_complex *a)
 	}
 	else
 	{
-	    r = strtod(ctx.buf + ctx.i - 1, &STR1);
-	    ctx.i = STR1 - ctx.buf + 1;
+	    r = strtod(ctx.buf + ctx.i - 1, &end);
+	    ctx.i = end - ctx.buf + 1;
 	    if (P_ioresult != 0)
 		goto _L2;
 	    r *= ctx.sign;
@@ -3254,8 +3252,8 @@ ma_strsubreadcomplex(char *buf_, long first, long *pos, ma_complex *a)
 		if (ctx.i <= strlen(ctx.buf) &&
 		    (ctx.buf[ctx.i - 1] == '.' || isdigit(ctx.buf[ctx.i - 1])))
 		{
-		    r = strtod(ctx.buf + ctx.i - 1, &STR1);
-		    ctx.i = STR1 - ctx.buf + 1;
+		    r = strtod(ctx.buf + ctx.i - 1, &end);
+		    ctx.i = end - ctx.buf + 1;
 		    if (P_ioresult != 0)
 		    {
 			if (comma && !hasleft)

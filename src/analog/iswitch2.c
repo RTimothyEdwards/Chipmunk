@@ -766,7 +766,7 @@ Readgate_Iswitch2(Analog_32_action *act)
     Iswitch2Const *Iswitch2Var;
     Anainstlist *A_Gate;
     log_grec *inst;
-    char STR1[256];
+    char text[256];
 
     AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
@@ -774,19 +774,19 @@ Readgate_Iswitch2(Analog_32_action *act)
     inst = act->inst;
     fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &Iswitch2Var->Time);
     getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    Iswitch2Var->State = (*STR1 == 'T' || *STR1 == 't');
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    Iswitch2Var->State = (*text == 'T' || *text == 't');
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    Iswitch2Var->Limit = (*STR1 == 'T' || *STR1 == 't');
+    Iswitch2Var->Limit = (*text == 'T' || *text == 't');
     fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &Iswitch2Var->OldIideal);
     getc(*AnaLogglobals->actfile);
     fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &Iswitch2Var->Reset_Time);
     getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    Iswitch2Var->Reset_State = (*STR1 == 'T' || *STR1 == 't');
+    Iswitch2Var->Reset_State = (*text == 'T' || *text == 't');
     fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &Iswitch2Var->Reset_Iideal);
     getc(*AnaLogglobals->actfile);
     Iswitch2Var->Time = AnaAccum - fabs(Iswitch2Var->Time);
@@ -1050,8 +1050,8 @@ Probe_Iswitch2(Analog_32_action *act)
     AnaExt_rec *Node1Ptr;
     double Node1, Pin1;
     log_grec *inst;
-    char STR1[256];
-    char STR3[256];
+    char text[256];
+    char msg[256];
 
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
@@ -1082,8 +1082,8 @@ Probe_Iswitch2(Analog_32_action *act)
 	else
 	    AnaScoreboard("Monostable - Off", (long)AnaMessGate2);
     }
-    sprintf(STR3, "I = %s (Ideal)", AnaProbeAmpStr(STR1, Iswitch2Var->Iideal));
-    AnaScoreboard(STR3, (long)AnaMessGate3);
+    sprintf(msg, "I = %s (Ideal)", AnaProbeAmpStr(text, Iswitch2Var->Iideal));
+    AnaScoreboard(msg, (long)AnaMessGate3);
     if (Iswitch2Var->Limit)
 	AnaScoreboard("Voltage limited", (long)AnaMessGate4);
     else

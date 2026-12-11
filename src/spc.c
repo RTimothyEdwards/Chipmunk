@@ -280,11 +280,11 @@ static void
 message(char *s_, struct Log_logspc_proc_ctx *ctx)
 {
     char s[256];
-    char STR1[256];
+    char msg[256];
 
     strcpy(s, s_);
-    sprintf(STR1, "LOGSPC:  %s", s);
-    (*ctx->act->hook.message)(STR1);
+    sprintf(msg, "LOGSPC:  %s", s);
+    (*ctx->act->hook.message)(msg);
 }
 
 
@@ -298,11 +298,11 @@ static void
 emessage(char *s_, struct Log_logspc_proc_ctx *ctx)
 {
     char s[256];
-    char STR1[256];
+    char msg[256];
 
     strcpy(s, s_);
-    sprintf(STR1, "LOGSPC:  %s", s);
-    (*ctx->act->hook.message)(STR1);
+    sprintf(msg, "LOGSPC:  %s", s);
+    (*ctx->act->hook.message)(msg);
     ctx->errflag = true;
 }
 
@@ -317,11 +317,11 @@ static void
 vmessage(char *s_, struct Log_logspc_proc_ctx *ctx)
 {
     char s[256];
-    char STR1[256];
+    char msg[256];
 
     strcpy(s, s_);
-    sprintf(STR1, "LOGSPC:  %s", s);
-    (*ctx->act->hook.vmessage)(STR1);
+    sprintf(msg, "LOGSPC:  %s", s);
+    (*ctx->act->hook.vmessage)(msg);
 }
 
 
@@ -526,8 +526,8 @@ docommand(char *buf1_, char *buf_, boolean complain,
     primrec *p1;
     na_strlist *l1;
     long i;
-    char STR1[256];
-    char STR3[256];
+    char text[256];
+    char msg[256];
 
     strcpy(buf1, buf1_);
     strcpy(buf, buf_);
@@ -544,10 +544,10 @@ docommand(char *buf1_, char *buf_, boolean complain,
 	    {
 		if (strlist_cifind(ports, buf2) != NULL)
 		{
-		    sprintf(STR3,
+		    sprintf(msg,
 			    "Warning: %s appears more than once on port list",
-			    strupper(STR1, buf2));
-		    message(STR3, ctx);
+			    strupper(text, buf2));
+		    message(msg, ctx);
 		}
 		else
 		    l1 = strlist_append(&ports, buf2);
@@ -736,8 +736,8 @@ docommand(char *buf1_, char *buf_, boolean complain,
 	john_L_mode = true;
     else if (complain)
     {
-	sprintf(STR3, "Can't understand command: %s", buf1);
-	message(STR3, ctx);
+	sprintf(msg, "Can't understand command: %s", buf1);
+	message(msg, ctx);
     }
 }
 
@@ -835,19 +835,19 @@ namecellgates(cellrec *c, struct Log_logspc_proc_ctx *ctx)
     long lastn, laste, lasts, lastw;
     short *pnumlist;
     short i;
-    char STR1[256];
-    char STR3[256];
+    char text[256];
+    char text2[256];
 
     g = ctx->act->gbase[ctx->act->curpage - 1];
     while (g != NULL)
     {
-	if (gateinbox(mybox, g) && strcicmp(c->name, gateinstof(STR1, g)) == 0)
+	if (gateinbox(mybox, g) && strcicmp(c->name, gateinstof(text, g)) == 0)
 	{
 	    if (!trynamegate(g, ctx))
 	    {
 		c->ccount++;
-		sprintf(STR3, "%s%ld", c->cname, c->ccount);
-		*(char **)((char **)(&g->temp)) = strdup(STR3);
+		sprintf(text2, "%s%ld", c->cname, c->ccount);
+		*(char **)((char **)(&g->temp)) = strdup(text2);
 	    }
 	    portlist =
 		    (log_nrec **)Malloc(g->kind->numpins * sizeof(log_nrec *));
@@ -878,7 +878,7 @@ nameprimgates(primrec *p, struct Log_logspc_proc_ctx *ctx)
     log_grec *g;
     short i;
     long pos, last;
-    char STR3[256];
+    char text[256];
     short numpins;
 
     g = ctx->act->gbase[ctx->act->curpage - 1];
@@ -895,8 +895,8 @@ nameprimgates(primrec *p, struct Log_logspc_proc_ctx *ctx)
 		    re_replace(buf, p->name, p->cname, &pos, &last);
 		}
 		p->ccount++;
-		sprintf(STR3, "%s_%ld", buf, p->ccount);
-		*(char **)((char **)(&g->temp)) = strdup(STR3);
+		sprintf(text, "%s_%ld", buf, p->ccount);
+		*(char **)((char **)(&g->temp)) = strdup(text);
 	    }
 	    numpins = g->kind->numpins;
 	    for (i = 0; i < numpins; i++)
@@ -929,8 +929,8 @@ prolog(char *args_, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
     short *pnumlist;
     log_nrec *n;
     log_grec *g;
-    char STR1[256];
-    char STR3[256];
+    char text[256];
+    char msg[256];
     long lastsignal, numpins;
 
     strcpy(args, args_);
@@ -999,13 +999,13 @@ prolog(char *args_, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
 	{
 	    if (gateinbox(mybox, g))
 	    {
-		if (strcicmp(gateinstof(STR1, g), cellname) == 0)
+		if (strcicmp(gateinstof(text, g), cellname) == 0)
 		{
 		    if (gtempl != NULL || ports != NULL)
 		    {
-			sprintf(STR3, "Cell %s is recursively defined!",
+			sprintf(msg, "Cell %s is recursively defined!",
 				cellname);
-			emessage(STR3, ctx);
+			emessage(msg, ctx);
 		    }
 		    else
 		    {
@@ -1066,8 +1066,8 @@ prolog(char *args_, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
 	    if (t != NULL)
 	    {
 		tcount++;
-		sprintf(STR3, "Transistor-#%ld", tcount);
-		*(char **)((char **)(&g->temp)) = strdup(STR3);
+		sprintf(msg, "Transistor-#%ld", tcount);
+		*(char **)((char **)(&g->temp)) = strdup(msg);
 		numpins = g->kind->numpins;
 		for (i = 0; i < numpins; i++)
 		    namenode(g->pin[i], ctx);
@@ -1218,7 +1218,7 @@ addbogusname(char *newcmd, char *newthing, struct Log_logspc_proc_ctx *ctx)
 {
     log_lrec *l1;
     char cmd[256], args[256];
-    char STR2[256];
+    char text[256];
 
     l1 = ctx->act->lbase[ctx->act->curpage - 1];
     while (l1 != NULL && !(commandlabel(l1, cmd, args) &&
@@ -1226,8 +1226,8 @@ addbogusname(char *newcmd, char *newthing, struct Log_logspc_proc_ctx *ctx)
 	l1 = l1->next;
     if (l1 == NULL)
     {
-	sprintf(STR2, "<%s: (place %s here)>", newcmd, newthing);
-	addlabel(STR2, ctx);
+	sprintf(text, "<%s: (place %s here)>", newcmd, newthing);
+	addlabel(text, ctx);
     }
 }
 
@@ -1385,10 +1385,10 @@ readcells(struct dologspc_ctx *outer)
     cellrec *c;
     na_strlist *p, *l1;
     boolean found;
-    char STR1[256];
-    char STR2[256];
-    char STR3[256];
-    char STR4[256];
+    char text[256];
+    char msg[256];
+    char text2[256];
+    char text3[256];
     char *TEMP;
 
     ctx.outer = outer;
@@ -1413,8 +1413,8 @@ readcells(struct dologspc_ctx *outer)
 			found = true;
 		    else
 		    {
-			sprintf(STR2, "Cell file %s not found", c->fname);
-			message(STR2, outer->outer);
+			sprintf(msg, "Cell file %s not found", c->fname);
+			message(msg, outer->outer);
 		    }
 		}
 	    }
@@ -1431,18 +1431,18 @@ readcells(struct dologspc_ctx *outer)
 		{
 		    if (c != NULL)
 		    {
-			sprintf(STR2, "Using file %s instead of %s", ctx.s,
+			sprintf(msg, "Using file %s instead of %s", ctx.s,
 				c->fname);
-			message(STR2, outer->outer);
+			message(msg, outer->outer);
 			strcpy(c->fname, ctx.s);
 		    }
 		    else
 		    {
-			addcell(&c, gateinstof(STR1, g), gateinstof(STR3, g),
+			addcell(&c, gateinstof(text, g), gateinstof(text2, g),
 				ctx.s, outer->outer);
 			namecellgates(c, outer->outer);
-			sprintf(STR4, "<cell: %s>", gateinstof(STR1, g));
-			addlabel(STR4, outer->outer);
+			sprintf(text3, "<cell: %s>", gateinstof(text, g));
+			addlabel(text3, outer->outer);
 		    }
 		}
 	    }
@@ -1490,7 +1490,7 @@ readcells(struct dologspc_ctx *outer)
 			    } while (strncmp(ctx.s2, "* LOGSPC end",
 					     12)); /* used to be .END */
 
-			    strcpy(STR1, ctx.s2);
+			    strcpy(text, ctx.s2);
 
 			    spice_strword(ctx.s2, ctx.name, ctx.f2);
 			    /* ordinarily, for example, ctx.name contains "M1" and ctx.s2
@@ -1582,9 +1582,9 @@ writefile(struct dologspc_ctx *outer)
     na_strlistrec *na_slr;
     boolean handled;
     long i, j;
-    char STR1[256], STR2[256];
-    char STR3[110];
-    char STR4[112];
+    char msg[256], msg2[256];
+    char msg3[110];
+    char msg4[112];
 
     long split; /* for numbers of transistors in parallel */
 
@@ -1604,10 +1604,10 @@ writefile(struct dologspc_ctx *outer)
 		    g = g->next;
 		if (g == NULL)
 		{
-		    sprintf(STR2,
+		    sprintf(msg2,
 			    "Warning: Port %s does not appear in the circuit",
 			    l1->s);
-		    vmessage(STR2, outer->outer);
+		    vmessage(msg2, outer->outer);
 		}
 		l1 = l1->next;
 	    }
@@ -1631,8 +1631,8 @@ writefile(struct dologspc_ctx *outer)
 	    l1 = ports;
 	    while (l1 != NULL)
 	    {
-		sprintf(STR2, " %s", l1->s);
-		strsafeappend(s, STR2);
+		sprintf(msg2, " %s", l1->s);
+		strsafeappend(s, msg2);
 		l1 = l1->next;
 	    }
 	    strsafeappend(s, ">");
@@ -1674,8 +1674,8 @@ writefile(struct dologspc_ctx *outer)
     {
 	if (strlist_find_r(globals, l1->s) != NULL)
 	{
-	    sprintf(STR1, "Warning: Global node %s is not a port", l1->s);
-	    vmessage(STR1, outer->outer);
+	    sprintf(msg, "Warning: Global node %s is not a port", l1->s);
+	    vmessage(msg, outer->outer);
 	}
 	/*
     else
@@ -1729,10 +1729,10 @@ writefile(struct dologspc_ctx *outer)
 		    case 's': /* use strength as ASCII for SPICE device code */
 			if ((t->strength < 65) || (t->strength > 90))
 			{
-			    sprintf(STR1, "Special TRANS \"%c\" is not A-Z",
+			    sprintf(msg, "Special TRANS \"%c\" is not A-Z",
 				    (char)t->strength);
-			    emessage(STR1, outer->outer);
-			    fprintf(outer->outf, "* LOGSPC: %s\n", STR1);
+			    emessage(msg, outer->outer);
+			    fprintf(outer->outf, "* LOGSPC: %s\n", msg);
 			}
 			fprintf(outer->outf, "%cs%ld", t->strength,
 				s_ctr[t->strength - 65]);
@@ -1788,13 +1788,13 @@ writefile(struct dologspc_ctx *outer)
 					strCount = 0;
 					na_slr = g->kind->attr[attrCount]
 							 .v; /* na_strlistrec */
-					strcpy(STR1, "");
+					strcpy(msg, "");
 					while (na_slr)
 					{
 					    if (strCount ==
 						g->kind->attr[attrCount].nv)
 					    {
-						strcpy(STR1,
+						strcpy(msg,
 						       g->kind->attr[attrCount]
 							       .v->s);
 						break;
@@ -1802,7 +1802,7 @@ writefile(struct dologspc_ctx *outer)
 					    na_slr = na_slr->next;
 					    strCount++;
 					}
-					fprintf(outer->outf, " %s", STR1);
+					fprintf(outer->outf, " %s", msg);
 					break;
 				}
 			    }
@@ -2064,9 +2064,9 @@ writefile(struct dologspc_ctx *outer)
 			}
 			break;
 		    default:
-			sprintf(STR1, "The device type %c is unknown",
+			sprintf(msg, "The device type %c is unknown",
 				tolower(t->kind));
-			emessage(STR1, outer->outer);
+			emessage(msg, outer->outer);
 			break;
 		}
 
@@ -2077,11 +2077,10 @@ writefile(struct dologspc_ctx *outer)
 		c = c->next;
 	    if (c != NULL && !handled)
 	    {
-		sprintf(STR1, "X%ld", x_ctr); /* Here we write all subckts */
-		fprintf(outer->outf, "%s",
-			STR1); /* within main cell defn.    */
+		sprintf(msg, "X%ld", x_ctr);     /* Here we write all subckts */
+		fprintf(outer->outf, "%s", msg); /* within main cell defn.    */
 		x_ctr++;
-		ctx.linelen = strlen(STR1);
+		ctx.linelen = strlen(msg);
 		portlist = (log_nrec **)Malloc(g->kind->numpins *
 					       sizeof(log_nrec *));
 		pnumlist = NULL;
@@ -2100,11 +2099,11 @@ writefile(struct dologspc_ctx *outer)
 			{
 			    if ((char *)portlist[i - 1]->temp == NULL)
 			    {
-				sprintf(STR1,
+				sprintf(msg,
 					"Internal error: node on %s was never "
 					"named",
 					(char *)g->temp);
-				emessage(STR1, outer->outer);
+				emessage(msg, outer->outer);
 			    }
 			    else
 			    {
@@ -2139,11 +2138,11 @@ writefile(struct dologspc_ctx *outer)
 
 			if (strlist_cifind(ports, l1->s) == NULL)
 			{
-			    sprintf(STR2,
+			    sprintf(msg2,
 				    "Global signal %s is missing from the port "
 				    "list",
 				    l1->s);
-			    emessage(STR2, outer->outer);
+			    emessage(msg2, outer->outer);
 			}
 		    }
 		    l1 = l1->next;
@@ -2158,15 +2157,15 @@ writefile(struct dologspc_ctx *outer)
 		    {
 			if (i > lastw)
 			{
-			    sprintf(STR3, "Too few connections in cell %s",
+			    sprintf(msg3, "Too few connections in cell %s",
 				    c->cname);
-			    emessage(STR3, outer->outer);
+			    emessage(msg3, outer->outer);
 			}
 			else
 			{
-			    sprintf(STR4, "Too many connections in cell %s",
+			    sprintf(msg4, "Too many connections in cell %s",
 				    c->cname);
-			    emessage(STR4, outer->outer);
+			    emessage(msg4, outer->outer);
 			}
 		    }
 		    else
@@ -2174,15 +2173,15 @@ writefile(struct dologspc_ctx *outer)
 			c->complain1 = true;
 			if (i > lastw)
 			{
-			    sprintf(STR4, "More ports than pins in cell %s",
+			    sprintf(msg4, "More ports than pins in cell %s",
 				    c->cname);
-			    emessage(STR4, outer->outer);
+			    emessage(msg4, outer->outer);
 			}
 			else
 			{
-			    sprintf(STR4, "More pins than ports in cell %s",
+			    sprintf(msg4, "More pins than ports in cell %s",
 				    c->cname);
-			    emessage(STR4, outer->outer);
+			    emessage(msg4, outer->outer);
 			}
 		    }
 		}
@@ -2209,10 +2208,10 @@ writefile(struct dologspc_ctx *outer)
 	  writeword((Char *)g->pin[i]->temp, &V);
 	fprintf(LINK->outf, " ;\n");
 */
-		sprintf(STR1, "X%ld", x_ctr);
-		fprintf(outer->outf, "%s", STR1); /* primitive subcircuits */
+		sprintf(msg, "X%ld", x_ctr);
+		fprintf(outer->outf, "%s", msg); /* primitive subcircuits */
 		x_ctr++;
-		ctx.linelen = strlen(STR1);
+		ctx.linelen = strlen(msg);
 		for (i = 0; i < g->kind->numpins; i++)
 		    writeword((char *)g->pin[i]->temp, &ctx);
 		writeword(s, &ctx);
@@ -2228,8 +2227,8 @@ writefile(struct dologspc_ctx *outer)
 	    if (!handled && strlist_find(wignlist, ginstname) == NULL)
 	    {
 		l1 = strlist_add(&wignlist, ginstname);
-		sprintf(STR1, "Warning: Gate %s was ignored", ginstname);
-		vmessage(STR1, outer->outer);
+		sprintf(msg, "Warning: Gate %s was ignored", ginstname);
+		vmessage(msg, outer->outer);
 	    }
 	}
 	g = g->next;
@@ -2242,10 +2241,10 @@ writefile(struct dologspc_ctx *outer)
     l1 = ports;
     /***************************************************/
     x_ctr = 1;
-    sprintf(STR1, "X%ld", x_ctr); /* Instance main cell defn. */
-    fprintf(outer->outf, "%s", STR1);
+    sprintf(msg, "X%ld", x_ctr); /* Instance main cell defn. */
+    fprintf(outer->outf, "%s", msg);
     x_ctr++;
-    ctx.linelen = strlen(STR1);
+    ctx.linelen = strlen(msg);
     l1 = ports; /* from "<port: asdf>" command */
     while (l1 != NULL)
     {
@@ -2268,14 +2267,14 @@ showports(struct dologspc_ctx *ctx)
 {
     char buf[256];
     na_strlist *l1;
-    char STR1[256];
+    char text[256];
 
     strcpy(buf, "Using port list:");
     l1 = ports;
     while (l1 != NULL)
     {
-	sprintf(STR1, " %s", l1->s);
-	strsafeappend(buf, STR1);
+	sprintf(text, " %s", l1->s);
+	strsafeappend(buf, text);
 	l1 = l1->next;
     }
     vmessage(buf, ctx->outer);
@@ -2298,8 +2297,8 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
     log_nrec *n1; /*pointer to "node" record*/
     log_grec *g1; /*pointer to "gate instance" record*/
     log_krec *k1; /*pointer to "gate kind" record*/
-    char STR1[256], STR2[256];
-    char STR3[256];
+    char msg[256], msg2[256];
+    char text[256];
     int s_ctr_index;
 
     m_ctr = x_ctr = 1; /* initialize spice counters */
@@ -2327,8 +2326,8 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 	    if (*filename == '\0' && strcmp(cellname, main_name))
 	    {
 		sprintf(filename, "%s.spc", cellname);
-		sprintf(STR2, "<file: %s>", filename);
-		addlabel(STR2, outer);
+		sprintf(msg2, "<file: %s>", filename);
+		addlabel(msg2, outer);
 	    }
 	    if (*filename == '\0' || filename[0] == '(')
 	    {
@@ -2348,11 +2347,11 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 		}
 		else
 		{
-		    sprintf(STR1,
+		    sprintf(msg,
 			    "Please fill in the <file> label, or delete it to "
 			    "use the default of %s.spc",
 			    cellname);
-		    vmessage(STR1, outer);
+		    vmessage(msg, outer);
 		}
 	    }
 	    else if (strciends(filename, ".LGF"))
@@ -2362,14 +2361,14 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 		newci_fixfname(filename, "spc", "");
 		if (maincell)
 		{
-		    sprintf(STR1, "Writing top-level file %s", filename);
-		    vmessage(STR1, outer);
+		    sprintf(msg, "Writing top-level file %s", filename);
+		    vmessage(msg, outer);
 		}
 		else
 		{
-		    sprintf(STR1, "Writing cell %s to file %s", cellname,
+		    sprintf(msg, "Writing cell %s to file %s", cellname,
 			    filename);
-		    vmessage(STR1, outer);
+		    vmessage(msg, outer);
 		}
 		if (ctx.outf != NULL)
 		    ctx.outf = freopen(filename, "w", ctx.outf);
@@ -2381,16 +2380,16 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 		/* PRE goes here */
 		if (strcmp(pre_file, ""))
 		{
-		    strcpy(STR1, "./");
-		    strcat(STR1, pre_file);
-		    incfp = fopen(STR1, "r");
+		    strcpy(msg, "./");
+		    strcat(msg, pre_file);
+		    incfp = fopen(msg, "r");
 		    if (incfp)
 		    {
 			/*
             fprintf(V.outf, "* LOGSPC pre-include from file %s\n", STR1);
 */
-			while (fgets(STR2, 256, incfp))
-			    fputs(STR2, ctx.outf);
+			while (fgets(msg2, 256, incfp))
+			    fputs(msg2, ctx.outf);
 			fclose(incfp);
 		    }
 		    else
@@ -2398,18 +2397,18 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 			libpath = libdirs;
 			while (libpath)
 			{
-			    strcpy(STR1, libpath->s);
-			    if (!strends(STR1, ":") && !strends(STR1, "/"))
-				strcat(STR1, "/");
-			    strcat(STR1, pre_file);
-			    incfp = fopen(STR1, "r");
+			    strcpy(msg, libpath->s);
+			    if (!strends(msg, ":") && !strends(msg, "/"))
+				strcat(msg, "/");
+			    strcat(msg, pre_file);
+			    incfp = fopen(msg, "r");
 			    if (incfp)
 			    {
 				/*
 	        fprintf(V.outf, "* LOGSPC pre-include from file %s\n", STR1);
 */
-				while (fgets(STR2, 256, incfp))
-				    fputs(STR2, ctx.outf);
+				while (fgets(msg2, 256, incfp))
+				    fputs(msg2, ctx.outf);
 				fprintf(ctx.outf, "\n");
 				fclose(incfp);
 				break;
@@ -2418,17 +2417,16 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 			}
 			if (!libpath)
 			{
-			    sprintf(STR1,
-				    "Warning: Cannot find PRE-file \"%s\"",
+			    sprintf(msg, "Warning: Cannot find PRE-file \"%s\"",
 				    pre_file);
-			    vmessage(STR1, outer);
+			    vmessage(msg, outer);
 			}
 		    }
 		}
 
 		fprintf(ctx.outf, "* LOGSPC Version %s\n", LOGSPC_VERSION);
 		fprintf(ctx.outf, "* LOGSPC output to file %s on %s \n\n",
-			filename, strdate(STR3, ""));
+			filename, strdate(text, ""));
 
 		readcells(&ctx);
 		if (gtempl != NULL)
@@ -2451,16 +2449,16 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 		/* POST goes here */
 		if (strcmp(post_file, ""))
 		{
-		    strcpy(STR1, "./");
-		    strcat(STR1, post_file);
-		    incfp = fopen(STR1, "r");
+		    strcpy(msg, "./");
+		    strcat(msg, post_file);
+		    incfp = fopen(msg, "r");
 		    if (incfp)
 		    {
 			/*
             fprintf(V.outf, "\n* LOGSPC post-include from file %s\n", STR1);
 */
-			while (fgets(STR2, 256, incfp))
-			    fputs(STR2, ctx.outf);
+			while (fgets(msg2, 256, incfp))
+			    fputs(msg2, ctx.outf);
 			fclose(incfp);
 		    }
 		    else
@@ -2468,18 +2466,18 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 			libpath = libdirs;
 			while (libpath)
 			{
-			    strcpy(STR1, libpath->s);
-			    if (!strends(STR1, ":") && !strends(STR1, "/"))
-				strcat(STR1, "/");
-			    strcat(STR1, post_file);
-			    incfp = fopen(STR1, "r");
+			    strcpy(msg, libpath->s);
+			    if (!strends(msg, ":") && !strends(msg, "/"))
+				strcat(msg, "/");
+			    strcat(msg, post_file);
+			    incfp = fopen(msg, "r");
 			    if (incfp)
 			    {
 				/*
 	        fprintf(V.outf,"\n* LOGSPC post-include from file %s\n", STR1);
 */
-				while (fgets(STR2, 256, incfp))
-				    fputs(STR2, ctx.outf);
+				while (fgets(msg2, 256, incfp))
+				    fputs(msg2, ctx.outf);
 				fclose(incfp);
 				break;
 			    }
@@ -2487,10 +2485,10 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 			}
 			if (!libpath)
 			{
-			    sprintf(STR1,
+			    sprintf(msg,
 				    "Warning: Cannot find POST-file \"%s\"",
 				    post_file);
-			    vmessage(STR1, outer);
+			    vmessage(msg, outer);
 			}
 		    }
 		}
@@ -2509,8 +2507,8 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
     {
 	if ((char *)l1->value != NULL)
 	{
-	    sprintf(STR2, "Unable to find cell %s", (char *)l1->value);
-	    message(STR2, outer);
+	    sprintf(msg2, "Unable to find cell %s", (char *)l1->value);
+	    message(msg2, outer);
 	    strdispose((char **)((char **)(&l1->value)));
 	}
 	l1 = l1->next;
@@ -2708,7 +2706,7 @@ identifycommand(char *args_, struct Log_logspc_proc_ctx *ctx)
     log_grec *g;
     log_nrec *n;
     boolean first;
-    char STR1[256];
+    char msg[256];
 
     strcpy(args, args_);
     (*ctx->act->hook.clearfunc)();
@@ -2735,8 +2733,8 @@ identifycommand(char *args_, struct Log_logspc_proc_ctx *ctx)
 		g = g->next;
 	    if (g != NULL)
 	    {
-		sprintf(STR1, "Identifying gate %s", (char *)g->temp);
-		vmessage(STR1, ctx);
+		sprintf(msg, "Identifying gate %s", (char *)g->temp);
+		vmessage(msg, ctx);
 		argl->value = (na_long)1;
 		(*ctx->act->hook.clip)();
 		(*ctx->act->hook.gdrawgate)(g->x, g->y, g->g, identifycolor);
@@ -2750,8 +2748,8 @@ identifycommand(char *args_, struct Log_logspc_proc_ctx *ctx)
 		    n = n->next;
 		if (n != NULL)
 		{
-		    sprintf(STR1, "Identifying node %s", (char *)n->temp);
-		    vmessage(STR1, ctx);
+		    sprintf(msg, "Identifying node %s", (char *)n->temp);
+		    vmessage(msg, ctx);
 		    argl->value = (na_long)1;
 		    (*ctx->act->hook.clip)();
 		    (*ctx->act->hook.drawnode)(n, identifycolor);
@@ -2768,8 +2766,8 @@ identifycommand(char *args_, struct Log_logspc_proc_ctx *ctx)
     {
 	if ((long)arglist->value == 0)
 	{
-	    sprintf(STR1, "No nodes or gates called %s", arglist->s);
-	    message(STR1, ctx);
+	    sprintf(msg, "No nodes or gates called %s", arglist->s);
+	    message(msg, ctx);
 	}
 	strlist_delete(&arglist, arglist);
     }
@@ -2788,7 +2786,7 @@ Log_logspc_proc(log_action *act_)
     struct Log_logspc_proc_ctx ctx;
     long esc, ior;
     log_action *act;
-    char STR1[256];
+    char text[256];
 
     ctx.act = act_;
     act = ctx.act;
@@ -2851,7 +2849,7 @@ Log_logspc_proc(log_action *act_)
 			esc = P_escapecode;
 			ior = P_ioresult;
 			(*act->hook.beginerror)();
-			puts(_ShowEscape(STR1, esc, ior,
+			puts(_ShowEscape(text, esc, ior,
 					 "Error during LOGSPC"));
 			(*act->hook.enderror)();
 		    }

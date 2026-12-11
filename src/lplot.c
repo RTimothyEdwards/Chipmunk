@@ -666,8 +666,6 @@ getcolor(char *name_, char *def, struct Log_lplot_proc_ctx *ctx)
 {
     char name[256];
     na_strlist *l1, *l2;
-    char STR1[256];
-    char STR2[256];
 
     strcpy(name, name_);
     strupper(name, name);
@@ -712,7 +710,7 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
     char size;
     char fn[256];
     log_action *act;
-    char STR2[256];
+    char msg[256];
 
     *ctx->pspipe = '\0';
     act = lp_gg;
@@ -759,9 +757,9 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 	    i = strposc(fn, '|', 1L);
 	    if (i != 0)
 	    {
-		strcpy(ctx->pspipe, strltrim(strcpy(STR2, fn + i)));
-		sprintf(STR2, "%.*s", (int)(i - 1), fn);
-		strcpy(fn, strrtrim(STR2));
+		strcpy(ctx->pspipe, strltrim(strcpy(msg, fn + i)));
+		sprintf(msg, "%.*s", (int)(i - 1), fn);
+		strcpy(fn, strrtrim(msg));
 		if (*fn == '\0')
 		    strcpy(fn, "/tmp/*.plot");
 	    }
@@ -770,17 +768,17 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 	    {
 		strcpy(fn + i - 1, fn + i);
 		/* p2c: Note: Using % for possibly-negative arguments */
-		sprintf(STR2, "%s%ld%s", P_citinfo->username,
+		sprintf(msg, "%s%ld%s", P_citinfo->username,
 			timers_sysclock() % 10000, fn + i - 1);
-		strcpy(fn + i - 1, STR2);
+		strcpy(fn + i - 1, msg);
 	    }
 	    strcpy(ctx->psfilenm, fn);
 	    i = strposc(ctx->pspipe, '*', 1L);
 	    if (i != 0)
 	    {
 		strcpy(ctx->pspipe + i - 1, ctx->pspipe + i);
-		sprintf(STR2, "%s%s", fn, ctx->pspipe + i - 1);
-		strcpy(ctx->pspipe + i - 1, STR2);
+		sprintf(msg, "%s%s", fn, ctx->pspipe + i - 1);
+		strcpy(ctx->pspipe + i - 1, msg);
 	    }
 	    TRY(try2);
 		if (ctx->outf != NULL)
@@ -816,8 +814,8 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 		i = P_escapecode;
 		if (i != -20)
 		{
-		    sprintf(STR2, "LPLOT:  Unable to open output file %s", fn);
-		    (*act->hook.message)(STR2);
+		    sprintf(msg, "LPLOT:  Unable to open output file %s", fn);
+		    (*act->hook.message)(msg);
 		}
 		_Escape((int)i);
 	    ENDTRY(try2);
@@ -991,7 +989,7 @@ static void
 modestr(char *s1, struct munchlabel_ctx *ctx)
 {
     long j, len;
-    char STR1[256];
+    char text[256];
 
     if (!strcmp(s1, ctx->mode))
 	return;
@@ -1001,11 +999,11 @@ modestr(char *s1, struct munchlabel_ctx *ctx)
 	if (ctx->mode[j] != ctx->outer->prefstr[0])
 	    ctx->mode[j] = 'X';
     }
-    sprintf(STR1, "%s%s", ctx->mode, ctx->s + ctx->i - 1);
-    strcpy(ctx->s + ctx->i - 1, STR1);
+    sprintf(text, "%s%s", ctx->mode, ctx->s + ctx->i - 1);
+    strcpy(ctx->s + ctx->i - 1, text);
     ctx->i += strlen(ctx->mode);
-    sprintf(STR1, "%s%s", s1, ctx->s + ctx->i - 1);
-    strcpy(ctx->s + ctx->i - 1, STR1);
+    sprintf(text, "%s%s", s1, ctx->s + ctx->i - 1);
+    strcpy(ctx->s + ctx->i - 1, text);
     ctx->i += strlen(s1);
     strcpy(ctx->mode, s1);
 }
@@ -1022,8 +1020,8 @@ munchlabel(char *s_, struct Log_lplot_proc_ctx *outer)
 {
     struct munchlabel_ctx ctx;
     uchar ch;
-    char STR1[4];
-    char STR3[8];
+    char text[4];
+    char text2[8];
 
     ctx.outer = outer;
     ctx.s = s_;
@@ -1056,8 +1054,9 @@ munchlabel(char *s_, struct Log_lplot_proc_ctx *outer)
 		    case 207:
 		    case 208:
 			ctx.s[ctx.i - 1] = first[ch - 194];
-			sprintf(STR3, "%cB%cB", outer->prefstr, outer->prefstr);
-			modestr(STR3, &ctx);
+			sprintf(text2, "%cB%cB", outer->prefstr,
+				outer->prefstr);
+			modestr(text2, &ctx);
 			break;
 
 		    case 195:
@@ -1076,32 +1075,32 @@ munchlabel(char *s_, struct Log_lplot_proc_ctx *outer)
 			if (ch >= 128 && ch <= 147)
 			{
 			    ctx.s[ctx.i - 1] = first[ch - 128];
-			    sprintf(STR1, "%cB", outer->prefstr);
-			    modestr(STR1, &ctx);
+			    sprintf(text, "%cB", outer->prefstr);
+			    modestr(text, &ctx);
 			}
 			else if (ch >= 148 && ch <= 167)
 			{
 			    ctx.s[ctx.i - 1] = first[ch - 148];
-			    sprintf(STR1, "%cP", outer->prefstr);
-			    modestr(STR1, &ctx);
+			    sprintf(text, "%cP", outer->prefstr);
+			    modestr(text, &ctx);
 			}
 			else if (ch >= 168 && ch <= 193)
 			{
 			    ctx.s[ctx.i - 1] = ch - 103;
-			    sprintf(STR1, "%cB", outer->prefstr);
-			    modestr(STR1, &ctx);
+			    sprintf(text, "%cB", outer->prefstr);
+			    modestr(text, &ctx);
 			}
 			else if (ch >= 214 && ch <= 239)
 			{
 			    ctx.s[ctx.i - 1] = ch - 149;
-			    sprintf(STR1, "%cO", outer->prefstr);
-			    modestr(STR1, &ctx);
+			    sprintf(text, "%cO", outer->prefstr);
+			    modestr(text, &ctx);
 			}
 			else if (ch >= 240 && ch <= 250)
 			{
 			    ctx.s[ctx.i - 1] = ch - 192;
-			    sprintf(STR1, "%cO", outer->prefstr);
-			    modestr(STR1, &ctx);
+			    sprintf(text, "%cO", outer->prefstr);
+			    modestr(text, &ctx);
 			}
 			break;
 		}
@@ -1342,7 +1341,7 @@ static void
 plottext(log_vectorrec *v, struct plotfile_ctx *ctx)
 {
     long xx, yy, tx, ty;
-    char STR3[256];
+    char text[256];
 
     if (ctx->outer->outer->plotdev == lplot_screen &&
 	v->tsize < filegattr[gate_text_limit - 1].i1)
@@ -1360,8 +1359,8 @@ plottext(log_vectorrec *v, struct plotfile_ctx *ctx)
 	 (v->torg / 3 - 1) * log_rotyx[ctx->g1->rot];
     ty = (v->torg % 3 - 1) * log_rotxy[ctx->g1->rot] +
 	 (v->torg / 3 - 1) * log_rotyy[ctx->g1->rot];
-    sprintf(STR3, "%.1s%.1s", "UCL" + ty + 1, "LCR" + tx + 1);
-    plot_genstring(xx, yy, STR3, v->sp);
+    sprintf(text, "%.1s%.1s", "UCL" + ty + 1, "LCR" + tx + 1);
+    plot_genstring(xx, yy, text, v->sp);
 }
 
 /*
@@ -1373,7 +1372,7 @@ plottext(log_vectorrec *v, struct plotfile_ctx *ctx)
 static char *
 nodename(char *Result, long num, struct plotfile_ctx *ctx)
 {
-    char STR1[256], STR2[256];
+    char text[256], text2[256];
 
     if (num < 26)
     {
@@ -1382,8 +1381,8 @@ nodename(char *Result, long num, struct plotfile_ctx *ctx)
     }
     else
     {
-	sprintf(Result, "%s%s", nodename(STR1, num / 26 - 1, ctx),
-		nodename(STR2, num % 26, ctx));
+	sprintf(Result, "%s%s", nodename(text, num / 26 - 1, ctx),
+		nodename(text2, num % 26, ctx));
 	return Result;
 	/* p2c: Note: Using % for possibly-negative arguments */
     }
@@ -1419,7 +1418,7 @@ plotfile(lplot_dev device, struct doplotfile_ctx *outer)
     log_action *act;
     long numvects, numpins;
     log_vectorrec *vec;
-    char STR1[256];
+    char text[256];
 
     ctx.outer = outer;
     act = lp_gg;
@@ -1801,8 +1800,8 @@ $end$*/
 			{
 			    if (strcicmp(name, "LINE") == 0)
 			    {
-				strcpy(STR1, sl1->s);
-				sscanf(STR1, "%lg%lg%lg%lg%ln", &rx1, &ry1,
+				strcpy(text, sl1->s);
+				sscanf(text, "%lg%lg%lg%lg%ln", &rx1, &ry1,
 				       &rx2, &ry2, &ctx.i);
 				ctx.i++;
 				plot_rmove(rx1, -ry1);
@@ -1813,8 +1812,8 @@ $end$*/
 			    }
 			    else if (strcicmp(name, "CURVE") == 0)
 			    {
-				strcpy(STR1, sl1->s);
-				sscanf(STR1, "%lg%lg%lg%lg%lg%lg%lg%lg%ln",
+				strcpy(text, sl1->s);
+				sscanf(text, "%lg%lg%lg%lg%lg%lg%lg%lg%ln",
 				       &rx1, &ry1, &rx2, &ry2, &rx3, &ry3, &rx4,
 				       &ry4, &ctx.i);
 				ctx.i++;
@@ -1823,24 +1822,24 @@ $end$*/
 			    }
 			    else if (strcicmp(name, "ELLIPSE") == 0)
 			    {
-				strcpy(STR1, sl1->s);
-				sscanf(STR1, "%lg%lg%lg%lg%ln", &rx1, &ry1,
+				strcpy(text, sl1->s);
+				sscanf(text, "%lg%lg%lg%lg%ln", &rx1, &ry1,
 				       &rx2, &ry2, &ctx.i);
 				ctx.i++;
 				plot_rrellipse(rx1, -ry1, rx2, -ry2, 0L);
 			    }
 			    else if (strcicmp(name, "FELLIPSE") == 0)
 			    {
-				strcpy(STR1, sl1->s);
-				sscanf(STR1, "%lg%lg%lg%lg%ln", &rx1, &ry1,
+				strcpy(text, sl1->s);
+				sscanf(text, "%lg%lg%lg%lg%ln", &rx1, &ry1,
 				       &rx2, &ry2, &ctx.i);
 				ctx.i++;
 				plot_rrellipse(rx1, -ry1, rx2, -ry2, 1L);
 			    }
 			    else if (strcicmp(name, "BOX") == 0)
 			    {
-				strcpy(STR1, sl1->s);
-				sscanf(STR1, "%lg%lg%lg%lg%ln", &rx1, &ry1,
+				strcpy(text, sl1->s);
+				sscanf(text, "%lg%lg%lg%lg%ln", &rx1, &ry1,
 				       &rx2, &ry2, &ctx.i);
 				ctx.i++;
 				plot_rroundbox(rx1, -ry1, rx2, -ry2, 0.0, 0.0,
@@ -1848,8 +1847,8 @@ $end$*/
 			    }
 			    else if (strcicmp(name, "FILLBOX") == 0)
 			    {
-				strcpy(STR1, sl1->s);
-				sscanf(STR1, "%lg%lg%lg%lg%ln", &rx1, &ry1,
+				strcpy(text, sl1->s);
+				sscanf(text, "%lg%lg%lg%lg%ln", &rx1, &ry1,
 				       &rx2, &ry2, &ctx.i);
 				ctx.i++;
 				plot_rroundbox(rx1, -ry1, rx2, -ry2, 0.0, 0.0,
@@ -1910,7 +1909,7 @@ $end$*/
 				if (*sl1->s == '"' && strends(sl1->s, "\"") &&
 				    strlen(sl1->s) > 1)
 				    strcpy(sl1->s,
-					   strpart(STR1, sl1->s, 2,
+					   strpart(text, sl1->s, 2,
 						   (int)(strlen(sl1->s) - 1L)));
 				plot_genstring(x1, -y1, name, sl1->s);
 			    }
@@ -1959,7 +1958,7 @@ $end$*/
 				ctx.g1->pinpos[ctx.i - 1].x * sc_ - sc0 * 2L,
 				-ctx.g1->pinpos[ctx.i - 1].y * sc_ -
 					(sc_ + sc0) * 2L / 3,
-				nodename(STR1,
+				nodename(text,
 					 (long)ctx.g1->pin[ctx.i - 1]->temp,
 					 &ctx));
 		    x1 = ctx.g1->x;
@@ -2675,7 +2674,7 @@ computedata(struct doplotdata_ctx *ctx)
     boolean nogood, nofuncs;
     long xerr, yerr;
     ne_errorkind err;
-    char STR1[256], STR4[256];
+    char msg[256], msg2[256];
 
     nogood = false;
     nofuncs = false;
@@ -2694,10 +2693,10 @@ computedata(struct doplotdata_ctx *ctx)
 		ctx->vars[i - 1] =
 			ne_revalexpr(varsgattr[uservar1 + i - 2].c, &nedesc);
 	    RECOVER(try7);
-		sprintf(STR4, "%s while computing %c",
-			neerror(STR1, (ne_errorkind)nedesc.error, ctx),
+		sprintf(msg2, "%s while computing %c",
+			neerror(msg, (ne_errorkind)nedesc.error, ctx),
 			(char)(i + 64));
-		(*lp_gg->hook.message)(STR4);
+		(*lp_gg->hook.message)(msg2);
 		nogood = true;
 		if (P_escapecode == -20)
 		    goto _Ltry6;
@@ -2721,34 +2720,34 @@ computedata(struct doplotdata_ctx *ctx)
 	    ne_constantlist(&ynex, &nedesc, ctx->constants);
 	    if ((ne_opkind)xnex->op == ne_error)
 	    {
-		sprintf(STR4, "%s in X-axis function",
-			neerror(STR1, (ne_errorkind)xnex->err, ctx));
-		(*lp_gg->hook.message)(STR4);
+		sprintf(msg2, "%s in X-axis function",
+			neerror(msg, (ne_errorkind)xnex->err, ctx));
+		(*lp_gg->hook.message)(msg2);
 		nogood = true;
 	    }
 	    else if (xnex->op < 32 &&
 		     ((1L << xnex->op) &
 		      ((1L << ((long)ne_ic)) | (1L << ((long)ne_rc)))) != 0)
 	    {
-		sprintf(STR4, "X-axis function is constant: %s",
-			printnex(STR1, xnex, ctx));
-		(*lp_gg->hook.message)(STR4);
+		sprintf(msg2, "X-axis function is constant: %s",
+			printnex(msg, xnex, ctx));
+		(*lp_gg->hook.message)(msg2);
 		nogood = true;
 	    }
 	    if ((ne_opkind)ynex->op == ne_error)
 	    {
-		sprintf(STR4, "%s in Y-axis function",
-			neerror(STR1, (ne_errorkind)xnex->err, ctx));
-		(*lp_gg->hook.message)(STR4);
+		sprintf(msg2, "%s in Y-axis function",
+			neerror(msg, (ne_errorkind)xnex->err, ctx));
+		(*lp_gg->hook.message)(msg2);
 		nogood = true;
 	    }
 	    else if (ynex->op < 32 &&
 		     ((1L << ynex->op) &
 		      ((1L << ((long)ne_ic)) | (1L << ((long)ne_rc)))) != 0)
 	    {
-		sprintf(STR4, "Y-axis function is constant: %s",
-			printnex(STR1, ynex, ctx));
-		(*lp_gg->hook.message)(STR4);
+		sprintf(msg2, "Y-axis function is constant: %s",
+			printnex(msg, ynex, ctx));
+		(*lp_gg->hook.message)(msg2);
 		nogood = true;
 	    }
 	}
@@ -2798,15 +2797,15 @@ computedata(struct doplotdata_ctx *ctx)
 	{
 	    if (((1L << ((long)err)) & xerr) != 0)
 	    {
-		sprintf(STR4, "%s while computing X-axis",
-			neerror(STR1, err, ctx));
-		(*lp_gg->hook.message)(STR4);
+		sprintf(msg2, "%s while computing X-axis",
+			neerror(msg, err, ctx));
+		(*lp_gg->hook.message)(msg2);
 	    }
 	    if (((1L << ((long)err)) & yerr) != 0)
 	    {
-		sprintf(STR4, "%s while computing Y-axis",
-			neerror(STR1, err, ctx));
-		(*lp_gg->hook.message)(STR4);
+		sprintf(msg2, "%s while computing Y-axis",
+			neerror(msg, err, ctx));
+		(*lp_gg->hook.message)(msg2);
 	    }
 	}
 	ctx->finalsize = p;
@@ -2820,8 +2819,8 @@ computedata(struct doplotdata_ctx *ctx)
 	    _Escape((int)i);
 	if (i != 1)
 	{
-	    sprintf(STR1, "Error %ld while computing data", i);
-	    (*lp_gg->hook.message)(STR1);
+	    sprintf(msg, "Error %ld while computing data", i);
+	    (*lp_gg->hook.message)(msg);
 	}
     ENDTRY(try6);
 }
@@ -2866,7 +2865,7 @@ plotdata(lplot_dev device, struct doplotdata_ctx *ctx)
     double stupid;
     long x1, y1, x2, y2, i;
     log_action *act;
-    char STR1[17], STR2[17];
+    char text[17], text2[17];
     log_gattrrec *gattr;
     double mintmp, maxtmp, inttmp;
 
@@ -2899,8 +2898,8 @@ plotdata(lplot_dev device, struct doplotdata_ctx *ctx)
 	else
 	    mam_range(2L, datagattr[y_min - 1].r, datagattr[y_max - 1].r);
 	mam_axis(datagattr[x_label - 1].c, datagattr[x_units - 1].c,
-		 isitlog(STR1, (long)x_scale), datagattr[y_label - 1].c,
-		 datagattr[y_units - 1].c, isitlog(STR2, (long)y_scale));
+		 isitlog(text, (long)x_scale), datagattr[y_label - 1].c,
+		 datagattr[y_units - 1].c, isitlog(text2, (long)y_scale));
 	mam_getrange(1L, &mintmp, &maxtmp, &inttmp);
 	mam_getrange(2L, &mintmp, &maxtmp, &inttmp);
 	gattr = &datagattr[datastyle - 1];
@@ -3159,7 +3158,7 @@ doit(char *args_, struct Log_lplot_proc_ctx *ctx)
     char args[256], cmd[256], cmd2[256];
     long esc, ior;
     log_action *act;
-    char STR3[256];
+    char msg[256];
 
     strcpy(args, args_);
     ctx->plotdev = lplot_nodev;
@@ -3189,8 +3188,8 @@ doit(char *args_, struct Log_lplot_proc_ctx *ctx)
 		(*act->hook.message)("LPLOT halted unsuccessfully");
 	    else if (esc != 0)
 	    {
-		sprintf(STR3, "LPLOT crashed with %ld/%ld", esc, ior);
-		(*act->hook.message)(STR3);
+		sprintf(msg, "LPLOT crashed with %ld/%ld", esc, ior);
+		(*act->hook.message)(msg);
 	    }
 	ENDTRY(try10);
 	return;
@@ -3221,7 +3220,7 @@ getpenname(struct parsecommand_ctx *ctx)
     char word[256], buf[256];
     long i;
     log_action *act;
-    char STR1[256];
+    char msg[256];
 
     act = lp_gg;
     (*act->hook.getword)(ctx->args, word);
@@ -3241,15 +3240,15 @@ getpenname(struct parsecommand_ctx *ctx)
 	    {
 		if (*word != '\0')
 		{
-		    sprintf(STR1, "LPLOT: Can't understand pen name %s", buf);
-		    (*act->hook.message)(STR1);
+		    sprintf(msg, "LPLOT: Can't understand pen name %s", buf);
+		    (*act->hook.message)(msg);
 		}
 		return NULL;
 	    }
 	    else
 	    {
-		sprintf(STR1, "%ld", i);
-		ctx->l1 = strlist_add(&pencolors, STR1);
+		sprintf(msg, "%ld", i);
+		ctx->l1 = strlist_add(&pencolors, msg);
 		ctx->l1->value = (na_long)i;
 		return ctx->l1;
 	    }
@@ -3294,7 +3293,7 @@ parsecommand(char *cmd_, char *args_, struct Log_lplot_proc_ctx *outer)
     long i;
     log_action *act;
     log_gattrrec *gattr;
-    char STR3[256];
+    char msg[256];
     double lw;
 
     ctx.outer = outer;
@@ -3321,8 +3320,8 @@ parsecommand(char *cmd_, char *args_, struct Log_lplot_proc_ctx *outer)
 	gattr = &lplotgattr[psfilename - 1];
 	if (strcmp(buf, gattr->c))
 	    strcpy(gattr->c, buf);
-	sprintf(STR3, "LPLOT:  plotting to %s", buf);
-	(*act->hook.message)(STR3);
+	sprintf(msg, "LPLOT:  plotting to %s", buf);
+	(*act->hook.message)(msg);
     }
     else if (!strcmp(cmd, "COLOR"))
     {
@@ -3344,9 +3343,9 @@ parsecommand(char *cmd_, char *args_, struct Log_lplot_proc_ctx *outer)
 	{
 	    if (!isdigit(ctx.l1->s[0]))
 	    {
-		sprintf(STR3, "Pen color %s = %ld", ctx.l1->s,
+		sprintf(msg, "Pen color %s = %ld", ctx.l1->s,
 			(long)ctx.l1->value);
-		(*act->hook.message)(STR3);
+		(*act->hook.message)(msg);
 	    }
 	    ctx.l1 = ctx.l1->next;
 	}
@@ -3357,8 +3356,8 @@ parsecommand(char *cmd_, char *args_, struct Log_lplot_proc_ctx *outer)
 	while (ctx.l1 != NULL)
 	{
 	    l2 = (na_strlist *)ctx.l1->value;
-	    sprintf(STR3, "Color %s = %s", ctx.l1->s, l2->s);
-	    (*act->hook.message)(STR3);
+	    sprintf(msg, "Color %s = %s", ctx.l1->s, l2->s);
+	    (*act->hook.message)(msg);
 	    ctx.l1 = ctx.l1->next;
 	}
     }
@@ -3455,8 +3454,8 @@ parsecommand(char *cmd_, char *args_, struct Log_lplot_proc_ctx *outer)
     }
     else
     {
-	sprintf(STR3, "LPLOT:  Can't understand command %s", cmd);
-	(*act->hook.message)(STR3);
+	sprintf(msg, "LPLOT:  Can't understand command %s", cmd);
+	(*act->hook.message)(msg);
     }
     (*act->hook.clearfunc)();
 }
@@ -3512,7 +3511,7 @@ init_lplot(struct Log_lplot_proc_ctx *ctx)
 {
     na_strlist *l1;
     log_action *act;
-    char STR2[26];
+    char text[26];
 
     act = lp_gg;
     colors = NULL;
@@ -3522,8 +3521,8 @@ init_lplot(struct Log_lplot_proc_ctx *ctx)
     strlist_init(&lplotlbl);
     l1 = strlist_append(&lplotlbl, "LOG Plotting Tool");
     l1 = strlist_append(&lplotlbl, "");
-    sprintf(STR2, "C%s:Paper size:", autosize);
-    l1 = strlist_append(&lplotlbl, STR2);
+    sprintf(text, "C%s:Paper size:", autosize);
+    l1 = strlist_append(&lplotlbl, text);
     l1 = strlist_append(&lplotlbl, "I:Font number for labels:");
     l1 = strlist_append(&lplotlbl, "I:Font number for signal names:");
     l1 = strlist_append(&lplotlbl, "1OC$:Prefix character for labels:");
@@ -3638,13 +3637,13 @@ Log_lplot_proc(log_action *lact)
 {
     struct Log_lplot_proc_ctx ctx;
     char buf[256];
-    char STR1[33];
-    char STR2[44];
+    char text[33];
+    char text2[44];
 
 
     ctx.outf = NULL;
-    sprintf(STR2, "LPLOT got %s", actionname(STR1, lact->action, &ctx));
-    (*lact->hook.trace)(STR2);
+    sprintf(text2, "LPLOT got %s", actionname(text, lact->action, &ctx));
+    (*lact->hook.trace)(text2);
     switch (lact->action)
     {
 	case act_init:

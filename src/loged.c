@@ -886,7 +886,7 @@ static void
 wildcards(char *s, char *g, boolean *verify)
 {
     long i, gi;
-    char STR1[256];
+    char text[256];
 
     strupper(s, s);
     *verify = false;
@@ -921,8 +921,8 @@ wildcards(char *s, char *g, boolean *verify)
 	    sprintf(g + strlen(g), "%c", s[i - 1]);
 	else if (strposc(re_defchars, s[i - 1], 1L) != 0)
 	{
-	    sprintf(STR1, "\\%s", s + i - 1);
-	    strcpy(s + i - 1, STR1);
+	    sprintf(text, "\\%s", s + i - 1);
+	    strcpy(s + i - 1, text);
 	    i++;
 	}
 	i++;
@@ -1006,10 +1006,10 @@ nocrosshair(void)
 static void
 drawnum(short x, short y, short n)
 {
-    char STR1[256];
+    char text[256];
 
-    sprintf(STR1, "%d", n);
-    m_drawstr((long)x, (long)y, NULL, STR1);
+    sprintf(text, "%d", n);
+    m_drawstr((long)x, (long)y, NULL, text);
 }
 
 
@@ -1022,10 +1022,10 @@ drawnum(short x, short y, short n)
 static void
 drawnum2(short x, short y, short n)
 {
-    char STR1[256];
+    char text[256];
 
-    sprintf(STR1, "%2d", n);
-    m_drawstr((long)x, (long)y, NULL, STR1);
+    sprintf(text, "%2d", n);
+    m_drawstr((long)x, (long)y, NULL, text);
 }
 
 
@@ -1038,10 +1038,10 @@ drawnum2(short x, short y, short n)
 static void
 drawnum3(short x, short y, short n)
 {
-    char STR1[256];
+    char text[256];
 
-    sprintf(STR1, "%3d", n);
-    m_drawstr((long)x, (long)y, NULL, STR1);
+    sprintf(text, "%3d", n);
+    m_drawstr((long)x, (long)y, NULL, text);
 }
 
 
@@ -1559,8 +1559,8 @@ wshapes(char *s_)
     short len2;
     vectorrec *vec;
     short len;
-    char STR1[256];
-    char STR3[256];
+    char text[256];
+    char text2[256];
     descrec *desc;
 
     strcpy(s, s_);
@@ -1977,8 +1977,8 @@ wshapes(char *s_)
 		printf("\007File %s is in use", s);
 	    else
 	    {
-		sprintf(STR1, "Unable to save file %s", s);
-		printf("\007%s", _ShowEscape(STR3, P_escapecode, j, STR1));
+		sprintf(text, "Unable to save file %s", s);
+		printf("\007%s", _ShowEscape(text2, P_escapecode, j, text));
 	    }
 	    printf("; new file name: ");
 	    gets(s1);
@@ -2059,8 +2059,7 @@ roshapes(char *s_, char *gname_)
     krec *k1;
     char ch;
     boolean verify, useit;
-    char STR1[256];
-    char STR3[256];
+    char msg[256];
     char *TEMP;
     FILEBUFNC(f, oldrec);
 
@@ -2088,13 +2087,13 @@ roshapes(char *s_, char *gname_)
 	    RECOVER2(try6, _Ltry6);
 		if (f != NULL)
 		{
-		    sprintf(STR1, "%s%s", loglibdir(), s);
-		    f = freopen(STR1, "r", f);
+		    sprintf(msg, "%s%s", loglibdir(), s);
+		    f = freopen(msg, "r", f);
 		}
 		else
 		{
-		    sprintf(STR1, "%s%s", loglibdir(), s);
-		    f = fopen(STR1, "r");
+		    sprintf(msg, "%s%s", loglibdir(), s);
+		    f = fopen(msg, "r");
 		}
 		if (f == NULL)
 		{
@@ -2104,7 +2103,7 @@ roshapes(char *s_, char *gname_)
 		}
 		RESETBUF(f, oldrec);
 		nc_gotoXY(0, (int)(scrheight - 5));
-		printf("Using file name %s\n", STR1);
+		printf("Using file name %s\n", msg);
 		nc_gotoXY(0, (int)(scrheight - 3));
 	    ENDTRY(try6);
 	    while (!P_eof(f))
@@ -2178,8 +2177,8 @@ roshapes(char *s_, char *gname_)
 	RECOVER2(try5, _Ltry5);
 	    if (P_escapecode != -20)
 	    {
-		sprintf(STR1, "Can't find or load file %s", s);
-		wrmsg(STR1);
+		sprintf(msg, "Can't find or load file %s", s);
+		wrmsg(msg);
 	    }
 	ENDTRY(try5);
     }
@@ -2318,15 +2317,14 @@ rshapes(char *s_, char *gname_)
     short ng;
     char ch;
     boolean verify, useit, loadany, flag;
-    char STR1[256];
-    char STR2[256];
-    char STR3[32];
+    char text[256];
+    char msg[32];
     long limit, numvects, numpins, numpnums;
-    char STR4[40];
+    char msg2[40];
     char *TEMP;
     descrec *desc;
     vectorrec *vec;
-    char STR5[256];
+    char text2[256];
 
     strcpy(s, s_);
     strcpy(gname, gname_);
@@ -2541,8 +2539,8 @@ rshapes(char *s_, char *gname_)
 					    .b[16 * ((i) & 15)]);
 		    if (desc->numpins > maxpins)
 		    {
-			sprintf(STR3, "Gate %s has too many pins", li[i]->name);
-			wrmsg(STR3);
+			sprintf(msg, "Gate %s has too many pins", li[i]->name);
+			wrmsg(msg);
 			P_escapecode = 0;
 			goto _Ltry7;
 		    }
@@ -2559,9 +2557,9 @@ rshapes(char *s_, char *gname_)
 		    {
 			if (desc->numpnums > maxpnums)
 			{
-			    sprintf(STR4, "Gate %s has too many pin numbers",
+			    sprintf(msg2, "Gate %s has too many pin numbers",
 				    li[i]->name);
-			    wrmsg(STR4);
+			    wrmsg(msg2);
 			    P_escapecode = 0;
 			    goto _Ltry7;
 			}
@@ -2807,8 +2805,8 @@ rshapes(char *s_, char *gname_)
 	RECOVER2(try7, _Ltry7);
 	    if (P_escapecode < 0 && P_escapecode != -20)
 	    {
-		sprintf(STR1, "Can't find or load file %s", s0);
-		wrmsg(_ShowEscape(STR5, P_escapecode, P_ioresult, STR1));
+		sprintf(text, "Can't find or load file %s", s0);
+		wrmsg(_ShowEscape(text2, P_escapecode, P_ioresult, text));
 	    }
 	ENDTRY(try7);
     }
@@ -2886,7 +2884,7 @@ grgridvector(vectorrec *v)
 {
     long xarr[4], yarr[4];
     long xx, yy, len;
-    char STR1[256];
+    char text[256];
 
     switch (v->kind)
     {
@@ -2995,8 +2993,8 @@ grgridvector(vectorrec *v)
 		m_color((long)gray);
 	    else
 		m_color((long)white);
-	    sprintf(STR1, "%d", v->num);
-	    m_drawstr(xx + 8, yy - 3, NULL, STR1);
+	    sprintf(text, "%d", v->num);
+	    m_drawstr(xx + 8, yy - 3, NULL, text);
 	    break;
 
 	case 'b':
@@ -3014,9 +3012,9 @@ grgridvector(vectorrec *v)
 		m_color((long)gray);
 	    else
 		m_color((long)white);
-	    sprintf(STR1, "%d", v->num);
+	    sprintf(text, "%d", v->num);
 	    m_centerstr(gridx + (v->x1 + v->x2) * gridspc / 2L,
-			gridy + (v->y1 + v->y2) * gridspc / 2L - 3, NULL, STR1);
+			gridy + (v->y1 + v->y2) * gridspc / 2L - 3, NULL, text);
 	    break;
 
 	case 't':
@@ -3068,7 +3066,6 @@ grsmallvector(vectorrec *v)
 {
     long xarr[4], yarr[4];
     long xx, yy, len;
-    char STR1[256];
 
     switch (v->kind)
     {
@@ -3264,8 +3261,8 @@ drpin(short x, short y, short n, boolean visible)
 	west
     } placement;
     placement p = inside;
-    char STR1[256];
-    long hw = m_strwidth(NULL, getpinname(STR1, (long)n)) / 2;
+    char text[256];
+    long hw = m_strwidth(NULL, getpinname(text, (long)n)) / 2;
 
     /* use the grab rectangle to determine which edge this pin is attached to. */
     if (x < kind.xx1)
@@ -3288,17 +3285,17 @@ drpin(short x, short y, short n, boolean visible)
 	m_color((long)white);
 
     if (p == west)
-	m_rightstr(x - 8L, P_imax2(y - 3L, 1L), NULL, STR1);
+	m_rightstr(x - 8L, P_imax2(y - 3L, 1L), NULL, text);
     else if (p == east)
-	m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, STR1);
+	m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, text);
     else if (p == north && y >= 15)
-	m_drawstr(x - hw, P_imax2(y - 15L, 1L), NULL, STR1);
+	m_drawstr(x - hw, P_imax2(y - 15L, 1L), NULL, text);
     else if (p == south)
-	m_drawstr(x - hw, P_imax2(y + 8L, 1L), NULL, STR1);
+	m_drawstr(x - hw, P_imax2(y + 8L, 1L), NULL, text);
     else if (x < gridx)
-	m_rightstr(x - 8L, P_imax2(y - 3L, 1L), NULL, STR1);
+	m_rightstr(x - 8L, P_imax2(y - 3L, 1L), NULL, text);
     else
-	m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, STR1);
+	m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, text);
 }
 
 /*
@@ -3310,7 +3307,7 @@ drpin(short x, short y, short n, boolean visible)
 static void
 grpin(short x, short y, short n)
 {
-    char STR1[256];
+    char text[256];
 
     x = gridx + x * gridspc;
     y = gridy + y * gridspc;
@@ -3319,9 +3316,9 @@ grpin(short x, short y, short n)
     m_color((long)white);
     if (x < gridx)
 	m_rightstr(x - 8L, P_imax2(y - 3L, 1L), NULL,
-		   getpinname(STR1, (long)n));
+		   getpinname(text, (long)n));
     else
-	m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, getpinname(STR1, (long)n));
+	m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, getpinname(text, (long)n));
 }
 
 
@@ -3334,7 +3331,7 @@ grpin(short x, short y, short n)
 static void
 erpin(short x, short y, short n)
 {
-    char STR1[256];
+    char text[256];
 
     x = gridx + x * gridspc;
     y = gridy + y * gridspc;
@@ -3343,9 +3340,9 @@ erpin(short x, short y, short n)
     m_color((long)black);
     if (x < gridx)
 	m_rightstr(x - 8L, P_imax2(y - 3L, 1L), NULL,
-		   getpinname(STR1, (long)n));
+		   getpinname(text, (long)n));
     else
-	m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, getpinname(STR1, (long)n));
+	m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, getpinname(text, (long)n));
 }
 
 
@@ -3469,7 +3466,7 @@ static void
 refrtorgmenu(void)
 {
     long i, len;
-    char STR1[256], STR2[256];
+    char text[256], text2[256];
     long lx, ly;
 
     len = strlen(torgkindmenu);
@@ -3480,7 +3477,7 @@ refrtorgmenu(void)
 	else
 	    m_color((long)green);
 	m_drawstr(msg_torg + (i - 1) * 7, (long)msgy + 15, NULL,
-		  strupper(STR1, strsub(STR2, torgkindmenu, (int)i, 2)));
+		  strupper(text, strsub(text2, torgkindmenu, (int)i, 2)));
     }
 }
 
@@ -3495,7 +3492,7 @@ static void
 refrveckindmenu(void)
 {
     long i, len;
-    char STR1[256], STR2[256];
+    char text[256], text2[256];
 
     len = strlen(veckindmenu);
     for (i = 1; i <= len; i++)
@@ -3505,7 +3502,7 @@ refrveckindmenu(void)
 	else
 	    m_color((long)green);
 	m_drawstr((long)msg_veckindmenu + (i - 1) * 8 + 1, (long)msgy + 5, NULL,
-		  strupper(STR1, strsub(STR2, veckindmenu, (int)i, 1)));
+		  strupper(text, strsub(text2, veckindmenu, (int)i, 1)));
     }
     m_color((long)yellow);
     switch (veckind)
@@ -4007,7 +4004,7 @@ cpyfunc(void)
     krec *k;
     char n[9];
     long i;
-    char STR1[256];
+    char text[256];
     char *TEMP;
 
     m_nocursor();
@@ -4018,7 +4015,7 @@ cpyfunc(void)
     TEMP = (char *)strchr(n, '\n');
     if (TEMP != NULL)
 	*TEMP = 0;
-    k = findkind(strupper(STR1, n));
+    k = findkind(strupper(text, n));
     if (k != NULL)
     {
 	kind.xx1 = k->xx1;
@@ -4069,7 +4066,7 @@ static void
 shadowfunc(void)
 {
     char n[9];
-    char STR1[256];
+    char text[256];
     char *TEMP;
 
     m_nocursor();
@@ -4080,7 +4077,7 @@ shadowfunc(void)
     TEMP = (char *)strchr(n, '\n');
     if (TEMP != NULL)
 	*TEMP = 0;
-    shadowkind = findkind(strupper(STR1, n));
+    shadowkind = findkind(strupper(text, n));
     autoscale(1L);
     clearalpha();
     bright();
@@ -5473,7 +5470,7 @@ defcmd(void)
 {
     void (*proc)(log_action *act);
     char name[256];
-    char STR1[256];
+    char msg[256];
 
     if (*argument != '\0')
     {
@@ -5494,8 +5491,8 @@ defcmd(void)
     sprintf(name, "LOG_%d_PROC", kind.simtype);
     if (!newci_findprocedure2(name, (void (**)(void))(&proc)))
     {
-	sprintf(STR1, "Simulator for type %d not loaded", kind.simtype);
-	wrmsg(STR1);
+	sprintf(msg, "Simulator for type %d not loaded", kind.simtype);
+	wrmsg(msg);
 	return;
     }
     m_nocursor();
@@ -5526,7 +5523,7 @@ simtypecmd(void)
 {
     long i, j, k;
     boolean flag;
-    char *STR1;
+    char *end;
 
     if (curkind != NULL)
     {
@@ -5534,16 +5531,16 @@ simtypecmd(void)
 	    if (*argument != '\0')
 	    {
 		savedflag = false;
-		i = strtol(argument, &STR1, 10);
-		j = STR1 - argument + 1;
+		i = strtol(argument, &end, 10);
+		j = end - argument + 1;
 		if (i > 254)
 		    i = 254;
 		else if (i < 0)
 		    i = 0;
 		if (j <= strlen(argument))
 		{
-		    k = strtol(argument + j - 1, &STR1, 10);
-		    j = STR1 - argument + 1;
+		    k = strtol(argument + j - 1, &end, 10);
+		    j = end - argument + 1;
 		    if (k >= 1 && k <= kind.numpins &&
 			kind.pinsim[k - 1] != nopin)
 			kind.pinsim[k - 1] = i;
@@ -5587,8 +5584,8 @@ simtypecmd(void)
 	wrmsg("No current gate!");
 	return;
     }
-    i = strtol(argument, &STR1, 10);
-    j = STR1 - argument + 1;
+    i = strtol(argument, &end, 10);
+    j = end - argument + 1;
     if (i > 254)
 	i = 254;
     else if (i < 0)
@@ -5608,7 +5605,7 @@ connectcmd(void)
 {
     long i, j, k, n, n0;
     long st[log_maxpins / 32 + 2];
-    char *STR1;
+    char *end;
     long SET[257];
 
     if (curkind == NULL)
@@ -5619,14 +5616,14 @@ connectcmd(void)
     /* try */
     if (*argument != '\0')
     {
-	i = strtol(argument, &STR1, 10);
-	j = STR1 - argument + 1;
+	i = strtol(argument, &end, 10);
+	j = end - argument + 1;
 	if (j <= strlen(argument))
 	{
 	    while (j <= strlen(argument))
 	    {
-		k = strtol(argument + j - 1, &STR1, 10);
-		j = STR1 - argument + 1;
+		k = strtol(argument + j - 1, &end, 10);
+		j = end - argument + 1;
 		if (i == k || i < 1 || i > kind.numpins || k < 1 ||
 		    k > kind.numpins || kind.pinsim[i - 1] == nopin ||
 		    kind.pinsim[k - 1] == nopin)
@@ -5982,7 +5979,7 @@ static void
 groupcmd(void)
 {
     long i, j;
-    char *STR1;
+    char *end;
 
     if (curkind == NULL)
     {
@@ -5992,8 +5989,8 @@ groupcmd(void)
     TRY(try12);
 	if (*argument != '\0')
 	{
-	    i = strtol(argument, &STR1, 10);
-	    j = STR1 - argument + 1;
+	    i = strtol(argument, &end, 10);
+	    j = end - argument + 1;
 	    if (i > 8)
 		kind.group = 8;
 	    else if (i < 0)
@@ -6157,7 +6154,7 @@ renamecmd(void)
 {
     char n[9];
     krec *k, *k1, *k2;
-    char STR2[256];
+    char msg[256];
 
     if (*argument == '\0' || curkind == NULL)
 	return;
@@ -6173,8 +6170,8 @@ renamecmd(void)
     }
     if (k != NULL && !strcmp(k->name, n))
     {
-	sprintf(STR2, "\"%s\" already exists", argument);
-	wrmsg(STR2);
+	sprintf(msg, "\"%s\" already exists", argument);
+	wrmsg(msg);
 	return;
     }
     if (shadowkind == curkind)
@@ -6396,7 +6393,7 @@ writestr(char *s_, FILE *f)
 {
     char s[256];
     long i;
-    char STR1[256];
+    char text[256];
 
     strcpy(s, s_);
     i = 1;
@@ -6407,8 +6404,8 @@ writestr(char *s_, FILE *f)
 	    case '(':
 	    case ')':
 	    case '\\':
-		sprintf(STR1, "\\%s", s + i - 1);
-		strcpy(s + i - 1, STR1);
+		sprintf(text, "\\%s", s + i - 1);
+		strcpy(s + i - 1, text);
 		i += 2;
 		break;
 
@@ -6436,8 +6433,8 @@ dumpcmd(void)
     na_strlist *def, *fonts, *l1;
     boolean markerfont;
     double x, y, dx, dy, norm;
-    char name[256], STR1[256], STR2[256];
-    char STR3[256];
+    char name[256], text[256], text2[256];
+    char text3[256];
     vectorrec *vec;
     long SET[257];
     FILE *preamble;
@@ -6645,11 +6642,11 @@ dumpcmd(void)
 		    break;
 
 		case 't':
-		    sprintf(STR2, "%d", vec->tsize);
-		    if (strlist_find(fonts, STR2) == NULL)
+		    sprintf(text2, "%d", vec->tsize);
+		    if (strlist_find(fonts, text2) == NULL)
 		    {
-			sprintf(STR1, "%d", vec->tsize);
-			l1 = strlist_add(&fonts, STR1);
+			sprintf(text, "%d", vec->tsize);
+			l1 = strlist_add(&fonts, text);
 			fprintf(f,
 				"/font%d /Helvetica findfont %1.1f scalefont "
 				"def\n",
@@ -6659,7 +6656,7 @@ dumpcmd(void)
 			    vec->tsize * 0.08);
 		    writestr(vec->sp, f);
 		    fprintf(f, "%d %d T%s\n", vec->x1, -vec->y1,
-			    strsub(STR2, "ULUCURCLCCCRLLLCLR",
+			    strsub(text2, "ULUCURCLCCCRLLLCLR",
 				   vec->torg * 2 + 1, 2));
 		    break;
 	    }
@@ -6780,19 +6777,19 @@ dumpcmd(void)
 	y = headery;
 	if (*filename != '\0')
 	{
-	    sprintf(STR3, "File: %s", filename);
-	    writestr(STR3, f);
+	    sprintf(text3, "File: %s", filename);
+	    writestr(text3, f);
 	}
 	else
 	    writestr("File: (unknown)", f);
 	fprintf(f, "%1.2f %1.2f TLL\n", x, y);
 	y -= headerspc;
-	sprintf(STR3, "Group: %d", kind.group);
-	writestr(STR3, f);
+	sprintf(text3, "Group: %d", kind.group);
+	writestr(text3, f);
 	fprintf(f, "%1.2f %1.2f TLL\n", x, y);
 	y -= headerspc;
-	sprintf(STR3, "Simtype: %d", kind.simtype);
-	writestr(STR3, f);
+	sprintf(text3, "Simtype: %d", kind.simtype);
+	writestr(text3, f);
 	fprintf(f, "%1.2f %1.2f TLL\n", x, y);
 	x = headerx2;
 	y = headery - headerspc;
@@ -6826,8 +6823,8 @@ dumpcmd(void)
 	    writestr("Flags: None", f);
 	else
 	{
-	    sprintf(STR3, "Flags: %s", name);
-	    writestr(STR3, f);
+	    sprintf(text3, "Flags: %s", name);
+	    writestr(text3, f);
 	}
 	fprintf(f, "%1.2f %1.2f TLL\n", x, y);
 
@@ -6972,16 +6969,16 @@ readfile(char *filename_, char *gname_)
     na_strlist *l1;
     long i, num, x, y, sim, lnum, savenumv;
     boolean okay, wasempty;
-    char STR1[256];
-    char STR2[256];
-    char *STR3;
+    char text[256];
+    char msg[256];
+    char *text2;
     char *TEMP;
-    char *STR4;
+    char *text3;
     int TEMP1, TEMP2, TEMP3, TEMP4;
     vectorrec *vec;
     int TEMP5, TEMP6, TEMP7, TEMP8;
     long TEMP9;
-    char *STR5, STR6[256];
+    char *end, text4[256];
     char *holdbuf;
     char *copybuf;
 
@@ -7010,8 +7007,8 @@ readfile(char *filename_, char *gname_)
 	RECOVER2(try13, _Ltry13);
 	    if (P_escapecode < 0 && P_escapecode != -20)
 	    {
-		sprintf(STR2, "Can't find file %s", filename);
-		wrmsg(_ShowEscape(STR1, P_escapecode, P_ioresult, STR2));
+		sprintf(msg, "Can't find file %s", filename);
+		wrmsg(_ShowEscape(text, P_escapecode, P_ioresult, msg));
 	    }
 	ENDTRY(try13);
 	lnum = 0;
@@ -7052,16 +7049,16 @@ readfile(char *filename_, char *gname_)
 	    TEMP = (char *)strchr(buf, '\n');
 	    if (TEMP != NULL)
 		*TEMP = 0;
-	    STR4 = (char *)Malloc(strlen(buf) + 1);
+	    text3 = (char *)Malloc(strlen(buf) + 1);
 	    savenumv = kind.numvects;
 	    TRY(try14);
 		strword(buf, wrd);
 		if (*wrd != '\0' && wrd[0] != '#')
 		{
 		    strlower(wrd, wrd);
-		    STR3 = strdup(buf);
-		    strcpy(buf, strrtrim(STR3));
-		    Free(STR3);
+		    text2 = strdup(buf);
+		    strcpy(buf, strrtrim(text2));
+		    Free(text2);
 		    if (!strcmp(wrd, "kind"))
 		    {
 			if (ctx.defining)
@@ -7275,7 +7272,7 @@ readfile(char *filename_, char *gname_)
 			    vec->tsize =
 				    P_ibound(1L, strtol(wrd, NULL, 0), 255L);
 			    if (*buf == '"' && strends(buf, "\""))
-				strcpy(buf, strpart(STR4, buf, 2,
+				strcpy(buf, strpart(text3, buf, 2,
 						    (int)(strlen(buf) - 1L)));
 			    if (*buf == '\0')
 				kind.numvects--;
@@ -7312,7 +7309,7 @@ readfile(char *filename_, char *gname_)
 			    while (*buf == '"')
 			    {
 				strword(buf, wrd);
-				strcpy(wrd, strpart(STR4, wrd, 2,
+				strcpy(wrd, strpart(text3, wrd, 2,
 						    (int)(strlen(wrd) - 1L)));
 				if (*wrd != '\0')
 				    addpinname(num, wrd);
@@ -7321,8 +7318,8 @@ readfile(char *filename_, char *gname_)
 			    i++;
 			    if (i < strlen(buf))
 			    {
-				sim = strtol(buf + i - 1, &STR5, 10);
-				i = STR5 - buf + 1;
+				sim = strtol(buf + i - 1, &end, 10);
+				i = end - buf + 1;
 			    }
 			    else
 				sim = kind.simtype;
@@ -7348,7 +7345,7 @@ readfile(char *filename_, char *gname_)
 			else if (!strcmp(wrd, "def"))
 			{
 			    if (*buf == '"' && strends(buf, "\""))
-				strcpy(buf, strpart(STR4, buf, 2,
+				strcpy(buf, strpart(text3, buf, 2,
 						    (int)(strlen(buf) - 1L)));
 			    l1 = strlist_append(&ctx.def, buf);
 			    ctx.hasdef = true;
@@ -7358,7 +7355,7 @@ readfile(char *filename_, char *gname_)
 			else if (!strcmp(wrd, "label"))
 			{
 			    if (*buf == '"' && strends(buf, "\""))
-				strcpy(buf, strpart(STR4, buf, 2,
+				strcpy(buf, strpart(text3, buf, 2,
 						    (int)(strlen(buf) - 1L)));
 			    l1 = strlist_append(&ctx.labels, buf);
 			    ctx.haslabels = true;
@@ -7367,20 +7364,20 @@ readfile(char *filename_, char *gname_)
 			    ctx.haslabels = true;
 			else
 			{
-			    sprintf(STR2, "%s, line %ld: Unrecognized command",
+			    sprintf(msg, "%s, line %ld: Unrecognized command",
 				    filename, lnum);
-			    wrmsg(STR2);
+			    wrmsg(msg);
 			}
 		    }
 		}
 	    RECOVER(try14);
 		if (P_escapecode == -20)
 		    _Escape(P_escapecode);
-		sprintf(STR6, "%s, line %ld", filename, lnum);
-		wrmsg(_ShowEscape(STR1, P_escapecode, P_ioresult, STR6));
+		sprintf(text4, "%s, line %ld", filename, lnum);
+		wrmsg(_ShowEscape(text, P_escapecode, P_ioresult, text4));
 		kind.numvects = savenumv;
 	    ENDTRY(try14);
-	    Free(STR4);
+	    Free(text3);
 	}
 	if (okay && ctx.defining)
 	    endkind(&ctx);
@@ -7410,7 +7407,7 @@ writeit(krec *k, FILE *f)
     na_strlist *def, *l1;
     char buf[256];
     long st[log_maxpins / 32 + 2];
-    char STR2[256];
+    char text[256];
     short numvects, numpins;
     vectorrec *vec;
     long SET[257];
@@ -7510,7 +7507,7 @@ writeit(krec *k, FILE *f)
 
 	    case 't':
 		fprintf(f, "text %d %d %s %d \"%s\"\n", vec->x1, vec->y1,
-			strsub(STR2, "ulucurclcccrlllclr", vec->torg * 2 + 1,
+			strsub(text, "ulucurclcccrlllclr", vec->torg * 2 + 1,
 			       2),
 			vec->tsize, vec->sp);
 		break;
@@ -7599,7 +7596,7 @@ writefile(char *filename_, char *gname_)
     char filename[256], gname[256], ggroup[256];
     krec *k;
     boolean verify;
-    char STR2[256];
+    char text[256];
 
     strcpy(filename, filename_);
     strcpy(gname, gname_);
@@ -7616,7 +7613,7 @@ writefile(char *filename_, char *gname_)
 	    f = fopen(filename, "w");
 	if (f == NULL)
 	    _EscIO(FileNotFound);
-	fprintf(f, "# Created by LOGED on %s\n\n\n", strdate(STR2, ""));
+	fprintf(f, "# Created by LOGED on %s\n\n\n", strdate(text, ""));
 	flushcurkind();
 	k = kbase;
 	while (k != NULL)
@@ -7647,24 +7644,24 @@ static void
 parse(char *s1, char *s2)
 {
     short i;
-    char *STR1;
-    char *STR3;
+    char *text;
+    char *text2;
 
-    STR1 = strdup(s1);
-    strcpy(s1, strltrim(strrtrim(STR1)));
+    text = strdup(s1);
+    strcpy(s1, strltrim(strrtrim(text)));
     i = strpos2(s1, " ", 1);
     if (i == 0)
 	*s2 = '\0';
     else
     {
-	STR3 = (char *)Malloc(strlen(s1) - i + 2);
-	sprintf(STR3, "%.*s", (int)(strlen(s1) - i + 1L), s1 + i - 1);
-	strcpy(s2, strltrim(STR3));
+	text2 = (char *)Malloc(strlen(s1) - i + 2);
+	sprintf(text2, "%.*s", (int)(strlen(s1) - i + 1L), s1 + i - 1);
+	strcpy(s2, strltrim(text2));
 	s1[i - 1] = '\0';
-	Free(STR3);
+	Free(text2);
 	/* p2c: Note: Modification of string length may translate incorrectly */
     }
-    Free(STR1);
+    Free(text);
 }
 
 
@@ -7882,13 +7879,13 @@ helpcmd(void)
 static void
 memorycmd(void)
 {
-    char STR2[256];
+    char text[256];
 
     nc_gotoXY(0, (int)(scrheight - 5));
     TRY(try17);
 	printf("Memory available: %ld bytes.\n", memavail());
     RECOVER(try17);
-	puts(_ShowEscape(STR2, P_escapecode, P_ioresult, "na_memavail"));
+	puts(_ShowEscape(text, P_escapecode, P_ioresult, "na_memavail"));
     ENDTRY(try17);
 }
 
@@ -8096,8 +8093,6 @@ commandline(void)
 {
     long i;
     char s[256];
-    char STR1[256];
-    char STR2[256];
 
     if (P_argc < 2)
 	return;
@@ -8119,8 +8114,8 @@ commandline(void)
 int
 main(int argc, char *argv[])
 { /*main*/
-    char STR2[256];
-    char STR3[256];
+    char text[256];
+    char text2[256];
 
     nc_text_in_window = 1;
     PASCAL_MAIN(argc, argv);
@@ -8274,7 +8269,7 @@ main(int argc, char *argv[])
 			if (*command == '!')
 			{
 			    newci_fullshellescape(
-				    strcpy(STR3, strltrim(command)), "I");
+				    strcpy(text2, strltrim(command)), "I");
 			    initscreen();
 			    menuflag = true;
 			    needrefr = true;
@@ -8330,7 +8325,7 @@ main(int argc, char *argv[])
 	    if (esc != -20)
 	    {
 		printf("\007%s\n\n",
-		       _ShowEscape(STR2, esc, iores, "Internal error"));
+		       _ShowEscape(text, esc, iores, "Internal error"));
 		printf("Press Enter key to continue.");
 		scanf("%*[^\n]");
 		getchar();

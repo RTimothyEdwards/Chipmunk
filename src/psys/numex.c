@@ -106,8 +106,8 @@ readreal(char *s, long *i, double *r, ne_desc *desc)
     long j;
     char ch;
     char buf[256];
-    char *STR1;
-    char STR2[256];
+    char *end;
+    char text[256];
 
     while (s[*i - 1] == ' ')
 	(*i)++;
@@ -138,8 +138,8 @@ readreal(char *s, long *i, double *r, ne_desc *desc)
     buf[*i - j] = '\0';
     /* p2c: Note: Modification of string length may translate incorrectly */
     memmove((void *)buf, (void *)(&s[j - 1]), *i - j);
-    *r = strtod(buf, &STR1);
-    j = STR1 - buf + 1;
+    *r = strtod(buf, &end);
+    j = end - buf + 1;
     Result = true;
     if (!P_inset(s[*i - 1], desc->startident))
 	return Result;
@@ -151,7 +151,7 @@ readreal(char *s, long *i, double *r, ne_desc *desc)
 	(*i)++;
     }
     strupper(buf, buf);
-    if (strends(buf, strupper(STR2, desc->units)))
+    if (strends(buf, strupper(text, desc->units)))
     {
 	buf[strlen(buf) - strlen(desc->units)] = '\0';
 	/* p2c: Note: Modification of string length may translate incorrectly */
@@ -215,12 +215,12 @@ ne_readreal(char *s_, double *r, ne_desc *desc)
 {
     char s[256];
     long i;
-    char STR1[256];
+    char text[256];
 
     /* p2c: Note: Null character at end of sprintf control string */
     strcpy(s, s_);
-    strcpy(STR1, s);
-    strcpy(s, STR1);
+    strcpy(text, s);
+    strcpy(s, text);
     i = 1;
     return (readreal(s, &i, r, desc));
 }
@@ -236,7 +236,7 @@ static char *
 realunit(char *Result, double r, char *u)
 {
     char s[256];
-    char STR2[256];
+    char text[256];
 
     if (r == 0 || fabs(r) >= 1e15 || fabs(r) < 1e-16)
 	*s = '\0';
@@ -287,7 +287,7 @@ realunit(char *Result, double r, char *u)
 	strcpy(s, "f");
 	r *= 1e15;
     }
-    sprintf(s, "%g%s", r, strcpy(STR2, s));
+    sprintf(s, "%g%s", r, strcpy(text, s));
     sprintf(Result, "%s%s", s, u);
     return Result;
 }
@@ -484,7 +484,7 @@ ne_dump(ne_nexrec *nex)
     char buf[256];
     long i;
     ne_opkind op;
-    char STR1[256];
+    char text[256];
     long nargs;
 
     if (nex == NULL)
@@ -551,7 +551,7 @@ ne_dump(ne_nexrec *nex)
 	    buf[i - 1] = '\0';
 	    /* p2c: Note: Modification of string length may translate incorrectly */
 	    strcpy(buf, buf + 3);
-	    fputs(strlower(STR1, buf), stdout);
+	    fputs(strlower(text, buf), stdout);
 	    break;
     }
     if (nex->nargs <= 0)
@@ -858,7 +858,7 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
     long i1;
     ne_nexrec *nex2;
     long nargs;
-    char STR1[256];
+    char text[256];
 
     ctx.outer = outer;
     ctx.nex = nex_;
@@ -1070,8 +1070,8 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 		    error(ne_strlong, &ctx);
 		else
 		{
-		    sprintf(STR1, "%s%s", nex2->p1->s, nex2->p2->s);
-		    collapsestr(STR1, &ctx);
+		    sprintf(text, "%s%s", nex2->p1->s, nex2->p2->s);
+		    collapsestr(text, &ctx);
 		}
 	    }
 	    else if ((ne_opkind)nex2->p1->op == ne_sc && *nex2->p1->s == '\0')
@@ -2349,7 +2349,7 @@ ne_compile(char *ex_, ne_nexrec **nex, ne_desc *desc)
 {
     char ex[256];
     long len, endp;
-    char STR1[256];
+    char text[256];
 
     strcpy(ex, ex_);
     if (strlen(ex) == 255)
@@ -2360,8 +2360,8 @@ ne_compile(char *ex_, ne_nexrec **nex, ne_desc *desc)
     }
     len = strlen(ex);
     /* p2c: Note: Null character at end of sprintf control string */
-    strcpy(STR1, ex);
-    strcpy(ex, STR1);
+    strcpy(text, ex);
+    strcpy(ex, text);
     endp = 1;
     ne_intcompile(ex, &endp, nex, desc);
     if (endp == len + 1)
@@ -2439,14 +2439,14 @@ appenderrname(ne_nexrec *nex, struct ne_uncompile_ctx *ctx)
 {
     char buf[256];
     long i;
-    char STR1[256];
+    char text[256];
 
     strcpy(buf, ne_errorkind_NAMES[nex->err]);
     i = strlen(buf) + 1;
     buf[i - 1] = '\0';
     /* p2c: Note: Modification of string length may translate incorrectly */
     strcpy(buf, buf + 3);
-    append(strlower(STR1, buf), ctx);
+    append(strlower(text, buf), ctx);
 }
 
 /* Context shared by uncompile() and its nested helper functions */
@@ -2509,7 +2509,7 @@ uncompile(ne_nexrec *nex_, short prec, struct ne_uncompile_ctx *outer)
     ne_nexrec *nex2;
     long j;
     ne_nexrec *nex;
-    char STR1[256];
+    char text[256];
     long len;
 
     ctx.outer = outer;
@@ -2526,22 +2526,22 @@ uncompile(ne_nexrec *nex_, short prec, struct ne_uncompile_ctx *outer)
 
 	case ne_ic:
 	    if (outer->desc->scaled)
-		append(realunit(STR1, (double)nex->i, outer->desc->units),
+		append(realunit(text, (double)nex->i, outer->desc->units),
 		       outer);
 	    else
 	    {
-		sprintf(STR1, "%ld", nex->i);
-		append(STR1, outer);
+		sprintf(text, "%ld", nex->i);
+		append(text, outer);
 	    }
 	    break;
 
 	case ne_rc:
 	    if (outer->desc->scaled)
-		append(realunit(STR1, nex->r, outer->desc->units), outer);
+		append(realunit(text, nex->r, outer->desc->units), outer);
 	    else
 	    {
-		sprintf(STR1, "%g", nex->r);
-		append(STR1, outer);
+		sprintf(text, "%g", nex->r);
+		append(text, outer);
 	    }
 	    break;
 
@@ -2559,8 +2559,8 @@ uncompile(ne_nexrec *nex_, short prec, struct ne_uncompile_ctx *outer)
 			if (outer->flag)
 			    appendc('\'', outer);
 			appendc('#', outer);
-			sprintf(STR1, "%d", nex->s[j]);
-			append(STR1, outer);
+			sprintf(text, "%d", nex->s[j]);
+			append(text, outer);
 			outer->flag = false;
 		    }
 		    else
@@ -2605,18 +2605,18 @@ uncompile(ne_nexrec *nex_, short prec, struct ne_uncompile_ctx *outer)
 	    break;
 
 	case ne_iarg:
-	    sprintf(STR1, "i_arg(%ld)", nex->i);
-	    append(STR1, outer);
+	    sprintf(text, "i_arg(%ld)", nex->i);
+	    append(text, outer);
 	    break;
 
 	case ne_rarg:
-	    sprintf(STR1, "r_arg(%ld)", nex->i);
-	    append(STR1, outer);
+	    sprintf(text, "r_arg(%ld)", nex->i);
+	    append(text, outer);
 	    break;
 
 	case ne_sarg:
-	    sprintf(STR1, "s_arg(%ld)", nex->i);
-	    append(STR1, outer);
+	    sprintf(text, "s_arg(%ld)", nex->i);
+	    append(text, outer);
 	    break;
 
 	case ne_ineg:
@@ -2877,7 +2877,7 @@ ne_ieval(ne_nexrec *nex)
 {
     long Result, i1;
     na_quadword *saveargarr;
-    char STR1[256], STR2[256];
+    char text[256], text2[256];
 
     switch ((ne_opkind)nex->op)
     {
@@ -2973,7 +2973,7 @@ ne_ieval(ne_nexrec *nex)
 
 	case ne_sbool:
 	    TRY(try5);
-		Result = (*ne_seval(STR1, nex->p1) != '\0');
+		Result = (*ne_seval(text, nex->p1) != '\0');
 	    RECOVER(try5);
 		if (P_escapecode != ne_badescape)
 		    _Escape(P_escapecode);
@@ -3030,33 +3030,33 @@ ne_ieval(ne_nexrec *nex)
 	    break;
 
 	case ne_seq:
-	    Result = (strcmp(ne_seval(STR1, nex->p1),
-			     ne_seval(STR2, nex->p2)) == 0);
+	    Result = (strcmp(ne_seval(text, nex->p1),
+			     ne_seval(text2, nex->p2)) == 0);
 	    break;
 
 	case ne_sne:
-	    Result = (strcmp(ne_seval(STR1, nex->p1),
-			     ne_seval(STR2, nex->p2)) != 0);
+	    Result = (strcmp(ne_seval(text, nex->p1),
+			     ne_seval(text2, nex->p2)) != 0);
 	    break;
 
 	case ne_slt:
-	    Result = (strcmp(ne_seval(STR1, nex->p1), ne_seval(STR2, nex->p2)) <
-		      0);
+	    Result = (strcmp(ne_seval(text, nex->p1),
+			     ne_seval(text2, nex->p2)) < 0);
 	    break;
 
 	case ne_sle:
-	    Result = (strcmp(ne_seval(STR1, nex->p1),
-			     ne_seval(STR2, nex->p2)) <= 0);
+	    Result = (strcmp(ne_seval(text, nex->p1),
+			     ne_seval(text2, nex->p2)) <= 0);
 	    break;
 
 	case ne_sgt:
-	    Result = (strcmp(ne_seval(STR1, nex->p1), ne_seval(STR2, nex->p2)) >
-		      0);
+	    Result = (strcmp(ne_seval(text, nex->p1),
+			     ne_seval(text2, nex->p2)) > 0);
 	    break;
 
 	case ne_sge:
-	    Result = (strcmp(ne_seval(STR1, nex->p1),
-			     ne_seval(STR2, nex->p2)) >= 0);
+	    Result = (strcmp(ne_seval(text, nex->p1),
+			     ne_seval(text2, nex->p2)) >= 0);
 	    break;
 
 	case ne_not:
@@ -3336,7 +3336,7 @@ ne_seval(char *Result, ne_nexrec *nex)
 {
     char s1[256];
     na_quadword *saveargarr;
-    char STR1[256], STR2[256];
+    char text[256], text2[256];
 
     switch ((ne_opkind)nex->op)
     {
@@ -3381,8 +3381,8 @@ ne_seval(char *Result, ne_nexrec *nex)
 	    break;
 
 	case ne_sadd:
-	    sprintf(Result, "%s%s", ne_seval(STR1, nex->p1),
-		    ne_seval(STR2, nex->p2));
+	    sprintf(Result, "%s%s", ne_seval(text, nex->p1),
+		    ne_seval(text2, nex->p2));
 	    break;
 
 	case ne_sand:
@@ -3453,7 +3453,7 @@ ne_exprtype(ne_nexrec *nex)
 void
 ne_evaluate(ne_nexrec *nex, ne_nexrec *res)
 {
-    char STR1[256];
+    char text[256];
 
     TRY(try14);
 	switch ((int)types[nex->op])
@@ -3474,7 +3474,7 @@ ne_evaluate(ne_nexrec *nex, ne_nexrec *res)
 
 	    case ne_string:
 		res->op = (unsigned)ne_sc;
-		res->s = (char *)strdup(ne_seval(STR1, nex));
+		res->s = (char *)strdup(ne_seval(text, nex));
 		break;
 	}
     RECOVER(try14);

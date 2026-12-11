@@ -199,9 +199,7 @@ edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
     na_strlist *l1;
     char buf[9];
     char ch;
-    char STR1[22];
-    char STR2[256];
-    char STR3[256];
+    char text[22];
     char *TEMP;
     long len;
 
@@ -224,8 +222,8 @@ edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
     {
 	if (mode == 1 && *buf == '\0')
 	    strcpy(buf, "(none)");
-	sprintf(STR1, "Signal name: %s", buf);
-	l1 = strlist_insert(sl, STR1);
+	sprintf(text, "Signal name: %s", buf);
+	l1 = strlist_insert(sl, text);
 	return;
     }
     if (mode == 0)
@@ -412,8 +410,8 @@ Log_7_time(log_action *act_)
     short i, i1, i2, i3;
     boolean refr, draw;
     log_action *act;
-    char STR1[256];
-    char STR2[256], STR3[256];
+    char text[256];
+    char text2[256], text3[256];
 
     ctx.act = act_;
     act = ctx.act;
@@ -501,8 +499,8 @@ Log_7_time(log_action *act_)
 				    break;
 
 				case attr_fast:
-				    sprintf(STR1, "%ld", timeattr[i].i);
-				    strcpy(timeattr[i].disp, STR1);
+				    sprintf(text, "%ld", timeattr[i].i);
+				    strcpy(timeattr[i].disp, text);
 				    break;
 
 				case attr_clock:
@@ -511,9 +509,10 @@ Log_7_time(log_action *act_)
 				    /* p2c: Note: Using % for possibly-negative arguments */
 				    i2 = ctx.x / 60;
 				    i3 = ctx.x % 60;
-				    sprintf(STR3, "%02d:%02d:%02d", i1, i2, i3);
+				    sprintf(text3, "%02d:%02d:%02d", i1, i2,
+					    i3);
 				    /* p2c: Note: Using % for possibly-negative arguments */
-				    strcpy(timeattr[i].disp, STR3);
+				    strcpy(timeattr[i].disp, text3);
 				    break;
 
 				case attr_watch:
@@ -522,9 +521,10 @@ Log_7_time(log_action *act_)
 				    /* p2c: Note: Using % for possibly-negative arguments */
 				    i2 = ctx.x / 100;
 				    i3 = ctx.x % 100;
-				    sprintf(STR2, "%02d:%02d.%02d", i1, i2, i3);
+				    sprintf(text2, "%02d:%02d.%02d", i1, i2,
+					    i3);
 				    /* p2c: Note: Using % for possibly-negative arguments */
-				    strcpy(timeattr[i].disp, STR2);
+				    strcpy(timeattr[i].disp, text2);
 				    break;
 			    }
 			    draw = true;
@@ -737,9 +737,7 @@ edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
     na_strlist *l1;
     char buf[101];
     char ch;
-    char STR1[118];
-    char STR2[256];
-    char STR3[256];
+    char text[118];
     char *TEMP;
     long len;
 
@@ -753,8 +751,8 @@ edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
     {
 	if (mode == 1 && *buf == '\0')
 	    strcpy(buf, "(none)");
-	sprintf(STR1, "Procedure name: %s", buf);
-	l1 = strlist_insert(sl, STR1);
+	sprintf(text, "Procedure name: %s", buf);
+	l1 = strlist_insert(sl, text);
 	return;
     }
     if (mode == 0)
@@ -828,7 +826,7 @@ Log_7_proc(log_action *act)
     log_grec *g;
     void (*myproc)(log_action *act);
     log_krec *unfound;
-    char STR1[42];
+    char msg[42];
     long limit, numpages;
 
     switch (act->action)
@@ -927,9 +925,9 @@ Log_7_proc(log_action *act)
 	    {
 		if (unfoundkind != unfound || !unfoundshown)
 		{
-		    sprintf(STR1, "Unable to find program for gate %s",
+		    sprintf(msg, "Unable to find program for gate %s",
 			    unfoundkind->name);
-		    (*act->hook.message)(STR1);
+		    (*act->hook.message)(msg);
 		    unfoundshown = true;
 		}
 	    }

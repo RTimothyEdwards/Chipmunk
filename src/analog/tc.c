@@ -983,8 +983,8 @@ Probe_TCAmp(Analog_32_action *act)
     boolean Outhigh, Outlow;
     long IntAmp;
     log_grec *inst;
-    char STR1[256];
-    char STR2[256];
+    char text[256];
+    char msg[256];
 
     inst = act->inst;
     IntAmp = AmpRange;
@@ -1059,8 +1059,8 @@ Probe_TCAmp(Analog_32_action *act)
 	    BlendVset = 1 / (1 + TCAmpVar->Kn5 * ExpoVset);
 	    Iset = TCAmpVar->Kn1 * ExpoVset * BlendVset +
 		   TCAmpVar->Kn4 * Pin4 * Pin4 * (1 - BlendVset);
-	    sprintf(STR2, "Iset = %s", AnaProbeAmpStr(STR1, Iset));
-	    AnaScoreboard(STR2, (long)AnaMessGate2);
+	    sprintf(msg, "Iset = %s", AnaProbeAmpStr(text, Iset));
+	    AnaScoreboard(msg, (long)AnaMessGate2);
 	}
     }
     if (fabs(Pin1 - Pin2) < 2 * inst->attr[N_Ktqn - 1].r)

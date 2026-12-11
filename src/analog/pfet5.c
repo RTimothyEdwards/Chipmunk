@@ -878,10 +878,10 @@ Probe_Pfet5(Analog_32_action *act)
     double Node1, Node2, Node3, Pin1, Pin2, Pin3, d1, d2;
     char Name2[256], Name3[256];
     log_grec *inst;
-    char STR1[18];
-    char STR2[14];
-    char STR3[256];
-    char STR4[256];
+    char msg[18];
+    char msg2[14];
+    char msg3[256];
+    char text[256];
 
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
@@ -897,8 +897,8 @@ Probe_Pfet5(Analog_32_action *act)
     if (Node1 != Pin1 || Node2 != Pin2 || Node3 != Pin3 || Node1 == AnaNotyet ||
 	Node2 == AnaNotyet || Node3 == AnaNotyet)
     {
-	sprintf(STR1, "%s <undefined>", Gatename);
-	AnaScoreboard(STR1, (long)AnaMessGate1);
+	sprintf(msg, "%s <undefined>", Gatename);
+	AnaScoreboard(msg, (long)AnaMessGate1);
 	AnaScoreboard("$", (long)AnaMessGate2);
 	AnaScoreboard("$", (long)AnaMessGate3);
 	return;
@@ -924,24 +924,24 @@ Probe_Pfet5(Analog_32_action *act)
 	    break;
 
 	case 1:
-	    sprintf(STR2, "%s (gate)", Gatename);
-	    AnaScoreboard(STR2, (long)AnaMessGate1);
+	    sprintf(msg2, "%s (gate)", Gatename);
+	    AnaScoreboard(msg2, (long)AnaMessGate1);
 	    break;
 
 	case 2:
-	    sprintf(STR3, "%s%s", Gatename, Name2);
-	    AnaScoreboard(STR3, (long)AnaMessGate1);
+	    sprintf(msg3, "%s%s", Gatename, Name2);
+	    AnaScoreboard(msg3, (long)AnaMessGate1);
 	    break;
 
 	case 3:
-	    sprintf(STR3, "%s%s", Gatename, Name3);
-	    AnaScoreboard(STR3, (long)AnaMessGate1);
+	    sprintf(msg3, "%s%s", Gatename, Name3);
+	    AnaScoreboard(msg3, (long)AnaMessGate1);
 	    break;
     }
-    sprintf(STR3, "Vsd = %s", AnaProbeVoltStr(STR4, d1));
-    AnaScoreboard(STR3, (long)AnaMessGate2);
-    sprintf(STR3, "Vsg = %s", AnaProbeVoltStr(STR4, d2));
-    AnaScoreboard(STR3, (long)AnaMessGate3);
+    sprintf(msg3, "Vsd = %s", AnaProbeVoltStr(text, d1));
+    AnaScoreboard(msg3, (long)AnaMessGate2);
+    sprintf(msg3, "Vsg = %s", AnaProbeVoltStr(text, d2));
+    AnaScoreboard(msg3, (long)AnaMessGate3);
 }
 
 

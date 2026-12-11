@@ -729,7 +729,7 @@ static hdefrec *
 isinstance(log_grec *g)
 {
     long i;
-    char STR2[12];
+    char text[12];
 
     if (g->kind->simtype != logsima_tool_16 || g->kind->proc[0] != '\022' ||
 	g->kind->proc[2] != strlen(want) + 128)
@@ -748,8 +748,8 @@ isinstance(log_grec *g)
 		return (findhdef(g->attr[i - 1].c, true));
 	    else
 	    {
-		sprintf(STR2, "\"%s\"", g->kind->name);
-		return (findhdef(STR2, true));
+		sprintf(text, "\"%s\"", g->kind->name);
+		return (findhdef(text, true));
 	    }
 	}
     }
@@ -1021,11 +1021,11 @@ struct parseterm_ctx
 static void
 badop(struct parseterm_ctx *ctx)
 {
-    char STR2[256];
+    char msg[256];
 
-    sprintf(STR2, "%s: bad opcode (%.2lX)", ctx->outer->g->kind->name,
+    sprintf(msg, "%s: bad opcode (%.2lX)", ctx->outer->g->kind->name,
 	    ctx->ins & 0xff);
-    error(STR2, ctx->outer);
+    error(msg, ctx->outer);
 }
 
 /*
@@ -1112,7 +1112,7 @@ checkcomment(struct parseterm_ctx *ctx)
 {
     char s[256];
     long i, len;
-    char STR1[256], STR2[256];
+    char text[256], text2[256];
 
     s[ctx->outer->proc[ctx->outer->pc - 1] - 32] = '\0';
     len = strlen(s);
@@ -1121,10 +1121,10 @@ checkcomment(struct parseterm_ctx *ctx)
 	s[i] = ctx->outer->proc[ctx->outer->pc + i];
     ctx->done = false;
     if (strncmp(s, "FORCE_DRIVEN ", 13L) || strlen(s) <= 13 ||
-	!strsubset(strcpy(STR1, s + 13), "0123456789"))
+	!strsubset(strcpy(text, s + 13), "0123456789"))
 	return;
     ctx->ip->opcode = op_alwaysconn;
-    ctx->ip->ival = findpin(strtol(strcpy(STR2, s + 13), NULL, 0), ctx);
+    ctx->ip->ival = findpin(strtol(strcpy(text2, s + 13), NULL, 0), ctx);
     ctx->outer->forcecount++;
     ctx->done = true;
 }
@@ -1145,7 +1145,7 @@ parseterm(struct compilepage_ctx *outer)
     instrrec *ip1, **ipp;
     long i;
     na_long tempvars;
-    char STR1[54];
+    char msg[54];
 
     ctx.outer = outer;
     newinstr(&ctx.ip, outer);
@@ -1298,11 +1298,11 @@ parseterm(struct compilepage_ctx *outer)
 			}
 			else
 			{
-			    sprintf(STR1,
+			    sprintf(msg,
 				    "Instance cannot contain Pascal-defined "
 				    "gate %s",
 				    outer->g->kind->name);
-			    error(STR1, outer);
+			    error(msg, outer);
 			}
 			outer->pc += outer->proc[outer->pc] - 126;
 			break;
@@ -1738,7 +1738,7 @@ parsegates(struct compilepage_ctx *outer)
     log_16_kindinfo *ki;
     boolean any;
     gaterec *gate;
-    char STR2[256];
+    char text[256];
     long numpins;
     long SET[257];
     long SET1[257];
@@ -1805,9 +1805,9 @@ parsegates(struct compilepage_ctx *outer)
 		    {
 			if (instii->hdef != outer->hdef)
 			{
-			    sprintf(STR2, "Sub-instance %s is not complete",
+			    sprintf(text, "Sub-instance %s is not complete",
 				    instii->hdef->name);
-			    showcontrol(outer->hdef, STR2);
+			    showcontrol(outer->hdef, text);
 			}
 			outer->okay = false;
 		    }
@@ -4112,12 +4112,12 @@ static void
 simplify(instrrec **ipbase, struct compilepage_ctx *outer)
 {
     struct simplify_ctx ctx;
-    char STR2[256];
+    char text[256];
 
     ctx.outer = outer;
     outer->simppasscount++;
-    sprintf(STR2, "Optimization pass #%ld", outer->simppasscount);
-    showcontrol(outer->hdef, STR2);
+    sprintf(text, "Optimization pass #%ld", outer->simppasscount);
+    showcontrol(outer->hdef, text);
     outer->changed = false;
     ctx.tbase = NULL;
     ctx.simplevel = 1;
@@ -4370,7 +4370,7 @@ storepnum(long i, boolean twobytes, struct codegen_ctx *ctx)
 static void
 genlist(instrrec *ip, struct codegen_ctx *ctx)
 {
-    char STR2[256];
+    char msg[256];
 
     while (ip != NULL)
     {
@@ -4624,10 +4624,10 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		break;
 
 	    default:
-		sprintf(STR2, "Internal error in code generator, opcode=%ld",
+		sprintf(msg, "Internal error in code generator, opcode=%ld",
 			(long)ip->opcode);
 		/*nothing to store*/
-		error(STR2, ctx->outer);
+		error(msg, ctx->outer);
 		break;
 	}
 	ip = ip->next;
@@ -4686,10 +4686,10 @@ codegen(boolean genflag_, struct compilepage_ctx *outer)
 static void
 writestats(FILE *f, char *pref, struct compilepage_ctx *ctx)
 {
-    char STR2[256];
+    char text[256];
 
     fprintf(f, "%sDump of %s on %s by %s\n", pref, ctx->hdef->name,
-	    strdate(STR2, "$X"), P_citinfo->username);
+	    strdate(text, "$X"), P_citinfo->username);
     fprintf(f, "%sLOG digital hierarchy compiler version of %s\n\n", pref,
 	    lastmoddate);
     fprintf(f, "%sCompilation time:     %1.2f sec\n", pref,
@@ -4745,12 +4745,12 @@ dodump(struct compilepage_ctx *ctx)
 {
     FILE *f;
     char buf[256];
-    char STR2[256];
+    char msg[256];
 
     f = NULL;
     sprintf(buf, "/spool/apple.text/dig%ld", ma_rand2(1000L, 9999L));
-    sprintf(STR2, "Writing to dump file %s", buf);
-    (*logsima_action.lact->hook.vmessage)(STR2);
+    sprintf(msg, "Writing to dump file %s", buf);
+    (*logsima_action.lact->hook.vmessage)(msg);
     if (f != NULL)
 	f = freopen(buf, "w", f);
     else
@@ -4784,12 +4784,12 @@ dowritefile(char *fn_, struct compilepage_ctx *ctx)
 {
     char fn[256];
     FILE *f;
-    char STR1[256];
+    char msg[256];
 
     strcpy(fn, fn_);
     f = NULL;
-    sprintf(STR1, "Writing definition to file %s", fn);
-    (*logsima_action.lact->hook.vmessage)(STR1);
+    sprintf(msg, "Writing definition to file %s", fn);
+    (*logsima_action.lact->hook.vmessage)(msg);
     if (f != NULL)
 	f = freopen(fn, "w", f);
     else
@@ -4820,17 +4820,17 @@ showstats(struct compilepage_ctx *ctx)
 {
     char buf[256];
     log_action *lact;
-    char STR1[256];
-    char STR2[256];
+    char text[256];
+    char msg[256];
 
     lact = logsima_action.lact;
     sprintf(buf, "Compilation of %s took %s seconds", ctx->hdef->name,
-	    ma_strfmtreal(STR1, ctx->starttime / 100.0, -1L, 2L));
+	    ma_strfmtreal(text, ctx->starttime / 100.0, -1L, 2L));
     if (ctx->simppasscount > 0)
 	sprintf(buf + strlen(buf), " in %ld optimization steps",
 		ctx->simppasscount);
-    sprintf(STR2, "%s.", buf);
-    (*lact->hook.message)(STR2);
+    sprintf(msg, "%s.", buf);
+    (*lact->hook.message)(msg);
     sprintf(buf, "Gate program is %ld bytes = %ld instructions long", ctx->pc,
 	    ctx->instrcount);
     (*lact->hook.message)(buf);
@@ -4840,8 +4840,8 @@ showstats(struct compilepage_ctx *ctx)
     sprintf(buf + strlen(buf), " and %ld internal node", ctx->curppin);
     if (ctx->curppin != 1)
 	strcat(buf, "s");
-    sprintf(STR2, "%s.", buf);
-    (*lact->hook.message)(STR2);
+    sprintf(msg, "%s.", buf);
+    (*lact->hook.message)(msg);
 }
 
 
@@ -4871,9 +4871,9 @@ compilepage(hdefrec *hdef_)
     char buf[256], wrd[256];
     log_sigrec *sig;
     log_action *lact;
-    char STR1[256];
-    char STR2[256];
-    char STR3[256];
+    char msg[256];
+    char text[256];
+    char msg2[256];
     long numports;
     noderec *node;
 
@@ -4891,13 +4891,13 @@ compilepage(hdefrec *hdef_)
     {
 	if (ctx.hdef->proclen == 0)
 	{ /*****/
-	    sprintf(STR1, "Compiling %s", ctx.hdef->name);
-	    (*lact->hook.vmessage)(STR1);
+	    sprintf(msg, "Compiling %s", ctx.hdef->name);
+	    (*lact->hook.vmessage)(msg);
 	}
 	else
 	{ /*****/
-	    sprintf(STR1, "Recompiling %s", ctx.hdef->name);
-	    (*lact->hook.vmessage)(STR1);
+	    sprintf(msg, "Recompiling %s", ctx.hdef->name);
+	    (*lact->hook.vmessage)(msg);
 	}
 	/*****/
 	/*****/
@@ -4954,7 +4954,7 @@ compilepage(hdefrec *hdef_)
 		while (*buf != '\0')
 		{
 		    strword(buf, wrd);
-		    l1 = strlist_add(&ctx.inertlist, strupper(STR2, wrd));
+		    l1 = strlist_add(&ctx.inertlist, strupper(text, wrd));
 		}
 	    }
 	    else if (!strcmp(wrd, "VERBOSE"))
@@ -4987,10 +4987,10 @@ compilepage(hdefrec *hdef_)
 	    {
 		if (ctx.numports >= 0)
 		{
-		    sprintf(STR1,
+		    sprintf(msg,
 			    "More than one <port> declaration exists for %s",
 			    ctx.hdef->name);
-		    error(STR1, &ctx);
+		    error(msg, &ctx);
 		}
 		else
 		{
@@ -5009,10 +5009,10 @@ compilepage(hdefrec *hdef_)
 			    sig->np->temp = (na_long)(-i);
 			else
 			{
-			    sprintf(STR3,
+			    sprintf(msg2,
 				    "Node %s appears as more than one port",
 				    wrd);
-			    error(STR3, &ctx);
+			    error(msg2, &ctx);
 			}
 		    }
 		    ctx.numports = i;
@@ -5055,18 +5055,18 @@ compilepage(hdefrec *hdef_)
 			templs[i - 1]->temp = (na_long)(-i);
 		    else
 		    {
-			sprintf(STR3, "Template \"%s\" pin %d is shorted",
+			sprintf(msg2, "Template \"%s\" pin %d is shorted",
 				ctx.hdef->name, i);
-			error(STR3, &ctx);
+			error(msg2, &ctx);
 		    }
 		}
 		Free(templs);
 	    }
 	    else
 	    {
-		sprintf(STR3, "No port list or template gate for %s",
+		sprintf(msg2, "No port list or template gate for %s",
 			ctx.hdef->name);
-		error(STR3, &ctx);
+		error(msg2, &ctx);
 	    }
 	}
 	ctx.hdef->numports = ctx.numports;
@@ -5084,8 +5084,8 @@ compilepage(hdefrec *hdef_)
     ctx.ipbase = NULL;
     if (ctx.okay)
     {
-	sprintf(STR3, "Compiling %s", ctx.hdef->name);
-	showcontrol(ctx.hdef, STR3);
+	sprintf(msg2, "Compiling %s", ctx.hdef->name);
+	showcontrol(ctx.hdef, msg2);
 	parsegates(&ctx);
     }
     if (ctx.gcontrol != ctx.hdef->gcontrol &&
@@ -5336,8 +5336,8 @@ compilepage(hdefrec *hdef_)
 	    dasmhdef(stdout, ctx.hdef, false);
 	if (*writefile != '\0')
 	{
-	    sprintf(STR1, "Writing to \"%s\"", writefile);
-	    showcontrol(ctx.hdef, STR1);
+	    sprintf(msg, "Writing to \"%s\"", writefile);
+	    showcontrol(ctx.hdef, msg);
 	    dowritefile(writefile, &ctx);
 	}
     }
@@ -5377,7 +5377,7 @@ updatehdef(hdefrec *hdef)
     instinfo *ii1;
     log_action *lact;
     long numpages;
-    char STR1[256], STR2[256];
+    char text[256], text2[256];
 
     lact = logsima_action.lact;
     chglabels = (lact->labelstamp != hdef->oldlabelstamp ||
@@ -5394,14 +5394,14 @@ updatehdef(hdefrec *hdef)
 	    while (lp != NULL)
 	    {
 		if (commandlabel(lp, wrd, buf) && !strcmp(wrd, "NAME") &&
-		    strcicmp((sprintf(STR2, "\"%s\"", buf), STR2),
+		    strcicmp((sprintf(text2, "\"%s\"", buf), text2),
 			     hdef->name) == 0)
 		{
 		    if (j != 0)
 		    {
-			sprintf(STR1, "%s defined in more than one place",
+			sprintf(text, "%s defined in more than one place",
 				hdef->name);
-			showerrormsg(hdef, STR1);
+			showerrormsg(hdef, text);
 		    }
 		    else
 		    {
@@ -5415,7 +5415,7 @@ updatehdef(hdefrec *hdef)
 	if (j != 0)
 	{
 	    if (commandlabel(mylabel, wrd, buf) &&
-		strcmp((sprintf(STR1, "\"%s\"", buf), STR1), hdef->name))
+		strcmp((sprintf(text, "\"%s\"", buf), text), hdef->name))
 	    {
 		sprintf(hdef->name, "\"%s\"", buf); /*fix capitalization*/
 		for (i = 0; i < lact->numpages; i++)
@@ -5525,8 +5525,8 @@ reallocgate(log_grec *g, boolean clearit)
     log_nrec **newpins;
     log_action *lact;
     long numppins;
-    char STR1[256];
-    char STR4[256];
+    char text[256];
+    char text2[256];
 
     lact = logsima_action.lact;
     ii = (instinfo *)g->info;
@@ -5581,10 +5581,10 @@ reallocgate(log_grec *g, boolean clearit)
 	ii->numpins = 0;
 	if (hdef->numports != g->kind->numpins)
 	{
-	    sprintf(STR4, "Gate %s has %d pins but %ld ports",
-		    instname(STR1, g), g->kind->numpins, hdef->numports);
+	    sprintf(text2, "Gate %s has %d pins but %ld ports",
+		    instname(text, g), g->kind->numpins, hdef->numports);
 	    /* if curpage = showpage then */
-	    showerrormsg(hdef, STR4);
+	    showerrormsg(hdef, text2);
 	    ii->okay = false;
 	}
 	return;
@@ -5611,14 +5611,14 @@ reallocgate(log_grec *g, boolean clearit)
 static void
 check(char *dir, long conn, long port, log_grec *g, instinfo *ii, long lastwest)
 {
-    char buf[256], STR1[256];
+    char buf[256], text[256];
 
     if (conn == port)
 	return;
     if (lastwest != 0)
     { /*and*/
 	/* (act.lact^.curpage = act.lact^.showpage) */
-	sprintf(buf, "Gate %s has %ld %s connection", instname(STR1, g), conn,
+	sprintf(buf, "Gate %s has %ld %s connection", instname(text, g), conn,
 		dir);
 	if (conn != 1)
 	    strcat(buf, "s");
@@ -5689,16 +5689,16 @@ updateinstance(log_grec *g)
     hdefrec *hdef;
     long i;
     log_action *lact;
-    char STR2[12];
-    char STR3[38];
+    char text[12];
+    char text2[38];
 
     lact = logsima_action.lact;
     ii = (instinfo *)g->info;
     if (ii->recstamp == currecstamp)
     {
-	sprintf(STR3, "Gate %s is recursively defined", g->kind->name);
+	sprintf(text2, "Gate %s is recursively defined", g->kind->name);
 	/* if curpage = showpage then */
-	showerrormsg(ii->hdef, STR3);
+	showerrormsg(ii->hdef, text2);
 	ii->okay = false;
 	return;
     }
@@ -5708,8 +5708,8 @@ updateinstance(log_grec *g)
 	i = findgattr(g, "inst-of", "CA", 0);
 	if (i == 0)
 	{
-	    sprintf(STR2, "\"%s\"", g->kind->name);
-	    ii->hdef = findhdef(STR2, true);
+	    sprintf(text, "\"%s\"", g->kind->name);
+	    ii->hdef = findhdef(text, true);
 	}
 	else
 	{
@@ -5797,7 +5797,7 @@ showinstpins(log_grec *g)
     log_krec *k;
     short *pnum;
     long lastnorth, lasteast, lastsouth, numports;
-    char STR1[256];
+    char text[256];
 
     k = g->kind;
     ii = (instinfo *)g->info;
@@ -5806,15 +5806,15 @@ showinstpins(log_grec *g)
 		    &lastnorth, &lasteast, &lastsouth, &numports);
     for (i = 1; i <= numports; i++)
     {
-	sprintf(STR1, "%d", i);
+	sprintf(text, "%d", i);
 	(*logsima_action.lact->hook2->showpinname)(
-		g, pnum[i - 1], logsima_action.lact->color.backgr, STR1);
+		g, pnum[i - 1], logsima_action.lact->color.backgr, text);
     }
     for (i = 1; i <= numports; i++)
     {
-	sprintf(STR1, "%d", i);
+	sprintf(text, "%d", i);
 	(*logsima_action.lact->hook2->showpinname)(
-		g, pnum[i - 1], logsima_action.lact->color.pinnum, STR1);
+		g, pnum[i - 1], logsima_action.lact->color.pinnum, text);
     }
     Free(pnum);
 }
@@ -5842,10 +5842,10 @@ Log_16_inst(log_16_action *act)
     log_action *lact;
     log_grec *actgate;
     log_gattrrec *gattr;
-    char STR1[256];
-    char STR2[256];
+    char text[256];
+    char text2[256];
     log_nrec *node;
-    char STR3[256];
+    char text3[256];
 
     lact = act->lact;
     actgate = lact->actgate;
@@ -5928,9 +5928,9 @@ Log_16_inst(log_16_action *act)
 		if (*gattr->c != '\0' && *gattr->c != '"' &&
 		    !strends(gattr->c, "\""))
 		{
-		    sprintf(STR2, "\"%s\"", gattr->c);
+		    sprintf(text2, "\"%s\"", gattr->c);
 		    (*lact->hook2->setgattr)(lact->actgate, (int)lact->actx,
-					     STR2);
+					     text2);
 		}
 	    }
 	    break;
@@ -5974,7 +5974,7 @@ Log_16_inst(log_16_action *act)
 			    strcpy(attr1, actgate->attr[j - 1].c);
 			    if (*attr1 == '"' && strends(attr1, "\""))
 				strcpy(attr1,
-				       strpart(STR1, attr1, 2,
+				       strpart(text, attr1, 2,
 					       (int)(strlen(attr1) - 1L)));
 			}
 			else
@@ -6086,9 +6086,9 @@ Log_16_inst(log_16_action *act)
 		    drawx = 0;
 		    drawy = 0;
 		    (*lact->hook2->plainxform)(lact->actgate, &drawx, &drawy);
-		    sprintf(STR3, "text %d %d 60 CC \"%s\"", drawx, drawy,
+		    sprintf(text3, "text %d %d 60 CC \"%s\"", drawx, drawy,
 			    ii->wasdrawn);
-		    sl1 = strlist_append(&lact->actstrlist, STR3);
+		    sl1 = strlist_append(&lact->actstrlist, text3);
 		}
 	    }
 	    else if (!strcmp(lact->genfunc, "DUMPKIND"))
@@ -6096,9 +6096,9 @@ Log_16_inst(log_16_action *act)
 		ii = (instinfo *)actgate->info;
 		if (ii->hdef != NULL)
 		{
-		    sprintf(STR2, "Digital hierarchical definition %s:",
+		    sprintf(text2, "Digital hierarchical definition %s:",
 			    ii->hdef->name);
-		    sl1 = strlist_append(&lact->actstrlist, STR2);
+		    sl1 = strlist_append(&lact->actstrlist, text2);
 		    if (ii->okay)
 			dump_16(&ii->hdef->proc, &sl1->next, true);
 		    else
@@ -6148,7 +6148,7 @@ Log_16_digh(log_16_action *act)
     log_action *lact;
     log_grec *actgate;
     log_gattrrec *gattr;
-    char STR1[256];
+    char msg[256];
 
     lact = act->lact;
     actgate = lact->actgate;
@@ -6210,8 +6210,8 @@ Log_16_digh(log_16_action *act)
 	    cip = (controlinfo *)actgate->info;
 	    if (cip->hdef != NULL && cip->hdef->defined_)
 	    {
-		sprintf(STR1, "Definition for %s", cip->hdef->name);
-		strcpy(cip->message, STR1);
+		sprintf(msg, "Definition for %s", cip->hdef->name);
+		strcpy(cip->message, msg);
 		*cip->message2 = '\0';
 	    }
 	    if (lact->refrflag)
@@ -6236,8 +6236,8 @@ Log_16_digh(log_16_action *act)
 			cip->hdef->nextoptflag = true;
 			cip->hdef->optflag = true;
 			refrcontrol(lact->actgate, 0);
-			sprintf(STR1, "Optimizing %s", cip->hdef->name);
-			(*lact->hook.vmessage)(STR1);
+			sprintf(msg, "Optimizing %s", cip->hdef->name);
+			(*lact->hook.vmessage)(msg);
 			cip->hdef->oldpagestamp = 0; /*force recompile*/
 			/*   updatehdef(cip^.hdef);   */
 		    }

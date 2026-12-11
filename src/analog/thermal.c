@@ -357,7 +357,6 @@ static void
 Readgate_Thermal(Analog_32_action *act)
 {
     log_grec *inst;
-    char STR1[256];
 
     inst = act->inst;
     if (AnaOldmodel && !inst->attr[0].blnk)

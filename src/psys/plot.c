@@ -289,7 +289,7 @@ copyfile(char *fn)
 void
 plot_out(char *s)
 {
-    char STR1[256];
+    char text[256];
 
     if (outf == NULL)
     {
@@ -298,7 +298,7 @@ plot_out(char *s)
 	return;
     }
     if (!headerincflag && !strncmp(s, "% $ Include", 11L))
-	copyfile(strcpy(STR1, s + 12));
+	copyfile(strcpy(text, s + 12));
     else
 	fprintf(*outf, "%s\n", s);
 }
@@ -499,11 +499,11 @@ struct ps_proc_ctx
 static void
 init(struct ps_proc_ctx *ctx)
 {
-    char STR1[256], STR3[256];
+    char text[256], text2[256];
 
     plot_out("save");
-    sprintf(STR1, "%% $ Include %s", headerfn);
-    plot_out(STR1);
+    sprintf(text, "%% $ Include %s", headerfn);
+    plot_out(text);
     sprintf(ctx->s, "[%ld %ld %ld %ld]", (long)(pp1y / ps_scale),
 	    (long)(pp1x / ps_scale), (long)(pp2y / ps_scale),
 	    (long)(pp2x / ps_scale));
@@ -511,12 +511,12 @@ init(struct ps_proc_ctx *ctx)
 	plot_out(ctx->s);
     else
     {
-	sprintf(STR3, "{%s} Not-In-TeX", ctx->s);
-	plot_out(STR3);
-	sprintf(STR1, "{[%ld %ld %ld %ld]} In-TeX", (long)(pp1x / ps_scale),
+	sprintf(text2, "{%s} Not-In-TeX", ctx->s);
+	plot_out(text2);
+	sprintf(text, "{[%ld %ld %ld %ld]} In-TeX", (long)(pp1x / ps_scale),
 		(long)(pp1y / ps_scale), (long)(pp2x / ps_scale),
 		(long)(pp2y / ps_scale));
-	plot_out(STR1);
+	plot_out(text);
     }
     plot_out("/My-MBB exch def");
     plot_out("My-MBB TeX-do-square-scale");
@@ -535,21 +535,21 @@ init(struct ps_proc_ctx *ctx)
 	     "0 .2 rmoveto} def");
     plot_out("/BOX { 2 copy M 3 index exch D 3 -1 roll 2 index D exch D "
 	     "closepath } def");
-    sprintf(STR1, "%g setlinewidth 1 setlinejoin", ps_linewidth);
-    plot_out(STR1);
-    sprintf(STR1, "1 %ld div dup scale newpath", (long)ps_scale);
-    plot_out(STR1);
+    sprintf(text, "%g setlinewidth 1 setlinejoin", ps_linewidth);
+    plot_out(text);
+    sprintf(text, "1 %ld div dup scale newpath", (long)ps_scale);
+    plot_out(text);
     if (rotate)
     {
-	sprintf(STR3, "{180 rotate %ld %ld translate} In-TeX",
+	sprintf(text2, "{180 rotate %ld %ld translate} In-TeX",
 		pp1y - pp2y - ps_fudge * 2L, pp1x - pp2x - ps_fudge * 2L);
-	plot_out(STR3);
+	plot_out(text2);
     }
     else
     {
-	sprintf(STR3, "{90 rotate 0 %ld translate} In-TeX",
+	sprintf(text2, "{90 rotate 0 %ld translate} In-TeX",
 		pp1x - pp2x - ps_fudge * 2L);
-	plot_out(STR3);
+	plot_out(text2);
     }
     ps_curstyle = 0;
     ps_veccount = 0;
@@ -631,19 +631,19 @@ struct showstr_ctx
 static void
 dumpbuf(struct showstr_ctx *ctx)
 {
-    char STR1[256];
+    char text[256];
 
     if (*ctx->buf == '\0')
 	return;
-    sprintf(ctx->buf, "(%s", strcpy(STR1, ctx->buf));
+    sprintf(ctx->buf, "(%s", strcpy(text, ctx->buf));
     switch (ctx->where)
     {
 	case 1:
-	    sprintf(ctx->buf, "TBP %s", strcpy(STR1, ctx->buf));
+	    sprintf(ctx->buf, "TBP %s", strcpy(text, ctx->buf));
 	    break;
 
 	case -1:
-	    sprintf(ctx->buf, "TBB %s", strcpy(STR1, ctx->buf));
+	    sprintf(ctx->buf, "TBB %s", strcpy(text, ctx->buf));
 	    break;
     }
     strcat(ctx->buf, ")");
@@ -1025,25 +1025,25 @@ struct ff_proc_ctx
 static void
 dofigs(long col, char c1, char c2, char c3)
 {
-    char STR1[12];
-    char STR2[256];
+    char text[12];
+    char text2[256];
 
-    sprintf(STR1, "F ``%c` [](", c1);
-    plot_out(STR1);
-    sprintf(STR2, "O (%ld )", col);
-    plot_out(STR2);
+    sprintf(text, "F ``%c` [](", c1);
+    plot_out(text);
+    sprintf(text2, "O (%ld )", col);
+    plot_out(text2);
     plot_out("B (-160 -160 160 160 )");
     plot_out(")");
-    sprintf(STR1, "F ``%c` [](", c2);
-    plot_out(STR1);
-    sprintf(STR2, "O (%ld )", col);
-    plot_out(STR2);
+    sprintf(text, "F ``%c` [](", c2);
+    plot_out(text);
+    sprintf(text2, "O (%ld )", col);
+    plot_out(text2);
     plot_out("C (0 0 160 )");
     plot_out(")");
-    sprintf(STR1, "F ``%c` [](", c3);
-    plot_out(STR1);
-    sprintf(STR2, "O (%ld )", col);
-    plot_out(STR2);
+    sprintf(text, "F ``%c` [](", c3);
+    plot_out(text);
+    sprintf(text2, "O (%ld )", col);
+    plot_out(text2);
     plot_out("L [7 ](0 160 -160 -160 160 -160 )");
     plot_out(")");
 }
@@ -1057,12 +1057,12 @@ dofigs(long col, char c1, char c2, char c3)
 static void
 init_(struct ff_proc_ctx *ctx)
 {
-    char STR2[256];
+    char text[256];
 
     dofigs(2L, 'A', 'C', 'E');
     dofigs(5L, 'B', 'D', 'F');
-    sprintf(STR2, "F ``%s` [](", ff_title);
-    plot_out(STR2);
+    sprintf(text, "F ``%s` [](", ff_title);
+    plot_out(text);
     ps_needinit = false;
 }
 
@@ -1137,7 +1137,7 @@ static void
 ff_proc(plot_devrec *rec)
 {
     struct ff_proc_ctx ctx;
-    char STR1[256];
+    char text[256];
 
     switch (rec->act)
     {
@@ -1169,7 +1169,7 @@ ff_proc(plot_devrec *rec)
 	    }
 	    writecoord_(rec->x1, &ctx);
 	    writecoord_(rec->y1, &ctx);
-	    plot_out(strrtrim(strcpy(STR1, ctx.s)));
+	    plot_out(strrtrim(strcpy(text, ctx.s)));
 	    ps_flag = false;
 	    ps_curx = rec->x1;
 	    ps_cury = rec->y1;
@@ -1453,7 +1453,6 @@ lcase(char *s)
 static void
 init__(void)
 {
-    char STR1[256];
     curft = NULL;
     w1x = pp1x;
     w1y = pp1y;
@@ -2116,8 +2115,7 @@ plot_velocity(double vel)
 {
     char s[21];
     long i;
-    char STR1[256];
-    char STR3[256];
+    char text[256];
 
     if (outmode != out_hpgl)
 	return;
@@ -2129,9 +2127,9 @@ plot_velocity(double vel)
     sprintf(s, "%20.2f", vel);
     i = strlen(s) + 1;
     s[i - 1] = '\0';
-    sprintf(STR3, "VS%s;", strltrim(s));
+    sprintf(text, "VS%s;", strltrim(s));
     /* p2c: Note: Modification of string length may translate incorrectly */
-    plot_out(STR3);
+    plot_out(text);
 }
 
 
@@ -2994,25 +2992,25 @@ plot_rbezier(double x1, double y1, double x2, double y2, double x3, double y3,
     struct plot_rbezier_ctx ctx;
     long smalle, xx, yy, ix1, iy1, ix2, iy2, ix3, iy3, ix4, iy4;
     double reps;
-    char STR1[256], STR2[256];
-    char STR3[256];
+    char text[256], text2[256];
+    char text3[256];
 
     ctx.epsilon = epsilon_;
     defpen();
     if (outmode == out_ps)
     {
 	plot_rxform(x1, y1, &xx, &yy);
-	sprintf(STR1, "%ld %ld M", yy, ps_maxx - xx);
-	plot_out(STR1);
+	sprintf(text, "%ld %ld M", yy, ps_maxx - xx);
+	plot_out(text);
 	plot_rxform(x2, y2, &xx, &yy);
-	sprintf(STR2, "%ld %ld", yy, ps_maxx - xx);
-	plot_out(STR2);
+	sprintf(text2, "%ld %ld", yy, ps_maxx - xx);
+	plot_out(text2);
 	plot_rxform(x3, y3, &xx, &yy);
-	sprintf(STR3, "%ld %ld", yy, ps_maxx - xx);
-	plot_out(STR3);
+	sprintf(text3, "%ld %ld", yy, ps_maxx - xx);
+	plot_out(text3);
 	plot_rxform(x4, y4, &xx, &yy);
-	sprintf(STR1, "%ld %ld", yy, ps_maxx - xx);
-	plot_out(STR1);
+	sprintf(text, "%ld %ld", yy, ps_maxx - xx);
+	plot_out(text);
 	plot_out("curveto");
 	return;
     }
@@ -3103,14 +3101,14 @@ plot_polygon(long n, long *x, long *y, long pat)
 void
 plot_initfonts(void)
 {
-    char STR1[256];
+    char text[256];
 
     plot_lastchar = 0;
     ix = NULL;
     plot_fontbase = NULL;
     plot_namebase = NULL;
-    sprintf(STR1, "%s/%s", GetChipmunkPath("LOGLIB", FONTLIB), "plot.font");
-    strcpy(fontfn, STR1);
+    sprintf(text, "%s/%s", GetChipmunkPath("LOGLIB", FONTLIB), "plot.font");
+    strcpy(fontfn, text);
     P_expset(loadft, 0L);
 }
 
@@ -3245,10 +3243,9 @@ plot_loadfonts(long *which_)
     char fn[256], fn2[256];
     boolean all, warned, failed;
     long SET[257];
-    char STR1[256];
+    char msg[256];
     long SET1[257];
     short TEMP;
-    char STR4[256];
     point *pp1;
     chardesc *cd1;
 
@@ -3289,21 +3286,21 @@ plot_loadfonts(long *which_)
 	RECOVER2(try3, _Ltry3);
 	    if (P_escapecode != -10)
 		_Escape(P_escapecode);
-	    sprintf(STR1, "Warning:  Unable to open font file %s", fn2);
-	    warning(STR1);
+	    sprintf(msg, "Warning:  Unable to open font file %s", fn2);
+	    warning(msg);
 	ENDTRY(try3);
 	if (failed)
 	    continue;
 	/* p2c: Note: Can't interpret size in NA_NEW */
 	loadme = (chardesc *)Malloc(4L); /*dummy address*/
-	fread(STR1, sizeof(int32), 1, f);
-	ver = (long)getintsw(STR1);
-	fread(STR1, sizeof(int32), 1, f);
-	ixp = (long)getintsw(STR1);
-	fread(STR1, sizeof(int32), 1, f);
-	nmp = (long)getintsw(STR1);
-	fread(STR1, sizeof(int32), 1, f);
-	ftp = (long)getintsw(STR1);
+	fread(msg, sizeof(int32), 1, f);
+	ver = (long)getintsw(msg);
+	fread(msg, sizeof(int32), 1, f);
+	ixp = (long)getintsw(msg);
+	fread(msg, sizeof(int32), 1, f);
+	nmp = (long)getintsw(msg);
+	fread(msg, sizeof(int32), 1, f);
+	ftp = (long)getintsw(msg);
 	if (ver != 1)
 	{
 	    printf("Font file %s is incorrect version\n", fn2);
@@ -3311,8 +3308,8 @@ plot_loadfonts(long *which_)
 	}
 	fseek(f, ixp - 1, 0);
 	oldnc = plot_lastchar;
-	fread(STR1, 2, 1, f);
-	newnc = getshortsw(STR1);
+	fread(msg, 2, 1, f);
+	newnc = getshortsw(msg);
 	plot_lastchar += newnc;
 	oldix = ix;
 	ix = (chardesc **)Malloc(plot_lastchar * sizeof(chardesc *));
@@ -3328,10 +3325,10 @@ plot_loadfonts(long *which_)
 	/* p2c: Note: Can't interpret size in FREADBYTES */
 	for (i = 0; i < newnc; i++)
 	{
-	    fread(STR1, 4, 1, f);
-	    fix[i].ptr = (long)getintsw(STR1);
-	    fread(STR1, 2, 1, f);
-	    fix[i].siz = getshortsw(STR1);
+	    fread(msg, 4, 1, f);
+	    fix[i].ptr = (long)getintsw(msg);
+	    fread(msg, 2, 1, f);
+	    fix[i].siz = getshortsw(msg);
 	}
 	if (all)
 	{
@@ -3345,8 +3342,8 @@ plot_loadfonts(long *which_)
 	}
 	warned = false;
 	fseek(f, ftp - 1, 0);
-	fread(STR1, 2, 1, f);
-	nf = getshortsw(STR1);
+	fread(msg, 2, 1, f);
+	nf = getshortsw(msg);
 	/* p2c: Note: Can't interpret size in NA_NEW */
 	fft = (fontdesc *)Malloc(nf * sizeof(fontdesc));
 	/* p2c: Note: Can't interpret size in FREADBYTES */
@@ -3365,8 +3362,8 @@ plot_loadfonts(long *which_)
 	{
 	    for (i = 0; i < nf; i++)
 	    {
-		fread(STR1, 4, 1, f);
-		fft[i].ptr = getintsw(STR1);
+		fread(msg, 4, 1, f);
+		fft[i].ptr = getintsw(msg);
 		fread(&(fft[i].num), 1, 1, f);
 		fread(&(fft[i].height), 1, 1, f);
 		fread(&(fft[i].attr), 1, 1, f);
@@ -3395,8 +3392,8 @@ plot_loadfonts(long *which_)
 		{
 		    fread(&(cd.ch), 1, 1, f);
 		    fread(&(cd.reserved), 1, 1, f);
-		    fread(STR1, 2, 1, f);
-		    cd.num = getshortsw(STR1);
+		    fread(msg, 2, 1, f);
+		    cd.num = getshortsw(msg);
 		    ft->arr[cd.ch] = cd.num + offset;
 		    ix[cd.num + offset - 1] = loadme;
 		}
@@ -3420,16 +3417,16 @@ plot_loadfonts(long *which_)
 	if (all || P_inset(0, which))
 	{
 	    fseek(f, nmp - 1, 0);
-	    fread(STR1, 2, 1, f);
-	    nn = getshortsw(STR1);
+	    fread(msg, 2, 1, f);
+	    nn = getshortsw(msg);
 	    /* p2c: Note: Can't interpret size in NA_NEW */
 	    fnm = (fname *)Malloc(nn * sizeof(fname));
 	    /* p2c: Note: Can't interpret size in FREADBYTES */
 	    for (i = 0; i < nn; i++)
 	    {
 		fread(fnm[i].nam, 8, 1, f); /* read chars */
-		fread(STR1, 2, 1, f);
-		fnm[i].num = getshortsw(STR1);
+		fread(msg, 2, 1, f);
+		fnm[i].num = getshortsw(msg);
 	    }
 	    for (i = 0; i < nn; i++)
 	    {
@@ -3480,11 +3477,11 @@ plot_loadfonts(long *which_)
 		pp1 = cd1->v;
 		for (j = 0; j < ((fix[i].siz - 6) / 2); j++)
 		{
-		    fread(STR1, 2, 1, f); /* reading fields */
-		    pp1[j].drw = (STR1[1] >> 7) & 1;
-		    pp1[j].py = (signed int)(STR1[1] & 0x7f);
-		    pp1[j].circ = (STR1[0] >> 7) & 1;
-		    pp1[j].px = (signed int)(STR1[0] & 0x7f);
+		    fread(msg, 2, 1, f); /* reading fields */
+		    pp1[j].drw = (msg[1] >> 7) & 1;
+		    pp1[j].py = (signed int)(msg[1] & 0x7f);
+		    pp1[j].circ = (msg[0] >> 7) & 1;
+		    pp1[j].px = (signed int)(msg[0] & 0x7f);
 		}
 
 		/* end of replaced code */
@@ -3501,8 +3498,8 @@ plot_loadfonts(long *which_)
     {
 	if (P_inset(i, which))
 	{
-	    sprintf(STR1, "Warning:  Font %d was not found!", i);
-	    warning(STR1);
+	    sprintf(msg, "Warning:  Font %d was not found!", i);
+	    warning(msg);
 	}
     }
     if (f != NULL)

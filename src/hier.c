@@ -126,7 +126,7 @@ log_brec *
 labelbox(log_lrec *lp, short pg)
 {
     log_brec *bp, *bp2;
-    char STR2[256];
+    char msg[256];
 
     bp2 = NULL;
     bp = lact->bbase[pg - 1];
@@ -141,9 +141,9 @@ labelbox(log_lrec *lp, short pg)
 	    else if (bp->x1 > bp2->x1 || bp2->x2 > bp->x2 || bp->y1 > bp2->y1 ||
 		     bp2->y2 > bp->y2)
 	    {
-		sprintf(STR2, "Warning: Label %s appears in more than one box",
+		sprintf(msg, "Warning: Label %s appears in more than one box",
 			lp->name);
-		(*lact->hook.vmessage)(STR2);
+		(*lact->hook.vmessage)(msg);
 	    }
 	}
 	bp = bp->next;
@@ -327,8 +327,7 @@ defndirectory(short pg)
     log_grec *g;
     boolean boxed, boxless, errors;
     long numdefs;
-    char STR1[256];
-    char STR3[256];
+    char msg[256];
 
     dir = NULL;
     errors = false;
@@ -343,8 +342,8 @@ defndirectory(short pg)
 	{
 	    if (strlist_cifind(dir, buf2) != NULL)
 	    {
-		sprintf(STR3, "More than one cell-name label for \"%s\"", buf2);
-		(*lact->hook.message)(STR3);
+		sprintf(msg, "More than one cell-name label for \"%s\"", buf2);
+		(*lact->hook.message)(msg);
 		errors = true;
 	    }
 	    else
@@ -571,10 +570,10 @@ Log_7_ginst(log_action *act)
     short drawx, drawy;
     na_strlist *sl1;
     log_gattrrec *gattr;
-    char STR2[256];
+    char text[256];
     log_grec *actgate;
     ginstinfo *info;
-    char STR3[256];
+    char text2[256];
 
     switch (act->action)
     {
@@ -606,8 +605,8 @@ Log_7_ginst(log_action *act)
 		if (*gattr->c != '\0' && *gattr->c != '"' &&
 		    !strends(gattr->c, "\""))
 		{
-		    sprintf(STR2, "\"%s\"", gattr->c);
-		    (*act->hook2->setgattr)(act->actgate, (int)act->actx, STR2);
+		    sprintf(text, "\"%s\"", gattr->c);
+		    (*act->hook2->setgattr)(act->actgate, (int)act->actx, text);
 		}
 	    }
 	    break;
@@ -716,9 +715,9 @@ Log_7_ginst(log_action *act)
 		    drawx = 0;
 		    drawy = 0;
 		    (*act->hook2->plainxform)(act->actgate, &drawx, &drawy);
-		    sprintf(STR3, "text %d %d 60 CC \"%s\"", drawx, drawy,
+		    sprintf(text2, "text %d %d 60 CC \"%s\"", drawx, drawy,
 			    ii->wasdrawn);
-		    sl1 = strlist_append(&act->actstrlist, STR3);
+		    sl1 = strlist_append(&act->actstrlist, text2);
 		}
 	    }
 	    break;

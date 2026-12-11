@@ -914,12 +914,12 @@ static void
 report(short num, char *s)
 {
     char ch;
-    char STR2[256];
+    char msg[256];
 
     if (reportnowait)
     {
-	sprintf(STR2, "Internal error %d in %s", num, s);
-	message(STR2);
+	sprintf(msg, "Internal error %d in %s", num, s);
+	message(msg);
 	return;
     }
     BEEPER(4, 15);
@@ -1929,15 +1929,14 @@ readreal(char *s_, double *r)
 {
     char s[256];
     long i;
-    char *STR1;
-    char STR2[256];
+    char *end;
 
     strcpy(s, s_);
     if (!(*s != '\0' &&
 	  (s[0] == '.' || s[0] == '+' || s[0] == '-' || isdigit(s[0]))))
 	return;
-    *r = strtod(s, &STR1);
-    i = STR1 - s + 1;
+    *r = strtod(s, &end);
+    i = end - s + 1;
     strcpy(s, s + i - 1);
     strtriml(s);
     dounits(s, r);
@@ -1954,8 +1953,6 @@ static void
 strwordx(char *buf, char *wrd)
 {
     short i;
-    char STR1[256];
-    char STR2[256];
 
     strtrim(buf);
     if (*buf != '"')
@@ -1980,9 +1977,6 @@ strwordx(char *buf, char *wrd)
 static void
 getword(char *buf, char *wrd)
 {
-    char STR1[256];
-    char STR2[256];
-
     strtrim(buf);
     if (*buf == '"')
 	strwordx(buf, wrd);
@@ -2171,11 +2165,11 @@ insidegate(log_grec *g, short x, short y)
 
     if (krec->flag.named && g->sig > 0)
     {
-	char STR1[256];
+	char text[256];
 	short xwid =
 		m_strwidth(
 			NULL,
-			strrtrim(strcpy(STR1, gg.signaltab[g->sig - 1].name))) -
+			strrtrim(strcpy(text, gg.signaltab[g->sig - 1].name))) -
 		NAMEGAP;
 
 	if (krec->flag.nright)
@@ -2389,8 +2383,8 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
     char buf[256];
     boolean haveprec;
     log_kattrrec *kattr;
-    char STR1[256];
-    char STR2[256];
+    char text[256];
+    char text2[256];
 
     j = 1;
     *numattrs = 0;
@@ -2425,7 +2419,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 		if (j2 < 3)
 		    continue;
 		l2 = strlist_append(&attrnames,
-				    strpart(STR1, l1->s, 2, j2 - 1));
+				    strpart(text, l1->s, 2, j2 - 1));
 		l2->value = (na_long)((long)j);
 		strcpy(l1->s, l1->s + j2);
 		strtriml(l1->s);
@@ -2613,8 +2607,9 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 		    if (l1->s[0] == ',')
 			strcpy(l1->s, l1->s + 1);
 		    l3 = strlist_append(
-			    &l2, strcpy(STR1,
-					strltrim(strrtrim(strcpy(STR2, buf)))));
+			    &l2,
+			    strcpy(text,
+				   strltrim(strrtrim(strcpy(text2, buf)))));
 		    l3->value = (na_long)((long)kattr->nv);
 		    kattr->nv++;
 		    strtriml(l1->s);
@@ -4498,7 +4493,7 @@ static void
 signallabel(short x, short y, short gtype, short sig, short c)
 {
     log_krec *k;
-    char STR1[256];
+    char text[256];
 
     k = kind[(gtype & (log_kindoffset - 1)) - 1];
     if (!(sig != 0 && k->flag.named))
@@ -4509,7 +4504,7 @@ signallabel(short x, short y, short gtype, short sig, short c)
 	drawstr2((int)(x -
 		       m_strwidth(NULL,
 				  strrtrim(strcpy(
-					  STR1, gg.signaltab[sig - 1].name))) +
+					  text, gg.signaltab[sig - 1].name))) +
 		       NAMEGAP),
 		 y - 3, gg.signaltab[sig - 1].name);
     else
@@ -5456,17 +5451,17 @@ vmessage(char *msg)
 static void
 vmessageflag(char *msg, boolean b)
 {
-    char STR1[256];
+    char msg2[256];
 
     if (b)
     {
-	sprintf(STR1, "%sON", msg);
-	vmessage(STR1);
+	sprintf(msg2, "%sON", msg);
+	vmessage(msg2);
     }
     else
     {
-	sprintf(STR1, "%sOFF", msg);
-	vmessage(STR1);
+	sprintf(msg2, "%sOFF", msg);
+	vmessage(msg2);
     }
 }
 
@@ -7876,7 +7871,6 @@ getsignal(short d, char *n_)
 {
     char n[256];
     short i;
-    char STR1[256], STR2[256];
     log_sigrec *sig;
 
     strcpy(n, n_);
@@ -8118,7 +8112,7 @@ dumpnodes(void)
     timerec timevar;
     daterec datevar;
     boolean savebool;
-    char STR3[9];
+    char text[9];
     log_krec *krec;
 
     savebool = gg.traceflag;
@@ -8182,7 +8176,7 @@ dumpnodes(void)
 	{
 	    fprintf(tracefile, "%12ld  X1:%4d X2:%4d  Y:%4d  N:%ld  C:%s\n",
 		    (long)hw, hw->x1, hw->x2, hw->y, (long)hw->node,
-		    colorname(STR3, hw->wcolr));
+		    colorname(text, hw->wcolr));
 	    hw = hw->next;
 	}
     RECOVER(try8);
@@ -8198,7 +8192,7 @@ dumpnodes(void)
 	{
 	    fprintf(tracefile, "%12ld   X:%4d Y1:%4d Y2:%4d  N:%ld  C:%s\n",
 		    (long)vw, vw->x, vw->y1, vw->y2, (long)vw->node,
-		    colorname(STR3, vw->wcolr));
+		    colorname(text, vw->wcolr));
 	    vw = vw->next;
 	}
     RECOVER(try9);
@@ -8324,7 +8318,7 @@ readlnpass(char *s, short mode)
     short i, xleft, oxleft;
     long x, y;
     boolean redraw, starting;
-    char STR1[256];
+    char text[256];
 
     m_alpha_on();
     if (mode != 3) /*mode 0: normal*/
@@ -8343,7 +8337,7 @@ readlnpass(char *s, short mode)
 	{
 	    hidecursor();
 	    nk_gotoxy((int)x, (int)y);
-	    printf("%s\t", strsub(STR1, s, xleft, (int)(txacross - x)));
+	    printf("%s\t", strsub(text, s, xleft, (int)(txacross - x)));
 	    hidecursor();
 	    oxleft = xleft;
 	    redraw = false;
@@ -8384,8 +8378,8 @@ readlnpass(char *s, short mode)
 	    /* p2c: Note: STRMAX of "s" wants VarStrings=1 */
 	    if (starting)
 		*s = '\0';
-	    sprintf(STR1, "%c%s", ch, s + i - 1);
-	    strcpy(s + i - 1, STR1);
+	    sprintf(text, "%c%s", ch, s + i - 1);
+	    strcpy(s + i - 1, text);
 	    i++;
 	    redraw = true;
 	}
@@ -8398,8 +8392,8 @@ readlnpass(char *s, short mode)
 	starting = false;
     } while (ch >= 32 || ((1L << ch) & 0x2008) == 0);
     remcursor();
-    sprintf(STR1, "%c", ch);
-    if (!strcmp(STR1, EXEC))
+    sprintf(text, "%c", ch);
+    if (!strcmp(text, EXEC))
     {
 	*s = '\0';
 	nk_gotoxy((int)x, (int)y);
@@ -8517,7 +8511,7 @@ scroll(void)
 static void
 doimmedcnffunction(void)
 {
-    char STR1[256], STR2[256];
+    char msg[256], msg2[256];
 
     if (*gg.func == '\0')
 	return;
@@ -8641,8 +8635,8 @@ doimmedcnffunction(void)
 	    getbool(gg.funcarg, &conflictenbl);
 	if (conflictenbl)
 	{
-	    sprintf(STR2, "Conflicts are enabled with delay %d", conflictdelay);
-	    vmessage(STR2);
+	    sprintf(msg2, "Conflicts are enabled with delay %d", conflictdelay);
+	    vmessage(msg2);
 	}
 	else
 	    vmessage("Conflicts are disabled");
@@ -8669,9 +8663,9 @@ doimmedcnffunction(void)
 	    gg.fastspeed = gg.fastmax;
 	if (gg.fastrate < 1)
 	    gg.fastrate = 1;
-	sprintf(STR1, "Response: min=%ld, max=%ld, rate=%ld", gg.fastmin,
+	sprintf(msg, "Response: min=%ld, max=%ld, rate=%ld", gg.fastmin,
 		gg.fastmax, gg.fastrate);
-	vmessage(STR1);
+	vmessage(msg);
 	clearfunc();
 	return;
     }
@@ -10205,7 +10199,7 @@ static void
 checknode(log_nrec *n, struct checkcombine_ctx *ctx)
 {
     log_tool *newsimtype;
-    char STR1[94];
+    char msg[94];
 
     newsimtype = n->simtype;
     if (newsimtype->simtype < 8)
@@ -10219,9 +10213,9 @@ checknode(log_nrec *n, struct checkcombine_ctx *ctx)
 	return;
     if (ctx->passcount == 2)
     {
-	sprintf(STR1, "Tried to connect %s signal to %s", newsimtype->shortname,
+	sprintf(msg, "Tried to connect %s signal to %s", newsimtype->shortname,
 		ctx->cursimtype->shortname);
-	message(STR1);
+	message(msg);
     }
     ctx->good = false;
 }
@@ -12040,7 +12034,7 @@ nextkindsig(short i)
 {
     char buf[256];
     short j;
-    char STR1[256];
+    char text[256];
 
     if (kindsig[i - 1] == 0)
 	return;
@@ -12057,8 +12051,8 @@ nextkindsig(short i)
 	buf[j - 1]++;
     else
     {
-	sprintf(STR1, "1%s", buf + j);
-	strcpy(buf + j, STR1);
+	sprintf(text, "1%s", buf + j);
+	strcpy(buf + j, text);
     }
     kdrawgatec(i, gg.color.backgr);
     kindsig[i - 1] = getsignal(0, buf);
@@ -14467,7 +14461,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
     char ch, ch2, curcol;
     boolean found, flag;
     log_vectorrec *tempvects;
-    char STR1[256];
+    char text[256];
     short numvects, numpins, numpnums;
     long TEMP;
     log_krec *krec;
@@ -14881,12 +14875,12 @@ readlibrary_at(char *n_, short where, boolean loadit)
 					    {
 						if (j0 <= krec->numpins)
 						{
-						    sprintf(STR1, "%.*s",
+						    sprintf(text, "%.*s",
 							    j00 - 1, buf);
 						    l2 = strlist_append(
 							    &krec->pinnames[j0 -
 									    1],
-							    STR1);
+							    text);
 						    l2->value =
 							    (na_long)((long)j0);
 						}
@@ -15279,7 +15273,7 @@ static void
 showgatedef(log_krec *k, log_grec *g)
 {
     na_strlist *l1;
-    char STR1[42];
+    char text[42];
 
     gg.actstrlist = NULL;
     if (g != NULL)
@@ -15292,8 +15286,8 @@ showgatedef(log_krec *k, log_grec *g)
 	send_genkind(k, "DUMPKIND");
     if (gg.actstrlist == NULL)
     {
-	sprintf(STR1, "No definition available for gate %s", k->name);
-	l1 = strlist_append(&gg.actstrlist, STR1);
+	sprintf(text, "No definition available for gate %s", k->name);
+	l1 = strlist_append(&gg.actstrlist, text);
     }
     showgateinfo(gg.actstrlist, g);
 }
@@ -15309,7 +15303,7 @@ static void
 gatedefinitioncommand(void)
 {
     long i;
-    char STR1[256];
+    char text[256];
 
     if (*gg.funcarg == '\0')
     {
@@ -15343,7 +15337,7 @@ gatedefinitioncommand(void)
 	} while (gg.neargate != NULL);
 	return;
     }
-    i = readlibrary(strupper(STR1, gg.funcarg));
+    i = readlibrary(strupper(text, gg.funcarg));
     clearfunc();
     if (i != 0)
 	showgatedef(kind[i - 1], NULL);
@@ -15389,11 +15383,11 @@ findlibrstr(char *name_)
 {
     char name[9];
     librstrrec *lsp;
-    char STR1[256];
+    char text[256];
 
     strcpy(name, name_);
     lsp = librstrs;
-    strcpy(name, strreverse(STR1, name));
+    strcpy(name, strreverse(text, name));
     while (lsp != NULL && strcmp(lsp->name, name))
     {
 	if (strcmp(name, lsp->name) < 0)
@@ -15459,7 +15453,7 @@ listlibrary(void)
     librstrrec *lsp;
     char ch;
     boolean exitflag;
-    char STR1[256];
+    char text[256];
 
     maxi = P_imin2((txacross - 9L) / 10, (long)maxmaxi);
     maxj = P_imin2(txdown - 3L, (long)maxmaxj);
@@ -15471,7 +15465,7 @@ listlibrary(void)
 	printf("Listing of gates ");
 	if (librgroupnames[curlistgroup] != NULL &&
 	    strlen(librgroupnames[curlistgroup]) <= txacross - 26)
-	    fputs(strcjust(STR1, librgroupnames[curlistgroup], txacross - 26L),
+	    fputs(strcjust(text, librgroupnames[curlistgroup], txacross - 26L),
 		  stdout);
 	else
 	    printf("%*c", txacross - 26, ' ');
@@ -15993,8 +15987,8 @@ realstr(char *Result, double r, short p)
 static char *
 realunit(char *Result, double r, short p, char *u, boolean mu)
 {
-    char s[81], STR1[81];
-    char STR2[162];
+    char s[81], text[81];
+    char text2[162];
 
     /* zfprintf(stdout, "Realunit r: %le\n ", r);  ***MDG** */
     *s = '\0';
@@ -16049,7 +16043,7 @@ realunit(char *Result, double r, short p, char *u, boolean mu)
 	strcpy(s, "f");
 	r *= 1e15;
     }
-    sprintf(s, "%s%s", realstr(STR1, r, p), strcpy(STR2, s));
+    sprintf(s, "%s%s", realstr(text, r, p), strcpy(text2, s));
     sprintf(Result, "%s%s", s, u);
     /* zfprintf(stdout, "realunit Result: %s\n", Result); ***MDG** */
     return Result;
@@ -16153,8 +16147,8 @@ drawvalue(short i, boolean highlight, struct editattrs_ctx *ctx)
 {
     na_strlist *l1;
     log_kattrrec *kattr;
-    char STR1[81];
-    char STR4[256];
+    char text[81];
+    char text2[256];
 
     kattr = &ctx->kattr[i - 1];
     if (kattr->y < ctx->ybase || kattr->y > ctx->ybase + txdown)
@@ -16168,17 +16162,17 @@ drawvalue(short i, boolean highlight, struct editattrs_ctx *ctx)
 	switch (kattr->dtype)
 	{
 	    case 'R':
-		fputs(realstr(STR1, ctx->gattr[i - 1].r, kattr->prec), stdout);
+		fputs(realstr(text, ctx->gattr[i - 1].r, kattr->prec), stdout);
 		break;
 
 	    case 'U':
-		fputs(realunit(STR1, ctx->gattr[i - 1].r, kattr->prec, kattr->u,
+		fputs(realunit(text, ctx->gattr[i - 1].r, kattr->prec, kattr->u,
 			       false),
 		      stdout);
 		break;
 
 	    case 'F':
-		printf("%s%s", realstr(STR1, ctx->gattr[i - 1].r, kattr->prec),
+		printf("%s%s", realstr(text, ctx->gattr[i - 1].r, kattr->prec),
 		       kattr->u);
 		break;
 
@@ -16187,7 +16181,7 @@ drawvalue(short i, boolean highlight, struct editattrs_ctx *ctx)
 		break;
 
 	    case 'H':
-		fputs(strhex(STR4, ctx->gattr[i - 1].i1, (long)kattr->prec),
+		fputs(strhex(text2, ctx->gattr[i - 1].i1, (long)kattr->prec),
 		      stdout);
 		break;
 
@@ -16279,7 +16273,7 @@ cleanup(double r, double r1, struct editattrs_ctx *ctx)
 {
     long i;
     char s[81];
-    char *STR1;
+    char *end;
 
     if (fabs(r) * 2 < r1)
 	return 0.0;
@@ -16289,8 +16283,8 @@ cleanup(double r, double r1, struct editattrs_ctx *ctx)
 	i = strlen(s) + 1;
 	s[i - 1] = '\0';
 	/* p2c: Note: Modification of string length may translate incorrectly */
-	r = strtod(s, &STR1);
-	i = STR1 - s + 1;
+	r = strtod(s, &end);
+	i = end - s + 1;
 	return (r * r1);
     }
     else
@@ -16392,9 +16386,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
     boolean exitflag, saveb, saveb2, touched, understood;
     short numattrs;
     log_gattrrec *gattr;
-    char STR1[256];
-    char *STR2;
-    char STR3[256];
+    char *end;
 
     ctx.gattr = gattr_;
     ctx.numattrs = numattrs_;
@@ -16801,8 +16793,8 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			else
 			{
 			    TRY(try17);
-				j1 = strtol(buf, &STR2, 10);
-				j = STR2 - buf + 1;
+				j1 = strtol(buf, &end, 10);
+				j = end - buf + 1;
 				gattr->i1 = j1;
 				gattr->blnk = false;
 				touched = true;
@@ -17174,9 +17166,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
     long j, j1;
     na_strlist *l1;
     log_gattrrec *gattr;
-    char STR1[256];
-    char *STR2;
-    char STR3[256];
+    char *end;
 
     ctx.gattr = gattr_;
     ctx.kattr = kattr_;
@@ -17244,8 +17234,8 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	    else
 	    {
 		TRY(try20);
-		    j1 = strtol(buf, &STR2, 10);
-		    j = STR2 - buf + 1;
+		    j1 = strtol(buf, &end, 10);
+		    j = end - buf + 1;
 		    gattr->i1 = j1;
 		    gattr->blnk = false;
 		    touched = true;
@@ -17626,7 +17616,7 @@ adjustsignal(log_grec *g)
     char n[256];
     uchar ch;
     boolean savecaps, rightface;
-    char STR1[256], STR2[256];
+    char text[256], text2[256];
 
     alert();
     savecaps = nk_setcapslock(signalcaps);
@@ -17644,15 +17634,15 @@ adjustsignal(log_grec *g)
 	{
 	    drawstr2(
 		    (int)(g->x * gg.scale - gg.xoff -
-			  m_strwidth(logfont_lfont, strrtrim(strcpy(STR1, n))) +
+			  m_strwidth(logfont_lfont, strrtrim(strcpy(text, n))) +
 			  NAMEGAP),
 		    (int)(g->y * gg.scale - gg.yoff - 3),
-		    strrtrim(strcpy(STR2, n)));
+		    strrtrim(strcpy(text2, n)));
 	}
 	else
 	    drawstr2((int)(g->x * gg.scale - gg.xoff - NAMEGAP),
 		     (int)(g->y * gg.scale - gg.yoff - 3),
-		     strrtrim(strcpy(STR1, n)));
+		     strrtrim(strcpy(text, n)));
 	m_colormode((long)m_normal);
 	if (!pollkbd2())
 	{
@@ -17669,15 +17659,15 @@ adjustsignal(log_grec *g)
 	{
 	    drawstr2(
 		    (int)(g->x * gg.scale - gg.xoff -
-			  m_strwidth(logfont_lfont, strrtrim(strcpy(STR1, n))) +
+			  m_strwidth(logfont_lfont, strrtrim(strcpy(text, n))) +
 			  NAMEGAP),
 		    (int)(g->y * gg.scale - gg.yoff - 3),
-		    strrtrim(strcpy(STR2, n)));
+		    strrtrim(strcpy(text2, n)));
 	}
 	else
 	    drawstr2((int)(g->x * gg.scale - gg.xoff - NAMEGAP),
 		     (int)(g->y * gg.scale - gg.yoff - 3),
-		     strrtrim(strcpy(STR1, n)));
+		     strrtrim(strcpy(text, n)));
 	m_colormode((long)m_normal);
 	n[strlen(n) - 1] = '\0';
 	if (pollkbd2())
@@ -17695,15 +17685,15 @@ adjustsignal(log_grec *g)
     if (rightface)
     {
 	drawstr2((int)(g->x * gg.scale - gg.xoff -
-		       m_strwidth(logfont_lfont, strrtrim(strcpy(STR1, n))) +
+		       m_strwidth(logfont_lfont, strrtrim(strcpy(text, n))) +
 		       NAMEGAP),
 		 (int)(g->y * gg.scale - gg.yoff - 3),
-		 strrtrim(strcpy(STR2, n)));
+		 strrtrim(strcpy(text2, n)));
     }
     else
 	drawstr2((int)(g->x * gg.scale - gg.xoff - NAMEGAP),
 		 (int)(g->y * gg.scale - gg.yoff - 3),
-		 strrtrim(strcpy(STR1, n)));
+		 strrtrim(strcpy(text, n)));
     settofrom(&g, n);
     signalcaps = nk_setcapslock(savecaps);
 }
@@ -18125,7 +18115,7 @@ editlabel(log_lrec *l)
     uchar ch;
     boolean savecaps, redraw, touching;
     char name[log_lablen + 1];
-    char STR1[256];
+    char text[256];
 
     m_graphics_on();
     clearalpha();
@@ -18143,7 +18133,7 @@ editlabel(log_lrec *l)
     {
 	while (i <= strlen(name) &&
 	       gg.t.x - x1 > m_strwidth(logfont_lfont,
-					(sprintf(STR1, "%.*s", i, name), STR1)))
+					(sprintf(text, "%.*s", i, name), text)))
 	{
 	    i++;
 	}
@@ -18156,14 +18146,14 @@ editlabel(log_lrec *l)
 	    clipon();
 	    m_colormode((long)m_xor);
 	    m_color((long)gg.color.labeltext);
-	    sprintf(STR1, "%.*s", i - 1, name);
-	    m_move(x1 + m_strwidth(logfont_lfont, STR1) - 1, y1 + 8L);
+	    sprintf(text, "%.*s", i - 1, name);
+	    m_move(x1 + m_strwidth(logfont_lfont, text) - 1, y1 + 8L);
 	    if (i > strlen(name))
 		m_drawrel(6L, 0L);
 	    else
 	    {
-		sprintf(STR1, "%.1s", name + i - 1);
-		m_drawrel(m_strwidth(logfont_lfont, STR1), 0L);
+		sprintf(text, "%.1s", name + i - 1);
+		m_drawrel(m_strwidth(logfont_lfont, text), 0L);
 	    }
 	    m_colormode((long)m_normal);
 	    clipoff();
@@ -18180,14 +18170,14 @@ editlabel(log_lrec *l)
 	    clipon();
 	    m_colormode((long)m_xor);
 	    m_color((long)gg.color.labeltext);
-	    sprintf(STR1, "%.*s", i - 1, name);
-	    m_move(x1 + m_strwidth(logfont_lfont, STR1) - 1, y1 + 8L);
+	    sprintf(text, "%.*s", i - 1, name);
+	    m_move(x1 + m_strwidth(logfont_lfont, text) - 1, y1 + 8L);
 	    if (i > strlen(name))
 		m_drawrel(6L, 0L);
 	    else
 	    {
-		sprintf(STR1, "%.1s", name + i - 1);
-		m_drawrel(m_strwidth(logfont_lfont, STR1), 0L);
+		sprintf(text, "%.1s", name + i - 1);
+		m_drawrel(m_strwidth(logfont_lfont, text), 0L);
 	    }
 	    m_colormode((long)m_normal);
 	    clipoff();
@@ -18218,8 +18208,8 @@ editlabel(log_lrec *l)
 	    {
 		if (i <= strlen(name))
 		{
-		    sprintf(STR1, " %s", name + i - 1);
-		    strcpy(name + i - 1, STR1);
+		    sprintf(text, " %s", name + i - 1);
+		    strcpy(name + i - 1, text);
 		}
 		else
 		    strcat(name, " ");
@@ -18243,8 +18233,8 @@ editlabel(log_lrec *l)
 		i = strlen(name) + 1;
 	    else if (ch == '\n' && strlen(name) < log_lablen)
 	    {
-		sprintf(STR1, " %s", name + i - 1);
-		strcpy(name + i - 1, STR1);
+		sprintf(text, " %s", name + i - 1);
+		strcpy(name + i - 1, text);
 	    }
 	    else if (ch == '\037' && i <= strlen(name) && strlen(name) > 1)
 		strcpy(name + i - 1, name + i);
@@ -18419,7 +18409,7 @@ doshellescape(char *arg)
     struct doshellescape_ctx ctx;
     nk_keytransinfo *ktemp;
     long i, j;
-    char STR1[256];
+    char text[256];
 
     m_graphics_off();
     m_alpha_on();
@@ -18437,7 +18427,7 @@ doshellescape(char *arg)
 	if (i != -20)
 	{
 	    beginerror();
-	    puts(_ShowEscape(STR1, i, j, "During shell escape"));
+	    puts(_ShowEscape(text, i, j, "During shell escape"));
 	    enderror();
 	}
     ENDTRY(try22);
@@ -19322,7 +19312,7 @@ dumpcmd(struct historycommand_ctx *ctx)
     log_hnrec *hn;
     short i;
     long j;
-    char STR2[256], STR3[256];
+    char msg[256], msg2[256];
 
     if (gg.htbase == NULL)
 	return;
@@ -19357,16 +19347,16 @@ dumpcmd(struct historycommand_ctx *ctx)
          and the value of the I'th history trace is:  na_srtor(ht^.val[i])
        */
 	    dumpmessage("");
-	    sprintf(STR2, "%s (", dumpfname);
-	    dumpmessage(STR2); /*file name in header*/
+	    sprintf(msg, "%s (", dumpfname);
+	    dumpmessage(msg); /*file name in header*/
 	    dumpmessage("(DATA:");
 	    dumpmessage("(TITLE: TIME )");
 	    dumpmessage("(POINTS:");
 	    ht = gg.htbase;
 	    while (ht != NULL)
 	    { /*list of time values*/
-		sprintf(STR2, "%g", ht->time);
-		dumpmessage(STR2);
+		sprintf(msg, "%g", ht->time);
+		dumpmessage(msg);
 		ht = ht->next;
 	    }
 	    dumpmessage("))");
@@ -19374,15 +19364,15 @@ dumpcmd(struct historycommand_ctx *ctx)
 	    for (i = 0; i < hncount; i++)
 	    {                          /*for each trace...*/
 		dumpmessage("(DATA:"); /*write its name*/
-		sprintf(STR3, "(TITLE: \\\\%s\\)",
+		sprintf(msg2, "(TITLE: \\\\%s\\)",
 			gg.signaltab[hn->sig - 1].name);
-		dumpmessage(STR3);
+		dumpmessage(msg2);
 		dumpmessage("(POINTS:");
 		ht = gg.htbase;
 		while (ht != NULL)
 		{ /*and list of values*/
-		    sprintf(STR3, "%g", na_srtor(ht->val[i]));
-		    dumpmessage(STR3);
+		    sprintf(msg2, "%g", na_srtor(ht->val[i]));
+		    dumpmessage(msg2);
 		    ht = ht->next;
 		}
 		dumpmessage("))");
@@ -19503,12 +19493,12 @@ getexpr(struct historycommand_ctx *ctx)
 static void
 plotcmd(struct historycommand_ctx *ctx)
 {
-    char STR1[256];
+    char text[256];
 
     if (*ctx->xexpr == '\0' || *ctx->yexpr == '\0')
 	return;
-    sprintf(STR1, "PLOT SCOPE %s %s", ctx->xexpr, ctx->yexpr);
-    assertfunc(STR1);
+    sprintf(text, "PLOT SCOPE %s %s", ctx->xexpr, ctx->yexpr);
+    assertfunc(text);
     dofunction();
     clearfunc();
     ctx->rflag = true;
@@ -19523,7 +19513,7 @@ plotcmd(struct historycommand_ctx *ctx)
 static void
 measurecmd(struct historycommand_ctx *ctx)
 {
-    char STR1[81];
+    char text[81];
 
     do
     {
@@ -19634,9 +19624,9 @@ measurecmd(struct historycommand_ctx *ctx)
 		gg.actgattr = histgridhn->attr;
 		calltoolnode(gg.signaltab[gg.actx - 1].np, act_histstr);
 		if (*gg.actstr == '\0')
-		    strcpy(gg.actstr, realunit(STR1, gg.actval, 4, "", true));
+		    strcpy(gg.actstr, realunit(text, gg.actval, 4, "", true));
 		sprintf(ctx->gridstr, "%s  ->  %s",
-			realunit(STR1, ctx->gridtime, 4, "s", true), gg.actstr);
+			realunit(text, ctx->gridtime, 4, "s", true), gg.actstr);
 		break;
 
 	    case 203:
@@ -19743,8 +19733,7 @@ historycommand(void)
     void (*TEMP)(void);
     void (*TEMP5)(void);
     void (*TEMP6)(void);
-    char STR2[256];
-    char STR3[256];
+    char text[256];
     char TEMP7;
 
     savecaps = nk_setcapslock(signalcaps);
@@ -20192,8 +20181,8 @@ historycommand(void)
 			}
 		    } while (!(ch < 32 && ((1L << ch) & 0x2008) != 0 ||
 			       gg.t.dn));
-		    sprintf(STR2, "%c", ch);
-		    if (!strcmp(STR2, EXEC))
+		    sprintf(text, "%c", ch);
+		    if (!strcmp(text, EXEC))
 			*name = '\0';
 		    else
 			strrtrim(name);
@@ -20216,7 +20205,7 @@ historycommand(void)
 		    break;
 	    }
 	}
-    } while (strcmp((sprintf(STR2, "%c", ch), STR2), EXEC));
+    } while (strcmp((sprintf(text, "%c", ch), text), EXEC));
     signalcaps = nk_setcapslock(savecaps);
 }
 
@@ -20426,7 +20415,7 @@ writeattrs(FILE **f, log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
 {
     short num, i; /*reads maxunat from last call to countattrs*/
     na_strlist *l1;
-    char STR2[81];
+    char text[81];
 
     num = countattrs(gattr, numattrs, kattr, lbl, ctx);
     for (i = 1; i <= numattrs; i++)
@@ -20447,7 +20436,7 @@ writeattrs(FILE **f, log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
 		    case 'U':
 		    case 'F':
 			fprintf(*f, "%s\n",
-				realstr(STR2, gattr[i - 1].r,
+				realstr(text, gattr[i - 1].r,
 					kattr[i - 1].prec));
 			break;
 
@@ -20501,16 +20490,16 @@ savepage(short pgnum, char *filename_)
     char buf[256];
     log_nrec *n1, *lastnode;
     short i, j, count, numvw, numnodes;
-    char STR1[9];
-    char STR2[256];
+    char text[9];
+    char msg[256];
 
     strcpy(filename, filename_);
     f = NULL;
     newci_fixfname(filename, "lgf", "");
     if (*filename != '\0' && pageempty(pgnum) && access(filename, F_OK) == 0)
     {
-	sprintf(STR2, "File %s not overwritten with empty page!", filename);
-	message(STR2);
+	sprintf(msg, "File %s not overwritten with empty page!", filename);
+	message(msg);
 	*filename = '\0';
     }
     if (*filename != '\0')
@@ -20649,14 +20638,14 @@ savepage(short pgnum, char *filename_)
 	while (hw != NULL)
 	{
 	    fprintf(f, "%d %d %d %d %d %s\n", hw->x1, hw->y, hw->x2, hw->y,
-		    countnode(hw->node, &ctx), colorname(STR1, hw->wcolr));
+		    countnode(hw->node, &ctx), colorname(text, hw->wcolr));
 	    hw = (log_hwrec *)hw->temp;
 	}
 	vw = ctx.firstvwire;
 	while (vw != NULL)
 	{
 	    fprintf(f, "%d %d %d %d %d %s\n", vw->x, vw->y1, vw->x, vw->y2,
-		    countnode(vw->node, &ctx), colorname(STR1, vw->wcolr));
+		    countnode(vw->node, &ctx), colorname(text, vw->wcolr));
 	    vw = (log_vwrec *)vw->temp;
 	}
 	count = 0;
@@ -20859,8 +20848,8 @@ savecommand(void)
     short pgnum;
     char filename[256];
     short numpages;
-    char STR1[256];
-    char STR2[256];
+    char msg[256];
+    char msg2[256];
 
     garbagecoll();
     if (*gg.funcarg == '\0')
@@ -20870,18 +20859,18 @@ savecommand(void)
 	{
 	    if (!pagechanged(pgnum))
 	    {
-		sprintf(STR2, "No changes to page %d", pgnum);
-		message(STR2);
+		sprintf(msg2, "No changes to page %d", pgnum);
+		message(msg2);
 	    }
 	    else if (curfilename[pgnum - 1] == NULL)
 	    {
-		sprintf(STR2, "Page %d: no file name!", pgnum);
-		message(STR2);
+		sprintf(msg2, "Page %d: no file name!", pgnum);
+		message(msg2);
 	    }
 	    else
 	    {
-		sprintf(STR1, "Saving page %d", pgnum);
-		message(STR1);
+		sprintf(msg, "Saving page %d", pgnum);
+		message(msg);
 		safesavepage(pgnum, curfilename[pgnum - 1]);
 	    }
 	}
@@ -20915,7 +20904,7 @@ static void
 namecommand(void)
 {
     char filename[256];
-    char STR2[256], STR3[256];
+    char msg[256];
 
     if (*gg.funcarg == '\0')
     {
@@ -20945,13 +20934,13 @@ namecommand(void)
     }
     if (curfilename[gg.curpage - 1] == NULL)
     {
-	sprintf(STR2, "No file name for page %ld", gg.curpage);
-	message(STR2);
+	sprintf(msg, "No file name for page %ld", gg.curpage);
+	message(msg);
     }
     else
     {
-	sprintf(STR2, "Current file name is %s", curfilename[gg.curpage - 1]);
-	message(STR2);
+	sprintf(msg, "Current file name is %s", curfilename[gg.curpage - 1]);
+	message(msg);
     }
     clearfunc();
 }
@@ -21362,12 +21351,12 @@ loadfail(char *msg, struct loadpage_ctx *ctx)
 static log_nrec *
 countnode_(short i, struct loadpage_ctx *ctx)
 {
-    char STR2[256];
+    char msg[256];
 
     if (i >= 1 && i <= ctx->numnodes)
 	return (refnode(ctx->np[i - 1]));
-    sprintf(STR2, "Bad node number: %d", i);
-    loadfail(STR2, ctx);
+    sprintf(msg, "Bad node number: %d", i);
+    loadfail(msg, ctx);
 }
 
 /* Defined with initialize() below; used by the file-search helpers. */
@@ -21468,8 +21457,8 @@ loadpage(char *filename_, char *reason_)
     char labelname[log_lablen + 1];
     char ch, ch1, ch2;
     wirerec *wp;
-    char STR2[20];
-    char STR3[18];
+    char msg[20];
+    char msg2[18];
     short numnodes;
     char *TEMP;
 
@@ -21565,8 +21554,8 @@ loadpage(char *filename_, char *reason_)
 		loadfail("Bad format line", &ctx);
 	    if (tolower(ch2) != 's')
 	    {
-		sprintf(STR2, "Bad format name: %c", ch2);
-		loadfail(STR2, &ctx);
+		sprintf(msg, "Bad format name: %c", ch2);
+		loadfail(msg, &ctx);
 	    }
 	    vlsi = false;
 	    setvlsimode(vlsi);
@@ -21672,8 +21661,8 @@ loadpage(char *filename_, char *reason_)
 			break;
 
 		    default:
-			sprintf(STR3, "Bad color name: %c", ch1);
-			loadfail(STR3, &ctx);
+			sprintf(msg2, "Bad color name: %c", ch1);
+			loadfail(msg2, &ctx);
 			break;
 		}
 		n = countnode_(j, &ctx);
@@ -21930,7 +21919,7 @@ loadcommand(void)
     char name[fidleng + 1];
     misc_catentry *cat;
     char(*dirs[maxdircol + 1])[fidleng + 1];
-    char STR3[256];
+    char text[256];
 
     dircol = P_imin2((txacross - 14L) / 15, (long)maxdircol);
     dirmax = -1;
@@ -22030,8 +22019,8 @@ loadcommand(void)
 	    if (dirs[i] != NULL)
 		Free(dirs[i]);
 	}
-	sprintf(STR3, "%c", ch);
-	if (!strcmp(STR3, EXEC))
+	sprintf(text, "%c", ch);
+	if (!strcmp(text, EXEC))
 	    *filename = '\0';
 	clearalpha();
 	if (m_autoraise)
@@ -22121,7 +22110,7 @@ readlgf(FILE **f, char *reason_)
     log_hnrec *hn;
     log_nrec *n1;
     char *TEMP;
-    char STR2[38];
+    char msg[38];
 
     reason = reason_;
     ip = NULL;
@@ -22322,8 +22311,8 @@ readlgf(FILE **f, char *reason_)
 		break;
 
 	    default:
-		sprintf(STR2, "Don't understand header character: %c", ch);
-		loadfail_(STR2, reason, f, ip);
+		sprintf(msg, "Don't understand header character: %c", ch);
+		loadfail_(msg, reason, f, ip);
 		break;
 	}
     } while (ch != '.');
@@ -22742,8 +22731,8 @@ status_log(void)
 {
     timerec time;
     daterec date;
-    char STR2[9];
-    char STR3[81];
+    char text[9];
+    char text2[81];
 
     if (gg.actflag)
     {
@@ -22754,15 +22743,15 @@ status_log(void)
 	printf("   Simulation time:    \n");
 	printf("   Simulation timestep:\n");
 	printf("   Simulation status:  \n\n\n");
-	printf("   Invisible mode %s", onoff(STR2, gg.invisible));
-	printf("     Invisible labels %s", onoff(STR2, gg.textinvisible));
-	printf("   Glow mode %s\n", onoff(STR2, gg.glowmode));
-	printf("   Simulation %s", onoff(STR2, gg.pwrflag));
-	printf("         Snap-to-grid %s", onoff(STR2, snapflag));
-	printf("       Markers %s\n", onoff(STR2, gg.markers));
-	printf("   Quiet mode %s", onoff(STR2, gg.quiet));
-	printf("         Verbose mode %s", onoff(STR2, gg.verbose));
-	printf("       Trace mode %s\n", onoff(STR2, gg.traceflag));
+	printf("   Invisible mode %s", onoff(text, gg.invisible));
+	printf("     Invisible labels %s", onoff(text, gg.textinvisible));
+	printf("   Glow mode %s\n", onoff(text, gg.glowmode));
+	printf("   Simulation %s", onoff(text, gg.pwrflag));
+	printf("         Snap-to-grid %s", onoff(text, snapflag));
+	printf("       Markers %s\n", onoff(text, gg.markers));
+	printf("   Quiet mode %s", onoff(text, gg.quiet));
+	printf("         Verbose mode %s", onoff(text, gg.verbose));
+	printf("       Trace mode %s\n", onoff(text, gg.traceflag));
 	nk_gotoxy(0, txdown - 3);
 	printf("Use the arrow keys to view status pages.  Press the space bar "
 	       "to quit.\n");
@@ -22787,13 +22776,13 @@ status_log(void)
     if (gg.time != status_oldtime)
     {
 	nk_gotoxy(23, 7);
-	printf("%s\t", realunit(STR3, gg.time, 4, "sec", false));
+	printf("%s\t", realunit(text2, gg.time, 4, "sec", false));
 	status_oldtime = gg.time;
     }
     if (gg.prevtimestep != status_oldtstep)
     {
 	nk_gotoxy(23, 8);
-	printf("%s\t", realunit(STR3, gg.prevtimestep, 4, "sec", false));
+	printf("%s\t", realunit(text2, gg.prevtimestep, 4, "sec", false));
 	status_oldtstep = gg.prevtimestep;
     }
     if (gg.simstate == gg.oldsimstate && gg.simstatetool == gg.oldsimstatetool)
@@ -23063,7 +23052,6 @@ statusdisplay(char *name_)
     long savex, savey;
     boolean refrflag, exitflag;
     log_tool *tp;
-    char STR2[256], STR3[256];
     int n = 0;
 
     strcpy(name, name_);
@@ -23242,7 +23230,7 @@ popupmenu(short num)
 {
     short i, j, x, y, xx, x0, y0, x1, y1, x00, y00;
     logmenurec *menu;
-    char STR1[256];
+    char text[256];
 
     menu = popupmenus[num - 1];
     popup_grid = (cursortype == grid);
@@ -23279,9 +23267,9 @@ popupmenu(short num)
 		    m_color((long)gg.color.popupword);
 		if (menu[j].name[0] == '#' || menu[j].name[0] == '*')
 		{
-		    sprintf(STR1, "%.*s", (int)(strlen(menu[j].name) - 1L),
+		    sprintf(text, "%.*s", (int)(strlen(menu[j].name) - 1L),
 			    menu[j].name + 1);
-		    m_centerstr((long)x0, (long)y, logfont_lfont, STR1);
+		    m_centerstr((long)x0, (long)y, logfont_lfont, text);
 		}
 		else
 		{
@@ -23438,8 +23426,6 @@ getcolor(char *name_, short *val, short def)
 {
     char name[256];
     na_strlist *cp;
-    char STR2[256];
-    char STR3[256];
 
     strcpy(name, name_);
     strtrim(name);
@@ -23561,7 +23547,7 @@ echomacro(char key)
 {
     macrorec *mp;
     char name[256];
-    char STR1[256];
+    char msg[256];
 
     if (isupper(key))
 	sprintf(name, "Shift-%c key", key);
@@ -23584,13 +23570,13 @@ echomacro(char key)
 	mp = mp->next;
     if (mp == NULL)
     {
-	sprintf(STR1, "%s is not defined.", name);
-	message(STR1);
+	sprintf(msg, "%s is not defined.", name);
+	message(msg);
     }
     else
     {
-	sprintf(STR1, "%s is defined as \"%s\"", name, mp->name);
-	message(STR1);
+	sprintf(msg, "%s is defined as \"%s\"", name, mp->name);
+	message(msg);
     }
 }
 
@@ -23713,8 +23699,6 @@ getcolorname(char *w_)
     long Result;
     char w[256];
     short i;
-    char STR1[256];
-    char STR2[256];
 
     strcpy(w, w_);
     strupper(w, w);
@@ -23756,7 +23740,7 @@ docnffunction(void)
     long clrarr[3];
     boolean flag;
     librstrrec *lsp, **lspp;
-    char STR2[256];
+    char text[256];
 
     if (*gg.func == '\0')
 	return;
@@ -23886,7 +23870,7 @@ docnffunction(void)
     getword(gg.funcarg, arg);
     if (*arg != '\0' && *gg.funcarg != '\0')
     {
-	strcpy(arg, strreverse(STR2, arg));
+	strcpy(arg, strreverse(text, arg));
 	lspp = &librstrs;
 	while (*lspp != NULL && strcmp((*lspp)->name, arg))
 	{
@@ -23925,7 +23909,7 @@ dofunction(void)
     char cmd[17];
     short i;
     boolean oflag;
-    char STR2[256];
+    char text[256];
     unsigned char TEMP;
 
     TRY(try30);
@@ -24167,8 +24151,8 @@ dofunction(void)
 	    }
 	    else if (*gg.func == '!')
 	    {
-		sprintf(STR2, "%s %s", gg.func, gg.funcarg);
-		doshellescape(STR2);
+		sprintf(text, "%s %s", gg.func, gg.funcarg);
+		doshellescape(text);
 		clearfunc();
 	    }
 	    else if (!strcmp(gg.func, "EXIT"))
@@ -24946,7 +24930,7 @@ initialize(void)
     boolean flag;
     char cnfname[256];
     nk_keytransinfo *keytrans;
-    char STR2[256], STR3[256];
+    char path[256], text[256];
     short limit;
     nk_keytransinfo *kti;
     log_sigrec *sig;
@@ -25167,21 +25151,21 @@ initialize(void)
     displaynews = (*lognewsname != '\0');
     if (P_argc > 1)
     {
-	sprintf(STR2, "LOAD %s", P_argv[1]);
-	l2 = strlist_append(&thingstodo, STR2);
+	sprintf(path, "LOAD %s", P_argv[1]);
+	l2 = strlist_append(&thingstodo, path);
 	for (i = 2; i < P_argc; i++)
 	{
-	    sprintf(STR3, "PAGE %d", i);
-	    l2 = strlist_append(&thingstodo, STR3);
-	    sprintf(STR3, "LOAD %s", P_argv[i]);
-	    l2 = strlist_append(&thingstodo, STR3);
+	    sprintf(text, "PAGE %d", i);
+	    l2 = strlist_append(&thingstodo, text);
+	    sprintf(text, "LOAD %s", P_argv[i]);
+	    l2 = strlist_append(&thingstodo, text);
 	}
 	displaynews = false;
     }
     if (swtab[6].used > 0 && *swtab[6].s != '\0')
     {
-	sprintf(STR3, "TOOL %s", swtab[6].s);
-	l2 = strlist_append(&thingstodo, STR3);
+	sprintf(text, "TOOL %s", swtab[6].s);
+	l2 = strlist_append(&thingstodo, text);
 	displaynews = false;
 	justonecommand = true;
     }
@@ -25231,17 +25215,17 @@ initialize(void)
 		    TRY(try37);
 			if (libf1[k]->f != NULL)
 			{
-			    sprintf(STR2, "%s/%s",
+			    sprintf(path, "%s/%s",
 				    GetChipmunkPath("LOGLIB", LOGLIB),
 				    gatesname[k]);
-			    libf1[k]->f = freopen(STR2, "r", libf1[k]->f);
+			    libf1[k]->f = freopen(path, "r", libf1[k]->f);
 			}
 			else
 			{
-			    sprintf(STR2, "%s/%s",
+			    sprintf(path, "%s/%s",
 				    GetChipmunkPath("LOGLIB", LOGLIB),
 				    gatesname[k]);
-			    libf1[k]->f = fopen(STR2, "r");
+			    libf1[k]->f = fopen(path, "r");
 			}
 			if (libf1[k]->f == NULL)
 			{
@@ -25250,10 +25234,10 @@ initialize(void)
 			    goto _Ltry37;
 			}
 			RESETBUF(libf1[k]->f, filerec);
-			sprintf(STR2, "%s/%s",
+			sprintf(path, "%s/%s",
 				GetChipmunkPath("LOGLIB", LOGLIB),
 				gatesname[k]);
-			strcpy(gatesname[k], STR2);
+			strcpy(gatesname[k], path);
 			flag = true;
 		    RECOVER2(try37, _Ltry37);
 			if (P_escapecode == -20)
@@ -25354,7 +25338,7 @@ initialize(void)
 	indexfile[curgate - 1] = k;
 	indexoffset[curgate - 1] = gptr[k - 1];
 	indexgroup[curgate - 1] = ggroup[k - 1];
-	strcpy(index_[curgate - 1], strrtrim(strcpy(STR3, s)));
+	strcpy(index_[curgate - 1], strrtrim(strcpy(text, s)));
 	for (i = 1; i <= maxgatesfiles; i++)
 	{
 	    if (!strcmp(gname[i - 1], s))
@@ -25606,7 +25590,7 @@ int
 main(int argc, char *argv[])
 {
     long numpages;
-    char STR1[81];
+    char msg[81];
 
     nc_text_in_window = 1;
     PASCAL_MAIN(argc, argv);
@@ -25920,7 +25904,7 @@ main(int argc, char *argv[])
 		printf("    Escapecode =  %ld\n", temp2);
 		if (temp2 == -10)
 		    printf("    Ioresult   =  %ld = %s\n", temp1,
-			   ioresult_message(STR1, temp1));
+			   ioresult_message(msg, temp1));
 		if (excpline != -1)
 		    printf("    Line num   =  %ld\n", excpline);
 		printf("\n Probable cause:  ");

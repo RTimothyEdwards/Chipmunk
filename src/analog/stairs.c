@@ -655,7 +655,7 @@ Readgate_Stairs(Analog_32_action *act)
     StairsConst *StairsVar;
     Anainstlist *A_Gate;
     log_grec *inst;
-    char STR1[256];
+    char text[256];
 
     AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
@@ -664,22 +664,22 @@ Readgate_Stairs(Analog_32_action *act)
     StairsVar->Conductance = 1 / inst->attr[N_Res - 1].r;
     fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &StairsVar->Timez);
     getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    StairsVar->First = (*STR1 == 'T' || *STR1 == 't');
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    StairsVar->First = (*text == 'T' || *text == 't');
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    StairsVar->Limit = (*STR1 == 'T' || *STR1 == 't');
+    StairsVar->Limit = (*text == 'T' || *text == 't');
     fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &StairsVar->Videal);
     getc(*AnaLogglobals->actfile);
     fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &StairsVar->Reset_Time);
     getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    StairsVar->Reset_First = (*STR1 == 'T' || *STR1 == 't');
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    StairsVar->Reset_First = (*text == 'T' || *text == 't');
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    StairsVar->Reset_Freeze = (*STR1 == 'T' || *STR1 == 't');
+    StairsVar->Reset_Freeze = (*text == 'T' || *text == 't');
 }
 
 /*
@@ -949,8 +949,8 @@ Probe_Stairs(Analog_32_action *act)
     AnaExt_rec *Node1Ptr, *Node2Ptr;
     double Node1, Node2, Pin1, Pin2, d;
     log_grec *inst;
-    char STR1[256];
-    char STR2[256];
+    char text[256];
+    char msg[256];
 
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
@@ -971,8 +971,8 @@ Probe_Stairs(Analog_32_action *act)
 	return;
     }
     d = Node1 - Node2;
-    sprintf(STR2, "dV = %s", AnaProbeVoltStr(STR1, d));
-    AnaScoreboard(STR2, (long)AnaMessGate2);
+    sprintf(msg, "dV = %s", AnaProbeVoltStr(text, d));
+    AnaScoreboard(msg, (long)AnaMessGate2);
     if (StairsVar->Limit)
 	AnaScoreboard("Current limited", (long)AnaMessGate3);
     else

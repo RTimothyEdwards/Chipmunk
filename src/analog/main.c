@@ -1676,7 +1676,7 @@ Nodelist_refcnt(boolean *Inuse, boolean *Ok)
     long Pages, Numpages;
     Anainstlist *A_Gate;
     log_grec *gate;
-    char STR1[26];
+    char msg[26];
     long numpins;
 
     *Inuse = false;
@@ -1697,8 +1697,8 @@ Nodelist_refcnt(boolean *Inuse, boolean *Ok)
 		{
 		    *Ok = false;
 		    A_Gate->NotReady = true;
-		    sprintf(STR1, "%s doesn't simulate", gate->kind->name);
-		    AnaScoreboard(STR1, (long)AnaMessScoreboard);
+		    sprintf(msg, "%s doesn't simulate", gate->kind->name);
+		    AnaScoreboard(msg, (long)AnaMessScoreboard);
 		}
 		else
 		{
@@ -1745,7 +1745,7 @@ Single_Find(boolean display)
     Anainstlist *A_Gate;
     boolean FirstFound, Found;
     log_grec *gate;
-    char STR1[24];
+    char msg[24];
 
     Numpages = AnaLogglobals->numpages;
     FirstFound = true;
@@ -1775,9 +1775,9 @@ Single_Find(boolean display)
 			    A_Gate->NotReady = true;
 			    if (FirstFound && display)
 			    {
-				sprintf(STR1, "%s is unconnected",
+				sprintf(msg, "%s is unconnected",
 					gate->kind->name);
-				AnaScoreboard(STR1, (long)AnaMessScoreboard);
+				AnaScoreboard(msg, (long)AnaMessScoreboard);
 				FirstFound = false;
 			    }
 			}
@@ -2263,7 +2263,7 @@ Analog_GlobalCommand(boolean *Found, boolean *Accepted)
 { /*Func is command, Funcarg^ is argument*/
     long Temp;
     log_action *act;
-    char STR2[256];
+    char msg[256];
 
 
     act = AnaLogglobals;
@@ -2355,8 +2355,8 @@ Analog_GlobalCommand(boolean *Found, boolean *Accepted)
 	*Accepted = true;
 	(*AnaLogglobals->hook.getint)(act->funcarg, &AnaDebugsize,
 				      AnaDebugsize);
-	sprintf(STR2, "Debug size is %ld", AnaDebugsize);
-	(*AnaLogglobals->hook.vmessage)(STR2);
+	sprintf(msg, "Debug size is %ld", AnaDebugsize);
+	(*AnaLogglobals->hook.vmessage)(msg);
 	return;
     }
     if (!strcmp(act->func, "DIM"))
@@ -2385,8 +2385,8 @@ Analog_GlobalCommand(boolean *Found, boolean *Accepted)
 	    *Found = false;
 	else
 	    AnaProbeprec = Temp;
-	sprintf(STR2, "Probe precision is %ld", AnaProbeprec);
-	(*AnaLogglobals->hook.vmessage)(STR2);
+	sprintf(msg, "Probe precision is %ld", AnaProbeprec);
+	(*AnaLogglobals->hook.vmessage)(msg);
 	return;
     }
     if (strcmp(act->func, "HYSTERESIS"))
@@ -2394,8 +2394,8 @@ Analog_GlobalCommand(boolean *Found, boolean *Accepted)
     *Found = true;
     *Accepted = true;
     (*AnaLogglobals->hook.getint)(act->funcarg, &AnaHysteresis, AnaHysteresis);
-    sprintf(STR2, "Hysteresis is %ld", AnaHysteresis);
-    (*AnaLogglobals->hook.vmessage)(STR2);
+    sprintf(msg, "Hysteresis is %ld", AnaHysteresis);
+    (*AnaLogglobals->hook.vmessage)(msg);
 }
 
 

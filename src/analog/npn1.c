@@ -906,11 +906,11 @@ Probe_Npn1(Analog_32_action *act)
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr;
     double Node1, Node2, Node3, Pin1, Pin2, Pin3, d1, d2;
     log_grec *inst;
-    char STR1[18];
-    char STR2[12];
-    char STR3[16];
-    char STR4[256];
-    char STR5[256];
+    char msg[18];
+    char msg2[12];
+    char msg3[16];
+    char text[256];
+    char msg4[256];
 
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
@@ -926,8 +926,8 @@ Probe_Npn1(Analog_32_action *act)
     if (Node1 != Pin1 || Node2 != Pin2 || Node3 != Pin3 || Node1 == AnaNotyet ||
 	Node2 == AnaNotyet || Node3 == AnaNotyet)
     {
-	sprintf(STR1, "%s <undefined>", Gatename);
-	AnaScoreboard(STR1, (long)AnaMessGate1);
+	sprintf(msg, "%s <undefined>", Gatename);
+	AnaScoreboard(msg, (long)AnaMessGate1);
 	AnaScoreboard("$", (long)AnaMessGate2);
 	AnaScoreboard("$", (long)AnaMessGate3);
 	return;
@@ -941,29 +941,29 @@ Probe_Npn1(Analog_32_action *act)
 	    break;
 
 	case 1:
-	    sprintf(STR2, "%s (gate)", Gatename);
-	    AnaScoreboard(STR2, (long)AnaMessGate1);
+	    sprintf(msg2, "%s (gate)", Gatename);
+	    AnaScoreboard(msg2, (long)AnaMessGate1);
 	    break;
 
 	case 2:
-	    sprintf(STR1, "%s (collector)", Gatename);
-	    AnaScoreboard(STR1, (long)AnaMessGate1);
+	    sprintf(msg, "%s (collector)", Gatename);
+	    AnaScoreboard(msg, (long)AnaMessGate1);
 	    break;
 
 	case 3:
-	    sprintf(STR3, "%s (emitter)", Gatename);
-	    AnaScoreboard(STR3, (long)AnaMessGate1);
+	    sprintf(msg3, "%s (emitter)", Gatename);
+	    AnaScoreboard(msg3, (long)AnaMessGate1);
 	    break;
     }
-    sprintf(STR5, "Vce = %s", AnaProbeVoltStr(STR4, Pin2 - Pin3));
-    AnaScoreboard(STR5, (long)AnaMessGate2);
+    sprintf(msg4, "Vce = %s", AnaProbeVoltStr(text, Pin2 - Pin3));
+    AnaScoreboard(msg4, (long)AnaMessGate2);
     if (Pin1 - Pin3 > inst->attr[N_Vcrow - 1].r ||
 	Pin1 - Pin2 > inst->attr[N_Vcrow - 1].r)
 	AnaScoreboard("Too much base current", (long)AnaMessGate3);
     else
     {
-	sprintf(STR5, "Vbe = %s", AnaProbeVoltStr(STR4, Pin1 - Pin3));
-	AnaScoreboard(STR5, (long)AnaMessGate3);
+	sprintf(msg4, "Vbe = %s", AnaProbeVoltStr(text, Pin1 - Pin3));
+	AnaScoreboard(msg4, (long)AnaMessGate3);
     }
 }
 

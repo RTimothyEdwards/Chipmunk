@@ -459,8 +459,6 @@ GetCnf_Iscope(ICIscope *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
-    char STR1[256];
-    char STR2[256];
 
     do
     {

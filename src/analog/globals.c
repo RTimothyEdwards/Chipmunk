@@ -495,7 +495,7 @@ AnaGetvar(char *Varname, double *Value)
     long Temp;
     char Name[256];
     double Newval;
-    char *STR3;
+    char *end;
 
     m_alpha_on();
     m_graphics_on();
@@ -503,8 +503,8 @@ AnaGetvar(char *Varname, double *Value)
     printf("%s[% .5E]:", Varname, *Value);
     gets(Name);
     TRY(try1);
-	Newval = strtod(Name, &STR3);
-	Temp = STR3 - Name + 1;
+	Newval = strtod(Name, &end);
+	Temp = end - Name + 1;
 	*Value = Newval;
     RECOVER(try1);
 	;
@@ -1259,14 +1259,14 @@ AnaMatdump(void)
 {
     long Row, Col, Dump;
     char Newdata[256];
-    char STR3[256];
+    char text[256];
     AnaMatRec *mat;
 
     if (!AnaLogglobals->traceflag)
 	return;
     Openfiles();
-    sprintf(STR3, "Iteration # %ld Timestep %g", AnaItercount, AnaDt);
-    Dataout(STR3);
+    sprintf(text, "Iteration # %ld Timestep %g", AnaItercount, AnaDt);
+    Dataout(text);
     Linefeed();
     for (Row = 1; Row <= AnaSysRow; Row++)
     {

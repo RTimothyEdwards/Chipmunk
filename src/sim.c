@@ -232,7 +232,7 @@ static void
 log_16_plotled(log_action *lact, short x, short y, log_16_value v)
 {
     na_strlistrec *l1;
-    char STR2[256];
+    char text[256];
 
     if (v == log_none)
 	return;
@@ -247,8 +247,8 @@ log_16_plotled(log_action *lact, short x, short y, log_16_value v)
 	    break;
     }
     (*lact->hook2->plainxform)(lact->actgate, &x, &y);
-    sprintf(STR2, "fillbox %ld %ld %ld %ld", x - 3L, y - 3L, x + 3L, y + 3L);
-    l1 = strlist_append(&lact->actstrlist, STR2);
+    sprintf(text, "fillbox %ld %ld %ld %ld", x - 3L, y - 3L, x + 3L, y + 3L);
+    l1 = strlist_append(&lact->actstrlist, text);
 }
 
 
@@ -599,12 +599,12 @@ static void
 makeconstpin(log_16_action *act, long num, boolean val)
 {
     na_strlistrec *l1;
-    char STR1[256];
+    char text[256];
 
     if (act->lact->actgate->pin[num - 1]->ref <= 1)
 	return;
-    sprintf(STR1, "%ld", num);
-    l1 = strlist_append(&act->lact->actstrlist, STR1);
+    sprintf(text, "%ld", num);
+    l1 = strlist_append(&act->lact->actstrlist, text);
     if (val)
 	l1->value = (void *)vddsig->np;
     else
@@ -918,10 +918,10 @@ struct Log_16_7seg_ctx
 static void
 plotline(short x1, short y1, short x2, short y2, struct Log_16_7seg_ctx *ctx)
 {
-    char STR2[256];
+    char text[256];
 
-    sprintf(STR2, "line %d %d %d %d", x1, y1, x2, y2);
-    ctx->l1 = strlist_append(&ctx->act->lact->actstrlist, STR2);
+    sprintf(text, "line %d %d %d %d", x1, y1, x2, y2);
+    ctx->l1 = strlist_append(&ctx->act->lact->actstrlist, text);
 }
 
 
@@ -1488,13 +1488,13 @@ log_16_conf(log_16_action *act, log_nrec *n)
 void
 log_16_noprog(log_16_action *act)
 {
-    char STR1[44];
+    char msg[44];
 
     if (!noprogloaded)
     {
-	sprintf(STR1, "No program loaded for digital gate %s",
+	sprintf(msg, "No program loaded for digital gate %s",
 		act->lact->actkind->name);
-	(*act->lact->hook.message)(STR1);
+	(*act->lact->hook.message)(msg);
 	noprogloaded = true;
     }
 }
@@ -1670,21 +1670,21 @@ static void
 showgatepins(log_grec *g)
 {
     short i, numpins;
-    char STR1[256];
+    char text[256];
 
     numpins = g->kind->numpins;
     for (i = 1; i <= numpins; i++)
     {
-	sprintf(STR1, "%d", i);
+	sprintf(text, "%d", i);
 	(*logsima_action.lact->hook2->showpinname)(
-		g, i, logsima_action.lact->color.backgr, STR1);
+		g, i, logsima_action.lact->color.backgr, text);
     }
     numpins = g->kind->numpins;
     for (i = 1; i <= numpins; i++)
     {
-	sprintf(STR1, "%d", i);
+	sprintf(text, "%d", i);
 	(*logsima_action.lact->hook2->showpinname)(
-		g, i, logsima_action.lact->color.pinnum, STR1);
+		g, i, logsima_action.lact->color.pinnum, text);
     }
 }
 
@@ -1817,9 +1817,9 @@ Log_16_proc(log_action *lact)
     na_strlistrec *l1;
     short i;
     double val1, val2;
-    char STR1[33];
-    char STR2[46];
-    char STR3[40];
+    char text[33];
+    char text2[46];
+    char text3[40];
     void (*TEMP)(void);
     void (*TEMP1)(void);
     void (*TEMP2)(void);
@@ -1831,8 +1831,8 @@ Log_16_proc(log_action *lact)
 	 ((1L << ((long)lact->action)) &
 	  ((1L << ((long)act_pass)) | (1L << ((long)act_tstep)))) == 0))
     {
-	sprintf(STR2, "log_16 gets %s", actionname(STR1, lact->action));
-	(*lact->hook.trace)(STR2);
+	sprintf(text2, "log_16 gets %s", actionname(text, lact->action));
+	(*lact->hook.trace)(text2);
     }
     switch (lact->action)
     {
@@ -2260,9 +2260,9 @@ Log_16_proc(log_action *lact)
 		callkind(act_16_genkind);
 		if (lact->actstrlist == NULL)
 		{
-		    sprintf(STR3, "Definition for digital gate %s:",
+		    sprintf(text3, "Definition for digital gate %s:",
 			    lact->actkind->name);
-		    l1 = strlist_insert(&lact->actstrlist, STR3);
+		    l1 = strlist_insert(&lact->actstrlist, text3);
 		    dump_16(&lact->actkind->proc, &l1->next, true);
 		}
 	    }

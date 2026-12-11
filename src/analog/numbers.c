@@ -359,7 +359,7 @@ static void
 Readgate_Numbers(Analog_32_action *act)
 {
     log_grec *inst;
-    char STR1[256];
+    char text[256];
 
     inst = act->inst;
     if (AnaOldmodel && !inst->attr[0].blnk)
@@ -383,12 +383,12 @@ Readgate_Numbers(Analog_32_action *act)
 	AnaTimeReset();
 	AnaVshift = AnaVstep / AnaSrange;
     }
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    AnaErase = (*STR1 == 'T' || *STR1 == 't');
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    AnaErase = (*text == 'T' || *text == 't');
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    AnaExact = (*STR1 == 'T' || *STR1 == 't');
+    AnaExact = (*text == 'T' || *text == 't');
 }
 
 
@@ -1107,7 +1107,7 @@ static void
 Probe_Numbers(Analog_32_action *act)
 {
     char dtstr[256];
-    char STR2[256];
+    char msg[256];
 
     AnaScoreboard(GateName, (long)AnaMessGate1);
     if (AnaChanged)
@@ -1194,8 +1194,8 @@ Probe_Numbers(Analog_32_action *act)
 			    AnaScoreboard("gearshift-slow", (long)AnaMessGate4);
 			else
 			{
-			    sprintf(STR2, "Step %ld", AnaItercount);
-			    AnaScoreboard(STR2, (long)AnaMessGate4);
+			    sprintf(msg, "Step %ld", AnaItercount);
+			    AnaScoreboard(msg, (long)AnaMessGate4);
 			}
 		    }
 		}
@@ -1203,8 +1203,8 @@ Probe_Numbers(Analog_32_action *act)
 	}
     }
     (*AnaLogglobals->hook.realunit)(AnaDt, 3, "s", dtstr);
-    sprintf(STR2, "dt(?) = %s", dtstr);
-    AnaScoreboard(STR2, (long)AnaMessGate5);
+    sprintf(msg, "dt(?) = %s", dtstr);
+    AnaScoreboard(msg, (long)AnaMessGate5);
 }
 
 

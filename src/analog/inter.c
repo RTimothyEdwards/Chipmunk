@@ -120,8 +120,6 @@ log_edit_32(log_action *act)
     long Index;
     char Response[256];
     char Newname[9];
-    char STR1[256];
-    char STR2[256];
     long len;
 
     strcpy(Newname, act->actstr);
@@ -194,7 +192,7 @@ static void
 log_pass_32(void)
 {
     short Newgatenum;
-    char STR1[256];
+    char msg[256];
 
     if (Anagndsig == NULL)
     {
@@ -230,8 +228,8 @@ log_pass_32(void)
     {
 	AnaTimerval = timers_sysclock() - AnaTimerval;
 	AnaTimerstate = false;
-	sprintf(STR1, "Timer:%ldcsec", AnaTimerval);
-	(*AnaLogglobals->hook.vmessage)(STR1);
+	sprintf(msg, "Timer:%ldcsec", AnaTimerval);
+	(*AnaLogglobals->hook.vmessage)(msg);
     }
     if (AnaLogglobals->refrflag)
     {

@@ -137,14 +137,14 @@ goodfixname(char *name, char *ext, char *home, boolean force)
 {
     long i;
     boolean hassuffix;
-    char STR1[256];
+    char text[256];
     long len;
 
     /* fs_zapspaces(name); */
     if (strlen(name) > 2 && name[0] == '*' && name[1] == '*')
     {
 	strcpy(name, name + 2);
-	sprintf(name, "%s%s", home, strcpy(STR1, name));
+	sprintf(name, "%s%s", home, strcpy(text, name));
     }
     if (force)
     {

@@ -1674,15 +1674,15 @@ pwd(char *Result)
 void
 mam_date(void)
 {
-    char STR1[256], STR3[256];
-    char STR4[256];
+    char text[256], text2[256];
+    char text3[256];
 
     setupcharlimits(&titlechar);
     plot_charscale(2L);
-    sprintf(STR4, "%s from %s", get_date_string(STR1), pwd(STR3));
+    sprintf(text3, "%s from %s", get_date_string(text), pwd(text2));
     /*     get_date_string + ' by ' + citinfo^.username);     */
     plot_string(PLOTLIMIT[0].titlemin,
-		PLOTLIMIT[1].titlemin + titlechar.height / 4, STR4);
+		PLOTLIMIT[1].titlemin + titlechar.height / 4, text3);
     plot_charscale(4L);
 }
 
@@ -1991,7 +1991,7 @@ static void
 plotter_label(double label_pos, long axis_type, long labelstart,
 	      char *label_string, long ndigs, plottype plotype)
 {
-    char STR1[256];
+    char text[256];
 
     setupcharlimits(&labelchar);
     switch (axis_type)
@@ -2000,7 +2000,7 @@ plotter_label(double label_pos, long axis_type, long labelstart,
 	    if (plotype == pt_log)
 		plot_genstring(labelstart + TICKFRAC + labelchar.width / 2,
 			       trany(label_pos, 3L), "cl",
-			       superscript(STR1, "10", label_string));
+			       superscript(text, "10", label_string));
 	    else
 	    {
 		/* Used to be this:   (DAVE 5/22/86)
@@ -2031,7 +2031,7 @@ plotter_label(double label_pos, long axis_type, long labelstart,
            superscript('10', label_string))    */
 		plot_genstring(labelstart - TICKFRAC - labelchar.width / 2,
 			       trany(label_pos, 2L), "cr",
-			       superscript(STR1, "10", label_string));
+			       superscript(text, "10", label_string));
 	    }
 	    break;
 
@@ -2051,7 +2051,7 @@ plotter_label(double label_pos, long axis_type, long labelstart,
                   superscript('10', label_string))    */
 		plot_genstring(tranx(label_pos),
 			       labelstart - TICKFRAC - labelchar.height / 2,
-			       "uc", superscript(STR1, "10", label_string));
+			       "uc", superscript(text, "10", label_string));
 	    }
 	    break;
     }
@@ -2094,7 +2094,6 @@ label_axis(plottype plotype, long axis_type, long labelstart, long labelstart2)
     double labelpos, labelval;
     _REC_axis_limits *lim;
     long limit;
-    char STR1[256];
 
     ndigs = needdigits(axis_type);
     ilabel = 1;
@@ -2256,7 +2255,7 @@ mam_drawaxes(void)
     char out[256];
     _REC_device_limits *dev;
     _REC_axis_limits *lim;
-    char STR1[256], STR2[256], STR3[256];
+    char text[256], text2[256], text3[256];
 
 
     if (drewaxes)
@@ -2275,10 +2274,10 @@ mam_drawaxes(void)
     setupcharlimits(&axischar);
     if (lim->engineering && *lim->units != '\0')
     { /*DAVE 11/10/87*/
-	sprintf(STR3, "%s  (%s%s)", lim->title, findstr(STR2, lim->dpower),
+	sprintf(text3, "%s  (%s%s)", lim->title, findstr(text2, lim->dpower),
 		lim->units);
 
-	plot_genstring(xmid, dev->titlemin + axischar.height * 2, "uc", STR3);
+	plot_genstring(xmid, dev->titlemin + axischar.height * 2, "uc", text3);
     }
     else if (lim->dplotype == pt_linear && lim->dpower != 0 &&
 	     !lim->integerlabel)
@@ -2286,19 +2285,19 @@ mam_drawaxes(void)
 	sprintf(out, "%ld", lim->dpower);
 	len = strlen(out) + 1;
 	out[len - 1] = '\0';
-	sprintf(STR2, "%s  (%s %s)", lim->title, superscript(STR3, "10", out),
+	sprintf(text2, "%s  (%s %s)", lim->title, superscript(text3, "10", out),
 		lim->units);
 	/* p2c: Note: Modification of string length may translate incorrectly */
 	plot_genstring(xmid,
 		       dev->titlemin + axischar.height * 2 +
 			       lowerfudge * (axischar.height * 3 / 2),
-		       "uc", STR2);
+		       "uc", text2);
     }
     else if (*lim->units != '\0')
     {
-	sprintf(STR3, "%s  (%s)", lim->title, lim->units);
+	sprintf(text3, "%s  (%s)", lim->title, lim->units);
 
-	plot_genstring(xmid, dev->titlemin + axischar.height * 2, "uc", STR3);
+	plot_genstring(xmid, dev->titlemin + axischar.height * 2, "uc", text3);
     }
     else
 	plot_genstring(xmid, dev->titlemin + axischar.height * 2, "uc",
@@ -2318,10 +2317,10 @@ mam_drawaxes(void)
 
     if (lim->engineering && *lim->units != '\0')
     { /*DAVE 11/10/87*/
-	sprintf(STR1, "%s  (%s%s)", lim->title, findstr(STR2, lim->dpower),
+	sprintf(text, "%s  (%s%s)", lim->title, findstr(text2, lim->dpower),
 		lim->units);
 
-	plot_centerstring(dev->titlemin + axischar.height * 2, ymid, STR1);
+	plot_centerstring(dev->titlemin + axischar.height * 2, ymid, text);
     }
     else if (lim->dplotype == pt_linear && lim->dpower != 0 &&
 	     !lim->integerlabel)
@@ -2329,16 +2328,16 @@ mam_drawaxes(void)
 	sprintf(out, "%ld", lim->dpower);
 	len = strlen(out) + 1;
 	out[len - 1] = '\0';
-	sprintf(STR2, "%s  (%s %s)", lim->title, superscript(STR1, "10", out),
+	sprintf(text2, "%s  (%s %s)", lim->title, superscript(text, "10", out),
 		lim->units);
 	/* p2c: Note: Modification of string length may translate incorrectly */
-	plot_centerstring(dev->titlemin + axischar.height * 2, ymid, STR2);
+	plot_centerstring(dev->titlemin + axischar.height * 2, ymid, text2);
     }
     else if (*lim->units != '\0')
     {
-	sprintf(STR1, "%s  (%s)", lim->title, lim->units);
+	sprintf(text, "%s  (%s)", lim->title, lim->units);
 	/*The user specified string for units was blank and there is no exponent*/
-	plot_centerstring(dev->titlemin + axischar.height * 2, ymid, STR1);
+	plot_centerstring(dev->titlemin + axischar.height * 2, ymid, text);
     }
     else
 	plot_centerstring(dev->titlemin + axischar.height * 2, ymid,
@@ -2362,15 +2361,15 @@ mam_drawaxes(void)
 	sprintf(out, "%ld", lim->dpower);
 	len = strlen(out) + 1;
 	out[len - 1] = '\0';
-	sprintf(STR2, "%s (%s %s)", lim->title, superscript(STR3, "10", out),
+	sprintf(text2, "%s (%s %s)", lim->title, superscript(text3, "10", out),
 		lim->units);
 	/* p2c: Note: Modification of string length may translate incorrectly */
-	plot_centerstring(dev->titlemax - axischar.height, ymid, STR2);
+	plot_centerstring(dev->titlemax - axischar.height, ymid, text2);
     }
     else if (*lim->units != '\0')
     {
-	sprintf(STR3, "%s (%s)", lim->title, lim->units);
-	plot_centerstring(dev->titlemax - axischar.height, ymid, STR3);
+	sprintf(text3, "%s (%s)", lim->title, lim->units);
+	plot_centerstring(dev->titlemax - axischar.height, ymid, text3);
     }
     else
 	plot_centerstring(dev->titlemax - axischar.height, ymid, lim->title);
@@ -2442,9 +2441,9 @@ mam_close_generic(void)
 static plottype
 readplottype(char *name)
 {
-    char STR1[256];
+    char text[256];
 
-    if (!strcmp(strlower(STR1, name), "log"))
+    if (!strcmp(strlower(text, name), "log"))
 	return pt_log;
     else
 	return pt_linear;
@@ -2651,7 +2650,7 @@ mam_splot(double **x, double **y, long len, char symbol)
 {
     long i, fudgex, fudgey;
     double xval, yval;
-    char STR1[2];
+    char text[2];
 
     setupcharlimits(&symbolchar);
     /*fudgex := trunc(symbolchar.height * symbolxoff);*/
@@ -2672,8 +2671,8 @@ mam_splot(double **x, double **y, long len, char symbol)
 	if (xval >= DATALIMIT[0].datamin && xval <= DATALIMIT[0].datamax &&
 	    yval >= DATALIMIT[1].datamin && yval <= DATALIMIT[1].datamax)
 	{
-	    sprintf(STR1, "%c", symbol);
-	    plot_string(tranx(xval) + fudgex, trany(yval, 2L) + fudgey, STR1);
+	    sprintf(text, "%c", symbol);
+	    plot_string(tranx(xval) + fudgex, trany(yval, 2L) + fudgey, text);
 	}
     }
 }
@@ -2693,7 +2692,7 @@ mam_splot3(double **x, double **y, long len, char symbol)
 {
     long i, fudgex, fudgey;
     double xval, yval;
-    char STR2[2];
+    char text[2];
 
     setupcharlimits(&symbolchar);
     /*fudgex := trunc(symbolchar.height * symbolxoff);*/
@@ -2717,8 +2716,8 @@ mam_splot3(double **x, double **y, long len, char symbol)
 	if (xval >= DATALIMIT[0].datamin && xval <= DATALIMIT[0].datamax &&
 	    yval >= DATALIMIT[2].datamin && yval <= DATALIMIT[2].datamax)
 	{
-	    sprintf(STR2, "%c", symbol);
-	    plot_string(tranx(xval) + fudgex, trany(yval, 3L) + fudgey, STR2);
+	    sprintf(text, "%c", symbol);
+	    plot_string(tranx(xval) + fudgex, trany(yval, 3L) + fudgey, text);
 	}
     }
     if (wallpaper)

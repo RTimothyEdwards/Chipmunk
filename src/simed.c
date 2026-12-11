@@ -163,7 +163,7 @@ dasmop(struct dasm_16_ctx *outer)
     struct dasmop_ctx ctx;
     uchar ch;
     long i;
-    char STR1[256];
+    char text[256];
 
     ctx.outer = outer;
     ch = outer->proc[*outer->pc - 1];
@@ -221,8 +221,8 @@ dasmop(struct dasm_16_ctx *outer)
 		    break;
 
 		default:
-		    sprintf(STR1, "<%ld>", i);
-		    append(outer, STR1);
+		    sprintf(text, "<%ld>", i);
+		    append(outer, text);
 		    break;
 	    }
 	    break;
@@ -233,8 +233,8 @@ dasmop(struct dasm_16_ctx *outer)
 		case 0:
 		    append(outer, "##");
 		    i = getpseudo(&ctx);
-		    sprintf(STR1, "%ld", i);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", i);
+		    append(outer, text);
 		    append(outer, " = ");
 		    dasmop(outer);
 		    break;
@@ -242,8 +242,8 @@ dasmop(struct dasm_16_ctx *outer)
 		case 1:
 		    append(outer, "##");
 		    i = getpseudo(&ctx);
-		    sprintf(STR1, "%ld", i);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", i);
+		    append(outer, text);
 		    append(outer, " < ");
 		    dasmop(outer);
 		    break;
@@ -254,8 +254,8 @@ dasmop(struct dasm_16_ctx *outer)
 		    *outer->pc += 2;
 		    while (i > 128)
 		    {
-			sprintf(STR1, "%c", outer->proc[*outer->pc - 1]);
-			append(outer, STR1);
+			sprintf(text, "%c", outer->proc[*outer->pc - 1]);
+			append(outer, text);
 			(*outer->pc)++;
 			i--;
 		    }
@@ -267,8 +267,8 @@ dasmop(struct dasm_16_ctx *outer)
 		    (*outer->pc)++;
 		    while (i > 32)
 		    {
-			sprintf(STR1, "%c", outer->proc[*outer->pc - 1]);
-			append(outer, STR1);
+			sprintf(text, "%c", outer->proc[*outer->pc - 1]);
+			append(outer, text);
 			(*outer->pc)++;
 			i--;
 		    }
@@ -279,18 +279,18 @@ dasmop(struct dasm_16_ctx *outer)
 		    if (outer->proc[*outer->pc - 1] > '"')
 		    {
 			append(outer, " ");
-			sprintf(STR1, "%ld",
+			sprintf(text, "%ld",
 				(outer->proc[*outer->pc + 1] - 32L) * 128 +
 					outer->proc[*outer->pc] - 64);
-			append(outer, STR1);
+			append(outer, text);
 		    }
 		    if (outer->proc[*outer->pc - 1] > '$')
 		    {
 			append(outer, ",");
-			sprintf(STR1, "%ld",
+			sprintf(text, "%ld",
 				(outer->proc[*outer->pc + 3] - 32L) * 128 +
 					outer->proc[*outer->pc + 2] - 64);
-			append(outer, STR1);
+			append(outer, text);
 		    }
 		    *outer->pc += outer->proc[*outer->pc - 1] - 33;
 		    break;
@@ -298,8 +298,8 @@ dasmop(struct dasm_16_ctx *outer)
 		case 8:
 		    append(outer, "V");
 		    i = getpseudo(&ctx);
-		    sprintf(STR1, "%ld", i);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", i);
+		    append(outer, text);
 		    append(outer, " = ");
 		    dasmop(outer);
 		    break;
@@ -307,26 +307,26 @@ dasmop(struct dasm_16_ctx *outer)
 		case 9:
 		    append(outer, "V");
 		    i = getpseudo(&ctx);
-		    sprintf(STR1, "%ld", i);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", i);
+		    append(outer, text);
 		    append(outer, " = NOT V");
-		    sprintf(STR1, "%ld", i);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", i);
+		    append(outer, text);
 		    break;
 
 		case 10:
 		    append(outer, "V");
 		    i = getpseudo(&ctx);
-		    sprintf(STR1, "%ld", i);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", i);
+		    append(outer, text);
 		    append(outer, " = ZERO");
 		    break;
 
 		case 11:
 		    append(outer, "V");
 		    i = getpseudo(&ctx);
-		    sprintf(STR1, "%ld", i);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", i);
+		    append(outer, text);
 		    append(outer, " = ONE");
 		    break;
 
@@ -342,8 +342,8 @@ dasmop(struct dasm_16_ctx *outer)
 
 		case 14:
 		    append(outer, "#");
-		    sprintf(STR1, "%ld", outer->proc[*outer->pc - 1] + 1L);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", outer->proc[*outer->pc - 1] + 1L);
+		    append(outer, text);
 		    (*outer->pc)++;
 		    append(outer, " = ");
 		    dasmop(outer);
@@ -351,16 +351,16 @@ dasmop(struct dasm_16_ctx *outer)
 
 		case 15:
 		    append(outer, "#");
-		    sprintf(STR1, "%ld", outer->proc[*outer->pc - 1] + 1L);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", outer->proc[*outer->pc - 1] + 1L);
+		    append(outer, text);
 		    (*outer->pc)++;
 		    append(outer, " < ");
 		    dasmop(outer);
 		    break;
 
 		default:
-		    sprintf(STR1, "<%ld>", i);
-		    append(outer, STR1);
+		    sprintf(text, "<%ld>", i);
+		    append(outer, text);
 		    break;
 	    }
 	    break;
@@ -368,8 +368,8 @@ dasmop(struct dasm_16_ctx *outer)
 	case 2:
 	case 3:
 	    append(outer, "#");
-	    sprintf(STR1, "%ld", (i & 31) + 1);
-	    append(outer, STR1);
+	    sprintf(text, "%ld", (i & 31) + 1);
+	    append(outer, text);
 	    append(outer, " = ");
 	    dasmop(outer);
 	    break;
@@ -377,36 +377,36 @@ dasmop(struct dasm_16_ctx *outer)
 	case 4:
 	case 5:
 	    append(outer, "#");
-	    sprintf(STR1, "%ld", (i & 31) + 1);
-	    append(outer, STR1);
+	    sprintf(text, "%ld", (i & 31) + 1);
+	    append(outer, text);
 	    append(outer, " < ");
 	    dasmop(outer);
 	    break;
 
 	case 6:
-	    sprintf(STR1, "%c", vr(i, &ctx));
-	    append(outer, STR1);
+	    sprintf(text, "%c", vr(i, &ctx));
+	    append(outer, text);
 	    append(outer, " = ");
 	    dasmop(outer);
 	    break;
 
 	case 7:
-	    sprintf(STR1, "%c", vr(i, &ctx));
-	    append(outer, STR1);
+	    sprintf(text, "%c", vr(i, &ctx));
+	    append(outer, text);
 	    append(outer, " = NOT ");
-	    sprintf(STR1, "%c", vr(i, &ctx));
-	    append(outer, STR1);
+	    sprintf(text, "%c", vr(i, &ctx));
+	    append(outer, text);
 	    break;
 
 	case 8:
-	    sprintf(STR1, "%c", vr(i, &ctx));
-	    append(outer, STR1);
+	    sprintf(text, "%c", vr(i, &ctx));
+	    append(outer, text);
 	    append(outer, " = ZERO");
 	    break;
 
 	case 9:
-	    sprintf(STR1, "%c", vr(i, &ctx));
-	    append(outer, STR1);
+	    sprintf(text, "%c", vr(i, &ctx));
+	    append(outer, text);
 	    append(outer, " = ONE");
 	    break;
 
@@ -488,15 +488,15 @@ dasmop(struct dasm_16_ctx *outer)
 		case 11:
 		    append(outer, "##");
 		    i = getpseudo(&ctx);
-		    sprintf(STR1, "%ld", i);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", i);
+		    append(outer, text);
 		    break;
 
 		case 12:
 		    append(outer, "V");
 		    i = getpseudo(&ctx);
-		    sprintf(STR1, "%ld", i);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", i);
+		    append(outer, text);
 		    break;
 
 		case 13:
@@ -515,8 +515,8 @@ dasmop(struct dasm_16_ctx *outer)
 
 		case 16:
 		    append(outer, "#");
-		    sprintf(STR1, "%ld", outer->proc[*outer->pc - 1] + 1L);
-		    append(outer, STR1);
+		    sprintf(text, "%ld", outer->proc[*outer->pc - 1] + 1L);
+		    append(outer, text);
 		    (*outer->pc)++;
 		    break;
 
@@ -526,8 +526,8 @@ dasmop(struct dasm_16_ctx *outer)
 		    break;
 
 		default:
-		    sprintf(STR1, "<%ld>", i);
-		    append(outer, STR1);
+		    sprintf(text, "<%ld>", i);
+		    append(outer, text);
 		    break;
 	    }
 	    break;
@@ -535,19 +535,19 @@ dasmop(struct dasm_16_ctx *outer)
 	case 12:
 	case 13:
 	    append(outer, "#");
-	    sprintf(STR1, "%ld", (i & 31) + 1);
-	    append(outer, STR1);
+	    sprintf(text, "%ld", (i & 31) + 1);
+	    append(outer, text);
 	    break;
 
 	case 14:
-	    sprintf(STR1, "%c", vr(i, &ctx));
-	    append(outer, STR1);
+	    sprintf(text, "%c", vr(i, &ctx));
+	    append(outer, text);
 	    break;
 
 	case 15:
 	    append(outer, "NOT ");
-	    sprintf(STR1, "%c", vr(i, &ctx));
-	    append(outer, STR1);
+	    sprintf(text, "%c", vr(i, &ctx));
+	    append(outer, text);
 	    break;
     }
 }
@@ -969,8 +969,8 @@ static void
 factor(struct assem_ctx *ctx)
 {
     long i, j, len;
-    char STR2[6];
-    char STR3[256];
+    char text[6];
+    char text2[256];
 
     if (ctx->outer->s[0] == '\0')
     {
@@ -1302,8 +1302,8 @@ factor(struct assem_ctx *ctx)
 	    store((int)(i + 224), ctx->outer);
 	    return;
 	}
-	sprintf(STR2, "NOT%c", (char)(i + 65));
-	if (strcheck(ctx->outer->s, STR2, ctx->outer))
+	sprintf(text, "NOT%c", (char)(i + 65));
+	if (strcheck(ctx->outer->s, text, ctx->outer))
 	{
 	    store((int)(i + 112), ctx->outer);
 	    return;
@@ -1354,8 +1354,8 @@ factor(struct assem_ctx *ctx)
     }
     if (!strcheck(ctx->outer->s, "=", ctx->outer))
 	return;
-    sprintf(STR3, "NOTV%ld", i);
-    if (strcheck(ctx->outer->s, STR3, ctx->outer))
+    sprintf(text2, "NOTV%ld", i);
+    if (strcheck(ctx->outer->s, text2, ctx->outer))
     {
 	ctx->outer->proc[j - 1] = '\031';
 	return;
@@ -1439,7 +1439,7 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
     long Result;
     char *buf;
     long i, j, savepc;
-    char *STR2;
+    char *text;
     long len;
 
 
@@ -1462,9 +1462,9 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
 	i++;
     }
     /* p2c: Note: Null character at end of sprintf control string */
-    STR2 = strdup(buf + i - 1);
-    strcpy(buf, STR2);
-    Free(STR2);
+    text = strdup(buf + i - 1);
+    strcpy(buf, text);
+    Free(text);
     ctx.snerr = false;
     if (ctx.s[0] == '\0')
     {
@@ -1733,8 +1733,8 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
     char *sbuf = NULL;
     char *recallbuf = NULL;
     boolean editing;
-    char *STR1;
-    char *STR2;
+    char *text;
+    char *text2;
 
     ctx.proc = proc_;
     ctx.proclen = proclen_;
@@ -1795,14 +1795,14 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 	{ /* changed to 25 for recall buffer == ^Y */
 	    if (recallbuf && *recallbuf != '\0')
 	    {
-		STR2 = (char *)Malloc(strlen(recallbuf));
+		text2 = (char *)Malloc(strlen(recallbuf));
 		x1 = strposb(recallbuf, "\0", strlen(recallbuf) - 1L);
-		y1 = doassem(strpart(STR2, recallbuf, (int)(x1 + 1),
+		y1 = doassem(strpart(text2, recallbuf, (int)(x1 + 1),
 				     (int)(strlen(recallbuf) - 1L)),
 			     false, &ctx);
 		recallbuf[x1] = '\0';
 		/* p2c: Note: Modification of string length may translate incorrectly */
-		Free(STR2);
+		Free(text2);
 		showdef(&ctx);
 	    }
 	}
@@ -1837,10 +1837,10 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 	    if (y1 == 0)
 	    {
 		putchar('\007');
-		STR1 = (char *)Malloc(strlen(sbuf) + strlen("# ") + 1);
-		sprintf(STR1, "# %s", sbuf);
-		y1 = doassem(STR1, false, &ctx);
-		Free(STR1);
+		text = (char *)Malloc(strlen(sbuf) + strlen("# ") + 1);
+		sprintf(text, "# %s", sbuf);
+		y1 = doassem(text, false, &ctx);
+		Free(text);
 	    }
 	    while (ctx.ch == '\015' && y1 > 1)
 	    {
@@ -1966,12 +1966,13 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		}
 		else
 		{
-		    STR2 = strdup(recallbuf);
+		    text2 = strdup(recallbuf);
 		    Free(recallbuf);
-		    recallbuf = (char *)Malloc(strlen(STR2) + strlen(sbuf) + 1);
-		    strcpy(recallbuf, STR2);
+		    recallbuf =
+			    (char *)Malloc(strlen(text2) + strlen(sbuf) + 1);
+		    strcpy(recallbuf, text2);
 		    strcat(recallbuf, sbuf);
-		    Free(STR2);
+		    Free(text2);
 		}
 		deleteinst(ctx.pc, length_16(*ctx.proc, ctx.pc), &ctx);
 		showdef(&ctx);
@@ -2002,8 +2003,8 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
     long pc, indent, oindent, proclen;
     na_strlist *l1;
     char *buf;
-    char *STR1;
-    char STR2[256];
+    char *text;
+    char text2[256];
 
     proclen = 1;
     while ((*proc)[proclen - 1] != '\0')
@@ -2020,10 +2021,10 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
 	if ((*proc)[pc - 1] < 32 && ((1L << (*proc)[pc - 1]) & 0xfff8L) != 0)
 	    indent += 3;
 	buf = dasm_16(*proc, &pc);
-	STR1 = (char *)Malloc(strlen(buf) + oindent + 1);
-	sprintf(STR1, "%*s%s", (int)oindent, "", buf);
-	l1 = strlist_append(sl, STR1);
-	Free(STR1);
+	text = (char *)Malloc(strlen(buf) + oindent + 1);
+	sprintf(text, "%*s%s", (int)oindent, "", buf);
+	l1 = strlist_append(sl, text);
+	Free(text);
 	Free(buf);
     }
     if (!indenting)
@@ -2032,8 +2033,9 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
 	l1 = strlist_append(sl, "# Warning: terminator is not #0");
     if (indent != 0)
     {
-	sprintf(STR2, "# Warning: final indentation level was %ld", indent / 3);
-	l1 = strlist_append(sl, STR2);
+	sprintf(text2, "# Warning: final indentation level was %ld",
+		indent / 3);
+	l1 = strlist_append(sl, text2);
     }
 }
 
@@ -2050,7 +2052,7 @@ read_16(uchar **proc, long *proclen, na_strlist *sl)
     long pc, instrptr, i, newlen;
     uchar instr[1023];
     na_strlist *l1;
-    char *STR1;
+    char *text;
 
     pc = 1;
     l1 = sl;
@@ -2063,11 +2065,11 @@ read_16(uchar **proc, long *proclen, na_strlist *sl)
 	else
 	{
 	    instrptr = 1;
-	    STR1 = (char *)Malloc(strlen(l1->s) + strlen("# ") + 1);
-	    sprintf(STR1, "# %s", l1->s);
-	    i = assem_16(STR1, instr, &instrptr);
+	    text = (char *)Malloc(strlen(l1->s) + strlen("# ") + 1);
+	    sprintf(text, "# %s", l1->s);
+	    i = assem_16(text, instr, &instrptr);
 	    pc += instrptr;
-	    Free(STR1);
+	    Free(text);
 	}
 	l1 = l1->next;
     }
@@ -2090,10 +2092,10 @@ read_16(uchar **proc, long *proclen, na_strlist *sl)
 	if (instrptr < pc)
 	{
 	    instrptr = pc;
-	    STR1 = (char *)Malloc(strlen(l1->s) + 2 + 1);
-	    sprintf(STR1, "# %s", l1->s);
-	    i = assem_16(STR1, *proc, &instrptr);
-	    Free(STR1);
+	    text = (char *)Malloc(strlen(l1->s) + 2 + 1);
+	    sprintf(text, "# %s", l1->s);
+	    i = assem_16(text, *proc, &instrptr);
+	    Free(text);
 	}
 	pc = instrptr + 1;
 	l1 = l1->next;

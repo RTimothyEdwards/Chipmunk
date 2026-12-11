@@ -1428,8 +1428,8 @@ Probe_Hres(Analog_32_action *act)
     HresConst *HresVar;
     double ExpoVhigh, BlendVhigh, Ihigh, pVhigh, ExpoVlow, BlendVlow, Ilow;
     log_grec *inst;
-    char STR1[256];
-    char STR2[256];
+    char text[256];
+    char msg[256];
 
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
@@ -1468,8 +1468,8 @@ Probe_Hres(Analog_32_action *act)
 	    BlendVlow = 1 / (1 + HresVar->Kn5 * ExpoVlow);
 	    Ilow = HresVar->Kn1 * ExpoVlow * BlendVlow +
 		   HresVar->Kn4 * PinLow * PinLow * (1 - BlendVlow);
-	    sprintf(STR2, "Ilow = %s", AnaProbeAmpStr(STR1, Ilow));
-	    AnaScoreboard(STR2, (long)AnaMessGate2);
+	    sprintf(msg, "Ilow = %s", AnaProbeAmpStr(text, Ilow));
+	    AnaScoreboard(msg, (long)AnaMessGate2);
 	}
     }
     if (PinHigh < AnaVdd - inst->attr[N_Vt - 1].r)
@@ -1485,8 +1485,8 @@ Probe_Hres(Analog_32_action *act)
 	    pVhigh = AnaVdd - PinHigh;
 	    Ihigh = HresVar->Kp1 * ExpoVhigh * BlendVhigh +
 		    (1 - BlendVhigh) * HresVar->Kp4 * pVhigh * pVhigh;
-	    sprintf(STR2, "Ihigh = %s", AnaProbeAmpStr(STR1, Ihigh));
-	    AnaScoreboard(STR2, (long)AnaMessGate3);
+	    sprintf(msg, "Ihigh = %s", AnaProbeAmpStr(text, Ihigh));
+	    AnaScoreboard(msg, (long)AnaMessGate3);
 	}
     }
     if (fabs(PinIn - PinOut) < 2 * inst->attr[N_Ktqn - 1].r)

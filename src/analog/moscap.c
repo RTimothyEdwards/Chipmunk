@@ -533,10 +533,10 @@ Probe_MosCap(Analog_32_action *act)
     AnaExt_rec *Node1Ptr;
     double Node1, Pin1;
     log_grec *inst;
-    char STR1[14];
-    char STR2[18];
-    char STR3[256];
-    char STR4[256];
+    char msg[14];
+    char msg2[18];
+    char text[256];
+    char msg3[256];
 
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
@@ -546,13 +546,13 @@ Probe_MosCap(Analog_32_action *act)
     switch (inst->attr[N_Model - 1].nv)
     {
 	case NonLinear:
-	    sprintf(STR1, "MOS %s", Gatename);
-	    AnaScoreboard(STR1, (long)AnaMessGate1);
+	    sprintf(msg, "MOS %s", Gatename);
+	    AnaScoreboard(msg, (long)AnaMessGate1);
 	    break;
 
 	case Linear:
-	    sprintf(STR2, "Linear %s", Gatename);
-	    AnaScoreboard(STR2, (long)AnaMessGate1);
+	    sprintf(msg2, "Linear %s", Gatename);
+	    AnaScoreboard(msg2, (long)AnaMessGate1);
 	    break;
     }
     if (Node1 != Pin1 || Node1 == AnaNotyet)
@@ -561,8 +561,8 @@ Probe_MosCap(Analog_32_action *act)
 	AnaScoreboard("$", (long)AnaMessGate3);
 	return;
     }
-    sprintf(STR4, "dV = %s", AnaProbeVoltStr(STR3, Pin1));
-    AnaScoreboard(STR4, (long)AnaMessGate2);
+    sprintf(msg3, "dV = %s", AnaProbeVoltStr(text, Pin1));
+    AnaScoreboard(msg3, (long)AnaMessGate2);
     if (inst->attr[N_Model - 1].nv != NonLinear)
     {
 	AnaScoreboard("$", (long)AnaMessGate3);

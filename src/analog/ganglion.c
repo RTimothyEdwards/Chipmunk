@@ -1134,9 +1134,9 @@ Probe_Ganglion(Analog_32_action *act)
     GanglionConst *GanglionVar;
     double ExpoVleak, BlendVleak, Ileak;
     log_grec *inst;
-    char STR1[22];
-    char STR2[256];
-    char STR3[256];
+    char msg[22];
+    char text[256];
+    char msg2[256];
 
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
@@ -1153,8 +1153,8 @@ Probe_Ganglion(Analog_32_action *act)
     if (VPinIn != NodeIn || VPinOut != NodeOut || VPinLeak != NodeLeak ||
 	VPinIn == AnaNotyet || VPinOut == AnaNotyet || VPinLeak == AnaNotyet)
     {
-	sprintf(STR1, "%s <undefined>", Gatename);
-	AnaScoreboard(STR1, (long)AnaMessGate1);
+	sprintf(msg, "%s <undefined>", Gatename);
+	AnaScoreboard(msg, (long)AnaMessGate1);
 	AnaScoreboard("$", (long)AnaMessGate2);
 	return;
     }
@@ -1168,8 +1168,8 @@ Probe_Ganglion(Analog_32_action *act)
     BlendVleak = 1 / (1 + GanglionVar->Kn5 * ExpoVleak);
     Ileak = GanglionVar->Kn1 * ExpoVleak * BlendVleak +
 	    GanglionVar->Kn4 * VPinLeak * VPinLeak * (1 - BlendVleak);
-    sprintf(STR3, "Ileak = %s", AnaProbeAmpStr(STR2, Ileak));
-    AnaScoreboard(STR3, (long)AnaMessGate2);
+    sprintf(msg2, "Ileak = %s", AnaProbeAmpStr(text, Ileak));
+    AnaScoreboard(msg2, (long)AnaMessGate2);
 }
 
 

@@ -888,7 +888,7 @@ Readgate_Vdiff(Analog_32_action *act)
     VdiffConst *VdiffVar;
     Anainstlist *A_Gate;
     log_grec *inst;
-    char STR1[256];
+    char text[256];
 
     AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
@@ -897,22 +897,22 @@ Readgate_Vdiff(Analog_32_action *act)
     VdiffVar->Conductance = 1 / inst->attr[N_Res - 1].r;
     fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &VdiffVar->Timez);
     getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    VdiffVar->First = (*STR1 == 'T' || *STR1 == 't');
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    VdiffVar->First = (*text == 'T' || *text == 't');
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    VdiffVar->Limit = (*STR1 == 'T' || *STR1 == 't');
+    VdiffVar->Limit = (*text == 'T' || *text == 't');
     fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &VdiffVar->Videal);
     getc(*AnaLogglobals->actfile);
     fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &VdiffVar->Reset_Time);
     getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    VdiffVar->Reset_First = (*STR1 == 'T' || *STR1 == 't');
-    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
+    VdiffVar->Reset_First = (*text == 'T' || *text == 't');
+    fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
-    VdiffVar->Reset_Freeze = (*STR1 == 'T' || *STR1 == 't');
+    VdiffVar->Reset_Freeze = (*text == 'T' || *text == 't');
 }
 
 /*
@@ -1180,11 +1180,11 @@ Probe_Vdiff(Analog_32_action *act)
     AnaExt_rec *Node1Ptr, *Node2Ptr;
     double Node1, Node2, Pin1, Pin2, d;
     log_grec *inst;
-    char STR1[20];
-    char STR2[24];
-    char STR3[22];
-    char STR4[256];
-    char STR5[256];
+    char msg[20];
+    char msg2[24];
+    char msg3[22];
+    char text[256];
+    char msg4[256];
 
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
@@ -1199,18 +1199,18 @@ Probe_Vdiff(Analog_32_action *act)
     switch (inst->attr[N_Type - 1].nv)
     {
 	case 0:
-	    sprintf(STR1, "%s (DC)", Gatename);
-	    AnaScoreboard(STR1, (long)AnaMessGate1);
+	    sprintf(msg, "%s (DC)", Gatename);
+	    AnaScoreboard(msg, (long)AnaMessGate1);
 	    break;
 
 	case 1:
-	    sprintf(STR2, "%s (Pulse)", Gatename);
-	    AnaScoreboard(STR2, (long)AnaMessGate1);
+	    sprintf(msg2, "%s (Pulse)", Gatename);
+	    AnaScoreboard(msg2, (long)AnaMessGate1);
 	    break;
 
 	case 2:
-	    sprintf(STR3, "%s (Sine)", Gatename);
-	    AnaScoreboard(STR3, (long)AnaMessGate1);
+	    sprintf(msg3, "%s (Sine)", Gatename);
+	    AnaScoreboard(msg3, (long)AnaMessGate1);
 	    break;
     }
     if (Node1 != Pin1 || Node1 == AnaNotyet || Node2 != Pin2 ||
@@ -1221,8 +1221,8 @@ Probe_Vdiff(Analog_32_action *act)
 	return;
     }
     d = Node1 - Node2;
-    sprintf(STR5, "dV = %s", AnaProbeVoltStr(STR4, d));
-    AnaScoreboard(STR5, (long)AnaMessGate2);
+    sprintf(msg4, "dV = %s", AnaProbeVoltStr(text, d));
+    AnaScoreboard(msg4, (long)AnaMessGate2);
     if (VdiffVar->Limit)
 	AnaScoreboard("Current limited", (long)AnaMessGate3);
     else

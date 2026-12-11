@@ -148,7 +148,7 @@ configchgate(struct Log_mygates_sram8k_ctx *ctx)
     log_action *lact;
     log_grec *actgate;
     log_gattrrec *gattr;
-    char STR3[256];
+    char text[256];
     char *TEMP;
 
     textfile = NULL;
@@ -230,12 +230,12 @@ configchgate(struct Log_mygates_sram8k_ctx *ctx)
 		    TEMP = (char *)strchr(buf, '\n');
 		    if (TEMP != NULL)
 			*TEMP = 0;
-		    sprintf(STR3, "%.4s", buf);
-		    index_ = strtol(STR3, NULL, 16);
+		    sprintf(text, "%.4s", buf);
+		    index_ = strtol(text, NULL, 16);
 		    while (strlen(buf) > 6)
 		    {
 			ctx->ram[index_] =
-				strtol(strpart(STR3, buf, 6, 7), NULL, 16);
+				strtol(strpart(text, buf, 6, 7), NULL, 16);
 			strcpy(buf, buf + 2);
 			index_ = (index_ + 1) % (ramsize + 1);
 			/* p2c: Note: Using % for possibly-negative arguments */
@@ -540,7 +540,7 @@ refrdisp(struct Log_mygates_ascdisp_ctx *ctx)
     long x, y, yy, xorg, yorg;
     dispinfo *dip;
     log_action *act;
-    char STR1[2];
+    char text[2];
 
     dip = ctx->dip;
     act = ctx->act->lact;
@@ -559,8 +559,8 @@ refrdisp(struct Log_mygates_ascdisp_ctx *ctx)
 	{
 	    if (dip->scrn[y][x] != ' ')
 	    {
-		sprintf(STR1, "%c", dip->scrn[y][x]);
-		m_drawstr(xorg + x * xspc, yy, (char *)crtfont, STR1);
+		sprintf(text, "%c", dip->scrn[y][x]);
+		m_drawstr(xorg + x * xspc, yy, (char *)crtfont, text);
 	    }
 	}
     }
