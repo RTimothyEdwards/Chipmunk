@@ -7,16 +7,15 @@
  */
 
 
-
 #ifndef NO_TIME
-# include <time.h>
+#include <time.h>
 #endif
 
 #include <sys/select.h>
 #include <p2c/p2c.h>
 
 
-#define Isspace(c)  isspace(c)      /* or "((c) == ' ')" if preferred */
+#define Isspace(c) isspace(c) /* or "((c) == ' ')" if preferred */
 
 int P_argc;
 char **P_argv;
@@ -25,9 +24,9 @@ short P_escapecode;
 int P_ioresult;
 int bigendian;
 
-long EXCP_LINE;    /* Used by Pascal workstation system */
+long EXCP_LINE; /* Used by Pascal workstation system */
 
-void * __MallocTemp__;
+void *__MallocTemp__;
 
 __p2c_jmp_buf *__top_jb;
 
@@ -35,18 +34,20 @@ __p2c_jmp_buf *__top_jb;
 /* determines endian-ness of machine */
 /* contributed by Marwan Jabri, U Sydney */
 
-static int isbigendian()
+static int
+isbigendian()
 {
-        short   d = 0x1234;
-        char    *p = (char *)&d;
+    short d = 0x1234;
+    char *p = (char *)&d;
 
-        return *p == 0x12;
+    return *p == 0x12;
 }
 
 
-void PASCAL_MAIN(argc, argv)
-int argc;
-char **argv;
+void
+PASCAL_MAIN(argc, argv)
+    int argc;
+    char **argv;
 {
     P_argc = argc;
     P_argv = argv;
@@ -60,9 +61,9 @@ char **argv;
 }
 
 
-
-int my_toupper(c)
-int c;
+int
+my_toupper(c)
+    int c;
 {
     if (islower(c))
 	return _toupper(c);
@@ -71,8 +72,9 @@ int c;
 }
 
 
-int my_tolower(c)
-int c;
+int
+my_tolower(c)
+    int c;
 {
     if (isupper(c))
 	return _tolower(c);
@@ -81,10 +83,9 @@ int c;
 }
 
 
-
-
-long ipow(a, b)
-long a, b;
+long
+ipow(a, b)
+    long a, b;
 {
     long v;
 
@@ -97,7 +98,8 @@ long a, b;
     if (a == 2)
 	return 1 << b;
     v = (b & 1) ? a : 1;
-    while ((b >>= 1) > 0) {
+    while ((b >>= 1) > 0)
+    {
 	a *= a;
 	if (b & 1)
 	    v *= a;
@@ -106,34 +108,37 @@ long a, b;
 }
 
 
-
-
 /* Common string functions: */
 
 /* Store in "ret" the substring of length "len" starting from "pos" (1-based).
    Store a shorter or null string if out-of-range.  Return "ret". */
 
-char *strsub(ret, s, pos, len)
-register char *ret, *s;
-register int pos, len;
+char *
+strsub(ret, s, pos, len)
+    register char *ret, *s;
+    register int pos, len;
 {
     register char *s2;
 
-    if (--pos < 0 || len <= 0) {
-        *ret = 0;
-        return ret;
+    if (--pos < 0 || len <= 0)
+    {
+	*ret = 0;
+	return ret;
     }
-    while (pos > 0) {
-        if (!*s++) {
-            *ret = 0;
-            return ret;
-        }
-        pos--;
+    while (pos > 0)
+    {
+	if (!*s++)
+	{
+	    *ret = 0;
+	    return ret;
+	}
+	pos--;
     }
     s2 = ret;
-    while (--len >= 0) {
-        if (!(*s2++ = *s++))
-            return ret;
+    while (--len >= 0)
+    {
+	if (!(*s2++ = *s++))
+	    return ret;
     }
     *s2 = 0;
     return ret;
@@ -143,25 +148,27 @@ register int pos, len;
 /* Return the index of the first occurrence of "pat" as a substring of "s",
    starting at index "pos" (1-based).  Result is 1-based, 0 if not found. */
 
-int strpos2(s, pat, pos)
-char *s;
-register char *pat;
-register int pos;
+int
+strpos2(s, pat, pos)
+    char *s;
+    register char *pat;
+    register int pos;
 {
     register char *cp, ch;
     register int slen;
 
     if (--pos < 0)
-        return 0;
+	return 0;
     slen = strlen(s) - pos;
     cp = s + pos;
     if (!(ch = *pat++))
-        return 0;
+	return 0;
     pos = strlen(pat);
     slen -= pos;
-    while (--slen >= 0) {
-        if (*cp++ == ch && !strncmp(cp, pat, pos))
-            return cp - s;
+    while (--slen >= 0)
+    {
+	if (*cp++ == ch && !strncmp(cp, pat, pos))
+	    return cp - s;
     }
     return 0;
 }
@@ -169,13 +176,16 @@ register int pos;
 
 /* Case-insensitive version of strcmp. */
 
-int strcicmp(s1, s2)
-register char *s1, *s2;
+int
+strcicmp(s1, s2)
+    register char *s1, *s2;
 {
     register unsigned char c1, c2;
 
-    while (*s1) {
-	if (*s1++ != *s2++) {
+    while (*s1)
+    {
+	if (*s1++ != *s2++)
+	{
 	    if (!s2[-1])
 		return 1;
 	    c1 = toupper(s1[-1]);
@@ -190,50 +200,55 @@ register char *s1, *s2;
 }
 
 
-
-
 /* HP and Turbo Pascal string functions: */
 
 /* Trim blanks at left end of string. */
 
-char *strltrim(s)
-register char *s;
+char *
+strltrim(s)
+    register char *s;
 {
-    while (Isspace(*s++)) ;
+    while (Isspace(*s++))
+	;
     return s - 1;
 }
 
 
 /* Trim blanks at right end of string. */
 
-char *strrtrim(s)
-register char *s;
+char *
+strrtrim(s)
+    register char *s;
 {
     register char *s2 = s;
 
     if (!*s)
 	return s;
-    while (*++s2) ;
+    while (*++s2)
+	;
     while (s2 > s && Isspace(*--s2))
-        *s2 = 0;
+	*s2 = 0;
     return s;
 }
 
 
 /* Store in "ret" "num" copies of string "s".  Return "ret". */
 
-char *strrpt(ret, s, num)
-char *ret;
-register char *s;
-register int num;
+char *
+strrpt(ret, s, num)
+    char *ret;
+    register char *s;
+    register int num;
 {
     register char *s2 = ret;
     register char *s1;
 
-    while (--num >= 0) {
-        s1 = s;
-        while ((*s2++ = *s1++)) ;
-        s2--;
+    while (--num >= 0)
+    {
+	s1 = s;
+	while ((*s2++ = *s1++))
+	    ;
+	s2--;
     }
     return ret;
 }
@@ -241,17 +256,23 @@ register int num;
 
 /* Store in "ret" string "s" with enough pad chars added to reach "size". */
 
-char *strpad(ret, s, padchar, num)
-char *ret;
-register char *s;
-register int padchar, num;
+char *
+strpad(ret, s, padchar, num)
+    char *ret;
+    register char *s;
+    register int padchar, num;
 {
     register char *d = ret;
 
-    if (s == d) {
-	while (*d++) ;
-    } else {
-	while ((*d++ = *s++)) ;
+    if (s == d)
+    {
+	while (*d++)
+	    ;
+    }
+    else
+    {
+	while ((*d++ = *s++))
+	    ;
     }
     num -= (--d - ret);
     while (--num >= 0)
@@ -265,15 +286,17 @@ register int padchar, num;
    to index "dpos" of "d", lengthening "d" if necessary.  Length and
    indices must be in-range. */
 
-void strmove(len, s, spos, d, dpos)
-register char *s, *d;
-register int len, spos, dpos;
+void
+strmove(len, s, spos, d, dpos)
+    register char *s, *d;
+    register int len, spos, dpos;
 {
     s += spos - 1;
     d += dpos - 1;
     while (*d && --len >= 0)
 	*d++ = *s++;
-    if (len > 0) {
+    if (len > 0)
+    {
 	while (--len >= 0)
 	    *d++ = *s++;
 	*d = 0;
@@ -284,62 +307,67 @@ register int len, spos, dpos;
 /* Delete the substring of length "len" at index "pos" from "s".
    Delete less if out-of-range. */
 
-void strdelete(s, pos, len)
-register char *s;
-register int pos, len;
+void
+strdelete(s, pos, len)
+    register char *s;
+    register int pos, len;
 {
     register int slen;
 
     if (--pos < 0)
-        return;
+	return;
     slen = strlen(s) - pos;
     if (slen <= 0)
-        return;
+	return;
     s += pos;
-    if (slen <= len) {
-        *s = 0;
-        return;
+    if (slen <= len)
+    {
+	*s = 0;
+	return;
     }
-    while ((*s = s[len])) s++;
+    while ((*s = s[len]))
+	s++;
 }
 
 
 /* Insert string "src" at index "pos" of "dst". */
 
-void strinsert(src, dst, pos)
-register char *src, *dst;
-register int pos;
+void
+strinsert(src, dst, pos)
+    register char *src, *dst;
+    register int pos;
 {
     register int slen, dlen;
 
     if (--pos < 0)
-        return;
+	return;
     dlen = strlen(dst);
     dst += dlen;
     dlen -= pos;
-    if (dlen <= 0) {
-        strcpy(dst, src);
-        return;
+    if (dlen <= 0)
+    {
+	strcpy(dst, src);
+	return;
     }
     slen = strlen(src);
-    do {
-        dst[slen] = *dst;
-        --dst;
+    do
+    {
+	dst[slen] = *dst;
+	--dst;
     } while (--dlen >= 0);
     dst++;
     while (--slen >= 0)
-        *dst++ = *src++;
+	*dst++ = *src++;
 }
-
-
 
 
 /* File functions */
 
 /* Peek at next character of input stream; return EOF at end-of-file. */
 
-int P_peek(f)
-FILE *f;
+int
+P_peek(f)
+    FILE *f;
 {
     int ch;
 
@@ -355,15 +383,16 @@ FILE *f;
    stdin is broken; remove the special case for it to be broken in a
    different way. */
 
-int P_eof(f)
-FILE *f;
+int
+P_eof(f)
+    FILE *f;
 {
     register int ch;
 
     if (feof(f))
 	return 1;
     if (f == stdin)
-	return 0;    /* not safe to look-ahead on the keyboard! */
+	return 0; /* not safe to look-ahead on the keyboard! */
     ch = getc(f);
     if (ch == EOF)
 	return 1;
@@ -374,14 +403,15 @@ FILE *f;
 
 /* Check if at end of line (or end of entire file). */
 
-int P_eoln(f)
-FILE *f;
+int
+P_eoln(f)
+    FILE *f;
 {
     register int ch;
 
     ch = getc(f);
     if (ch == EOF)
-        return 1;
+	return 1;
     ungetc(ch, f);
     return (ch == '\n');
 }
@@ -389,14 +419,16 @@ FILE *f;
 
 /* Read a packed array of characters from a file. */
 
-void P_readpaoc(f, s, len)
-FILE *f;
-char *s;
-int len;
+void
+P_readpaoc(f, s, len)
+    FILE *f;
+    char *s;
+    int len;
 {
     int ch;
 
-    for (;;) {
+    for (;;)
+    {
 	if (len <= 0)
 	    return;
 	ch = getc(f);
@@ -411,18 +443,21 @@ int len;
 	ungetc(ch, f);
 }
 
-void P_readlnpaoc(f, s, len)
-FILE *f;
-char *s;
-int len;
+void
+P_readlnpaoc(f, s, len)
+    FILE *f;
+    char *s;
+    int len;
 {
     int ch;
 
-    for (;;) {
+    for (;;)
+    {
 	ch = getc(f);
 	if (ch == EOF || ch == '\n')
 	    break;
-	if (len > 0) {
+	if (len > 0)
+	{
 	    *s++ = ch;
 	    --len;
 	}
@@ -434,30 +469,32 @@ int len;
 
 /* Compute maximum legal "seek" index in file (0-based). */
 
-long P_maxpos(f)
-FILE *f;
+long
+P_maxpos(f)
+    FILE *f;
 {
     long savepos = ftell(f);
     long val;
 
     if (fseek(f, 0L, SEEK_END))
-        return -1;
+	return -1;
     val = ftell(f);
     if (fseek(f, savepos, SEEK_SET))
-        return -1;
+	return -1;
     return val;
 }
 
 
 /* Use packed array of char for a file name. */
 
-char *P_trimname(fn, len)
-register char *fn;
-register int len;
+char *
+P_trimname(fn, len)
+    register char *fn;
+    register int len;
 {
     static char fnbuf[256];
     register char *cp = fnbuf;
-    
+
     while (--len >= 0 && *fn && !isspace(*fn))
 	*cp++ = *fn++;
     *cp = 0;
@@ -465,22 +502,20 @@ register int len;
 }
 
 
-
-
 /* Pascal's "memavail" doesn't make much sense in Unix with virtual memory.
    We fix memory size as 10Meg as a reasonable compromise. */
 
-long memavail()
+long
+memavail()
 {
-    return 10000000;            /* worry about this later! */
+    return 10000000; /* worry about this later! */
 }
 
-long maxavail()
+long
+maxavail()
 {
     return memavail();
 }
-
-
 
 
 /* Sets are stored as an array of longs.  S[0] is the size of the set;
@@ -492,13 +527,15 @@ long maxavail()
 
 /* (Sets with 32 or fewer elements are normally stored as plain longs.) */
 
-long *P_setunion(d, s1, s2)         /* d := s1 + s2 */
+long *
+P_setunion(d, s1, s2) /* d := s1 + s2 */
 register long *d, *s1, *s2;
 {
     long *dbase = d++;
     register int sz1 = *s1++, sz2 = *s2++;
-    while (sz1 > 0 && sz2 > 0) {
-        *d++ = *s1++ | *s2++;
+    while (sz1 > 0 && sz2 > 0)
+    {
+	*d++ = *s1++ | *s2++;
 	sz1--, sz2--;
     }
     while (--sz1 >= 0)
@@ -510,69 +547,79 @@ register long *d, *s1, *s2;
 }
 
 
-long *P_setint(d, s1, s2)           /* d := s1 * s2 */
+long *
+P_setint(d, s1, s2) /* d := s1 * s2 */
 register long *d, *s1, *s2;
 {
     long *dbase = d++;
     register int sz1 = *s1++, sz2 = *s2++;
     while (--sz1 >= 0 && --sz2 >= 0)
-        *d++ = *s1++ & *s2++;
-    while (--d > dbase && !*d) ;
+	*d++ = *s1++ & *s2++;
+    while (--d > dbase && !*d)
+	;
     *dbase = d - dbase;
     return dbase;
 }
 
 
-long *P_setdiff(d, s1, s2)          /* d := s1 - s2 */
+long *
+P_setdiff(d, s1, s2) /* d := s1 - s2 */
 register long *d, *s1, *s2;
 {
     long *dbase = d++;
     register int sz1 = *s1++, sz2 = *s2++;
     while (--sz1 >= 0 && --sz2 >= 0)
-        *d++ = *s1++ & ~*s2++;
-    if (sz1 >= 0) {
-        while (sz1-- >= 0)
-            *d++ = *s1++;
+	*d++ = *s1++ & ~*s2++;
+    if (sz1 >= 0)
+    {
+	while (sz1-- >= 0)
+	    *d++ = *s1++;
     }
-    while (--d > dbase && !*d) ;
+    while (--d > dbase && !*d)
+	;
     *dbase = d - dbase;
     return dbase;
 }
 
 
-long *P_setxor(d, s1, s2)         /* d := s1 / s2 */
+long *
+P_setxor(d, s1, s2) /* d := s1 / s2 */
 register long *d, *s1, *s2;
 {
     long *dbase = d++;
     register int sz1 = *s1++, sz2 = *s2++;
-    while (sz1 > 0 && sz2 > 0) {
-        *d++ = *s1++ ^ *s2++;
+    while (sz1 > 0 && sz2 > 0)
+    {
+	*d++ = *s1++ ^ *s2++;
 	sz1--, sz2--;
     }
     while (--sz1 >= 0)
 	*d++ = *s1++;
     while (--sz2 >= 0)
 	*d++ = *s2++;
-    while (--d > dbase && !*d) ;
+    while (--d > dbase && !*d)
+	;
     *dbase = d - dbase;
     return dbase;
 }
 
 
-int P_inset(val, s)                 /* val IN s */
+int
+P_inset(val, s) /* val IN s */
 register unsigned val;
 register long *s;
 {
     register int bit;
     bit = val % SETBITS;
     val /= SETBITS;
-    if (val < *s++ && ((1<<bit) & s[val]))
+    if (val < *s++ && ((1 << bit) & s[val]))
 	return 1;
     return 0;
 }
 
 
-long *P_addset(s, val)              /* s := s + [val] */
+long *
+P_addset(s, val) /* s := s + [val] */
 register long *s;
 register unsigned val;
 {
@@ -581,19 +628,22 @@ register unsigned val;
     bit = val % SETBITS;
     val /= SETBITS;
     size = *s;
-    if (++val > size) {
-        s += size;
-        while (val > size)
-            *++s = 0, size++;
-        *sbase = size;
-    } else
-        s += val;
-    *s |= 1<<bit;
+    if (++val > size)
+    {
+	s += size;
+	while (val > size)
+	    *++s = 0, size++;
+	*sbase = size;
+    }
+    else
+	s += val;
+    *s |= 1 << bit;
     return sbase;
 }
 
 
-long *P_addsetr(s, v1, v2)              /* s := s + [v1..v2] */
+long *
+P_addsetr(s, v1, v2) /* s := s + [v1..v2] */
 register long *s;
 register unsigned v1, v2;
 {
@@ -607,34 +657,40 @@ register unsigned v1, v2;
     v2 /= SETBITS;
     size = *s;
     v1++;
-    if (++v2 > size) {
-        while (v2 > size)
-            s[++size] = 0;
-        s[v2] = 0;
-        *s = v2;
+    if (++v2 > size)
+    {
+	while (v2 > size)
+	    s[++size] = 0;
+	s[v2] = 0;
+	*s = v2;
     }
     s += v1;
-    if (v1 == v2) {
-        *s |= (~((-2)<<(b2-b1))) << b1;
-    } else {
-        *s++ |= (-1) << b1;
-        while (++v1 < v2)
-            *s++ = -1;
-        *s |= ~((-2) << b2);
+    if (v1 == v2)
+    {
+	*s |= (~((-2) << (b2 - b1))) << b1;
+    }
+    else
+    {
+	*s++ |= (-1) << b1;
+	while (++v1 < v2)
+	    *s++ = -1;
+	*s |= ~((-2) << b2);
     }
     return sbase;
 }
 
 
-long *P_remset(s, val)              /* s := s - [val] */
+long *
+P_remset(s, val) /* s := s - [val] */
 register long *s;
 register unsigned val;
 {
     register int bit;
     bit = val % SETBITS;
     val /= SETBITS;
-    if (++val <= *s) {
-	if (!(s[val] &= ~(1<<bit)))
+    if (++val <= *s)
+    {
+	if (!(s[val] &= ~(1 << bit)))
 	    while (*s && !s[*s])
 		(*s)--;
     }
@@ -642,35 +698,40 @@ register unsigned val;
 }
 
 
-int P_setequal(s1, s2)              /* s1 = s2 */
+int
+P_setequal(s1, s2) /* s1 = s2 */
 register long *s1, *s2;
 {
     register int size = *s1++;
     if (*s2++ != size)
-        return 0;
-    while (--size >= 0) {
-        if (*s1++ != *s2++)
-            return 0;
+	return 0;
+    while (--size >= 0)
+    {
+	if (*s1++ != *s2++)
+	    return 0;
     }
     return 1;
 }
 
 
-int P_subset(s1, s2)                /* s1 <= s2 */
+int
+P_subset(s1, s2) /* s1 <= s2 */
 register long *s1, *s2;
 {
     register int sz1 = *s1++, sz2 = *s2++;
     if (sz1 > sz2)
-        return 0;
-    while (--sz1 >= 0) {
-        if (*s1++ & ~*s2++)
-            return 0;
+	return 0;
+    while (--sz1 >= 0)
+    {
+	if (*s1++ & ~*s2++)
+	    return 0;
     }
     return 1;
 }
 
 
-long *P_setcpy(d, s)                /* d := s */
+long *
+P_setcpy(d, s) /* d := s */
 register long *d, *s;
 {
     register long *save_d = d;
@@ -680,7 +741,7 @@ register long *d, *s;
 #else
     register int i = *s + 1;
     while (--i >= 0)
-        *d++ = *s++;
+	*d++ = *s++;
 #endif
     return save_d;
 }
@@ -689,57 +750,64 @@ register long *d, *s;
 /* s is a "smallset", i.e., a 32-bit or less set stored
    directly in a long. */
 
-long *P_expset(d, s)                /* d := s */
+long *
+P_expset(d, s) /* d := s */
 register long *d;
 register long s;
 {
-    if (s) {
+    if (s)
+    {
 	d[1] = s;
 	*d = 1;
-    } else
-        *d = 0;
+    }
+    else
+	*d = 0;
     return d;
 }
 
 
-long P_packset(s)                   /* convert s to a small-set */
+long
+P_packset(s) /* convert s to a small-set */
 register long *s;
 {
     if (*s++)
-        return *s;
+	return *s;
     else
-        return 0;
+	return 0;
 }
-
-
-
 
 
 /* Oregon Software Pascal extensions, courtesy of William Bader */
 
-int P_getcmdline(l, h, line)
-int l, h;
-char *line;
+int
+P_getcmdline(l, h, line)
+    int l, h;
+    char *line;
 {
     int i, len;
     char *s;
-    
+
     h = h - l + 1;
     len = 0;
-    for(i = 1; i < P_argc; i++) {
+    for (i = 1; i < P_argc; i++)
+    {
 	s = P_argv[i];
-	while (*s) {
-	    if (len >= h) return len;
+	while (*s)
+	{
+	    if (len >= h)
+		return len;
 	    line[len++] = *s++;
 	}
-	if (len >= h) return len;
+	if (len >= h)
+	    return len;
 	line[len++] = ' ';
     }
     return len;
 }
 
-void TimeStamp(Day, Month, Year, Hour, Min, Sec)
-int *Day, *Month, *Year, *Hour, *Min, *Sec;
+void
+TimeStamp(Day, Month, Year, Hour, Min, Sec)
+    int *Day, *Month, *Year, *Hour, *Min, *Sec;
 {
 #ifndef NO_TIME
     struct tm *tm;
@@ -748,10 +816,10 @@ int *Day, *Month, *Year, *Hour, *Min, *Sec;
     time(&clock);
     tm = localtime(&clock);
     *Day = tm->tm_mday;
-    *Month = tm->tm_mon + 1;		/* Jan = 0 */
+    *Month = tm->tm_mon + 1; /* Jan = 0 */
     *Year = tm->tm_year;
     if (*Year < 1900)
-	*Year += 1900;     /* year since 1900 */
+	*Year += 1900; /* year since 1900 */
     *Hour = tm->tm_hour;
     *Min = tm->tm_min;
     *Sec = tm->tm_sec;
@@ -759,13 +827,12 @@ int *Day, *Month, *Year, *Hour, *Min, *Sec;
 }
 
 
-
-
 /* SUN Berkeley Pascal extensions */
 
-void P_sun_argv(s, len, n)
-register char *s;
-register int len, n;
+void
+P_sun_argv(s, len, n)
+    register char *s;
+    register int len, n;
 {
     register char *cp;
 
@@ -780,137 +847,147 @@ register int len, n;
 }
 
 
-
-
-int _OutMem()
+int
+_OutMem()
 {
     return _Escape(-2);
 }
 
-int _CaseCheck()
+int
+_CaseCheck()
 {
     return _Escape(-9);
 }
 
-int _NilCheck()
+int
+_NilCheck()
 {
     return _Escape(-3);
 }
 
 
-
-
-
 /* The following is suitable for the HP Pascal operating system.
    It might want to be revised when emulating another system. */
 
-char *_ShowEscape(buf, code, ior, prefix)
-char *buf, *prefix;
-int code, ior;
+char *
+_ShowEscape(buf, code, ior, prefix)
+    char *buf, *prefix;
+    int code, ior;
 {
     char *bufp;
 
-    if (prefix && *prefix) {
-        strcpy(buf, prefix);
+    if (prefix && *prefix)
+    {
+	strcpy(buf, prefix);
 	strcat(buf, ": ");
-        bufp = buf + strlen(buf);
-    } else {
-        bufp = buf;
+	bufp = buf + strlen(buf);
     }
-    if (code == -10) {
-        sprintf(bufp, "Pascal system I/O error %d", ior);
-        switch (ior) {
-            case 3:
-                strcat(buf, " (illegal I/O request)");
-                break;
-            case 7:
-                strcat(buf, " (bad file name)");
-                break;
-            case FileNotFound:   /*10*/
-                strcat(buf, " (file not found)");
-                break;
-            case FileNotOpen:    /*13*/
-                strcat(buf, " (file not open)");
-                break;
-            case BadInputFormat: /*14*/
-                strcat(buf, " (bad input format)");
-                break;
-            case 24:
-                strcat(buf, " (not open for reading)");
-                break;
-            case 25:
-                strcat(buf, " (not open for writing)");
-                break;
-            case 26:
-                strcat(buf, " (not open for direct access)");
-                break;
-            case 28:
-                strcat(buf, " (string subscript out of range)");
-                break;
-            case EndOfFile:      /*30*/
-                strcat(buf, " (end-of-file)");
-                break;
-            case FileWriteError: /*38*/
+    else
+    {
+	bufp = buf;
+    }
+    if (code == -10)
+    {
+	sprintf(bufp, "Pascal system I/O error %d", ior);
+	switch (ior)
+	{
+	    case 3:
+		strcat(buf, " (illegal I/O request)");
+		break;
+	    case 7:
+		strcat(buf, " (bad file name)");
+		break;
+	    case FileNotFound: /*10*/
+		strcat(buf, " (file not found)");
+		break;
+	    case FileNotOpen: /*13*/
+		strcat(buf, " (file not open)");
+		break;
+	    case BadInputFormat: /*14*/
+		strcat(buf, " (bad input format)");
+		break;
+	    case 24:
+		strcat(buf, " (not open for reading)");
+		break;
+	    case 25:
+		strcat(buf, " (not open for writing)");
+		break;
+	    case 26:
+		strcat(buf, " (not open for direct access)");
+		break;
+	    case 28:
+		strcat(buf, " (string subscript out of range)");
+		break;
+	    case EndOfFile: /*30*/
+		strcat(buf, " (end-of-file)");
+		break;
+	    case FileWriteError: /*38*/
 		strcat(buf, " (file write error)");
 		break;
-        }
-    } else {
-        sprintf(bufp, "Pascal system error %d", code);
-        switch (code) {
-            case -2:
-                strcat(buf, " (out of memory)");
-                break;
-            case -3:
-                strcat(buf, " (reference to NIL pointer)");
-                break;
-            case -4:
-                strcat(buf, " (integer overflow)");
-                break;
-            case -5:
-                strcat(buf, " (divide by zero)");
-                break;
-            case -6:
-                strcat(buf, " (real math overflow)");
-                break;
-            case -8:
-                strcat(buf, " (value range error)");
-                break;
-            case -9:
-                strcat(buf, " (CASE value range error)");
-                break;
-            case -12:
-                strcat(buf, " (bus error)");
-                break;
-            case -20:
-                strcat(buf, " (stopped by user)");
-                break;
-        }
+	}
+    }
+    else
+    {
+	sprintf(bufp, "Pascal system error %d", code);
+	switch (code)
+	{
+	    case -2:
+		strcat(buf, " (out of memory)");
+		break;
+	    case -3:
+		strcat(buf, " (reference to NIL pointer)");
+		break;
+	    case -4:
+		strcat(buf, " (integer overflow)");
+		break;
+	    case -5:
+		strcat(buf, " (divide by zero)");
+		break;
+	    case -6:
+		strcat(buf, " (real math overflow)");
+		break;
+	    case -8:
+		strcat(buf, " (value range error)");
+		break;
+	    case -9:
+		strcat(buf, " (CASE value range error)");
+		break;
+	    case -12:
+		strcat(buf, " (bus error)");
+		break;
+	    case -20:
+		strcat(buf, " (stopped by user)");
+		break;
+	}
     }
     return buf;
 }
 
 
-int _Escape(code)
-int code;
+int
+_Escape(code)
+    int code;
 {
     char buf[100];
 
     P_escapecode = code;
-    if (__top_jb) {
+    if (__top_jb)
+    {
 	__p2c_jmp_buf *jb = __top_jb;
 	__top_jb = jb->next;
 	longjmp(jb->jbuf, 1);
     }
     if (code == 0)
-        exit(0);
+	exit(0);
     if (code == -1)
-        exit(1);
+	exit(1);
     fprintf(stderr, "%s\n", _ShowEscape(buf, P_escapecode, P_ioresult, ""));
     exit(1);
 }
 
-int _EscIO(code)
-int code;
+int
+_EscIO(code)
+    int code;
 {
     P_ioresult = code;
     return _Escape(-10);
@@ -924,19 +1001,22 @@ int code;
 #endif
 
 
-char *GetChipmunkPath(ev, deft)
-char *ev, *deft;
+char *
+GetChipmunkPath(ev, deft)
+    char *ev, *deft;
 {
     char *s;
 
-    if ((s= getenv(ev)) != (char *) NULL)
-        return(s);
-    else return(deft);
+    if ((s = getenv(ev)) != (char *)NULL)
+	return (s);
+    else
+	return (deft);
 }
 
 /* Sleep for the given number of microseconds.  Returns 0 if ok, else -1. */
-int microsleep(usec)
-long usec;
+int
+microsleep(usec)
+    long usec;
 {
     struct timeval delay;
 
@@ -946,10 +1026,4 @@ long usec;
 }
 
 
-
-
-
 /* End. */
-
-
-

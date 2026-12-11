@@ -3,20 +3,17 @@
 #define GENERAL_3_H
 
 
-
 #ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
 #endif
 
 
-
 #ifdef GENERAL_3_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
-extern char *ioerror_message (char *P_Result, long ioerror);
-
+extern char *ioerror_message(char *P_Result, long ioerror);
 
 
 #undef vextern
@@ -24,4 +21,3 @@ extern char *ioerror_message (char *P_Result, long ioerror);
 #endif /*GENERAL_3_H*/
 
 /* End. */
-

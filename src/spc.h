@@ -3,8 +3,6 @@
 #define LOGSPC_H
 
 
-
-
 #ifndef LOGDEF_H
 #include "def.h"
 #endif
@@ -39,17 +37,13 @@
 
 
 #ifdef LOGSPC_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
-
-
-
-
-extern void Log_logspc_proc (log_action *act);
+extern void Log_logspc_proc(log_action *act);
 
 
 #undef vextern

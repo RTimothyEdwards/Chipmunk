@@ -3,21 +3,17 @@
 #define STRINGS_H
 
 
-
 #ifdef STRINGS_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
-
 
 
 /********************************************************************/
 
 
-
 #define pstr_EmptyString ""
-
 
 
 /*A constant empty string*/
@@ -33,7 +29,8 @@ typedef char pstr_StrBuf[];
 
 typedef char *pstr_StrAdr[];
 
-typedef struct pstr_Buffer {
+typedef struct pstr_Buffer
+{
     char *bufp;
     long bufsiz, buflen;
     char **adrp;
@@ -41,21 +38,19 @@ typedef struct pstr_Buffer {
 } pstr_Buffer;
 
 
-
-extern void pstr_NewPAC (char **bufp, long siz);
-extern void pstr_NewBuffer (pstr_Buffer *buf, long bsiz, long adsiz);
-extern void pstr_ClearBuffer (pstr_Buffer *buf);
-extern char *pstr_StringAt (pstr_Buffer *buf, long index);
-extern boolean pstr_StringAtPut (pstr_Buffer *buf, long index, char *st);
-extern void pstr_StringDelete (pstr_Buffer *buf, long index);
-extern void pstr_CopyBuffer (pstr_Buffer *src, pstr_Buffer *dest);
-extern long pstr_LookUp (pstr_Buffer buf, char *name);
-extern boolean pstr_GetValue (pstr_Buffer buf, char *name, char **value);
-extern boolean pstr_PutValue (pstr_Buffer *buf, char *name, char *value);
-extern void pstr_SortBuffer (pstr_Buffer *buf, long recsize, long max,
-				_PROCEDURE proc);
-extern void pstr_NullSwapProc (long i, long j);
-
+extern void pstr_NewPAC(char **bufp, long siz);
+extern void pstr_NewBuffer(pstr_Buffer *buf, long bsiz, long adsiz);
+extern void pstr_ClearBuffer(pstr_Buffer *buf);
+extern char *pstr_StringAt(pstr_Buffer *buf, long index);
+extern boolean pstr_StringAtPut(pstr_Buffer *buf, long index, char *st);
+extern void pstr_StringDelete(pstr_Buffer *buf, long index);
+extern void pstr_CopyBuffer(pstr_Buffer *src, pstr_Buffer *dest);
+extern long pstr_LookUp(pstr_Buffer buf, char *name);
+extern boolean pstr_GetValue(pstr_Buffer buf, char *name, char **value);
+extern boolean pstr_PutValue(pstr_Buffer *buf, char *name, char *value);
+extern void pstr_SortBuffer(pstr_Buffer *buf, long recsize, long max,
+			    _PROCEDURE proc);
+extern void pstr_NullSwapProc(long i, long j);
 
 
 #undef vextern
@@ -63,4 +58,3 @@ extern void pstr_NullSwapProc (long i, long j);
 #endif /*STRINGS_H*/
 
 /* End. */
-

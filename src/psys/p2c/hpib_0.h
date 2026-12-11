@@ -3,7 +3,6 @@
 #define HPIB_0_H
 
 
-
 /* by      Tim Mikkelsen */
 /*           date    07/17/81 */
 /*           update  09/17/81 */
@@ -17,16 +16,14 @@
 #endif
 
 
-
 #ifdef HPIB_0_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
-extern void set_hpib (int select_code, int line);
-extern void clear_hpib (int select_code, int line);
-extern boolean hpib_line (int select_code, int line);
-
+extern void set_hpib(int select_code, int line);
+extern void clear_hpib(int select_code, int line);
+extern boolean hpib_line(int select_code, int line);
 
 
 #undef vextern
@@ -34,4 +31,3 @@ extern boolean hpib_line (int select_code, int line);
 #endif /*HPIB_0_H*/
 
 /* End. */
-

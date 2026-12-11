@@ -35,7 +35,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 */
 
 
-
 #include <p2c/p2c.h>
 
 
@@ -43,30 +42,16 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "dig.h"
 
 
-const log_16_viarr log_16_vi = {
-  0, 1, 3
-};
+const log_16_viarr log_16_vi = { 0, 1, 3 };
 
-const log_16_ivarr log_16_iv = {
-  log_none, log_zero, log_one, log_one
-};
+const log_16_ivarr log_16_iv = { log_none, log_zero, log_one, log_one };
 
-const log_16_vbarr log_16_vb = {
-  false, false, true
-};
+const log_16_vbarr log_16_vb = { false, false, true };
 
-const log_16_bvarr log_16_bv = {
-  log_zero, log_one
-};
-
-
+const log_16_bvarr log_16_bv = { log_zero, log_one };
 
 
 /* All the real stuff is in LOGSIM and LOGSIMA */
-
-
-
-
 
 
 /* End. */

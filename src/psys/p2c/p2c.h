@@ -22,9 +22,10 @@
 #include <assert.h>
 
 #define HAS_STDLIB
-#define __CAT__(a,b)a##b
+#define __CAT__(a, b) a##b
 
-typedef struct __p2c_jmp_buf {
+typedef struct __p2c_jmp_buf
+{
     struct __p2c_jmp_buf *next;
     jmp_buf jbuf;
 } __p2c_jmp_buf;
@@ -35,106 +36,134 @@ typedef struct __p2c_jmp_buf {
    but a typical implementation of longjmp will get it right anyway. */
 
 #ifndef FAKE_TRY
-# define TRY(x)         do { __p2c_jmp_buf __try_jb;  \
-			     __try_jb.next = __top_jb;  \
-			     if (!setjmp((__top_jb = &__try_jb)->jbuf)) {
-# define RECOVER(x)	__top_jb = __try_jb.next; } else {
-# define RECOVER2(x,L)  __top_jb = __try_jb.next; } else {  \
-			     if (0) { L: __top_jb = __try_jb.next; }
-# define ENDTRY(x)      } } while (0) 
+#define TRY(x)                                     \
+    do                                             \
+    {                                              \
+	__p2c_jmp_buf __try_jb;                    \
+	__try_jb.next = __top_jb;                  \
+	if (!setjmp((__top_jb = &__try_jb)->jbuf)) \
+	{
+#define RECOVER(x)            \
+    __top_jb = __try_jb.next; \
+    }                         \
+    else                      \
+    {
+#define RECOVER2(x, L)                \
+    __top_jb = __try_jb.next;         \
+    }                                 \
+    else                              \
+    {                                 \
+	if (0)                        \
+	{                             \
+	L:                            \
+	    __top_jb = __try_jb.next; \
+	}
+#define ENDTRY(x) \
+    }             \
+    }             \
+    while (0)
 #else
-# define TRY(x)         if (1) {
-# define RECOVER(x)     } else do {
-# define RECOVER2(x,L)  } else do { L: ;
-# define ENDTRY(x)      } while (0)
+#define TRY(x) \
+    if (1)     \
+    {
+#define RECOVER(x) \
+    }              \
+    else do        \
+    {
+#define RECOVER2(x, L) \
+    }                  \
+    else do            \
+    {                  \
+    L:;
+#define ENDTRY(x) \
+    }             \
+    while (0)
 #endif
-
-
-
 
 
 /* The following definitions work only on twos-complement machines */
 #ifndef SHORT_MAX
-# define SHORT_MAX  ((short)(((unsigned short) -1) >> 1))
-# define SHORT_MIN  (~SHORT_MAX)
+#define SHORT_MAX ((short)(((unsigned short)-1) >> 1))
+#define SHORT_MIN (~SHORT_MAX)
 #endif
 
 #ifndef INT_MAX
-# define INT_MAX    ((int)(((unsigned int) -1) >> 1))
-# define INT_MIN    (~INT_MAX)
+#define INT_MAX ((int)(((unsigned int)-1) >> 1))
+#define INT_MIN (~INT_MAX)
 #endif
 
 #ifndef LONG_MAX
-# define LONG_MAX   ((long)(((unsigned long) -1) >> 1))
-# define LONG_MIN   (~LONG_MAX)
+#define LONG_MAX ((long)(((unsigned long)-1) >> 1))
+#define LONG_MIN (~LONG_MAX)
 #endif
 
 #ifndef SEEK_SET
-# define SEEK_SET   0
-# define SEEK_CUR   1
-# define SEEK_END   2
+#define SEEK_SET 0
+#define SEEK_CUR 1
+#define SEEK_END 2
 #endif
 
 #ifndef EXIT_SUCCESS
-# define EXIT_SUCCESS  0
-# define EXIT_FAILURE  1
+#define EXIT_SUCCESS 0
+#define EXIT_FAILURE 1
 #endif
 
 
-#define SETBITS  32
+#define SETBITS 32
 
 
-typedef signed   char schar;
+typedef signed char schar;
 typedef unsigned char uchar;
 typedef unsigned char boolean;
 
 #ifndef true
-# define true    1
-# define false   0
+#define true 1
+#define false 0
 #endif
 
 
-typedef struct {
+typedef struct
+{
     void *proc, *link;
 } _PROCEDURE;
 
 #ifndef _FNSIZE
-# define _FNSIZE  120
+#define _FNSIZE 120
 #endif
 
 
-extern void    PASCAL_MAIN  (int, char **);
-extern char    **P_argv;
-extern int     P_argc;
-extern short   P_escapecode;
-extern int     P_ioresult;
+extern void PASCAL_MAIN(int, char **);
+extern char **P_argv;
+extern int P_argc;
+extern short P_escapecode;
+extern int P_ioresult;
 extern __p2c_jmp_buf *__top_jb;
-extern int     bigendian;
+extern int bigendian;
 
-#ifdef P2C_H_PROTO   /* if you have Ansi C but non-prototyped header files */
-extern char    *strcat      (char *, const char *);
-extern char    *strchr      (const char *, int);
-extern int      strcmp      (const char *, const char *);
-extern char    *strcpy      (char *, const char *);
-extern size_t   strlen      (const char *);
-extern char    *strncat     (char *, const char *, size_t);
-extern int      strncmp     (const char *, const char *, size_t);
-extern char    *strncpy     (char *, const char *, size_t);
-extern char    *strrchr     (const char *, int);
+#ifdef P2C_H_PROTO /* if you have Ansi C but non-prototyped header files */
+extern char *strcat(char *, const char *);
+extern char *strchr(const char *, int);
+extern int strcmp(const char *, const char *);
+extern char *strcpy(char *, const char *);
+extern size_t strlen(const char *);
+extern char *strncat(char *, const char *, size_t);
+extern int strncmp(const char *, const char *, size_t);
+extern char *strncpy(char *, const char *, size_t);
+extern char *strrchr(const char *, int);
 
-extern void *   memchr      (const void *, int, size_t);
-extern void *   memmove     (void *, const void *, size_t);
-extern void *   memset      (void *, int, size_t);
+extern void *memchr(const void *, int, size_t);
+extern void *memmove(void *, const void *, size_t);
+extern void *memset(void *, int, size_t);
 #ifndef memcpy
-extern void *   memcpy      (void *, const void *, size_t);
-extern int      memcmp      (const void *, const void *, size_t);
+extern void *memcpy(void *, const void *, size_t);
+extern int memcmp(const void *, const void *, size_t);
 #endif
 
-extern int      atoi        (const char *);
-extern double   atof        (const char *);
-extern long     atol        (const char *);
-extern double   strtod      (const char *, char **);
-extern long     strtol      (const char *, char **, int);
+extern int atoi(const char *);
+extern double atof(const char *);
+extern long atol(const char *);
+extern double strtod(const char *, char **);
+extern long strtol(const char *, char **, int);
 #endif /*P2C_H_PROTO*/
 
 /* p2c-generated code relies heavily on overlapping string copies such as
@@ -143,121 +172,127 @@ extern long     strtol      (const char *, char **, int);
    corrupt the result.  Route strcpy/strcat through memmove so that
    overlapping copies are safe. */
 #include <string.h>
-static inline char *p2c_strcpy_ovl(char *d, const char *s)
+static inline char *
+p2c_strcpy_ovl(char *d, const char *s)
 {
     return (char *)memmove(d, s, strlen(s) + 1);
 }
-static inline char *p2c_strcat_ovl(char *d, const char *s)
+static inline char *
+p2c_strcat_ovl(char *d, const char *s)
 {
     memmove(d + strlen(d), s, strlen(s) + 1);
     return d;
 }
 #undef strcpy
 #undef strcat
-#define strcpy(d, s)  p2c_strcpy_ovl((d), (s))
-#define strcat(d, s)  p2c_strcat_ovl((d), (s))
+#define strcpy(d, s) p2c_strcpy_ovl((d), (s))
+#define strcat(d, s) p2c_strcat_ovl((d), (s))
 
 #ifndef HAS_STDLIB
-extern void *   malloc      (size_t);
-extern void     free        (void *);
+extern void *malloc(size_t);
+extern void free(void *);
 #endif
 
-extern int      _OutMem     (void);
-extern int      _CaseCheck  (void);
-extern int      _NilCheck   (void);
-extern char   *_ShowEscape  (char *, int, int, char *);
-extern int	_Escape     (int);
-extern int	_EscIO      (int);
+extern int _OutMem(void);
+extern int _CaseCheck(void);
+extern int _NilCheck(void);
+extern char *_ShowEscape(char *, int, int, char *);
+extern int _Escape(int);
+extern int _EscIO(int);
 
-extern int      microsleep   (long);
-extern long     ipow        (long, long);
-extern char    *strsub      (char *, char *, int, int);
-extern char    *strltrim    (char *);
-extern char    *strrtrim    (char *);
-extern char    *strrpt      (char *, char *, int);
-extern char    *strpad      (char *, char *, int, int);
-extern int      strpos2     (char *, char *, int);
-extern long     memavail    (void);
-extern int      P_peek      (FILE *);
-extern int      P_eof       (FILE *);
-extern int      P_eoln      (FILE *);
-extern void     P_readpaoc  (FILE *, char *, int);
-extern void     P_readlnpaoc (FILE *, char *, int);
-extern long     P_maxpos    (FILE *);
-extern char    *P_trimname  (char *, int);
-extern long    *P_setunion  (long *, long *, long *);
-extern long    *P_setint    (long *, long *, long *);
-extern long    *P_setdiff   (long *, long *, long *);
-extern long    *P_setxor    (long *, long *, long *);
-extern int      P_inset     (unsigned, long *);
-extern int      P_setequal  (long *, long *);
-extern int      P_subset    (long *, long *);
-extern long    *P_addset    (long *, unsigned);
-extern long    *P_addsetr   (long *, unsigned, unsigned);
-extern long    *P_remset    (long *, unsigned);
-extern long    *P_setcpy    (long *, long *);
-extern long    *P_expset    (long *, long);
-extern long     P_packset   (long *);
-extern int      P_getcmdline (int l, int h, char *line);
-extern void     TimeStamp   (int *Day, int *Month, int *Year,
-				 int *Hour, int *Min, int *Sec);
-extern void	P_sun_argv  (char *, int, int);
-extern int      strcicmp    (char *, char *);
-extern void     strmove     (int, char *, int, char *, int);
-
+extern int microsleep(long);
+extern long ipow(long, long);
+extern char *strsub(char *, char *, int, int);
+extern char *strltrim(char *);
+extern char *strrtrim(char *);
+extern char *strrpt(char *, char *, int);
+extern char *strpad(char *, char *, int, int);
+extern int strpos2(char *, char *, int);
+extern long memavail(void);
+extern int P_peek(FILE *);
+extern int P_eof(FILE *);
+extern int P_eoln(FILE *);
+extern void P_readpaoc(FILE *, char *, int);
+extern void P_readlnpaoc(FILE *, char *, int);
+extern long P_maxpos(FILE *);
+extern char *P_trimname(char *, int);
+extern long *P_setunion(long *, long *, long *);
+extern long *P_setint(long *, long *, long *);
+extern long *P_setdiff(long *, long *, long *);
+extern long *P_setxor(long *, long *, long *);
+extern int P_inset(unsigned, long *);
+extern int P_setequal(long *, long *);
+extern int P_subset(long *, long *);
+extern long *P_addset(long *, unsigned);
+extern long *P_addsetr(long *, unsigned, unsigned);
+extern long *P_remset(long *, unsigned);
+extern long *P_setcpy(long *, long *);
+extern long *P_expset(long *, long);
+extern long P_packset(long *);
+extern int P_getcmdline(int l, int h, char *line);
+extern void TimeStamp(int *Day, int *Month, int *Year, int *Hour, int *Min,
+		      int *Sec);
+extern void P_sun_argv(char *, int, int);
+extern int strcicmp(char *, char *);
+extern void strmove(int, char *, int, char *, int);
 
 
 /* I/O error handling */
-#define _CHKIO(cond,ior,val,def)  ((cond) ? P_ioresult=0,(val)  \
-					  : P_ioresult=(ior),(def))
-#define _SETIO(cond,ior)          (P_ioresult = (cond) ? 0 : (ior))
+#define _CHKIO(cond, ior, val, def) \
+    ((cond) ? P_ioresult = 0, (val) : P_ioresult = (ior), (def))
+#define _SETIO(cond, ior) (P_ioresult = (cond) ? 0 : (ior))
 
 /* Following defines are suitable for the HP Pascal operating system */
-#define FileNotFound     10
-#define FileNotOpen      13
-#define FileWriteError   38
-#define BadInputFormat   14
-#define EndOfFile        30
+#define FileNotFound 10
+#define FileNotOpen 13
+#define FileWriteError 38
+#define BadInputFormat 14
+#define EndOfFile 30
 
 /* File buffers */
-#define FILEBUF(f,sc,type) sc int __CAT__(f,_BFLAGS);   \
-			   sc type __CAT__(f,_BUFFER)
-#define FILEBUFNC(f,type)  int __CAT__(f,_BFLAGS);   \
-			   type __CAT__(f,_BUFFER)
+#define FILEBUF(f, sc, type)    \
+    sc int __CAT__(f, _BFLAGS); \
+    sc type __CAT__(f, _BUFFER)
+#define FILEBUFNC(f, type)   \
+    int __CAT__(f, _BFLAGS); \
+    type __CAT__(f, _BUFFER)
 
-#define RESETBUF(f,type)   (__CAT__(f,_BFLAGS) = 1)
-#define SETUPBUF(f,type)   (__CAT__(f,_BFLAGS) = 0)
+#define RESETBUF(f, type) (__CAT__(f, _BFLAGS) = 1)
+#define SETUPBUF(f, type) (__CAT__(f, _BFLAGS) = 0)
 
-#define GETFBUF(f,type)    (*((__CAT__(f,_BFLAGS) == 1 &&   \
-			       ((__CAT__(f,_BFLAGS) = 2),   \
-				fread(&__CAT__(f,_BUFFER),  \
-				      sizeof(type),1,(f)))),\
-			      &__CAT__(f,_BUFFER)))
-#define AGETFBUF(f,type)   ((__CAT__(f,_BFLAGS) == 1 &&   \
-			     ((__CAT__(f,_BFLAGS) = 2),   \
-			      fread(__CAT__(f,_BUFFER),  \
-				    sizeof(type),1,(f)))),\
-			    __CAT__(f,_BUFFER))
+#define GETFBUF(f, type)                                      \
+    (*((__CAT__(f, _BFLAGS) == 1 &&                           \
+	((__CAT__(f, _BFLAGS) = 2),                           \
+	 fread(&__CAT__(f, _BUFFER), sizeof(type), 1, (f)))), \
+       &__CAT__(f, _BUFFER)))
+#define AGETFBUF(f, type)                                  \
+    ((__CAT__(f, _BFLAGS) == 1 &&                          \
+      ((__CAT__(f, _BFLAGS) = 2),                          \
+       fread(__CAT__(f, _BUFFER), sizeof(type), 1, (f)))), \
+     __CAT__(f, _BUFFER))
 
-#define PUTFBUF(f,type,v)  (GETFBUF(f,type) = (v))
-#define CPUTFBUF(f,v)      (PUTFBUF(f,char,v))
-#define APUTFBUF(f,type,v) (memcpy(AGETFBUF(f,type), (v),  \
-				   sizeof(__CAT__(f,_BUFFER))))
+#define PUTFBUF(f, type, v) (GETFBUF(f, type) = (v))
+#define CPUTFBUF(f, v) (PUTFBUF(f, char, v))
+#define APUTFBUF(f, type, v) \
+    (memcpy(AGETFBUF(f, type), (v), sizeof(__CAT__(f, _BUFFER))))
 
-#define GET(f,type)        (__CAT__(f,_BFLAGS) == 1 ?   \
-			    fread(&__CAT__(f,_BUFFER),sizeof(type),1,(f)) :  \
-			    (__CAT__(f,_BFLAGS) = 1))
+#define GET(f, type)                                             \
+    (__CAT__(f, _BFLAGS) == 1                                    \
+	     ? fread(&__CAT__(f, _BUFFER), sizeof(type), 1, (f)) \
+	     : (__CAT__(f, _BFLAGS) = 1))
 
-#define PUT(f,type)        (fwrite(&__CAT__(f,_BUFFER),sizeof(type),1,(f)),  \
-			    (__CAT__(f,_BFLAGS) = 0))
-#define CPUT(f)            (PUT(f,char))
+#define PUT(f, type)                                     \
+    (fwrite(&__CAT__(f, _BUFFER), sizeof(type), 1, (f)), \
+     (__CAT__(f, _BFLAGS) = 0))
+#define CPUT(f) (PUT(f, char))
 
-#define BUFEOF(f)	   (__CAT__(f,_BFLAGS) != 2 && P_eof(f))
-#define BUFFPOS(f)	   (ftell(f) - (__CAT__(f,_BFLAGS) == 2))
+#define BUFEOF(f) (__CAT__(f, _BFLAGS) != 2 && P_eof(f))
+#define BUFFPOS(f) (ftell(f) - (__CAT__(f, _BFLAGS) == 2))
 
-typedef struct {
+typedef struct
+{
     FILE *f;
-    FILEBUFNC(f,char);
+    FILEBUFNC(f, char);
     char name[_FNSIZE];
 } _TEXT;
 
@@ -265,58 +300,61 @@ typedef struct {
 // extern Anyptr __MallocTemp__;
 // # define Malloc(n)  ((__MallocTemp__ = malloc((n) ? (n) : 1)) ? __MallocTemp__ : (Anyptr)_OutMem())
 // #define Malloc(n)  malloc(n)
-# define Malloc(n)  (malloc((n > 0) ? (n) : 1) ?: (void *)(long)_OutMem())
-#define FreeR(p)    (free((void *)(p)))    /* used if arg is an rvalue */
-#define Free(p)     (free((void *)(p)), (p)=NULL)
+#define Malloc(n) (malloc((n > 0) ? (n) : 1) ?: (void *)(long)_OutMem())
+#define FreeR(p) (free((void *)(p))) /* used if arg is an rvalue */
+#define Free(p) (free((void *)(p)), (p) = NULL)
 
 /* sign extension */
-#define SEXT(x,n)   ((x) | -(((x) & (1L<<((n)-1))) << 1))
+#define SEXT(x, n) ((x) | -(((x) & (1L << ((n) - 1))) << 1))
 
-/* packed arrays */   /* BEWARE: these are untested! */
-#define P_getbits_UB(a,i,n,L)   ((int)((a)[(i)>>(L)-(n)] >>   \
-				       (((~(i))&((1<<(L)-(n))-1)) << (n)) &  \
-				       (1<<(1<<(n)))-1))
+/* packed arrays */ /* BEWARE: these are untested! */
+#define P_getbits_UB(a, i, n, L)                                \
+    ((int)((a)[(i) >> (L) - (n)] >>                             \
+		   (((~(i)) & ((1 << (L) - (n)) - 1)) << (n)) & \
+	   (1 << (1 << (n))) - 1))
 
-#define P_getbits_SB(a,i,n,L)   ((int)((a)[(i)>>(L)-(n)] <<   \
-				       (16 - ((((~(i))&((1<<(L)-(n))-1))+1) <<\
-					      (n)) >> (16-(1<<(n))))))
+#define P_getbits_SB(a, i, n, L)                                        \
+    ((int)((a)[(i) >> (L) - (n)]                                        \
+	   << (16 - ((((~(i)) & ((1 << (L) - (n)) - 1)) + 1) << (n)) >> \
+	       (16 - (1 << (n))))))
 
-#define P_putbits_UB(a,i,x,n,L) ((a)[(i)>>(L)-(n)] |=   \
-				 (x) << (((~(i))&((1<<(L)-(n))-1)) << (n)))
+#define P_putbits_UB(a, i, x, n, L) \
+    ((a)[(i) >> (L) - (n)] |= (x) << (((~(i)) & ((1 << (L) - (n)) - 1)) << (n)))
 
-#define P_putbits_SB(a,i,x,n,L) ((a)[(i)>>(L)-(n)] |=   \
-				 ((x) & (1<<(1<<(n)))-1) <<   \
-				 (((~(i))&((1<<(L)-(n))-1)) << (n)))
+#define P_putbits_SB(a, i, x, n, L)                         \
+    ((a)[(i) >> (L) - (n)] |= ((x) & (1 << (1 << (n))) - 1) \
+			      << (((~(i)) & ((1 << (L) - (n)) - 1)) << (n)))
 
-#define P_clrbits_B(a,i,n,L)    ((a)[(i)>>(L)-(n)] &=   \
-				 ~( ((1<<(1<<(n)))-1) <<   \
-				   (((~(i))&((1<<(L)-(n))-1)) << (n))) )
+#define P_clrbits_B(a, i, n, L) \
+    ((a)[(i) >> (L) - (n)] &=   \
+     ~(((1 << (1 << (n))) - 1) << (((~(i)) & ((1 << (L) - (n)) - 1)) << (n))))
 
 /* small packed arrays */
-#define P_getbits_US(v,i,n)     ((int)((v) >> ((i)<<(n)) & (1<<(1<<(n)))-1))
-#define P_getbits_SS(v,i,n)     ((int)((long)(v) << (SETBITS - (((i)+1) << (n))) >> (SETBITS-(1<<(n)))))
-#define P_putbits_US(v,i,x,n)   ((v) |= (x) << ((i) << (n)))
-#define P_putbits_SS(v,i,x,n)   ((v) |= ((x) & (1<<(1<<(n)))-1) << ((i)<<(n)))
-#define P_clrbits_S(v,i,n)      ((v) &= ~( ((1<<(1<<(n)))-1) << ((i)<<(n)) ))
+#define P_getbits_US(v, i, n) \
+    ((int)((v) >> ((i) << (n)) & (1 << (1 << (n))) - 1))
+#define P_getbits_SS(v, i, n)                             \
+    ((int)((long)(v) << (SETBITS - (((i) + 1) << (n))) >> \
+	   (SETBITS - (1 << (n)))))
+#define P_putbits_US(v, i, x, n) ((v) |= (x) << ((i) << (n)))
+#define P_putbits_SS(v, i, x, n) \
+    ((v) |= ((x) & (1 << (1 << (n))) - 1) << ((i) << (n)))
+#define P_clrbits_S(v, i, n) ((v) &= ~(((1 << (1 << (n))) - 1) << ((i) << (n))))
 
-#define P_max(a,b)   ((a) > (b) ? (a) : (b))
-#define P_min(a,b)   ((a) < (b) ? (a) : (b))
+#define P_max(a, b) ((a) > (b) ? (a) : (b))
+#define P_min(a, b) ((a) < (b) ? (a) : (b))
 
 
 #ifndef _toupper
-# if 'A' == 65 && 'a' == 97
-#  define _toupper(c)  ((c)-'a'+'A')
-#  define _tolower(c)  ((c)-'A'+'a')
-# else
-#  define _toupper(c)  toupper(c)
-#  define _tolower(c)  tolower(c)
-# endif
+#if 'A' == 65 && 'a' == 97
+#define _toupper(c) ((c) - 'a' + 'A')
+#define _tolower(c) ((c) - 'A' + 'a')
+#else
+#define _toupper(c) toupper(c)
+#define _tolower(c) tolower(c)
+#endif
 #endif
 
-  
 
-#endif    /* P2C_H */
+#endif /* P2C_H */
 
 /* End. */
-
-

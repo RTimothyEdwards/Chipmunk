@@ -29,7 +29,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 /*******************************************************************************/
 
 
-
 #include <p2c/p2c.h>
 
 
@@ -41,286 +40,308 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #endif
 
 
-char *AnaProbeVoltStr(AnaResult, Val)
-char *AnaResult;
-double Val;
+char *
+AnaProbeVoltStr(AnaResult, Val)
+    char *AnaResult;
+    double Val;
 {
-  char Outstr[256];
+    char Outstr[256];
 
-  if (fabs(Val) < AnaVardone_Epsilon)
-    (*AnaLogglobals->hook.realunit)(0.0, (int)AnaProbeprec, "V", Outstr);
-  else
-    (*AnaLogglobals->hook.realunit)(Val, (int)AnaProbeprec, "V", Outstr);
-  return strcpy(AnaResult, Outstr);
+    if (fabs(Val) < AnaVardone_Epsilon)
+	(*AnaLogglobals->hook.realunit)(0.0, (int)AnaProbeprec, "V", Outstr);
+    else
+	(*AnaLogglobals->hook.realunit)(Val, (int)AnaProbeprec, "V", Outstr);
+    return strcpy(AnaResult, Outstr);
 }
 
 
-char *AnaProbeAmpStr(AnaResult, Val)
-char *AnaResult;
-double Val;
+char *
+AnaProbeAmpStr(AnaResult, Val)
+    char *AnaResult;
+    double Val;
 {
-  char Outstr[256];
+    char Outstr[256];
 
-  if (fabs(Val) < 1e-15)
-    (*AnaLogglobals->hook.realunit)(0.0, (int)AnaProbeprec, "A", Outstr);
-  else
-    (*AnaLogglobals->hook.realunit)(Val, (int)AnaProbeprec, "A", Outstr);
-  return strcpy(AnaResult, Outstr);
+    if (fabs(Val) < 1e-15)
+	(*AnaLogglobals->hook.realunit)(0.0, (int)AnaProbeprec, "A", Outstr);
+    else
+	(*AnaLogglobals->hook.realunit)(Val, (int)AnaProbeprec, "A", Outstr);
+    return strcpy(AnaResult, Outstr);
 }
 
 
-
-long AnaGlowVal(Intensity)
-long Intensity;
+long
+AnaGlowVal(Intensity)
+    long Intensity;
 {
-  if (Intensity > AnaLevelmap.Level_c) {
-    if (Intensity > AnaLevelmap.Level_d) {
-      if (Intensity > AnaLevelmap.Level_e)
-	return (AnaColormap.C_Glow6);
-      else
-	return (AnaColormap.C_Glow5);
-    } else
-      return (AnaColormap.C_Glow4);
-  } else {
-    if (Intensity > AnaLevelmap.Level_b)
-      return (AnaColormap.C_Glow3);
-    else {
-      if (Intensity > AnaLevelmap.Level_a)
-	return (AnaColormap.C_Glow2);
-      else
-	return (AnaColormap.C_Glow1);
+    if (Intensity > AnaLevelmap.Level_c)
+    {
+	if (Intensity > AnaLevelmap.Level_d)
+	{
+	    if (Intensity > AnaLevelmap.Level_e)
+		return (AnaColormap.C_Glow6);
+	    else
+		return (AnaColormap.C_Glow5);
+	}
+	else
+	    return (AnaColormap.C_Glow4);
     }
-  }
+    else
+    {
+	if (Intensity > AnaLevelmap.Level_b)
+	    return (AnaColormap.C_Glow3);
+	else
+	{
+	    if (Intensity > AnaLevelmap.Level_a)
+		return (AnaColormap.C_Glow2);
+	    else
+		return (AnaColormap.C_Glow1);
+	}
+    }
 }
 
 
-
-void AnaTimeReset()
+void
+AnaTimeReset()
 {
-
-  /*Should be called whenever: 1)Resetting simulation.
+    /*Should be called whenever: 1)Resetting simulation.
                               2)Initializing analog.
                               3)Changing any of the following variables:
                                  Dtmax
                                  Timerelax
                                  Timefactor                                  */
-  if (AnaDtmax <= AnaTimerelax || AnaTimefactor <= 1)
-    _Escape(1001);
-  AnaRelaxcount = 0;
-  AnaDt = AnaDtmax;
-  while (AnaDt > AnaTimerelax) {
-    AnaRelaxcount--;
-    AnaDt /= AnaTimefactor;
-  }
-  AnaDt *= AnaTimefactor;
-  AnaDtcount = AnaRelaxcount + 1;
-  AnaChangedDt = true;
-  AnaItermax = AnaIterfirstmax;
-  AnaDifficult = false;
+    if (AnaDtmax <= AnaTimerelax || AnaTimefactor <= 1)
+	_Escape(1001);
+    AnaRelaxcount = 0;
+    AnaDt = AnaDtmax;
+    while (AnaDt > AnaTimerelax)
+    {
+	AnaRelaxcount--;
+	AnaDt /= AnaTimefactor;
+    }
+    AnaDt *= AnaTimefactor;
+    AnaDtcount = AnaRelaxcount + 1;
+    AnaChangedDt = true;
+    AnaItermax = AnaIterfirstmax;
+    AnaDifficult = false;
 }
 
 
 /*Execution procedure for analog gates that cannot presently simulate*/
 
 
-void AnaDummyGate(act)
-Analog_32_action *act;
+void
+AnaDummyGate(act)
+    Analog_32_action *act;
 {
-  switch (act->action) {
+    switch (act->action)
+    {
+	case Analog_act_newgate:
+	    AnaCapInit(act->inst);
+	    break;
 
-  case Analog_act_newgate:
-    AnaCapInit(act->inst);
-    break;
+	case Analog_act_copygate:
+	    AnaCapCopy(act->inst);
+	    break;
 
-  case Analog_act_copygate:
-    AnaCapCopy(act->inst);
-    break;
+	case Analog_act_disposegate:
+	    AnaCapDispose(act->inst);
+	    break;
 
-  case Analog_act_disposegate:
-    AnaCapDispose(act->inst);
-    break;
-
-  case Analog_act_attrchange:
-    act->ok = false;
-    break;
-  }
+	case Analog_act_attrchange:
+	    act->ok = false;
+	    break;
+    }
 }
 
 
-void AnaDummyInit(dummykindptr)
-log_krec *dummykindptr;
+void
+AnaDummyInit(dummykindptr)
+    log_krec *dummykindptr;
 {
-  AnaCell_rec *NewCell;
-  long Index, FORLIM;
+    AnaCell_rec *NewCell;
+    long Index, FORLIM;
 
-  NewCell = NULL;
-  NewCell = (AnaCell_rec *)Malloc(sizeof(AnaCell_rec));
-  NewCell->simulatable = false;
-  NewCell->proc_cell = AnaDummyGate;
-  NewCell->intr_cell = 0;
-  NewCell->phase = Anasimple;
-  NewCell->plist_cell = (Anapinrec *)
-			Malloc(sizeof(Anapinrec) * dummykindptr->numpins);
-  FORLIM = dummykindptr->numpins;
-  for (Index = 0; Index < FORLIM; Index++) {
-    NewCell->plist_cell[Index].standalone = false;
-    NewCell->plist_cell[Index].active = true;
-  }
-  NewCell->Ainfo = NULL;
-  dummykindptr->info = (void *)NewCell;
+    NewCell = NULL;
+    NewCell = (AnaCell_rec *)Malloc(sizeof(AnaCell_rec));
+    NewCell->simulatable = false;
+    NewCell->proc_cell = AnaDummyGate;
+    NewCell->intr_cell = 0;
+    NewCell->phase = Anasimple;
+    NewCell->plist_cell =
+	    (Anapinrec *)Malloc(sizeof(Anapinrec) * dummykindptr->numpins);
+    FORLIM = dummykindptr->numpins;
+    for (Index = 0; Index < FORLIM; Index++)
+    {
+	NewCell->plist_cell[Index].standalone = false;
+	NewCell->plist_cell[Index].active = true;
+    }
+    NewCell->Ainfo = NULL;
+    dummykindptr->info = (void *)NewCell;
 }
 
 
 /********************************************************************************/
 /*                   Procedure to set/clear reset memory                        */
 
-void AnaAnalog_ChangeReset(Erase)
-boolean Erase;
+void
+AnaAnalog_ChangeReset(Erase)
+    boolean Erase;
 {
+    /********************************************************************************/
+    log_grec *Count;
+    AnaCell_rec *A_Kind;
+    long Pages, Index;
+    Anainstlist *A_Gate;
+    Analog_32_action Act;
+    long FORLIM;
+    log_grec *gate;
+    long FORLIM1;
+    AnaInstpinrec *ipin;
 
-  /********************************************************************************/
-  log_grec *Count;
-  AnaCell_rec *A_Kind;
-  long Pages, Index;
-  Anainstlist *A_Gate;
-  Analog_32_action Act;
-  long FORLIM;
-  log_grec *gate;
-  long FORLIM1;
-  AnaInstpinrec *ipin;
-
-  if (Erase)
-    Act.action = Analog_act_clear;
-  else
-    Act.action = Analog_act_set;
-  FORLIM = AnaLogglobals->numpages;
-  for (Pages = 0; Pages < FORLIM; Pages++) {
-    Count = AnaLogglobals->gbase[Pages];
-    while (Count != NULL) {
-      gate = Count;
-      if (gate->kind->simtype->simtype == 32) {
-	A_Kind = (AnaCell_rec *)gate->kind->info;
-	FORLIM1 = gate->kind->numpins;
-	for (Index = 0; Index < FORLIM1; Index++) {
-	  if (A_Kind->plist_cell[Index].active &&
-	      gate->pin[Index]->simtype->simtype == 32) {
-	    A_Gate = (Anainstlist *)Count->info;
-	    ipin = &A_Gate->Pininfo[Index];
-	    if (Erase)
-	      ipin->Vreset = AnaNotyet;
-	    else
-	      ipin->Vreset = ipin->Vmem;
-	  }
+    if (Erase)
+	Act.action = Analog_act_clear;
+    else
+	Act.action = Analog_act_set;
+    FORLIM = AnaLogglobals->numpages;
+    for (Pages = 0; Pages < FORLIM; Pages++)
+    {
+	Count = AnaLogglobals->gbase[Pages];
+	while (Count != NULL)
+	{
+	    gate = Count;
+	    if (gate->kind->simtype->simtype == 32)
+	    {
+		A_Kind = (AnaCell_rec *)gate->kind->info;
+		FORLIM1 = gate->kind->numpins;
+		for (Index = 0; Index < FORLIM1; Index++)
+		{
+		    if (A_Kind->plist_cell[Index].active &&
+			gate->pin[Index]->simtype->simtype == 32)
+		    {
+			A_Gate = (Anainstlist *)Count->info;
+			ipin = &A_Gate->Pininfo[Index];
+			if (Erase)
+			    ipin->Vreset = AnaNotyet;
+			else
+			    ipin->Vreset = ipin->Vmem;
+		    }
+		}
+		Act.inst = Count;
+		(*A_Kind->proc_cell)(&Act);
+	    }
+	    Count = Count->next;
 	}
-	Act.inst = Count;
-	(*A_Kind->proc_cell)(&Act);
-      }
-      Count = Count->next;
     }
-  }
 }
-
-
 
 
 /*******************************************************************************/
 /*            Procedure For Changing Scoreboard Message                        */
 
-void AnaScoreboard(Newmessage_, purpose)
-char *Newmessage_;
-long purpose;
+void
+AnaScoreboard(Newmessage_, purpose)
+    char *Newmessage_;
+    long purpose;
 {
+    /*******************************************************************************/
+    char Newmessage[256];
+    Analog_32_action Act;
+    AnaCell_rec *A_Kind;
+    log_grec *GCount;
+    long Pages, Numpages;
+    log_grec *gate;
 
-  /*******************************************************************************/
-  char Newmessage[256];
-  Analog_32_action Act;
-  AnaCell_rec *A_Kind;
-  log_grec *GCount;
-  long Pages, Numpages;
-  log_grec *gate;
-
-  strcpy(Newmessage, Newmessage_);
-  Numpages = AnaLogglobals->numpages;
-  Pages = 1;
-  while (Pages <= Numpages) {
-    GCount = AnaLogglobals->gbase[Pages - 1];
-    while (GCount != NULL) {
-      gate = GCount;
-      if (gate->kind->simtype->simtype == 32) {
-	Act.action = Analog_act_message;
-	Act.page = Pages;
-	Act.inst = GCount;
-	strcpy(Act.message, Newmessage);
-	Act.messagenum = purpose;
-	A_Kind = (AnaCell_rec *)gate->kind->info;
-	(*A_Kind->proc_cell)(&Act);
-      }
-      GCount = GCount->next;
+    strcpy(Newmessage, Newmessage_);
+    Numpages = AnaLogglobals->numpages;
+    Pages = 1;
+    while (Pages <= Numpages)
+    {
+	GCount = AnaLogglobals->gbase[Pages - 1];
+	while (GCount != NULL)
+	{
+	    gate = GCount;
+	    if (gate->kind->simtype->simtype == 32)
+	    {
+		Act.action = Analog_act_message;
+		Act.page = Pages;
+		Act.inst = GCount;
+		strcpy(Act.message, Newmessage);
+		Act.messagenum = purpose;
+		A_Kind = (AnaCell_rec *)gate->kind->info;
+		(*A_Kind->proc_cell)(&Act);
+	    }
+	    GCount = GCount->next;
+	}
+	Pages++;
     }
-    Pages++;
-  }
 }
 
 
 /********************************************************************************/
 /*     Procedure for handling LOG.CNF calls                                     */
 
-void AnaGetcommand(Keyword, Arg, Found)
-char *Keyword;
-char *Arg;
-boolean *Found;
+void
+AnaGetcommand(Keyword, Arg, Found)
+    char *Keyword;
+    char *Arg;
+    boolean *Found;
 {
-  /*Key to search under*/
-  /*command if found*/
-  /*Reports finding of command*/
-  AnaCommand_rec *Count, *Last;
+    /*Key to search under*/
+    /*command if found*/
+    /*Reports finding of command*/
+    AnaCommand_rec *Count, *Last;
 
-  Count = AnaClist;
-  *Found = false;
-  Last = NULL;
-  while (Count != NULL && !*Found) {
-    if (strcmp(Count->Command, Keyword)) {
-      Last = Count;
-      Count = Count->Next;
-      continue;
+    Count = AnaClist;
+    *Found = false;
+    Last = NULL;
+    while (Count != NULL && !*Found)
+    {
+	if (strcmp(Count->Command, Keyword))
+	{
+	    Last = Count;
+	    Count = Count->Next;
+	    continue;
+	}
+	*Found = true;
+	strcpy(Arg, Count->Arguments);
+	if (Last == NULL)
+	    AnaClist = Count->Next;
+	else
+	    Last->Next = Count->Next;
+	Free(Count);
     }
-    *Found = true;
-    strcpy(Arg, Count->Arguments);
-    if (Last == NULL)
-      AnaClist = Count->Next;
-    else
-      Last->Next = Count->Next;
-    Free(Count);
-  }
 }
 
 
-void AnaAddcommand(Keyword, Arg)
-char *Keyword;
-char *Arg;
+void
+AnaAddcommand(Keyword, Arg)
+    char *Keyword;
+    char *Arg;
 {
-  /*Key to search under*/
-  /*command if found*/
-  AnaCommand_rec *Newnode;
+    /*Key to search under*/
+    /*command if found*/
+    AnaCommand_rec *Newnode;
 
 
-  Newnode = (AnaCommand_rec *)Malloc(sizeof(AnaCommand_rec));
-  strcpy(Newnode->Command, Keyword);
-  strcpy(Newnode->Arguments, Arg);
-  Newnode->Next = AnaClist;
-  AnaClist = Newnode;
+    Newnode = (AnaCommand_rec *)Malloc(sizeof(AnaCommand_rec));
+    strcpy(Newnode->Command, Keyword);
+    strcpy(Newnode->Arguments, Arg);
+    Newnode->Next = AnaClist;
+    AnaClist = Newnode;
 }
 
 
-void AnaPopcommand()
+void
+AnaPopcommand()
 {
-  AnaCommand_rec *Temp;
+    AnaCommand_rec *Temp;
 
-  if (AnaClist == NULL)
-    return;
-  Temp = AnaClist;
-  AnaClist = AnaClist->Next;
-  Free(Temp);
+    if (AnaClist == NULL)
+	return;
+    Temp = AnaClist;
+    AnaClist = AnaClist->Next;
+    Free(Temp);
 }
 
 
@@ -328,27 +349,28 @@ void AnaPopcommand()
 /*         Utility procedure for data input                                   */
 /******************************************************************************/
 
-void AnaGetvar(Varname, Value)
-char *Varname;
-double *Value;
+void
+AnaGetvar(Varname, Value)
+    char *Varname;
+    double *Value;
 {
-  long Temp;
-  char Name[256];
-  double Newval;
-  char *STR3;
+    long Temp;
+    char Name[256];
+    double Newval;
+    char *STR3;
 
-  m_alpha_on();
-  m_graphics_on();
-  printf("\f");
-  printf("%s[% .5E]:", Varname, *Value);
-  gets(Name);
-  TRY(try1);
-    Newval = strtod(Name, &STR3);
-    Temp = STR3 - Name + 1;
-    *Value = Newval;
-  RECOVER(try1);
-    ;
-  ENDTRY(try1);
+    m_alpha_on();
+    m_graphics_on();
+    printf("\f");
+    printf("%s[% .5E]:", Varname, *Value);
+    gets(Name);
+    TRY(try1);
+	Newval = strtod(Name, &STR3);
+	Temp = STR3 - Name + 1;
+	*Value = Newval;
+    RECOVER(try1);
+	;
+    ENDTRY(try1);
 }
 
 
@@ -393,44 +415,50 @@ $end$*/
 /*   Mathmatical library of transcendental functions for cell library          */
 /*=============================================================================*/
 
-double AnaTanch(V)
-double V;
+double
+AnaTanch(V)
+    double V;
 {
-  double Temp;
+    double Temp;
 
-  if (V > 5)
-    return 1.0;
-  else {
-    if (V < -5)
-      return -1.0;
-    else {
-      if (fabs(V) < 0.001)
-	return V;
-      else {
-	Temp = exp(2 * V);
-	return ((Temp - 1) / (Temp + 1));
-      }
+    if (V > 5)
+	return 1.0;
+    else
+    {
+	if (V < -5)
+	    return -1.0;
+	else
+	{
+	    if (fabs(V) < 0.001)
+		return V;
+	    else
+	    {
+		Temp = exp(2 * V);
+		return ((Temp - 1) / (Temp + 1));
+	    }
+	}
     }
-  }
 }
 
 
-double AnaExpo(V)
-double V;
+double
+AnaExpo(V)
+    double V;
 {
-  if (V < -700)
-    return 0.0;
-  else
-    return exp(V);
+    if (V < -700)
+	return 0.0;
+    else
+	return exp(V);
 }
 
-double AnaSqrt(V)
-double V;
+double
+AnaSqrt(V)
+    double V;
 {
-  if (V < 0)
-    return 0.0;
-  else
-    return sqrt(V);
+    if (V < 0)
+	return 0.0;
+    else
+	return sqrt(V);
 }
 
 
@@ -438,80 +466,91 @@ double V;
 /*     General purpose procedures for attribute range checking                */
 /*=============================================================================*/
 
-boolean AnaVrange(Inst, Attrnum)
-log_grec *Inst;
-long Attrnum;
+boolean
+AnaVrange(Inst, Attrnum)
+    log_grec *Inst;
+    long Attrnum;
 {
-  boolean AnaResult;
+    boolean AnaResult;
 
-  AnaResult = true;
-  if (!Inst->attr[Attrnum - 1].blnk) {
-    if (Inst->attr[Attrnum - 1].r > AnaHighest ||
-	Inst->attr[Attrnum - 1].r < AnaLowest)
-      return false;
-  }
-  return AnaResult;
-}
-
-
-boolean AnaCrange(Inst, Attrnum, OkZero)
-log_grec *Inst;
-long Attrnum;
-boolean OkZero;
-{
-  boolean AnaResult;
-
-  AnaResult = true;
-  if (OkZero) {
-    if (Inst->attr[Attrnum - 1].blnk ||
-	(unsigned)Inst->attr[Attrnum - 1].r > AnaCapTooBig)
-      return false;
-  } else {
-    if (Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].r <
-	  AnaCapTooSmall || Inst->attr[Attrnum - 1].r > AnaCapTooBig)
-      return false;
-  }
-  return AnaResult;
-}
-
-
-boolean AnaDisplayrange(Inst, Attrnum)
-log_grec *Inst;
-long Attrnum;
-{
-  boolean AnaResult;
-
-  AnaResult = true;
-  if (!Inst->attr[Attrnum - 1].blnk && (Inst->attr[Attrnum - 1].i1 < 1 ||
-	Inst->attr[Attrnum - 1].i1 > 3))
-    return false;
-  return AnaResult;
-}
-
-
-
-boolean AnaGate_On_Display(Inst)
-log_grec *Inst;
-{
-  boolean AnaResult;
-  log_grec *GCount;
-  long Showpage;
-  boolean Found;
-
-  AnaResult = false;
-  Showpage = AnaLogglobals->showpage;
-  if (Showpage <= 0)
+    AnaResult = true;
+    if (!Inst->attr[Attrnum - 1].blnk)
+    {
+	if (Inst->attr[Attrnum - 1].r > AnaHighest ||
+	    Inst->attr[Attrnum - 1].r < AnaLowest)
+	    return false;
+    }
     return AnaResult;
-  Found = false;
-  GCount = AnaLogglobals->gbase[Showpage - 1];
-  while (GCount != NULL && !Found) {
-    if (GCount == Inst) {
-      Found = true;
-      AnaResult = true;
-    } else
-      GCount = GCount->next;
-  }
-  return AnaResult;
+}
+
+
+boolean
+AnaCrange(Inst, Attrnum, OkZero)
+    log_grec *Inst;
+    long Attrnum;
+    boolean OkZero;
+{
+    boolean AnaResult;
+
+    AnaResult = true;
+    if (OkZero)
+    {
+	if (Inst->attr[Attrnum - 1].blnk ||
+	    (unsigned)Inst->attr[Attrnum - 1].r > AnaCapTooBig)
+	    return false;
+    }
+    else
+    {
+	if (Inst->attr[Attrnum - 1].blnk ||
+	    Inst->attr[Attrnum - 1].r < AnaCapTooSmall ||
+	    Inst->attr[Attrnum - 1].r > AnaCapTooBig)
+	    return false;
+    }
+    return AnaResult;
+}
+
+
+boolean
+AnaDisplayrange(Inst, Attrnum)
+    log_grec *Inst;
+    long Attrnum;
+{
+    boolean AnaResult;
+
+    AnaResult = true;
+    if (!Inst->attr[Attrnum - 1].blnk &&
+	(Inst->attr[Attrnum - 1].i1 < 1 || Inst->attr[Attrnum - 1].i1 > 3))
+	return false;
+    return AnaResult;
+}
+
+
+boolean
+AnaGate_On_Display(Inst)
+    log_grec *Inst;
+{
+    boolean AnaResult;
+    log_grec *GCount;
+    long Showpage;
+    boolean Found;
+
+    AnaResult = false;
+    Showpage = AnaLogglobals->showpage;
+    if (Showpage <= 0)
+	return AnaResult;
+    Found = false;
+    GCount = AnaLogglobals->gbase[Showpage - 1];
+    while (GCount != NULL && !Found)
+    {
+	if (GCount == Inst)
+	{
+	    Found = true;
+	    AnaResult = true;
+	}
+	else
+	    GCount = GCount->next;
+    }
+    return AnaResult;
 }
 
 
@@ -519,565 +558,656 @@ log_grec *Inst;
 /*        General purpose library to handle pin to ground capacitance          */
 /*=============================================================================*/
 
-void AnaCapInit(inst)
-log_grec *inst;
+void
+AnaCapInit(inst)
+    log_grec *inst;
 {
-  Anainstlist *A_Gate;
-  long Index, Numpins;
-  AnaInstpinrec *ipin;
+    Anainstlist *A_Gate;
+    long Index, Numpins;
+    AnaInstpinrec *ipin;
 
-  A_Gate = (Anainstlist *)inst->info;
-  Numpins = inst->kind->numpins;
-  A_Gate->Pininfo = (AnaInstpinrec *)Malloc(sizeof(AnaInstpinrec) * Numpins);
-  for (Index = 0; Index < Numpins; Index++) {
-    ipin = &A_Gate->Pininfo[Index];
-    ipin->Cap = AnaNodecap;
-    ipin->Tau = 0.0;
-    ipin->Vmem = AnaNotyet;
-    ipin->Vreset = AnaNotyet;
-  }
-}
-
-
-
-void AnaCapCopy(inst)
-log_grec *inst;
-{
-  Anainstlist *A_Gate, *A_Oldgate;
-  long Index, Numpins;
-  AnaInstpinrec *ipin;
-
-  A_Gate = (Anainstlist *)inst->info;
-  Numpins = inst->kind->numpins;
-  A_Gate->Pininfo = (AnaInstpinrec *)Malloc(sizeof(AnaInstpinrec) * Numpins);
-  A_Oldgate = (Anainstlist *)AnaLogglobals->actgate2->info;
-  for (Index = 0; Index < Numpins; Index++) {
-    ipin = &A_Gate->Pininfo[Index];
-    ipin->Cap = A_Oldgate->Pininfo[Index].Cap;
-    ipin->Tau = A_Oldgate->Pininfo[Index].Tau;
-    ipin->Vmem = A_Oldgate->Pininfo[Index].Vmem;
-    ipin->Vreset = A_Oldgate->Pininfo[Index].Vreset;
-  }
-}
-
-
-void AnaCapDispose(inst)
-log_grec *inst;
-{
-  Anainstlist *A_Gate;
-  long Numpins;
-
-  A_Gate = (Anainstlist *)inst->info;
-  Numpins = inst->kind->numpins;
-  Free(A_Gate->Pininfo);
-}
-
-
-void AnaCapReset(inst)
-log_grec *inst;
-{
-  Anainstlist *A_Gate;
-  long Index, Numpins;
-  AnaInstpinrec *ipin;
-
-  A_Gate = (Anainstlist *)inst->info;
-  Numpins = inst->kind->numpins;
-  for (Index = 0; Index < Numpins; Index++) {
-    ipin = &A_Gate->Pininfo[Index];
-    ipin->Vmem = ipin->Vreset;
-  }
-}
-
-
-void AnaCappass1(inst)
-log_grec *inst;
-{
-  Anainstlist *A_Gate;
-  long Index, Numpins;
-  AnaExt_rec *Extnodeptr;
-  AnaInstpinrec *ipin;
-
-  Numpins = inst->kind->numpins;
-  A_Gate = (Anainstlist *)inst->info;
-  for (Index = 0; Index < Numpins; Index++) {
-    ipin = &A_Gate->Pininfo[Index];
-    if (ipin->Vmem != AnaNotyet) {   /*If an initial value exists*/
-      Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
-      if (Extnodeptr->ltimestep == AnaNotyet)
-	Extnodeptr->ltimestep = ipin->Vmem;
+    A_Gate = (Anainstlist *)inst->info;
+    Numpins = inst->kind->numpins;
+    A_Gate->Pininfo = (AnaInstpinrec *)Malloc(sizeof(AnaInstpinrec) * Numpins);
+    for (Index = 0; Index < Numpins; Index++)
+    {
+	ipin = &A_Gate->Pininfo[Index];
+	ipin->Cap = AnaNodecap;
+	ipin->Tau = 0.0;
+	ipin->Vmem = AnaNotyet;
+	ipin->Vreset = AnaNotyet;
     }
-  }
 }
 
 
-void AnaCappass2(inst)
-log_grec *inst;
+void
+AnaCapCopy(inst)
+    log_grec *inst;
 {
-  Anainstlist *A_Gate;
-  long Index, Numpins;
-  AnaExt_rec *Extnodeptr;
-  AnaInstpinrec *ipin;
+    Anainstlist *A_Gate, *A_Oldgate;
+    long Index, Numpins;
+    AnaInstpinrec *ipin;
 
-  Numpins = inst->kind->numpins;
-  A_Gate = (Anainstlist *)inst->info;
-  for (Index = 0; Index < Numpins; Index++) {
-    Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
-    ipin = &A_Gate->Pininfo[Index];
-    if (ipin->Vmem != AnaNotyet) {   /*If Vmem full, guess if neccessary*/
-      if (Extnodeptr->ltimestep == AnaNotyet)
-	Extnodeptr->ltimestep = ipin->Vmem;
-    } else {  /*If Vmem empty,fill it somehow*/
-      if (Extnodeptr->ltimestep != AnaNotyet)
-	ipin->Vmem = Extnodeptr->ltimestep;
-      else {
-	ipin->Vmem = 0.0;
-	Extnodeptr->ltimestep = AnaSmall;
-      }
+    A_Gate = (Anainstlist *)inst->info;
+    Numpins = inst->kind->numpins;
+    A_Gate->Pininfo = (AnaInstpinrec *)Malloc(sizeof(AnaInstpinrec) * Numpins);
+    A_Oldgate = (Anainstlist *)AnaLogglobals->actgate2->info;
+    for (Index = 0; Index < Numpins; Index++)
+    {
+	ipin = &A_Gate->Pininfo[Index];
+	ipin->Cap = A_Oldgate->Pininfo[Index].Cap;
+	ipin->Tau = A_Oldgate->Pininfo[Index].Tau;
+	ipin->Vmem = A_Oldgate->Pininfo[Index].Vmem;
+	ipin->Vreset = A_Oldgate->Pininfo[Index].Vreset;
     }
-  }
 }
 
 
-void AnaCapUpdate(inst)
-log_grec *inst;
+void
+AnaCapDispose(inst)
+    log_grec *inst;
 {
-  Anainstlist *A_Gate;
-  long Index, Numpins;
-  AnaExt_rec *Extnodeptr;
+    Anainstlist *A_Gate;
+    long Numpins;
 
-  Numpins = inst->kind->numpins;
-  A_Gate = (Anainstlist *)inst->info;
-  for (Index = 0; Index < Numpins; Index++) {
-    Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
-    A_Gate->Pininfo[Index].Vmem = Extnodeptr->now;
-  }
+    A_Gate = (Anainstlist *)inst->info;
+    Numpins = inst->kind->numpins;
+    Free(A_Gate->Pininfo);
 }
 
 
-void AnaCapex(inst)
-log_grec *inst;
+void
+AnaCapReset(inst)
+    log_grec *inst;
 {
-  Anainstlist *A_Gate;
-  long Index, Numpins;
-  AnaExt_rec *Extnodeptr;
-  AnaInstpinrec *ipin;
-  AnaMatRec *mat;
+    Anainstlist *A_Gate;
+    long Index, Numpins;
+    AnaInstpinrec *ipin;
 
-  Numpins = inst->kind->numpins;
-  A_Gate = (Anainstlist *)inst->info;
-  for (Index = 0; Index < Numpins; Index++) {
-    Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
-	/*Vmem,Last,Cap,Nodenum,SysCol*/
-    ipin = &A_Gate->Pininfo[Index];
-    if (Extnodeptr->nodenum != 0) {   /*For constant Vdd,Gnd only!!!*/
-      if (AnaChangedDt)
-	ipin->Tau = ipin->Cap / AnaDt;
-      mat = AnaSystem;
-      mat->Mat[Extnodeptr->nodenum]
-	[AnaSysCol] += ipin->Tau * (ipin->Vmem - Extnodeptr->last);
-      mat->Mat[Extnodeptr->nodenum][Extnodeptr->nodenum] += ipin->Tau;
-      mat->MatNZ[Extnodeptr->nodenum][AnaSysCol] = true;
-      mat->MatNZ[Extnodeptr->nodenum][Extnodeptr->nodenum] = true;
-    } else
-      ipin->Tau = 0.0;
-  }
-}
-
-
-void AnaCapIin(act)
-Analog_32_action *act;
-{
-  Anainstlist *A_Gate;
-  AnaExt_rec *Extnodeptr;
-  AnaInstpinrec *ipin;
-
-  A_Gate = (Anainstlist *)act->inst->info;
-  Extnodeptr = (AnaExt_rec *)act->inst->pin[act->pin - 1]->info;
-  ipin = &A_Gate->Pininfo[act->pin - 1];
-  act->Iin += ipin->Tau * (Extnodeptr->now - ipin->Vmem);
-}
-
-
-void AnaCapattrload(base, inst, first)
-long base;
-log_grec *inst;
-boolean first;
-{
-  Anainstlist *A_Gate;
-  long Index, Address, Numpins;
-  AnaInstpinrec *ipin;
-
-  Numpins = inst->kind->numpins;
-  A_Gate = (Anainstlist *)inst->info;
-  for (Index = 0; Index < Numpins; Index++) {
-    ipin = &A_Gate->Pininfo[Index];
-    Address = base + Index * 3;
-    if (inst->attr[Address - 1].r != ipin->Vmem) {
-      inst->attr[Address - 1].r = ipin->Vmem;
-      inst->attr[Address - 1].changed = true;
+    A_Gate = (Anainstlist *)inst->info;
+    Numpins = inst->kind->numpins;
+    for (Index = 0; Index < Numpins; Index++)
+    {
+	ipin = &A_Gate->Pininfo[Index];
+	ipin->Vmem = ipin->Vreset;
     }
-    if (first) {
-      inst->attr[Address].r = ipin->Vreset;
-      inst->attr[Address + 1].r = ipin->Cap;
-      inst->attr[Address].changed = true;
-      inst->attr[Address + 1].changed = true;
+}
+
+
+void
+AnaCappass1(inst)
+    log_grec *inst;
+{
+    Anainstlist *A_Gate;
+    long Index, Numpins;
+    AnaExt_rec *Extnodeptr;
+    AnaInstpinrec *ipin;
+
+    Numpins = inst->kind->numpins;
+    A_Gate = (Anainstlist *)inst->info;
+    for (Index = 0; Index < Numpins; Index++)
+    {
+	ipin = &A_Gate->Pininfo[Index];
+	if (ipin->Vmem != AnaNotyet)
+	{ /*If an initial value exists*/
+	    Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
+	    if (Extnodeptr->ltimestep == AnaNotyet)
+		Extnodeptr->ltimestep = ipin->Vmem;
+	}
     }
-  }
-  for (Index = -1; Index <= Numpins * 3 - 2; Index++) {
-    if (inst->attr[base + Index].r == AnaNotyet)
-      inst->attr[base + Index].blnk = true;
-    else
-      inst->attr[base + Index].blnk = false;
-  }
 }
 
 
-void AnaCapattrwrite(base, inst)
-long base;
-log_grec *inst;
+void
+AnaCappass2(inst)
+    log_grec *inst;
 {
-  Anainstlist *A_Gate;
-  long Index, Numpins;
-  AnaInstpinrec *ipin;
+    Anainstlist *A_Gate;
+    long Index, Numpins;
+    AnaExt_rec *Extnodeptr;
+    AnaInstpinrec *ipin;
 
-  Numpins = inst->kind->numpins;
-  A_Gate = (Anainstlist *)inst->info;
-  for (Index = 0; Index < Numpins; Index++) {
-    ipin = &A_Gate->Pininfo[Index];
-    fprintf(*AnaLogglobals->actfile, "% .5E\n", ipin->Vmem);
-    fprintf(*AnaLogglobals->actfile, "% .5E\n", ipin->Vreset);
-    fprintf(*AnaLogglobals->actfile, "% .5E\n", ipin->Cap);
-  }
-}
-
-
-void AnaCapattrread(base, inst)
-long base;
-log_grec *inst;
-{
-  Anainstlist *A_Gate;
-  long Index, Numpins;
-  AnaInstpinrec *ipin;
-
-  Numpins = inst->kind->numpins;
-  A_Gate = (Anainstlist *)inst->info;
-  for (Index = 0; Index < Numpins; Index++) {
-    ipin = &A_Gate->Pininfo[Index];
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Vmem);
-    getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Vreset);
-    getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Cap);
-    getc(*AnaLogglobals->actfile);
-  }
-}
-
-
-static void NodevalSet(Setnode, Value, ResetVal)
-log_nrec *Setnode;
-double Value;
-boolean ResetVal;
-{
-  AnaCell_rec *A_Kind;
-  Anainstlist *A_Gate;
-  long Index;
-  log_grec *Count;
-  long Pages, Numpages;
-  boolean Erased;
-  log_grec *gate;
-  long FORLIM1;
-
-  Numpages = AnaLogglobals->numpages;
-  Erased = (ResetVal && Value == AnaNotyet);
-  for (Pages = 0; Pages < Numpages; Pages++) {
-    Count = AnaLogglobals->gbase[Pages];
-    while (Count != NULL) {
-      gate = Count;
-      if (gate->kind->simtype->simtype == 32) {
-	A_Kind = (AnaCell_rec *)gate->kind->info;
-	FORLIM1 = gate->kind->numpins;
-	for (Index = 0; Index < FORLIM1; Index++) {
-	  if (gate->pin[Index]->simtype->simtype == 32 &&
-	      A_Kind->plist_cell[Index].active) {
-	    A_Gate = (Anainstlist *)Count->info;
-	    if (gate->pin[Index] == Setnode) {
-	      if (ResetVal)
-		A_Gate->Pininfo[Index].Vreset = Value;
-	      else
-		A_Gate->Pininfo[Index].Vmem = Value;
+    Numpins = inst->kind->numpins;
+    A_Gate = (Anainstlist *)inst->info;
+    for (Index = 0; Index < Numpins; Index++)
+    {
+	Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
+	ipin = &A_Gate->Pininfo[Index];
+	if (ipin->Vmem != AnaNotyet)
+	{ /*If Vmem full, guess if neccessary*/
+	    if (Extnodeptr->ltimestep == AnaNotyet)
+		Extnodeptr->ltimestep = ipin->Vmem;
+	}
+	else
+	{ /*If Vmem empty,fill it somehow*/
+	    if (Extnodeptr->ltimestep != AnaNotyet)
+		ipin->Vmem = Extnodeptr->ltimestep;
+	    else
+	    {
+		ipin->Vmem = 0.0;
+		Extnodeptr->ltimestep = AnaSmall;
 	    }
-	    if (Erased)
-	      Erased = (A_Gate->Pininfo[Index].Vreset == AnaNotyet);
-	  }
 	}
-      }
-      Count = Count->next;
     }
-  }
-  if (Erased) {
-    AnaErase = true;
-    AnaScoreboard("#", (long)AnaMessFlags);
-  }
 }
 
 
-
-void AnaCapattrinsert(base, attrnum, inst, Ok)
-long base, attrnum;
-log_grec *inst;
-boolean *Ok;
+void
+AnaCapUpdate(inst)
+    log_grec *inst;
 {
-  Anainstlist *A_Gate;
-  long Nodenum, Param;
-  AnaExt_rec *CapNodeptr;
+    Anainstlist *A_Gate;
+    long Index, Numpins;
+    AnaExt_rec *Extnodeptr;
 
-
-  *Ok = true;
-  A_Gate = (Anainstlist *)inst->info;
-  Nodenum = (attrnum - base) / 3 + 1;
-  Param = (attrnum - base) % 3;
-/* p2c: Note: Using % for possibly-negative arguments */
-  switch (Param) {
-
-  case 0:
-    if (!inst->attr[attrnum - 1].blnk &&
-	(inst->attr[attrnum - 1].r < AnaLowest ||
-	 inst->attr[attrnum - 1].r > AnaHighest))
-      *Ok = false;
-    else {
-      CapNodeptr = (AnaExt_rec *)inst->pin[Nodenum - 1]->info;
-      if (inst->attr[attrnum - 1].blnk) {
-	NodevalSet(inst->pin[Nodenum - 1], (double)AnaNotyet, false);
-	CapNodeptr->ltimestep = AnaNotyet;
-      } else {
-	NodevalSet(inst->pin[Nodenum - 1], inst->attr[attrnum - 1].r,
-		   false);
-	CapNodeptr->ltimestep = inst->attr[attrnum - 1].r;
-      }
-      AnaCapattrload(base, inst, true);
+    Numpins = inst->kind->numpins;
+    A_Gate = (Anainstlist *)inst->info;
+    for (Index = 0; Index < Numpins; Index++)
+    {
+	Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
+	A_Gate->Pininfo[Index].Vmem = Extnodeptr->now;
     }
-    break;
+}
 
-  case 1:
-    if (!inst->attr[attrnum - 1].blnk &&
-	(inst->attr[attrnum - 1].r < AnaLowest ||
-	 inst->attr[attrnum - 1].r > AnaHighest))
-      *Ok = false;
-    else {
-      if (inst->attr[attrnum - 1].blnk)
-	NodevalSet(inst->pin[Nodenum - 1], (double)AnaNotyet, true);
-      else {
-	NodevalSet(inst->pin[Nodenum - 1], inst->attr[attrnum - 1].r, true);
-	AnaErase = false;
+
+void
+AnaCapex(inst)
+    log_grec *inst;
+{
+    Anainstlist *A_Gate;
+    long Index, Numpins;
+    AnaExt_rec *Extnodeptr;
+    AnaInstpinrec *ipin;
+    AnaMatRec *mat;
+
+    Numpins = inst->kind->numpins;
+    A_Gate = (Anainstlist *)inst->info;
+    for (Index = 0; Index < Numpins; Index++)
+    {
+	Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
+	/*Vmem,Last,Cap,Nodenum,SysCol*/
+	ipin = &A_Gate->Pininfo[Index];
+	if (Extnodeptr->nodenum != 0)
+	{ /*For constant Vdd,Gnd only!!!*/
+	    if (AnaChangedDt)
+		ipin->Tau = ipin->Cap / AnaDt;
+	    mat = AnaSystem;
+	    mat->Mat[Extnodeptr->nodenum][AnaSysCol] +=
+		    ipin->Tau * (ipin->Vmem - Extnodeptr->last);
+	    mat->Mat[Extnodeptr->nodenum][Extnodeptr->nodenum] += ipin->Tau;
+	    mat->MatNZ[Extnodeptr->nodenum][AnaSysCol] = true;
+	    mat->MatNZ[Extnodeptr->nodenum][Extnodeptr->nodenum] = true;
+	}
+	else
+	    ipin->Tau = 0.0;
+    }
+}
+
+
+void
+AnaCapIin(act)
+    Analog_32_action *act;
+{
+    Anainstlist *A_Gate;
+    AnaExt_rec *Extnodeptr;
+    AnaInstpinrec *ipin;
+
+    A_Gate = (Anainstlist *)act->inst->info;
+    Extnodeptr = (AnaExt_rec *)act->inst->pin[act->pin - 1]->info;
+    ipin = &A_Gate->Pininfo[act->pin - 1];
+    act->Iin += ipin->Tau * (Extnodeptr->now - ipin->Vmem);
+}
+
+
+void
+AnaCapattrload(base, inst, first)
+    long base;
+    log_grec *inst;
+    boolean first;
+{
+    Anainstlist *A_Gate;
+    long Index, Address, Numpins;
+    AnaInstpinrec *ipin;
+
+    Numpins = inst->kind->numpins;
+    A_Gate = (Anainstlist *)inst->info;
+    for (Index = 0; Index < Numpins; Index++)
+    {
+	ipin = &A_Gate->Pininfo[Index];
+	Address = base + Index * 3;
+	if (inst->attr[Address - 1].r != ipin->Vmem)
+	{
+	    inst->attr[Address - 1].r = ipin->Vmem;
+	    inst->attr[Address - 1].changed = true;
+	}
+	if (first)
+	{
+	    inst->attr[Address].r = ipin->Vreset;
+	    inst->attr[Address + 1].r = ipin->Cap;
+	    inst->attr[Address].changed = true;
+	    inst->attr[Address + 1].changed = true;
+	}
+    }
+    for (Index = -1; Index <= Numpins * 3 - 2; Index++)
+    {
+	if (inst->attr[base + Index].r == AnaNotyet)
+	    inst->attr[base + Index].blnk = true;
+	else
+	    inst->attr[base + Index].blnk = false;
+    }
+}
+
+
+void
+AnaCapattrwrite(base, inst)
+    long base;
+    log_grec *inst;
+{
+    Anainstlist *A_Gate;
+    long Index, Numpins;
+    AnaInstpinrec *ipin;
+
+    Numpins = inst->kind->numpins;
+    A_Gate = (Anainstlist *)inst->info;
+    for (Index = 0; Index < Numpins; Index++)
+    {
+	ipin = &A_Gate->Pininfo[Index];
+	fprintf(*AnaLogglobals->actfile, "% .5E\n", ipin->Vmem);
+	fprintf(*AnaLogglobals->actfile, "% .5E\n", ipin->Vreset);
+	fprintf(*AnaLogglobals->actfile, "% .5E\n", ipin->Cap);
+    }
+}
+
+
+void
+AnaCapattrread(base, inst)
+    long base;
+    log_grec *inst;
+{
+    Anainstlist *A_Gate;
+    long Index, Numpins;
+    AnaInstpinrec *ipin;
+
+    Numpins = inst->kind->numpins;
+    A_Gate = (Anainstlist *)inst->info;
+    for (Index = 0; Index < Numpins; Index++)
+    {
+	ipin = &A_Gate->Pininfo[Index];
+	fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Vmem);
+	getc(*AnaLogglobals->actfile);
+	fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Vreset);
+	getc(*AnaLogglobals->actfile);
+	fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Cap);
+	getc(*AnaLogglobals->actfile);
+    }
+}
+
+
+static void
+NodevalSet(Setnode, Value, ResetVal)
+    log_nrec *Setnode;
+    double Value;
+    boolean ResetVal;
+{
+    AnaCell_rec *A_Kind;
+    Anainstlist *A_Gate;
+    long Index;
+    log_grec *Count;
+    long Pages, Numpages;
+    boolean Erased;
+    log_grec *gate;
+    long FORLIM1;
+
+    Numpages = AnaLogglobals->numpages;
+    Erased = (ResetVal && Value == AnaNotyet);
+    for (Pages = 0; Pages < Numpages; Pages++)
+    {
+	Count = AnaLogglobals->gbase[Pages];
+	while (Count != NULL)
+	{
+	    gate = Count;
+	    if (gate->kind->simtype->simtype == 32)
+	    {
+		A_Kind = (AnaCell_rec *)gate->kind->info;
+		FORLIM1 = gate->kind->numpins;
+		for (Index = 0; Index < FORLIM1; Index++)
+		{
+		    if (gate->pin[Index]->simtype->simtype == 32 &&
+			A_Kind->plist_cell[Index].active)
+		    {
+			A_Gate = (Anainstlist *)Count->info;
+			if (gate->pin[Index] == Setnode)
+			{
+			    if (ResetVal)
+				A_Gate->Pininfo[Index].Vreset = Value;
+			    else
+				A_Gate->Pininfo[Index].Vmem = Value;
+			}
+			if (Erased)
+			    Erased = (A_Gate->Pininfo[Index].Vreset ==
+				      AnaNotyet);
+		    }
+		}
+	    }
+	    Count = Count->next;
+	}
+    }
+    if (Erased)
+    {
+	AnaErase = true;
 	AnaScoreboard("#", (long)AnaMessFlags);
-      }
-      AnaCapattrload(base, inst, true);
     }
-    break;
+}
 
-  case 2:
-    if (inst->attr[attrnum - 1].blnk || inst->attr[attrnum - 1].r <
-	  AnaCapTooSmall || inst->attr[attrnum - 1].r > AnaCapTooBig)
-      *Ok = false;
-    else {
-      inst->attr[attrnum - 1].changed = true;
-      A_Gate->Pininfo[Nodenum - 1].Cap = inst->attr[attrnum - 1].r;
+
+void
+AnaCapattrinsert(base, attrnum, inst, Ok)
+    long base, attrnum;
+    log_grec *inst;
+    boolean *Ok;
+{
+    Anainstlist *A_Gate;
+    long Nodenum, Param;
+    AnaExt_rec *CapNodeptr;
+
+
+    *Ok = true;
+    A_Gate = (Anainstlist *)inst->info;
+    Nodenum = (attrnum - base) / 3 + 1;
+    Param = (attrnum - base) % 3;
+    /* p2c: Note: Using % for possibly-negative arguments */
+    switch (Param)
+    {
+	case 0:
+	    if (!inst->attr[attrnum - 1].blnk &&
+		(inst->attr[attrnum - 1].r < AnaLowest ||
+		 inst->attr[attrnum - 1].r > AnaHighest))
+		*Ok = false;
+	    else
+	    {
+		CapNodeptr = (AnaExt_rec *)inst->pin[Nodenum - 1]->info;
+		if (inst->attr[attrnum - 1].blnk)
+		{
+		    NodevalSet(inst->pin[Nodenum - 1], (double)AnaNotyet,
+			       false);
+		    CapNodeptr->ltimestep = AnaNotyet;
+		}
+		else
+		{
+		    NodevalSet(inst->pin[Nodenum - 1],
+			       inst->attr[attrnum - 1].r, false);
+		    CapNodeptr->ltimestep = inst->attr[attrnum - 1].r;
+		}
+		AnaCapattrload(base, inst, true);
+	    }
+	    break;
+
+	case 1:
+	    if (!inst->attr[attrnum - 1].blnk &&
+		(inst->attr[attrnum - 1].r < AnaLowest ||
+		 inst->attr[attrnum - 1].r > AnaHighest))
+		*Ok = false;
+	    else
+	    {
+		if (inst->attr[attrnum - 1].blnk)
+		    NodevalSet(inst->pin[Nodenum - 1], (double)AnaNotyet, true);
+		else
+		{
+		    NodevalSet(inst->pin[Nodenum - 1],
+			       inst->attr[attrnum - 1].r, true);
+		    AnaErase = false;
+		    AnaScoreboard("#", (long)AnaMessFlags);
+		}
+		AnaCapattrload(base, inst, true);
+	    }
+	    break;
+
+	case 2:
+	    if (inst->attr[attrnum - 1].blnk ||
+		inst->attr[attrnum - 1].r < AnaCapTooSmall ||
+		inst->attr[attrnum - 1].r > AnaCapTooBig)
+		*Ok = false;
+	    else
+	    {
+		inst->attr[attrnum - 1].changed = true;
+		A_Gate->Pininfo[Nodenum - 1].Cap = inst->attr[attrnum - 1].r;
+	    }
+	    break;
     }
-    break;
-  }
 }
 
 
-static void Dataout(data)
-char *data;
+static void
+Dataout(data)
+    char *data;
 {
-  if (AnaLogglobals->traceflag)
-    fputs(data, *AnaLogglobals->tracefile);
+    if (AnaLogglobals->traceflag)
+	fputs(data, *AnaLogglobals->tracefile);
 }
 
 
-static void Linefeed()
+static void
+Linefeed()
 {
-  if (AnaLogglobals->traceflag)
-    putc('\n', *AnaLogglobals->tracefile);
+    if (AnaLogglobals->traceflag)
+	putc('\n', *AnaLogglobals->tracefile);
 }
 
 
-static void Openfiles()
+static void
+Openfiles()
 {
-  if (!AnaLogglobals->traceopen)
-    (*AnaLogglobals->hook.trace)("anaLOG opening tracefile");
+    if (!AnaLogglobals->traceopen)
+	(*AnaLogglobals->hook.trace)("anaLOG opening tracefile");
 }
 
 
-void AnaMatdump()
+void
+AnaMatdump()
 {
-  long Row, Col, Dump;
-  char Newdata[256];
-  char STR3[256];
-  long FORLIM, FORLIM1;
-  AnaMatRec *mat;
+    long Row, Col, Dump;
+    char Newdata[256];
+    char STR3[256];
+    long FORLIM, FORLIM1;
+    AnaMatRec *mat;
 
-  if (!AnaLogglobals->traceflag)
-    return;
-  Openfiles();
-  sprintf(STR3, "Iteration # %ld Timestep %g", AnaItercount, AnaDt);
-  Dataout(STR3);
-  Linefeed();
-  FORLIM = AnaSysRow;
-  for (Row = 1; Row <= FORLIM; Row++) {
-    FORLIM1 = AnaSysCol;
-    for (Col = 1; Col <= FORLIM1; Col++) {
-      *Newdata = '\0';
-      mat = AnaSystem;
-      if (mat->Mat[Row][Col] >= 0) {
-	sprintf(Newdata, "+% .*E ",
-		P_max((int)(AnaDebugsize - 1) - 7, 1), mat->Mat[Row][Col]);
-	Dump = strlen(Newdata) + 1;
-      } else {
-	sprintf(Newdata, "% .*E ",
-		P_max((int)AnaDebugsize - 7, 1), mat->Mat[Row][Col]);
-	Dump = strlen(Newdata) + 1;
-      }
-      Dataout(Newdata);
-    }
+    if (!AnaLogglobals->traceflag)
+	return;
+    Openfiles();
+    sprintf(STR3, "Iteration # %ld Timestep %g", AnaItercount, AnaDt);
+    Dataout(STR3);
     Linefeed();
-  }
-  Linefeed();
-  Linefeed();
-  FORLIM = AnaSysRow;
-  for (Row = 1; Row <= FORLIM; Row++) {
-    FORLIM1 = AnaSysCol;
-    for (Col = 1; Col <= FORLIM1; Col++) {
-      *Newdata = '\0';
-      mat = AnaSystem;
-      if (mat->MatNZ[Row][Col]) {
-	sprintf(Newdata, "F");
-	Dump = strlen(Newdata) + 1;
-      } else {
-	sprintf(Newdata, "Z");
-	Dump = strlen(Newdata) + 1;
-      }
-      Dataout(Newdata);
-    }
-    Linefeed();
-  }
-  Linefeed();
-}
-
-
-static void PrintResult(Rownum)
-long Rownum;
-{
-  log_nrec *Ext_Count;
-  AnaExt_rec *A_Node;
-  AnaInt_rec *Int_Count;
-  boolean Found;
-  long Dump;
-  char Newdata[256];
-  AnaMatRec *mat;
-
-  Ext_Count = AnaLogglobals->nbase;
-  Found = false;
-  while (Ext_Count != NULL && !Found) {
-    if (Ext_Count->simtype->simtype == 32) {
-      A_Node = (AnaExt_rec *)Ext_Count->info;
-      if (A_Node->nodenum == Rownum) {
-	Found = true;
-	*Newdata = '\0';
-	mat = AnaSystem;
-	if (A_Node->last + mat->Mat[A_Node->nodenum][AnaSysCol] >= 0) {
-	  sprintf(Newdata, " +% .*E ",
-		  P_max((int)(AnaDebugsize - 1) - 7, 1),
-		  A_Node->last + mat->Mat[A_Node->nodenum][AnaSysCol]);
-	  Dump = strlen(Newdata) + 1;
-	} else {
-	  sprintf(Newdata, " % .*E ",
-		  P_max((int)AnaDebugsize - 7, 1),
-		  A_Node->last + mat->Mat[A_Node->nodenum][AnaSysCol]);
-	  Dump = strlen(Newdata) + 1;
+    FORLIM = AnaSysRow;
+    for (Row = 1; Row <= FORLIM; Row++)
+    {
+	FORLIM1 = AnaSysCol;
+	for (Col = 1; Col <= FORLIM1; Col++)
+	{
+	    *Newdata = '\0';
+	    mat = AnaSystem;
+	    if (mat->Mat[Row][Col] >= 0)
+	    {
+		sprintf(Newdata, "+% .*E ",
+			P_max((int)(AnaDebugsize - 1) - 7, 1),
+			mat->Mat[Row][Col]);
+		Dump = strlen(Newdata) + 1;
+	    }
+	    else
+	    {
+		sprintf(Newdata, "% .*E ", P_max((int)AnaDebugsize - 7, 1),
+			mat->Mat[Row][Col]);
+		Dump = strlen(Newdata) + 1;
+	    }
+	    Dataout(Newdata);
 	}
-	Dataout(Newdata);
-      }
+	Linefeed();
     }
-    Ext_Count = Ext_Count->next;
-  }
-  Int_Count = AnaInt_nodelist;
-  while (Int_Count != NULL && !Found) {
-    if (Int_Count->nodenum == Rownum) {
-      Found = true;
-      *Newdata = '\0';
-      mat = AnaSystem;
-      if (Int_Count->last + mat->Mat[Int_Count->nodenum][AnaSysCol] >= 0) {
-	sprintf(Newdata, " +% .*E ",
-		P_max((int)(AnaDebugsize - 1) - 7, 1),
-		Int_Count->last + mat->Mat[Int_Count->nodenum][AnaSysCol]);
-	Dump = strlen(Newdata) + 1;
-      } else {
-	sprintf(Newdata, " % .*E ",
-		P_max((int)AnaDebugsize - 7, 1),
-		Int_Count->last + mat->Mat[Int_Count->nodenum][AnaSysCol]);
-	Dump = strlen(Newdata) + 1;
-      }
-      Dataout(Newdata);
+    Linefeed();
+    Linefeed();
+    FORLIM = AnaSysRow;
+    for (Row = 1; Row <= FORLIM; Row++)
+    {
+	FORLIM1 = AnaSysCol;
+	for (Col = 1; Col <= FORLIM1; Col++)
+	{
+	    *Newdata = '\0';
+	    mat = AnaSystem;
+	    if (mat->MatNZ[Row][Col])
+	    {
+		sprintf(Newdata, "F");
+		Dump = strlen(Newdata) + 1;
+	    }
+	    else
+	    {
+		sprintf(Newdata, "Z");
+		Dump = strlen(Newdata) + 1;
+	    }
+	    Dataout(Newdata);
+	}
+	Linefeed();
     }
-    Int_Count = Int_Count->next;
-  }
+    Linefeed();
 }
 
 
-void AnaDiffdump()
+static void
+PrintResult(Rownum)
+    long Rownum;
 {
-  long Row, Col, Dump;
-  char Newdata[256];
-  long FORLIM, FORLIM1;
-  AnaMatRec *mat;
+    log_nrec *Ext_Count;
+    AnaExt_rec *A_Node;
+    AnaInt_rec *Int_Count;
+    boolean Found;
+    long Dump;
+    char Newdata[256];
+    AnaMatRec *mat;
 
-  if (!AnaLogglobals->traceflag)
-    return;
-  Openfiles();
-  FORLIM = AnaSysRow;
-  for (Row = 1; Row <= FORLIM; Row++) {
-    FORLIM1 = AnaSysCol;
-    for (Col = 1; Col <= FORLIM1; Col++) {
-      *Newdata = '\0';
-      mat = AnaSystem;
-      if (mat->Mat[Row][Col] >= 0) {
-	sprintf(Newdata, "+% .*E ",
-		P_max((int)(AnaDebugsize - 1) - 7, 1), mat->Mat[Row][Col]);
-	Dump = strlen(Newdata) + 1;
-      } else {
-	sprintf(Newdata, "% .*E ",
-		P_max((int)AnaDebugsize - 7, 1), mat->Mat[Row][Col]);
-	Dump = strlen(Newdata) + 1;
-      }
-      Dataout(Newdata);
+    Ext_Count = AnaLogglobals->nbase;
+    Found = false;
+    while (Ext_Count != NULL && !Found)
+    {
+	if (Ext_Count->simtype->simtype == 32)
+	{
+	    A_Node = (AnaExt_rec *)Ext_Count->info;
+	    if (A_Node->nodenum == Rownum)
+	    {
+		Found = true;
+		*Newdata = '\0';
+		mat = AnaSystem;
+		if (A_Node->last + mat->Mat[A_Node->nodenum][AnaSysCol] >= 0)
+		{
+		    sprintf(Newdata, " +% .*E ",
+			    P_max((int)(AnaDebugsize - 1) - 7, 1),
+			    A_Node->last +
+				    mat->Mat[A_Node->nodenum][AnaSysCol]);
+		    Dump = strlen(Newdata) + 1;
+		}
+		else
+		{
+		    sprintf(Newdata, " % .*E ", P_max((int)AnaDebugsize - 7, 1),
+			    A_Node->last +
+				    mat->Mat[A_Node->nodenum][AnaSysCol]);
+		    Dump = strlen(Newdata) + 1;
+		}
+		Dataout(Newdata);
+	    }
+	}
+	Ext_Count = Ext_Count->next;
     }
-    if (!AnaError)
-      PrintResult(Row);
-    Linefeed();
-  }
-  FORLIM = AnaSysRow;
-  for (Row = 1; Row <= FORLIM; Row++) {
-    FORLIM1 = AnaSysCol;
-    for (Col = 1; Col <= FORLIM1; Col++) {
-      *Newdata = '\0';
-      mat = AnaSystem;
-      if (mat->MatNZ[Row][Col]) {
-	sprintf(Newdata, "F");
-	Dump = strlen(Newdata) + 1;
-      } else {
-	sprintf(Newdata, "Z");
-	Dump = strlen(Newdata) + 1;
-      }
-      Dataout(Newdata);
+    Int_Count = AnaInt_nodelist;
+    while (Int_Count != NULL && !Found)
+    {
+	if (Int_Count->nodenum == Rownum)
+	{
+	    Found = true;
+	    *Newdata = '\0';
+	    mat = AnaSystem;
+	    if (Int_Count->last + mat->Mat[Int_Count->nodenum][AnaSysCol] >= 0)
+	    {
+		sprintf(Newdata, " +% .*E ",
+			P_max((int)(AnaDebugsize - 1) - 7, 1),
+			Int_Count->last +
+				mat->Mat[Int_Count->nodenum][AnaSysCol]);
+		Dump = strlen(Newdata) + 1;
+	    }
+	    else
+	    {
+		sprintf(Newdata, " % .*E ", P_max((int)AnaDebugsize - 7, 1),
+			Int_Count->last +
+				mat->Mat[Int_Count->nodenum][AnaSysCol]);
+		Dump = strlen(Newdata) + 1;
+	    }
+	    Dataout(Newdata);
+	}
+	Int_Count = Int_Count->next;
     }
-    Linefeed();
-  }
-  if (AnaError)
-    Dataout("(Matrix aborted)>");
-  else
-    Dataout("(Matrix solved)>");
+}
+
+
+void
+AnaDiffdump()
+{
+    long Row, Col, Dump;
+    char Newdata[256];
+    long FORLIM, FORLIM1;
+    AnaMatRec *mat;
+
+    if (!AnaLogglobals->traceflag)
+	return;
+    Openfiles();
+    FORLIM = AnaSysRow;
+    for (Row = 1; Row <= FORLIM; Row++)
+    {
+	FORLIM1 = AnaSysCol;
+	for (Col = 1; Col <= FORLIM1; Col++)
+	{
+	    *Newdata = '\0';
+	    mat = AnaSystem;
+	    if (mat->Mat[Row][Col] >= 0)
+	    {
+		sprintf(Newdata, "+% .*E ",
+			P_max((int)(AnaDebugsize - 1) - 7, 1),
+			mat->Mat[Row][Col]);
+		Dump = strlen(Newdata) + 1;
+	    }
+	    else
+	    {
+		sprintf(Newdata, "% .*E ", P_max((int)AnaDebugsize - 7, 1),
+			mat->Mat[Row][Col]);
+		Dump = strlen(Newdata) + 1;
+	    }
+	    Dataout(Newdata);
+	}
+	if (!AnaError)
+	    PrintResult(Row);
+	Linefeed();
+    }
+    FORLIM = AnaSysRow;
+    for (Row = 1; Row <= FORLIM; Row++)
+    {
+	FORLIM1 = AnaSysCol;
+	for (Col = 1; Col <= FORLIM1; Col++)
+	{
+	    *Newdata = '\0';
+	    mat = AnaSystem;
+	    if (mat->MatNZ[Row][Col])
+	    {
+		sprintf(Newdata, "F");
+		Dump = strlen(Newdata) + 1;
+	    }
+	    else
+	    {
+		sprintf(Newdata, "Z");
+		Dump = strlen(Newdata) + 1;
+	    }
+	    Dataout(Newdata);
+	}
+	Linefeed();
+    }
+    if (AnaError)
+	Dataout("(Matrix aborted)>");
+    else
+	Dataout("(Matrix solved)>");
 }
 
 
@@ -1094,7 +1224,6 @@ void AnaDiffdump()
 /*==============================================================================*/
 
 
-
 /******************************************************************************/
 /*                 Old Procedure for checking timer                           */
 /******************************************************************************/
@@ -1102,19 +1231,23 @@ void AnaDiffdump()
 int stepcount = 0;
 
 
-boolean AnaQuit()
+boolean
+AnaQuit()
 {
-  boolean AnaResult;
+    boolean AnaResult;
 
-  AnaResult = false;
-  stepcount++;
-  if (timers_sysclock() > AnaStoptime) {
-   /* printf("Count = %d\n", stepcount); */
-    stepcount = 0;
-    return true;
-  } else {
-    return false;
-  }
+    AnaResult = false;
+    stepcount++;
+    if (timers_sysclock() > AnaStoptime)
+    {
+	/* printf("Count = %d\n", stepcount); */
+	stepcount = 0;
+	return true;
+    }
+    else
+    {
+	return false;
+    }
 }
 
 
@@ -1123,38 +1256,42 @@ boolean AnaQuit()
 /********************************************************************************/
 
 
-void AnaTimeinit()
+void
+AnaTimeinit()
 {
-  AnaLogglobals->acttool->nexttstep = 0.0;
-  AnaStoptime = timers_sysclock() + AnaLogglobals->fastspeed;
-  stepcount = 0;
+    AnaLogglobals->acttool->nexttstep = 0.0;
+    AnaStoptime = timers_sysclock() + AnaLogglobals->fastspeed;
+    stepcount = 0;
 }
 
 /********************************************************************************/
 /*         Updates calculated parameters after changes                          */
 /********************************************************************************/
 
-void AnaParamUpdate()
+void
+AnaParamUpdate()
 {
-  AnaPhysical.Ut = (AnaPhysical.k*AnaPhysical.T)/AnaPhysical.q;
+    AnaPhysical.Ut = (AnaPhysical.k * AnaPhysical.T) / AnaPhysical.q;
 
-  if (AnaPhysical.T < 150)
-    AnaGenFab.Eg = (1.1700 + 1.059e-5*AnaPhysical.T - 
-	  	      6.05e-7*AnaPhysical.T*AnaPhysical.T)*AnaPhysical.q;
-  else
-    AnaGenFab.Eg = (1.1785 - 9.025e-5*AnaPhysical.T - 
-	  	      3.05e-7*AnaPhysical.T*AnaPhysical.T)*AnaPhysical.q;
-  AnaGenFab.ni = 1.640e15*pow(AnaPhysical.T,1.706)*
-                 exp(-AnaGenFab.Eg/(2*AnaPhysical.k*AnaPhysical.T));
-    
-  AnaNFab.Cox = AnaPhysical.e_ox/AnaNFab.Tox;
-  AnaPFab.Cox = AnaPhysical.e_ox/AnaPFab.Tox;
+    if (AnaPhysical.T < 150)
+	AnaGenFab.Eg = (1.1700 + 1.059e-5 * AnaPhysical.T -
+			6.05e-7 * AnaPhysical.T * AnaPhysical.T) *
+		       AnaPhysical.q;
+    else
+	AnaGenFab.Eg = (1.1785 - 9.025e-5 * AnaPhysical.T -
+			3.05e-7 * AnaPhysical.T * AnaPhysical.T) *
+		       AnaPhysical.q;
+    AnaGenFab.ni = 1.640e15 * pow(AnaPhysical.T, 1.706) *
+		   exp(-AnaGenFab.Eg / (2 * AnaPhysical.k * AnaPhysical.T));
 
-  AnaNFab.mu = AnaNFab.del_mu*AnaNFab.mu0*pow((AnaPhysical.T/300),-2.42);
-  AnaPFab.mu = AnaPFab.del_mu*AnaPFab.mu0*pow((AnaPhysical.T/300),-2.30);
+    AnaNFab.Cox = AnaPhysical.e_ox / AnaNFab.Tox;
+    AnaPFab.Cox = AnaPhysical.e_ox / AnaPFab.Tox;
 
+    AnaNFab.mu =
+	    AnaNFab.del_mu * AnaNFab.mu0 * pow((AnaPhysical.T / 300), -2.42);
+    AnaPFab.mu =
+	    AnaPFab.del_mu * AnaPFab.mu0 * pow((AnaPhysical.T / 300), -2.30);
 }
-
 
 
 /* End. */

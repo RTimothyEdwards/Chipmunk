@@ -2,9 +2,9 @@
 #define RND_H
 
 #ifdef RND_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 

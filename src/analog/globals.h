@@ -21,22 +21,21 @@
 
 
 #ifdef GLOBALS_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
 /*T*/
 
 
-
-#define AnaUsingAlarm   false
+#define AnaUsingAlarm false
 
 /*Floating point hardware flag*/
 
-#define AnaFloat        false
-#define AnaDebugflag    false
+#define AnaFloat false
+#define AnaDebugflag false
 
 /*Initialize floating point*/
 
@@ -52,140 +51,140 @@ $End$*/
 /*Things nobody would ever change*/
 
 
-#define AnaLarge        1000000L
-    /*Dummy size of dynamically allocatable arrays*/
-#define AnaNotyet       (-1000000L)
+#define AnaLarge 1000000L
+/*Dummy size of dynamically allocatable arrays*/
+#define AnaNotyet (-1000000L)
 
 
 /*Limits on simulation variables*/
 
-#define AnaParamnum     16
+#define AnaParamnum 16
 
-#define AnaN_Vdd        1
-#define AnaVddmax       20
-#define AnaVddmin       0.1
+#define AnaN_Vdd 1
+#define AnaVddmax 20
+#define AnaVddmin 0.1
 
-#define AnaN_Vstep      2
-#define AnaVstepmax     AnaVddmax
-#define AnaVstepmin     0
+#define AnaN_Vstep 2
+#define AnaVstepmax AnaVddmax
+#define AnaVstepmin 0
 
-#define AnaN_Highest    3
-#define AnaHighestmax   50
+#define AnaN_Highest 3
+#define AnaHighestmax 50
 
-#define AnaN_Lowest     4
-#define AnaLowestmin    (-50)
+#define AnaN_Lowest 4
+#define AnaLowestmin (-50)
 
-#define AnaN_Dtmax      5
+#define AnaN_Dtmax 5
 
-#define AnaDtmaxmax     1e20
-#define AnaDtmaxmin     1e-300
+#define AnaDtmaxmax 1e20
+#define AnaDtmaxmin 1e-300
 
-#define AnaN_Timerelax  6
+#define AnaN_Timerelax 6
 
-#define AnaTimerelaxmax  1e20
-#define AnaTimerelaxmin  1e-300
+#define AnaTimerelaxmax 1e20
+#define AnaTimerelaxmin 1e-300
 
-#define AnaN_Timemin    7
+#define AnaN_Timemin 7
 
-#define AnaTimeminmin   1e-300
-#define AnaTimeminmax   1e-10
+#define AnaTimeminmin 1e-300
+#define AnaTimeminmax 1e-10
 
-#define AnaN_Tol        8
-#define AnaTolmax       10
+#define AnaN_Tol 8
+#define AnaTolmax 10
 
-#define AnaTolmin       1e-30
+#define AnaTolmin 1e-30
 
-#define AnaN_Eqn_Epsilon  9
+#define AnaN_Eqn_Epsilon 9
 
-#define AnaEqn_epsilonmax  1e-8
-#define AnaEqn_epsilonmin  1e-300
+#define AnaEqn_epsilonmax 1e-8
+#define AnaEqn_epsilonmin 1e-300
 
-#define AnaN_Vardone_Epsilon  10
+#define AnaN_Vardone_Epsilon 10
 
-#define AnaVardone_epsilonmax  1e-8
-#define AnaVardone_epsilonmin  1e-300
+#define AnaVardone_epsilonmax 1e-8
+#define AnaVardone_epsilonmin 1e-300
 
-#define AnaN_Timefactor  11
-#define AnaTimefactormax  1000
-#define AnaTimefactormin  2
+#define AnaN_Timefactor 11
+#define AnaTimefactormax 1000
+#define AnaTimefactormin 2
 
-#define AnaN_Timeincrease  12
-#define AnaTimeincreasemax  10
-#define AnaTimeincreasemin  1
+#define AnaN_Timeincrease 12
+#define AnaTimeincreasemax 10
+#define AnaTimeincreasemin 1
 
-#define AnaN_Iterfirstmax  13
+#define AnaN_Iterfirstmax 13
 
-#define AnaIterfirstmaxmax  100000L
+#define AnaIterfirstmaxmax 100000L
 
-#define AnaIterfirstmaxmin  2
+#define AnaIterfirstmaxmin 2
 
-#define AnaN_Srange     14
+#define AnaN_Srange 14
 
-#define AnaSrangemax    1e8
+#define AnaSrangemax 1e8
 
-#define AnaSrangemin    1
+#define AnaSrangemin 1
 
-#define AnaN_Small      15
+#define AnaN_Small 15
 
-#define AnaSmallmax     0.5
-#define AnaSmallmin     (-0.5)
+#define AnaSmallmax 0.5
+#define AnaSmallmin (-0.5)
 
-#define AnaN_Nodecap    16
+#define AnaN_Nodecap 16
 
-#define AnaNodecapmin   1e-100
-#define AnaNodecapmax   1e-10
+#define AnaNodecapmin 1e-100
+#define AnaNodecapmax 1e-10
 
 
 /*constants for equation solver*/
 
-#define AnaRowbound     62
-#define AnaColbound     63
+#define AnaRowbound 62
+#define AnaColbound 63
 
 /*constants for history mode attributes*/
 
-#define AnaH_Color      1
-#define AnaH_PhosVis    2
-#define AnaH_Sigdig     3
-#define AnaH_Method     4
-#define AnaH_Scale      5
-#define AnaH_LinOffset  6
-#define AnaH_Vzero      7
-#define AnaH_LogOffset  8
-#define AnaH_Present    9
+#define AnaH_Color 1
+#define AnaH_PhosVis 2
+#define AnaH_Sigdig 3
+#define AnaH_Method 4
+#define AnaH_Scale 5
+#define AnaH_LinOffset 6
+#define AnaH_Vzero 7
+#define AnaH_LogOffset 8
+#define AnaH_Present 9
 
 /*constants for log plotting*/
 
-#define AnaLn10         2.302585093
-#define AnaInvLn10      0.4342944819
+#define AnaLn10 2.302585093
+#define AnaInvLn10 0.4342944819
 
-#define AnaLinear       0
-#define AnaLog          1
+#define AnaLinear 0
+#define AnaLog 1
 
 /*final stops for quantities*/
 
-#define AnaCapTooSmall  1e-60
-#define AnaCapTooBig    1e3
-#define AnaResTooSmall  1e-15
-#define AnaResTooBig    1e15
-#define AnaITooBig      1e15
-#define AnaITooSmall    1e-60
-#define AnaVTooBig      1e3
-#define AnaVTooSmall    1e-60
-#define AnaPhaseTooBig  1e3
-#define AnaFreqTooBig   1e10
-#define AnaTimeTooBig   1e60
-#define AnaTimeTooSmall  1e-60
+#define AnaCapTooSmall 1e-60
+#define AnaCapTooBig 1e3
+#define AnaResTooSmall 1e-15
+#define AnaResTooBig 1e15
+#define AnaITooBig 1e15
+#define AnaITooSmall 1e-60
+#define AnaVTooBig 1e3
+#define AnaVTooSmall 1e-60
+#define AnaPhaseTooBig 1e3
+#define AnaFreqTooBig 1e10
+#define AnaTimeTooBig 1e60
+#define AnaTimeTooSmall 1e-60
 
 /*Constants for probe mode*/
 
-#define AnaMessFlags    0
-#define AnaMessScoreboard  1
-#define AnaMessNode     2
-#define AnaMessGate1    3
-#define AnaMessGate2    4
-#define AnaMessGate3    5
-#define AnaMessGate4    6
-#define AnaMessGate5    7
+#define AnaMessFlags 0
+#define AnaMessScoreboard 1
+#define AnaMessNode 2
+#define AnaMessGate1 3
+#define AnaMessGate2 4
+#define AnaMessGate3 5
+#define AnaMessGate4 6
+#define AnaMessGate5 7
 
 
 /*============================================================================*/
@@ -194,7 +193,6 @@ $End$*/
    array of all cells, indexed by identification number, which is initialized
    by program at runtime                                                      */
 /*============================================================================*/
-
 
 
 /*Initialize a new kind*/
@@ -221,30 +219,48 @@ $End$*/
 /*display a message*/
 /*contribute to probe display*/
 /*Dispose an old instance*/
-typedef enum {
-  Analog_act_newkind, Analog_act_ex, Analog_act_preupdate, Analog_act_update,
-  Analog_act_display, Analog_act_Iin, Analog_act_pass1, Analog_act_pass2,
-  Analog_act_attrchange, Analog_act_reset, Analog_act_set, Analog_act_clear,
-  Analog_act_refresh, Analog_act_erase, Analog_act_touch,
-  Analog_act_disconnect, Analog_act_newgate, Analog_act_copygate,
-  Analog_act_openconfig, Analog_act_readgate, Analog_act_writegate,
-  Analog_act_message, Analog_act_probe, Analog_act_disposegate
+typedef enum
+{
+    Analog_act_newkind,
+    Analog_act_ex,
+    Analog_act_preupdate,
+    Analog_act_update,
+    Analog_act_display,
+    Analog_act_Iin,
+    Analog_act_pass1,
+    Analog_act_pass2,
+    Analog_act_attrchange,
+    Analog_act_reset,
+    Analog_act_set,
+    Analog_act_clear,
+    Analog_act_refresh,
+    Analog_act_erase,
+    Analog_act_touch,
+    Analog_act_disconnect,
+    Analog_act_newgate,
+    Analog_act_copygate,
+    Analog_act_openconfig,
+    Analog_act_readgate,
+    Analog_act_writegate,
+    Analog_act_message,
+    Analog_act_probe,
+    Analog_act_disposegate
 } Analog_32_actionkinds;
 
 
-typedef struct Analog_32_action {
-  Analog_32_actionkinds action;   /*Desired Action*/
-  log_krec *kind;   /*Kind of interest*/
-  log_grec *inst;   /*Gate of interest*/
-  long pin;   /*Pin of interest*/
-  long page;   /*Page of interest*/
-  double Iin;   /*Current of pin of interest*/
-  boolean ok;   /*An error flag*/
-  boolean accepted;   /*Another error flag*/
-  char message[256];   /*A scoreboard message*/
-  long messagenum;   /*purpose of message*/
+typedef struct Analog_32_action
+{
+    Analog_32_actionkinds action; /*Desired Action*/
+    log_krec *kind;               /*Kind of interest*/
+    log_grec *inst;               /*Gate of interest*/
+    long pin;                     /*Pin of interest*/
+    long page;                    /*Page of interest*/
+    double Iin;                   /*Current of pin of interest*/
+    boolean ok;                   /*An error flag*/
+    boolean accepted;             /*Another error flag*/
+    char message[256];            /*A scoreboard message*/
+    long messagenum;              /*purpose of message*/
 } Analog_32_action;
-
 
 
 /******************************************************************************/
@@ -268,12 +284,12 @@ typedef struct Analog_32_action {
 
  {*****************************************************************************/
 
-typedef struct Anapinrec {
-  boolean standalone, active;
+typedef struct Anapinrec
+{
+    boolean standalone, active;
 } Anapinrec;
 
 typedef Anapinrec Anaparray[AnaLarge];
-
 
 
 /******************************************************************************/
@@ -286,8 +302,10 @@ typedef Anapinrec Anaparray[AnaLarge];
    meters, while second-phase updates are destructive, like system memory.   */
 /******************************************************************************/
 
-typedef enum {
-  Anasimple, Anacomplex
+typedef enum
+{
+    Anasimple,
+    Anacomplex
 } Anaupdate_phase;
 
 /*******************************************************************************/
@@ -302,14 +320,15 @@ typedef enum {
 /******************************************************************************/
 
 
-typedef struct AnaCell_rec {
-  boolean simulatable;   /*Can this gate be simulated?*/
-  void (*proc_cell) (Analog_32_action *act);
-      /*Procedure for cell execution*/
-  long intr_cell;   /*Number of internal variables in cell*/
-  Anaupdate_phase phase;   /*Phase of update*/
-  Anapinrec *plist_cell;   /*Pin description array of length:pins_cell*/
-  void * Ainfo;
+typedef struct AnaCell_rec
+{
+    boolean simulatable; /*Can this gate be simulated?*/
+    void (*proc_cell)(Analog_32_action *act);
+    /*Procedure for cell execution*/
+    long intr_cell;        /*Number of internal variables in cell*/
+    Anaupdate_phase phase; /*Phase of update*/
+    Anapinrec *plist_cell; /*Pin description array of length:pins_cell*/
+    void *Ainfo;
 } AnaCell_rec;
 
 /******************************************************************************/
@@ -323,7 +342,6 @@ typedef struct AnaCell_rec {
 /*******************************************************************************/
 
 
-
 /*=============================================================================*/
 /*  Log keeps a node structure which has an analog node anyptr. In addition,
     gates have an anyptr for analog simulation, a subptr of which will have
@@ -331,27 +349,29 @@ typedef struct AnaCell_rec {
 /*=============================================================================*/
 
 
-typedef struct AnaInt_rec {
-  /*Internal Nodes*/
-  double ltimestep;   /*Value of last simulation*/
-  double last;   /*last value of a simulation*/
-  double now;   /*present value of a simulation*/
-  long nodenum;   /*Node number for array indexing*/
-  struct AnaInt_rec *next;   /*Next internal node*/
+typedef struct AnaInt_rec
+{
+    /*Internal Nodes*/
+    double ltimestep;        /*Value of last simulation*/
+    double last;             /*last value of a simulation*/
+    double now;              /*present value of a simulation*/
+    long nodenum;            /*Node number for array indexing*/
+    struct AnaInt_rec *next; /*Next internal node*/
 } AnaInt_rec;
 
 
-typedef struct AnaExt_rec {
-  /*External Nodes*/
-  long refcnt;   /*Marker for syntax checking*/
-  boolean Ok_Alone;   /*Marker for syntax checking*/
-  double ltimestep;   /*Value of last simulation*/
-  double last;   /*last value of a simulation*/
-  double now;   /*present value of a simulation*/
-  long nodenum;   /*Node number for array indexing*/
-  long col_now;   /*color for glow mode*/
-  long col_ltimestep;   /*color for glow mode*/
-  boolean changed_now;   /*changed flag for glowmode*/
+typedef struct AnaExt_rec
+{
+    /*External Nodes*/
+    long refcnt;         /*Marker for syntax checking*/
+    boolean Ok_Alone;    /*Marker for syntax checking*/
+    double ltimestep;    /*Value of last simulation*/
+    double last;         /*last value of a simulation*/
+    double now;          /*present value of a simulation*/
+    long nodenum;        /*Node number for array indexing*/
+    long col_now;        /*color for glow mode*/
+    long col_ltimestep;  /*color for glow mode*/
+    boolean changed_now; /*changed flag for glowmode*/
 } AnaExt_rec;
 
 /* Each gate also has analog-specific information. */
@@ -359,20 +379,22 @@ typedef struct AnaExt_rec {
 /*Internal nodelist for each gate*/
 
 
-typedef struct AnaGate_intnoderec {
-  AnaInt_rec *Int_Node;
-  struct AnaGate_intnoderec *Next;
+typedef struct AnaGate_intnoderec
+{
+    AnaInt_rec *Int_Node;
+    struct AnaGate_intnoderec *Next;
 } AnaGate_intnoderec;
 
 
 /* Pin specific information is held in a variable length array.*/
 
 
-typedef struct AnaInstpinrec {
-  double Cap;   /*The capacitance of a pin*/
-  double Tau;   /*The last tau of the pin*/
-  double Vmem;   /*The voltage memory of a pin*/
-  double Vreset;   /*The new voltage for a reset*/
+typedef struct AnaInstpinrec
+{
+    double Cap;    /*The capacitance of a pin*/
+    double Tau;    /*The last tau of the pin*/
+    double Vmem;   /*The voltage memory of a pin*/
+    double Vreset; /*The new voltage for a reset*/
 } AnaInstpinrec;
 
 typedef AnaInstpinrec Anapininstarray[AnaLarge];
@@ -380,11 +402,12 @@ typedef AnaInstpinrec Anapininstarray[AnaLarge];
 
 /*Pointer to list of cells instances*/
 
-typedef struct Anainstlist {
-  AnaGate_intnoderec *Gate_nodelist;
-  void * InstVar;
-  AnaInstpinrec *Pininfo;
-  boolean NotReady;
+typedef struct Anainstlist
+{
+    AnaGate_intnoderec *Gate_nodelist;
+    void *InstVar;
+    AnaInstpinrec *Pininfo;
+    boolean NotReady;
 } Anainstlist;
 
 /* **************************************************************************/
@@ -392,43 +415,58 @@ typedef struct Anainstlist {
      the execution up into units. The following variable deals with this  */
 /* **************************************************************************/
 
-typedef enum {
-  AnaE_Evaluate, AnaE_Solve, AnaE_Calculate, AnaE_Refresh, AnaE_Adapt,
-  AnaE_Memory1, AnaE_Memory2, AnaE_Update
+typedef enum
+{
+    AnaE_Evaluate,
+    AnaE_Solve,
+    AnaE_Calculate,
+    AnaE_Refresh,
+    AnaE_Adapt,
+    AnaE_Memory1,
+    AnaE_Memory2,
+    AnaE_Update
 } Anaepochs_type;
 
 
 /*handles the handshaking for system clock*/
 
 
-typedef enum {
-  Anasettime, Anawait, Anacontinue
+typedef enum
+{
+    Anasettime,
+    Anawait,
+    Anacontinue
 } Anatimetype;
 
 
 /*The color map*/
 
-typedef struct AnaAnalog_Colors {
-  short C_Vmeter, C_Imeter, C_Switchon, C_Switchoff, C_Limiton, C_Probe,
-	C_Glow1, C_Glow2, C_Glow3, C_Glow4, C_Glow5, C_Glow6;
+typedef struct AnaAnalog_Colors
+{
+    short C_Vmeter, C_Imeter, C_Switchon, C_Switchoff, C_Limiton, C_Probe,
+	    C_Glow1, C_Glow2, C_Glow3, C_Glow4, C_Glow5, C_Glow6;
 } AnaAnalog_Colors;
 
 
 /*Levels for glow mode*/
 
-typedef struct AnaAnalog_Levels {
-  long Level_a, Level_b, Level_c, Level_d, Level_e, Level_sum;
+typedef struct AnaAnalog_Levels
+{
+    long Level_a, Level_b, Level_c, Level_d, Level_e, Level_sum;
 } AnaAnalog_Levels;
 
 /*Structure for checking limits of simulation variables*/
 
-typedef union AnaLimcheck {
-  long i;
-  double r;
+typedef union AnaLimcheck
+{
+    long i;
+    double r;
 } AnaLimcheck;
 
-typedef enum {
-  AnaMin, AnaMax
+typedef enum
+{
+    AnaMin,
+    AnaMax
 } AnaBounds;
 
 typedef AnaLimcheck AnaCheckarray[AnaParamnum][2];
@@ -436,10 +474,11 @@ typedef AnaLimcheck AnaCheckarray[AnaParamnum][2];
 /*structures for handling commands - Clist is head of list*/
 
 
-typedef struct AnaCommand_rec {
-  char Command[17];
-  char Arguments[256];
-  struct AnaCommand_rec *Next;
+typedef struct AnaCommand_rec
+{
+    char Command[17];
+    char Arguments[256];
+    struct AnaCommand_rec *Next;
 } AnaCommand_rec;
 
 /*Types for equation solvers*/
@@ -448,47 +487,51 @@ typedef struct AnaCommand_rec {
 typedef double AnaMatArray[AnaRowbound + 1][AnaColbound + 1];
 typedef boolean AnaMatFlags[AnaRowbound + 1][AnaColbound + 1];
 
-typedef struct AnaMatRec {
-  AnaMatArray Mat;
-  AnaMatFlags MatNZ;
+typedef struct AnaMatRec
+{
+    AnaMatArray Mat;
+    AnaMatFlags MatNZ;
 } AnaMatRec;
 
-typedef enum {
-  AnaS_Start, AnaS_Bestrow, AnaS_Divide, AnaS_Subtract, AnaS_Finish
+typedef enum
+{
+    AnaS_Start,
+    AnaS_Bestrow,
+    AnaS_Divide,
+    AnaS_Subtract,
+    AnaS_Finish
 } AnaSolve_Type;
 
 /*Types for log.cnf interface*/
 
 
-typedef struct AnaKlistnode {
-  log_krec *NodeKind;
-  struct AnaKlistnode *Nextnode;
+typedef struct AnaKlistnode
+{
+    log_krec *NodeKind;
+    struct AnaKlistnode *Nextnode;
 } AnaKlistnode;
-
-
 
 
 /*******************************************************************************/
 /*System data structures*/
 
-vextern log_action *AnaLogglobals;   /*Log's global variables*/
+vextern log_action *AnaLogglobals;    /*Log's global variables*/
 vextern log_action *AnaLogIglobals;   /*Log's global variables*/
-vextern AnaInt_rec *AnaInt_nodelist;   /*List of current internal pointers*/
-vextern AnaAnalog_Colors AnaColormap;   /*The color map*/
-vextern AnaAnalog_Levels AnaLevelmap;   /*The glow mode level map*/
-vextern AnaCheckarray AnaLimits;   /*Array for checking system parameters*/
-vextern AnaCommand_rec *AnaClist;   /*Structure for holding cnf commands*/
-vextern AnaKlistnode *AnaKlist;   /*Structure for tracking analog gates*/
+vextern AnaInt_rec *AnaInt_nodelist;  /*List of current internal pointers*/
+vextern AnaAnalog_Colors AnaColormap; /*The color map*/
+vextern AnaAnalog_Levels AnaLevelmap; /*The glow mode level map*/
+vextern AnaCheckarray AnaLimits;      /*Array for checking system parameters*/
+vextern AnaCommand_rec *AnaClist;     /*Structure for holding cnf commands*/
+vextern AnaKlistnode *AnaKlist;       /*Structure for tracking analog gates*/
 vextern log_sigrec *AnaVddsig, *Anagndsig;
-    /*Signal pointers for Vdd and Gnd*/
+/*Signal pointers for Vdd and Gnd*/
 vextern log_nrec *AnaVddnode, *Anagndnode;
-    /*Signal pointers for Vdd and Gnd*/
+/*Signal pointers for Vdd and Gnd*/
 /*******************************************************************************/
 
 
-
 /*******************************************************************************/
-vextern char AnaCh;   /*Used for 'press any key' debugging*/
+vextern char AnaCh; /*Used for 'press any key' debugging*/
 /*******************************************************************************/
 
 
@@ -498,57 +541,57 @@ vextern char AnaCh;   /*Used for 'press any key' debugging*/
 /*Holds state of entire pass procedure*/
 
 vextern boolean AnaReady;   /*Says That a circuit is ready to simulate*/
-vextern boolean AnaChanged;   /*Says That a change has been made*/
+vextern boolean AnaChanged; /*Says That a change has been made*/
 
 /*Holds state of simulation proper*/
 
-vextern boolean AnaStart;   /*Indicates whether this is initial timestep*/
-vextern boolean AnaError;   /*Simulation flag*/
-vextern boolean AnaDone, AnaOverflow;   /*Simulation flags*/
-vextern boolean AnaToobig;   /*Simulation flag*/
-vextern boolean AnaToosmall;   /*Simulation flag*/
-vextern boolean AnaSuccess;   /*Simulation flag*/
+vextern boolean AnaStart; /*Indicates whether this is initial timestep*/
+vextern boolean AnaError; /*Simulation flag*/
+vextern boolean AnaDone, AnaOverflow; /*Simulation flags*/
+vextern boolean AnaToobig;            /*Simulation flag*/
+vextern boolean AnaToosmall;          /*Simulation flag*/
+vextern boolean AnaSuccess;           /*Simulation flag*/
 vextern long AnaItercount, AnaItermax;
-    /*Variables for adaptive iteration watchdog*/
-vextern double AnaAccum;   /*Total accumulated timed*/
-vextern double AnaDt, AnaDtlast;   /*Present and last timestep of system*/
-vextern boolean AnaChangedDt;   /*A new dt has happened*/
-vextern boolean AnaChangedP;   /*A transistor parameter has changed*/
-vextern boolean AnaInuse;   /*At least one analog gate exists*/
-vextern long AnaDtcount;   /*Counting variable to prevent roundoff*/
+/*Variables for adaptive iteration watchdog*/
+vextern double AnaAccum;         /*Total accumulated timed*/
+vextern double AnaDt, AnaDtlast; /*Present and last timestep of system*/
+vextern boolean AnaChangedDt;    /*A new dt has happened*/
+vextern boolean AnaChangedP;     /*A transistor parameter has changed*/
+vextern boolean AnaInuse;        /*At least one analog gate exists*/
+vextern long AnaDtcount;         /*Counting variable to prevent roundoff*/
 vextern long AnaRelaxcount;
-    /*Comparison variable for Dtcount for relaxation*/
-vextern boolean AnaExact;   /*Flag for doing accuracy checking*/
-vextern boolean AnaDifficult;   /*Flag for a difficult simulation*/
-vextern boolean AnaToomany;   /*Flag for too many iterations*/
-vextern boolean AnaErase;   /*State of reset memory*/
+/*Comparison variable for Dtcount for relaxation*/
+vextern boolean AnaExact;      /*Flag for doing accuracy checking*/
+vextern boolean AnaDifficult;  /*Flag for a difficult simulation*/
+vextern boolean AnaToomany;    /*Flag for too many iterations*/
+vextern boolean AnaErase;      /*State of reset memory*/
 vextern boolean AnaOldmodel;   /*Model selection when loading in gates*/
 vextern boolean AnaDebugset;   /*Flag used in debugging mode*/
-vextern long AnaDebugsize;   /*Number of significant digits for debug mode*/
-vextern boolean AnaTimermode;   /*Mode selection for benchmarking*/
-vextern boolean AnaTimerstate;   /*State bit for timer state machine*/
-vextern long AnaTimerval;   /*Benchmark memory location*/
-vextern double AnaVshift;   /*Smallest voltage not requiring a gearshift*/
-vextern boolean AnaDimgate;   /*Switch for dimming unconnected gates*/
+vextern long AnaDebugsize;     /*Number of significant digits for debug mode*/
+vextern boolean AnaTimermode;  /*Mode selection for benchmarking*/
+vextern boolean AnaTimerstate; /*State bit for timer state machine*/
+vextern long AnaTimerval;      /*Benchmark memory location*/
+vextern double AnaVshift;      /*Smallest voltage not requiring a gearshift*/
+vextern boolean AnaDimgate;    /*Switch for dimming unconnected gates*/
 
-vextern boolean AnaProbeOn;   /*State of probe mode*/
-vextern char AnaLastnodeStr[256];   /*last node voltage displayed*/
-vextern char AnaLastGate1Str[256];   /*last gate1 message displayed*/
-vextern char AnaLastGate2Str[256];   /*last gate2 message displayed*/
-vextern char AnaLastGate3Str[256];   /*last gate3 message displayed*/
-vextern char AnaLastGate4Str[256];   /*last gate3 message displayed*/
-vextern char AnaLastGate5Str[256];   /*last gate3 message displayed*/
+vextern boolean AnaProbeOn;        /*State of probe mode*/
+vextern char AnaLastnodeStr[256];  /*last node voltage displayed*/
+vextern char AnaLastGate1Str[256]; /*last gate1 message displayed*/
+vextern char AnaLastGate2Str[256]; /*last gate2 message displayed*/
+vextern char AnaLastGate3Str[256]; /*last gate3 message displayed*/
+vextern char AnaLastGate4Str[256]; /*last gate3 message displayed*/
+vextern char AnaLastGate5Str[256]; /*last gate3 message displayed*/
 
-vextern long AnaGateHystercount;   /*Hysteresis counter for probemode*/
-vextern long AnaNodeHystercount;   /*Hysteresis counter for probemode*/
+vextern long AnaGateHystercount; /*Hysteresis counter for probemode*/
+vextern long AnaNodeHystercount; /*Hysteresis counter for probemode*/
 
 
 /*holds state of state machine*/
 
-vextern Anaepochs_type AnaEpoch;   /*Holds present epoch of simulator*/
-vextern long AnaLastpage;   /*Lastpage evaluated;  0->Clear array*/
-vextern log_grec *AnaLastgate;   /*Lastgate evaluated*/
-vextern Anatimetype AnaTimestate;   /*Present time state of system*/
+vextern Anaepochs_type AnaEpoch;  /*Holds present epoch of simulator*/
+vextern long AnaLastpage;         /*Lastpage evaluated;  0->Clear array*/
+vextern log_grec *AnaLastgate;    /*Lastgate evaluated*/
+vextern Anatimetype AnaTimestate; /*Present time state of system*/
 
 /*******************************************************************************/
 
@@ -561,7 +604,7 @@ vextern Anatimetype AnaTimestate;   /*Present time state of system*/
     Quit:Boolean;              {Variable for watchdog}
 $end$*/
 
-vextern long AnaStoptime;   /*Variable for 'slow' watchdog*/
+vextern long AnaStoptime; /*Variable for 'slow' watchdog*/
 /*******************************************************************************/
 
 
@@ -570,28 +613,28 @@ vextern long AnaStoptime;   /*Variable for 'slow' watchdog*/
 
 
 vextern double AnaVdd;   /*System Power*/
-vextern double AnaDtmax;   /*largest allowable timestep*/
-vextern double AnaVstep;   /*Maximum voltage step allowed in simulation*/
+vextern double AnaDtmax; /*largest allowable timestep*/
+vextern double AnaVstep; /*Maximum voltage step allowed in simulation*/
 
-vextern double AnaHighest;   /*Highest voltage allowed in simulation*/
-vextern double AnaLowest;   /*Lowest voltage allowed in simulation*/
+vextern double AnaHighest; /*Highest voltage allowed in simulation*/
+vextern double AnaLowest;  /*Lowest voltage allowed in simulation*/
 vextern double AnaSmall;   /*Guess on a capacitor when Vc=0*/
 
-vextern double AnaTol;   /*Maximum percentage difference for convergance*/
-vextern double AnaEqn_Epsilon;   /*epsilon for equation solver*/
-vextern double AnaVardone_Epsilon;   /*epsilon for eqn zero test*/
+vextern double AnaTol;         /*Maximum percentage difference for convergance*/
+vextern double AnaEqn_Epsilon; /*epsilon for equation solver*/
+vextern double AnaVardone_Epsilon; /*epsilon for eqn zero test*/
 
-vextern double AnaTimefactor;   /*How much to scale timestep */
-vextern double AnaTimemin;   /*lowest allowable timestep */
-vextern long AnaIterfirstmax;   /*Number of iterations for first try*/
-vextern long AnaTimeincrease;   /*Factor to increase maximum interation by*/
-vextern double AnaSrange;   /*Range of optimal voltage steps in simulation*/
+vextern double AnaTimefactor; /*How much to scale timestep */
+vextern double AnaTimemin;    /*lowest allowable timestep */
+vextern long AnaIterfirstmax; /*Number of iterations for first try*/
+vextern long AnaTimeincrease; /*Factor to increase maximum interation by*/
+vextern double AnaSrange;     /*Range of optimal voltage steps in simulation*/
 
-vextern double AnaTimerelax;   /*Minimum time to relax accuracy checking*/
+vextern double AnaTimerelax; /*Minimum time to relax accuracy checking*/
 vextern double AnaNodecap;   /*Capacitance on a node*/
 
-vextern long AnaProbeprec;   /*Precision of probe mode displays*/
-vextern long AnaHysteresis;   /*Amount of Hysteresis in probe mode*/
+vextern long AnaProbeprec;  /*Precision of probe mode displays*/
+vextern long AnaHysteresis; /*Amount of Hysteresis in probe mode*/
 
 /*******************************************************************************/
 
@@ -607,48 +650,47 @@ vextern long AnaLastJ;
 /*******************************************************************************/
 
 
+extern void AnaAddcommand(char *Keyword, char *Arg);
+extern void AnaAnalog_ChangeReset(int Erase);
+extern void AnaCapattrinsert(long base, long attrnum, log_grec *inst,
+			     boolean *Ok);
+extern void AnaCapattrload(long base, log_grec *inst, int first);
+extern void AnaCapattrread(long base, log_grec *inst);
+extern void AnaCapattrwrite(long base, log_grec *inst);
+extern void AnaCapCopy(log_grec *inst);
+extern void AnaCapDispose(log_grec *inst);
+extern void AnaCapex(log_grec *inst);
+extern void AnaCapIin(Analog_32_action *act);
+extern void AnaCapInit(log_grec *inst);
+extern void AnaCappass1(log_grec *inst);
+extern void AnaCappass2(log_grec *inst);
+extern void AnaCapReset(log_grec *inst);
+extern void AnaCapUpdate(log_grec *inst);
+extern void AnaDiffdump(void);
+extern void AnaDummyGate(Analog_32_action *act);
+extern void AnaDummyInit(log_krec *dummykindptr);
+extern void AnaGetcommand(char *Keyword, char *Arg, boolean *Found);
+extern void AnaGetvar(char *Varname, double *Value);
+extern void AnaMatdump(void);
+extern void AnaPopcommand(void);
+extern void AnaTimeinit(void);
+extern void AnaTimeReset(void);
+extern void AnaParamUpdate(void);
 
-extern void AnaAddcommand (char *Keyword, char *Arg);
-extern void AnaAnalog_ChangeReset (int Erase);
-extern void AnaCapattrinsert (long base, long attrnum, log_grec *inst,
-				 boolean *Ok);
-extern void AnaCapattrload (long base, log_grec *inst, int first);
-extern void AnaCapattrread (long base, log_grec *inst);
-extern void AnaCapattrwrite (long base, log_grec *inst);
-extern void AnaCapCopy (log_grec *inst);
-extern void AnaCapDispose (log_grec *inst);
-extern void AnaCapex (log_grec *inst);
-extern void AnaCapIin (Analog_32_action *act);
-extern void AnaCapInit (log_grec *inst);
-extern void AnaCappass1 (log_grec *inst);
-extern void AnaCappass2 (log_grec *inst);
-extern void AnaCapReset (log_grec *inst);
-extern void AnaCapUpdate (log_grec *inst);
-extern void AnaDiffdump (void);
-extern void AnaDummyGate (Analog_32_action *act);
-extern void AnaDummyInit (log_krec *dummykindptr);
-extern void AnaGetcommand (char *Keyword, char *Arg, boolean *Found);
-extern void AnaGetvar (char *Varname, double *Value);
-extern void AnaMatdump (void);
-extern void AnaPopcommand (void);
-extern void AnaTimeinit (void);
-extern void AnaTimeReset (void);
-extern void AnaParamUpdate (void);
-
-extern void AnaScoreboard (char *Newmessage, long purpose);
-extern boolean AnaCrange (log_grec *Inst, long Attrnum, int OkZero);
-extern boolean AnaDisplayrange (log_grec *Inst, long Attrnum);
-extern double AnaExpo (double V);
-extern double AnaSqrt (double V);
-extern boolean AnaGate_On_Display (log_grec *Inst);
-extern long AnaGlowVal (long Intensity);
-extern boolean AnaQuit (void);
-extern char *AnaProbeAmpStr (char *AnaResult, double Val);
-extern char *AnaProbeVoltStr (char *AnaResult, double Val);
-extern double AnaTanch (double V);
+extern void AnaScoreboard(char *Newmessage, long purpose);
+extern boolean AnaCrange(log_grec *Inst, long Attrnum, int OkZero);
+extern boolean AnaDisplayrange(log_grec *Inst, long Attrnum);
+extern double AnaExpo(double V);
+extern double AnaSqrt(double V);
+extern boolean AnaGate_On_Display(log_grec *Inst);
+extern long AnaGlowVal(long Intensity);
+extern boolean AnaQuit(void);
+extern char *AnaProbeAmpStr(char *AnaResult, double Val);
+extern char *AnaProbeVoltStr(char *AnaResult, double Val);
+extern double AnaTanch(double V);
 
 
-extern boolean AnaVrange (log_grec *Inst, long Attrnum);
+extern boolean AnaVrange(log_grec *Inst, long Attrnum);
 
 /*=========================================================================*/
 /* These structures, and variables, hold physical and fab constants for    */
@@ -656,56 +698,58 @@ extern boolean AnaVrange (log_grec *Inst, long Attrnum);
 /*=========================================================================*/
 
 /* Physical constants, independent of fabrication process */
-typedef struct AnaPhysicalConstants {
+typedef struct AnaPhysicalConstants
+{
+    double T;    /* Temperature (degree K)                  */
+    double k;    /* Boltzmann's Constant  (Joules/degree K) */
+    double q;    /* Charge on an electron (Coulombs)        */
+    double e_v;  /* Permittivity of vacumn (F/m)            */
+    double e_s;  /* Permittivity of Si     (F/m)            */
+    double e_ox; /* Permittivity of SiO2   (F/m)            */
 
-  double      T;   /* Temperature (degree K)                  */
-  double      k;   /* Boltzmann's Constant  (Joules/degree K) */
-  double      q;   /* Charge on an electron (Coulombs)        */
-  double    e_v;   /* Permittivity of vacumn (F/m)            */
-  double    e_s;   /* Permittivity of Si     (F/m)            */
-  double   e_ox;   /* Permittivity of SiO2   (F/m)            */
-
-  double     Ut;   /* k*T/q                                   */
+    double Ut; /* k*T/q                                   */
 } AnaPhysicalConstants;
 
 /* Fabrication parameters, independent of device type         */
-typedef struct AnaFabParameters {
-  double phi_ms;   /* silicon-oxide interface charge          */
+typedef struct AnaFabParameters
+{
+    double phi_ms; /* silicon-oxide interface charge          */
 
-  double     Eg;     /* Bandgap voltage, temperature-dependent  */
-  double     ni;     /* ni, temperature-dependent               */
-  double lambda;     /* lithography scaling factor              */
-  char fabrun[256];  /* name of fabrication run                 */
-  char process[256]; /* name of fabrication process             */
+    double Eg;         /* Bandgap voltage, temperature-dependent  */
+    double ni;         /* ni, temperature-dependent               */
+    double lambda;     /* lithography scaling factor              */
+    char fabrun[256];  /* name of fabrication run                 */
+    char process[256]; /* name of fabrication process             */
 
-}AnaFabParameters;
+} AnaFabParameters;
 
 /* Fabrication parameters, different for N/P channel devices  */
-typedef struct AnaChannelParameters {
-  short     nsign;  /* 1 for nchannel, -1 for pchannel        */
+typedef struct AnaChannelParameters
+{
+    short nsign; /* 1 for nchannel, -1 for pchannel        */
 
-  double      Tox;  /* oxide thickness -- meters              */
-  double      psi;  /* potential at depletion edge -- V       */
-  double       Na;  /* bulk doping concentration -- 1/cm^3    */
-  double      mu0;  /* carrier mobility -- cm^2/(V*s)         */
-  double   deltaW;  /* W drawn-->effective correction -- um   */
-  double   deltaL;  /* L drawn-->effective correction -- um   */
-  double  del_NaS;  /* slope for Na offset dependence         */
-  double  Early_s;  /* slope term for Early Effect            */
-  double      L_0;  /* intercept term for Early Effect        */
+    double Tox;     /* oxide thickness -- meters              */
+    double psi;     /* potential at depletion edge -- V       */
+    double Na;      /* bulk doping concentration -- 1/cm^3    */
+    double mu0;     /* carrier mobility -- cm^2/(V*s)         */
+    double deltaW;  /* W drawn-->effective correction -- um   */
+    double deltaL;  /* L drawn-->effective correction -- um   */
+    double del_NaS; /* slope for Na offset dependence         */
+    double Early_s; /* slope term for Early Effect            */
+    double L_0;     /* intercept term for Early Effect        */
 
-  double      Qss;  /* fixed oxide charge -- C                */
-  double  del_Na0;  /* intercept for Na offset dependence     */
-  double   del_mu;  /* offset for mobility (unitless)         */
+    double Qss;     /* fixed oxide charge -- C                */
+    double del_Na0; /* intercept for Na offset dependence     */
+    double del_mu;  /* offset for mobility (unitless)         */
 
-  double aCactive;  /* Capacitance/um^2, active               */
-  double   aCwell;  /* Capacitance/um^2, well                 */
-  double   linCgs;  /* Capacitance/um, gate-source/drain      */
-  double     aCgw;  /* Capacitance/um^2, equiv linear gate C  */
+    double aCactive; /* Capacitance/um^2, active               */
+    double aCwell;   /* Capacitance/um^2, well                 */
+    double linCgs;   /* Capacitance/um, gate-source/drain      */
+    double aCgw;     /* Capacitance/um^2, equiv linear gate C  */
 
-  double      Cox;  /* e_ox/Tox F/m^2                         */
-  double       mu;  /* temperature-dependent mobility         */
-}AnaChannelParameters;
+    double Cox; /* e_ox/Tox F/m^2                         */
+    double mu;  /* temperature-dependent mobility         */
+} AnaChannelParameters;
 
 
 vextern AnaPhysicalConstants AnaPhysical;

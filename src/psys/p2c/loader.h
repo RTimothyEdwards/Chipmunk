@@ -4,15 +4,13 @@
 
 
 #ifdef LOADER_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
-
 extern void markuser();
-
 
 
 #endif /* LOADER_H */

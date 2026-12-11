@@ -33,9 +33,9 @@
 
 
 #ifdef PNP2_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
@@ -44,8 +44,7 @@
   $End$*/
 
 
-
-extern void Log_PNP2_INITLIB_32 (Analog_32_action *act);
+extern void Log_PNP2_INITLIB_32(Analog_32_action *act);
 
 
 #undef vextern

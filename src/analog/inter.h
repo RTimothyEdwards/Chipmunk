@@ -24,8 +24,6 @@
 #endif
 
 
-
-
 #ifndef MAIN_H
 #include "main.h"
 #endif
@@ -44,9 +42,9 @@
 
 
 #ifdef INTER_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 /*$If Float$
@@ -57,10 +55,10 @@ $Debug$
 $End$*/
 
 
-extern void Log_32_proc (log_action *act);
+extern void Log_32_proc(log_action *act);
 
 
-extern void Log_33_proc (log_action *act);
+extern void Log_33_proc(log_action *act);
 
 
 #undef vextern

@@ -1,0 +1,50 @@
+# Formatting style for Chipmunk, modeled on magic's: 4-column indents
+# with tabs standing for 8 columns, braces on their own lines (Allman),
+# and function return types on their own line.
+#
+# Format a file with:   clang-format -i FILE
+---
+Language: Cpp
+ColumnLimit: 80
+IndentWidth: 4
+TabWidth: 8
+UseTab: ForContinuationAndIndentation
+ContinuationIndentWidth: 8
+
+BreakBeforeBraces: Allman
+IndentCaseLabels: true
+BreakAfterReturnType: AllDefinitions
+IndentWrappedFunctionNames: false
+
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+InsertBraces: false
+
+PointerAlignment: Right
+DerivePointerAlignment: false
+SpaceBeforeParens: ControlStatements
+Cpp11BracedListStyle: false
+AlignAfterOpenBracket: Align
+AlignEscapedNewlines: Left
+AlignTrailingComments: true
+SpacesBeforeTrailingComments: 2
+BreakBeforeBinaryOperators: None
+
+IndentPPDirectives: None
+SortIncludes: Never
+ReflowComments: false
+MaxEmptyLinesToKeep: 2
+KeepEmptyLinesAtTheStartOfBlocks: false
+
+# p2c's exception-handling macros hide braces: "TRY(x);" opens a block,
+# "RECOVER(x);" separates it from the recovery code, and "ENDTRY(x);"
+# closes it.  Tell clang-format so that both parts are indented.
+Macros:
+  - TRY(x)=if (1) { x
+  - RECOVER(x)=} else { x
+  - RECOVER2(x,L)=} else { x
+  - ENDTRY(x)=} x
+...

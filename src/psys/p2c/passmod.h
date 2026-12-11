@@ -3,7 +3,6 @@
 #define PASSWORDMOD_H
 
 
-
 #ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
 #endif
@@ -13,13 +12,11 @@
 #endif
 
 
-
 #ifdef PASSWORDMOD_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
-
 
 
 /*but see later Import*/
@@ -29,13 +26,11 @@
 #define mam_FileFormatVersion "1"
 
 
-
 /*Date string*/
 /*Password (no <>) of home directory*/
 /*Default SRM volume (usually 5)*/
 /*Program to run*/
-#define mam_MaxSRMs     12
-
+#define mam_MaxSRMs 12
 
 
 /*No more than 6 SRMs on a system, oh no*/
@@ -44,7 +39,6 @@
 typedef char mam_SRMnameArray[mam_MaxSRMs][vidleng + 1];
 
 typedef char mam_SRMnameList[50];
-
 
 
 vextern char mam_PasswordDate[vidleng + 1];
@@ -58,63 +52,58 @@ vextern char (*mam_SRMnames)[vidleng + 1];
 vextern char *mam_VolSRMs;
 
 
-
 /*How many SRMs actually online*/
 /*names of SRM units*/
 /*SRM number for each volume*/
-extern void mam_InitDate (void);
-extern long mam_NumPasswords (void);
-extern void mam_SpaceLeft (long *prefChars, long *maxPrefChars,
-			      long *passChars, long *passNames,
-			      long *maxPassNames, long *aliaschars,
-			      long *aliasnames, long *maxAliasNames);
-extern void mam_InitPrefixTable (long maxChars);
-extern boolean mam_ReadWD (long vol, char *path, char *rootname);
-extern long mam_ReadPrefix (long vol, int verbose);
-extern void mam_ReadPrefixes (int verbose);
-extern char *mam_VolumePrefix (long vol);
-extern char *mam_VolumeSRM (long vol);
-extern boolean mam_StorePrefix (long vol, char *prefix);
-extern void mam_SuperUser (char *vp);
-extern void mam_PushSU (char *vp);
-extern void mam_PopSU (void);
-extern char *mam_HomePath (char *mam_Result);
-extern void mam_ParseTwiddle (char *name);
-extern void mam_AddPrefix (long vol, char *name);
-extern void mam_StripPasswords (char *name);
-extern void mam_InitPathAliases (long maxChars, long maxNum);
-extern void mam_ClearPathAliases (void);
-extern long mam_NumPathAliases (void);
-extern boolean mam_SetPathAlias (char *alias, char *path);
-extern void mam_PathAliasAt (long index, char *alias, char *path);
-extern char *mam_GetPathAlias (char *mam_Result, char *alias, long len);
-extern void mam_InitPasswords (long maxChars, long maxPass);
-extern void mam_ClearPasswords (void);
-extern void mam_PasswordAt (long index, long *SRM, char *name,
+extern void mam_InitDate(void);
+extern long mam_NumPasswords(void);
+extern void mam_SpaceLeft(long *prefChars, long *maxPrefChars, long *passChars,
+			  long *passNames, long *maxPassNames, long *aliaschars,
+			  long *aliasnames, long *maxAliasNames);
+extern void mam_InitPrefixTable(long maxChars);
+extern boolean mam_ReadWD(long vol, char *path, char *rootname);
+extern long mam_ReadPrefix(long vol, int verbose);
+extern void mam_ReadPrefixes(int verbose);
+extern char *mam_VolumePrefix(long vol);
+extern char *mam_VolumeSRM(long vol);
+extern boolean mam_StorePrefix(long vol, char *prefix);
+extern void mam_SuperUser(char *vp);
+extern void mam_PushSU(char *vp);
+extern void mam_PopSU(void);
+extern char *mam_HomePath(char *mam_Result);
+extern void mam_ParseTwiddle(char *name);
+extern void mam_AddPrefix(long vol, char *name);
+extern void mam_StripPasswords(char *name);
+extern void mam_InitPathAliases(long maxChars, long maxNum);
+extern void mam_ClearPathAliases(void);
+extern long mam_NumPathAliases(void);
+extern boolean mam_SetPathAlias(char *alias, char *path);
+extern void mam_PathAliasAt(long index, char *alias, char *path);
+extern char *mam_GetPathAlias(char *mam_Result, char *alias, long len);
+extern void mam_InitPasswords(long maxChars, long maxPass);
+extern void mam_ClearPasswords(void);
+extern void mam_PasswordAt(long index, long *SRM, char *name, char *password);
+extern void mam_RemovePassword(long vol, char *filename);
+extern boolean mam_SetPassword(long vol, char *filename, long len,
 			       char *password);
-extern void mam_RemovePassword (long vol, char *filename);
-extern boolean mam_SetPassword (long vol, char *filename, long len,
-				   char *password);
-extern char *mam_GetPassword (char *mam_Result, long vol, char *name,
-				 long len);
-extern void mam_ParseDots (long vol, char *name, int keepPrefix,
-			      long *nameStart);
-extern void mam_ExpandName (char *name, long *SRM, long *vol);
-extern void mam_AddPasswords (long vol, int storeAll, char *name,
-				 char *newname, long newmax);
-extern void SRM_DAM_Patch (fib *f, int vol, damrequesttype *request);
-extern void New_ZapSpaces (char *st);
-extern boolean mam_GetSystem (char *name, short *sys);
-extern void mam_GetSRM (char *name, long *SRM, long *vol);
-extern boolean mam_PutSRM (long SRM, char *name);
-extern void mam_SRMfromFilename (char *name, char *SRMname);
-extern void mam_SRMtoVolNum (char *name);
-extern long mam_ReadPasswordFile (char *name, char *path, long sys);
-extern long mam_WritePasswordFile (char *name, char *path);
-extern void mam_InitRoots (void);
-extern void mam_FindWhere (int system, char *fn, long *vol);
-extern void mam_UserInit (char *path);
-
+extern char *mam_GetPassword(char *mam_Result, long vol, char *name, long len);
+extern void mam_ParseDots(long vol, char *name, int keepPrefix,
+			  long *nameStart);
+extern void mam_ExpandName(char *name, long *SRM, long *vol);
+extern void mam_AddPasswords(long vol, int storeAll, char *name, char *newname,
+			     long newmax);
+extern void SRM_DAM_Patch(fib *f, int vol, damrequesttype *request);
+extern void New_ZapSpaces(char *st);
+extern boolean mam_GetSystem(char *name, short *sys);
+extern void mam_GetSRM(char *name, long *SRM, long *vol);
+extern boolean mam_PutSRM(long SRM, char *name);
+extern void mam_SRMfromFilename(char *name, char *SRMname);
+extern void mam_SRMtoVolNum(char *name);
+extern long mam_ReadPasswordFile(char *name, char *path, long sys);
+extern long mam_WritePasswordFile(char *name, char *path);
+extern void mam_InitRoots(void);
+extern void mam_FindWhere(int system, char *fn, long *vol);
+extern void mam_UserInit(char *path);
 
 
 #undef vextern
@@ -122,4 +111,3 @@ extern void mam_UserInit (char *path);
 #endif /*PASSWORDMOD_H*/
 
 /* End. */
-

@@ -4,73 +4,77 @@
 #include <p2c/p2c.h>
 #include <p2c/misc.h>
 
-#ifndef LACK_GETPWNAM 
+#ifndef LACK_GETPWNAM
 #include <pwd.h>
 #endif
 
-void misc_upc(char *s)
+void
+misc_upc(char *s)
 {
-  for (; *s; s++)
-    if (islower(*s))
-      *s = toupper(*s);
+    for (; *s; s++)
+	if (islower(*s))
+	    *s = toupper(*s);
 }
 
 
-void misc_getioerrmsg(s, i)
-char *s;
-long i;
+void
+misc_getioerrmsg(s, i)
+    char *s;
+    long i;
 {
-  sprintf(s, "misc_getioerrmsg Error number %ld", i);
+    sprintf(s, "misc_getioerrmsg Error number %ld", i);
 }
 
-void misc_printerror(esc, ior)
-long esc, ior;
+void
+misc_printerror(esc, ior)
+    long esc, ior;
 {
 }
 
 
-
-
-
-
-
-#ifndef LACK_GETPWNAM 
+#ifndef LACK_GETPWNAM
 
 /* tilde-expansion for platforms with passwd mechanisms.
  * this replaces a leading ~/ with the user's home directory,
  * or, ~foo with foo's home directory, if foo is a recognised user.
  */
 
-char *tilde_expand(s)
-char *s;
+char *
+tilde_expand(s)
+    char *s;
 {
-char *name;
-char *ret = NULL;
-int len = 0;
-struct passwd *pw;
+    char *name;
+    char *ret = NULL;
+    int len = 0;
+    struct passwd *pw;
 
-  if (*s == '~') {
-    if (strlen(s) > 1)
-      len = strcspn(s+1, "/");
-    if (len > 0) {
-      name = (char *) Malloc(len + 1);
-      strncpy(name, s+1, len);
-      name[len] = '\0';
-      pw = getpwnam(name);
-      Free(name);
-    } else {
-      pw = getpwuid( geteuid() );
-    } 
-    if (pw != NULL) {
-      ret = (char *) Malloc(strlen(pw->pw_dir) + strlen(s) - len);
-      strcpy(ret,pw->pw_dir);
-      if (strlen(s) > len + 1)
-        strcat(ret, s + len + 1);
+    if (*s == '~')
+    {
+	if (strlen(s) > 1)
+	    len = strcspn(s + 1, "/");
+	if (len > 0)
+	{
+	    name = (char *)Malloc(len + 1);
+	    strncpy(name, s + 1, len);
+	    name[len] = '\0';
+	    pw = getpwnam(name);
+	    Free(name);
+	}
+	else
+	{
+	    pw = getpwuid(geteuid());
+	}
+	if (pw != NULL)
+	{
+	    ret = (char *)Malloc(strlen(pw->pw_dir) + strlen(s) - len);
+	    strcpy(ret, pw->pw_dir);
+	    if (strlen(s) > len + 1)
+		strcat(ret, s + len + 1);
+	}
     }
-  }
-  if (ret == NULL)
-    ret = strdup(s);
-  return ret; 
+    if (ret == NULL)
+	ret = strdup(s);
+    return ret;
 }
 
 #else
@@ -78,23 +82,25 @@ struct passwd *pw;
 /* simple tilde expansion for platforms without usernames/password mechanisms.
  * replace a leading '~' with the value of the $HOME environment variable.
  */
-char *tilde_expand(s)
-char *s;
+char *
+tilde_expand(s)
+    char *s;
 {
-char *hp;
-char *ret = NULL;
+    char *hp;
+    char *ret = NULL;
 
-  if (*s == '~' && (hp = getenv("HOME")) != NULL) {
-    if ((ret = (char *) Malloc(strlen(hp) + strlen(s))) != NULL) {
-      strcpy(ret, hp);
-      if (strlen(s) > 1)
-        strcat(ret, s + 1);
+    if (*s == '~' && (hp = getenv("HOME")) != NULL)
+    {
+	if ((ret = (char *)Malloc(strlen(hp) + strlen(s))) != NULL)
+	{
+	    strcpy(ret, hp);
+	    if (strlen(s) > 1)
+		strcat(ret, s + 1);
+	}
     }
-  }
-  if (ret == NULL)
-    ret = strdup(s);
-  return ret;
+    if (ret == NULL)
+	ret = strdup(s);
+    return ret;
 }
 
 #endif
-

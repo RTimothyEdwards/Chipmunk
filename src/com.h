@@ -3,7 +3,6 @@
 #define LOGCOM_H
 
 
-
 #ifndef LOGDEF_H
 #include "def.h"
 #endif
@@ -30,24 +29,22 @@
 
 
 #ifdef LOGCOM_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
-
-extern void Log_0_proc (log_action *act);
-extern void Log_1_proc (log_action *act);
+extern void Log_0_proc(log_action *act);
+extern void Log_1_proc(log_action *act);
 /*obsolete*/
-extern void Log_2_proc (log_action *act);
-extern void Log_7_proc (log_action *act);
+extern void Log_2_proc(log_action *act);
+extern void Log_7_proc(log_action *act);
 
-extern void Log_17_proc (log_action *act);
+extern void Log_17_proc(log_action *act);
 
 
-
-extern void Log_7_time (log_action *act);
+extern void Log_7_time(log_action *act);
 
 
 #undef vextern

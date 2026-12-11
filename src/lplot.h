@@ -3,8 +3,6 @@
 #define LPLOT_H
 
 
-
-
 #ifndef LOGDEF_H
 #include "def.h"
 #endif
@@ -49,17 +47,13 @@
 
 
 #ifdef LPLOT_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
-
-
-
-extern void Log_lplot_proc (log_action *lact);
-
+extern void Log_lplot_proc(log_action *lact);
 
 
 #undef vextern

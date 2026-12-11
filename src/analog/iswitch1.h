@@ -33,11 +33,10 @@
 
 
 #ifdef ISWITCH1_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
-
 
 
 /*$If Float$
@@ -48,7 +47,7 @@ $Debug$
 $End$*/
 
 
-extern void Log_iswitch1_initlib_32 (Analog_32_action *act);
+extern void Log_iswitch1_initlib_32(Analog_32_action *act);
 
 
 #undef vextern

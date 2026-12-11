@@ -3,7 +3,6 @@
 #define LOGSIMED_H
 
 
-
 #ifndef LOGDEF_H
 #include "def.h"
 #endif
@@ -31,26 +30,22 @@
 
 
 #ifdef LOGSIMED_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
+extern void edit_16(uchar **proc, long *proclen, char *name);
+extern void dump_16(uchar **proc, na_strlist **sl, int indenting);
 
-extern void edit_16 (uchar **proc, long *proclen, char *name);
-extern void dump_16 (uchar **proc, na_strlist **sl, int indenting);
-
-extern void read_16 (uchar **proc, long *proclen, na_strlist *sl);
-extern char *dasm_16 (uchar *proc, long *pc);
-extern long indent_16 (uchar *proc, long pc);
-extern long length_16 (uchar *proc, long pc);
-
+extern void read_16(uchar **proc, long *proclen, na_strlist *sl);
+extern char *dasm_16(uchar *proc, long *pc);
+extern long indent_16(uchar *proc, long pc);
+extern long length_16(uchar *proc, long pc);
 
 
-
-
-extern long assem_16 (char *buf, uchar *proc, long *pc);
+extern long assem_16(char *buf, uchar *proc, long *pc);
 
 
 #undef vextern

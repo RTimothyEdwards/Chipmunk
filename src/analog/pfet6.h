@@ -33,9 +33,9 @@
 
 
 #ifdef PFET6_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
@@ -47,8 +47,7 @@ $Debug$
 $End$*/
 
 
-
-extern void Log_PFET6_INITLIB_32 (Analog_32_action *act);
+extern void Log_PFET6_INITLIB_32(Analog_32_action *act);
 
 
 #undef vextern

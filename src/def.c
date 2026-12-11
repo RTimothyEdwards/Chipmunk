@@ -35,7 +35,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 */
 
 
-
 #include <p2c/p2c.h>
 
 
@@ -43,45 +42,23 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "def.h"
 
 
-const log_rottab log_rotxx = {
-  1, 0, -1, 0, -1, 0, 1, 0
-};
+const log_rottab log_rotxx = { 1, 0, -1, 0, -1, 0, 1, 0 };
 
-const log_rottab log_rotxy = {
-  0, -1, 0, 1, 0, 1, 0, -1
-};
+const log_rottab log_rotxy = { 0, -1, 0, 1, 0, 1, 0, -1 };
 
-const log_rottab log_rotyx = {
-  0, 1, 0, -1, 0, 1, 0, -1
-};
+const log_rottab log_rotyx = { 0, 1, 0, -1, 0, 1, 0, -1 };
 
-const log_rottab log_rotyy = {
-  1, 0, -1, 0, 1, 0, -1, 0
-};
+const log_rottab log_rotyy = { 1, 0, -1, 0, 1, 0, -1, 0 };
 
-const log_rottab log_irotxx = {
-  1, 0, -1, 0, -1, 0, 1, 0
-};
+const log_rottab log_irotxx = { 1, 0, -1, 0, -1, 0, 1, 0 };
 
-const log_rottab log_irotxy = {
-  0, 1, 0, -1, 0, -1, 0, 1
-};
+const log_rottab log_irotxy = { 0, 1, 0, -1, 0, -1, 0, 1 };
 
-const log_rottab log_irotyx = {
-  0, -1, 0, 1, 0, -1, 0, 1
-};
+const log_rottab log_irotyx = { 0, -1, 0, 1, 0, -1, 0, 1 };
 
-const log_rottab log_irotyy = {
-  1, 0, -1, 0, 1, 0, -1, 0
-};
+const log_rottab log_irotyy = { 1, 0, -1, 0, 1, 0, -1, 0 };
 
-const log_zoomtab zoomscales = {
-  2, 3, 5, 8, 12
-};
-
-
-
-
+const log_zoomtab zoomscales = { 2, 3, 5, 8, 12 };
 
 
 /* End. */

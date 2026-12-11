@@ -3,27 +3,24 @@
 #define GENERAL_1_H
 
 
-
 #ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
 #endif
 
 
-
 #ifdef GENERAL_1_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
-extern void P_ioinitialize (void);
-extern void P_iouninitialize (void);
-extern void P_ioreset (int select_code);
-extern void P_readchar (int select_code, char *value);
-extern void P_writechar (int select_code, int value);
-extern void P_readword (int select_code, long *num);
-extern void P_writeword (int select_code, long value);
-extern void set_timeout (int select_code, double time);
-
+extern void P_ioinitialize(void);
+extern void P_iouninitialize(void);
+extern void P_ioreset(int select_code);
+extern void P_readchar(int select_code, char *value);
+extern void P_writechar(int select_code, int value);
+extern void P_readword(int select_code, long *num);
+extern void P_writeword(int select_code, long value);
+extern void set_timeout(int select_code, double time);
 
 
 #undef vextern
@@ -31,4 +28,3 @@ extern void set_timeout (int select_code, double time);
 #endif /*GENERAL_1_H*/
 
 /* End. */
-

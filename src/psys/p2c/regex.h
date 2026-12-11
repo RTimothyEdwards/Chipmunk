@@ -3,37 +3,31 @@
 #define REGEX_H
 
 
-
 #ifndef NEWASM_H
 #include <p2c/newasm.h>
 #endif
 
 
-
 #ifdef REGEX_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
-
-#define re_defchars     "\\[]^-*?+$.|~(){}:=<>"
-#define re_shellchars   "\\[]^-    ?       *  "
-
+#define re_defchars "\\[]^-*?+$.|~(){}:=<>"
+#define re_shellchars "\\[]^-    ?       *  "
 
 
-extern void re_compile (char *ex, char *rex, char *chars);
-extern void re_cicompile (char *ex, char *rex, char *chars);
-extern void re_dump (char *rex);
-extern void re_search (char *s, char *rex, long *pos, long *last, long dir);
-extern boolean re_compare (char *s, char *rex);
-extern void re_replace (char *s, char *rex, char *rpl, long *pos,
-			   long *last);
-extern boolean re_matchstr (char *s, char *pat);
-extern boolean re_matchsubstr (char *s, char *pat, long start, long *last);
-extern void re_grepl (char *s, char *pat, char *rpl);
-
+extern void re_compile(char *ex, char *rex, char *chars);
+extern void re_cicompile(char *ex, char *rex, char *chars);
+extern void re_dump(char *rex);
+extern void re_search(char *s, char *rex, long *pos, long *last, long dir);
+extern boolean re_compare(char *s, char *rex);
+extern void re_replace(char *s, char *rex, char *rpl, long *pos, long *last);
+extern boolean re_matchstr(char *s, char *pat);
+extern boolean re_matchsubstr(char *s, char *pat, long start, long *last);
+extern void re_grepl(char *s, char *pat, char *rpl);
 
 
 #undef vextern
@@ -41,4 +35,3 @@ extern void re_grepl (char *s, char *pat, char *rpl);
 #endif /*REGEX_H*/
 
 /* End. */
-

@@ -3,7 +3,6 @@
 #define PFET4_H
 
 
-
 #ifndef LOGDEF_H
 #include "def.h"
 #endif
@@ -35,9 +34,9 @@
 
 
 #ifdef PFET4_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 /*$If Float$
@@ -48,9 +47,7 @@ $Debug$
 $End$*/
 
 
-
-
-extern void Log_pfet4_initlib_32 (Analog_32_action *act);
+extern void Log_pfet4_initlib_32(Analog_32_action *act);
 
 
 #undef vextern

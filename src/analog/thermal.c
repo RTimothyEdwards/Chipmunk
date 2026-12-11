@@ -24,76 +24,77 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 /* From input file "tools.text" */
 
 
-
 #include <p2c/p2c.h>
 
 
 #define THERMAL_G
 #include "thermal.h"
 
-#define N_Kelvin       1
-#define N_Celsius      2
-#define N_Fahrenheit   3
-#define N_Selection    4
+#define N_Kelvin 1
+#define N_Celsius 2
+#define N_Fahrenheit 3
+#define N_Selection 4
 
-#define Kdisplay       0
-#define Cdisplay       1
-#define Fdisplay       2
+#define Kdisplay 0
+#define Cdisplay 1
+#define Fdisplay 2
 
-#define GateName        "Die Temperature"
-
-
+#define GateName "Die Temperature"
 
 
-typedef struct ThermalConst {
-  char OldDisplay[256], Display[256];
-  boolean Changed;
+typedef struct ThermalConst
+{
+    char OldDisplay[256], Display[256];
+    boolean Changed;
 } ThermalConst;
 
 
-typedef struct ICThermal {
-  long InitUnits;
+typedef struct ICThermal
+{
+    long InitUnits;
 } ICThermal;
 
 
-
-
-static void GetCnf_Thermal(NewIC)
-ICThermal *NewIC;
+static void
+GetCnf_Thermal(NewIC)
+    ICThermal *NewIC;
 {
-  boolean Found;
-  char Arg[256], Keyword[256];
+    boolean Found;
+    char Arg[256], Keyword[256];
 
-  do {
-    AnaGetcommand("THERMAL", Arg, &Found);
-    if (Found) {
-      (*AnaLogglobals->hook.getword)(Arg, Keyword);
-      if (!strcmp(Keyword, "UNITS")) {
-	TRY(try1);
-	   (*AnaLogglobals->hook.getword)(Arg, Keyword);
-	 if (!strcmp(Keyword, "CELSIUS")) 
-	   {
-	     NewIC->InitUnits = Cdisplay;
-	   }
-	 else
-	   {
-	     if (!strcmp(Keyword, "FAHRENHEIT")) 
-	       {
-		 NewIC->InitUnits = Fdisplay;
-	       }
-	     else
-	       {
-		 NewIC->InitUnits = Kdisplay;
-	       }
-	   }
-	RECOVER(try1);
-	   {
-	     NewIC->InitUnits = Kdisplay;
-           }
-	ENDTRY(try1);
-      }
-    }
-  } while (Found);
+    do
+    {
+	AnaGetcommand("THERMAL", Arg, &Found);
+	if (Found)
+	{
+	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
+	    if (!strcmp(Keyword, "UNITS"))
+	    {
+		TRY(try1);
+		    (*AnaLogglobals->hook.getword)(Arg, Keyword);
+		    if (!strcmp(Keyword, "CELSIUS"))
+		    {
+			NewIC->InitUnits = Cdisplay;
+		    }
+		    else
+		    {
+			if (!strcmp(Keyword, "FAHRENHEIT"))
+			{
+			    NewIC->InitUnits = Fdisplay;
+			}
+			else
+			{
+			    NewIC->InitUnits = Kdisplay;
+			}
+		    }
+		RECOVER(try1);
+		    {
+			NewIC->InitUnits = Kdisplay;
+		    }
+		ENDTRY(try1);
+	    }
+	}
+    } while (Found);
 }
 
 
@@ -102,369 +103,382 @@ ICThermal *NewIC;
 /****************************************************************************/
 
 
-static void initlib_Thermal(act)
-Analog_32_action *act;
+static void
+initlib_Thermal(act)
+    Analog_32_action *act;
 {
-  AnaCell_rec *NewCell;
-  ICThermal *NewIC;
+    AnaCell_rec *NewCell;
+    ICThermal *NewIC;
 
-  NewCell = NULL;
-  NewCell = (AnaCell_rec *)Malloc(sizeof(AnaCell_rec));
-  NewCell->simulatable = true;
-  NewCell->intr_cell = 0;
-  NewCell->plist_cell = NULL;
-  NewCell->phase = Anasimple;
-  NewIC = (ICThermal *)Malloc(sizeof(ICThermal));
-  NewIC->InitUnits = Kdisplay;
-  GetCnf_Thermal(NewIC);
-  NewCell->Ainfo = (void *)NewIC;
-  act->kind->info = (void *)NewCell;
-}  /*NFET4_Initlib*/
+    NewCell = NULL;
+    NewCell = (AnaCell_rec *)Malloc(sizeof(AnaCell_rec));
+    NewCell->simulatable = true;
+    NewCell->intr_cell = 0;
+    NewCell->plist_cell = NULL;
+    NewCell->phase = Anasimple;
+    NewIC = (ICThermal *)Malloc(sizeof(ICThermal));
+    NewIC->InitUnits = Kdisplay;
+    GetCnf_Thermal(NewIC);
+    NewCell->Ainfo = (void *)NewIC;
+    act->kind->info = (void *)NewCell;
+} /*NFET4_Initlib*/
 
-static void Refresh_Thermal(act)
-Analog_32_action *act;
+static void
+Refresh_Thermal(act)
+    Analog_32_action *act;
 {
-  short Tx, Ty;
-  Anainstlist *A_Gate;
-  ThermalConst *ThermalVar, *thermal;
-  char Newout[256];
+    short Tx, Ty;
+    Anainstlist *A_Gate;
+    ThermalConst *ThermalVar, *thermal;
+    char Newout[256];
 
-  A_Gate = (Anainstlist *)act->inst->info;
-  ThermalVar = (ThermalConst *)A_Gate->InstVar;
-  thermal = ThermalVar;
-  (*AnaLogglobals->hook.hidecursor)();
-  Tx = 0;
-  Ty = 0;
-  (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-  if (ThermalVar->Changed)
+    A_Gate = (Anainstlist *)act->inst->info;
+    ThermalVar = (ThermalConst *)A_Gate->InstVar;
+    thermal = ThermalVar;
+    (*AnaLogglobals->hook.hidecursor)();
+    Tx = 0;
+    Ty = 0;
+    (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
+    if (ThermalVar->Changed)
     {
-      ThermalVar->Changed = false;
-      m_color((long)AnaLogglobals->color.backgr);
-      m_centerstr((long)Tx, (long)Ty, NULL, ThermalVar->OldDisplay);
-      switch (act->inst->attr[N_Selection - 1].nv)
+	ThermalVar->Changed = false;
+	m_color((long)AnaLogglobals->color.backgr);
+	m_centerstr((long)Tx, (long)Ty, NULL, ThermalVar->OldDisplay);
+	switch (act->inst->attr[N_Selection - 1].nv)
 	{
+	    case Kdisplay:
+	    {
+		(*AnaLogglobals->hook.realunit)(AnaPhysical.T, (int)1, "K",
+						Newout);
+		strcpy(ThermalVar->OldDisplay, Newout);
+	    }
+	    break;
+	    case Cdisplay:
+	    {
+		(*AnaLogglobals->hook.realunit)((AnaPhysical.T - 273), (int)1,
+						"C", Newout);
+		strcpy(ThermalVar->OldDisplay, Newout);
+	    }
+	    break;
+	    case Fdisplay:
+	    {
+		(*AnaLogglobals->hook.realunit)(
+			((AnaPhysical.T - 273) * (9.0 / 5.0) + 32), (int)1, "F",
+			Newout);
+		strcpy(ThermalVar->OldDisplay, Newout);
+	    }
+	    break;
+	}
+    }
+    m_color((long)AnaColormap.C_Imeter);
+    m_centerstr((long)Tx, (long)Ty, NULL, ThermalVar->OldDisplay);
+    (*AnaLogglobals->hook.unhidecursor)();
+}
+
+
+static void
+Erase_Thermal(act)
+    Analog_32_action *act;
+{
+    short Tx, Ty;
+    Anainstlist *A_Gate;
+    ThermalConst *ThermalVar, *thermal;
+
+
+    A_Gate = (Anainstlist *)act->inst->info;
+    ThermalVar = (ThermalConst *)A_Gate->InstVar;
+    thermal = ThermalVar;
+    (*AnaLogglobals->hook.hidecursor)();
+    m_color((long)AnaLogglobals->color.backgr);
+    Tx = 0;
+    Ty = 0;
+    (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
+    m_centerstr((long)Tx, (long)Ty, NULL, ThermalVar->OldDisplay);
+    (*AnaLogglobals->hook.unhidecursor)();
+}
+
+
+static void
+Attr_Thermal(act)
+    Analog_32_action *act;
+{
+    long Attrnum;
+    log_grec *inst;
+    ThermalConst *ThermalVar;
+    Anainstlist *A_Gate;
+
+    inst = act->inst;
+    Attrnum = act->pin;
+    act->ok = true;
+    A_Gate = (Anainstlist *)inst->info;
+    ThermalVar = (ThermalConst *)A_Gate->InstVar;
+
+    switch (Attrnum)
+    {
+	case N_Kelvin:
+	    if (inst->attr[Attrnum - 1].r > 10000 ||
+		inst->attr[Attrnum - 1].r <= 0 || inst->attr[Attrnum - 1].blnk)
+		act->ok = false;
+	    else
+	    {
+		AnaChangedP = true;
+		AnaPhysical.T = inst->attr[Attrnum - 1].r;
+		AnaParamUpdate();
+		inst->attr[N_Kelvin - 1].r = AnaPhysical.T;
+		inst->attr[N_Celsius - 1].r = AnaPhysical.T - 273;
+		inst->attr[N_Fahrenheit - 1].r =
+			(AnaPhysical.T - 273) * (9.0 / 5.0) + 32;
+		inst->attr[N_Kelvin - 1].blnk = false;
+		inst->attr[N_Fahrenheit - 1].blnk = false;
+		inst->attr[N_Celsius - 1].blnk = false;
+		inst->attr[N_Kelvin - 1].changed = true;
+		inst->attr[N_Fahrenheit - 1].changed = true;
+		inst->attr[N_Celsius - 1].changed = true;
+		ThermalVar->Changed = true;
+		Refresh_Thermal(act);
+	    }
+	    break;
+
+	case N_Celsius:
+	    if (inst->attr[Attrnum - 1].r > 10000 ||
+		inst->attr[Attrnum - 1].r <= -273 ||
+		inst->attr[Attrnum - 1].blnk)
+		act->ok = false;
+	    else
+	    {
+		AnaChangedP = true;
+		AnaPhysical.T = inst->attr[Attrnum - 1].r + 273;
+		AnaParamUpdate();
+		inst->attr[N_Kelvin - 1].r = AnaPhysical.T;
+		inst->attr[N_Celsius - 1].r = AnaPhysical.T - 273;
+		inst->attr[N_Fahrenheit - 1].r =
+			(AnaPhysical.T - 273) * (9.0 / 5.0) + 32;
+		inst->attr[N_Kelvin - 1].blnk = false;
+		inst->attr[N_Fahrenheit - 1].blnk = false;
+		inst->attr[N_Celsius - 1].blnk = false;
+		inst->attr[N_Kelvin - 1].changed = true;
+		inst->attr[N_Fahrenheit - 1].changed = true;
+		inst->attr[N_Celsius - 1].changed = true;
+		ThermalVar->Changed = true;
+		Refresh_Thermal(act);
+	    }
+	    break;
+
+
+	case N_Fahrenheit:
+	    if (inst->attr[Attrnum - 1].r > 10000 ||
+		inst->attr[Attrnum - 1].r <= -459.4 ||
+		inst->attr[Attrnum - 1].blnk)
+		act->ok = false;
+	    else
+	    {
+		AnaChangedP = true;
+		AnaPhysical.T =
+			(inst->attr[Attrnum - 1].r - 32) * (5.0 / 9.0) + 273;
+		AnaParamUpdate();
+		inst->attr[N_Kelvin - 1].r = AnaPhysical.T;
+		inst->attr[N_Celsius - 1].r = AnaPhysical.T - 273;
+		inst->attr[N_Fahrenheit - 1].r =
+			(AnaPhysical.T - 273) * (9.0 / 5.0) + 32;
+		inst->attr[N_Kelvin - 1].blnk = false;
+		inst->attr[N_Fahrenheit - 1].blnk = false;
+		inst->attr[N_Celsius - 1].blnk = false;
+		inst->attr[N_Kelvin - 1].changed = true;
+		inst->attr[N_Fahrenheit - 1].changed = true;
+		inst->attr[N_Celsius - 1].changed = true;
+		ThermalVar->Changed = true;
+		Refresh_Thermal(act);
+	    }
+	    break;
+
+	case N_Selection:
+	{
+	    ThermalVar->Changed = true;
+	    Refresh_Thermal(act);
+	}
+	break;
+    }
+}
+
+static void
+Openconfig_Thermal(act)
+    Analog_32_action *act;
+{
+    long Index;
+    log_grec *inst;
+
+    if (!act->ok)
+	return;
+    inst = act->inst;
+    inst->attr[N_Kelvin - 1].r = AnaPhysical.T;
+    inst->attr[N_Celsius - 1].r = AnaPhysical.T - 273;
+    inst->attr[N_Fahrenheit - 1].r = (AnaPhysical.T - 273) * (9.0 / 5.0) + 32;
+    inst->attr[N_Kelvin - 1].blnk = false;
+    inst->attr[N_Fahrenheit - 1].blnk = false;
+    inst->attr[N_Celsius - 1].blnk = false;
+    inst->attr[N_Kelvin - 1].changed = true;
+    inst->attr[N_Fahrenheit - 1].changed = true;
+    inst->attr[N_Celsius - 1].changed = true;
+}
+
+static void
+Readgate_Thermal(act)
+    Analog_32_action *act;
+{
+    log_grec *inst;
+    char STR1[256];
+
+    inst = act->inst;
+    if (AnaOldmodel && !inst->attr[0].blnk)
+    {
+	AnaChangedP = true;
+	AnaPhysical.T = inst->attr[N_Kelvin - 1].r;
+	AnaParamUpdate();
+    }
+}
+
+
+static void
+Newgate_Thermal(act)
+    Analog_32_action *act;
+{
+    Anainstlist *A_Gate;
+    AnaCell_rec *Cellptr;
+    ICThermal *ICptr;
+    ThermalConst *ThermalVar;
+    Analog_32_action Newact;
+    char Newout[256];
+
+    ThermalVar = (ThermalConst *)Malloc(sizeof(ThermalConst));
+    Cellptr = (AnaCell_rec *)act->inst->kind->info;
+    ICptr = (ICThermal *)Cellptr->Ainfo;
+    act->inst->attr[N_Selection - 1].nv = ICptr->InitUnits;
+    act->inst->attr[N_Selection - 1].blnk = false;
+    act->inst->attr[N_Selection - 1].changed = true;
+
+    /* strcpy(ThermalVar->OldMessScoreboard, ICptr->InitMessScoreboard); */
+    /*ThermalVar->OldErase = AnaErase;*/
+
+    A_Gate = (Anainstlist *)act->inst->info;
+    A_Gate->InstVar = (void *)ThermalVar;
+    Newact.inst = act->inst;
+    Newact.ok = true;
+    Openconfig_Thermal(&Newact);
+    ThermalVar->Changed = false;
+
+    switch (act->inst->attr[N_Selection - 1].nv)
+    {
 	case Kdisplay:
-	  {
-	    (*AnaLogglobals->hook.realunit)(AnaPhysical.T, (int)1, "K", Newout);
+	{
+	    (*AnaLogglobals->hook.realunit)(AnaPhysical.T, (int)0, "K", Newout);
 	    strcpy(ThermalVar->OldDisplay, Newout);
-	  }
-	  break;
+	}
+	break;
 	case Cdisplay:
-	  {
-	    (*AnaLogglobals->hook.realunit)((AnaPhysical.T-273), (int)1, "C", Newout);
+	{
+	    (*AnaLogglobals->hook.realunit)((AnaPhysical.T - 273), (int)0, "C",
+					    Newout);
 	    strcpy(ThermalVar->OldDisplay, Newout);
-	  }
-	  break;
+	}
+	break;
 	case Fdisplay:
-	  {
-	    (*AnaLogglobals->hook.realunit)(((AnaPhysical.T - 273)*(9.0/5.0) + 32), 
-					    (int)1, "F", Newout);
+	{
+	    (*AnaLogglobals->hook.realunit)(
+		    ((AnaPhysical.T - 273) * (9.0 / 5.0) + 32), (int)0, "F",
+		    Newout);
 	    strcpy(ThermalVar->OldDisplay, Newout);
-	  }
-	  break;
-	}
-    }
-  m_color((long)AnaColormap.C_Imeter);
-  m_centerstr((long)Tx, (long)Ty, NULL, ThermalVar->OldDisplay);
-  (*AnaLogglobals->hook.unhidecursor)();
-
-}
-
-
-static void Erase_Thermal(act)
-Analog_32_action *act;
-{
-  short Tx, Ty;
-  Anainstlist *A_Gate;
-  ThermalConst *ThermalVar, *thermal;
-
-
-  A_Gate = (Anainstlist *)act->inst->info;
-  ThermalVar = (ThermalConst *)A_Gate->InstVar;
-  thermal = ThermalVar;
-  (*AnaLogglobals->hook.hidecursor)();
-  m_color((long)AnaLogglobals->color.backgr);
-  Tx = 0;
-  Ty = 0;
-  (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-  m_centerstr((long)Tx, (long)Ty, NULL, ThermalVar->OldDisplay);
-  (*AnaLogglobals->hook.unhidecursor)();
-  
-
-}
-
-
- 
-static void Attr_Thermal(act)
-Analog_32_action *act;
-{
-  long Attrnum;
-  log_grec *inst;
-  ThermalConst *ThermalVar;
-  Anainstlist *A_Gate;
-
-  inst = act->inst;
-  Attrnum = act->pin;
-  act->ok = true;
-  A_Gate = (Anainstlist *)inst->info;
-  ThermalVar = (ThermalConst *)A_Gate->InstVar;
-
-  switch (Attrnum) {
-
-  case N_Kelvin:
-    if (inst->attr[Attrnum - 1].r > 10000 ||
-	inst->attr[Attrnum - 1].r <= 0 || inst->attr[Attrnum - 1].blnk)
-      act->ok = false;
-    else
-      {
-	AnaChangedP = true;
-	AnaPhysical.T = inst->attr[Attrnum - 1].r;
-	AnaParamUpdate();
-	inst->attr[N_Kelvin-1].r = AnaPhysical.T;
-	inst->attr[N_Celsius-1].r = AnaPhysical.T - 273;
-	inst->attr[N_Fahrenheit-1].r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
-	inst->attr[N_Kelvin - 1].blnk = false;
-	inst->attr[N_Fahrenheit - 1].blnk = false;
-	inst->attr[N_Celsius - 1].blnk = false;
-	inst->attr[N_Kelvin - 1].changed = true;
-	inst->attr[N_Fahrenheit - 1].changed = true;
-	inst->attr[N_Celsius - 1].changed = true;
-	ThermalVar->Changed = true;
-	Refresh_Thermal(act);
-      }
-    break;
-
-  case N_Celsius:
-    if (inst->attr[Attrnum - 1].r > 10000 ||
-	inst->attr[Attrnum - 1].r <= -273 || inst->attr[Attrnum - 1].blnk)
-      act->ok = false;
-    else
-      {
-	AnaChangedP = true;
-	AnaPhysical.T = inst->attr[Attrnum - 1].r + 273;
-	AnaParamUpdate();
-	inst->attr[N_Kelvin-1].r = AnaPhysical.T;
-	inst->attr[N_Celsius-1].r = AnaPhysical.T - 273;
-	inst->attr[N_Fahrenheit-1].r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
-	inst->attr[N_Kelvin - 1].blnk = false;
-	inst->attr[N_Fahrenheit - 1].blnk = false;
-	inst->attr[N_Celsius - 1].blnk = false;
-	inst->attr[N_Kelvin - 1].changed = true;
-	inst->attr[N_Fahrenheit - 1].changed = true;
-	inst->attr[N_Celsius - 1].changed = true;
-	ThermalVar->Changed = true;
-	Refresh_Thermal(act);
-      }
-    break;
-
-
-  case N_Fahrenheit:
-    if (inst->attr[Attrnum - 1].r > 10000 ||
-	inst->attr[Attrnum - 1].r <= -459.4 || inst->attr[Attrnum - 1].blnk)
-      act->ok = false;
-    else
-      {
-	AnaChangedP = true;
-	AnaPhysical.T = (inst->attr[Attrnum - 1].r-32)*(5.0/9.0) + 273;
-	AnaParamUpdate();
-	inst->attr[N_Kelvin-1].r = AnaPhysical.T;
-	inst->attr[N_Celsius-1].r = AnaPhysical.T - 273;
-	inst->attr[N_Fahrenheit-1].r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
-	inst->attr[N_Kelvin - 1].blnk = false;
-	inst->attr[N_Fahrenheit - 1].blnk = false;
-	inst->attr[N_Celsius - 1].blnk = false;
-	inst->attr[N_Kelvin - 1].changed = true;
-	inst->attr[N_Fahrenheit - 1].changed = true;
-	inst->attr[N_Celsius - 1].changed = true;
-	ThermalVar->Changed = true;
-	Refresh_Thermal(act);
-      }
-    break;
-
-  case N_Selection:
-    {
-	ThermalVar->Changed = true;
-	Refresh_Thermal(act);
-    }
-    break;
-  }
-}
-
-static void Openconfig_Thermal(act)
-Analog_32_action *act;
-{
-  long Index;
-  log_grec *inst;
-
-  if (!act->ok)
-    return;
-  inst = act->inst;
-  inst->attr[N_Kelvin-1].r = AnaPhysical.T;
-  inst->attr[N_Celsius-1].r = AnaPhysical.T - 273;
-  inst->attr[N_Fahrenheit-1].r= (AnaPhysical.T - 273)*(9.0/5.0) + 32;
-  inst->attr[N_Kelvin - 1].blnk = false;
-  inst->attr[N_Fahrenheit - 1].blnk = false;
-  inst->attr[N_Celsius - 1].blnk = false;
-  inst->attr[N_Kelvin - 1].changed = true;
-  inst->attr[N_Fahrenheit - 1].changed = true;
-  inst->attr[N_Celsius - 1].changed = true;
-}
-
-static void Readgate_Thermal(act)
-Analog_32_action *act;
-{
-  log_grec *inst;
-  char STR1[256];
-
-  inst = act->inst;
-  if (AnaOldmodel && !inst->attr[0].blnk) {
-    AnaChangedP = true;
-    AnaPhysical.T = inst->attr[N_Kelvin - 1].r;
-    AnaParamUpdate();
-  }
-}
-
-
-static void Newgate_Thermal(act)
-Analog_32_action *act;
-{
-  Anainstlist *A_Gate;
-  AnaCell_rec *Cellptr;
-  ICThermal *ICptr;
-  ThermalConst *ThermalVar;
-  Analog_32_action Newact;
-  char Newout[256];
-
-  ThermalVar = (ThermalConst *)Malloc(sizeof(ThermalConst));
-  Cellptr = (AnaCell_rec *)act->inst->kind->info;
-  ICptr = (ICThermal *)Cellptr->Ainfo;
-  act->inst->attr[N_Selection - 1].nv = ICptr->InitUnits;
-  act->inst->attr[N_Selection - 1].blnk = false;
-  act->inst->attr[N_Selection - 1].changed = true;
-
-  /* strcpy(ThermalVar->OldMessScoreboard, ICptr->InitMessScoreboard); */
-  /*ThermalVar->OldErase = AnaErase;*/
-
-  A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (void *)ThermalVar;
-  Newact.inst = act->inst;
-  Newact.ok = true;
-  Openconfig_Thermal(&Newact);
-  ThermalVar->Changed = false;
-  
-  switch (act->inst->attr[N_Selection - 1].nv)
-    {
-      case Kdisplay:
-	{
-	  (*AnaLogglobals->hook.realunit)(AnaPhysical.T, (int)0, "K", Newout);
-	  strcpy(ThermalVar->OldDisplay, Newout);
-	}
-	break;
-      case Cdisplay:
-	{
-	  (*AnaLogglobals->hook.realunit)((AnaPhysical.T-273), (int)0, "C", Newout);
-	  strcpy(ThermalVar->OldDisplay, Newout);
-	}
-	break;
-      case Fdisplay:
-	{
-	  (*AnaLogglobals->hook.realunit)(((AnaPhysical.T - 273)*(9.0/5.0) + 32), 
-                                          (int)0, "F", Newout);
-	  strcpy(ThermalVar->OldDisplay, Newout);
 	}
 	break;
     }
 }
 
-static void Copygate_Thermal(act)
-Analog_32_action *act;
+static void
+Copygate_Thermal(act)
+    Analog_32_action *act;
 {
-  ThermalConst *ThermalVar, *Old_ThermalVar;
-  Anainstlist *A_Gate, *A_Oldgate;
+    ThermalConst *ThermalVar, *Old_ThermalVar;
+    Anainstlist *A_Gate, *A_Oldgate;
 
-  A_Oldgate = (Anainstlist *)AnaLogglobals->actgate2->info;
-  Old_ThermalVar = (ThermalConst *)A_Oldgate->InstVar;
-  ThermalVar = (ThermalConst *)Malloc(sizeof(ThermalConst));
-  *ThermalVar = *Old_ThermalVar;
-  A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (void *)ThermalVar;
+    A_Oldgate = (Anainstlist *)AnaLogglobals->actgate2->info;
+    Old_ThermalVar = (ThermalConst *)A_Oldgate->InstVar;
+    ThermalVar = (ThermalConst *)Malloc(sizeof(ThermalConst));
+    *ThermalVar = *Old_ThermalVar;
+    A_Gate = (Anainstlist *)act->inst->info;
+    A_Gate->InstVar = (void *)ThermalVar;
 }
 
-static void Dispose_Thermal(act)
-Analog_32_action *act;
+static void
+Dispose_Thermal(act)
+    Analog_32_action *act;
 {
-  Anainstlist *A_Gate;
-  ThermalConst *ThermalVar;
+    Anainstlist *A_Gate;
+    ThermalConst *ThermalVar;
 
-  A_Gate = (Anainstlist *)act->inst->info;
-  ThermalVar = (ThermalConst *)A_Gate->InstVar;
-  Free(ThermalVar);
+    A_Gate = (Anainstlist *)act->inst->info;
+    ThermalVar = (ThermalConst *)A_Gate->InstVar;
+    Free(ThermalVar);
 }
-
 
 
 /*==========================================================================*/
 /*                 Library Listing For Cell Thermal                    */
 /*==========================================================================*/
 
-void Log_THERMAL_initlib_32(act)
-Analog_32_action *act;
+void
+Log_THERMAL_initlib_32(act)
+    Analog_32_action *act;
 {
-  /*Body of procedure*/
+    /*Body of procedure*/
 
 
-  switch (act->action) {
+    switch (act->action)
+    {
+	case Analog_act_newkind:
+	    initlib_Thermal(act);
+	    break;
 
-  case Analog_act_newkind:
-    initlib_Thermal(act);
-    break;
+	case Analog_act_attrchange:
+	    Attr_Thermal(act);
+	    break;
 
-  case Analog_act_attrchange:
-    Attr_Thermal(act);
-    break;
+	case Analog_act_openconfig:
+	    Openconfig_Thermal(act);
+	    break;
 
-  case Analog_act_openconfig:
-    Openconfig_Thermal(act);
-    break;
+	case Analog_act_readgate:
+	    Readgate_Thermal(act);
+	    break;
 
-  case Analog_act_readgate:
-    Readgate_Thermal(act);
-    break;
+	case Analog_act_newgate:
+	    Newgate_Thermal(act);
+	    break;
 
-  case Analog_act_newgate:
-    Newgate_Thermal(act);
-    break;
+	case Analog_act_copygate:
+	    Copygate_Thermal(act);
+	    break;
 
-  case Analog_act_copygate:
-    Copygate_Thermal(act);
-    break;
+	case Analog_act_disposegate:
+	    Dispose_Thermal(act);
+	    break;
 
-  case Analog_act_disposegate:
-    Dispose_Thermal(act);
-    break;
+	case Analog_act_erase:
+	    Erase_Thermal(act);
+	    break;
 
-  case Analog_act_erase:
-    Erase_Thermal(act);
-    break;
-
-  case Analog_act_refresh:
-    Refresh_Thermal(act);
-    break;
-
-  }
+	case Analog_act_refresh:
+	    Refresh_Thermal(act);
+	    break;
+    }
 }
 
 
-#undef N_Kelvin       
-#undef N_Celsius      
-#undef N_Farenheit    
-#undef N_Selection    
+#undef N_Kelvin
+#undef N_Celsius
+#undef N_Farenheit
+#undef N_Selection
 #undef Kdisplay
 #undef Cdisplay
 #undef Fdisplay
-
-
-
 
 
 /* End. */

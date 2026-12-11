@@ -34,14 +34,13 @@
 
 
 #ifdef STAIRS_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
-
-extern void Log_stairs_initlib_32 (Analog_32_action *act);
+extern void Log_stairs_initlib_32(Analog_32_action *act);
 
 
 #undef vextern

@@ -3,29 +3,26 @@
 #define CITINFOMOD_H
 
 
-
 #ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
 #endif
 
 
-
 #ifdef CITINFOMOD_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
-
 #define P_citStandAlone 0
-#define P_citCS10Land   1
-#define P_citCES        2
-#define P_citWatson     3
+#define P_citCS10Land 1
+#define P_citCES 2
+#define P_citWatson 3
 
 
-
-typedef struct P_citinforec {
+typedef struct P_citinforec
+{
     char username[31];
     char homepath[fidleng + 1];
     datetimerec loginat;
@@ -35,11 +32,9 @@ typedef struct P_citinforec {
 } P_citinforec;
 
 
-
 vextern P_citinforec *P_citinfo;
 vextern _PROCEDURE P_changeCitInfoHook;
 vextern long P_citSystem;
-
 
 
 #undef vextern
@@ -47,4 +42,3 @@ vextern long P_citSystem;
 #endif /*CITINFOMOD_H*/
 
 /* End. */
-

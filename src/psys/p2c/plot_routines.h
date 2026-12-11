@@ -3,7 +3,6 @@
 #define PLOT_ROUTINES_H
 
 
-
 #ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
 #endif
@@ -17,18 +16,16 @@
 #endif
 
 
-
 #ifdef PLOT_ROUTINES_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
-
-#define mam_x           1
-#define mam_y           2
-#define mam_y2          3
+#define mam_x 1
+#define mam_y 2
+#define mam_y2 3
 
 #define mam_defcharsize 0.018
 
@@ -42,7 +39,6 @@
 #define mam_defsymbolyoff (-0.69)
 
 
-
 /*For internal use, or for use with mam_new*/
 /*For lazy users to pass in*/
 /*Initialization & exit*/
@@ -52,147 +48,140 @@ typedef double mam_longvectorarray[1000000L];
 typedef double mam_vectorarray[3000];
 
 
-
-extern void mam_init_plotter (void);
-extern void mam_init_screen (void);
-extern void mam_init_file (char *fname);
-extern void mam_init_ps (char *fname);
+extern void mam_init_plotter(void);
+extern void mam_init_screen(void);
+extern void mam_init_file(char *fname);
+extern void mam_init_ps(char *fname);
 
 /*obsolete*/
-extern void mam_init_generic (void);
-extern void mam_setup_generic (void);
-extern void mam_quality (void);
-extern void mam_close (void);
-extern void mam_close_generic (void);
+extern void mam_init_generic(void);
+extern void mam_setup_generic(void);
+extern void mam_quality(void);
+extern void mam_close(void);
+extern void mam_close_generic(void);
 
 /*Allocate a variable-sized vector*/
-extern void mam_new (double **vec, long size);
-extern void mam_dispose (double **vec, long size);
+extern void mam_new(double **vec, long size);
+extern void mam_dispose(double **vec, long size);
 
 /*Scaling the data*/
-extern double mam_log (double x);
+extern double mam_log(double x);
 
 /*see also log(x) in MATH module*/
-extern void mam_scale (double **x, double **y, long len);
-extern void mam_scalenormal (double **x, double **y, long len,
-				double **normalx);
-extern void mam_rscale (double **x, double **y, long len);
-extern void mam_scale_generic (long axis, double **x, long len);
-extern void mam_range (long axis, double min, double max);
-extern void mam_fullrange (long axis, double min, double max,
-			      double interval);
-extern void mam_getrange (long axis, double *min, double *max,
-			     double *interval);
-extern void mam_intlabel (long axis);
+extern void mam_scale(double **x, double **y, long len);
+extern void mam_scalenormal(double **x, double **y, long len, double **normalx);
+extern void mam_rscale(double **x, double **y, long len);
+extern void mam_scale_generic(long axis, double **x, long len);
+extern void mam_range(long axis, double min, double max);
+extern void mam_fullrange(long axis, double min, double max, double interval);
+extern void mam_getrange(long axis, double *min, double *max, double *interval);
+extern void mam_intlabel(long axis);
 
 /*integers only*/
-extern void mam_englabel (long axis);
+extern void mam_englabel(long axis);
 
 /*engineering notation*/
-extern void mam_fltlabel (long axis);
+extern void mam_fltlabel(long axis);
 
 /*floating notation*/
-extern void mam_fixlabel (long axis);
+extern void mam_fixlabel(long axis);
 
 /*decimal notation*/
-extern void mam_gridaxis (long axis);
-extern void mam_grid (void);
-extern void mam_mirroraxis (long axis);
+extern void mam_gridaxis(long axis);
+extern void mam_grid(void);
+extern void mam_mirroraxis(long axis);
 
 /*Setting & drawing the axes*/
-extern void mam_axis (char *xtitle, char *xunits, char *xplottype,
-			 char *ytitle, char *yunits, char *yplottype);
-extern void mam_axis3 (char *xtitle, char *xunits, char *xplottype,
-			  char *y1title, char *y1units, char *y1plottype,
-			  char *y2title, char *y2units, char *y2plottype);
-extern void mam_drawborder (void);
-extern void mam_drawaxes (void);
+extern void mam_axis(char *xtitle, char *xunits, char *xplottype, char *ytitle,
+		     char *yunits, char *yplottype);
+extern void mam_axis3(char *xtitle, char *xunits, char *xplottype,
+		      char *y1title, char *y1units, char *y1plottype,
+		      char *y2title, char *y2units, char *y2plottype);
+extern void mam_drawborder(void);
+extern void mam_drawaxes(void);
 
 /*Low-level graphics*/
-extern void mam_move (double xto, double yto, long yaxis);
+extern void mam_move(double xto, double yto, long yaxis);
 
 /*These names are BAD to export!*/
-extern void mam_draw (double xto, double yto, long yaxis);
+extern void mam_draw(double xto, double yto, long yaxis);
 
 /* -- DAVE 11/10/87*/
-extern void mam_move_ (double xto, double yto, long yaxis);
-extern void mam_draw_ (double xto, double yto, long yaxis);
-extern void mam_transform (double x, double y, long yaxis, double *tx,
-			      double *ty);
-extern void mam_rtransform (double dx, double dy, long yaxis, double *tdx,
-			       double *tdy);
-extern void mam_untransform (double tx, double ty, long yaxis, double *x,
-				double *y);
-extern void mam_runtransform (double tdx, double tdy, long yaxis,
-				 double *dx, double *dy);
+extern void mam_move_(double xto, double yto, long yaxis);
+extern void mam_draw_(double xto, double yto, long yaxis);
+extern void mam_transform(double x, double y, long yaxis, double *tx,
+			  double *ty);
+extern void mam_rtransform(double dx, double dy, long yaxis, double *tdx,
+			   double *tdy);
+extern void mam_untransform(double tx, double ty, long yaxis, double *x,
+			    double *y);
+extern void mam_runtransform(double tdx, double tdy, long yaxis, double *dx,
+			     double *dy);
 
 /*Plotting the data*/
-extern void mam_plot (double **x, double **y, long len);
-extern void mam_plotnormal (double **x, double **y, long len,
-			       double **normalx);
-extern void mam_plot3 (double **x, double **y, long len);
-extern void mam_splot (double **x, double **y, long len, int symbol);
-extern void mam_splot3 (double **x, double **y, long len, int symbol);
+extern void mam_plot(double **x, double **y, long len);
+extern void mam_plotnormal(double **x, double **y, long len, double **normalx);
+extern void mam_plot3(double **x, double **y, long len);
+extern void mam_splot(double **x, double **y, long len, int symbol);
+extern void mam_splot3(double **x, double **y, long len, int symbol);
 
 /*Plotting other stuff*/
-extern void mam_title (char *s);
-extern void mam_date (void);
-extern void mam_plotstring (char *s, double x, double y);
+extern void mam_title(char *s);
+extern void mam_date(void);
+extern void mam_plotstring(char *s, double x, double y);
 
 /* MAS 11/4/86 */
-extern void mam_tex (void);
+extern void mam_tex(void);
 
 /*Setting up internal parameters*/
-extern void mam_charsize (double frac);
+extern void mam_charsize(double frac);
 
 /*size of all characters*/
-extern void mam_font (long num);
+extern void mam_font(long num);
 
 /*font for everything*/
-extern void mam_color (long col);
+extern void mam_color(long col);
 
 /*color for everything*/
-extern void mam_axissize (double frac);
+extern void mam_axissize(double frac);
 
 /*set size of axis names only*/
-extern void mam_axisfont (long num);
-extern void mam_axiscolor (long col);
-extern void mam_labelsize (double frac);
+extern void mam_axisfont(long num);
+extern void mam_axiscolor(long col);
+extern void mam_labelsize(double frac);
 
 /*set size of axis values only*/
-extern void mam_labelfont (long num);
-extern void mam_labelcolor (long col);
-extern void mam_titlesize (double frac);
+extern void mam_labelfont(long num);
+extern void mam_labelcolor(long col);
+extern void mam_titlesize(double frac);
 
 /*set size of title string only*/
-extern void mam_titlefont (long num);
-extern void mam_titlecolor (long col);
-extern void mam_symbolsize (double frac);
+extern void mam_titlefont(long num);
+extern void mam_titlecolor(long col);
+extern void mam_symbolsize(double frac);
 
 /*set size of symbol character only*/
-extern void mam_symbolfont (long num);
-extern void mam_symbolcolor (long col);
-extern void mam_symboloffset (double xfrac, double yfrac);
-extern void mam_setfontfile (char *fn);
-extern void mam_ticksize (double frac);
+extern void mam_symbolfont(long num);
+extern void mam_symbolcolor(long col);
+extern void mam_symboloffset(double xfrac, double yfrac);
+extern void mam_setfontfile(char *fn);
+extern void mam_ticksize(double frac);
 
 /*size of tick marks*/
-extern void mam_tickcolor (long col);
-extern void mam_bordercolor (long col);
-extern void mam_datacolor (long col);
-extern void mam_datastyle (long style);
-extern void mam_drawlabel (double x, double y, char *lbl);
+extern void mam_tickcolor(long col);
+extern void mam_bordercolor(long col);
+extern void mam_datacolor(long col);
+extern void mam_datastyle(long style);
+extern void mam_drawlabel(double x, double y, char *lbl);
 
 /* *** some random data analysis stuff, added by Mass *** */
-extern double mam_mean (double **x, long len);
-extern double mam_stddev (double **x, long len);
-extern double mam_normal (double mean, double stddev, double x);
-extern void mam_lower_title (char *s);
-
+extern double mam_mean(double **x, long len);
+extern double mam_stddev(double **x, long len);
+extern double mam_normal(double mean, double stddev, double x);
+extern void mam_lower_title(char *s);
 
 
 vextern long lowerfudge;
-
 
 
 #undef vextern
@@ -200,4 +189,3 @@ vextern long lowerfudge;
 #endif /*PLOT_ROUTINES_H*/
 
 /* End. */
-

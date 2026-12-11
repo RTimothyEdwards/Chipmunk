@@ -3,34 +3,29 @@
 #define GENERAL_0_H
 
 
-
 #ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
 #endif
 
 
-
 #ifdef GENERAL_0_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
-
 
 
 vextern drv_table_type kbd_crt_drivers, dummy_drivers;
 
 
-
-extern short ioread_word (int select_code, int register_);
-extern void iowrite_word (int select_code, int register_, int value);
-extern uchar ioread_byte (int select_code, int register_);
-extern void iowrite_byte (int select_code, int register_, int value);
-extern short P_iostatus (int select_code, int register_);
-extern void P_iocontrol (int select_code, int register_, int value);
-extern void kernel_initialize (void);
-extern void io_system_reset (void);
-
+extern short ioread_word(int select_code, int register_);
+extern void iowrite_word(int select_code, int register_, int value);
+extern uchar ioread_byte(int select_code, int register_);
+extern void iowrite_byte(int select_code, int register_, int value);
+extern short P_iostatus(int select_code, int register_);
+extern void P_iocontrol(int select_code, int register_, int value);
+extern void kernel_initialize(void);
+extern void io_system_reset(void);
 
 
 #undef vextern
@@ -38,4 +33,3 @@ extern void io_system_reset (void);
 #endif /*GENERAL_0_H*/
 
 /* End. */
-

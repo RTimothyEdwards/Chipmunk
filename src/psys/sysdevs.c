@@ -1,10 +1,10 @@
 #define SYSDEVS_G
 
 
-# include <time.h>
-# include <sys/time.h>
-# include <sys/types.h>
-  
+#include <time.h>
+#include <sys/time.h>
+#include <sys/types.h>
+
 #include <p2c/p2c.h>
 
 #ifndef SYSGLOBALS_H
@@ -16,55 +16,58 @@
 #endif
 
 
-long sysclock()
+long
+sysclock()
 {
+    struct timeval time;
+    struct timezone tz;
 
-  struct timeval time;
-  struct timezone tz;
+    gettimeofday(&time, &tz);
 
-  gettimeofday(&time, &tz);
-
-  return(time.tv_sec % 86400 * 100 + time.tv_usec / 10000);   
-
+    return (time.tv_sec % 86400 * 100 + time.tv_usec / 10000);
 }
 
 
-void sysdate(thedate)
-daterec *thedate;
+void
+sysdate(thedate)
+    daterec *thedate;
 {
-  struct tm *t;
-  time_t temp;
+    struct tm *t;
+    time_t temp;
 
-  temp = time(NULL);
-  t = localtime(&temp);
-  thedate->year = (char) t->tm_year % 100;
-  thedate->day = t->tm_mday;
-  thedate->month = t->tm_mon+1;
+    temp = time(NULL);
+    t = localtime(&temp);
+    thedate->year = (char)t->tm_year % 100;
+    thedate->day = t->tm_mday;
+    thedate->month = t->tm_mon + 1;
 }
 
 
-void systime(thetime)
-     timerec *thetime;
+void
+systime(thetime)
+    timerec *thetime;
 {
-  struct timeval time;
-  struct timezone tz;
-  struct tm *t;
-  time_t temp; /* G. Liu + */
-  
-  gettimeofday(&time, &tz);
-  temp = time.tv_sec;
-  t = localtime(&temp);
-  thetime->hour = t->tm_hour;
-  thetime->minute = t->tm_min;
-  thetime->centisecond = t->tm_sec*100 + time.tv_usec/10000;
+    struct timeval time;
+    struct timezone tz;
+    struct tm *t;
+    time_t temp; /* G. Liu + */
+
+    gettimeofday(&time, &tz);
+    temp = time.tv_sec;
+    t = localtime(&temp);
+    thetime->hour = t->tm_hour;
+    thetime->minute = t->tm_min;
+    thetime->centisecond = t->tm_sec * 100 + time.tv_usec / 10000;
 }
 
 
-void SETRUNLIGHT(c)
-char c;
+void
+SETRUNLIGHT(c)
+    char c;
 {
 }
 
-void BEEP()
+void
+BEEP()
 {
 }

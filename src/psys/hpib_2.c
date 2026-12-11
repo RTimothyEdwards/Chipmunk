@@ -5,8 +5,8 @@
 #include <p2c/hpib_2.h>
 
 
-void abort_hpib(sc)
-int sc;
+void
+abort_hpib(sc)
+    int sc;
 {
 }
-

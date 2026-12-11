@@ -3,55 +3,51 @@
 #define SYSGLOBALS_H
 
 
-
 #ifdef SYSGLOBALS_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
-
 
 
 typedef char fsidctype[20];
 
 
-
-#define fsidc           "Rev.  3.1  18-Jul-85"
+#define fsidc "Rev.  3.1  18-Jul-85"
 
 /*20 CHARS: VERSION,DATE,TIME OF FILE SYS*/
-#define mminint         (-32768L)
+#define mminint (-32768L)
 
 /*MINIMUM SHORT INTEGER VALUE*/
-#define mmaxint         32767
+#define mmaxint 32767
 
 /*MAXIMUM SHORT INTEGER VALUE*/
-#define maxunit         50
+#define maxunit 50
 
 /*MAXIMUM PHYSICAL UNIT NUMBER*/
-#define passleng        16
+#define passleng 16
 
 /*NUMBER OF CHARS IN A PASSWORD*/
-#define vidleng         16
+#define vidleng 16
 
 /*NUMBER OF CHARS IN A VOLUME NAME*/
-#define tidleng         16
+#define tidleng 16
 
 /*NUMBER OF CHARS IN A FILE TITLE*/
-#define fidleng         120
+#define fidleng 120
 
 /*NUMBER OF CHARS IN FILE NAME*/
-#define fblksize        512
+#define fblksize 512
 
 /*STANDARD FILE BUFFER LENGTH*/
-#define maxsc           63
+#define maxsc 63
 
 /*LARGEST SELECT CODE */
-#define minlevel        1
+#define minlevel 1
 
 /*LOWEST INTERRUPT LEVEL*/
-#define maxlevel        6
+#define maxlevel 6
 /* p2c: Note: Field width for FKIND assumes enum filekind has 16 elements */
-
 
 
 /*LARGEST MASKABLE INTERRUPT LEVEL*/
@@ -158,28 +154,53 @@ typedef char fsidctype[20];
 /*DAY OF MONTH*/
 /*0 ==> DATE NOT MEANINGFUL*/
 
-typedef enum {
-    untypedfile, badfile, codefile, textfile, asciifile, datafile, sysfile,
-    fkind7, fkind8, fkind9, fkind10, fkind11, fkind12, fkind13, fkind14,
+typedef enum
+{
+    untypedfile,
+    badfile,
+    codefile,
+    textfile,
+    asciifile,
+    datafile,
+    sysfile,
+    fkind7,
+    fkind8,
+    fkind9,
+    fkind10,
+    fkind11,
+    fkind12,
+    fkind13,
+    fkind14,
     lastfkind
 } filekind;
 
 typedef char window[];
 
-typedef enum {
-    readbytes, writebytes, flush, writeeol, readtoeol, clearunit, setcursor,
-    getcursor, startread, startwrite, unitstatus, seekeof
+typedef enum
+{
+    readbytes,
+    writebytes,
+    flush,
+    writeeol,
+    readtoeol,
+    clearunit,
+    setcursor,
+    getcursor,
+    startread,
+    startwrite,
+    unitstatus,
+    seekeof
 } amrequesttype;
 
-typedef struct fib {
+typedef struct fib
+{
     char *fwindow;
     struct fib *flistptr;
     long frecsize;
     short feft;
     unsigned fkind : 4, fistextvar : 1, fbuffered : 1, fanonymous : 1,
-	     fisnew : 1, freadable : 1, fwriteable : 1, freadmode : 1,
-	     fbufvalid : 1, feoln : 1, feof_ : 1, fmodified : 1,
-	     fbufchanged : 1;
+	    fisnew : 1, freadable : 1, fwriteable : 1, freadmode : 1,
+	    fbufvalid : 1, feoln : 1, feof_ : 1, fmodified : 1, fbufchanged : 1;
     long fpos, fleof, fpeof, flastpos;
     short freptcnt;
     _PROCEDURE am;
@@ -192,27 +213,52 @@ typedef struct fib {
     char *foptstring;
     long fileid;
     unsigned fb0 : 1, fb1 : 1, fnosrmtemp : 1, fwaitonlock : 1,
-	     fpurgeoldlink : 1, foverwritten : 1, fsavepathid : 1,
-	     flockable : 1, flocked : 1, fbusy : 1, funit : 6;
+	    fpurgeoldlink : 1, foverwritten : 1, fsavepathid : 1, flockable : 1,
+	    flocked : 1, fbusy : 1, funit : 6;
     _PROCEDURE feot;
     long fxpos, fypos, foldfileid;
     long fextra[3];
     short fextra2;
-    union {
+    union
+    {
 	char ftitle[fidleng + 1];
 	char fbuffer[fblksize];
-    } ;
+    };
 } fib;
 
-typedef enum {
-    getvolumename, setvolumename, getvolumedate, setvolumedate, changename,
-    purgename, openfile, createfile, overwritefile, closefile, purgefile,
-    stretchit, makedirectory, crunch, opendirectory, closedirectory, catalog,
-    stripname, setunitprefix, openvolume, duplicatelink, openparentdir,
-    catpasswords, setpasswords, lockfile, unlockfile, openunit
+typedef enum
+{
+    getvolumename,
+    setvolumename,
+    getvolumedate,
+    setvolumedate,
+    changename,
+    purgename,
+    openfile,
+    createfile,
+    overwritefile,
+    closefile,
+    purgefile,
+    stretchit,
+    makedirectory,
+    crunch,
+    opendirectory,
+    closedirectory,
+    catalog,
+    stripname,
+    setunitprefix,
+    openvolume,
+    duplicatelink,
+    openparentdir,
+    catpasswords,
+    setpasswords,
+    lockfile,
+    unlockfile,
+    openunit
 } damrequesttype;
 
-typedef struct unitentry {
+typedef struct unitentry
+{
     _PROCEDURE dam;
     _PROCEDURE tm;
     uchar sc, ba, du, dv;
@@ -222,10 +268,11 @@ typedef struct unitentry {
     short dvrtemp2;
     char letter;
     unsigned offline : 1, uisinteractive : 1, umediavalid : 1, uuppercase : 1,
-	     uisfixed : 1, ureportchange : 1, pad : 1, uisblkd : 1;
-    union {
+	    uisfixed : 1, ureportchange : 1, pad : 1, uisblkd : 1;
+    union
+    {
 	long umaxbytes;
-    } ;
+    };
 } unitentry;
 
 typedef unitentry unitabletype[maxunit + 1];
@@ -236,20 +283,65 @@ typedef char suftabletype[16][6];
 
 typedef short efttabletype[16];
 
-typedef enum {
-    inoerror, zbadblock, ibadunit, zbadmode, ztimeout, ilostunit, ilostfile,
-    ibadtitle, inoroom, inounit, inofile, idupfile, inotclosed, inotopen,
-    ibadformat, znosuchblk, znodevice, zinitfail, zprotected, zstrangei,
-    zbadhardware, zcatchall, zbaddma, inotvalidsize, inotreadable,
-    inotwriteable, inotdirect, idirfull, istrovfl, ibadclose, ieof,
-    zuninitialized, znoblock, znotready, znomedium, inodirectory,
-    ibadfiletype, ibadvalue, icantstretch, ibadrequest, inotlockable,
-    ifilelocked, ifileunlocked, idirnotempty, itoomanyopen, inoaccess,
-    ibadpass, ifilenotdir, inotondir, ineedtempdir, isrmcatchall,
-    zmediumchanged, endioerrs
+typedef enum
+{
+    inoerror,
+    zbadblock,
+    ibadunit,
+    zbadmode,
+    ztimeout,
+    ilostunit,
+    ilostfile,
+    ibadtitle,
+    inoroom,
+    inounit,
+    inofile,
+    idupfile,
+    inotclosed,
+    inotopen,
+    ibadformat,
+    znosuchblk,
+    znodevice,
+    zinitfail,
+    zprotected,
+    zstrangei,
+    zbadhardware,
+    zcatchall,
+    zbaddma,
+    inotvalidsize,
+    inotreadable,
+    inotwriteable,
+    inotdirect,
+    idirfull,
+    istrovfl,
+    ibadclose,
+    ieof,
+    zuninitialized,
+    znoblock,
+    znotready,
+    znomedium,
+    inodirectory,
+    ibadfiletype,
+    ibadvalue,
+    icantstretch,
+    ibadrequest,
+    inotlockable,
+    ifilelocked,
+    ifileunlocked,
+    idirnotempty,
+    itoomanyopen,
+    inoaccess,
+    ibadpass,
+    ifilenotdir,
+    inotondir,
+    ineedtempdir,
+    isrmcatchall,
+    zmediumchanged,
+    endioerrs
 } iorsltwd;
 
-typedef struct isrib {
+typedef struct isrib
+{
     char *intregaddr;
     uchar intregmask, intregvalue;
     unsigned chainflag : 1;
@@ -259,20 +351,22 @@ typedef struct isrib {
 
 typedef isrib *inttabletype[7];
 
-typedef struct daterec {
+typedef struct daterec
+{
     char year;
     unsigned day : 5, month : 4;
 } daterec;
 
-typedef struct timerec {
+typedef struct timerec
+{
     unsigned hour : 5, minute : 6, centisecond : 13;
 } timerec;
 
-typedef struct datetimerec {
+typedef struct datetimerec
+{
     daterec date;
     timerec time;
 } datetimerec;
-
 
 
 vextern short sysescapecode;
@@ -294,17 +388,18 @@ vextern inttabletype perminttable;
 vextern _PROCEDURE deferredaction[10];
 vextern _PROCEDURE serialtextamhook;
 vextern char sysname[10];
-vextern struct {
+vextern struct
+{
     unsigned reserved1 : 1, reserved2 : 1, nointhpib : 1, crtconfigreg : 1,
-	     nokeyboard : 1, highlightsxorbiggraphics : 1, biggraphics : 1,
-	     alpha50 : 1;
+	    nokeyboard : 1, highlightsxorbiggraphics : 1, biggraphics : 1,
+	    alpha50 : 1;
 } sysflag;
-vextern struct {
+vextern struct
+{
     char pad7to1;
     unsigned prompresent : 1;
 } sysflag2;
 vextern short endsysvars;
-
 
 
 #undef vextern
@@ -312,4 +407,3 @@ vextern short endsysvars;
 #endif /*SYSGLOBALS_H*/
 
 /* End. */
-

@@ -3,7 +3,6 @@
 #define NSOLVER_H
 
 
-
 #ifndef GLOBALS_H
 #include "globals.h"
 #endif
@@ -14,9 +13,9 @@
 
 
 #ifdef NSOLVER_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 /*$If Float$
@@ -27,11 +26,7 @@
  $End$*/
 
 
-
-
-
-
-extern void Solve (void);
+extern void Solve(void);
 
 
 #undef vextern

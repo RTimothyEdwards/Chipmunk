@@ -18,42 +18,45 @@
 
 
 #ifdef LOGSIMA_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
-typedef struct nodeinfo {
-  log_16_value v, v0, v00, defv, truev;
+typedef struct nodeinfo
+{
+    log_16_value v, v0, v00, defv, truev;
 } nodeinfo;
 
-typedef struct kindinfo {
-  na_long info;
-  boolean hasproc, instance;
-  short numppins, numpvars;
-  void (*kindproc) (log_16_action *act);
-  log_krec *knext;
+typedef struct kindinfo
+{
+    na_long info;
+    boolean hasproc, instance;
+    short numppins, numpvars;
+    void (*kindproc)(log_16_action *act);
+    log_krec *knext;
 } kindinfo;
 
-typedef struct gateinfo {
-  log_nrec **ppins;
-  char *pvars;
+typedef struct gateinfo
+{
+    log_nrec **ppins;
+    char *pvars;
 } gateinfo;
 
 
 vextern log_tool *logsima_tool_16;
 vextern log_16_action logsima_action;
-vextern void (*logsima_dig_inst) (log_16_action *act);
+vextern void (*logsima_dig_inst)(log_16_action *act);
 
 
-extern void logsima_init (void);
-extern void executegates (boolean *active, log_grec *g);
-extern void executeprog (uchar *pr, log_nrec **pins, gateinfo *ginfo,
-			    na_long *vars);
-extern void clearnodes (log_nrec *n);
-extern void copynodes (log_nrec *n, boolean *stable);
-extern void callgate (log_16_actionkinds action);
+extern void logsima_init(void);
+extern void executegates(boolean *active, log_grec *g);
+extern void executeprog(uchar *pr, log_nrec **pins, gateinfo *ginfo,
+			na_long *vars);
+extern void clearnodes(log_nrec *n);
+extern void copynodes(log_nrec *n, boolean *stable);
+extern void callgate(log_16_actionkinds action);
 
 
 #undef vextern

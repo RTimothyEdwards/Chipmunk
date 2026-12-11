@@ -6,8 +6,8 @@
 
 extern short shortsw(short sh);
 extern short getshortsw(char *c);
-extern long  getintsw(char *c);
-extern long  intsw(long ii);
+extern long getintsw(char *c);
+extern long intsw(long ii);
 extern short reverse(short s);
 
 #endif /* SWAP_H */

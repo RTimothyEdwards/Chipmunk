@@ -34,9 +34,9 @@
 
 
 #ifdef NFET5_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 /*$If Float$
@@ -47,8 +47,7 @@ $Debug$
 $End$*/
 
 
-
-extern void Log_NFET5_INITLIB_32 (Analog_32_action *act);
+extern void Log_NFET5_INITLIB_32(Analog_32_action *act);
 
 
 #undef vextern

@@ -3,9 +3,6 @@
 #define MAIN_H
 
 
-
-
-
 #ifndef NSOLVER_H
 #include "nsolver.h"
 #endif
@@ -36,9 +33,9 @@
 
 
 #ifdef MAIN_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 /*$If Float$
@@ -49,20 +46,20 @@ $Debug$
 $End$*/
 
 
-extern void Analog_Cleanup (void);
-extern void Analog_GlobalCommand (boolean *Found, boolean *Accepted);
-extern void Analog_InitVar (void);
-extern void Analog_Newkind (log_krec *newkindptr);
-extern void Analog_Probemode (void);
-extern void Analog_Refresh (void);
-extern void Analog_Reset (void);
-extern void Analog_Setup (void);
-extern void Analog_Simulate (void);
-extern void Analog_Status (void);
-extern void Analog_Systeminit (void);
-extern void Analog_TechnologyCnf (void);
+extern void Analog_Cleanup(void);
+extern void Analog_GlobalCommand(boolean *Found, boolean *Accepted);
+extern void Analog_InitVar(void);
+extern void Analog_Newkind(log_krec *newkindptr);
+extern void Analog_Probemode(void);
+extern void Analog_Refresh(void);
+extern void Analog_Reset(void);
+extern void Analog_Setup(void);
+extern void Analog_Simulate(void);
+extern void Analog_Status(void);
+extern void Analog_Systeminit(void);
+extern void Analog_TechnologyCnf(void);
 
-extern void Analog_Tstep (void);
+extern void Analog_Tstep(void);
 
 
 #undef vextern

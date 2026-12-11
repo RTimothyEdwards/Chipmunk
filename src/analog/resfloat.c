@@ -24,34 +24,29 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 /* From input file "gates.text" */
 
 
-
-
 #include <p2c/p2c.h>
-
-
-
 
 
 #define RESFLOAT_G
 #include "resfloat.h"
 
 
-#define N_Res           1
-#define Cstart          2
+#define N_Res 1
+#define Cstart 2
 
-#define Gatename        "Resistor"
+#define Gatename "Resistor"
 
 
-typedef struct ResfloatConst {
-  double Conductance;
+typedef struct ResfloatConst
+{
+    double Conductance;
 } ResfloatConst;
 
 
-typedef struct ICResfloat {
-  double ICRes;
+typedef struct ICResfloat
+{
+    double ICRes;
 } ICResfloat;
-
-
 
 
 /****************************************************************************/
@@ -59,52 +54,53 @@ typedef struct ICResfloat {
 /****************************************************************************/
 
 
-static void Ex_Resfloat(act)
-Analog_32_action *act;
+static void
+Ex_Resfloat(act)
+    Analog_32_action *act;
 {
-  double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
-  AnaExt_rec *Pin1Ptr;
-  long Pin1;
-  double VPin1;
-  AnaExt_rec *Pin2Ptr;
-  long Pin2;
-  double VPin2;
-  ResfloatConst *ResfloatVar;
-  Anainstlist *A_Gate;
-  log_grec *inst;
-  AnaMatRec *mat;
+    double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
+    AnaExt_rec *Pin1Ptr;
+    long Pin1;
+    double VPin1;
+    AnaExt_rec *Pin2Ptr;
+    long Pin2;
+    double VPin2;
+    ResfloatConst *ResfloatVar;
+    Anainstlist *A_Gate;
+    log_grec *inst;
+    AnaMatRec *mat;
 
 
-  inst = act->inst;
-  A_Gate = (Anainstlist *)inst->info;
-  ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
-  Pin1 = Pin1Ptr->nodenum;
-  VPin1 = Pin1Ptr->last;
-  Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
-  Pin2 = Pin2Ptr->nodenum;
-  VPin2 = Pin2Ptr->last;   /*Use with statement to get to internal variables*/
-  MinI1 = ResfloatVar->Conductance * (VPin2 - VPin1);
-  MinI2 = -MinI1;
-  dI1dV1 = ResfloatVar->Conductance;
-  dI1dV2 = -ResfloatVar->Conductance;
-  dI2dV1 = -ResfloatVar->Conductance;
-  dI2dV2 = ResfloatVar->Conductance;
-  mat = AnaSystem;
-  mat->Mat[Pin1][AnaSysCol] += MinI1;
-  mat->Mat[Pin2][AnaSysCol] += MinI2;
-  mat->Mat[Pin1][Pin1] += dI1dV1;
-  mat->Mat[Pin1][Pin2] += dI1dV2;
-  mat->Mat[Pin2][Pin1] += dI2dV1;
-  mat->Mat[Pin2][Pin2] += dI2dV2;
-  mat->MatNZ[Pin1][AnaSysCol] = true;
-  mat->MatNZ[Pin2][AnaSysCol] = true;
-  mat->MatNZ[Pin1][Pin1] = true;
-  mat->MatNZ[Pin1][Pin2] = true;
-  mat->MatNZ[Pin2][Pin1] = true;
-  mat->MatNZ[Pin2][Pin2] = true;
-  AnaCapex(act->inst);   /*Does execution of node capacitors*/
-}  /*Ex_Resfloat*/
+    inst = act->inst;
+    A_Gate = (Anainstlist *)inst->info;
+    ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
+    Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
+    Pin1 = Pin1Ptr->nodenum;
+    VPin1 = Pin1Ptr->last;
+    Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
+    Pin2 = Pin2Ptr->nodenum;
+    VPin2 = Pin2Ptr->last; /*Use with statement to get to internal variables*/
+    MinI1 = ResfloatVar->Conductance * (VPin2 - VPin1);
+    MinI2 = -MinI1;
+    dI1dV1 = ResfloatVar->Conductance;
+    dI1dV2 = -ResfloatVar->Conductance;
+    dI2dV1 = -ResfloatVar->Conductance;
+    dI2dV2 = ResfloatVar->Conductance;
+    mat = AnaSystem;
+    mat->Mat[Pin1][AnaSysCol] += MinI1;
+    mat->Mat[Pin2][AnaSysCol] += MinI2;
+    mat->Mat[Pin1][Pin1] += dI1dV1;
+    mat->Mat[Pin1][Pin2] += dI1dV2;
+    mat->Mat[Pin2][Pin1] += dI2dV1;
+    mat->Mat[Pin2][Pin2] += dI2dV2;
+    mat->MatNZ[Pin1][AnaSysCol] = true;
+    mat->MatNZ[Pin2][AnaSysCol] = true;
+    mat->MatNZ[Pin1][Pin1] = true;
+    mat->MatNZ[Pin1][Pin2] = true;
+    mat->MatNZ[Pin2][Pin1] = true;
+    mat->MatNZ[Pin2][Pin2] = true;
+    AnaCapex(act->inst); /*Does execution of node capacitors*/
+} /*Ex_Resfloat*/
 
 
 /****************************************************************************/
@@ -112,70 +108,75 @@ Analog_32_action *act;
 /****************************************************************************/
 
 
-static void Iin_Resfloat(act)
-Analog_32_action *act;
+static void
+Iin_Resfloat(act)
+    Analog_32_action *act;
 {
-  AnaExt_rec *Pin1Ptr;
-  double VPin1, VMem1;
-  AnaExt_rec *Pin2Ptr;
-  double VPin2, VMem2;
-  ResfloatConst *ResfloatVar;
-  Anainstlist *A_Gate;
-  log_grec *gate;
+    AnaExt_rec *Pin1Ptr;
+    double VPin1, VMem1;
+    AnaExt_rec *Pin2Ptr;
+    double VPin2, VMem2;
+    ResfloatConst *ResfloatVar;
+    Anainstlist *A_Gate;
+    log_grec *gate;
 
-  gate = act->inst;
-  A_Gate = (Anainstlist *)gate->info;
-  ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
-  VPin1 = Pin1Ptr->now;
-  VMem1 = A_Gate->Pininfo[0].Vmem;
-  Pin2Ptr = (AnaExt_rec *)gate->pin[1]->info;
-  VPin2 = Pin2Ptr->now;
-  VMem2 = A_Gate->Pininfo[1].Vmem;
-  switch (act->pin) {
-
-  case 1:
     gate = act->inst;
-    act->Iin = ResfloatVar->Conductance * (VPin1 - VPin2) + act->Iin;
-    AnaCapIin(act);
-    break;
+    A_Gate = (Anainstlist *)gate->info;
+    ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
+    Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
+    VPin1 = Pin1Ptr->now;
+    VMem1 = A_Gate->Pininfo[0].Vmem;
+    Pin2Ptr = (AnaExt_rec *)gate->pin[1]->info;
+    VPin2 = Pin2Ptr->now;
+    VMem2 = A_Gate->Pininfo[1].Vmem;
+    switch (act->pin)
+    {
+	case 1:
+	    gate = act->inst;
+	    act->Iin = ResfloatVar->Conductance * (VPin1 - VPin2) + act->Iin;
+	    AnaCapIin(act);
+	    break;
 
-  case 2:
-    gate = act->inst;
-    act->Iin = ResfloatVar->Conductance * (VPin2 - VPin1) + act->Iin;
-    AnaCapIin(act);
-    break;
+	case 2:
+	    gate = act->inst;
+	    act->Iin = ResfloatVar->Conductance * (VPin2 - VPin1) + act->Iin;
+	    AnaCapIin(act);
+	    break;
 
-  default:
-    printf("Data Structure Corruption\n");
-    _Escape(1002);
-    break;
-  }
-}  /*Iin_Resfloat*/
-
-
-static void GetCnf_Resfloat(NewIC)
-ICResfloat *NewIC;
-{
-  boolean Found;
-  char Arg[256], Keyword[256];
-  long Dummy;
-  char *STR1;
-
-  do {
-    AnaGetcommand("RESFLOAT", Arg, &Found);
-    if (Found) {
-      (*AnaLogglobals->hook.getword)(Arg, Keyword);
-      if (!strcmp(Keyword, "RES")) {
-	TRY(try1);
-	  NewIC->ICRes = strtod(Arg, &STR1);
-	  Dummy = STR1 - Arg + 1;
-	RECOVER(try1);
-	  NewIC->ICRes = 1000.0;
-	ENDTRY(try1);
-      }
+	default:
+	    printf("Data Structure Corruption\n");
+	    _Escape(1002);
+	    break;
     }
-  } while (Found);
+} /*Iin_Resfloat*/
+
+
+static void
+GetCnf_Resfloat(NewIC)
+    ICResfloat *NewIC;
+{
+    boolean Found;
+    char Arg[256], Keyword[256];
+    long Dummy;
+    char *STR1;
+
+    do
+    {
+	AnaGetcommand("RESFLOAT", Arg, &Found);
+	if (Found)
+	{
+	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
+	    if (!strcmp(Keyword, "RES"))
+	    {
+		TRY(try1);
+		    NewIC->ICRes = strtod(Arg, &STR1);
+		    Dummy = STR1 - Arg + 1;
+		RECOVER(try1);
+		    NewIC->ICRes = 1000.0;
+		ENDTRY(try1);
+	    }
+	}
+    } while (Found);
 }
 
 
@@ -183,188 +184,202 @@ ICResfloat *NewIC;
 /*                          Installation Procedure                           */
 /****************************************************************************/
 
-static void initlib_Resfloat(act)
-Analog_32_action *act;
+static void
+initlib_Resfloat(act)
+    Analog_32_action *act;
 {
-  AnaCell_rec *NewCell;
-  ICResfloat *NewIC;
+    AnaCell_rec *NewCell;
+    ICResfloat *NewIC;
 
-  NewCell = NULL;
-  NewCell = (AnaCell_rec *)Malloc(sizeof(AnaCell_rec));
-  NewCell->simulatable = true;
-  NewCell->intr_cell = 0;
-  NewCell->phase = Anasimple;
-  NewCell->plist_cell = (Anapinrec *)Malloc(sizeof(Anapinrec) * act->kind->numpins);
-  NewCell->plist_cell[0].standalone = false;
-  NewCell->plist_cell[0].active = true;
-  NewCell->plist_cell[1].standalone = false;
-  NewCell->plist_cell[1].active = true;
-  NewIC = (ICResfloat *)Malloc(sizeof(ICResfloat));
-  NewIC->ICRes = 1000.0;
-  GetCnf_Resfloat(NewIC);
-  NewCell->Ainfo = (void *)NewIC;
-  act->kind->info = (void *)NewCell;
-}  /*Resfloat_Initlib*/
+    NewCell = NULL;
+    NewCell = (AnaCell_rec *)Malloc(sizeof(AnaCell_rec));
+    NewCell->simulatable = true;
+    NewCell->intr_cell = 0;
+    NewCell->phase = Anasimple;
+    NewCell->plist_cell =
+	    (Anapinrec *)Malloc(sizeof(Anapinrec) * act->kind->numpins);
+    NewCell->plist_cell[0].standalone = false;
+    NewCell->plist_cell[0].active = true;
+    NewCell->plist_cell[1].standalone = false;
+    NewCell->plist_cell[1].active = true;
+    NewIC = (ICResfloat *)Malloc(sizeof(ICResfloat));
+    NewIC->ICRes = 1000.0;
+    GetCnf_Resfloat(NewIC);
+    NewCell->Ainfo = (void *)NewIC;
+    act->kind->info = (void *)NewCell;
+} /*Resfloat_Initlib*/
 
 
-
-static boolean Resfloatcheck(Inst, Attrnum)
-log_grec *Inst;
-long Attrnum;
+static boolean
+Resfloatcheck(Inst, Attrnum)
+    log_grec *Inst;
+    long Attrnum;
 {
-  boolean Result;
-  ResfloatConst *ResfloatVar;
-  Anainstlist *A_Gate;
+    boolean Result;
+    ResfloatConst *ResfloatVar;
+    Anainstlist *A_Gate;
 
-  Result = true;
-  A_Gate = (Anainstlist *)Inst->info;
-  ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
-  switch (Attrnum) {
+    Result = true;
+    A_Gate = (Anainstlist *)Inst->info;
+    ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
+    switch (Attrnum)
+    {
+	case N_Res:
+	    if (Inst->attr[Attrnum - 1].r <= 0 ||
+		Inst->attr[Attrnum - 1].blnk ||
+		Inst->attr[Attrnum - 1].r > AnaResTooBig)
+		Result = false;
+	    else
+		ResfloatVar->Conductance = 1 / Inst->attr[N_Res - 1].r;
+	    break;
+    }
+    return Result;
+}
 
-  case N_Res:
-    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-	Inst->attr[Attrnum - 1].r > AnaResTooBig)
-      Result = false;
+
+static void
+Attr_Resfloat(act)
+    Analog_32_action *act;
+{
+    long Attrnum;
+
+    Attrnum = act->pin;
+    if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
+	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
     else
-      ResfloatVar->Conductance = 1 / Inst->attr[N_Res - 1].r;
-    break;
-  }
-  return Result;
+	act->ok = Resfloatcheck(act->inst, Attrnum);
 }
 
 
-static void Attr_Resfloat(act)
-Analog_32_action *act;
+static void
+Newgate_Resfloat(act)
+    Analog_32_action *act;
 {
-  long Attrnum;
+    ResfloatConst *ResfloatVar;
+    Anainstlist *A_Gate;
+    AnaCell_rec *Cellptr;
+    ICResfloat *ICptr;
+    log_grec *inst;
 
-  Attrnum = act->pin;
-  if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
-    AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
-  else
-    act->ok = Resfloatcheck(act->inst, Attrnum);
+    Cellptr = (AnaCell_rec *)act->inst->kind->info;
+    ICptr = (ICResfloat *)Cellptr->Ainfo;
+    ResfloatVar = (ResfloatConst *)Malloc(sizeof(ResfloatConst));
+    ResfloatVar->Conductance = 1 / ICptr->ICRes;
+    A_Gate = (Anainstlist *)act->inst->info;
+    A_Gate->InstVar = (void *)ResfloatVar;
+    AnaCapInit(act->inst);
+    inst = act->inst;
+    inst->attr[N_Res - 1].r = ICptr->ICRes;
+    inst->attr[N_Res - 1].blnk = false;
+    inst->attr[N_Res - 1].changed = true;
+}
+
+static void
+Copygate_Resfloat(act)
+    Analog_32_action *act;
+{
+    ResfloatConst *ResfloatVar, *Old_Resfloatvar;
+    Anainstlist *A_Gate, *A_Oldgate;
+
+    /*If any internal variables then*/
+    A_Oldgate = (Anainstlist *)AnaLogglobals->actgate2->info;
+    Old_Resfloatvar = (ResfloatConst *)A_Oldgate->InstVar;
+    ResfloatVar = (ResfloatConst *)Malloc(sizeof(ResfloatConst));
+    *ResfloatVar = *Old_Resfloatvar;
+    A_Gate = (Anainstlist *)act->inst->info;
+    A_Gate->InstVar = (void *)ResfloatVar;
+    /*Always Do*/
+    AnaCapCopy(act->inst);
+}
+
+static void
+Dispose_Resfloat(act)
+    Analog_32_action *act;
+{
+    ResfloatConst *ResfloatVar;
+    Anainstlist *A_Gate;
+
+    A_Gate = (Anainstlist *)act->inst->info;
+    ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
+    Free(ResfloatVar);
+    AnaCapDispose(act->inst); /*7*/
+}
+
+static void
+Readgate_Resfloat(act)
+    Analog_32_action *act;
+{
+    ResfloatConst *ResfloatVar;
+    Anainstlist *A_Gate;
+    log_grec *inst;
+
+    AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
+    A_Gate = (Anainstlist *)act->inst->info;
+    ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
+    inst = act->inst;
+    ResfloatVar->Conductance = 1 / inst->attr[N_Res - 1].r;
 }
 
 
-static void Newgate_Resfloat(act)
-Analog_32_action *act;
+static void
+Probe_Resfloat(act)
+    Analog_32_action *act;
 {
-  ResfloatConst *ResfloatVar;
-  Anainstlist *A_Gate;
-  AnaCell_rec *Cellptr;
-  ICResfloat *ICptr;
-  log_grec *inst;
+    Anainstlist *A_Gate;
+    AnaExt_rec *Node1Ptr, *Node2Ptr;
+    double Node1, Node2, Pin1, Pin2, d;
+    char Name1[256], Name2[256];
+    log_grec *inst;
+    char STR1[22];
+    char STR2[256];
+    char STR3[256];
 
-  Cellptr = (AnaCell_rec *)act->inst->kind->info;
-  ICptr = (ICResfloat *)Cellptr->Ainfo;
-  ResfloatVar = (ResfloatConst *)Malloc(sizeof(ResfloatConst));
-  ResfloatVar->Conductance = 1 / ICptr->ICRes;
-  A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (void *)ResfloatVar;
-  AnaCapInit(act->inst);
-  inst = act->inst;
-  inst->attr[N_Res - 1].r = ICptr->ICRes;
-  inst->attr[N_Res - 1].blnk = false;
-  inst->attr[N_Res - 1].changed = true;
-}
+    inst = act->inst;
+    A_Gate = (Anainstlist *)inst->info;
+    Pin1 = A_Gate->Pininfo[0].Vmem;
+    Pin2 = A_Gate->Pininfo[1].Vmem;
+    Node1Ptr = (AnaExt_rec *)inst->pin[0]->info;
+    Node2Ptr = (AnaExt_rec *)inst->pin[1]->info;
+    Node1 = Node1Ptr->ltimestep;
+    Node2 = Node2Ptr->ltimestep;
+    if (Node1 != Pin1 || Node2 != Pin2 || Node1 == AnaNotyet ||
+	Node2 == AnaNotyet)
+    {
+	sprintf(STR1, "%s <undefined>", Gatename);
+	AnaScoreboard(STR1, (long)AnaMessGate1);
+	AnaScoreboard("$", (long)AnaMessGate2);
+	return;
+    }
+    d = Pin1 - Pin2;
+    if (d >= 0)
+    {
+	strcpy(Name1, " (+)");
+	strcpy(Name2, " (-)");
+    }
+    else
+    {
+	d = -d;
+	strcpy(Name1, " (-)");
+	strcpy(Name2, " (+)");
+    }
+    switch (AnaLogglobals->probepin)
+    {
+	case 0:
+	    AnaScoreboard(Gatename, (long)AnaMessGate1);
+	    break;
 
-static void Copygate_Resfloat(act)
-Analog_32_action *act;
-{
-  ResfloatConst *ResfloatVar, *Old_Resfloatvar;
-  Anainstlist *A_Gate, *A_Oldgate;
+	case 1:
+	    sprintf(STR2, "%s%s", Gatename, Name1);
+	    AnaScoreboard(STR2, (long)AnaMessGate1);
+	    break;
 
-  /*If any internal variables then*/
-  A_Oldgate = (Anainstlist *)AnaLogglobals->actgate2->info;
-  Old_Resfloatvar = (ResfloatConst *)A_Oldgate->InstVar;
-  ResfloatVar = (ResfloatConst *)Malloc(sizeof(ResfloatConst));
-  *ResfloatVar = *Old_Resfloatvar;
-  A_Gate = (Anainstlist *)act->inst->info;
-  A_Gate->InstVar = (void *)ResfloatVar;
-  /*Always Do*/
-  AnaCapCopy(act->inst);
-}
-
-static void Dispose_Resfloat(act)
-Analog_32_action *act;
-{
-  ResfloatConst *ResfloatVar;
-  Anainstlist *A_Gate;
-
-  A_Gate = (Anainstlist *)act->inst->info;
-  ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
-  Free(ResfloatVar);
-  AnaCapDispose(act->inst);   /*7*/
-}
-
-static void Readgate_Resfloat(act)
-Analog_32_action *act;
-{
-  ResfloatConst *ResfloatVar;
-  Anainstlist *A_Gate;
-  log_grec *inst;
-
-  AnaCapattrread((long)Cstart, act->inst);   /*Read capacitors*/
-  A_Gate = (Anainstlist *)act->inst->info;
-  ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
-  inst = act->inst;
-  ResfloatVar->Conductance = 1 / inst->attr[N_Res - 1].r;
-}
-
-
-static void Probe_Resfloat(act)
-Analog_32_action *act;
-{
-  Anainstlist *A_Gate;
-  AnaExt_rec *Node1Ptr, *Node2Ptr;
-  double Node1, Node2, Pin1, Pin2, d;
-  char Name1[256], Name2[256];
-  log_grec *inst;
-  char STR1[22];
-  char STR2[256];
-  char STR3[256];
-
-  inst = act->inst;
-  A_Gate = (Anainstlist *)inst->info;
-  Pin1 = A_Gate->Pininfo[0].Vmem;
-  Pin2 = A_Gate->Pininfo[1].Vmem;
-  Node1Ptr = (AnaExt_rec *)inst->pin[0]->info;
-  Node2Ptr = (AnaExt_rec *)inst->pin[1]->info;
-  Node1 = Node1Ptr->ltimestep;
-  Node2 = Node2Ptr->ltimestep;
-  if (Node1 != Pin1 || Node2 != Pin2 || Node1 == AnaNotyet || Node2 == AnaNotyet) {
-    sprintf(STR1, "%s <undefined>", Gatename);
-    AnaScoreboard(STR1, (long)AnaMessGate1);
-    AnaScoreboard("$", (long)AnaMessGate2);
-    return;
-  }
-  d = Pin1 - Pin2;
-  if (d >= 0) {
-    strcpy(Name1, " (+)");
-    strcpy(Name2, " (-)");
-  } else {
-    d = -d;
-    strcpy(Name1, " (-)");
-    strcpy(Name2, " (+)");
-  }
-  switch (AnaLogglobals->probepin) {
-
-  case 0:
-    AnaScoreboard(Gatename, (long)AnaMessGate1);
-    break;
-
-  case 1:
-    sprintf(STR2, "%s%s", Gatename, Name1);
-    AnaScoreboard(STR2, (long)AnaMessGate1);
-    break;
-
-  case 2:
-    sprintf(STR2, "%s%s", Gatename, Name2);
-    AnaScoreboard(STR2, (long)AnaMessGate1);
-    break;
-  }
-  sprintf(STR2, "dV = %s", AnaProbeVoltStr(STR3, d));
-  AnaScoreboard(STR2, (long)AnaMessGate2);
+	case 2:
+	    sprintf(STR2, "%s%s", Gatename, Name2);
+	    AnaScoreboard(STR2, (long)AnaMessGate1);
+	    break;
+    }
+    sprintf(STR2, "dV = %s", AnaProbeVoltStr(STR3, d));
+    AnaScoreboard(STR2, (long)AnaMessGate2);
 }
 
 
@@ -373,81 +388,80 @@ Analog_32_action *act;
 /*==========================================================================*/
 
 
-void Log_resfloat_initlib_32(act)
-Analog_32_action *act;
+void
+Log_resfloat_initlib_32(act)
+    Analog_32_action *act;
 {
-  /*Main Procedure*/
+    /*Main Procedure*/
 
 
-  switch (act->action) {
+    switch (act->action)
+    {
+	case Analog_act_newkind:
+	    initlib_Resfloat(act);
+	    break;
 
-  case Analog_act_newkind:
-    initlib_Resfloat(act);
-    break;
+	case Analog_act_ex:
+	    Ex_Resfloat(act);
+	    break;
 
-  case Analog_act_ex:
-    Ex_Resfloat(act);
-    break;
+	case Analog_act_update: /*8*/
+	    AnaCapUpdate(act->inst);
+	    break;
 
-  case Analog_act_update:   /*8*/
-    AnaCapUpdate(act->inst);
-    break;
+	case Analog_act_pass1:
+	    AnaCappass1(act->inst);
+	    break;
 
-  case Analog_act_pass1:
-    AnaCappass1(act->inst);
-    break;
+	case Analog_act_pass2:
+	    AnaCappass2(act->inst);
+	    break;
 
-  case Analog_act_pass2:
-    AnaCappass2(act->inst);
-    break;
+	case Analog_act_attrchange:
+	    Attr_Resfloat(act);
+	    break;
 
-  case Analog_act_attrchange:
-    Attr_Resfloat(act);
-    break;
+	case Analog_act_reset:
+	    AnaCapReset(act->inst);
+	    break;
 
-  case Analog_act_reset:
-    AnaCapReset(act->inst);
-    break;
+	case Analog_act_newgate:
+	    Newgate_Resfloat(act);
+	    break;
 
-  case Analog_act_newgate:
-    Newgate_Resfloat(act);
-    break;
+	case Analog_act_copygate:
+	    Copygate_Resfloat(act);
+	    break;
 
-  case Analog_act_copygate:
-    Copygate_Resfloat(act);
-    break;
+	case Analog_act_disposegate:
+	    Dispose_Resfloat(act);
+	    break;
 
-  case Analog_act_disposegate:
-    Dispose_Resfloat(act);
-    break;
+	case Analog_act_openconfig:
+	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    break;
 
-  case Analog_act_openconfig:
-    AnaCapattrload((long)Cstart, act->inst, act->ok);
-    break;
+	case Analog_act_readgate:
+	    Readgate_Resfloat(act);
+	    break;
 
-  case Analog_act_readgate:
-    Readgate_Resfloat(act);
-    break;
+	case Analog_act_writegate:
+	    AnaCapattrwrite((long)Cstart, act->inst);
+	    break;
 
-  case Analog_act_writegate:
-    AnaCapattrwrite((long)Cstart, act->inst);
-    break;
+	case Analog_act_Iin:
+	    Iin_Resfloat(act);
+	    break;
 
-  case Analog_act_Iin:
-    Iin_Resfloat(act);
-    break;
-
-  case Analog_act_probe:
-    Probe_Resfloat(act);
-    break;
-  }
+	case Analog_act_probe:
+	    Probe_Resfloat(act);
+	    break;
+    }
 }
 
 #undef N_Res
 #undef Cstart
 #undef Gatename
-
-
 
 
 /* End. */

@@ -47,17 +47,17 @@
 
 
 #ifdef LOGSIMH_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
-extern void Log_16_inst (log_16_action *act);
-extern void Log_dig_inst (log_16_action *act);
+extern void Log_16_inst(log_16_action *act);
+extern void Log_dig_inst(log_16_action *act);
 
 
-extern void Log_16_digh (log_16_action *act);
+extern void Log_16_digh(log_16_action *act);
 
 
 #undef vextern

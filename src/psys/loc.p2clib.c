@@ -6,7 +6,6 @@
 /* CIT-local portion */
 
 
-
 #include <p2c/p2c.h>
 #include <pwd.h>
 #include <unistd.h>
@@ -14,25 +13,21 @@
 #include <p2c/citinfomod.h>
 
 
-
 P_citinforec *P_citinfo;
 long P_citSystem;
 static P_citinforec citinfo;
 
 
-
-
-
-
-
-void _local_p2c_init()
+void
+_local_p2c_init()
 {
     P_citinfo = &citinfo;
     {
-      /* cuserid() is obsolete and no longer declared by glibc */
-      struct passwd *pw = getpwuid(geteuid());
-      strncpy(P_citinfo->username, pw ? pw->pw_name : "", sizeof(P_citinfo->username) - 1);
-      P_citinfo->username[sizeof(P_citinfo->username) - 1] = '\0';
+	/* cuserid() is obsolete and no longer declared by glibc */
+	struct passwd *pw = getpwuid(geteuid());
+	strncpy(P_citinfo->username, pw ? pw->pw_name : "",
+		sizeof(P_citinfo->username) - 1);
+	P_citinfo->username[sizeof(P_citinfo->username) - 1] = '\0';
     }
 
     strcpy(P_citinfo->homepath, getenv("HOME"));
@@ -46,8 +41,4 @@ void _local_p2c_init()
 }
 
 
-
-
-
 /* End. */
-

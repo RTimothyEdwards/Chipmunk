@@ -3,19 +3,16 @@
 #define SYSDEVS_H
 
 
-
 #ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
 #endif
 
 
-
 #ifdef SYSDEVS_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
-
 
 
 /** DUMMY DECLARATIONS ***********************************/
@@ -24,30 +21,49 @@
 /*      IN MODULES CRTB (ASSY FILE GASSM)                */
 
 
-
 /* 3/25/85 */
 /* 3/25/85 */
 /*built in crt*/
 /* CRT CONTROL CHARS */
 /* CRT INFO & INPUT CHARS */
 
-typedef union CRTWORD {
-    struct {
+typedef union CRTWORD
+{
+    struct
+    {
 	char HIGHLIGHTBYTE, CHARACTER;
-    } ;
+    };
     short WHOLEWORD;
 } CRTWORD;
 
-typedef enum {
-    CLLPUT, CLLSHIFTL, CLLSHIFTR, CLLCLEAR, CLLDISPLAY, PUTSTATUS
+typedef enum
+{
+    CLLPUT,
+    CLLSHIFTL,
+    CLLSHIFTR,
+    CLLCLEAR,
+    CLLDISPLAY,
+    PUTSTATUS
 } CRTLLOPS;
 
-typedef enum {
-    DBINFO, DBEXCG, DBGOTOXY, DBPUT, DBINIT, DBCLEAR, DBCLINE, DBSCROLLUP,
-    DBSCROLLDN, DBSCROLLL, DBSCROLLR, DBHIGHL
+typedef enum
+{
+    DBINFO,
+    DBEXCG,
+    DBGOTOXY,
+    DBPUT,
+    DBINIT,
+    DBCLEAR,
+    DBCLINE,
+    DBSCROLLUP,
+    DBSCROLLDN,
+    DBSCROLLL,
+    DBSCROLLR,
+    DBHIGHL
 } DBCRTOPS;
 
-typedef struct DBCINFO {
+typedef struct DBCINFO
+{
     char *SAVEAREA;
     long SAVESIZE, DCURSORADDR;
     short XMIN, XMAX, YMIN, YMAX, CURSX, CURSY;
@@ -58,44 +74,52 @@ typedef struct DBCINFO {
 
 typedef uchar crtconsttype[12];
 
-typedef struct crtfrec {
-    unsigned nobreak : 1, stupid : 1, slowterm : 1, hasxycrt : 1,
-	     haslccrt : 1, hasclock : 1, canupscroll : 1, candownscroll : 1;
+typedef struct crtfrec
+{
+    unsigned nobreak : 1, stupid : 1, slowterm : 1, hasxycrt : 1, haslccrt : 1,
+	    hasclock : 1, canupscroll : 1, candownscroll : 1;
 } crtfrec;
 
 typedef unsigned short b9;
 
 typedef unsigned short b14;
 
-typedef struct crtcrec {
+typedef struct crtcrec
+{
     char rlf, ndfs, eraseeol, eraseeos, home, escape, backspace;
     uchar fillcount;
     char clearscreen, clearline;
     unsigned short prefixed;
 } crtcrec;
 
-typedef struct crtirec {
+typedef struct crtirec
+{
     short width, height;
     long crtmemaddr, crtcontroladdr, keybufferaddr, progstateinfoaddr;
     short keybuffersize;
     crtconsttype crtcon;
     char right, left, down, up, badch, chardel, stop, break_, flush, eof,
-	 altmode, linedel, backspace, etx, prefix;
+	    altmode, linedel, backspace, etx, prefix;
     unsigned short prefixed;
     long cursormask, spare;
 } crtirec;
 
-typedef struct psysenviron {
+typedef struct psysenviron
+{
     crtfrec miscinfo;
     long crttype;
     crtcrec crtctrl;
     crtirec crtinfo;
 } psysenviron;
 
-typedef enum {
-    NOCRT, ALPHATYPE, BITMAPTYPE, SPECIALCRT1, SPECIALCRT2
+typedef enum
+{
+    NOCRT,
+    ALPHATYPE,
+    BITMAPTYPE,
+    SPECIALCRT1,
+    SPECIALCRT2
 } crtkinds;
-
 
 
 /* CURSOR X POSITION */
@@ -107,123 +131,176 @@ typedef enum {
 /* MUST BE IN GLOBALS BECAUSE REGISTERS */
 /* ARE NOT READABLE -- MAY BE UNDEFINED */
 /** KEYBOARD ********************************************/
-#define KBD_ENABLE      0
-#define KBD_DISABLE     1
-#define SET_AUTO_DELAY  2
+#define KBD_ENABLE 0
+#define KBD_DISABLE 1
+#define SET_AUTO_DELAY 2
 #define SET_AUTO_REPEAT 3
-#define GET_AUTO_DELAY  4
+#define GET_AUTO_DELAY 4
 #define GET_AUTO_REPEAT 5
-#define SET_KBDTYPE     6
-#define SET_KBDLANG     7
-
+#define SET_KBDTYPE 6
+#define SET_KBDLANG 7
 
 
 /*ADDED FOR 3.1--SFB-5/22/85*/
 
-typedef enum {
-    NOKBD, LARGEKBD, SMALLKBD, ITFKBD, SPECIALKBD1, SPECIALKBD2
+typedef enum
+{
+    NOKBD,
+    LARGEKBD,
+    SMALLKBD,
+    ITFKBD,
+    SPECIALKBD1,
+    SPECIALKBD2
 } KEYBOARDTYPE;
 
-typedef enum {
-    NO_KBD, FINISH_KBD, BELGIAN_KBD, CDN_ENG_KBD, CDN_FR_KBD, NORWEGIAN_KBD,
-    DANISH_KBD, DUTCH_KBD, SWISS_GR_KBD, SWISS_FR_KBD, SPANISH_EUR_KBD,
-    SPANISH_LATIN_KBD, UK_KBD, ITALIAN_KBD, FRENCH_KBD, GERMAN_KBD,
-    SWEDISH_KBD, SPANISH_KBD, KATAKANA_KBD, US_KBD, ROMAN8_KBD, NS1_KBD,
-    NS2_KBD, NS3_KBD, SWISS_GR_B_KBD, SWISS_FR_B_KBD
+typedef enum
+{
+    NO_KBD,
+    FINISH_KBD,
+    BELGIAN_KBD,
+    CDN_ENG_KBD,
+    CDN_FR_KBD,
+    NORWEGIAN_KBD,
+    DANISH_KBD,
+    DUTCH_KBD,
+    SWISS_GR_KBD,
+    SWISS_FR_KBD,
+    SPANISH_EUR_KBD,
+    SPANISH_LATIN_KBD,
+    UK_KBD,
+    ITALIAN_KBD,
+    FRENCH_KBD,
+    GERMAN_KBD,
+    SWEDISH_KBD,
+    SPANISH_KBD,
+    KATAKANA_KBD,
+    US_KBD,
+    ROMAN8_KBD,
+    NS1_KBD,
+    NS2_KBD,
+    NS3_KBD,
+    SWISS_GR_B_KBD,
+    SWISS_FR_B_KBD
 } LANGTYPE;
 
-typedef enum {
-    M_NONE, M_SYSNORM, M_SYSSHIFT, M_U1, M_U2, M_U3, M_U4
+typedef enum
+{
+    M_NONE,
+    M_SYSNORM,
+    M_SYSSHIFT,
+    M_U1,
+    M_U2,
+    M_U3,
+    M_U4
 } MENUTYPE;
-
 
 
 /* KEYBOARD CONFIGURATION JUMPER */
 /** ENABLE / DISABLE *************************************/
-#define KBDMASK         1
-#define RESETMASK       2
-#define TIMERMASK       4
-#define PSIMASK         8
-#define FHIMASK         16
-
+#define KBDMASK 1
+#define RESETMASK 2
+#define TIMERMASK 4
+#define PSIMASK 8
+#define FHIMASK 16
 
 
 /* ENABLE, DISABLE */
 /** BEEPER ***********************************************/
 /** RPG **************************************************/
-#define RPG_ENABLE      0
-#define RPG_DISABLE     1
-#define SET_RPG_RATE    2
-#define GET_RPG_RATE    3
-
+#define RPG_ENABLE 0
+#define RPG_DISABLE 1
+#define SET_RPG_RATE 2
+#define GET_RPG_RATE 3
 
 
 /** BATTERY **********************************************/
 
 
-
 /** CLOCK ************************************************/
 /*CUPDATE ADDED FOR BOBCAT 4/11/85 SFB*/
 
-typedef struct RTCTIME {
+typedef struct RTCTIME
+{
     long PACKEDTIME, PACKEDDATE;
 } RTCTIME;
 
-typedef enum {
-    CGETDATE, CGETTIME, CSETDATE, CSETTIME
+typedef enum
+{
+    CGETDATE,
+    CGETTIME,
+    CSETDATE,
+    CSETTIME
 } CLOCKFUNC;
 
-typedef enum {
-    CGET, CSET, CUPDATE
+typedef enum
+{
+    CGET,
+    CSET,
+    CUPDATE
 } CLOCKOP;
 
-typedef union CLOCKDATA {
+typedef union CLOCKDATA
+{
     timerec TIMETYPE;
     daterec DATETYPE;
 } CLOCKDATA;
-
 
 
 /* CLOCK MODULE INTERFACE */
 /* CARD DRIVER INTERFACE */
 /** TIMER ************************************************/
 
-typedef enum {
-    CYCLICT, PERIODICT, DELAYT, DELAY7T, MATCHT
+typedef enum
+{
+    CYCLICT,
+    PERIODICT,
+    DELAYT,
+    DELAY7T,
+    MATCHT
 } TIMERTYPES;
 
-typedef enum {
-    SETT, READT, GETTINFO
+typedef enum
+{
+    SETT,
+    READT,
+    GETTINFO
 } TIMEROPTYPE;
 
-typedef union TIMERDATA {
+typedef union TIMERDATA
+{
     long COUNT;
     timerec MATCH;
-    struct {
+    struct
+    {
 	long RESOLUTION, RANGE;
-    } ;
+    };
 } TIMERDATA;
 
 
-
 /** KEYBUFFER ********************************************/
-#define KMAXBUFSIZE     255
+#define KMAXBUFSIZE 255
 
 
-
-typedef enum {
-    KGETCHAR, KAPPEND, KNONADVANCE, KCLEAR, KDISPLAY, KGETLAST, KPUTFIRST
+typedef enum
+{
+    KGETCHAR,
+    KAPPEND,
+    KNONADVANCE,
+    KCLEAR,
+    KDISPLAY,
+    KGETLAST,
+    KPUTFIRST
 } KOPTYPE;
 
 typedef char KBUFTYPE[KMAXBUFSIZE + 1];
 
-typedef struct KBUFREC {
+typedef struct KBUFREC
+{
     boolean ECHO;
     char NON_CHAR;
     long MAXSIZE, SIZE, INP, OUTP;
     char *BUFFER;
 } KBUFREC;
-
 
 
 /*0  s or f = STEP/FLASH IN PROGRESS (WAITING FOR TRAP #0)*/
@@ -234,28 +311,39 @@ typedef struct KBUFREC {
 /** KEY TRANSLATION SERVICES *********************************/
 /* ADDED NONA_ALPHA_KEY 5/9/84 RQ/SFB */
 
-typedef enum {
-    KPASSTHRU, KSHIFT_EXTC, KPASS_EXTC
+typedef enum
+{
+    KPASSTHRU,
+    KSHIFT_EXTC,
+    KPASS_EXTC
 } KEYTRANSTYPE;
 
-typedef enum {
-    ALPHA_KEY, NONADV_KEY, SPECIAL_KEY, IGNORED_KEY, NONA_ALPHA_KEY
+typedef enum
+{
+    ALPHA_KEY,
+    NONADV_KEY,
+    SPECIAL_KEY,
+    IGNORED_KEY,
+    NONA_ALPHA_KEY
 } KEYTYPE;
 
-typedef struct LANGCOMREC {
+typedef struct LANGCOMREC
+{
     uchar STATUS, DATA;
     char KEY;
     KEYTYPE RESULT;
     boolean SHIFT, CONTROL, EXTENSION;
 } LANGCOMREC;
 
-typedef struct LANGKEYREC {
+typedef struct LANGKEYREC
+{
     boolean NO_CAPSLOCK, NO_SHIFT, NO_CONTROL, NO_EXTENSION;
     KEYTYPE KEYCLASS;
     char KEYS[2];
 } LANGKEYREC;
 
-typedef struct LANGRECORD {
+typedef struct LANGRECORD
+{
     boolean CAN_NONADV;
     LANGTYPE LANGCODE;
     _PROCEDURE SEMANTICS;
@@ -263,15 +351,13 @@ typedef struct LANGRECORD {
 } LANGRECORD;
 
 
-
 /** HPHIL ************************************************/
 /*MOVED INTO SYSDEVS 4/6/84 SFB*/
-#define le_configured   0x80
-#define le_error        0x81
-#define le_timeout      0x82
-#define le_loopdown     0x84
-#define lmaxdevices     7
-
+#define le_configured 0x80
+#define le_error 0x81
+#define le_timeout 0x82
+#define le_loopdown 0x84
+#define lmaxdevices 7
 
 
 /*UNINIT ADDED 4/8/85 SFB*/
@@ -293,41 +379,54 @@ typedef struct LANGRECORD {
 /* reading poll data */
 /* 3.0 BUG #39 3/17/84 */
 
-typedef enum {
-    datastarting, dataended, resetdevice, uninitdevice
+typedef enum
+{
+    datastarting,
+    dataended,
+    resetdevice,
+    uninitdevice
 } loopdvrop;
 
-typedef enum {
-    RAWSHIFTOP, NORMSHIFTOP, CHECKLOOPOP, CONFIGUREOP, LCOMMANDOP
+typedef enum
+{
+    RAWSHIFTOP,
+    NORMSHIFTOP,
+    CHECKLOOPOP,
+    CONFIGUREOP,
+    LCOMMANDOP
 } HPHILOP;
 
-typedef union descriprec {
-    struct {
+typedef union descriprec
+{
+    struct
+    {
 	uchar id;
 	unsigned twosets : 1, abscoords : 1, size16 : 1, hasprompts : 1,
-		 ext_desc : 1, security : 1, numaxes : 2;
-	signed int counts : 16, maxcountx : 16, maxcounty : 16,
-		   maxcountz : 16;
+		ext_desc : 1, security : 1, numaxes : 2;
+	signed int counts : 16, maxcountx : 16, maxcounty : 16, maxcountz : 16;
 	unsigned promptack : 1, nprompts : 3, proximity : 1, nbuttons : 3;
-    } ;
+    };
     char darray[11];
 } descriprec;
 
-typedef struct devicerec {
+typedef struct devicerec
+{
     long devstate;
     descriprec descrip;
     _PROCEDURE opsproc;
     _PROCEDURE dataproc;
 } devicerec;
 
-typedef struct loopdriverrec {
+typedef struct loopdriverrec
+{
     uchar lowid, highid, daddr;
     _PROCEDURE opsproc;
     _PROCEDURE dataproc;
     struct loopdriverrec *next;
 } loopdriverrec;
 
-typedef struct LOOPCONTROLREC {
+typedef struct LOOPCONTROLREC
+{
     boolean rawmode;
     devicerec loopdevices[lmaxdevices];
     char loopdevice;
@@ -336,19 +435,17 @@ typedef struct LOOPCONTROLREC {
 } LOOPCONTROLREC;
 
 
-
 /*NEW TO END OF HPHIL_COMM_REC TYPE 3/26/85 SFB*/
 /*DRIVER TYPES*/
-#define NODRIVER        0
-#define ABSLOCATOR      1
+#define NODRIVER 0
+#define ABSLOCATOR 1
 
 /*range 1..15 reserved for DGL*/
 /*CODETYPES FROM POLLBLOCK (OR OTHER HPHIL OPCODE)*/
-#define NOCODES         0
-#define ASCIICODES      1
-#define SET1CODES       2
-#define SET2CODES       3
-
+#define NOCODES 0
+#define ASCIICODES 1
+#define SET1CODES 2
+#define SET2CODES 3
 
 
 /*3/25/85 SFB*/
@@ -366,8 +463,10 @@ typedef struct LOOPCONTROLREC {
 /*describes content of codes*/
 /*extensible for variant*/
 
-typedef union HPHIL_COMM_REC_TYPE {
-    struct {
+typedef union HPHIL_COMM_REC_TYPE
+{
+    struct
+    {
 	short dvr_type;
 	char dev_addr;
 	boolean latch, active, reading;
@@ -377,10 +476,9 @@ typedef union HPHIL_COMM_REC_TYPE {
 	long extend;
 	short xloc, yloc, zloc, codetype, ncodes;
 	char codes[16];
-    } ;
+    };
     char barray[54];
 } HPHIL_COMM_REC_TYPE;
-
 
 
 vextern psysenviron *SYSCOM;
@@ -434,53 +532,51 @@ vextern _PROCEDURE HPHILCMDHOOK;
 vextern HPHIL_COMM_REC_TYPE *HPHIL_DATA_LINK;
 
 
-
 /*4/6/84 SFB*/
 /*4/6/84 SFB*/
 /*3/13/85 SFB*/
 /*-----------------------------------------------------------------------------*/
-extern void SYSDEV_INIT (void);
+extern void SYSDEV_INIT(void);
 
 /** BEEPER ***********************************************/
-extern void BEEP (void);
-extern void BEEPER (int FREQUENCY, int DURATION);
+extern void BEEP(void);
+extern void BEEPER(int FREQUENCY, int DURATION);
 
 /** RPG **************************************************/
-extern void SETRPGRATE (int RATE);
+extern void SETRPGRATE(int RATE);
 
 /** KEYBOARD *********************************************/
-extern void KBDSETUP (int CMD, int VALUE);
-extern void KBDIO (fib *FP, int REQUEST, char *BUFFER, long BUFSIZE,
-		      long POSITION);
-extern void lockedaction (_PROCEDURE a);
+extern void KBDSETUP(int CMD, int VALUE);
+extern void KBDIO(fib *FP, int REQUEST, char *BUFFER, long BUFSIZE,
+		  long POSITION);
+extern void lockedaction(_PROCEDURE a);
 
 /** CRT **************************************************/
-extern void CRTIO (fib *FP, int REQUEST, char *BUFFER, long BUFSIZE,
-		      long POSITION);
-extern void DUMMYCRTLL (int OP, long *POSITION, int C);
+extern void CRTIO(fib *FP, int REQUEST, char *BUFFER, long BUFSIZE,
+		  long POSITION);
+extern void DUMMYCRTLL(int OP, long *POSITION, int C);
 
 /** BATTERY **********************************************/
-extern void BATCOMMAND (int CMD, long NUMDATA, int B1, int B2, int B3,
-			   int B4, int B5);
-extern uchar BATBYTERECEIVED (void);
+extern void BATCOMMAND(int CMD, long NUMDATA, int B1, int B2, int B3, int B4,
+		       int B5);
+extern uchar BATBYTERECEIVED(void);
 
 /** CLOCK ************************************************/
-extern long sysclock (void);
+extern long sysclock(void);
 
 /*centiseconds from midnight*/
-extern void sysdate (daterec *thedate);
-extern void systime (timerec *thetime);
-extern void setsysdate (daterec thedate);
-extern void setsystime (timerec thetime);
+extern void sysdate(daterec *thedate);
+extern void systime(timerec *thetime);
+extern void setsysdate(daterec thedate);
+extern void setsystime(timerec thetime);
 
 /** KEYBUFFER ********************************************/
-extern void KEYBUFOPS (int OP, char *C);
+extern void KEYBUFOPS(int OP, char *C);
 
 /** STATUSLINE *******************************************/
-extern void SETSTATUS (long N, int C);
-extern char RUNLIGHT (void);
-extern void SETRUNLIGHT (int C);
-
+extern void SETSTATUS(long N, int C);
+extern char RUNLIGHT(void);
+extern void SETRUNLIGHT(int C);
 
 
 #undef vextern
@@ -488,4 +584,3 @@ extern void SETRUNLIGHT (int C);
 #endif /*SYSDEVS_H*/
 
 /* End. */
-

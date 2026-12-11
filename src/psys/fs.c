@@ -5,30 +5,30 @@
 #include <p2c/fs.h>
 
 
-
-void fs_zapspaces(char *s)
+void
+fs_zapspaces(char *s)
 {
-  char *cp1 = s;
-  char *cp2 = s;
+    char *cp1 = s;
+    char *cp2 = s;
 
-  while (*cp1) {
-    if (*cp1 > ' ')
-      *cp2++ = *cp1;
-    cp1++;
-  }
-  *cp2 = '\0';
+    while (*cp1)
+    {
+	if (*cp1 > ' ')
+	    *cp2++ = *cp1;
+	cp1++;
+    }
+    *cp2 = '\0';
 }
 
 
-void fs_fstripname(char *s, char *pvname, char *ppath, char *pfname)
+void
+fs_fstripname(char *s, char *pvname, char *ppath, char *pfname)
 {
-  char *cp;
+    char *cp;
 
-  *pvname = '\0';
-  strcpy(ppath, s);
-  cp = (char *) strrchr(ppath, '/');
-  *cp = '\0';
-  strcpy(pfname, cp+1);
+    *pvname = '\0';
+    strcpy(ppath, s);
+    cp = (char *)strrchr(ppath, '/');
+    *cp = '\0';
+    strcpy(pfname, cp + 1);
 }
-
-

@@ -3,7 +3,6 @@
 #define HPIB_3_H
 
 
-
 /* by      Tim Mikkelsen */
 /*           date    07/17/81 */
 /*           update  01/08/82 */
@@ -18,21 +17,19 @@
 #endif
 
 
-
 #ifdef HPIB_3_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
-extern boolean P_requested (int select_code);
-extern long P_ppoll (int select_code);
-extern long P_spoll (long device);
-extern void request_service (int select_code, long response);
-extern boolean P_listener (int select_code);
-extern boolean P_talker (int select_code);
-extern boolean P_remoted (int select_code);
-extern boolean locked_out (int select_code);
-
+extern boolean P_requested(int select_code);
+extern long P_ppoll(int select_code);
+extern long P_spoll(long device);
+extern void request_service(int select_code, long response);
+extern boolean P_listener(int select_code);
+extern boolean P_talker(int select_code);
+extern boolean P_remoted(int select_code);
+extern boolean locked_out(int select_code);
 
 
 #undef vextern
@@ -40,4 +37,3 @@ extern boolean locked_out (int select_code);
 #endif /*HPIB_3_H*/
 
 /* End. */
-

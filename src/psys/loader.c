@@ -7,8 +7,7 @@
 #endif
 
 
-
-void markuser()
+void
+markuser()
 {
 }
-

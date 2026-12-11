@@ -5,11 +5,10 @@
 #include <X11/Xlib.h>
 
 #ifdef MYLIB_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
-
 
 
 typedef uchar m_colorarray[17];
@@ -26,14 +25,16 @@ typedef uchar m_picturevararr[];
 
 typedef long m_chpicarr[32];
 
-typedef struct m_chpicrec {
+typedef struct m_chpicrec
+{
     int xsize : 8, ysize : 8, xoff : 8, yoff : 8;
-/* p2c: Note: Must assume this bit field is signed */
+    /* p2c: Note: Must assume this bit field is signed */
     unsigned xdim : 8, ydim : 8, width : 8, height : 8;
     m_chpicarr pic;
 } m_chpicrec;
 
-typedef struct m_fchpic {
+typedef struct m_fchpic
+{
     uchar ch, junk;
     m_chpicrec pic;
 } m_fchpic;
@@ -42,79 +43,80 @@ typedef m_chpicrec *m_chfontarr[256];
 
 typedef uchar m_cchpicarr[32][32];
 
-typedef struct m_cchpicrec {
+typedef struct m_cchpicrec
+{
     int xsize : 8, ysize : 8, xoff : 8, yoff : 8;
-/* p2c: Note: Must assume this bit field is signed */
+    /* p2c: Note: Must assume this bit field is signed */
     unsigned xdim : 8, ydim : 8, width : 8, height : 8;
     m_cchpicarr pic;
 } m_cchpicrec;
 
-typedef struct m_fcchpic {
+typedef struct m_fcchpic
+{
     uchar ch, junk;
     m_cchpicrec pic;
 } m_fcchpic;
 
 typedef m_cchpicrec *m_cchfontarr[256];
 
-typedef struct m_tablet_info {
+typedef struct m_tablet_info
+{
     long x, y;
     short phx, phy, fill1;
     int ax : 8, ay : 8;
-/* p2c: Note: Must assume this bit field is signed */
-    unsigned menu : 8, depressed : 1, near_ : 1, dn : 1, up : 1, off : 1, clip : 1,
-             moving : 1, inalpha : 1;
+    /* p2c: Note: Must assume this bit field is signed */
+    unsigned menu : 8, depressed : 1, near_ : 1, dn : 1, up : 1, off : 1,
+	    clip : 1, moving : 1, inalpha : 1;
 } m_tablet_info;
 
 
+#define m_black 0
+#define m_red 1
+#define m_green 2
+#define m_yellow 3
+#define m_blue 4
+#define m_purple 5
+#define m_cyan 6
+#define m_white 7
+#define m_xblack 16
+#define m_xred 17
+#define m_xgreen 18
+#define m_xyellow 19
+#define m_xblue 20
+#define m_xpurple 21
+#define m_xcyan 22
+#define m_xwhite 23
+#define m_normal 0
+#define m_xor 16
+#define m_over 32
+#define m_mask 48
+#define m_add 64
+#define m_sub 80
+#define m_user 96
 
-#define m_black         0
-#define m_red           1
-#define m_green         2
-#define m_yellow        3
-#define m_blue          4
-#define m_purple        5
-#define m_cyan          6
-#define m_white         7
-#define m_xblack        16
-#define m_xred          17
-#define m_xgreen        18
-#define m_xyellow       19
-#define m_xblue         20
-#define m_xpurple       21
-#define m_xcyan         22
-#define m_xwhite        23
-#define m_normal        0
-#define m_xor           16
-#define m_over          32
-#define m_mask          48
-#define m_add           64
-#define m_sub           80
-#define m_user          96
+#define m_scan 0xf8f8L
+#define m_erase 0xf9f9L
+#define m_hitdet 0xfafaL
+#define m_chg 0xfbfbL
+#define m_chgtab 0xfcfcL
+#define m_pat 0xfdfdL
+#define m_fastu 0xfefeL
+#define m_trans 0xffffL
 
-#define m_scan          0xf8f8L
-#define m_erase         0xf9f9L
-#define m_hitdet        0xfafaL
-#define m_chg           0xfbfbL
-#define m_chgtab        0xfcfcL
-#define m_pat           0xfdfdL
-#define m_fastu         0xfefeL
-#define m_trans         0xffffL
-
-#define m_mode          256
-#define m_rule_erase    0
-#define m_rule_and      1
-#define m_rule_normal   3
-#define m_rule_mask     4
-#define m_rule_trans    5
-#define m_rule_xor      6
-#define m_rule_over     7
-#define m_rule_not      10
-#define m_rule_inv      12
-#define m_rule_ones     15
-#define m_pie           1
-#define m_chord         2
-#define m_extarc        3
-
+#define m_mode 256
+#define m_rule_erase 0
+#define m_rule_and 1
+#define m_rule_normal 3
+#define m_rule_mask 4
+#define m_rule_trans 5
+#define m_rule_xor 6
+#define m_rule_over 7
+#define m_rule_not 10
+#define m_rule_inv 12
+#define m_rule_ones 15
+#define m_pie 1
+#define m_chord 2
+#define m_extarc 3
 
 
 vextern _PROCEDURE m_usercolor[16];
@@ -132,106 +134,107 @@ vextern int m_initialized;
 vextern int BlackAndWhite;
 vextern int screennum;
 
-#define ColorsInSet           16
-#define ColorSets              4
-extern XColor m_colors[ColorSets+1][ColorsInSet];
+#define ColorsInSet 16
+#define ColorSets 4
+extern XColor m_colors[ColorSets + 1][ColorsInSet];
 
 /* Added X display name support.  stafford 7/17/91 */
-extern void m_set_display_name(char* display_name);
+extern void m_set_display_name(char *display_name);
 extern char m_display_name[];
 extern boolean m_autoraise;
 
-extern void m_init_screen (void);
-extern void m_init_colors (void);
-extern void m_init_pen (int);
-extern void m_init_graphics (void);
-extern void m_init_graphics_nopen (void);
-extern void m_init_dzg (void);
-extern void m_modern (int);
-extern void m_version (int);
-extern long m_curversion (void);
+extern void m_init_screen(void);
+extern void m_init_colors(void);
+extern void m_init_pen(int);
+extern void m_init_graphics(void);
+extern void m_init_graphics_nopen(void);
+extern void m_init_dzg(void);
+extern void m_modern(int);
+extern void m_version(int);
+extern long m_curversion(void);
 extern void m_setplanes();
 extern long m_seeplanes();
-extern void m_clear (void);
-extern void m_clearwindow (int, int);
-extern void m_vsync (void);
-extern void m_clip (int, int, int, int);
-extern void m_noclip (void);
-extern void m_unclip();	
-extern void m_transform (int, int, int, int, int, int, int);
-extern void m_upside_down (void);
-extern void m_rotscale (double, double, int, int);
-extern void m_rotscaled (double, double, int, int);
-extern void m_notransform (void);
+extern void m_clear(void);
+extern void m_clearwindow(int, int);
+extern void m_vsync(void);
+extern void m_clip(int, int, int, int);
+extern void m_noclip(void);
+extern void m_unclip();
+extern void m_transform(int, int, int, int, int, int, int);
+extern void m_upside_down(void);
+extern void m_rotscale(double, double, int, int);
+extern void m_rotscaled(double, double, int, int);
+extern void m_notransform(void);
 extern void m_untransform();
-extern void m_cursor (int, int);
-extern void m_nocursor (void);
+extern void m_cursor(int, int);
+extern void m_nocursor(void);
 extern void m_setcursor();
-extern void m_setcursorshape();	
-extern void m_choosecursor (int);
+extern void m_setcursorshape();
+extern void m_choosecursor(int);
 extern void m_seecursor();
-extern void m_color (int);
-extern void m_colormode (int c);
+extern void m_color(int);
+extern void m_colormode(int c);
 extern void m_uncolor();
-extern long m_curcolor (void);
-extern long m_curcolormode (void);
+extern long m_curcolor(void);
+extern long m_curcolormode(void);
 extern void m_setpattern();
 extern void m_seepattern();
 extern void m_scanpos();
 extern void m_setcolor();
-extern void m_seecolor (int, int *, int *, int *);
-extern void m_setcolors (m_colorarray, m_colorarray, m_colorarray);
-extern void m_seecolors (m_colorarray, m_colorarray, m_colorarray);
-extern void m_vsetcolors (int, int, m_vcolorarray, m_vcolorarray, m_vcolorarray);
-extern void m_vseecolors (int, int, m_vcolorarray, m_vcolorarray, m_vcolorarray);
-extern void m_choosecolors (int);
+extern void m_seecolor(int, int *, int *, int *);
+extern void m_setcolors(m_colorarray, m_colorarray, m_colorarray);
+extern void m_seecolors(m_colorarray, m_colorarray, m_colorarray);
+extern void m_vsetcolors(int, int, m_vcolorarray, m_vcolorarray, m_vcolorarray);
+extern void m_vseecolors(int, int, m_vcolorarray, m_vcolorarray, m_vcolorarray);
+extern void m_choosecolors(int);
 extern void m_nullusercolor();
 extern void m_pixelpos();
 extern void m_pixelptr();
 extern void m_nullfastusercolor();
-extern void m_linestyle (int);
-extern void m_nolinestyle (void);
+extern void m_linestyle(int);
+extern void m_nolinestyle(void);
 extern void m_unlinestyle();
-extern long m_curlinestyle (void);
-extern void m_setlinestyle (int, int);
-extern void m_seelinestyle (int, int *);
-extern void m_linewidth (int);
-extern void m_nolinewidth (void);
+extern long m_curlinestyle(void);
+extern void m_setlinestyle(int, int);
+extern void m_seelinestyle(int, int *);
+extern void m_linewidth(int);
+extern void m_nolinewidth(void);
 extern void m_unlinewidth();
-extern void m_move (int, int);
-extern void m_moverel (int, int);
-extern void m_move2 (int, int);
-extern void m_moverel2 (int, int);
-extern void m_draw (int, int);
-extern void m_drawrel (int, int);
-extern void m_seeposn (int *, int *);
-extern void m_drawline (int, int, int, int);
-extern void m_drawrect (int, int, int, int);
-extern void m_fillrect (int, int, int, int);
-extern void m_grid (int, int, int, int, int, int, int, int);
-extern void m_drawpoint (int, int);
+extern void m_move(int, int);
+extern void m_moverel(int, int);
+extern void m_move2(int, int);
+extern void m_moverel2(int, int);
+extern void m_draw(int, int);
+extern void m_drawrel(int, int);
+extern void m_seeposn(int *, int *);
+extern void m_drawline(int, int, int, int);
+extern void m_drawrect(int, int, int, int);
+extern void m_fillrect(int, int, int, int);
+extern void m_grid(int, int, int, int, int, int, int, int);
+extern void m_drawpoint(int, int);
 extern long m_seepoint();
 extern void m_scanrect();
 extern void m_crt_out();
-extern void m_circle (int, int, int);
-extern void m_ellipse (int, int, int, int, int);
-extern void m_drawarc (long, long, long, long, double, double, double, long);
-extern void m_fillarc (long, long, long, long, double, double, double, long);
+extern void m_circle(int, int, int);
+extern void m_ellipse(int, int, int, int, int);
+extern void m_drawarc(long, long, long, long, double, double, double, long);
+extern void m_fillarc(long, long, long, long, double, double, double, long);
 extern void m_computearc3();
 extern void m_drawarc3();
 extern void m_fillarc3();
 extern void m_computearct();
 extern void m_drawarct();
 extern void m_fillarct();
-extern void m_roundrect (int, int, int, int, int, int, int);
-extern void m_bezier (int, int, int, int, int, int, int, int);
-extern void m_bezier2 (int, int, int, int, int, int, int, int, int);
-extern void m_cbezier (int, int, int, int, int, int, int, int, int);
-extern void m_polycurve (double, double, double, double, double, double, double, double, double, double, double, double);
+extern void m_roundrect(int, int, int, int, int, int, int);
+extern void m_bezier(int, int, int, int, int, int, int, int);
+extern void m_bezier2(int, int, int, int, int, int, int, int, int);
+extern void m_cbezier(int, int, int, int, int, int, int, int, int);
+extern void m_polycurve(double, double, double, double, double, double, double,
+			double, double, double, double, double);
 extern void m_drawarrow();
 extern void m_fillarrow();
-extern void m_drawpoly (int, int [], int []);
-extern void m_fillpoly (int, int [], int []);
+extern void m_drawpoly(int, int[], int[]);
+extern void m_fillpoly(int, int[], int[]);
 extern void m_floodfill();
 extern void m_boundaryfill();
 extern void m_areafill();
@@ -259,17 +262,17 @@ extern void m_blit();
 extern void m_loadfont();
 extern void m_drawchar();
 extern void m_displaytext();
-extern void m_drawstr (int, int, char *, char *);
-extern void m_centerstr (int, int, char *, char *);
-extern void m_rightstr (int, int, char *, char *);
-extern long m_strwidth (char *, char *);
+extern void m_drawstr(int, int, char *, char *);
+extern void m_centerstr(int, int, char *, char *);
+extern void m_rightstr(int, int, char *, char *);
+extern long m_strwidth(char *, char *);
 extern long m_strlength();
 extern void m_setfont();
 #define m_choosefont(x)
 /*  extern void m_choosefont();  */
 extern void m_seefont();
-extern void m_makechar (void * *, long, long, long, long, long, long);
-extern void m_changechar (void * *, long, long, long, long, long);
+extern void m_makechar(void **, long, long, long, long, long, long);
+extern void m_changechar(void **, long, long, long, long, long);
 extern void m_copychar();
 extern void m_disposechar();
 extern void m_loadcfont();
@@ -303,4 +306,3 @@ extern uchar m_testkey();
 #endif /*MYLIB_H*/
 
 /* End. */
-

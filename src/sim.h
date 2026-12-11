@@ -3,7 +3,6 @@
 #define LOGSIM_H
 
 
-
 #ifndef LOGDEF_H
 #include "def.h"
 #endif
@@ -48,30 +47,27 @@
 
 
 #ifdef LOGSIM_G
-# define vextern
+#define vextern
 #else
-# define vextern extern
+#define vextern extern
 #endif
 
 
+extern void Log_16_proc(log_action *lact);
+extern void Log_16_7seg(log_16_action *act);
+extern void Log_16_break(log_16_action *act);
+extern void Log_16_clock(log_16_action *act);
+extern void Log_16_keypad(log_16_action *act);
+extern void Log_16_ledgate(log_16_action *act);
+extern void Log_16_ledgate2(log_16_action *act);
+extern void Log_16_pulse(log_16_action *act);
+extern void Log_16_scope(log_16_action *act);
+
+extern void Log_16_switch(log_16_action *act);
+extern void log_16_conf(log_16_action *act, log_nrec *n);
 
 
-extern void Log_16_proc (log_action *lact);
-extern void Log_16_7seg (log_16_action *act);
-extern void Log_16_break (log_16_action *act);
-extern void Log_16_clock (log_16_action *act);
-extern void Log_16_keypad (log_16_action *act);
-extern void Log_16_ledgate (log_16_action *act);
-extern void Log_16_ledgate2 (log_16_action *act);
-extern void Log_16_pulse (log_16_action *act);
-extern void Log_16_scope (log_16_action *act);
-
-extern void Log_16_switch (log_16_action *act);
-extern void log_16_conf (log_16_action *act, log_nrec *n);
-
-
-
-extern void log_16_noprog (log_16_action *act);
+extern void log_16_noprog(log_16_action *act);
 
 
 #undef vextern
