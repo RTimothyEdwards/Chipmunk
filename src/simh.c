@@ -233,65 +233,65 @@ short force;
   controlinfo *cip;
   dumpmodes newdumpmode;
   short newoptcolor, newdumpcolor;
-  log_action *WITH;
-  controlinfo *WITH1;
+  log_action *lact;
+  controlinfo *ctl;
 
-  WITH = logsima_action.lact;
+  lact = logsima_action.lact;
   if (g == NULL)
     return;
   cip = (controlinfo *)g->info;
   hdef = cip->hdef;
-  WITH1 = cip;
-  if (WITH1->pgnum != WITH->showpage)
+  ctl = cip;
+  if (ctl->pgnum != lact->showpage)
     return;
-  if (WITH1->hdef == NULL || !WITH1->hdef->defined_) {
+  if (ctl->hdef == NULL || !ctl->hdef->defined_) {
     newoptcolor = darkwordcolor;
     newdumpcolor = darkwordcolor;
     newdumpmode = dump_none;
   } else {
-    if (WITH1->hdef->optflag)
-      newoptcolor = WITH->color.selword;
+    if (ctl->hdef->optflag)
+      newoptcolor = lact->color.selword;
     else
-      newoptcolor = WITH->color.menuword;
-    if (WITH1->hdef->dumphighlight)
-      newdumpcolor = WITH->color.selword;
-    else if ((long)WITH1->hdef->dumpmode >= (long)dump_dump &&
-	     (WITH1->hdef->dumpmode != dump_write ||
-	      *WITH1->hdef->writefile != '\0'))
-      newdumpcolor = WITH->color.menuword;
+      newoptcolor = lact->color.menuword;
+    if (ctl->hdef->dumphighlight)
+      newdumpcolor = lact->color.selword;
+    else if ((long)ctl->hdef->dumpmode >= (long)dump_dump &&
+	     (ctl->hdef->dumpmode != dump_write ||
+	      *ctl->hdef->writefile != '\0'))
+      newdumpcolor = lact->color.menuword;
     else
       newdumpcolor = darkwordcolor;
-    newdumpmode = WITH1->hdef->dumpmode;
+    newdumpmode = ctl->hdef->dumpmode;
   }
-  if (WITH1->hdef == NULL) {
-    if (WITH1->welcomeflag)
-      strcpy(WITH1->message, "Welcome to Digital LOG");
+  if (ctl->hdef == NULL) {
+    if (ctl->welcomeflag)
+      strcpy(ctl->message, "Welcome to Digital LOG");
     else
-      strcpy(WITH1->message, "Not in a definition");
-    *WITH1->message2 = '\0';
+      strcpy(ctl->message, "Not in a definition");
+    *ctl->message2 = '\0';
   } else
-    WITH1->welcomeflag = false;
-  if (newoptcolor != WITH1->oldoptcolor || force != 0) {
+    ctl->welcomeflag = false;
+  if (newoptcolor != ctl->oldoptcolor || force != 0) {
     showx = 0;
     showy = optlevely;
-    (*WITH->hook.xform)(g, &showx, &showy);
-    (*WITH->hook.hidecursor)();
+    (*lact->hook.xform)(g, &showx, &showy);
+    (*lact->hook.hidecursor)();
     if (force < 0)
-      m_color((long)WITH->color.backgr);
+      m_color((long)lact->color.backgr);
     else
       m_color((long)newoptcolor);
     m_centerstr((long)showx, showy - 4L, NULL, "Optimize");
-    (*WITH->hook.unhidecursor)();
-    WITH1->oldoptcolor = newoptcolor;
+    (*lact->hook.unhidecursor)();
+    ctl->oldoptcolor = newoptcolor;
   }
-  if (newdumpmode != WITH1->olddumpmode ||
-      newdumpcolor != WITH1->olddumpcolor || force != 0) {
+  if (newdumpmode != ctl->olddumpmode ||
+      newdumpcolor != ctl->olddumpcolor || force != 0) {
     showx = 0;
     showy = dumpmodey;
-    (*WITH->hook.xform)(g, &showx, &showy);
-    (*WITH->hook.hidecursor)();
-    m_color((long)WITH->color.backgr);
-    if (WITH1->olddumpmode == dump_write)
+    (*lact->hook.xform)(g, &showx, &showy);
+    (*lact->hook.hidecursor)();
+    m_color((long)lact->color.backgr);
+    if (ctl->olddumpmode == dump_write)
       m_centerstr((long)showx, showy - 4L, NULL, "Write");
     else
       m_centerstr((long)showx, showy - 4L, NULL, "Dump");
@@ -302,28 +302,28 @@ short force;
       else
 	m_centerstr((long)showx, showy - 4L, NULL, "Dump");
     }
-    (*WITH->hook.unhidecursor)();
-    WITH1->olddumpmode = newdumpmode;
-    WITH1->olddumpcolor = newdumpcolor;
+    (*lact->hook.unhidecursor)();
+    ctl->olddumpmode = newdumpmode;
+    ctl->olddumpcolor = newdumpcolor;
   }
-  if (!strcmp(WITH1->message, WITH1->oldmessage) &&
-      !strcmp(WITH1->message2, WITH1->oldmessage2) && force == 0)
+  if (!strcmp(ctl->message, ctl->oldmessage) &&
+      !strcmp(ctl->message2, ctl->oldmessage2) && force == 0)
     return;
   showx = 0;
   showy = messagey;
-  (*WITH->hook.xform)(g, &showx, &showy);
-  (*WITH->hook.hidecursor)();
-  m_color((long)WITH->color.backgr);
-  m_centerstr((long)showx, showy - 4L, NULL, WITH1->oldmessage);
-  m_centerstr((long)showx, showy + messagespc - 4L, NULL, WITH1->oldmessage2);
+  (*lact->hook.xform)(g, &showx, &showy);
+  (*lact->hook.hidecursor)();
+  m_color((long)lact->color.backgr);
+  m_centerstr((long)showx, showy - 4L, NULL, ctl->oldmessage);
+  m_centerstr((long)showx, showy + messagespc - 4L, NULL, ctl->oldmessage2);
   if (force >= 0) {
-    m_color((long)WITH->color.message);
-    m_centerstr((long)showx, showy - 4L, NULL, WITH1->message);
-    m_centerstr((long)showx, showy + messagespc - 4L, NULL, WITH1->message2);
+    m_color((long)lact->color.message);
+    m_centerstr((long)showx, showy - 4L, NULL, ctl->message);
+    m_centerstr((long)showx, showy + messagespc - 4L, NULL, ctl->message2);
   }
-  (*WITH->hook.unhidecursor)();
-  strcpy(WITH1->oldmessage, WITH1->message);
-  strcpy(WITH1->oldmessage2, WITH1->message2);
+  (*lact->hook.unhidecursor)();
+  strcpy(ctl->oldmessage, ctl->message);
+  strcpy(ctl->oldmessage2, ctl->message2);
 }
 
 #undef optlevely
@@ -338,9 +338,9 @@ char *msg;
 {
   controlinfo *cip;
   long i, j, limit;
-  log_action *WITH;
+  log_action *lact;
 
-  WITH = logsima_action.lact;
+  lact = logsima_action.lact;
   if (hdef->gcontrol == NULL)
     return;
   cip = (controlinfo *)hdef->gcontrol->info;
@@ -550,16 +550,16 @@ hdefrec *hdef;
 log_grec *g;
 {
   long num;
-  log_gattrrec *WITH;
+  log_gattrrec *gattr;
 
   num = findgattr(g, "opt", "I", 0);
   if (num != 0) {
-    WITH = &g->attr[num - 1];
+    gattr = &g->attr[num - 1];
     if (hdef == NULL)
-      WITH->i1 = 1000;
+      gattr->i1 = 1000;
     else
-      WITH->i1 = hdef->optlevel;
-    WITH->blnk = (WITH->i1 == 1000);
+      gattr->i1 = hdef->optlevel;
+    gattr->blnk = (gattr->i1 == 1000);
   }
   num = findgattr(g, "opt-when", "V", 0);
   if (num != 0) {
@@ -1372,15 +1372,15 @@ uchar *proc;
 struct LOC_compilepage *LINK;
 {
   long i, pc;
-  pdrec *WITH;
+  pdrec *pd;
 
   if (*pindata != NULL)
     return;
   *pindata = (pdrec *)Malloc(numpins * sizeof(pdrec));
   for (i = 0; i < numpins; i++) {
-    WITH = &(*pindata)[i];
-    WITH->isinput = false;
-    WITH->isoutput = false;
+    pd = &(*pindata)[i];
+    pd->isinput = false;
+    pd->isoutput = false;
   }
   pc = 1;
   while (proc[pc - 1] != '\0') {
@@ -1466,12 +1466,12 @@ struct LOC_parsegates *LINK;
 {
   log_nrec **ports;
   long i;
-  log_action *WITH;
+  log_action *lact;
   long FORLIM;
 
-  WITH = logsima_action.lact;
+  lact = logsima_action.lact;
   ports = (log_nrec **)Malloc(LINK->LINK->numports * sizeof(log_nrec *));
-  LINK->LINK->n = WITH->nbase;
+  LINK->LINK->n = lact->nbase;
   while (LINK->LINK->n != NULL)
   {   /*save global "node^.temp.i" for reentrant code*/
     if ((long)LINK->LINK->n->temp != LONG_MIN)
@@ -1479,7 +1479,7 @@ struct LOC_parsegates *LINK;
     LINK->LINK->n = LINK->LINK->n->next;
   }
   updateinstance(g1);
-  LINK->LINK->n = WITH->nbase;
+  LINK->LINK->n = lact->nbase;
   while (LINK->LINK->n != NULL) {   /*restore "node^.temp.i" information*/
     LINK->LINK->n->temp = (na_long)LONG_MIN;
     LINK->LINK->n = LINK->LINK->n->next;
@@ -1503,13 +1503,13 @@ struct LOC_compilepage *LINK;
   instrrec *ip, **ipp;
   log_16_kindinfo *ki;
   boolean any;
-  gaterec *WITH;
+  gaterec *gate;
   char STR2[256];
   long FORLIM, FORLIM1;
   long SET[257];
   long SET1[257];
   long SET2[257];
-  pdrec *WITH1;
+  pdrec *pd;
   long SET3[257];
   long SET4[257];
 
@@ -1548,15 +1548,15 @@ struct LOC_compilepage *LINK;
 	  }
 	  if (instii->okay) {
 	    numg++;
-	    WITH = &glist[numg - 1];
-	    WITH->gp = g1;
-	    WITH->numpins = instii->hdef->numports;
-	    WITH->pins = instii->pins;
-	    WITH->pproc = instii->hdef->proc;
+	    gate = &glist[numg - 1];
+	    gate->gp = g1;
+	    gate->numpins = instii->hdef->numports;
+	    gate->pins = instii->pins;
+	    gate->pproc = instii->hdef->proc;
 	    if (LINK->optlevel >= 2)
-	      getpindata(&instii->hdef->pindata, (long)WITH->numpins,
-			 WITH->pproc, LINK);
-	    WITH->pd = instii->hdef->pindata;
+	      getpindata(&instii->hdef->pindata, (long)gate->numpins,
+			 gate->pproc, LINK);
+	    gate->pd = instii->hdef->pindata;
 	    LINK->subcount++;
 	  } else {
 	    if (instii->hdef != LINK->hdef) {
@@ -1569,16 +1569,16 @@ struct LOC_compilepage *LINK;
 	}
       } else {
 	numg++;
-	WITH = &glist[numg - 1];
-	WITH->gp = g1;
-	WITH->numpins = g1->kind->numpins;
-	WITH->pins = g1->pin;
-	WITH->pproc = g1->kind->proc;
+	gate = &glist[numg - 1];
+	gate->gp = g1;
+	gate->numpins = g1->kind->numpins;
+	gate->pins = g1->pin;
+	gate->pproc = g1->kind->proc;
 	ki = (log_16_kindinfo *)g1->kind->info;
 	if (LINK->optlevel >= 2)
-	  getpindata((pdrec **)(&ki->info), (long)WITH->numpins, WITH->pproc,
+	  getpindata((pdrec **)(&ki->info), (long)gate->numpins, gate->pproc,
 		     LINK);
-	WITH->pd = (pdrec *)ki->info;
+	gate->pd = (pdrec *)ki->info;
       }
     }
     g1 = g1->next;
@@ -1587,11 +1587,11 @@ struct LOC_compilepage *LINK;
   /* Assign numbers for internal nodes */
   if (LINK->okay) {
     for (i = 0; i < numg; i++) {
-      WITH = &glist[i];
-      FORLIM1 = WITH->numpins;
+      gate = &glist[i];
+      FORLIM1 = gate->numpins;
       for (j = 0; j < FORLIM1; j++) {
-	if ((long)WITH->pins[j]->temp == LONG_MIN) {
-	  WITH->pins[j]->temp = (na_long)LINK->curppin;
+	if ((long)gate->pins[j]->temp == LONG_MIN) {
+	  gate->pins[j]->temp = (na_long)LINK->curppin;
 	  LINK->curppin++;
 	}
       }
@@ -1611,20 +1611,20 @@ struct LOC_compilepage *LINK;
       P_addset(defs, (int)((long)gndsig->np->temp + LINK->numports));
     tdefs = (long *)Malloc(setsize);
     for (i = 0; i < numg; i++) {
-      WITH = &glist[i];
-      WITH->ins = (long *)Malloc(setsize);
-      P_expset(WITH->ins, 0L);
-      WITH->outs = (long *)Malloc(setsize);
-      P_expset(WITH->outs, 0L);
-      FORLIM = WITH->numpins;
+      gate = &glist[i];
+      gate->ins = (long *)Malloc(setsize);
+      P_expset(gate->ins, 0L);
+      gate->outs = (long *)Malloc(setsize);
+      P_expset(gate->outs, 0L);
+      FORLIM = gate->numpins;
       for (j = 0; j < FORLIM; j++) {
-	WITH1 = &WITH->pd[j];
-	num = (long)WITH->pins[j]->temp + LINK->numports;
+	pd = &gate->pd[j];
+	num = (long)gate->pins[j]->temp + LINK->numports;
 	if (num <= setmax) {
-	  if (WITH1->isinput)
-	    P_addset(WITH->ins, (int)num);
-	  if (WITH1->isoutput) {
-	    P_addset(WITH->outs, (int)num);
+	  if (pd->isinput)
+	    P_addset(gate->ins, (int)num);
+	  if (pd->isoutput) {
+	    P_addset(gate->outs, (int)num);
 	    if (num < LINK->numports)
 	      P_remset(defs, (int)num);
 	  }
@@ -1671,10 +1671,10 @@ struct LOC_compilepage *LINK;
   ipp = &LINK->ipbase;
   if (LINK->okay) {
     for (i = 0; i < numg; i++) {
-      WITH = &glist[i];
-      LINK->g = WITH->gp;
-      LINK->proc = WITH->pproc;
-      LINK->gpins = WITH->pins;
+      gate = &glist[i];
+      LINK->g = gate->gp;
+      LINK->proc = gate->pproc;
+      LINK->gpins = gate->pins;
       LINK->baseppin = LINK->curppin;
       LINK->basepvar = LINK->curpvar;
       LINK->numvar = 0;
@@ -1874,7 +1874,7 @@ boolean inside;
 struct LOC_compilepage *LINK;
 {
   boolean Result;
-  noderec *WITH;
+  noderec *node;
 
   if (ip == NULL)
     return false;
@@ -1888,12 +1888,12 @@ struct LOC_compilepage *LINK;
     if (ip->ival + LINK->thingnodes == num && inside)
       Result = true;
     else {
-      WITH = &LINK->things[ip->ival + LINK->thingnodes];
-      if (LINK->hasstats && WITH->defn != NULL && LINK->optdelay &&
-	  WITH->wasdef == 1 && WITH->defn->opcode == op_pineq) {
-	WITH->wasdef = 2;   /*avoid recursion*/
-	Result = cyclicdefn(WITH->defn->arg1, num, true, LINK);
-	WITH->wasdef = 1;
+      node = &LINK->things[ip->ival + LINK->thingnodes];
+      if (LINK->hasstats && node->defn != NULL && LINK->optdelay &&
+	  node->wasdef == 1 && node->defn->opcode == op_pineq) {
+	node->wasdef = 2;   /*avoid recursion*/
+	Result = cyclicdefn(node->defn->arg1, num, true, LINK);
+	node->wasdef = 1;
       } else
 	Result = false;
     }
@@ -2004,7 +2004,7 @@ instrrec *ip;
 struct LOC_compilepage *LINK;
 {
   instrrec *Result, *ip2;
-  noderec *WITH;
+  noderec *node;
 
   if (ip == NULL)
     return NULL;
@@ -2020,13 +2020,13 @@ struct LOC_compilepage *LINK;
 
   case op_pin:
   case op_pinref:
-    WITH = &LINK->things[ip->ival + LINK->thingnodes];
-    WITH->wasused++;
+    node = &LINK->things[ip->ival + LINK->thingnodes];
+    node->wasused++;
     break;
 
   case op_var:
-    WITH = &LINK->things[ip->ival + LINK->thingvars];
-    WITH->wasused++;
+    node = &LINK->things[ip->ival + LINK->thingvars];
+    node->wasused++;
     break;
   }
   return Result;
@@ -2206,26 +2206,26 @@ boolean newstrong;
 struct LOC_simplify *LINK;
 {
   trailrec *t, **tp;
-  noderec *WITH;
+  noderec *node;
 
-  WITH = &LINK->LINK->things[i];
-  if (WITH->poss == newposs && WITH->strong == newstrong)
+  node = &LINK->LINK->things[i];
+  if (node->poss == newposs && node->strong == newstrong)
     return;
-  if (WITH->level != LINK->simplevel) {
+  if (node->level != LINK->simplevel) {
     tp = &LINK->tbase;
     while (*tp != NULL && (*tp)->num < i)
       tp = &(*tp)->next;
     t = (trailrec *)Malloc(sizeof(trailrec));
     t->num = i;
-    t->oldposs = WITH->poss;
-    t->oldstrong = WITH->strong;
-    t->oldlevel = WITH->level;
+    t->oldposs = node->poss;
+    t->oldstrong = node->strong;
+    t->oldlevel = node->level;
     t->next = *tp;
     *tp = t;
-    WITH->level = LINK->simplevel;
+    node->level = LINK->simplevel;
   }
-  WITH->poss = newposs;
-  WITH->strong = newstrong;
+  node->poss = newposs;
+  node->strong = newstrong;
 }
 
 static void chgposs(i, newposs, LINK)
@@ -2255,7 +2255,7 @@ struct LOC_simplify *LINK;
 {
   boolean oldch;
   long i;
-  noderec *WITH;
+  noderec *node;
 
   oldch = LINK->LINK->changed;
   if (*ip != NULL) {
@@ -2477,9 +2477,9 @@ struct LOC_simplify *LINK;
 
       case op_rise:
       case op_fall:
-	WITH = &LINK->LINK->things[(*ip)->arg1->ival + LINK->LINK->thingnodes];
+	node = &LINK->LINK->things[(*ip)->arg1->ival + LINK->LINK->thingnodes];
 	if ((((1L << ((long)log_zero)) | (1L << ((long)log_one))) &
-	     (~WITH->poss)) != 0)
+	     (~node->poss)) != 0)
 	  chgop(*ip, op_zero, LINK->LINK);
 	break;
 
@@ -2573,8 +2573,8 @@ struct LOC_simplify *LINK;
 	break;
 
       case op_strong:
-	WITH = &LINK->LINK->things[(*ip)->arg1->ival + LINK->LINK->thingnodes];
-	if (WITH->wasstrong) {
+	node = &LINK->LINK->things[(*ip)->arg1->ival + LINK->LINK->thingnodes];
+	if (node->wasstrong) {
 	  replacetree(ip, copytree((*ip)->arg1, LINK->LINK), LINK->LINK);
 	  chgop(*ip, op_pin, LINK->LINK);   /*from op_pinref*/
 	}
@@ -2606,37 +2606,37 @@ struct LOC_simplify *LINK;
 
       case op_pin:
 	i = (*ip)->ival + LINK->LINK->thingnodes;
-	WITH = &LINK->LINK->things[i];
-	if (WITH->poss == 1L << ((long)log_zero))
+	node = &LINK->LINK->things[i];
+	if (node->poss == 1L << ((long)log_zero))
 	  chgop(*ip, op_zero, LINK->LINK);
-	else if (WITH->poss == 1L << ((long)log_one))
+	else if (node->poss == 1L << ((long)log_one))
 	  chgop(*ip, op_one, LINK->LINK);
-	else if (WITH->poss == 1L << ((long)log_none))
+	else if (node->poss == 1L << ((long)log_none))
 	  chgop(*ip, op_none, LINK->LINK);
-	else if (LINK->LINK->hasstats && WITH->defn != NULL &&
-		 LINK->LINK->optdelay && WITH->wasdef == 1 &&
-		 WITH->wasused <= expansioncost(WITH->defn->arg1,
+	else if (LINK->LINK->hasstats && node->defn != NULL &&
+		 LINK->LINK->optdelay && node->wasdef == 1 &&
+		 node->wasused <= expansioncost(node->defn->arg1,
 						LINK->LINK) &&
-		 WITH->defn->opcode == op_pineq &&
-		 (WITH->wasused == 1 && i >= LINK->LINK->numports ||
-		  !cyclicdefn(WITH->defn->arg1, i, true, LINK->LINK)))
-	  replacetree(ip, copytree(WITH->defn->arg1, LINK->LINK),
+		 node->defn->opcode == op_pineq &&
+		 (node->wasused == 1 && i >= LINK->LINK->numports ||
+		  !cyclicdefn(node->defn->arg1, i, true, LINK->LINK)))
+	  replacetree(ip, copytree(node->defn->arg1, LINK->LINK),
 		      LINK->LINK);
 	break;
 
       case op_var:
-	WITH = &LINK->LINK->things[(*ip)->ival + LINK->LINK->thingvars];
-	if (WITH->poss == 1L << ((long)log_zero))
+	node = &LINK->LINK->things[(*ip)->ival + LINK->LINK->thingvars];
+	if (node->poss == 1L << ((long)log_zero))
 	  chgop(*ip, op_zero, LINK->LINK);
-	else if (WITH->poss == 1L << ((long)log_one))
+	else if (node->poss == 1L << ((long)log_one))
 	  chgop(*ip, op_one, LINK->LINK);
-	else if (LINK->LINK->hasstats && WITH->defn != NULL &&
-		 LINK->LINK->optlevel >= 3 && WITH->wasdef == 1 &&
-		 WITH->wasused <= expansioncost(WITH->defn->arg1,
+	else if (LINK->LINK->hasstats && node->defn != NULL &&
+		 LINK->LINK->optlevel >= 3 && node->wasdef == 1 &&
+		 node->wasused <= expansioncost(node->defn->arg1,
 						LINK->LINK) &&
-		 WITH->defn->opcode == op_vareq)
+		 node->defn->opcode == op_vareq)
 	  replacetree(ip,
-		      makefix1(copytree(WITH->defn->arg1, LINK->LINK),
+		      makefix1(copytree(node->defn->arg1, LINK->LINK),
 			       LINK->LINK), LINK->LINK);
 	break;
 
@@ -2745,16 +2745,16 @@ trailrec *tp;
 struct LOC_simplstmt *LINK;
 {
   boolean tflag;
-  noderec *WITH;
+  noderec *node;
 
   while (tp != NULL) {
-    WITH = &LINK->LINK->LINK->things[tp->num];
-    na_exch((void *)(&WITH->poss), (void *)(&tp->oldposs), sizeof(long));
-    tflag = WITH->strong;
-    WITH->strong = tp->oldstrong;
+    node = &LINK->LINK->LINK->things[tp->num];
+    na_exch((void *)(&node->poss), (void *)(&tp->oldposs), sizeof(long));
+    tflag = node->strong;
+    node->strong = tp->oldstrong;
     tp->oldstrong = tflag;
-    P_iswap2(&WITH->level, &tp->oldlevel);
-    WITH->defn = NULL;
+    P_iswap2(&node->level, &tp->oldlevel);
+    node->defn = NULL;
     tp = tp->next;
   }
 }
@@ -2991,7 +2991,7 @@ struct LOC_simplify *LINK;
   instrrec *ip1;
   trailrec *oldtrail, *thentrail, *elsetrail;
   long num, ifnum;
-  noderec *WITH;
+  noderec *node;
 
   V.LINK = LINK;
   V.ipbase = ipbase_;
@@ -3273,22 +3273,22 @@ struct LOC_simplify *LINK;
 
     case op_pineq:
       num = V.ip->ival + LINK->LINK->thingnodes;
-      WITH = &LINK->LINK->things[num];
+      node = &LINK->LINK->things[num];
       if (!LINK->LINK->hasstats || num < LINK->LINK->numports ||
-	  (WITH->wasused > 0 &&
-	   !(WITH->wasused == 1 &&
+	  (node->wasused > 0 &&
+	   !(node->wasused == 1 &&
 	     treerefers(V.ip->arg1, num, LINK->LINK)))) {
-	ip1 = WITH->defn;
-	WITH->defn = NULL;   /*don't recursively expand!*/
+	ip1 = node->defn;
+	node->defn = NULL;   /*don't recursively expand!*/
 	simplexpr(&V.ip->arg1, log_none, LINK);
 	if (ip1 != NULL && !treerefers(V.ip->arg1, num, LINK->LINK))
-	  WITH->defn = V.ip;
+	  node->defn = V.ip;
 	if (V.ip->arg1->opcode == op_one)
 	  chgposs2(num, 1L << ((long)log_one), true, LINK);
 	else if (V.ip->arg1->opcode == op_zero)
 	  chgposs2(num, 1L << ((long)log_zero), true, LINK);
 	else if (V.ip->arg1->opcode == op_none) {
-	  WITH->defn = NULL;
+	  node->defn = NULL;
 	  killstmt(V.ip, LINK->LINK);
 	} else if (checkconn(V.ip->arg1, LINK->LINK))
 	  chgposs2(num, (1L << ((long)log_zero)) | (1L << ((long)log_one)),
@@ -3299,17 +3299,17 @@ struct LOC_simplify *LINK;
 
     case op_pinoc:
       num = V.ip->ival + LINK->LINK->thingnodes;
-      WITH = &LINK->LINK->things[num];
-      if (!LINK->LINK->hasstats || WITH->wasused > 0 ||
+      node = &LINK->LINK->things[num];
+      if (!LINK->LINK->hasstats || node->wasused > 0 ||
 	  num < LINK->LINK->numports) {
-	ip1 = WITH->defn;
-	WITH->defn = NULL;   /*don't recursively expand!*/
+	ip1 = node->defn;
+	node->defn = NULL;   /*don't recursively expand!*/
 	simplexpr(&V.ip->arg1, log_one, LINK);
 	if (ip1 != NULL && !treerefers(V.ip->arg1, num, LINK->LINK))
-	  WITH->defn = V.ip;
+	  node->defn = V.ip;
 	if (V.ip->arg1->opcode == op_one ||
 	    V.ip->arg1->opcode == op_none) {
-	  WITH->defn = NULL;
+	  node->defn = NULL;
 	  killstmt(V.ip, LINK->LINK);
 	} else if (V.ip->arg1->opcode == op_zero)
 	  chgposs(num, 1L << ((long)log_zero), LINK);
@@ -3319,17 +3319,17 @@ struct LOC_simplify *LINK;
 
     case op_pullup:
       num = V.ip->arg1->ival + LINK->LINK->thingnodes;
-      WITH = &LINK->LINK->things[num];
-      if ((!LINK->LINK->hasstats || WITH->wasused > 0 ||
-	   num < LINK->LINK->numports) && !WITH->wasstrong) {
+      node = &LINK->LINK->things[num];
+      if ((!LINK->LINK->hasstats || node->wasused > 0 ||
+	   num < LINK->LINK->numports) && !node->wasstrong) {
 	/*true*/
 	/**/
-	if (LINK->LINK->hasstats && WITH->wasdef == 1) {
+	if (LINK->LINK->hasstats && node->wasdef == 1) {
 	  chgop(V.ip, op_pineq, LINK->LINK);
 	  V.ip->ival = V.ip->arg1->ival;
 	  chgop(V.ip->arg1, op_one, LINK->LINK);
 	} else {
-	  chgposs(num, WITH->poss & (~(1L << ((long)log_none))), LINK);
+	  chgposs(num, node->poss & (~(1L << ((long)log_none))), LINK);
 	  ip1 = V.ip->next;
 	  while (ip1 != NULL)   /*eliminate redundant pullup's*/
 	  {  /* (useful for compiling transistors) */
@@ -3345,17 +3345,17 @@ struct LOC_simplify *LINK;
 
     case op_pulldn:
       num = V.ip->arg1->ival + LINK->LINK->thingnodes;
-      WITH = &LINK->LINK->things[num];
-      if ((!LINK->LINK->hasstats || WITH->wasused > 0 ||
-	   num < LINK->LINK->numports) && !WITH->wasstrong) {
+      node = &LINK->LINK->things[num];
+      if ((!LINK->LINK->hasstats || node->wasused > 0 ||
+	   num < LINK->LINK->numports) && !node->wasstrong) {
 	/*true*/
 	/**/
-	if (LINK->LINK->hasstats && WITH->wasdef == 1) {
+	if (LINK->LINK->hasstats && node->wasdef == 1) {
 	  chgop(V.ip, op_pineq, LINK->LINK);
 	  V.ip->ival = V.ip->arg1->ival;
 	  chgop(V.ip->arg1, op_zero, LINK->LINK);
 	} else {
-	  chgposs(num, WITH->poss & (~(1L << ((long)log_none))), LINK);
+	  chgposs(num, node->poss & (~(1L << ((long)log_none))), LINK);
 	  ip1 = V.ip->next;
 	  while (ip1 != NULL)   /*eliminate redundant pulldn's*/
 	  {  /* (useful for compiling transistors) */
@@ -3371,10 +3371,10 @@ struct LOC_simplify *LINK;
 
     case op_vareq:
       num = V.ip->ival + LINK->LINK->thingvars;
-      WITH = &LINK->LINK->things[num];
+      node = &LINK->LINK->things[num];
       if (!LINK->LINK->hasstats ||
-	  (WITH->wasused > 0 &&
-	   !(WITH->wasused == 1 &&
+	  (node->wasused > 0 &&
+	   !(node->wasused == 1 &&
 	     treerefers(V.ip->arg1, num, LINK->LINK)))) {
 	simplexpr(&V.ip->arg1, log_one, LINK);
 	if (V.ip->arg1->opcode == op_one)
@@ -3432,7 +3432,7 @@ instrrec *ip;
 long scanlevel;
 struct LOC_compilepage *LINK;
 {
-  noderec *WITH;
+  noderec *node;
 
   while (ip != NULL) {
     if (ip->arg1 != NULL)
@@ -3445,59 +3445,59 @@ struct LOC_compilepage *LINK;
 
     case op_pin:
     case op_pinref:
-      WITH = &LINK->things[ip->ival + LINK->thingnodes];
-      WITH->isused++;
+      node = &LINK->things[ip->ival + LINK->thingnodes];
+      node->isused++;
       break;
 
     case op_var:
-      WITH = &LINK->things[ip->ival + LINK->thingvars];
-      WITH->isused++;
+      node = &LINK->things[ip->ival + LINK->thingvars];
+      node->isused++;
       break;
 
     case op_pineq:
     case op_pinoc:
-      WITH = &LINK->things[ip->ival + LINK->thingnodes];
-      WITH->isdef++;
+      node = &LINK->things[ip->ival + LINK->thingnodes];
+      node->isdef++;
       if (ip->arg1->opcode == op_one)
-	WITH->nextposs |= 1L << ((long)log_one);
+	node->nextposs |= 1L << ((long)log_one);
       else if (ip->arg1->opcode == op_zero)
-	WITH->nextposs |= 1L << ((long)log_zero);
+	node->nextposs |= 1L << ((long)log_zero);
       else
-	WITH->nextposs |= (1L << ((long)log_zero)) | (1L << ((long)log_one));
+	node->nextposs |= (1L << ((long)log_zero)) | (1L << ((long)log_one));
       if (scanlevel == 1 &&
 	  !treerefers(ip->arg1, ip->ival + LINK->thingnodes, LINK))
-	WITH->defn = ip;
+	node->defn = ip;
       else
-	WITH->defn = NULL;
+	node->defn = NULL;
       break;
 
     case op_pullup:
     case op_pulldn:
-      WITH = &LINK->things[ip->arg1->ival + LINK->thingnodes];
-      WITH->isused--;   /*counteract recursive call*/
-      WITH->isdef++;
-      WITH->nextposs |= (1L << ((long)log_zero)) | (1L << ((long)log_one));
+      node = &LINK->things[ip->arg1->ival + LINK->thingnodes];
+      node->isused--;   /*counteract recursive call*/
+      node->isdef++;
+      node->nextposs |= (1L << ((long)log_zero)) | (1L << ((long)log_one));
       if (scanlevel == 1) {
-	WITH->defn = ip;
-	WITH->alwaysconn = true;
+	node->defn = ip;
+	node->alwaysconn = true;
       } else
-	WITH->defn = NULL;
+	node->defn = NULL;
       break;
 
     case op_vareq:
-      WITH = &LINK->things[ip->ival + LINK->thingvars];
-      WITH->isdef++;
+      node = &LINK->things[ip->ival + LINK->thingvars];
+      node->isdef++;
       if (ip->arg1->opcode == op_one)
-	WITH->nextposs |= 1L << ((long)log_one);
+	node->nextposs |= 1L << ((long)log_one);
       else if (ip->arg1->opcode == op_zero)
-	WITH->nextposs |= 1L << ((long)log_zero);
+	node->nextposs |= 1L << ((long)log_zero);
       else
-	WITH->nextposs = (1L << ((long)log_zero)) | (1L << ((long)log_one));
+	node->nextposs = (1L << ((long)log_zero)) | (1L << ((long)log_one));
       if (scanlevel == 1 &&
 	  !treerefers(ip->arg1, ip->ival + LINK->thingvars, LINK))
-	WITH->defn = ip;
+	node->defn = ip;
       else
-	WITH->defn = NULL;
+	node->defn = NULL;
       break;
     }
     ip = ip->next;
@@ -3512,41 +3512,41 @@ static void assignvars(LINK)
 struct LOC_compilepage *LINK;
 {
   long i, max, done, FORLIM;
-  noderec *WITH;
+  noderec *node;
 
   LINK->curppin = 0;
   LINK->curpvar = 0;
   FORLIM = LINK->thingvars;
   for (i = LINK->thingnodes; i < FORLIM; i++) {
-    WITH = &LINK->things[i];
-    if (WITH->wasused > 0 || WITH->wasdef > 0) {
-      WITH->truenum = LINK->curppin;
+    node = &LINK->things[i];
+    if (node->wasused > 0 || node->wasdef > 0) {
+      node->truenum = LINK->curppin;
       LINK->curppin++;
     }
   }
   FORLIM = LINK->numthings;
   for (i = LINK->thingvars; i < FORLIM; i++) {
-    WITH = &LINK->things[i];
-    if (WITH->wasused > 0 || WITH->wasdef > 0) {
-      WITH->truenum = -1;
+    node = &LINK->things[i];
+    if (node->wasused > 0 || node->wasdef > 0) {
+      node->truenum = -1;
       LINK->curpvar++;
     } else
-      WITH->truenum = 0;
+      node->truenum = 0;
   }
   done = 0;
   while (done < LINK->curpvar) {
     max = 0;
     FORLIM = LINK->numthings;
     for (i = LINK->thingvars; i < FORLIM; i++) {
-      WITH = &LINK->things[i];
-      if (WITH->truenum < 0 && WITH->wasused > max)
-	max = WITH->wasused;
+      node = &LINK->things[i];
+      if (node->truenum < 0 && node->wasused > max)
+	max = node->wasused;
     }
     FORLIM = LINK->numthings;
     for (i = LINK->thingvars; i < FORLIM; i++) {
-      WITH = &LINK->things[i];
-      if (WITH->truenum < 0 && WITH->wasused >= max) {
-	WITH->truenum = done;
+      node = &LINK->things[i];
+      if (node->truenum < 0 && node->wasused >= max) {
+	node->truenum = done;
 	done++;
       }
     }
@@ -4020,11 +4020,11 @@ static void showstats(LINK)
 struct LOC_compilepage *LINK;
 {
   char buf[256];
-  log_action *WITH;
+  log_action *lact;
   char STR1[256];
   char STR2[256];
 
-  WITH = logsima_action.lact;
+  lact = logsima_action.lact;
   sprintf(buf, "Compilation of %s took %s seconds",
 	  LINK->hdef->name,
 	  ma_strfmtreal(STR1, LINK->starttime / 100.0, -1L, 2L));
@@ -4032,10 +4032,10 @@ struct LOC_compilepage *LINK;
     sprintf(buf + strlen(buf), " in %ld optimization steps",
 	    LINK->simppasscount);
   sprintf(STR2, "%s.", buf);
-  (*WITH->hook.message)(STR2);
+  (*lact->hook.message)(STR2);
   sprintf(buf, "Gate program is %ld bytes = %ld instructions long",
 	  LINK->pc, LINK->instrcount);
-  (*WITH->hook.message)(buf);
+  (*lact->hook.message)(buf);
   sprintf(buf, "Program uses %ld state variable", LINK->curpvar);
   if (LINK->curpvar != 1)
     strcat(buf, "s");
@@ -4043,7 +4043,7 @@ struct LOC_compilepage *LINK;
   if (LINK->curppin != 1)
     strcat(buf, "s");
   sprintf(STR2, "%s.", buf);
-  (*WITH->hook.message)(STR2);
+  (*lact->hook.message)(STR2);
 }
 
 
@@ -4067,18 +4067,18 @@ hdefrec *hdef_;
   log_lrec *lp;
   char buf[256], wrd[256];
   log_sigrec *sig;
-  log_action *WITH;
+  log_action *lact;
   char STR1[256];
   char STR2[256];
   char STR3[256];
   long FORLIM;
-  noderec *WITH1;
+  noderec *node;
 
 
   V.instrcount = 0;
   V.pc = 0;
   V.hdef = hdef_;
-  WITH = logsima_action.lact;
+  lact = logsima_action.lact;
   if (V.hdef->gcontrol != NULL)
     cip = (controlinfo *)V.hdef->gcontrol->info;
   else
@@ -4087,10 +4087,10 @@ hdefrec *hdef_;
   if (V.hdef->wantnote) {
     if (V.hdef->proclen == 0) {   /*****/
       sprintf(STR1, "Compiling %s", V.hdef->name);
-      (*WITH->hook.vmessage)(STR1);
+      (*lact->hook.vmessage)(STR1);
     } else {  /*****/
       sprintf(STR1, "Recompiling %s", V.hdef->name);
-      (*WITH->hook.vmessage)(STR1);
+      (*lact->hook.vmessage)(STR1);
     }
     /*****/
     /*****/
@@ -4100,10 +4100,10 @@ hdefrec *hdef_;
   V.okay = true;
   V.numports = -1;
   if (vddsig == NULL)
-    (*WITH->hook.getsig)("Vdd", &vddsig);
+    (*lact->hook.getsig)("Vdd", &vddsig);
   if (gndsig == NULL)
-    (*WITH->hook.getsig)("Gnd", &gndsig);
-  V.n = WITH->nbase;
+    (*lact->hook.getsig)("Gnd", &gndsig);
+  V.n = lact->nbase;
   while (V.n != NULL) {
     V.n->temp = (na_long)LONG_MIN;
     V.n = V.n->next;
@@ -4133,7 +4133,7 @@ hdefrec *hdef_;
   V.optdelay = (V.hdef->optdelay && V.optlevel >= 3);
   V.hdef->nextoptflag = false;
   V.mybox = V.hdef->defbox;
-  lp = WITH->lbase[V.hdef->pgnum - 1];
+  lp = lact->lbase[V.hdef->pgnum - 1];
   while (lp != NULL && V.okay) {
     if (labelinbox(V.mybox, lp) && commandlabel(lp, wrd, buf)) {
       if (!strcmp(wrd, "INERT")) {
@@ -4173,7 +4173,7 @@ hdefrec *hdef_;
 	    if (strcicmp(wrd, "VDD") == 0 || strcicmp(wrd, "GND") == 0)
 	      continue;
 	    i++;
-	    (*WITH->hook.getsig)(wrd, &sig);
+	    (*lact->hook.getsig)(wrd, &sig);
 	    if ((long)sig->np->temp == LONG_MIN || (long)sig->np->temp == 0)
 		  /*newly created*/
 		    sig->np->temp = (na_long)(-i);
@@ -4195,7 +4195,7 @@ hdefrec *hdef_;
       V.hdef->lastsouth = -1;
       V.hdef->gtempl = NULL;
     } else {
-      V.gtempl = WITH->gbase[V.hdef->pgnum - 1];
+      V.gtempl = lact->gbase[V.hdef->pgnum - 1];
       while (V.gtempl != NULL && (isinstance(V.gtempl) != V.hdef ||
 				  !gateinbox(V.mybox, V.gtempl)))
 	V.gtempl = V.gtempl->next;
@@ -4270,50 +4270,50 @@ hdefrec *hdef_;
     V.things = (noderec *)Malloc(V.numthings * sizeof(noderec));
     FORLIM = V.thingnodes;
     for (i = 0; i < FORLIM; i++) {   /*external nodes*/
-      WITH1 = &V.things[i];
-      WITH1->poss = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
+      node = &V.things[i];
+      node->poss = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
 		    (1L << ((long)log_one));
-      WITH1->nextposs = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
+      node->nextposs = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
 			(1L << ((long)log_one));
-      WITH1->alwaysconn = false;
-      WITH1->strong = false;
-      WITH1->wasstrong = false;
-      WITH1->isdef = 0;
-      WITH1->isused = 0;
-      WITH1->level = 1;
-      WITH1->truenum = i - V.thingnodes;
-      WITH1->defn = NULL;
-      WITH1->loopflag = false;
+      node->alwaysconn = false;
+      node->strong = false;
+      node->wasstrong = false;
+      node->isdef = 0;
+      node->isused = 0;
+      node->level = 1;
+      node->truenum = i - V.thingnodes;
+      node->defn = NULL;
+      node->loopflag = false;
     }
     FORLIM = V.thingvars;
     for (i = V.thingnodes; i < FORLIM; i++) {   /*internal nodes*/
-      WITH1 = &V.things[i];
-      WITH1->poss = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
+      node = &V.things[i];
+      node->poss = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
 		    (1L << ((long)log_one));
-      WITH1->nextposs = 1L << ((long)log_none);
-      WITH1->alwaysconn = false;
-      WITH1->strong = false;
-      WITH1->wasstrong = false;
-      WITH1->isdef = 0;
-      WITH1->isused = 0;
-      WITH1->level = 1;
-      WITH1->truenum = i - V.thingnodes;
-      WITH1->defn = NULL;
-      WITH1->loopflag = false;
+      node->nextposs = 1L << ((long)log_none);
+      node->alwaysconn = false;
+      node->strong = false;
+      node->wasstrong = false;
+      node->isdef = 0;
+      node->isused = 0;
+      node->level = 1;
+      node->truenum = i - V.thingnodes;
+      node->defn = NULL;
+      node->loopflag = false;
     }
     FORLIM = V.numthings;
     for (i = V.thingvars; i < FORLIM; i++) {   /*state variables*/
-      WITH1 = &V.things[i];
-      WITH1->poss = (1L << ((long)log_zero)) | (1L << ((long)log_one));
-      WITH1->nextposs = 0;
-      WITH1->strong = true;
-      WITH1->wasstrong = true;
-      WITH1->isdef = 0;
-      WITH1->isused = 0;
-      WITH1->level = 1;
-      WITH1->truenum = i - V.thingvars;
-      WITH1->defn = NULL;
-      WITH1->loopflag = false;
+      node = &V.things[i];
+      node->poss = (1L << ((long)log_zero)) | (1L << ((long)log_one));
+      node->nextposs = 0;
+      node->strong = true;
+      node->wasstrong = true;
+      node->isdef = 0;
+      node->isused = 0;
+      node->level = 1;
+      node->truenum = i - V.thingvars;
+      node->defn = NULL;
+      node->loopflag = false;
     }
   }
   V.simppasscount = 0;
@@ -4331,43 +4331,43 @@ hdefrec *hdef_;
   if (V.optlevel >= 2 && V.okay) {
     FORLIM = V.thingnodes;
     for (i = 0; i < FORLIM; i++) {
-      WITH1 = &V.things[i];
-      WITH1->nextposs = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
+      node = &V.things[i];
+      node->nextposs = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
 			(1L << ((long)log_one));
-      WITH1->wasdef = WITH1->isdef;
-      WITH1->isdef = 0;
-      WITH1->wasused = WITH1->isused;
-      WITH1->isused = 0;
-      WITH1->wasstrong = WITH1->strong;
-      WITH1->strong = false;
+      node->wasdef = node->isdef;
+      node->isdef = 0;
+      node->wasused = node->isused;
+      node->isused = 0;
+      node->wasstrong = node->strong;
+      node->strong = false;
     }
     FORLIM = V.thingvars;
     for (i = V.thingnodes; i < FORLIM; i++) {
-      WITH1 = &V.things[i];
-      WITH1->poss &= WITH1->nextposs;
+      node = &V.things[i];
+      node->poss &= node->nextposs;
       /*   if (isdef = 0) then
             poss := [log_none];   */
-      WITH1->nextposs = 1L << ((long)log_none);
-      WITH1->wasdef = WITH1->isdef;
-      WITH1->isdef = 0;
-      WITH1->wasused = WITH1->isused;
-      WITH1->isused = 0;
-      WITH1->wasstrong = WITH1->strong;
-      WITH1->strong = false;
+      node->nextposs = 1L << ((long)log_none);
+      node->wasdef = node->isdef;
+      node->isdef = 0;
+      node->wasused = node->isused;
+      node->isused = 0;
+      node->wasstrong = node->strong;
+      node->strong = false;
     }
     FORLIM = V.numthings;
     for (i = V.thingvars; i < FORLIM; i++) {
-      WITH1 = &V.things[i];
-      if (WITH1->isdef == 0 ||
-	  ((1L << ((long)log_one)) & WITH1->nextposs) == 0)
-	WITH1->poss = 1L << ((long)log_zero);
-      else if (WITH1->nextposs == 1L << ((long)log_one))
-	WITH1->poss = 1L << ((long)log_one);
-      WITH1->nextposs = 0;
-      WITH1->wasdef = WITH1->isdef;
-      WITH1->isdef = 0;
-      WITH1->wasused = WITH1->isused;
-      WITH1->isused = 0;
+      node = &V.things[i];
+      if (node->isdef == 0 ||
+	  ((1L << ((long)log_one)) & node->nextposs) == 0)
+	node->poss = 1L << ((long)log_zero);
+      else if (node->nextposs == 1L << ((long)log_one))
+	node->poss = 1L << ((long)log_one);
+      node->nextposs = 0;
+      node->wasdef = node->isdef;
+      node->isdef = 0;
+      node->wasused = node->isused;
+      node->isused = 0;
     }
     V.hasstats = true;
     extrarpt = 2;
@@ -4376,46 +4376,46 @@ hdefrec *hdef_;
       scan(V.ipbase, 1L, &V);
       FORLIM = V.thingnodes;
       for (i = 0; i < FORLIM; i++) {
-	WITH1 = &V.things[i];
-	if (WITH1->alwaysconn) {
-	  if (WITH1->poss != 1L << ((long)log_none))
-	    WITH1->poss &= ~(1L << ((long)log_none));
-	  WITH1->nextposs = (1L << ((long)log_zero)) | (1L << ((long)log_one));
+	node = &V.things[i];
+	if (node->alwaysconn) {
+	  if (node->poss != 1L << ((long)log_none))
+	    node->poss &= ~(1L << ((long)log_none));
+	  node->nextposs = (1L << ((long)log_zero)) | (1L << ((long)log_one));
 	} else
-	  WITH1->nextposs = (1L << ((long)log_none)) |
+	  node->nextposs = (1L << ((long)log_none)) |
 	      (1L << ((long)log_zero)) | (1L << ((long)log_one));
-	WITH1->wasdef = WITH1->isdef;
-	WITH1->isdef = 0;
-	WITH1->wasused = WITH1->isused;
-	WITH1->isused = 0;
-	WITH1->wasstrong = WITH1->strong;
-	WITH1->strong = false;
+	node->wasdef = node->isdef;
+	node->isdef = 0;
+	node->wasused = node->isused;
+	node->isused = 0;
+	node->wasstrong = node->strong;
+	node->strong = false;
       }
       FORLIM = V.thingvars;
       for (i = V.thingnodes; i < FORLIM; i++) {
-	WITH1 = &V.things[i];
-	WITH1->poss &= WITH1->nextposs;
-	if (WITH1->alwaysconn && WITH1->poss != 1L << ((long)log_none))
-	  WITH1->poss &= ~(1L << ((long)log_none));
-	WITH1->nextposs = 1L << ((long)log_none);
-	WITH1->wasdef = WITH1->isdef;
-	WITH1->isdef = 0;
-	WITH1->wasused = WITH1->isused;
-	WITH1->isused = 0;
-	WITH1->wasstrong = WITH1->strong;
-	WITH1->strong = false;
+	node = &V.things[i];
+	node->poss &= node->nextposs;
+	if (node->alwaysconn && node->poss != 1L << ((long)log_none))
+	  node->poss &= ~(1L << ((long)log_none));
+	node->nextposs = 1L << ((long)log_none);
+	node->wasdef = node->isdef;
+	node->isdef = 0;
+	node->wasused = node->isused;
+	node->isused = 0;
+	node->wasstrong = node->strong;
+	node->strong = false;
       }
       FORLIM = V.numthings;
       for (i = V.thingvars; i < FORLIM; i++) {
-	WITH1 = &V.things[i];
-	WITH1->poss &= WITH1->nextposs;
-	if (WITH1->poss == 0)
-	  WITH1->poss = 1L << ((long)log_zero);
-	WITH1->nextposs = 0;
-	WITH1->wasdef = WITH1->isdef;
-	WITH1->isdef = 0;
-	WITH1->wasused = WITH1->isused;
-	WITH1->isused = 0;
+	node = &V.things[i];
+	node->poss &= node->nextposs;
+	if (node->poss == 0)
+	  node->poss = 1L << ((long)log_zero);
+	node->nextposs = 0;
+	node->wasdef = node->isdef;
+	node->isdef = 0;
+	node->wasused = node->isused;
+	node->isused = 0;
       }
       if (V.changed)
 	extrarpt = 2;
@@ -4476,8 +4476,8 @@ hdefrec *hdef_;
   V.hdef->defined_ = V.okay;
   V.hdef->dumphighlight = false;
   if (V.optlevel > 0) {
-    WITH->curstamp++;
-    V.hdef->clearstamp = WITH->curstamp;
+    lact->curstamp++;
+    V.hdef->clearstamp = lact->curstamp;
   }
   refrcontrol(V.hdef->gcontrol, 0);
 }  /*compilepage*/
@@ -4500,20 +4500,20 @@ hdefrec *hdef;
   boolean chglabels, wasdefined;
   log_grec *g1;
   instinfo *ii1;
-  log_action *WITH;
+  log_action *lact;
   long FORLIM;
   char STR1[256], STR2[256];
 
-  WITH = logsima_action.lact;
-  chglabels = (WITH->labelstamp != hdef->oldlabelstamp ||
-	       WITH->boxstamp != hdef->oldboxstamp);
+  lact = logsima_action.lact;
+  chglabels = (lact->labelstamp != hdef->oldlabelstamp ||
+	       lact->boxstamp != hdef->oldboxstamp);
   if (chglabels) {
-    hdef->oldlabelstamp = WITH->labelstamp;
-    hdef->oldboxstamp = WITH->boxstamp;
+    hdef->oldlabelstamp = lact->labelstamp;
+    hdef->oldboxstamp = lact->boxstamp;
     j = 0;
-    FORLIM = WITH->numpages;
+    FORLIM = lact->numpages;
     for (i = 0; i < FORLIM; i++) {
-      lp = WITH->lbase[i];
+      lp = lact->lbase[i];
       while (lp != NULL) {
 	if (commandlabel(lp, wrd, buf) && !strcmp(wrd, "NAME") &&
 	    strcicmp((sprintf(STR2, "\"%s\"", buf), STR2), hdef->name) == 0) {
@@ -4532,9 +4532,9 @@ hdefrec *hdef;
       if (commandlabel(mylabel, wrd, buf) &&
 	  strcmp((sprintf(STR1, "\"%s\"", buf), STR1), hdef->name)) {
 	sprintf(hdef->name, "\"%s\"", buf);   /*fix capitalization*/
-	FORLIM = WITH->numpages;
+	FORLIM = lact->numpages;
 	for (i = 0; i < FORLIM; i++) {
-	  g1 = WITH->gbase[i];
+	  g1 = lact->gbase[i];
 	  while (g1 != NULL) {
 	    if (isinstance(g1) == hdef) {
 	      ii1 = (instinfo *)g1->info;
@@ -4549,10 +4549,10 @@ hdefrec *hdef;
       if (j != 0) {
 	if (mybox == NULL) {
 	  if (hdef->defreg != NULL)
-	    (*WITH->hook.setupregion)(&hdef->defreg, 0);
+	    (*lact->hook.setupregion)(&hdef->defreg, 0);
 	} else {
 	  if (hdef->defreg == NULL)
-	    (*WITH->hook.setupregion)(&hdef->defreg, (int)j);
+	    (*lact->hook.setupregion)(&hdef->defreg, (int)j);
 	  hdef->defreg->x1 = mybox->x1;
 	  hdef->defreg->y1 = mybox->y1;
 	  hdef->defreg->x2 = mybox->x2;
@@ -4566,13 +4566,13 @@ hdefrec *hdef;
     hdef->pgnum = 0;
     hdef->defined_ = false;
     if (hdef->defreg != NULL)
-      (*WITH->hook.setupregion)(&hdef->defreg, 0);
+      (*lact->hook.setupregion)(&hdef->defreg, 0);
     return;
   }
   if (hdef->defreg != NULL)
     newstamp = hdef->defreg->regstamp;
   else
-    newstamp = WITH->pagestamp[j - 1];
+    newstamp = lact->pagestamp[j - 1];
   dep = hdef->depends;
   while (dep != NULL && dep->hdefstamp == dep->hdef->curstamp)
     dep = dep->next;
@@ -4586,8 +4586,8 @@ hdefrec *hdef;
   wasdefined = hdef->defined_;
   compilepage(hdef);
   if (hdef->defined_ || wasdefined) {
-    WITH->curstamp++;
-    hdef->curstamp = WITH->curstamp;
+    lact->curstamp++;
+    hdef->curstamp = lact->curstamp;
   }
 }
 
@@ -4620,12 +4620,12 @@ boolean clearit;
   hdefrec *hdef;
   long i;
   log_nrec **newpins;
-  log_action *WITH;
+  log_action *lact;
   long FORLIM;
   char STR1[256];
   char STR4[256];
 
-  WITH = logsima_action.lact;
+  lact = logsima_action.lact;
   ii = (instinfo *)g->info;
   hdef = ii->hdef;
   if (clearit)
@@ -4635,7 +4635,7 @@ boolean clearit;
       newpins = (log_nrec **)Malloc(hdef->numppins * sizeof(log_nrec *));
       FORLIM = hdef->numppins;
       for (i = ii->numppins; i < FORLIM; i++) {
-	(*WITH->hook.newnode)(&newpins[i], log_16_simtype);
+	(*lact->hook.newnode)(&newpins[i], log_16_simtype);
 	newpins[i]->ref = 1;
       }
     } else
@@ -4646,7 +4646,7 @@ boolean clearit;
 	newpins[i] = ii->ginfo.ppins[i];
       FORLIM = ii->numppins;
       for (i = hdef->numppins; i < FORLIM; i++)
-	(*WITH->hook.switchnode)(&ii->ginfo.ppins[i], NULL);
+	(*lact->hook.switchnode)(&ii->ginfo.ppins[i], NULL);
       Free(ii->ginfo.ppins);
     }
     ii->ginfo.ppins = newpins;
@@ -4733,10 +4733,10 @@ log_grec *g_;
   hdefrec *hdef;
   long lastnorth, lasteast, lastsouth;
   short *pnum;
-  log_action *WITH;
+  log_action *lact;
 
   V.g = g_;
-  WITH = logsima_action.lact;
+  lact = logsima_action.lact;
   V.ii = (instinfo *)V.g->info;
   hdef = V.ii->hdef;
   if (hdef->gtempl == NULL) {
@@ -4765,11 +4765,11 @@ log_grec *g;
   instinfo *ii;
   hdefrec *hdef;
   long i;
-  log_action *WITH;
+  log_action *lact;
   char STR2[12];
   char STR3[38];
 
-  WITH = logsima_action.lact;
+  lact = logsima_action.lact;
   ii = (instinfo *)g->info;
   if (ii->recstamp == currecstamp) {
     sprintf(STR3, "Gate %s is recursively defined", g->kind->name);
@@ -4827,15 +4827,15 @@ log_grec *g;
 
 static void initcolors_h()
 {
-  log_action *WITH;
+  log_action *lact;
 
-  WITH = logsima_action.lact;
-  if (WITH->colorstamp == oldcolorstamp)
+  lact = logsima_action.lact;
+  if (lact->colorstamp == oldcolorstamp)
     return;
-  (*WITH->hook.getcolor)("TEMPLATE", &templatecolor, log_pink);
-  (*WITH->hook.getcolor)("INSTANCE", &kindcolor, log_dyellow);
-  (*WITH->hook.getcolor)("DARKWORD", &darkwordcolor, log_lgray);
-  oldcolorstamp = WITH->colorstamp;
+  (*lact->hook.getcolor)("TEMPLATE", &templatecolor, log_pink);
+  (*lact->hook.getcolor)("INSTANCE", &kindcolor, log_dyellow);
+  (*lact->hook.getcolor)("DARKWORD", &darkwordcolor, log_lgray);
+  oldcolorstamp = lact->colorstamp;
 }
 
 
@@ -4890,23 +4890,23 @@ log_16_action *act;
   char attr1[256];
   hdefrec *hdef;
   na_strlist *sl1;
-  log_action *WITH;
-  log_grec *WITH1;
-  log_gattrrec *WITH2;
+  log_action *lact;
+  log_grec *actgate;
+  log_gattrrec *gattr;
   char STR1[256];
   char STR2[256];
   long FORLIM;
-  log_nrec *WITH3;
+  log_nrec *node;
   char STR3[256];
 
-  WITH = act->lact;
-  WITH1 = WITH->actgate;
+  lact = act->lact;
+  actgate = lact->actgate;
   switch (act->action) {
 
   case act_16_newkind:
-    if (WITH->runstamp != currunstamp) {
-      currunstamp = WITH->runstamp;
-      WITH->curstamp = 0;
+    if (lact->runstamp != currunstamp) {
+      currunstamp = lact->runstamp;
+      lact->curstamp = 0;
       currecstamp = 0;
       hdefbase = NULL;
       viserrorstamp = 0;
@@ -4933,11 +4933,11 @@ log_16_action *act;
     ii->numpins = 0;
     ii->wasdrawn = NULL;
     ii->oldattrstamp = 0;
-    ii->instattr = findgattr(WITH->actgate, "inst-of", "CA", 0);
-    ii->nameattr = findgattr(WITH->actgate, "gate-name", "CA", 0);
-    ii->dispattr = findgattr(WITH->actgate, "disp-inst-name", "B", 0);
+    ii->instattr = findgattr(lact->actgate, "inst-of", "CA", 0);
+    ii->nameattr = findgattr(lact->actgate, "gate-name", "CA", 0);
+    ii->dispattr = findgattr(lact->actgate, "disp-inst-name", "B", 0);
     if (act->action == act_16_copy) {
-      ii2 = (instinfo *)WITH->actgate2->info;
+      ii2 = (instinfo *)lact->actgate2->info;
       ii->numpvars = ii2->numpvars;
       if (ii->numpvars > 0) {
 	ii->ginfo.pvars = (char *)Malloc(ii->numpvars);
@@ -4947,12 +4947,12 @@ log_16_action *act;
     } else
       ii->numpvars = 0;
     ii->recstamp = 0;
-    WITH1->info = (void *)ii;
+    actgate->info = (void *)ii;
     initcolors_h();
     break;
 
   case act_16_dispose:
-    ii = (instinfo *)WITH1->info;
+    ii = (instinfo *)actgate->info;
     if (ii->numppins > 0)
       Free(ii->ginfo.ppins);
     if (ii->numpvars > 0)
@@ -4968,14 +4968,14 @@ log_16_action *act;
     /* update display of attributes */
 
   case act_16_configchgate:
-    WITH2 = &WITH1->attr[WITH->actx - 1];
-    ii = (instinfo *)WITH1->info;
+    gattr = &actgate->attr[lact->actx - 1];
+    ii = (instinfo *)actgate->info;
     ii->attrchg = true;
-    if (WITH->actx == ii->instattr) {
-      if (*WITH2->c != '\0' && *WITH2->c != '"' &&
-	  !strends(WITH2->c, "\"")) {
-	sprintf(STR2, "\"%s\"", WITH2->c);
-	(*WITH->hook2->setgattr)(WITH->actgate, (int)WITH->actx, STR2);
+    if (lact->actx == ii->instattr) {
+      if (*gattr->c != '\0' && *gattr->c != '"' &&
+	  !strends(gattr->c, "\"")) {
+	sprintf(STR2, "\"%s\"", gattr->c);
+	(*lact->hook2->setgattr)(lact->actgate, (int)lact->actx, STR2);
       }
     }
     break;
@@ -4986,31 +4986,31 @@ log_16_action *act;
 
   /* nothing to do */
   case act_16_sim:
-    curgate = WITH->actgate;   /*save because of reentrancy*/
+    curgate = lact->actgate;   /*save because of reentrancy*/
     currecstamp++;
     updateinstance(curgate);
-    ii = (instinfo *)WITH1->info;
+    ii = (instinfo *)actgate->info;
     if (ii->okay && ii->hdef->gtempl != curgate)
-      executeprog(ii->hdef->proc, ii->pins, &ii->ginfo, &WITH1->vars);
+      executeprog(ii->hdef->proc, ii->pins, &ii->ginfo, &actgate->vars);
     if (ii->okay != ii->wasokay) {
-      (*WITH->hook.setdimgate)(curgate, !ii->okay);
+      (*lact->hook.setdimgate)(curgate, !ii->okay);
       ii->wasokay = ii->okay;
       ii->oldattrstamp = 0;
     }
     break;
 
   case act_16_draw:
-    ii = (instinfo *)WITH1->info;
+    ii = (instinfo *)actgate->info;
     if (ii->instattr > 0 || ii->nameattr > 0) {
-      if (WITH->gattrstamp != ii->oldattrstamp) {
-	ii->oldattrstamp = WITH->gattrstamp;
+      if (lact->gattrstamp != ii->oldattrstamp) {
+	ii->oldattrstamp = lact->gattrstamp;
 	j = ii->nameattr;
-	if (j > 0 && *WITH1->attr[j - 1].c != '\0')
-	  strcpy(attr1, WITH1->attr[j - 1].c);
+	if (j > 0 && *actgate->attr[j - 1].c != '\0')
+	  strcpy(attr1, actgate->attr[j - 1].c);
 	else {
 	  j = ii->instattr;
-	  if (j > 0 && *WITH1->attr[j - 1].c != '\0') {
-	    strcpy(attr1, WITH1->attr[j - 1].c);
+	  if (j > 0 && *actgate->attr[j - 1].c != '\0') {
+	    strcpy(attr1, actgate->attr[j - 1].c);
 	    if (*attr1 == '"' && strends(attr1, "\""))
 	      strcpy(attr1,
 		     strpart(STR1, attr1, 2, (int)(strlen(attr1) - 1L)));
@@ -5021,15 +5021,15 @@ log_16_action *act;
 	  attr2 = false;
 	else {
 	  j = ii->dispattr;
-	  if (j == 0 || WITH1->attr[j - 1].blnk) {
-	    if (WITH1->rot & 1)
+	  if (j == 0 || actgate->attr[j - 1].blnk) {
+	    if (actgate->rot & 1)
 	      attr2 = (m_strwidth(NULL, attr1) <=
-		       WITH1->kind->y2 - WITH1->kind->y1 - 3);
+		       actgate->kind->y2 - actgate->kind->y1 - 3);
 	    else
 	      attr2 = (m_strwidth(NULL, attr1) <=
-		       WITH1->kind->x2 - WITH1->kind->x1 - 3);
+		       actgate->kind->x2 - actgate->kind->x1 - 3);
 	  } else
-	    attr2 = WITH1->attr[j - 1].b;
+	    attr2 = actgate->attr[j - 1].b;
 	}
 	if (!attr2)
 	  drawflag = (ii->wasdrawn != NULL);
@@ -5038,11 +5038,11 @@ log_16_action *act;
 	if (drawflag && ii->wasdrawn != NULL) {
 	  drawx = 0;
 	  drawy = 0;
-	  (*WITH->hook.xform)(WITH->actgate, &drawx, &drawy);
-	  (*WITH->hook.hidecursor)();
-	  m_color((long)WITH->color.backgr);
+	  (*lact->hook.xform)(lact->actgate, &drawx, &drawy);
+	  (*lact->hook.hidecursor)();
+	  m_color((long)lact->color.backgr);
 	  m_centerstr((long)drawx, drawy - 4L, NULL, ii->wasdrawn);
-	  (*WITH->hook.unhidecursor)();
+	  (*lact->hook.unhidecursor)();
 	}
 	if (attr2)
 	  strchange(&ii->wasdrawn, attr1);
@@ -5050,83 +5050,83 @@ log_16_action *act;
 	  strdispose(&ii->wasdrawn);
       } else
 	drawflag = false;
-      if ((WITH->refrflag || drawflag) && ii->wasdrawn != NULL) {
+      if ((lact->refrflag || drawflag) && ii->wasdrawn != NULL) {
 	drawx = 0;
 	drawy = 0;
-	(*WITH->hook.xform)(WITH->actgate, &drawx, &drawy);
+	(*lact->hook.xform)(lact->actgate, &drawx, &drawy);
 	initcolors_h();
-	(*WITH->hook.hidecursor)();
-	if (ii->hdef != NULL && ii->hdef->gtempl == WITH->actgate)
+	(*lact->hook.hidecursor)();
+	if (ii->hdef != NULL && ii->hdef->gtempl == lact->actgate)
 	  m_color((long)templatecolor);
 	else
 	  m_color((long)kindcolor);
 	m_centerstr((long)drawx, drawy - 4L, NULL, ii->wasdrawn);
-	(*WITH->hook.unhidecursor)();
+	(*lact->hook.unhidecursor)();
       }
     }
     break;
 
   case act_16_erase:
-    ii = (instinfo *)WITH1->info;
+    ii = (instinfo *)actgate->info;
     if (ii->wasdrawn != NULL) {
       drawx = 0;
       drawy = 0;
-      (*WITH->hook.xform)(WITH->actgate, &drawx, &drawy);
-      (*WITH->hook.hidecursor)();
-      m_color((long)WITH->color.backgr);
+      (*lact->hook.xform)(lact->actgate, &drawx, &drawy);
+      (*lact->hook.hidecursor)();
+      m_color((long)lact->color.backgr);
       m_centerstr((long)drawx, drawy - 4L, NULL, ii->wasdrawn);
-      (*WITH->hook.unhidecursor)();
+      (*lact->hook.unhidecursor)();
     }
     break;
 
   case act_16_refnodes:   /*garbage collection*/
-    ii = (instinfo *)WITH1->info;
+    ii = (instinfo *)actgate->info;
     FORLIM = ii->numppins;
     for (i = 0; i < FORLIM; i++) {
-      WITH3 = ii->ginfo.ppins[i];
-      WITH3->ref++;
+      node = ii->ginfo.ppins[i];
+      node->ref++;
     }
     break;
 
   case act_16_func:
-    if (!strcmp(WITH->func, "DS")) {   /*show debugging stuff*/
+    if (!strcmp(lact->func, "DS")) {   /*show debugging stuff*/
       showstamp++;
       hdef = hdefbase;
       while (hdef != NULL) {
 	hdef->oldpagestamp = 0;   /*force recompile*/
 	hdef = hdef->next;
       }
-      (*WITH->hook.clearfunc)();
+      (*lact->hook.clearfunc)();
     }
     break;
 
   case act_16_gengate:
-    if (!strcmp(WITH->genfunc, "PLOT")) {
-      ii = (instinfo *)WITH1->info;
+    if (!strcmp(lact->genfunc, "PLOT")) {
+      ii = (instinfo *)actgate->info;
       if (ii->wasdrawn != NULL) {
-	sl1 = strlist_append(&WITH->actstrlist, "color gate");
+	sl1 = strlist_append(&lact->actstrlist, "color gate");
 	drawx = 0;
 	drawy = 0;
-	(*WITH->hook2->plainxform)(WITH->actgate, &drawx, &drawy);
+	(*lact->hook2->plainxform)(lact->actgate, &drawx, &drawy);
 	sprintf(STR3, "text %d %d 60 CC \"%s\"", drawx, drawy, ii->wasdrawn);
-	sl1 = strlist_append(&WITH->actstrlist, STR3);
+	sl1 = strlist_append(&lact->actstrlist, STR3);
       }
-    } else if (!strcmp(WITH->genfunc, "DUMPKIND")) {
-      ii = (instinfo *)WITH1->info;
+    } else if (!strcmp(lact->genfunc, "DUMPKIND")) {
+      ii = (instinfo *)actgate->info;
       if (ii->hdef != NULL) {
 	sprintf(STR2, "Digital hierarchical definition %s:", ii->hdef->name);
-	sl1 = strlist_append(&WITH->actstrlist, STR2);
+	sl1 = strlist_append(&lact->actstrlist, STR2);
 	if (ii->okay)
 	  dump_16(&ii->hdef->proc, &sl1->next, true);
 	else
-	  sl1 = strlist_append(&WITH->actstrlist,
+	  sl1 = strlist_append(&lact->actstrlist,
 			       "(Definition is not complete)");
       }
-    } else if (!strcmp(WITH->genfunc, "SHOWPINS")) {
-      ii = (instinfo *)WITH1->info;
+    } else if (!strcmp(lact->genfunc, "SHOWPINS")) {
+      ii = (instinfo *)actgate->info;
       if (ii->hdef != NULL && ii->hdef->gtempl != NULL) {
-	showinstpins(WITH->actgate);   /* show special pin numbering */
-	WITH->actflag = true;
+	showinstpins(lact->actgate);   /* show special pin numbering */
+	lact->actflag = true;
       }
     }
     break;
@@ -5147,13 +5147,13 @@ log_16_action *act;
 {
   controlinfo *cip;
   char aname[256];
-  log_action *WITH;
-  log_grec *WITH1;
-  log_gattrrec *WITH2;
+  log_action *lact;
+  log_grec *actgate;
+  log_gattrrec *gattr;
   char STR1[256];
 
-  WITH = act->lact;
-  WITH1 = WITH->actgate;
+  lact = act->lact;
+  actgate = lact->actgate;
   switch (act->action) {
 
   case act_16_newkind:
@@ -5163,7 +5163,7 @@ log_16_action *act;
   case act_16_new:
   case act_16_copy:
     cip = (controlinfo *)Malloc(sizeof(controlinfo));
-    WITH1->info = (void *)cip;
+    actgate->info = (void *)cip;
     cip->hdef = NULL;
     cip->pgnum = -99;
     *cip->message = '\0';
@@ -5174,15 +5174,15 @@ log_16_action *act;
     cip->olddumpcolor = -1;
     cip->olddumpmode = dump_none;
     cip->welcomeflag = true;
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 0)));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
     break;
 
   case act_16_read:
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (1L << 0));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) | (1L << 0));
     break;
 
   case act_16_dispose:
-    cip = (controlinfo *)WITH1->info;
+    cip = (controlinfo *)actgate->info;
     if (cip->hdef != NULL) {
       cip->hdef->gcontrol = NULL;
       cip->hdef = NULL;
@@ -5191,12 +5191,12 @@ log_16_action *act;
     break;
 
   case act_16_connect:
-    cip = (controlinfo *)WITH1->info;
-    cip->pgnum = WITH->curpage;
+    cip = (controlinfo *)actgate->info;
+    cip->pgnum = lact->curpage;
     break;
 
   case act_16_disconnect:
-    cip = (controlinfo *)WITH1->info;
+    cip = (controlinfo *)actgate->info;
     if (cip->hdef != NULL) {
       cip->hdef->gcontrol = NULL;
       cip->hdef = NULL;
@@ -5205,81 +5205,81 @@ log_16_action *act;
     break;
 
   case act_16_draw:
-    cip = (controlinfo *)WITH1->info;
+    cip = (controlinfo *)actgate->info;
     if (cip->hdef != NULL && cip->hdef->defined_) {
       sprintf(STR1, "Definition for %s", cip->hdef->name);
       strcpy(cip->message, STR1);
       *cip->message2 = '\0';
     }
-    if (WITH->refrflag)
-      refrcontrol(WITH->actgate, 1);
+    if (lact->refrflag)
+      refrcontrol(lact->actgate, 1);
     else
-      refrcontrol(WITH->actgate, 0);
+      refrcontrol(lact->actgate, 0);
     break;
 
   case act_16_erase:
-    refrcontrol(WITH->actgate, -1);
+    refrcontrol(lact->actgate, -1);
     break;
 
   case act_16_touch:
-    cip = (controlinfo *)WITH1->info;
-    if (WITH->actx >= -3 && WITH->actx <= 3 && WITH->acty >= -2 &&
-	WITH->acty <= 2) {
+    cip = (controlinfo *)actgate->info;
+    if (lact->actx >= -3 && lact->actx <= 3 && lact->acty >= -2 &&
+	lact->acty <= 2) {
       if (cip->hdef != NULL && cip->hdef->defined_) {
-	if (WITH->acty <= 0) {
+	if (lact->acty <= 0) {
 	  cip->hdef->nextoptflag = true;
 	  cip->hdef->optflag = true;
-	  refrcontrol(WITH->actgate, 0);
+	  refrcontrol(lact->actgate, 0);
 	  sprintf(STR1, "Optimizing %s", cip->hdef->name);
-	  (*WITH->hook.vmessage)(STR1);
+	  (*lact->hook.vmessage)(STR1);
 	  cip->hdef->oldpagestamp = 0;   /*force recompile*/
 	  /*   updatehdef(cip^.hdef);   */
 	} else {
 	  if (cip->hdef->dumpmode == dump_write &&
 	      *cip->hdef->writefile == '\0')
-	    (*WITH->hook.message)("No file name specified");
+	    (*lact->hook.message)("No file name specified");
 	  else if (cip->hdef->dumpmode == dump_none)
-	    (*WITH->hook.message)("Dumping is not enabled");
+	    (*lact->hook.message)("Dumping is not enabled");
 	  else {
 	    cip->hdef->dumphighlight = true;
 	    cip->hdef->oldshowstamp = -1;
 	    if (cip->hdef->optmode == opt_dump)
 	      cip->hdef->optflag = true;
 	    cip->hdef->nextoptflag = cip->hdef->optflag;
-	    refrcontrol(WITH->actgate, 0);
+	    refrcontrol(lact->actgate, 0);
 	    /*  call(hook.vmessage, 'Dumping ' + cip^.hdef^.name^);  */
 	    cip->hdef->oldpagestamp = 0;   /*force recompile*/
 	  }
 	}
       } else
-	(*WITH->hook.message)("Definition is not complete");
-      WITH->actflag = true;
+	(*lact->hook.message)("Definition is not complete");
+      lact->actflag = true;
     }
     break;
 
   case act_16_configgate:
-    cip = (controlinfo *)WITH1->info;
-    if (WITH->actflag)   /*first pass only*/
-      storecontrolattrs(cip->hdef, WITH->actgate);
+    cip = (controlinfo *)actgate->info;
+    if (lact->actflag)   /*first pass only*/
+      storecontrolattrs(cip->hdef, lact->actgate);
     break;
 
   case act_16_configchgate:
-    WITH2 = &WITH1->attr[WITH->actx - 1];
-    cip = (controlinfo *)WITH1->info;
+    gattr = &actgate->attr[lact->actx - 1];
+    cip = (controlinfo *)actgate->info;
     if (cip->hdef == NULL)
-      WITH->actflag = false;
+      lact->actflag = false;
     else {
-      namegattr(aname, WITH->actgate, (int)WITH->actx);
+      namegattr(aname, lact->actgate, (int)lact->actx);
       if (!strcmp(aname, "opt")) {
-	if (WITH2->i1 < 0)
-	  WITH2->i1 = 0;
-	if (WITH2->i1 >= 1000)
-	  WITH2->blnk = true;
-	if (WITH2->blnk)
-	  WITH2->i1 = 1000;
-	cip->hdef->optlevel = WITH2->i1;
+	if (gattr->i1 < 0)
+	  gattr->i1 = 0;
+	if (gattr->i1 >= 1000)
+	  gattr->blnk = true;
+	if (gattr->blnk)
+	  gattr->i1 = 1000;
+	cip->hdef->optlevel = gattr->i1;
       } else if (!strcmp(aname, "opt-when")) {
-	switch (WITH2->nv) {
+	switch (gattr->nv) {
 
 	case 1:
 	  cip->hdef->optmode = opt_dump;
@@ -5294,13 +5294,13 @@ log_16_action *act;
 	  break;
 	}
       } else if (!strcmp(aname, "opt-delay"))
-	cip->hdef->optdelay = WITH2->b;
+	cip->hdef->optdelay = gattr->b;
       else if (!strcmp(aname, "disp"))
-	cip->hdef->wantnote = WITH2->b;
+	cip->hdef->wantnote = gattr->b;
       else if (!strcmp(aname, "stats"))
-	cip->hdef->wantstats = WITH2->b;
+	cip->hdef->wantstats = gattr->b;
       else if (!strcmp(aname, "dump")) {
-	switch (WITH2->nv) {
+	switch (gattr->nv) {
 
 	case 1:
 	  cip->hdef->dumpmode = dump_dump;
@@ -5319,17 +5319,17 @@ log_16_action *act;
 	  break;
 	}
       } else if (!strcmp(aname, "write-file")) {
-	strcpy(aname, WITH2->sp);
+	strcpy(aname, gattr->sp);
 	newci_fixfname(aname, "def", "");
-	strchange(&WITH2->sp, aname);
+	strchange(&gattr->sp, aname);
 	strchange(&cip->hdef->writefile, aname);
       }
     }
     break;
 
   case act_16_gengate:
-    if (!strcmp(WITH->genfunc, "INERT"))
-      WITH->actx = -42;   /*kludge!*/
+    if (!strcmp(lact->genfunc, "INERT"))
+      lact->actx = -42;   /*kludge!*/
     break;
   }
 }

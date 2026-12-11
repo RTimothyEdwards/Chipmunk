@@ -79,16 +79,16 @@ boolean Voltage;
 static void log_init_32(act)
 log_action *act;
 {
-  log_tool *WITH;
+  log_tool *acttool;
 
   AnaLogglobals = act;
-  WITH = AnaLogglobals->acttool;
-  WITH->ready = true;
-  WITH->simulator = true;
-  WITH->shortname = (char *)Malloc(33);
-  strcpy(WITH->shortname, "analog");
-  WITH->comment = (char *)Malloc(256);
-  strcpy(WITH->comment, "anaLOG - a functional analog simulator");
+  acttool = AnaLogglobals->acttool;
+  acttool->ready = true;
+  acttool->simulator = true;
+  acttool->shortname = (char *)Malloc(33);
+  strcpy(acttool->shortname, "analog");
+  acttool->comment = (char *)Malloc(256);
+  strcpy(acttool->comment, "anaLOG - a functional analog simulator");
   log_histinit_32(AnaLogglobals, true);
   Analog_InitVar();
 }
@@ -647,62 +647,62 @@ boolean Voltage;
 {
   double Temp;
   char Unit[4];
-  log_action *WITH;
+  log_action *act;
 
-  WITH = Globals;
-  if (!WITH->actgattr[AnaH_PhosVis - 1].b)
+  act = Globals;
+  if (!act->actgattr[AnaH_PhosVis - 1].b)
     return;
   if (Voltage)
     strcpy(Unit, "V");
   else
     strcpy(Unit, "A");
-  switch (WITH->actgattr[AnaH_Method - 1].nv) {
+  switch (act->actgattr[AnaH_Method - 1].nv) {
 
   case AnaLinear:
-    switch (WITH->acty) {
+    switch (act->acty) {
 
     case Delta:
     case Slope:
-      Temp = WITH->actval * WITH->actgattr[AnaH_Scale - 1].r;
+      Temp = act->actval * act->actgattr[AnaH_Scale - 1].r;
       break;
 
     case Absolute:
     case Value:
-      Temp = WITH->actval * WITH->actgattr[AnaH_Scale - 1].r +
-	     WITH->actgattr[AnaH_LinOffset - 1].r;
+      Temp = act->actval * act->actgattr[AnaH_Scale - 1].r +
+	     act->actgattr[AnaH_LinOffset - 1].r;
       break;
     }
     (*Globals->hook.realunit)(Temp,
-			      (int)WITH->actgattr[AnaH_Sigdig - 1].i1,
-			      Unit, WITH->actstr);
+			      (int)act->actgattr[AnaH_Sigdig - 1].i1,
+			      Unit, act->actstr);
     break;
 
   case AnaLog:
-    switch (WITH->acty) {
+    switch (act->acty) {
 
     case Delta:
-      Temp = AnaExpo(AnaLn10 * WITH->actval);
+      Temp = AnaExpo(AnaLn10 * act->actval);
       (*Globals->hook.realunit)(Temp,
-	(int)WITH->actgattr[AnaH_Sigdig - 1].i1, "", WITH->actstr);
-      strcat(WITH->actstr, " Ratio");
+	(int)act->actgattr[AnaH_Sigdig - 1].i1, "", act->actstr);
+      strcat(act->actstr, " Ratio");
       break;
 
     case Absolute:
     case Value:
-      if (WITH->actval <= -WITH->actgattr[AnaH_LogOffset - 1].r)
-	Temp = WITH->actgattr[AnaH_Vzero - 1].r;
+      if (act->actval <= -act->actgattr[AnaH_LogOffset - 1].r)
+	Temp = act->actgattr[AnaH_Vzero - 1].r;
       else
-	Temp = WITH->actgattr[AnaH_Vzero - 1].r * AnaExpo(
-	      AnaLn10 * (WITH->actval + WITH->actgattr[AnaH_LogOffset - 1].r));
+	Temp = act->actgattr[AnaH_Vzero - 1].r * AnaExpo(
+	      AnaLn10 * (act->actval + act->actgattr[AnaH_LogOffset - 1].r));
       (*Globals->hook.realunit)(Temp,
-	(int)WITH->actgattr[AnaH_Sigdig - 1].i1, Unit, WITH->actstr);
+	(int)act->actgattr[AnaH_Sigdig - 1].i1, Unit, act->actstr);
       break;
 
     case Slope:
-      Temp = AnaExpo(AnaLn10 * WITH->actval * WITH->actval2) / WITH->actval2;
+      Temp = AnaExpo(AnaLn10 * act->actval * act->actval2) / act->actval2;
       (*Globals->hook.realunit)(Temp,
-	(int)WITH->actgattr[AnaH_Sigdig - 1].i1, "", WITH->actstr);
-      strcat(WITH->actstr, " Ratio");
+	(int)act->actgattr[AnaH_Sigdig - 1].i1, "", act->actstr);
+      strcat(act->actstr, " Ratio");
       break;
     }
     break;
@@ -822,11 +822,11 @@ static void log_touchgate_32()
 
 static void log_cnf_32()
 {
-  log_action *WITH;
+  log_action *act;
 
-  WITH = AnaLogglobals;
-  AnaAddcommand(WITH->func, WITH->funcarg);
-  (*WITH->hook.clearfunc)();
+  act = AnaLogglobals;
+  AnaAddcommand(act->func, act->funcarg);
+  (*act->hook.clearfunc)();
 }
 
 
@@ -834,13 +834,13 @@ static void log_func_32()
 {
   Analog_32_action AnaAct;
   boolean Found;
-  log_action *WITH;
+  log_action *act;
 
-  WITH = AnaLogglobals;
+  act = AnaLogglobals;
   Analog_GlobalCommand(&Found, &AnaAct.accepted);
   if (!Found)
     return;
-  (*WITH->hook.clearfunc)();
+  (*act->hook.clearfunc)();
   if (!AnaAct.accepted)
     (*AnaLogglobals->hook.vmessage)("Bad syntax for ANAlog command");
 }
@@ -1028,16 +1028,16 @@ log_action *act;
 static void log_init_33(act)
 log_action *act;
 {
-  log_tool *WITH;
+  log_tool *acttool;
 
   AnaLogIglobals = act;
-  WITH = AnaLogIglobals->acttool;
-  WITH->ready = true;
-  WITH->simulator = true;
-  WITH->shortname = (char *)Malloc(33);
-  strcpy(WITH->shortname, "current");
-  WITH->comment = (char *)Malloc(256);
-  strcpy(WITH->comment, "Current simulator to enable current plotting");
+  acttool = AnaLogIglobals->acttool;
+  acttool->ready = true;
+  acttool->simulator = true;
+  acttool->shortname = (char *)Malloc(33);
+  strcpy(acttool->shortname, "current");
+  acttool->comment = (char *)Malloc(256);
+  strcpy(acttool->comment, "Current simulator to enable current plotting");
   log_histinit_32(AnaLogIglobals, false);
 }
 

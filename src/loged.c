@@ -944,12 +944,12 @@ static void growkind(k)
 krec *k;
 {
   long i, FORLIM;
-  vectorrec *WITH1;
+  vectorrec *vec;
 
   FORLIM = k->numvects;
   for (i = 0; i < FORLIM; i++) {
-    WITH1 = &k->vector[i];
-    switch (WITH1->kind) {
+    vec = &k->vector[i];
+    switch (vec->kind) {
 
     case 'v':
     case 'C':
@@ -957,37 +957,37 @@ krec *k;
     case 'E':
     case 'r':
     case 'b':
-      while (!(P_ibetween((long)gridxmin, (long)WITH1->x1, (long)gridxmax) &&
-	  P_ibetween((long)gridymin, (long)WITH1->y1, (long)gridymax) &&
-	  P_ibetween((long)gridxmin, (long)WITH1->x2, (long)gridxmax) &&
-	  P_ibetween((long)gridymin, (long)WITH1->y2, (long)gridymax)))
+      while (!(P_ibetween((long)gridxmin, (long)vec->x1, (long)gridxmax) &&
+	  P_ibetween((long)gridymin, (long)vec->y1, (long)gridymax) &&
+	  P_ibetween((long)gridxmin, (long)vec->x2, (long)gridxmax) &&
+	  P_ibetween((long)gridymin, (long)vec->y2, (long)gridymax)))
 	setscale(gridscale + 1L);
       break;
 
     case 'F':
     case 'c':
-      while (!(P_ibetween((long)gridxmin, (long)WITH1->x1, (long)gridxmax) &&
-	  P_ibetween((long)gridymin, (long)WITH1->y1, (long)gridymax) &&
-	  P_ibetween((long)gridxmin, (long)WITH1->x2, (long)gridxmax) &&
-	  P_ibetween((long)gridymin, (long)WITH1->y2, (long)gridymax) &&
-	  P_ibetween((long)gridxmin, (long)WITH1->x3, (long)gridxmax) &&
-	  P_ibetween((long)gridymin, (long)WITH1->y3, (long)gridymax) &&
-	  P_ibetween((long)gridxmin, (long)WITH1->x4, (long)gridxmax) &&
-	  P_ibetween((long)gridymin, (long)WITH1->y4, (long)gridymax)))
+      while (!(P_ibetween((long)gridxmin, (long)vec->x1, (long)gridxmax) &&
+	  P_ibetween((long)gridymin, (long)vec->y1, (long)gridymax) &&
+	  P_ibetween((long)gridxmin, (long)vec->x2, (long)gridxmax) &&
+	  P_ibetween((long)gridymin, (long)vec->y2, (long)gridymax) &&
+	  P_ibetween((long)gridxmin, (long)vec->x3, (long)gridxmax) &&
+	  P_ibetween((long)gridymin, (long)vec->y3, (long)gridymax) &&
+	  P_ibetween((long)gridxmin, (long)vec->x4, (long)gridxmax) &&
+	  P_ibetween((long)gridymin, (long)vec->y4, (long)gridymax)))
 /* p2c: loged.text, line 805: 
  * Note: Line breaker spent 2.0 seconds, 5000 tries on line 826 [251] */
 	setscale(gridscale + 1L);
       break;
 
     case 'p':
-      while (!(P_ibetween((long)gridxmin, (long)WITH1->x1, (long)gridxmax) &&
-	       P_ibetween((long)gridymin, (long)WITH1->y1, (long)gridymax)))
+      while (!(P_ibetween((long)gridxmin, (long)vec->x1, (long)gridxmax) &&
+	       P_ibetween((long)gridymin, (long)vec->y1, (long)gridymax)))
 	setscale(gridscale + 1L);
       break;
 
     case 't':
-      while (!(P_ibetween((long)gridxmin, (long)WITH1->x1, (long)gridxmax) &&
-	       P_ibetween((long)gridymin, (long)WITH1->y1, (long)gridymax)))
+      while (!(P_ibetween((long)gridxmin, (long)vec->x1, (long)gridxmax) &&
+	       P_ibetween((long)gridymin, (long)vec->y1, (long)gridymax)))
 	setscale(gridscale + 1L);
       break;
     }
@@ -1306,11 +1306,11 @@ char *s_;
   na_strlist *l1;
   boolean success;
   short FORLIM;
-  vectorrec *WITH;
+  vectorrec *vec;
   short FORLIM1;
   char STR1[256];
   char STR3[256];
-  descrec *WITH1;
+  descrec *desc;
 
   strcpy(s, s_);
   V.f = NULL;
@@ -1424,8 +1424,8 @@ char *s_;
 	  k->flag.expanded = (k->sizelbl > 1020 || k->sizeproc > 1020);
 	  FORLIM = k->numvects;
 	  for (i = 0; i < FORLIM; i++) {
-	    WITH = &k->vector[i];
-	    if (WITH->kind != 'v' || WITH->col != 1)
+	    vec = &k->vector[i];
+	    if (vec->kind != 'v' || vec->col != 1)
 	      k->flag.expanded = true;
 	  }
 	  if (k->flag.expanded) {
@@ -1437,70 +1437,70 @@ char *s_;
 	      j = 1;
 	      FORLIM = k->numvects;
 	      for (i = 0; i < FORLIM; i++) {
-		WITH = &k->vector[i];
-		if (WITH->col != j && (WITH->kind == 't' || WITH->kind == 'c' ||
-		      WITH->kind == 'r' || WITH->kind == 'E' ||
-		      WITH->kind == 'e' || WITH->kind == 'F' ||
-		      WITH->kind == 'C' || WITH->kind == 'v')) {
-		  writechar(WITH->col + 48L, &V);
-		  j = WITH->col;
+		vec = &k->vector[i];
+		if (vec->col != j && (vec->kind == 't' || vec->kind == 'c' ||
+		      vec->kind == 'r' || vec->kind == 'E' ||
+		      vec->kind == 'e' || vec->kind == 'F' ||
+		      vec->kind == 'C' || vec->kind == 'v')) {
+		  writechar(vec->col + 48L, &V);
+		  j = vec->col;
 		}
-		writechar((long)WITH->kind, &V);
-		switch (WITH->kind) {
+		writechar((long)vec->kind, &V);
+		switch (vec->kind) {
 
 		case 'v':
 		case 'C':
 		case 'e':
 		case 'E':
-		  writechar((long)WITH->x1, &V);
-		  writechar((long)WITH->y1, &V);
-		  writechar((long)WITH->x2, &V);
-		  writechar((long)WITH->y2, &V);
+		  writechar((long)vec->x1, &V);
+		  writechar((long)vec->y1, &V);
+		  writechar((long)vec->x2, &V);
+		  writechar((long)vec->y2, &V);
 		  break;
 
 		case 'r':
-		  writechar((long)WITH->x1, &V);
-		  writechar((long)WITH->y1, &V);
-		  writechar((long)WITH->x2, &V);
-		  writechar((long)WITH->y2, &V);
-		  writechar((long)WITH->num, &V);
+		  writechar((long)vec->x1, &V);
+		  writechar((long)vec->y1, &V);
+		  writechar((long)vec->x2, &V);
+		  writechar((long)vec->y2, &V);
+		  writechar((long)vec->num, &V);
 		  break;
 
 		case 'F':
 		case 'c':
-		  writechar((long)WITH->x1, &V);
-		  writechar((long)WITH->y1, &V);
-		  writechar((long)WITH->x2, &V);
-		  writechar((long)WITH->y2, &V);
-		  writechar((long)WITH->x3, &V);
-		  writechar((long)WITH->y3, &V);
-		  writechar((long)WITH->x4, &V);
-		  writechar((long)WITH->y4, &V);
+		  writechar((long)vec->x1, &V);
+		  writechar((long)vec->y1, &V);
+		  writechar((long)vec->x2, &V);
+		  writechar((long)vec->y2, &V);
+		  writechar((long)vec->x3, &V);
+		  writechar((long)vec->y3, &V);
+		  writechar((long)vec->x4, &V);
+		  writechar((long)vec->y4, &V);
 		  break;
 
 		case 'p':
-		  writechar((long)WITH->num, &V);
-		  writechar((long)WITH->x1, &V);
-		  writechar((long)WITH->y1, &V);
+		  writechar((long)vec->num, &V);
+		  writechar((long)vec->x1, &V);
+		  writechar((long)vec->y1, &V);
 		  break;
 
 		case 'b':
-		  writechar((long)WITH->num, &V);
-		  writechar((long)WITH->x1, &V);
-		  writechar((long)WITH->y1, &V);
-		  writechar((long)WITH->x2, &V);
-		  writechar((long)WITH->y2, &V);
+		  writechar((long)vec->num, &V);
+		  writechar((long)vec->x1, &V);
+		  writechar((long)vec->y1, &V);
+		  writechar((long)vec->x2, &V);
+		  writechar((long)vec->y2, &V);
 		  break;
 
 		case 't':
-		  writechar((long)WITH->tsize, &V);
-		  writechar(WITH->torg + 1L, &V);
-		  writechar((long)WITH->x1, &V);
-		  writechar((long)WITH->y1, &V);
-		  writechar((long)strlen(WITH->sp), &V);
-		  FORLIM1 = strlen(WITH->sp);
+		  writechar((long)vec->tsize, &V);
+		  writechar(vec->torg + 1L, &V);
+		  writechar((long)vec->x1, &V);
+		  writechar((long)vec->y1, &V);
+		  writechar((long)strlen(vec->sp), &V);
+		  FORLIM1 = strlen(vec->sp);
 		  for (ii = 0; ii < FORLIM1; ii++)
-		    writechar((long)WITH->sp[ii], &V);
+		    writechar((long)vec->sp[ii], &V);
 		  break;
 		}
 	      }
@@ -1624,27 +1624,27 @@ char *s_;
 	    PUT(V.f, filerec);
 	    V.p = 0;
 	  }
-	  WITH1 = (descrec *) malloc(sizeof(descrec));
-	  WITH1->ptr = k->address;
-	  WITH1->numpins = k->numpins;
-	  WITH1->simtype = k->simtype;
-	  WITH1->flag = k->flag.i;
+	  desc = (descrec *) malloc(sizeof(descrec));
+	  desc->ptr = k->address;
+	  desc->numpins = k->numpins;
+	  desc->simtype = k->simtype;
+	  desc->flag = k->flag.i;
 	  if (k->flag.expanded) {
-	    WITH1->numvects = k->numvects;
-	    WITH1->numpnums = compress(k->sizevects);
-	    WITH1->lblsize = compress(k->sizelbl);
-	    WITH1->procsize = compress(k->sizeproc);
+	    desc->numvects = k->numvects;
+	    desc->numpnums = compress(k->sizevects);
+	    desc->lblsize = compress(k->sizelbl);
+	    desc->procsize = compress(k->sizeproc);
 	  } else {
-	    WITH1->numvects = k->numvects;
-	    WITH1->numpnums = k->numpnums;
-	    WITH1->lblsize = k->sizelbl / 4;
-	    WITH1->procsize = k->sizeproc / 4;
+	    desc->numvects = k->numvects;
+	    desc->numpnums = k->numpnums;
+	    desc->lblsize = k->sizelbl / 4;
+	    desc->procsize = k->sizeproc / 4;
 	  }
-	  WITH1->xx1 = k->xx1;
-	  WITH1->yy1 = k->yy1;
-	  WITH1->xx2 = k->xx2;
-	  WITH1->yy2 = k->yy2;
-          writedesc((char *) &GETFBUF(V.f, filerec).b[16*(V.p & 15)],WITH1);
+	  desc->xx1 = k->xx1;
+	  desc->yy1 = k->yy1;
+	  desc->xx2 = k->xx2;
+	  desc->yy2 = k->yy2;
+          writedesc((char *) &GETFBUF(V.f, filerec).b[16*(V.p & 15)],desc);
 	  V.p++;
 	  k = k->next;
 	}
@@ -1694,7 +1694,7 @@ oldrec *o;
 {
   krec *k1;
   long i, FORLIM;
-  vectorrec *WITH;
+  vectorrec *vec;
 
   k1 = k->next;
   reallocproc(k, 256L);
@@ -1714,13 +1714,13 @@ oldrec *o;
   reallocvects(k, (long)k->numvects);
   FORLIM = o->numvects;
   for (i = 0; i < FORLIM; i++) {
-    WITH = &k->vector[i];
-    WITH->kind = 'v';
-    WITH->col = 1;
-    WITH->x1 = o->vector[i].x1;
-    WITH->y1 = o->vector[i].y1;
-    WITH->x2 = o->vector[i].x2;
-    WITH->y2 = o->vector[i].y2;
+    vec = &k->vector[i];
+    vec->kind = 'v';
+    vec->col = 1;
+    vec->x1 = o->vector[i].x1;
+    vec->y1 = o->vector[i].y1;
+    vec->x2 = o->vector[i].x2;
+    vec->y2 = o->vector[i].y2;
   }
   k->numpnums = 0;
   k->group = 0;
@@ -1947,8 +1947,8 @@ char *s_, *gname_;
   long FORLIM;
   char STR4[40];
   char *TEMP;
-  descrec *WITH;
-  vectorrec *WITH2;
+  descrec *desc;
+  vectorrec *vec;
   char STR5[256];
 
   strcpy(s, s_);
@@ -2129,45 +2129,45 @@ char *s_, *gname_;
 	  V.p = 0;
 	}
 	if (li[i] != NULL) {
-	  WITH = readdesc((char *) &GETFBUF(V.f, filerec).b[16*((i) & 15)]);
-	  if (WITH->numpins > maxpins) {
+	  desc = readdesc((char *) &GETFBUF(V.f, filerec).b[16*((i) & 15)]);
+	  if (desc->numpins > maxpins) {
 	    sprintf(STR3, "Gate %s has too many pins", li[i]->name);
 	    wrmsg(STR3);
 	    P_escapecode = 0;
 	    goto _Ltry7;
 	  }
-          li[i]->flag.i = WITH->flag;
+          li[i]->flag.i = desc->flag;
 	  if (li[i]->flag.expanded) {
-	    li[i]->sizelbl = uncompress((long)WITH->lblsize);
-	    li[i]->sizeproc = uncompress((long)WITH->procsize);
-	    li[i]->sizevects = uncompress((long)WITH->numpnums);
+	    li[i]->sizelbl = uncompress((long)desc->lblsize);
+	    li[i]->sizeproc = uncompress((long)desc->procsize);
+	    li[i]->sizevects = uncompress((long)desc->numpnums);
 	    li[i]->numpnums = 0;
-	    li[i]->numvects = WITH->numvects;
+	    li[i]->numvects = desc->numvects;
 	  } else {
-	    if (WITH->numpnums > maxpnums) {
+	    if (desc->numpnums > maxpnums) {
 	      sprintf(STR4, "Gate %s has too many pin numbers", li[i]->name);
 	      wrmsg(STR4);
 	      P_escapecode = 0;
 	      goto _Ltry7;
 	    }
-	    li[i]->sizelbl = WITH->lblsize * 4;
-	    li[i]->sizeproc = WITH->procsize * 4;
-	    li[i]->numpnums = WITH->numpnums;
-	    li[i]->numvects = WITH->numvects;
+	    li[i]->sizelbl = desc->lblsize * 4;
+	    li[i]->sizeproc = desc->procsize * 4;
+	    li[i]->numpnums = desc->numpnums;
+	    li[i]->numvects = desc->numvects;
 	  }
-	  li[i]->numpins = WITH->numpins;
+	  li[i]->numpins = desc->numpins;
 	  realloclbl(li[i], li[i]->sizelbl + (li[i]->sizelbl == 0));
 	  li[i]->lbl[0] = '\0';
 	  reallocproc(li[i], li[i]->sizeproc + (li[i]->sizeproc == 0));
 	  li[i]->proc[0] = '\0';
 	  reallocvects(li[i], (long)li[i]->numvects);
 	  strlist_empty(&li[i]->pinnames);
-          li[i]->simtype = WITH->simtype;
-	  li[i]->xx1 = WITH->xx1;
-	  li[i]->yy1 = WITH->yy1;
-	  li[i]->xx2 = WITH->xx2;
-	  li[i]->yy2 = WITH->yy2;
-	  li[i]->address = WITH->ptr;
+          li[i]->simtype = desc->simtype;
+	  li[i]->xx1 = desc->xx1;
+	  li[i]->yy1 = desc->yy1;
+	  li[i]->xx2 = desc->xx2;
+	  li[i]->yy2 = desc->yy2;
+	  li[i]->address = desc->ptr;
 	}
 	V.p++;
       }
@@ -2211,72 +2211,72 @@ char *s_, *gname_;
 	    curcol = 1;
 	    FORLIM = k->numvects;
 	    for (i = 0; i < FORLIM; i++) {
-	      WITH2 = &k->vector[i];
+	      vec = &k->vector[i];
 	      while (V.vects[V.j] >= '1' && V.vects[V.j] <= '7') {
 		curcol = V.vects[V.j] - '0';
 		V.j++;
 	      }
-	      WITH2->kind = V.vects[V.j];
+	      vec->kind = V.vects[V.j];
 	      V.j++;
-	      WITH2->col = curcol;
-	      switch (WITH2->kind) {
+	      vec->col = curcol;
+	      switch (vec->kind) {
 
 	      case 'v':
 	      case 'C':
 	      case 'e':
 	      case 'E':
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
-		WITH2->x2 = readcoord(&V);
-		WITH2->y2 = readcoord(&V);
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
+		vec->x2 = readcoord(&V);
+		vec->y2 = readcoord(&V);
 		break;
 
 	      case 'r':
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
-		WITH2->x2 = readcoord(&V);
-		WITH2->y2 = readcoord(&V);
-		WITH2->num = readcoord(&V);
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
+		vec->x2 = readcoord(&V);
+		vec->y2 = readcoord(&V);
+		vec->num = readcoord(&V);
 		break;
 
 	      case 'F':
 	      case 'c':
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
-		WITH2->x2 = readcoord(&V);
-		WITH2->y2 = readcoord(&V);
-		WITH2->x3 = readcoord(&V);
-		WITH2->y3 = readcoord(&V);
-		WITH2->x4 = readcoord(&V);
-		WITH2->y4 = readcoord(&V);
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
+		vec->x2 = readcoord(&V);
+		vec->y2 = readcoord(&V);
+		vec->x3 = readcoord(&V);
+		vec->y3 = readcoord(&V);
+		vec->x4 = readcoord(&V);
+		vec->y4 = readcoord(&V);
 		break;
 
 	      case 'p':
-		WITH2->num = readnum(&V);
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
+		vec->num = readnum(&V);
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
 		break;
 
 	      case 'b':
-		WITH2->num = readnum(&V);
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
-		WITH2->x2 = readcoord(&V);
-		WITH2->y2 = readcoord(&V);
+		vec->num = readnum(&V);
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
+		vec->x2 = readcoord(&V);
+		vec->y2 = readcoord(&V);
 		break;
 
 	      case 't':
-		WITH2->tsize = readnum(&V);
-		WITH2->torg = readnum(&V) - 1;
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
+		vec->tsize = readnum(&V);
+		vec->torg = readnum(&V) - 1;
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
 		j1 = readnum(&V);
 		tbuf[j1] = '\0';
 /* p2c: loged.text, line 1952:
  * Note: Modification of string length may translate incorrectly [146] */
 		for (j0 = 0; j0 < j1; j0++)
 		  tbuf[j0] = (char)readnum(&V);
-		WITH2->sp = strdup(tbuf);
+		vec->sp = strdup(tbuf);
 		break;
 
 	      default:
@@ -3046,9 +3046,9 @@ static void grid()
 static void refresh1()
 {
   short i;
-  krec *WITH;
+  krec *krec2;
   short FORLIM;
-  vectorrec *WITH1;
+  vectorrec *vec;
 
   needrefr = false;
   nocrosshair();
@@ -3061,75 +3061,75 @@ static void refresh1()
     return;
   }
   if (shadowkind != NULL && shadowkind != curkind) {
-    WITH = shadowkind;
+    krec2 = shadowkind;
     m_color((long)red2);
-    FORLIM = WITH->numpins;
+    FORLIM = krec2->numpins;
     for (i = 0; i < FORLIM; i++) {
-      if (WITH->pinsim[i] != nopin)
-	diamond(gridx + WITH->pin[i].x * gridspc,
-		gridy + WITH->pin[i].y * gridspc);
+      if (krec2->pinsim[i] != nopin)
+	diamond(gridx + krec2->pin[i].x * gridspc,
+		gridy + krec2->pin[i].y * gridspc);
     }
-    FORLIM = WITH->numvects;
+    FORLIM = krec2->numvects;
     for (i = 0; i < FORLIM; i++) {
-      WITH1 = &WITH->vector[i];
-      switch (WITH1->kind) {
+      vec = &krec2->vector[i];
+      switch (vec->kind) {
 
       case 'v':
-	m_drawline((long)(gridx + WITH1->x1 * gridspc),
-		   (long)(gridy + WITH1->y1 * gridspc),
-		   (long)(gridx + WITH1->x2 * gridspc),
-		   (long)(gridy + WITH1->y2 * gridspc));
+	m_drawline((long)(gridx + vec->x1 * gridspc),
+		   (long)(gridy + vec->y1 * gridspc),
+		   (long)(gridx + vec->x2 * gridspc),
+		   (long)(gridy + vec->y2 * gridspc));
 	break;
 
       case 'C':
-	m_circle(gridx + (WITH1->x1 + WITH1->x2) * gridspc / 2L,
-	  gridy + (WITH1->y1 + WITH1->y2) * gridspc / 2L,
-	  P_imax2((long)abs(WITH1->x1 - WITH1->x2),
-		  (long)abs(WITH1->y1 - WITH1->y2)) * gridspc / 2);
+	m_circle(gridx + (vec->x1 + vec->x2) * gridspc / 2L,
+	  gridy + (vec->y1 + vec->y2) * gridspc / 2L,
+	  P_imax2((long)abs(vec->x1 - vec->x2),
+		  (long)abs(vec->y1 - vec->y2)) * gridspc / 2);
 	m_color((long)red2);
 	break;
 
       case 'F':
-	m_move((long)(gridx + WITH1->x1 * gridspc),
-	       (long)(gridy + WITH1->y1 * gridspc));
-	m_draw((long)(gridx + WITH1->x2 * gridspc),
-	       (long)(gridy + WITH1->y2 * gridspc));
-	m_draw((long)(gridx + WITH1->x3 * gridspc),
-	       (long)(gridy + WITH1->y3 * gridspc));
-	m_draw((long)(gridx + WITH1->x4 * gridspc),
-	       (long)(gridy + WITH1->y4 * gridspc));
-	m_draw((long)(gridx + WITH1->x1 * gridspc),
-	       (long)(gridy + WITH1->y1 * gridspc));
+	m_move((long)(gridx + vec->x1 * gridspc),
+	       (long)(gridy + vec->y1 * gridspc));
+	m_draw((long)(gridx + vec->x2 * gridspc),
+	       (long)(gridy + vec->y2 * gridspc));
+	m_draw((long)(gridx + vec->x3 * gridspc),
+	       (long)(gridy + vec->y3 * gridspc));
+	m_draw((long)(gridx + vec->x4 * gridspc),
+	       (long)(gridy + vec->y4 * gridspc));
+	m_draw((long)(gridx + vec->x1 * gridspc),
+	       (long)(gridy + vec->y1 * gridspc));
 	break;
 
       case 'e':
       case 'E':
 	m_color(m_trans);
-	m_ellipse(gridx + (WITH1->x1 + WITH1->x2) * gridspc / 2L,
-		  gridy + (WITH1->y1 + WITH1->y2) * gridspc / 2L,
-		  abs(WITH1->x1 - WITH1->x2) * gridspc / 2L,
-		  abs(WITH1->y1 - WITH1->y2) * gridspc / 2L,
+	m_ellipse(gridx + (vec->x1 + vec->x2) * gridspc / 2L,
+		  gridy + (vec->y1 + vec->y2) * gridspc / 2L,
+		  abs(vec->x1 - vec->x2) * gridspc / 2L,
+		  abs(vec->y1 - vec->y2) * gridspc / 2L,
 		  (long)red2);
 	m_color((long)red2);
 	break;
 
       case 'r':
-	roundrect((long)(gridx + WITH1->x1 * gridspc),
-		  (long)(gridy + WITH1->y1 * gridspc),
-		  (long)(gridx + WITH1->x2 * gridspc),
-		  (long)(gridy + WITH1->y2 * gridspc),
-		  (long)(WITH1->num * gridspc), (long)red2, true);
+	roundrect((long)(gridx + vec->x1 * gridspc),
+		  (long)(gridy + vec->y1 * gridspc),
+		  (long)(gridx + vec->x2 * gridspc),
+		  (long)(gridy + vec->y2 * gridspc),
+		  (long)(vec->num * gridspc), (long)red2, true);
 	break;
 
       case 'c':
-	m_bezier((long)(gridx + WITH1->x1 * gridspc),
-		 (long)(gridy + WITH1->y1 * gridspc),
-		 (long)(gridx + WITH1->x2 * gridspc),
-		 (long)(gridy + WITH1->y2 * gridspc),
-		 (long)(gridx + WITH1->x3 * gridspc),
-		 (long)(gridy + WITH1->y3 * gridspc),
-		 (long)(gridx + WITH1->x4 * gridspc),
-		 (long)(gridy + WITH1->y4 * gridspc));
+	m_bezier((long)(gridx + vec->x1 * gridspc),
+		 (long)(gridy + vec->y1 * gridspc),
+		 (long)(gridx + vec->x2 * gridspc),
+		 (long)(gridy + vec->y2 * gridspc),
+		 (long)(gridx + vec->x3 * gridspc),
+		 (long)(gridy + vec->y3 * gridspc),
+		 (long)(gridx + vec->x4 * gridspc),
+		 (long)(gridy + vec->y4 * gridspc));
 	break;
       }
     }
@@ -3521,13 +3521,13 @@ static void addvector(knd, LINK)
 char knd;
 struct LOC_drawcmd *LINK;
 {
-  vectorrec *WITH;
+  vectorrec *vec;
 
   kind.numvects++;
   reallocvects(&kind, (long)kind.numvects);
-  WITH = &kind.vector[kind.numvects - 1];
-  WITH->kind = knd;
-  WITH->col = curcolor;
+  vec = &kind.vector[kind.numvects - 1];
+  vec->kind = knd;
+  vec->col = curcolor;
   savedflag = false;
 }
 
@@ -3547,41 +3547,41 @@ long px, py;
 struct LOC_drawcmd *LINK;
 {
   long i, x, y, FORLIM;
-  vectorrec *WITH;
+  vectorrec *vec;
 
   getgrid(px, py, &x, &y, LINK);
   LINK->anyvec = false;
   FORLIM = kind.numvects;
   for (i = 0; i < FORLIM; i++) {
-    WITH = &kind.vector[i];
+    vec = &kind.vector[i];
     LINK->nearvec[i] = 0;
-    if (WITH->x1 == x && WITH->y1 == y) {
+    if (vec->x1 == x && vec->y1 == y) {
       LINK->anyvec = true;
       LINK->nearvec[i] = 1;
     }
-    if (WITH->kind == 'b' || WITH->kind == 'c' || WITH->kind == 'r' ||
-	WITH->kind == 'E' || WITH->kind == 'e' || WITH->kind == 'F' ||
-	WITH->kind == 'C' || WITH->kind == 'v') {
-      if (WITH->x2 == x && WITH->y2 == y) {
+    if (vec->kind == 'b' || vec->kind == 'c' || vec->kind == 'r' ||
+	vec->kind == 'E' || vec->kind == 'e' || vec->kind == 'F' ||
+	vec->kind == 'C' || vec->kind == 'v') {
+      if (vec->x2 == x && vec->y2 == y) {
 	LINK->anyvec = true;
 	LINK->nearvec[i] += 2;
       }
-      if ((WITH->kind == 'b' || WITH->kind == 'r') && LINK->nearvec[i] == 0) {
-	if (WITH->x2 == x && WITH->y1 == y) {
+      if ((vec->kind == 'b' || vec->kind == 'r') && LINK->nearvec[i] == 0) {
+	if (vec->x2 == x && vec->y1 == y) {
 	  flipX(&kind.vector[i], LINK);
 	  LINK->anyvec = true;
 	  LINK->nearvec[i] = 1;
-	} else if (WITH->x1 == x && WITH->y2 == y) {
+	} else if (vec->x1 == x && vec->y2 == y) {
 	  flipX(&kind.vector[i], LINK);
 	  LINK->anyvec = true;
 	  LINK->nearvec[i] = 2;
 	}
-      } else if (WITH->kind == 'c' || WITH->kind == 'F') {
-	if (WITH->x3 == x && WITH->y3 == y) {
+      } else if (vec->kind == 'c' || vec->kind == 'F') {
+	if (vec->x3 == x && vec->y3 == y) {
 	  LINK->anyvec = true;
 	  LINK->nearvec[i] += 4;
 	}
-	if (WITH->x4 == x && WITH->y4 == y) {
+	if (vec->x4 == x && vec->y4 == y) {
 	  LINK->anyvec = true;
 	  LINK->nearvec[i] += 8;
 	}
@@ -3667,27 +3667,27 @@ static void purgeoutside(LINK)
 struct LOC_drawcmd *LINK;
 {
   long i, j, FORLIM;
-  vectorrec *WITH;
+  vectorrec *vec;
 
   j = 0;
   FORLIM = kind.numvects;
   for (i = 0; i < FORLIM; i++) {
-    WITH = &kind.vector[i];
-    if (P_ibetween((long)gridxmin, (long)WITH->x1, (long)gridxmax) &&
-	P_ibetween((long)gridymin, (long)WITH->y1, (long)gridymax) && ((WITH->
-		kind != 'b' && WITH->kind != 'c' && WITH->kind != 'r' &&
-	    WITH->kind != 'E' && WITH->kind != 'e' && WITH->kind != 'F' &&
-	    WITH->kind != 'C' && WITH->kind != 'v') || (P_ibetween((long)
-		gridxmin, (long)WITH->x2, (long)gridxmax) &&
-	    P_ibetween((long)gridymin, (long)WITH->y2, (long)gridymax) &&
-	    (WITH->kind != 'c' && WITH->kind != 'F' || (P_ibetween(
-		  (long)gridxmin, (long)WITH->x3,
+    vec = &kind.vector[i];
+    if (P_ibetween((long)gridxmin, (long)vec->x1, (long)gridxmax) &&
+	P_ibetween((long)gridymin, (long)vec->y1, (long)gridymax) && ((vec->
+		kind != 'b' && vec->kind != 'c' && vec->kind != 'r' &&
+	    vec->kind != 'E' && vec->kind != 'e' && vec->kind != 'F' &&
+	    vec->kind != 'C' && vec->kind != 'v') || (P_ibetween((long)
+		gridxmin, (long)vec->x2, (long)gridxmax) &&
+	    P_ibetween((long)gridymin, (long)vec->y2, (long)gridymax) &&
+	    (vec->kind != 'c' && vec->kind != 'F' || (P_ibetween(
+		  (long)gridxmin, (long)vec->x3,
 		  (long)gridxmax) && P_ibetween((long)gridymin,
-		  (long)WITH->y3,
+		  (long)vec->y3,
 		  (long)gridymax) && P_ibetween((long)gridxmin,
-		  (long)WITH->x4,
+		  (long)vec->x4,
 		  (long)gridxmax) && P_ibetween((long)gridymin,
-		  (long)WITH->y4, (long)gridymax)))))) {
+		  (long)vec->y4, (long)gridymax)))))) {
 /* p2c: loged.text, line 4173: Note:
  * Line breaker spent 0.0+5.00 seconds, 5000 tries on line 3709 [251] */
       j++;
@@ -3716,15 +3716,15 @@ static void fixpin(i, LINK)
 long i;
 struct LOC_drawcmd *LINK;
 {
-  _REC_pin_ *WITH;
+  _REC_pin_ *pin;
 
-  WITH = &kind.pin[i - 1];
+  pin = &kind.pin[i - 1];
   if (kind.pinsim[i - 1] == nopin)
     return;
-  WITH->x = (WITH->x + 1002) / 5 * 5 - 1000;
-  WITH->y = (WITH->y + 1002) / 5 * 5 - 1000;
-  if (!(P_ibetween((long)gridxmin, (long)WITH->x, (long)gridxmax) &&
-	P_ibetween((long)gridymin, (long)WITH->y, (long)gridymax)))
+  pin->x = (pin->x + 1002) / 5 * 5 - 1000;
+  pin->y = (pin->y + 1002) / 5 * 5 - 1000;
+  if (!(P_ibetween((long)gridxmin, (long)pin->x, (long)gridxmax) &&
+	P_ibetween((long)gridymin, (long)pin->y, (long)gridymax)))
     deletepin(i);
 }
 
@@ -3777,7 +3777,7 @@ struct LOC_drawcmd *LINK;
 {
   struct LOC_movepoint V;
   long i, dx, dy, homexx1, homeyy1, homexx2, homeyy2, FORLIM;
-  vectorrec *WITH;
+  vectorrec *vec;
 
   V.LINK = LINK;
   V.waitdn = waitdn_;
@@ -3812,22 +3812,22 @@ struct LOC_drawcmd *LINK;
       if ((dx != 0 || dy != 0) && LINK->x != -1000) {
 	FORLIM = kind.numvects;
 	for (i = 0; i < FORLIM; i++) {
-	  WITH = &kind.vector[i];
+	  vec = &kind.vector[i];
 	  if ((1 & LINK->nearvec[i]) != 0) {
-	    WITH->x1 = P_ibound(-127L, WITH->x1 + dx, 127L);
-	    WITH->y1 = P_ibound(-127L, WITH->y1 + dy, 127L);
+	    vec->x1 = P_ibound(-127L, vec->x1 + dx, 127L);
+	    vec->y1 = P_ibound(-127L, vec->y1 + dy, 127L);
 	  }
 	  if ((2 & LINK->nearvec[i]) != 0) {
-	    WITH->x2 = P_ibound(-127L, WITH->x2 + dx, 127L);
-	    WITH->y2 = P_ibound(-127L, WITH->y2 + dy, 127L);
+	    vec->x2 = P_ibound(-127L, vec->x2 + dx, 127L);
+	    vec->y2 = P_ibound(-127L, vec->y2 + dy, 127L);
 	  }
 	  if ((4 & LINK->nearvec[i]) != 0) {
-	    WITH->x3 = P_ibound(-127L, WITH->x3 + dx, 127L);
-	    WITH->y3 = P_ibound(-127L, WITH->y3 + dy, 127L);
+	    vec->x3 = P_ibound(-127L, vec->x3 + dx, 127L);
+	    vec->y3 = P_ibound(-127L, vec->y3 + dy, 127L);
 	  }
 	  if ((8 & LINK->nearvec[i]) != 0) {
-	    WITH->x4 = P_ibound(-127L, WITH->x4 + dx, 127L);
-	    WITH->y4 = P_ibound(-127L, WITH->y4 + dy, 127L);
+	    vec->x4 = P_ibound(-127L, vec->x4 + dx, 127L);
+	    vec->y4 = P_ibound(-127L, vec->y4 + dy, 127L);
 	  }
 	}
 	FORLIM = kind.numpins;
@@ -5366,7 +5366,7 @@ static void dumpcmd()
   char name[256], STR1[256], STR2[256];
   char STR3[256];
   long FORLIM;
-  vectorrec *WITH;
+  vectorrec *vec;
   long SET[257];
   FILE *preamble;
   int predata;
@@ -5437,90 +5437,90 @@ static void dumpcmd()
     curcol = 1;
     FORLIM = kind.numvects;
     for (i = 0; i < FORLIM; i++) {
-      WITH = &kind.vector[i];
-      if (WITH->col != curcol) {
-	curcol = WITH->col;
-	if (WITH->col == 1 || WITH->col == 3 && WITH->kind == 't')
+      vec = &kind.vector[i];
+      if (vec->col != curcol) {
+	curcol = vec->col;
+	if (vec->col == 1 || vec->col == 3 && vec->kind == 't')
 	  fprintf(V.f, "0 SG\n");
 	else
 	  fprintf(V.f, ".5 SG\n");
       }
-      switch (WITH->kind) {
+      switch (vec->kind) {
 
       case 'v':
 	fprintf(V.f, "NP %d %d M %d %d L SP\n",
-		WITH->x1, -WITH->y1, WITH->x2, -WITH->y2);
+		vec->x1, -vec->y1, vec->x2, -vec->y2);
 	break;
 
       case 'F':
 	fprintf(V.f, "NP %d %d M %d %d L %d %d L %d %d L CP FP\n",
-		WITH->x1, -WITH->y1, WITH->x2, -WITH->y2,
-		WITH->x3, -WITH->y3, WITH->x4,
-		-WITH->y4);
+		vec->x1, -vec->y1, vec->x2, -vec->y2,
+		vec->x3, -vec->y3, vec->x4,
+		-vec->y4);
 	break;
 
       case 'C':
 	fprintf(V.f, "NP %1.1f %1.1f %1.1f 0 360 arc CP SP\n",
-		(WITH->x1 + WITH->x2) / 2.0,
-		(WITH->y1 + WITH->y2) / -2.0,
-		P_imax2((long)abs(WITH->x1 - WITH->x2),
-			(long)abs(WITH->y1 - WITH->y2)) / 2.0);
+		(vec->x1 + vec->x2) / 2.0,
+		(vec->y1 + vec->y2) / -2.0,
+		P_imax2((long)abs(vec->x1 - vec->x2),
+			(long)abs(vec->y1 - vec->y2)) / 2.0);
 	break;
 
       case 'e':
       case 'E':
 	fprintf(V.f, "NP %d %1.1f M\n",
-		WITH->x1, (WITH->y1 + WITH->y2) / -2.0);
+		vec->x1, (vec->y1 + vec->y2) / -2.0);
 	fprintf(V.f, "%d %1.2f %1.2f %d %1.1f %d curveto\n",
-		WITH->x1, -0.22386 * WITH->y1 - 0.77614 * WITH->y2,
-		0.22386 * WITH->x2 + 0.77614 * WITH->x1,
-		-WITH->y2, (WITH->x1 + WITH->x2) / 2.0,
-		-WITH->y2);
+		vec->x1, -0.22386 * vec->y1 - 0.77614 * vec->y2,
+		0.22386 * vec->x2 + 0.77614 * vec->x1,
+		-vec->y2, (vec->x1 + vec->x2) / 2.0,
+		-vec->y2);
 	fprintf(V.f, "%1.2f %d %d %1.2f %d %1.1f curveto\n",
-		0.22386 * WITH->x1 + 0.77614 * WITH->x2,
-		-WITH->y2, WITH->x2,
-		-0.22386 * WITH->y1 - 0.77614 * WITH->y2,
-		WITH->x2, (WITH->y1 + WITH->y2) / -2.0);
+		0.22386 * vec->x1 + 0.77614 * vec->x2,
+		-vec->y2, vec->x2,
+		-0.22386 * vec->y1 - 0.77614 * vec->y2,
+		vec->x2, (vec->y1 + vec->y2) / -2.0);
 	fprintf(V.f, "%d %1.2f %1.2f %d %1.1f %d curveto\n",
-		WITH->x2,
-		-0.22386 * WITH->y2 - 0.77614 * WITH->y1,
-		0.22386 * WITH->x1 + 0.77614 * WITH->x2, -WITH->y1,
-		(WITH->x1 + WITH->x2) / 2.0, -WITH->y1);
+		vec->x2,
+		-0.22386 * vec->y2 - 0.77614 * vec->y1,
+		0.22386 * vec->x1 + 0.77614 * vec->x2, -vec->y1,
+		(vec->x1 + vec->x2) / 2.0, -vec->y1);
 	fprintf(V.f, "%1.2f %d %d %1.2f %d %1.1f curveto CP",
-		0.22386 * WITH->x2 + 0.77614 * WITH->x1, -WITH->y1,
-		WITH->x1, -0.22386 * WITH->y2 - 0.77614 * WITH->y1,
-		WITH->x1, (WITH->y1 + WITH->y2) / -2.0);
-	if (WITH->kind == 'e')
+		0.22386 * vec->x2 + 0.77614 * vec->x1, -vec->y1,
+		vec->x1, -0.22386 * vec->y2 - 0.77614 * vec->y1,
+		vec->x1, (vec->y1 + vec->y2) / -2.0);
+	if (vec->kind == 'e')
 	  fprintf(V.f, " SP\n");
 	else
 	  fprintf(V.f, " FP\n");
 	break;
 
       case 'r':
-	if (abs(WITH->x1 - WITH->x2) <= WITH->num * 2 ||
-	    abs(WITH->y1 - WITH->y2) <= WITH->num * 2)
+	if (abs(vec->x1 - vec->x2) <= vec->num * 2 ||
+	    abs(vec->y1 - vec->y2) <= vec->num * 2)
 	  fprintf(V.f, "NP %d %d %d %d BOX SP\n",
-		  WITH->x1, -WITH->y1, WITH->x2, -WITH->y2);
+		  vec->x1, -vec->y1, vec->x2, -vec->y2);
 	else {
 	  fprintf(V.f,
 	    "NP %ld %ld M %ld %ld %d -90 0 arc %ld %ld %d 0 90 arc\n",
-	    P_imin2((long)WITH->x1, (long)WITH->x2) + WITH->num,
-	    P_imin2((long)(-WITH->y1), (long)(-WITH->y2)),
-	    P_imax2((long)WITH->x1, (long)WITH->x2) - WITH->num,
-	    P_imin2((long)(-WITH->y1), (long)(-WITH->y2)) +
-	      WITH->num, WITH->num,
-	    P_imax2((long)WITH->x1, (long)WITH->x2) - WITH->num,
-	    P_imax2((long)(-WITH->y1), (long)(-WITH->y2)) -
-	      WITH->num, WITH->num);
+	    P_imin2((long)vec->x1, (long)vec->x2) + vec->num,
+	    P_imin2((long)(-vec->y1), (long)(-vec->y2)),
+	    P_imax2((long)vec->x1, (long)vec->x2) - vec->num,
+	    P_imin2((long)(-vec->y1), (long)(-vec->y2)) +
+	      vec->num, vec->num,
+	    P_imax2((long)vec->x1, (long)vec->x2) - vec->num,
+	    P_imax2((long)(-vec->y1), (long)(-vec->y2)) -
+	      vec->num, vec->num);
 /* p2c: loged.text, line 5381: 
  * Note: Line breaker spent 2.0 seconds, 5000 tries on line 5498 [251] */
 	  fprintf(V.f, "%ld %ld %d 90 180 arc %ld %ld %d 180 270 arc CP SP\n",
-	    P_imin2((long)WITH->x1, (long)WITH->x2) + WITH->num,
-	    P_imax2((long)(-WITH->y1), (long)(-WITH->y2)) -
-	      WITH->num, WITH->num,
-	    P_imin2((long)WITH->x1, (long)WITH->x2) + WITH->num,
-	    P_imin2((long)(-WITH->y1), (long)(-WITH->y2)) +
-	      WITH->num, WITH->num);
+	    P_imin2((long)vec->x1, (long)vec->x2) + vec->num,
+	    P_imax2((long)(-vec->y1), (long)(-vec->y2)) -
+	      vec->num, vec->num,
+	    P_imin2((long)vec->x1, (long)vec->x2) + vec->num,
+	    P_imin2((long)(-vec->y1), (long)(-vec->y2)) +
+	      vec->num, vec->num);
 /* p2c: loged.text, line 5381: Note:
  * Line breaker spent 1.0+1.00 seconds, 5000 tries on line 5507 [251] */
 	}
@@ -5528,9 +5528,9 @@ static void dumpcmd()
 
       case 'c':
 	fprintf(V.f, "NP %d %d M %d %d %d %d %d %d curveto SP\n",
-		WITH->x1, -WITH->y1, WITH->x2, -WITH->y2,
-		WITH->x3, -WITH->y3, WITH->x4,
-		-WITH->y4);
+		vec->x1, -vec->y1, vec->x2, -vec->y2,
+		vec->x3, -vec->y3, vec->x4,
+		-vec->y4);
 	break;
 
       case 'p':
@@ -5538,13 +5538,13 @@ static void dumpcmd()
 	  fprintf(V.f, "/markfont 10 /Times-Italic DF\n");
 	markerfont = true;
 	fprintf(V.f, "gsave 0 SLW NP \n");
-	fprintf(V.f, "%d 3 pt sub %d 3 pt sub M\n", WITH->x1, -WITH->y1);
-	fprintf(V.f, "%d 3 pt add %d 3 pt add L\n", WITH->x1, -WITH->y1);
-	fprintf(V.f, "%d 3 pt sub %d 3 pt add M\n", WITH->x1, -WITH->y1);
-	fprintf(V.f, "%d 3 pt add %d 3 pt sub L\n", WITH->x1, -WITH->y1);
+	fprintf(V.f, "%d 3 pt sub %d 3 pt sub M\n", vec->x1, -vec->y1);
+	fprintf(V.f, "%d 3 pt add %d 3 pt add L\n", vec->x1, -vec->y1);
+	fprintf(V.f, "%d 3 pt sub %d 3 pt add M\n", vec->x1, -vec->y1);
+	fprintf(V.f, "%d 3 pt add %d 3 pt sub L\n", vec->x1, -vec->y1);
 	fprintf(V.f, "SP grestore markfont SF\n");
 	fprintf(V.f, "(%d) %d 8 pt add %d TCL\n",
-		WITH->num, WITH->x1, -WITH->y1);
+		vec->num, vec->x1, -vec->y1);
 	break;
 
       case 'b':
@@ -5552,27 +5552,27 @@ static void dumpcmd()
 	  fprintf(V.f, "/markfont 10 /Times-Italic DF\n");
 	markerfont = true;
 	fprintf(V.f, "gsave 0 SLW NP %d %d %d %d BOX SP grestore\n",
-		WITH->x1, -WITH->y1, WITH->x2, -WITH->y2);
+		vec->x1, -vec->y1, vec->x2, -vec->y2);
 	fprintf(V.f, "markfont SF\n");
 	fprintf(V.f, "(%d) %1.1f %1.1f TCC\n",
-		WITH->num, (WITH->x1 + WITH->x2) / 2.0,
-		(WITH->y1 + WITH->y2) / -2.0);
+		vec->num, (vec->x1 + vec->x2) / 2.0,
+		(vec->y1 + vec->y2) / -2.0);
 	break;
 
       case 't':
-	sprintf(STR2, "%d", WITH->tsize);
+	sprintf(STR2, "%d", vec->tsize);
 	if (strlist_find(fonts, STR2) == NULL) {
-	  sprintf(STR1, "%d", WITH->tsize);
+	  sprintf(STR1, "%d", vec->tsize);
 	  l1 = strlist_add(&fonts, STR1);
 	  fprintf(V.f, "/font%d /Helvetica findfont %1.1f scalefont def\n",
-		  WITH->tsize, WITH->tsize / 10.0);
+		  vec->tsize, vec->tsize / 10.0);
 	}
 	fprintf(V.f, "font%d SF /STRH %1.3f def\n",
-		WITH->tsize, WITH->tsize * 0.08);
-	writestr(WITH->sp, &V);
+		vec->tsize, vec->tsize * 0.08);
+	writestr(vec->sp, &V);
 	fprintf(V.f, "%d %d T%s\n",
-		WITH->x1, -WITH->y1,
-		strsub(STR2, "ULUCURCLCCCRLLLCLR", WITH->torg * 2 + 1,
+		vec->x1, -vec->y1,
+		strsub(STR2, "ULUCURCLCCCRLLLCLR", vec->torg * 2 + 1,
 		       2));
 	break;
       }
@@ -5781,13 +5781,13 @@ static void addvector_(knd, LINK)
 char knd;
 struct LOC_readfile *LINK;
 {
-  vectorrec *WITH;
+  vectorrec *vec;
 
   kind.numvects++;
   reallocvects(&kind, (long)kind.numvects);
-  WITH = &kind.vector[kind.numvects - 1];
-  WITH->kind = knd;
-  WITH->col = LINK->curcol;
+  vec = &kind.vector[kind.numvects - 1];
+  vec->kind = knd;
+  vec->col = LINK->curcol;
 }
 
 static void endkind(LINK)
@@ -5849,7 +5849,7 @@ char *filename_, *gname_;
   char *STR4;
   long FORLIM;
   int TEMP1, TEMP2, TEMP3, TEMP4;
-  vectorrec *WITH;
+  vectorrec *vec;
   int TEMP5, TEMP6, TEMP7, TEMP8;
   long TEMP9;
   char *STR5, STR6[256];
@@ -5987,116 +5987,116 @@ char *filename_, *gname_;
 		V.curcol = P_ibound(1L, strtol(buf, NULL, 0), 7L);
 	    } else if (!strcmp(wrd, "vector")) {
 	      addvector_('v', &V);
-	      WITH = &kind.vector[kind.numvects - 1];
+	      vec = &kind.vector[kind.numvects - 1];
 	      sscanf(buf, "%d%d%d%d%ln", &TEMP1, &TEMP2, &TEMP3, &TEMP4, &i);
-	      WITH->x1 = TEMP1;
-	      WITH->y1 = TEMP2;
-	      WITH->x2 = TEMP3;
-	      WITH->y2 = TEMP4;
+	      vec->x1 = TEMP1;
+	      vec->y1 = TEMP2;
+	      vec->x2 = TEMP3;
+	      vec->y2 = TEMP4;
 	      i++;
 	    } else if (!strcmp(wrd, "circle")) {
 	      addvector_('C', &V);
-	      WITH = &kind.vector[kind.numvects - 1];
+	      vec = &kind.vector[kind.numvects - 1];
 	      sscanf(buf, "%d%d%d%d%ln", &TEMP1, &TEMP2, &TEMP3, &TEMP4, &i);
-	      WITH->x1 = TEMP1;
-	      WITH->y1 = TEMP2;
-	      WITH->x2 = TEMP3;
-	      WITH->y2 = TEMP4;
+	      vec->x1 = TEMP1;
+	      vec->y1 = TEMP2;
+	      vec->x2 = TEMP3;
+	      vec->y2 = TEMP4;
 	      i++;
 	    } else if (!strcmp(wrd, "fpoly")) {
 	      addvector_('F', &V);
-	      WITH = &kind.vector[kind.numvects - 1];
+	      vec = &kind.vector[kind.numvects - 1];
 	      sscanf(buf, "%d%d%d%d%d%d%d%d%ln", &TEMP1, &TEMP2, &TEMP3,
 		     &TEMP4, &TEMP5, &TEMP6, &TEMP7, &TEMP8, &i);
-	      WITH->x1 = TEMP1;
-	      WITH->y1 = TEMP2;
-	      WITH->x2 = TEMP3;
-	      WITH->y2 = TEMP4;
-	      WITH->x3 = TEMP5;
-	      WITH->y3 = TEMP6;
-	      WITH->x4 = TEMP7;
-	      WITH->y4 = TEMP8;
+	      vec->x1 = TEMP1;
+	      vec->y1 = TEMP2;
+	      vec->x2 = TEMP3;
+	      vec->y2 = TEMP4;
+	      vec->x3 = TEMP5;
+	      vec->y3 = TEMP6;
+	      vec->x4 = TEMP7;
+	      vec->y4 = TEMP8;
 	      i++;
 	    } else if (!strcmp(wrd, "ellipse")) {
 	      addvector_('e', &V);
-	      WITH = &kind.vector[kind.numvects - 1];
+	      vec = &kind.vector[kind.numvects - 1];
 	      sscanf(buf, "%d%d%d%d%ln", &TEMP1, &TEMP2, &TEMP3, &TEMP4, &i);
-	      WITH->x1 = TEMP1;
-	      WITH->y1 = TEMP2;
-	      WITH->x2 = TEMP3;
-	      WITH->y2 = TEMP4;
+	      vec->x1 = TEMP1;
+	      vec->y1 = TEMP2;
+	      vec->x2 = TEMP3;
+	      vec->y2 = TEMP4;
 	      i++;
 	    } else if (!strcmp(wrd, "fellipse")) {
 	      addvector_('E', &V);
-	      WITH = &kind.vector[kind.numvects - 1];
+	      vec = &kind.vector[kind.numvects - 1];
 	      sscanf(buf, "%d%d%d%d%ln", &TEMP1, &TEMP2, &TEMP3, &TEMP4, &i);
-	      WITH->x1 = TEMP1;
-	      WITH->y1 = TEMP2;
-	      WITH->x2 = TEMP3;
-	      WITH->y2 = TEMP4;
+	      vec->x1 = TEMP1;
+	      vec->y1 = TEMP2;
+	      vec->x2 = TEMP3;
+	      vec->y2 = TEMP4;
 	      i++;
 	    } else if (!strcmp(wrd, "roundbox")) {
 	      addvector_('r', &V);
-	      WITH = &kind.vector[kind.numvects - 1];
+	      vec = &kind.vector[kind.numvects - 1];
 	      sscanf(buf, "%d%d%d%d%d%ln", &TEMP1, &TEMP2, &TEMP3, &TEMP4,
 		     &TEMP5, &i);
-	      WITH->x1 = TEMP1;
-	      WITH->y1 = TEMP2;
-	      WITH->x2 = TEMP3;
-	      WITH->y2 = TEMP4;
-	      WITH->num = TEMP5;
+	      vec->x1 = TEMP1;
+	      vec->y1 = TEMP2;
+	      vec->x2 = TEMP3;
+	      vec->y2 = TEMP4;
+	      vec->num = TEMP5;
 	      i++;
 	    } else if (!strcmp(wrd, "bezier")) {
 	      addvector_('c', &V);
-	      WITH = &kind.vector[kind.numvects - 1];
+	      vec = &kind.vector[kind.numvects - 1];
 	      sscanf(buf, "%d%d%d%d%d%d%d%d%ln", &TEMP1, &TEMP2, &TEMP3,
 		     &TEMP4, &TEMP5, &TEMP6, &TEMP7, &TEMP8, &i);
-	      WITH->x1 = TEMP1;
-	      WITH->y1 = TEMP2;
-	      WITH->x2 = TEMP3;
-	      WITH->y2 = TEMP4;
-	      WITH->x3 = TEMP5;
-	      WITH->y3 = TEMP6;
-	      WITH->x4 = TEMP7;
-	      WITH->y4 = TEMP8;
+	      vec->x1 = TEMP1;
+	      vec->y1 = TEMP2;
+	      vec->x2 = TEMP3;
+	      vec->y2 = TEMP4;
+	      vec->x3 = TEMP5;
+	      vec->y3 = TEMP6;
+	      vec->x4 = TEMP7;
+	      vec->y4 = TEMP8;
 	      i++;
 	    } else if (!strcmp(wrd, "marker")) {
 	      addvector_('p', &V);
-	      WITH = &kind.vector[kind.numvects - 1];
+	      vec = &kind.vector[kind.numvects - 1];
 	      sscanf(buf, "%d%d%d%ln", &TEMP1, &TEMP2, &TEMP3, &i);
-	      WITH->num = TEMP1;
-	      WITH->x1 = TEMP2;
-	      WITH->y1 = TEMP3;
+	      vec->num = TEMP1;
+	      vec->x1 = TEMP2;
+	      vec->y1 = TEMP3;
 	      i++;
 	      if (i <= strlen(buf)) {
-		WITH->kind = 'b';
+		vec->kind = 'b';
 		sscanf(buf + i - 1, "%d%d%ln", &TEMP1, &TEMP2, &TEMP9);
-		WITH->x2 = TEMP1;
-		WITH->y2 = TEMP2;
+		vec->x2 = TEMP1;
+		vec->y2 = TEMP2;
 		i += TEMP9;
 	      }
 	    } else if (!strcmp(wrd, "text")) {
 	      addvector_('t', &V);
-	      WITH = &kind.vector[kind.numvects - 1];
+	      vec = &kind.vector[kind.numvects - 1];
 	      strword(buf, wrd);
-	      WITH->x1 = strtol(wrd, NULL, 0);
+	      vec->x1 = strtol(wrd, NULL, 0);
 	      strword(buf, wrd);
-	      WITH->y1 = strtol(wrd, NULL, 0);
+	      vec->y1 = strtol(wrd, NULL, 0);
 	      strword(buf, wrd);
 	      strlower(wrd, wrd);
 	      if (strlen(wrd) == 2)
-		WITH->torg = ((wrd[0] == 'c') + (wrd[0] == 'l') * 2) * 3 +
+		vec->torg = ((wrd[0] == 'c') + (wrd[0] == 'l') * 2) * 3 +
 				     (wrd[1] == 'c') + (wrd[1] == 'r') * 2;
 	      else
-		WITH->torg = 4;
+		vec->torg = 4;
 	      strword(buf, wrd);
-	      WITH->tsize = P_ibound(1L, strtol(wrd, NULL, 0), 255L);
+	      vec->tsize = P_ibound(1L, strtol(wrd, NULL, 0), 255L);
 	      if (*buf == '"' && strends(buf, "\""))
 		strcpy(buf, strpart(STR4, buf, 2, (int)(strlen(buf) - 1L)));
 	      if (*buf == '\0')
 		kind.numvects--;
 	      else
-		WITH->sp = strdup(buf);
+		vec->sp = strdup(buf);
 	    } else if (!strcmp(wrd, "pinnum")) {
               long tn,tx,ty;
               sscanf(buf, "%ld%ld%ld", &tn, &tx, &ty);
@@ -6202,7 +6202,7 @@ struct LOC_writefile *LINK;
   long st[log_maxpins / 32 + 2];
   char STR2[256];
   short FORLIM;
-  vectorrec *WITH;
+  vectorrec *vec;
   long SET[257];
 
   fprintf(LINK->f, "kind %s\n", k->name);
@@ -6214,10 +6214,10 @@ struct LOC_writefile *LINK;
   curcol = 1;
   FORLIM = k->numvects;
   for (i = 0; i < FORLIM; i++) {
-    WITH = &k->vector[i];
-    if (WITH->col != curcol) {
+    vec = &k->vector[i];
+    if (vec->col != curcol) {
       fprintf(LINK->f, "color ");
-      switch (WITH->col) {
+      switch (vec->col) {
 
       case 1:
 	fprintf(LINK->f, "cyan");
@@ -6248,66 +6248,66 @@ struct LOC_writefile *LINK;
 	break;
       }
       putc('\n', LINK->f);
-      curcol = WITH->col;
+      curcol = vec->col;
     }
-    switch (WITH->kind) {
+    switch (vec->kind) {
 
     case 'v':
       fprintf(LINK->f, "vector %d %d %d %d\n",
-	      WITH->x1, WITH->y1, WITH->x2, WITH->y2);
+	      vec->x1, vec->y1, vec->x2, vec->y2);
       break;
 
     case 'C':
       fprintf(LINK->f, "circle %d %d %d %d\n",
-	      WITH->x1, WITH->y1, WITH->x2, WITH->y2);
+	      vec->x1, vec->y1, vec->x2, vec->y2);
       break;
 
     case 'F':
       fprintf(LINK->f, "fpoly %d %d %d %d %d %d %d %d\n",
-	      WITH->x1, WITH->y1, WITH->x2, WITH->y2,
-	      WITH->x3, WITH->y3, WITH->x4,
-	      WITH->y4);
+	      vec->x1, vec->y1, vec->x2, vec->y2,
+	      vec->x3, vec->y3, vec->x4,
+	      vec->y4);
       break;
 
     case 'e':
       fprintf(LINK->f, "ellipse %d %d %d %d\n",
-	      WITH->x1, WITH->y1, WITH->x2, WITH->y2);
+	      vec->x1, vec->y1, vec->x2, vec->y2);
       break;
 
     case 'E':
       fprintf(LINK->f, "fellipse %d %d %d %d\n",
-	      WITH->x1, WITH->y1, WITH->x2, WITH->y2);
+	      vec->x1, vec->y1, vec->x2, vec->y2);
       break;
 
     case 'r':
       fprintf(LINK->f, "roundbox %d %d %d %d %d\n",
-	      WITH->x1, WITH->y1, WITH->x2, WITH->y2,
-	      WITH->num);
+	      vec->x1, vec->y1, vec->x2, vec->y2,
+	      vec->num);
       break;
 
     case 'c':
       fprintf(LINK->f, "bezier %d %d %d %d %d %d %d %d\n",
-	      WITH->x1, WITH->y1, WITH->x2, WITH->y2,
-	      WITH->x3, WITH->y3, WITH->x4,
-	      WITH->y4);
+	      vec->x1, vec->y1, vec->x2, vec->y2,
+	      vec->x3, vec->y3, vec->x4,
+	      vec->y4);
       break;
 
     case 'p':
       fprintf(LINK->f, "marker %d %d %d\n",
-	      WITH->num, WITH->x1, WITH->y1);
+	      vec->num, vec->x1, vec->y1);
       break;
 
     case 'b':
       fprintf(LINK->f, "marker %d %d %d %d %d\n",
-	      WITH->num, WITH->x1, WITH->y1, WITH->x2,
-	      WITH->y2);
+	      vec->num, vec->x1, vec->y1, vec->x2,
+	      vec->y2);
       break;
 
     case 't':
       fprintf(LINK->f, "text %d %d %s %d \"%s\"\n",
-	      WITH->x1, WITH->y1,
-	      strsub(STR2, "ulucurclcccrlllclr", WITH->torg * 2 + 1,
-		     2), WITH->tsize, WITH->sp);
+	      vec->x1, vec->y1,
+	      strsub(STR2, "ulucurclcccrlllclr", vec->torg * 2 + 1,
+		     2), vec->tsize, vec->sp);
       break;
     }
   }

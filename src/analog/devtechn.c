@@ -83,78 +83,78 @@ Analog_32_action *act;
 static void Reload_Devtechn(act)
 Analog_32_action *act;
 {
-  log_grec *WITH;
+  log_grec *inst;
 
 
-  WITH = act->inst;
+  inst = act->inst;
 
-  strcpy(WITH->attr[N_process - 1].c, AnaGenFab.process);
-  WITH->attr[N_process - 1].blnk = false;
-  WITH->attr[N_process - 1].changed = true;
+  strcpy(inst->attr[N_process - 1].c, AnaGenFab.process);
+  inst->attr[N_process - 1].blnk = false;
+  inst->attr[N_process - 1].changed = true;
 
-  WITH->attr[N_Tox -1].r = AnaNFab.Tox;
-  WITH->attr[N_Tox - 1].blnk = false;
-  WITH->attr[N_Tox - 1].changed = true;
+  inst->attr[N_Tox -1].r = AnaNFab.Tox;
+  inst->attr[N_Tox - 1].blnk = false;
+  inst->attr[N_Tox - 1].changed = true;
 
-  WITH->attr[N_Cox -1].r = AnaNFab.Cox;
-  WITH->attr[N_Cox - 1].blnk = false;
-  WITH->attr[N_Cox - 1].changed = true;
+  inst->attr[N_Cox -1].r = AnaNFab.Cox;
+  inst->attr[N_Cox - 1].blnk = false;
+  inst->attr[N_Cox - 1].changed = true;
 
-  WITH->attr[N_mu0 -1].r = AnaNFab.mu0;
-  WITH->attr[N_mu0 - 1].blnk = false;
-  WITH->attr[N_mu0 - 1].changed = true;
+  inst->attr[N_mu0 -1].r = AnaNFab.mu0;
+  inst->attr[N_mu0 - 1].blnk = false;
+  inst->attr[N_mu0 - 1].changed = true;
 
-  WITH->attr[N_mu -1].r = AnaNFab.mu;
-  WITH->attr[N_mu - 1].blnk = false;
-  WITH->attr[N_mu - 1].changed = true;
+  inst->attr[N_mu -1].r = AnaNFab.mu;
+  inst->attr[N_mu - 1].blnk = false;
+  inst->attr[N_mu - 1].changed = true;
 
-  WITH->attr[N_Na -1].r = AnaNFab.Na;
-  WITH->attr[N_Na - 1].blnk = false;
-  WITH->attr[N_Na - 1].changed = true;
+  inst->attr[N_Na -1].r = AnaNFab.Na;
+  inst->attr[N_Na - 1].blnk = false;
+  inst->attr[N_Na - 1].changed = true;
 
-  WITH->attr[N_del_NaS -1].r = AnaNFab.del_NaS;
-  WITH->attr[N_del_NaS - 1].blnk = false;
-  WITH->attr[N_del_NaS - 1].changed = true;
+  inst->attr[N_del_NaS -1].r = AnaNFab.del_NaS;
+  inst->attr[N_del_NaS - 1].blnk = false;
+  inst->attr[N_del_NaS - 1].changed = true;
 
-  WITH->attr[N_psi -1].r = AnaNFab.psi;
-  WITH->attr[N_psi - 1].blnk = false;
-  WITH->attr[N_psi - 1].changed = true;
+  inst->attr[N_psi -1].r = AnaNFab.psi;
+  inst->attr[N_psi - 1].blnk = false;
+  inst->attr[N_psi - 1].changed = true;
 
-  WITH->attr[N_lambda - 1].r = AnaGenFab.lambda;
-  WITH->attr[N_lambda - 1].blnk = false;
-  WITH->attr[N_lambda - 1].changed = true;
+  inst->attr[N_lambda - 1].r = AnaGenFab.lambda;
+  inst->attr[N_lambda - 1].blnk = false;
+  inst->attr[N_lambda - 1].changed = true;
 
-  WITH->attr[N_Early_s -1].r = AnaNFab.Early_s;
-  WITH->attr[N_Early_s - 1].blnk = false;
-  WITH->attr[N_Early_s - 1].changed = true;
+  inst->attr[N_Early_s -1].r = AnaNFab.Early_s;
+  inst->attr[N_Early_s - 1].blnk = false;
+  inst->attr[N_Early_s - 1].changed = true;
 
-  WITH->attr[N_L_0 -1].r = AnaNFab.L_0;
-  WITH->attr[N_L_0 - 1].blnk = false;
-  WITH->attr[N_L_0 - 1].changed = true;
+  inst->attr[N_L_0 -1].r = AnaNFab.L_0;
+  inst->attr[N_L_0 - 1].blnk = false;
+  inst->attr[N_L_0 - 1].changed = true;
 
-  WITH->attr[N_deltaW -1].r = AnaNFab.deltaW;
-  WITH->attr[N_deltaW - 1].blnk = false;
-  WITH->attr[N_deltaW - 1].changed = true;
+  inst->attr[N_deltaW -1].r = AnaNFab.deltaW;
+  inst->attr[N_deltaW - 1].blnk = false;
+  inst->attr[N_deltaW - 1].changed = true;
 
-  WITH->attr[N_deltaL -1].r = AnaNFab.deltaL;
-  WITH->attr[N_deltaL - 1].blnk = false;
-  WITH->attr[N_deltaL - 1].changed = true;
+  inst->attr[N_deltaL -1].r = AnaNFab.deltaL;
+  inst->attr[N_deltaL - 1].blnk = false;
+  inst->attr[N_deltaL - 1].changed = true;
 
-  WITH->attr[N_aCactive -1].r = AnaNFab.aCactive;
-  WITH->attr[N_aCactive - 1].blnk = false;
-  WITH->attr[N_aCactive - 1].changed = true;
+  inst->attr[N_aCactive -1].r = AnaNFab.aCactive;
+  inst->attr[N_aCactive - 1].blnk = false;
+  inst->attr[N_aCactive - 1].changed = true;
 
-  WITH->attr[N_linCgs -1].r = AnaNFab.linCgs;
-  WITH->attr[N_linCgs - 1].blnk = false;
-  WITH->attr[N_linCgs - 1].changed = true;
+  inst->attr[N_linCgs -1].r = AnaNFab.linCgs;
+  inst->attr[N_linCgs - 1].blnk = false;
+  inst->attr[N_linCgs - 1].changed = true;
 
-  WITH->attr[N_aCgw -1].r = AnaNFab.aCgw;
-  WITH->attr[N_aCgw - 1].blnk = false;
-  WITH->attr[N_aCgw - 1].changed = true;
+  inst->attr[N_aCgw -1].r = AnaNFab.aCgw;
+  inst->attr[N_aCgw - 1].blnk = false;
+  inst->attr[N_aCgw - 1].changed = true;
 
-  WITH->attr[N_aCwell - 1].r = AnaNFab.aCwell;
-  WITH->attr[N_aCwell - 1].blnk = false;
-  WITH->attr[N_aCwell - 1].changed = true;
+  inst->attr[N_aCwell - 1].r = AnaNFab.aCwell;
+  inst->attr[N_aCwell - 1].blnk = false;
+  inst->attr[N_aCwell - 1].changed = true;
 
 
 }
@@ -163,9 +163,9 @@ static void Attr_Devtechn(act)
 Analog_32_action *act;
 {
   long Attrnum;
-  log_grec *WITH;
+  log_grec *inst;
 
-  WITH = act->inst;
+  inst = act->inst;
   Attrnum = act->pin;
   act->ok = true;
 
@@ -177,70 +177,70 @@ Analog_32_action *act;
     break;
 
   case N_Tox:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.Tox ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.Tox ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.Tox ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.Tox ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.Tox = WITH->attr[Attrnum - 1].r;
+	AnaNFab.Tox = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_mu0:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.mu0 ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.mu0 ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.mu0 ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.mu0 ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.mu0 = WITH->attr[Attrnum - 1].r;
+	AnaNFab.mu0 = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_Na:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.Na ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.Na ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.Na ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.Na ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.Na = WITH->attr[Attrnum - 1].r;
+	AnaNFab.Na = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_del_NaS:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.del_NaS ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.del_NaS ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.del_NaS ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.del_NaS ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.del_NaS = WITH->attr[Attrnum - 1].r;
+	AnaNFab.del_NaS = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_psi:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.psi ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.psi ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.psi ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.psi ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.psi = WITH->attr[Attrnum - 1].r;
+	AnaNFab.psi = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
@@ -248,138 +248,138 @@ Analog_32_action *act;
 
 
   case N_lambda:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxGenFab.lambda ||
-	WITH->attr[Attrnum - 1].r < AnaMinGenFab.lambda ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxGenFab.lambda ||
+	inst->attr[Attrnum - 1].r < AnaMinGenFab.lambda ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaGenFab.lambda = WITH->attr[Attrnum - 1].r;
+	AnaGenFab.lambda = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_process:
-    if (WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	strcpy(AnaGenFab.process, WITH->attr[N_process - 1].c);
+	strcpy(AnaGenFab.process, inst->attr[N_process - 1].c);
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_Early_s:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.Early_s ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.Early_s ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.Early_s ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.Early_s ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.Early_s = WITH->attr[Attrnum - 1].r;
+	AnaNFab.Early_s = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_L_0:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.L_0 ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.L_0 ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.L_0 ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.L_0 ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.L_0 = WITH->attr[Attrnum - 1].r;
+	AnaNFab.L_0 = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_deltaW:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.deltaW ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.deltaW ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.deltaW ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.deltaW ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.deltaW = WITH->attr[Attrnum - 1].r;
+	AnaNFab.deltaW = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_deltaL:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.deltaL ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.deltaL ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.deltaL ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.deltaL ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.deltaL = WITH->attr[Attrnum - 1].r;
+	AnaNFab.deltaL = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_aCactive:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.aCactive ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.aCactive ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.aCactive ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.aCactive ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.aCactive = WITH->attr[Attrnum - 1].r;
+	AnaNFab.aCactive = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_linCgs:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.linCgs ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.linCgs ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.linCgs ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.linCgs ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.linCgs = WITH->attr[Attrnum - 1].r;
+	AnaNFab.linCgs = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_aCgw:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.aCgw ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.aCgw ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.aCgw ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.aCgw ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.aCgw = WITH->attr[Attrnum - 1].r;
+	AnaNFab.aCgw = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
     break;
 
   case N_aCwell:
-    if (WITH->attr[Attrnum - 1].r > AnaMaxNFab.aCwell ||
-	WITH->attr[Attrnum - 1].r < AnaMinNFab.aCwell ||
-	WITH->attr[Attrnum - 1].blnk)
+    if (inst->attr[Attrnum - 1].r > AnaMaxNFab.aCwell ||
+	inst->attr[Attrnum - 1].r < AnaMinNFab.aCwell ||
+	inst->attr[Attrnum - 1].blnk)
       act->ok = false;
     else
       {
 	AnaChangedP = true;
-	AnaNFab.aCwell = WITH->attr[Attrnum - 1].r;
+	AnaNFab.aCwell = inst->attr[Attrnum - 1].r;
 	AnaParamUpdate();
 	Reload_Devtechn(act);
       }
@@ -393,40 +393,40 @@ static void Openconfig_Devtechn(act)
 Analog_32_action *act;
 {
   long Index;
-  log_grec *WITH;
+  log_grec *inst;
 
   if (!act->ok)
     return;
-  WITH = act->inst;
+  inst = act->inst;
   Reload_Devtechn(act);
 }
 
 static void Readgate_Devtechn(act)
 Analog_32_action *act;
 {
-  log_grec *WITH;
+  log_grec *inst;
   char STR1[256];
 
-  WITH = act->inst;
-  if (AnaOldmodel && !WITH->attr[0].blnk) {
+  inst = act->inst;
+  if (AnaOldmodel && !inst->attr[0].blnk) {
     AnaChangedP = true;
-    AnaNFab.Tox = WITH->attr[N_Tox -1].r;
-    AnaNFab.Cox = WITH->attr[N_Cox -1].r;
-    AnaNFab.mu0 = WITH->attr[N_mu0 -1].r;
-    AnaNFab.mu = WITH->attr[N_mu -1].r;
-    AnaNFab.Na = WITH->attr[N_Na -1].r;
-    AnaNFab.del_NaS = WITH->attr[N_del_NaS -1].r;
-    AnaNFab.psi = WITH->attr[N_psi -1].r;
-    AnaGenFab.lambda = WITH->attr[N_lambda -1].r;
-    strcpy(AnaGenFab.process, WITH->attr[N_process - 1].c);
-    AnaNFab.Early_s = WITH->attr[N_Early_s -1].r;
-    AnaNFab.L_0 = WITH->attr[N_L_0 -1].r;
-    AnaNFab.deltaW = WITH->attr[N_deltaW -1].r;
-    AnaNFab.deltaL = WITH->attr[N_deltaL -1].r;
-    AnaNFab.aCactive = WITH->attr[N_aCactive -1].r;
-    AnaNFab.linCgs = WITH->attr[N_linCgs -1].r;
-    AnaNFab.aCgw = WITH->attr[N_aCgw -1].r;
-    AnaNFab.aCwell = WITH->attr[N_aCwell - 1].r;
+    AnaNFab.Tox = inst->attr[N_Tox -1].r;
+    AnaNFab.Cox = inst->attr[N_Cox -1].r;
+    AnaNFab.mu0 = inst->attr[N_mu0 -1].r;
+    AnaNFab.mu = inst->attr[N_mu -1].r;
+    AnaNFab.Na = inst->attr[N_Na -1].r;
+    AnaNFab.del_NaS = inst->attr[N_del_NaS -1].r;
+    AnaNFab.psi = inst->attr[N_psi -1].r;
+    AnaGenFab.lambda = inst->attr[N_lambda -1].r;
+    strcpy(AnaGenFab.process, inst->attr[N_process - 1].c);
+    AnaNFab.Early_s = inst->attr[N_Early_s -1].r;
+    AnaNFab.L_0 = inst->attr[N_L_0 -1].r;
+    AnaNFab.deltaW = inst->attr[N_deltaW -1].r;
+    AnaNFab.deltaL = inst->attr[N_deltaL -1].r;
+    AnaNFab.aCactive = inst->attr[N_aCactive -1].r;
+    AnaNFab.linCgs = inst->attr[N_linCgs -1].r;
+    AnaNFab.aCgw = inst->attr[N_aCgw -1].r;
+    AnaNFab.aCwell = inst->attr[N_aCwell - 1].r;
     AnaParamUpdate();
   }
 }

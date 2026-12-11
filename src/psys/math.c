@@ -2541,18 +2541,18 @@ void * s;
 {
   long i;
   double v;
-  rstaterec *WITH;
+  rstaterec *rstate;
 
-  WITH = (rstaterec *)s;
-  i = WITH->shuf[WITH->index];
-  P_random(&WITH->seed);
-  WITH->shuf[WITH->index] = WITH->seed;
-  WITH->index = i / 1024 * rshufsize / 2097152L;
+  rstate = (rstaterec *)s;
+  i = rstate->shuf[rstate->index];
+  P_random(&rstate->seed);
+  rstate->shuf[rstate->index] = rstate->seed;
+  rstate->index = i / 1024 * rshufsize / 2097152L;
   v = i / 2147483648.0;
-  i = WITH->shuf[WITH->index];
-  P_random(&WITH->seed);
-  WITH->shuf[WITH->index] = WITH->seed;
-  WITH->index = i / 1024 * rshufsize / 2097152L;
+  i = rstate->shuf[rstate->index];
+  P_random(&rstate->seed);
+  rstate->shuf[rstate->index] = rstate->seed;
+  rstate->index = i / 1024 * rshufsize / 2097152L;
   return ((v + i) / 2147483648.0);
 }
 
@@ -2573,7 +2573,7 @@ void * s;
 long min, max;
 {
   long i, diff;
-  rstaterec *WITH;
+  rstaterec *rstate;
 
   if (max <= min)
     return min;
@@ -2582,11 +2582,11 @@ long min, max;
     if (diff <= 0 || diff > 32767)
       return ((long)ma_rrandom(s, (double)min, (double)max));
     else {
-      WITH = (rstaterec *)s;
-      i = WITH->shuf[WITH->index];
-      P_random(&WITH->seed);
-      WITH->shuf[WITH->index] = WITH->seed;
-      WITH->index = i / 1024 * rshufsize / 2097152L;
+      rstate = (rstaterec *)s;
+      i = rstate->shuf[rstate->index];
+      P_random(&rstate->seed);
+      rstate->shuf[rstate->index] = rstate->seed;
+      rstate->index = i / 1024 * rshufsize / 2097152L;
       return (i / 32768L * diff / 65536L + min);
     }
   }
@@ -2598,12 +2598,12 @@ void * s;
 double mean, sdev;
 {
   double ma_Result, v1, v2, r, fac;
-  rstaterec *WITH;
+  rstaterec *rstate;
 
-  WITH = (rstaterec *)s;
-  if (WITH->n_seed == WITH->seed) {
-    WITH->n_seed = 0;
-    return (WITH->n_next * sdev + mean);
+  rstate = (rstaterec *)s;
+  if (rstate->n_seed == rstate->seed) {
+    rstate->n_seed = 0;
+    return (rstate->n_next * sdev + mean);
   }
   do {
     v1 = 2 * ma_urandom(s) - 1;
@@ -2612,8 +2612,8 @@ double mean, sdev;
   } while (r >= 1);
   fac = sqrt(-2 * log(r) / r);
   ma_Result = v1 * fac * sdev + mean;
-  WITH->n_next = v2 * fac;   /*algorithm generates two values*/
-  WITH->n_seed = WITH->seed;   /*so we return one and save the*/
+  rstate->n_next = v2 * fac;   /*algorithm generates two values*/
+  rstate->n_seed = rstate->seed;   /*so we return one and save the*/
   return ma_Result;
 
   /*other for next time*/

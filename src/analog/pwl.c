@@ -257,19 +257,19 @@ Analog_32_action *act;
   double VPin2;
   PWLConst *PWLVar;
   Anainstlist *A_Gate;
-  log_grec *WITH;
-  AnaMatRec *WITH2;
+  log_grec *inst;
+  AnaMatRec *mat;
 
   double	deltaV;
   int		j;
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   PWLVar = (PWLConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
   Pin1 = Pin1Ptr->nodenum;
   VPin1 = Pin1Ptr->last;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
   Pin2 = Pin2Ptr->nodenum;
   VPin2 = Pin2Ptr->last;
 
@@ -292,24 +292,24 @@ Analog_32_action *act;
   dI2dV1 = -dI1dV1;
   dI2dV2 = dI1dV1;
 
-  WITH2 = AnaSystem;
+  mat = AnaSystem;
   if (Pin1 != 0)
   {
-    WITH2->Mat[Pin1][AnaSysCol] += MinI1;
-    WITH2->Mat[Pin1][Pin1] += dI1dV1;
-    WITH2->Mat[Pin1][Pin2] += dI1dV2;
-    WITH2->MatNZ[Pin1][AnaSysCol] = true;
-    WITH2->MatNZ[Pin1][Pin1] = true;
-    WITH2->MatNZ[Pin1][Pin1] = true;
+    mat->Mat[Pin1][AnaSysCol] += MinI1;
+    mat->Mat[Pin1][Pin1] += dI1dV1;
+    mat->Mat[Pin1][Pin2] += dI1dV2;
+    mat->MatNZ[Pin1][AnaSysCol] = true;
+    mat->MatNZ[Pin1][Pin1] = true;
+    mat->MatNZ[Pin1][Pin1] = true;
   }
   if (Pin2 != 0)
   {
-    WITH2->Mat[Pin2][AnaSysCol] += MinI2;
-    WITH2->Mat[Pin2][Pin1] += dI2dV1;
-    WITH2->Mat[Pin2][Pin2] += dI2dV2;
-    WITH2->MatNZ[Pin2][AnaSysCol] = true;
-    WITH2->MatNZ[Pin2][Pin1] = true;
-    WITH2->MatNZ[Pin2][Pin2] = true;
+    mat->Mat[Pin2][AnaSysCol] += MinI2;
+    mat->Mat[Pin2][Pin1] += dI2dV1;
+    mat->Mat[Pin2][Pin2] += dI2dV2;
+    mat->MatNZ[Pin2][AnaSysCol] = true;
+    mat->MatNZ[Pin2][Pin1] = true;
+    mat->MatNZ[Pin2][Pin2] = true;
   }
   AnaCapex(act->inst);   /*Does execution of node capacitors*/
 }  /*Ex_PWL*/
@@ -329,24 +329,24 @@ Analog_32_action *act;
   double VPin2, VMem2;
   PWLConst *PWLVar;
   Anainstlist *A_Gate;
-  log_grec *WITH;
+  log_grec *gate;
 
   double        deltaV, MinI1, dI1dV1;
   int		j;
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  gate = act->inst;
+  A_Gate = (Anainstlist *)gate->info;
   PWLVar = (PWLConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
   VPin1 = Pin1Ptr->now;
   VMem1 = A_Gate->Pininfo[0].Vmem;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Pin2Ptr = (AnaExt_rec *)gate->pin[1]->info;
   VPin2 = Pin2Ptr->now;
   VMem2 = A_Gate->Pininfo[1].Vmem;
   switch (act->pin) {
 
   case 1:
-    WITH = act->inst;
+    gate = act->inst;
     deltaV = VPin1 - VPin2;
     if (PWLVar->badFile)
     {
@@ -363,7 +363,7 @@ Analog_32_action *act;
     break;
 
   case 2:
-    WITH = act->inst;
+    gate = act->inst;
     deltaV = VPin2 - VPin1;
     if (PWLVar->badFile)
     {
@@ -565,7 +565,7 @@ ICPWL *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICPWL *WITH;
+  ICPWL *ic;
   char *STR1;
 
   FILE		*datafile;
@@ -573,7 +573,7 @@ ICPWL *NewIC;
 
 /* Read in defaults from models.cnf */
 
-  WITH = NewIC;
+  ic = NewIC;
   do {
     AnaGetcommand("PWL", Arg, &Found);
     if (Found)
@@ -584,28 +584,28 @@ ICPWL *NewIC;
       {
 	TRY(try1);
 	  if (!strcmp (Arg, D_NoDataFile))
-	    strcpy (WITH->ICDataFile, D_NoDataFile);
+	    strcpy (ic->ICDataFile, D_NoDataFile);
 	  else
 	  {
 	    datafile = fopen (Arg, "r");
             if (datafile && CheckPWLFile (datafile))
 	    {
-	      strcpy (WITH->ICDataFile, Arg);
+	      strcpy (ic->ICDataFile, Arg);
             }
 	    if (datafile) fclose (datafile);
 	  }
 	RECOVER(try1);
-	  strcpy (WITH->ICDataFile, D_NoDataFile);
+	  strcpy (ic->ICDataFile, D_NoDataFile);
 	ENDTRY(try1);
       }
 
       if (!strcmp(Keyword, "RADIUS"))
       {
         TRY(try1);
-	  WITH->ICRadius = strtod(Arg, &STR1);
+	  ic->ICRadius = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  WITH->ICRadius = D_Radius;
+	  ic->ICRadius = D_Radius;
 	ENDTRY(try1);
       }
     }
@@ -710,7 +710,7 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaCell_rec *Cellptr;
   ICPWL *ICptr;
-  log_grec *WITH;
+  log_grec *inst;
 
   double	x[MAX_PWL], y[MAX_PWL];
   int		n, i;
@@ -734,15 +734,15 @@ Analog_32_action *act;
   A_Gate = (Anainstlist *)act->inst->info;
   A_Gate->InstVar = (void *)PWLVar;
   AnaCapInit(act->inst);
-  WITH = act->inst;
+  inst = act->inst;
 
-  strcpy (WITH->attr[N_DataFile - 1].c, ICptr->ICDataFile);
-  WITH->attr[N_Radius - 1].r = ICptr->ICRadius;
+  strcpy (inst->attr[N_DataFile - 1].c, ICptr->ICDataFile);
+  inst->attr[N_Radius - 1].r = ICptr->ICRadius;
 
   for (Index = 0; Index <= Cstart - 2; Index++)
   {
-    WITH->attr[Index].blnk = false;
-    WITH->attr[Index].changed = true;
+    inst->attr[Index].blnk = false;
+    inst->attr[Index].changed = true;
   }
 }
 
@@ -780,15 +780,15 @@ Analog_32_action *act;
 {
   PWLConst *PWLVar;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
 
   AnaCapattrread((long)Cstart, act->inst);   /*Read capacitors*/
   A_Gate = (Anainstlist *)act->inst->info;
   PWLVar = (PWLConst *)A_Gate->InstVar;
-  WITH1 = act->inst;
+  inst = act->inst;
 
-  LoadPWLVar (PWLVar, WITH1->attr[N_DataFile - 1].c,
-                      WITH1->attr[N_Radius - 1].r);
+  LoadPWLVar (PWLVar, inst->attr[N_DataFile - 1].c,
+                      inst->attr[N_Radius - 1].r);
 }
 
 
@@ -799,17 +799,17 @@ Analog_32_action *act;
   AnaExt_rec *Node1Ptr, *Node2Ptr;
   double Node1, Node2, Pin1, Pin2, d;
   char Name1[256], Name2[256];
-  log_grec *WITH;
+  log_grec *inst;
   char STR1[22];
   char STR2[256];
   char STR3[256];
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   Pin1 = A_Gate->Pininfo[0].Vmem;
   Pin2 = A_Gate->Pininfo[1].Vmem;
-  Node1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
-  Node2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Node1Ptr = (AnaExt_rec *)inst->pin[0]->info;
+  Node2Ptr = (AnaExt_rec *)inst->pin[1]->info;
   Node1 = Node1Ptr->ltimestep;
   Node2 = Node2Ptr->ltimestep;
   if (Node1 != Pin1 || Node2 != Pin2 || Node1 == AnaNotyet || Node2 == AnaNotyet) {
@@ -872,13 +872,13 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaExt_rec *Pin1Ptr, *Pin2Ptr;
   double VPin1, VPin2, deltaV;
-  log_grec *WITH1;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   PWLVar = (PWLConst *)A_Gate->InstVar;
-  WITH1 = act->inst;
-  Pin1Ptr = (AnaExt_rec *)WITH1->pin[0]->info;
-  Pin2Ptr = (AnaExt_rec *)WITH1->pin[1]->info;
+  inst = act->inst;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
+  Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
   VPin1 = Pin1Ptr->last;
   VPin2 = Pin2Ptr->last;
   deltaV = VPin1 - VPin2;
@@ -910,11 +910,11 @@ Analog_32_action *act;
 {
   PWLConst *PWLVar;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   PWLVar = (PWLConst *)A_Gate->InstVar;
-  WITH1 = act->inst;
+  inst = act->inst;
   if (AnaLogglobals->showpage == act->page) {
     if (PWLVar->OldLimit != PWLVar->Limit)
       Limitfill(act->inst, PWLVar->Limit, false);

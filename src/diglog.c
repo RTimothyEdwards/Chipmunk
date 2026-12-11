@@ -1271,7 +1271,7 @@ static void addrabbit()
 {
   short i, j, rx, ry;
   boolean nogood;
-  rablistrec *WITH;
+  rablistrec *rab;
 
   clipoff();
   j = -1;
@@ -1289,10 +1289,10 @@ static void addrabbit()
     ry = P_rand(&gg.rndseed, baseline - 40L) + down - baseline + 30;
     nogood = false;
     for (i = 0; i < rabtabsize; i++) {
-      WITH = &rabtable[i];
-      if (WITH->next == 1) {
-	if (WITH->x + 24 >= rx && WITH->x <= rx + 24 && WITH->y + 26 >= ry &&
-	    WITH->y <= ry + 26)
+      rab = &rabtable[i];
+      if (rab->next == 1) {
+	if (rab->x + 24 >= rx && rab->x <= rx + 24 && rab->y + 26 >= ry &&
+	    rab->y <= ry + 26)
 	  nogood = true;
       }
     }
@@ -1936,22 +1936,22 @@ short x, y;
 {
   short xx1, xx2, yy1, yy2, z;
   short loc_x1, loc_x2;
-  log_krec *WITH;
+  log_krec *krec;
 
   x = (x - g->x) * log_scale0;
   y = (y - g->y) * log_scale0;
-  WITH = g->kind;
-  loc_x1 = WITH->x1;
-  loc_x2 = WITH->x2;
+  krec = g->kind;
+  loc_x1 = krec->x1;
+  loc_x2 = krec->x2;
 
   /* Modify x1 position for length of text on TO/FROM-type gates */
 
-  if (WITH->flag.named && g->sig > 0) {
+  if (krec->flag.named && g->sig > 0) {
      char STR1[256];
      short xwid = m_strwidth(NULL, strrtrim(strcpy(STR1,
 	    gg.signaltab[g->sig - 1].name))) - NAMEGAP;
 
-     if (WITH->flag.nright) {
+     if (krec->flag.nright) {
 	if (xwid > loc_x2) loc_x2 = xwid;
      }
      else {
@@ -1960,14 +1960,14 @@ short x, y;
   }
 
   if (g->rot == 0)
-    return (loc_x1 <= x && x <= loc_x2 && WITH->y1 <= y && y <= WITH->y2);
+    return (loc_x1 <= x && x <= loc_x2 && krec->y1 <= y && y <= krec->y2);
   else {
     z = g->rot;
-    xx1 = loc_x1 * log_rotxx[z] + WITH->y1 * log_rotyx[z];
-    xx2 = loc_x2 * log_rotxx[z] + WITH->y2 * log_rotyx[z];
+    xx1 = loc_x1 * log_rotxx[z] + krec->y1 * log_rotyx[z];
+    xx2 = loc_x2 * log_rotxx[z] + krec->y2 * log_rotyx[z];
     sortshints(&xx1, &xx2);
-    yy1 = loc_x1 * log_rotxy[z] + WITH->y1 * log_rotyy[z];
-    yy2 = loc_x2 * log_rotxy[z] + WITH->y2 * log_rotyy[z];
+    yy1 = loc_x1 * log_rotxy[z] + krec->y1 * log_rotyy[z];
+    yy2 = loc_x2 * log_rotxy[z] + krec->y2 * log_rotyy[z];
     sortshints(&yy1, &yy2);
     return (xx1 <= x && x <= xx2 && yy1 <= y && y <= yy2);
   }
@@ -2129,7 +2129,7 @@ log_kattrrec **attr;
   na_strlist *l1, *l2, *l3, *attrnames;
   char buf[256];
   boolean haveprec;
-  log_kattrrec *WITH;
+  log_kattrrec *kattr;
   char STR1[256];
   char STR2[256];
   short FORLIM;
@@ -2154,9 +2154,9 @@ log_kattrrec **attr;
   while (l1 != NULL) {
     j1 = strposc(l1->s, ':', 1L);
     if (j1 != 0 && j1 != strpos2(l1->s, "::", 1)) {
-      WITH = &(*attr)[j - 1];
-      WITH->vr = 0;
-      WITH->vra = 0;
+      kattr = &(*attr)[j - 1];
+      kattr->vr = 0;
+      kattr->vra = 0;
       strcpy(STR1, strltrim(l1->s));
       strcpy(l1->s, STR1);
       while (*l1->s == '[') {
@@ -2174,14 +2174,14 @@ log_kattrrec **attr;
 	sprintf(buf, "%.*s", j2 - 1, l1->s);
 	strrtrim(buf);
 	j3 = 1;
-	while (j3 < j && WITH->vra == 0) {
+	while (j3 < j && kattr->vra == 0) {
 	  if ((*attr)[j3 - 1].dtype == 'V') {
 	    l2 = (*attr)[j3 - 1].v;
 	    while (l2 != NULL && strcicmp(l2->s, buf) != 0)
 	      l2 = l2->next;
 	    if (l2 != NULL) {
-	      WITH->vr = (long)l2->value;
-	      WITH->vra = j3;
+	      kattr->vr = (long)l2->value;
+	      kattr->vra = j3;
 	    }
 	  }
 	  j3++;
@@ -2192,10 +2192,10 @@ log_kattrrec **attr;
 	strcpy(STR1, strltrim(l1->s));
 	strcpy(l1->s, STR1);
       }
-      WITH->prec = 0;
+      kattr->prec = 0;
       haveprec = false;
       while (isdigit(l1->s[0])) {
-	WITH->prec = WITH->prec * 10 + l1->s[0] - 48;
+	kattr->prec = kattr->prec * 10 + l1->s[0] - 48;
 	haveprec = true;
 	strcpy(l1->s, l1->s + 1);
       }
@@ -2203,23 +2203,23 @@ log_kattrrec **attr;
 	strcpy(STR1, strltrim(l1->s));
 	strcpy(l1->s, STR1);
       }
-      WITH->opt = false;
+      kattr->opt = false;
       do {
-	WITH->dtype = toupper(l1->s[0]);
+	kattr->dtype = toupper(l1->s[0]);
 	if (l1->s[0] != ':') {
 	  do {
 	    strcpy(l1->s, l1->s + 1);
 	  } while (l1->s[0] == ' ');
 	}
-	if (WITH->dtype == 'O')
-	  WITH->opt = true;
-      } while (WITH->dtype == 'O');
-      if (WITH->dtype == 'F' || WITH->dtype == 'U' || WITH->dtype == 'R') {
-	*WITH->u = '\0';
-	if (WITH->dtype == 'F' || WITH->dtype == 'U') {
+	if (kattr->dtype == 'O')
+	  kattr->opt = true;
+      } while (kattr->dtype == 'O');
+      if (kattr->dtype == 'F' || kattr->dtype == 'U' || kattr->dtype == 'R') {
+	*kattr->u = '\0';
+	if (kattr->dtype == 'F' || kattr->dtype == 'U') {
 	  while (l1->s[0] != ',' && l1->s[0] != ':') {
-	    if (l1->s[0] != ' ' && strlen(WITH->u) < 3)
-	      sprintf(WITH->u + strlen(WITH->u), "%c", l1->s[0]);
+	    if (l1->s[0] != ' ' && strlen(kattr->u) < 3)
+	      sprintf(kattr->u + strlen(kattr->u), "%c", l1->s[0]);
 	    strcpy(l1->s, l1->s + 1);
 	  }
 	  if (l1->s[0] == ',')
@@ -2232,86 +2232,86 @@ log_kattrrec **attr;
 	  sprintf(buf + strlen(buf), "%c", l1->s[0]);
 	  strcpy(l1->s, l1->s + 1);
 	}
-	WITH->r = 0.0;
-	WITH->blnk = true;
+	kattr->r = 0.0;
+	kattr->blnk = true;
 	if (*buf != '\0') {
-	  readreal(buf, &WITH->r);
-	  WITH->blnk = false;
+	  readreal(buf, &kattr->r);
+	  kattr->blnk = false;
 	}
 	if (!haveprec)
-	  WITH->prec = 0;
-      } else if (WITH->dtype == 'I') {
-	WITH->i1 = 0;
-	WITH->blnk = true;
+	  kattr->prec = 0;
+      } else if (kattr->dtype == 'I') {
+	kattr->i1 = 0;
+	kattr->blnk = true;
 	while (isdigit(l1->s[0])) {
-	  WITH->i1 = WITH->i1 * 10 + l1->s[0] - 48;
+	  kattr->i1 = kattr->i1 * 10 + l1->s[0] - 48;
 	  strcpy(l1->s, l1->s + 1);
-	  WITH->blnk = false;
+	  kattr->blnk = false;
 	}
 	if (!haveprec)
-	  WITH->prec = 1;
-      } else if (WITH->dtype == 'H') {
-	WITH->i1 = 0;
+	  kattr->prec = 1;
+      } else if (kattr->dtype == 'H') {
+	kattr->i1 = 0;
 	j1 = 0;
-	WITH->blnk = true;
+	kattr->blnk = true;
 	while (l1->s[0] >= 'a' && l1->s[0] <= 'f' ||
 	       l1->s[0] >= 'A' && l1->s[0] <= 'F' || isdigit(l1->s[0])) {
-	  WITH->i1 = WITH->i1 * 10 + l1->s[0] - 48;
+	  kattr->i1 = kattr->i1 * 10 + l1->s[0] - 48;
 	  if (l1->s[0] >= 'A')
-	    WITH->i1 -= 7;
+	    kattr->i1 -= 7;
 	  if (l1->s[0] >= 'a')
-	    WITH->i1 -= 32;
+	    kattr->i1 -= 32;
 	  strcpy(l1->s, l1->s + 1);
 	  j1++;
-	  WITH->blnk = false;
+	  kattr->blnk = false;
 	}
 	if (!haveprec) {
 	  if (j1 != 0)
-	    WITH->prec = j1;
+	    kattr->prec = j1;
 	  else
-	    WITH->prec = 1;
+	    kattr->prec = 1;
 	}
-      } else if (WITH->dtype == 'C') {
+      } else if (kattr->dtype == 'C') {
 	j1 = strposc(l1->s, ':', 1L);
 	sprintf(buf, "%.*s", j1 - 1, l1->s);
 	strrtrim(buf);
 	strcpy(l1->s, l1->s + j1 - 1);
 	if (!haveprec)
-	  WITH->prec = 255;
-	if (strlen(buf) > WITH->prec) {
-	  buf[WITH->prec] = '\0';
+	  kattr->prec = 255;
+	if (strlen(buf) > kattr->prec) {
+	  buf[kattr->prec] = '\0';
 /* p2c: log.text, line 2200:
  * Note: Modification of string length may translate incorrectly [146] */
 	}
-	WITH->c = (char *)Malloc(WITH->prec + 1L);
-	strcpy(WITH->c, buf);
-	WITH->blnk = (*buf == '\0');
-      } else if (WITH->dtype == 'A') {
+	kattr->c = (char *)Malloc(kattr->prec + 1L);
+	strcpy(kattr->c, buf);
+	kattr->blnk = (*buf == '\0');
+      } else if (kattr->dtype == 'A') {
 	j1 = strposc(l1->s, ':', 1L);
 	sprintf(buf, "%.*s", j1 - 1, l1->s);
 	strrtrim(buf);
 	strcpy(l1->s, l1->s + j1 - 1);
-	WITH->prec = 255;
-	WITH->sp = strdup(buf);
-	WITH->blnk = (*buf == '\0');
-      } else if (WITH->dtype == 'B') {
-	WITH->blnk = false;
+	kattr->prec = 255;
+	kattr->sp = strdup(buf);
+	kattr->blnk = (*buf == '\0');
+      } else if (kattr->dtype == 'B') {
+	kattr->blnk = false;
 	if (l1->s[0] == 'y' || l1->s[0] == 'Y' || l1->s[0] == 't' ||
 	    l1->s[0] == 'T')
-	  WITH->b = true;
+	  kattr->b = true;
 	else if (l1->s[0] == 'n' || l1->s[0] == 'N' || l1->s[0] == 'f' ||
 		 l1->s[0] == 'F')
-	  WITH->b = false;
+	  kattr->b = false;
 	else
-	  WITH->blnk = true;
+	  kattr->blnk = true;
 	if (l1->s[0] == 'x' || l1->s[0] == 'X' || l1->s[0] == 'f' ||
 	    l1->s[0] == 'F' || l1->s[0] == 't' || l1->s[0] == 'T')
-	  WITH->prec = 2;
+	  kattr->prec = 2;
 	else
-	  WITH->prec = 1;
-      } else if (WITH->dtype == 'V') {
+	  kattr->prec = 1;
+      } else if (kattr->dtype == 'V') {
 	strlist_init(&l2);
-	WITH->nv = 0;
+	kattr->nv = 0;
 	do {
 	  *buf = '\0';
 	  while (l1->s[0] != ',' && l1->s[0] != ':') {
@@ -2322,31 +2322,31 @@ log_kattrrec **attr;
 	    strcpy(l1->s, l1->s + 1);
 	  l3 = strlist_append(&l2,
 	      strcpy(STR1, strltrim(strrtrim(strcpy(STR2, buf)))));
-	  l3->value = (na_long)((long)WITH->nv);
-	  WITH->nv++;
+	  l3->value = (na_long)((long)kattr->nv);
+	  kattr->nv++;
 	  strcpy(STR1, strltrim(l1->s));
 	  strcpy(l1->s, STR1);
 	} while (l1->s[0] != ':');
-	WITH->v = l2;
-	WITH->blnk = false;
+	kattr->v = l2;
+	kattr->blnk = false;
 	if (haveprec)
-	  WITH->dv = WITH->prec;
+	  kattr->dv = kattr->prec;
 	else
-	  WITH->dv = 0;
-	WITH->prec = 1;
+	  kattr->dv = 0;
+	kattr->prec = 1;
       } else {
-	WITH->dtype = 'R';
-	WITH->r = 0.0;
-	WITH->blnk = true;
+	kattr->dtype = 'R';
+	kattr->r = 0.0;
+	kattr->blnk = true;
 	if (!haveprec)
-	  WITH->prec = 0;
+	  kattr->prec = 0;
       }
-      if (WITH->blnk)
-	WITH->opt = true;
+      if (kattr->blnk)
+	kattr->opt = true;
       j1 = strposc(l1->s, ':', 1L);
       strcpy(l1->s, l1->s + j1);
       j++;
-      WITH->y = yy;
+      kattr->y = yy;
       if (strlen(l1->s) > maxx)
 	maxx = strlen(l1->s);
     }
@@ -3460,7 +3460,7 @@ short x, y, g, c;
   log_krec *k;
   boolean hascolor;
   short FORLIM;
-  log_vectorrec *WITH1;
+  log_vectorrec *vec;
 
   k = kind[(g & (log_kindoffset - 1)) - 1];
   z = log_scale0 * k->bbmax + 2;
@@ -3472,8 +3472,8 @@ short x, y, g, c;
   if (g < log_kindoffset) {
     FORLIM = k->numvects;
     for (i = 0; i < FORLIM; i++) {
-      WITH1 = &k->vector[i];
-      switch (WITH1->vkind) {
+      vec = &k->vector[i];
+      switch (vec->vkind) {
 
       case '1':
 	if (hascolor)
@@ -3515,23 +3515,23 @@ short x, y, g, c;
       case 'e':
       case 'E':
       case 'r':
-	drawvector2(&k->vector[i], (long)(x + WITH1->x1),
-		    (long)(y + WITH1->y1), (long)(x + WITH1->x2),
-		    (long)(y + WITH1->y2));
+	drawvector2(&k->vector[i], (long)(x + vec->x1),
+		    (long)(y + vec->y1), (long)(x + vec->x2),
+		    (long)(y + vec->y2));
 	break;
 
       case 'c':
       case 'F':
-	drawvector4(&k->vector[i], (long)(x + WITH1->x1),
-	  (long)(y + WITH1->y1), (long)(x + WITH1->x2),
-	  (long)(y + WITH1->y2), (long)(x + WITH1->x3),
-	  (long)(y + WITH1->y3), (long)(x + WITH1->x4),
-	  (long)(y + WITH1->y4));
+	drawvector4(&k->vector[i], (long)(x + vec->x1),
+	  (long)(y + vec->y1), (long)(x + vec->x2),
+	  (long)(y + vec->y2), (long)(x + vec->x3),
+	  (long)(y + vec->y3), (long)(x + vec->x4),
+	  (long)(y + vec->y4));
 	break;
 
       case 't':
-	drawtext(&k->vector[i], (long)log_scale0, 0L, (long)(x + WITH1->x1),
-		 (long)(y + WITH1->y1));
+	drawtext(&k->vector[i], (long)log_scale0, 0L, (long)(x + vec->x1),
+		 (long)(y + vec->y1));
 	break;
       }
     }
@@ -3543,8 +3543,8 @@ short x, y, g, c;
     ryy = log_rotyy[z];
     FORLIM = k->numvects;
     for (i = 0; i < FORLIM; i++) {
-      WITH1 = &k->vector[i];
-      switch (WITH1->vkind) {
+      vec = &k->vector[i];
+      switch (vec->vkind) {
 
       case '1':
 	if (hascolor)
@@ -3587,29 +3587,29 @@ short x, y, g, c;
       case 'E':
       case 'r':
 	drawvector2(&k->vector[i],
-	  (long)(x + WITH1->x1 * rxx + WITH1->y1 * ryx),
-	  (long)(y + WITH1->x1 * rxy + WITH1->y1 * ryy),
-	  (long)(x + WITH1->x2 * rxx + WITH1->y2 * ryx),
-	  (long)(y + WITH1->x2 * rxy + WITH1->y2 * ryy));
+	  (long)(x + vec->x1 * rxx + vec->y1 * ryx),
+	  (long)(y + vec->x1 * rxy + vec->y1 * ryy),
+	  (long)(x + vec->x2 * rxx + vec->y2 * ryx),
+	  (long)(y + vec->x2 * rxy + vec->y2 * ryy));
 	break;
 
       case 'c':
       case 'F':
 	drawvector4(&k->vector[i],
-	  (long)(x + WITH1->x1 * rxx + WITH1->y1 * ryx),
-	  (long)(y + WITH1->x1 * rxy + WITH1->y1 * ryy),
-	  (long)(x + WITH1->x2 * rxx + WITH1->y2 * ryx),
-	  (long)(y + WITH1->x2 * rxy + WITH1->y2 * ryy),
-	  (long)(x + WITH1->x3 * rxx + WITH1->y3 * ryx),
-	  (long)(y + WITH1->x3 * rxy + WITH1->y3 * ryy),
-	  (long)(x + WITH1->x4 * rxx + WITH1->y4 * ryx),
-	  (long)(y + WITH1->x4 * rxy + WITH1->y4 * ryy));
+	  (long)(x + vec->x1 * rxx + vec->y1 * ryx),
+	  (long)(y + vec->x1 * rxy + vec->y1 * ryy),
+	  (long)(x + vec->x2 * rxx + vec->y2 * ryx),
+	  (long)(y + vec->x2 * rxy + vec->y2 * ryy),
+	  (long)(x + vec->x3 * rxx + vec->y3 * ryx),
+	  (long)(y + vec->x3 * rxy + vec->y3 * ryy),
+	  (long)(x + vec->x4 * rxx + vec->y4 * ryx),
+	  (long)(y + vec->x4 * rxy + vec->y4 * ryy));
 	break;
 
       case 't':
 	drawtext(&k->vector[i], (long)log_scale0, (long)z,
-		 (long)(x + WITH1->x1 * rxx + WITH1->y1 * ryx),
-		 (long)(y + WITH1->x1 * rxy + WITH1->y1 * ryy));
+		 (long)(x + vec->x1 * rxx + vec->y1 * ryx),
+		 (long)(y + vec->x1 * rxy + vec->y1 * ryy));
 	break;
       }
     }
@@ -3626,7 +3626,7 @@ short x, y, g, c;
   log_krec *k;
   boolean hascolor;
   short FORLIM;
-  log_vectorrec *WITH1;
+  log_vectorrec *vec;
 
   if (g == 0) {
     hidecursor();
@@ -3653,8 +3653,8 @@ short x, y, g, c;
   m_color((long)c);
   FORLIM = k->numvects;
   for (i = 0; i < FORLIM; i++) {
-    WITH1 = &k->vector[i];
-    switch (WITH1->vkind) {
+    vec = &k->vector[i];
+    switch (vec->vkind) {
 
     case '1':
       if (hascolor)
@@ -3697,28 +3697,28 @@ short x, y, g, c;
     case 'E':
     case 'r':
       drawvector2(&k->vector[i],
-	(long)(x + (WITH1->x1 * rxx + WITH1->y1 * ryx) / k->bbmax),
-	(long)(y + (WITH1->x1 * rxy + WITH1->y1 * ryy) / k->bbmax),
-	(long)(x + (WITH1->x2 * rxx + WITH1->y2 * ryx) / k->bbmax),
-	(long)(y + (WITH1->x2 * rxy + WITH1->y2 * ryy) / k->bbmax));
+	(long)(x + (vec->x1 * rxx + vec->y1 * ryx) / k->bbmax),
+	(long)(y + (vec->x1 * rxy + vec->y1 * ryy) / k->bbmax),
+	(long)(x + (vec->x2 * rxx + vec->y2 * ryx) / k->bbmax),
+	(long)(y + (vec->x2 * rxy + vec->y2 * ryy) / k->bbmax));
       break;
 
     case 'c':
     case 'F':
-      drawvector4(&k->vector[i], (long)(x + (WITH1->x1 * rxx +
-		WITH1->y1 * ryx) / k->bbmax), (long)
-	  (y + (WITH1->x1 * rxy + WITH1->y1 * ryy) / k->bbmax), (long)
-	  (x + (WITH1->x2 * rxx + WITH1->y2 * ryx) / k->bbmax),
+      drawvector4(&k->vector[i], (long)(x + (vec->x1 * rxx +
+		vec->y1 * ryx) / k->bbmax), (long)
+	  (y + (vec->x1 * rxy + vec->y1 * ryy) / k->bbmax), (long)
+	  (x + (vec->x2 * rxx + vec->y2 * ryx) / k->bbmax),
 	(long)
-	  (y + (WITH1->x2 * rxy + WITH1->y2 * ryy) / k->bbmax),
+	  (y + (vec->x2 * rxy + vec->y2 * ryy) / k->bbmax),
 	(long)
-	  (x + (WITH1->x3 * rxx + WITH1->y3 * ryx) / k->bbmax),
+	  (x + (vec->x3 * rxx + vec->y3 * ryx) / k->bbmax),
 	(long)
-	  (y + (WITH1->x3 * rxy + WITH1->y3 * ryy) / k->bbmax),
+	  (y + (vec->x3 * rxy + vec->y3 * ryy) / k->bbmax),
 	(long)
-	  (x + (WITH1->x4 * rxx + WITH1->y4 * ryx) / k->bbmax),
+	  (x + (vec->x4 * rxx + vec->y4 * ryx) / k->bbmax),
 	(long)
-	  (y + (WITH1->x4 * rxy + WITH1->y4 * ryy) / k->bbmax));
+	  (y + (vec->x4 * rxy + vec->y4 * ryy) / k->bbmax));
 /* p2c: log.text, line 3438: Note:
  * Line breaker spent 0.0+6.00 seconds, 5000 tries on line 3682 [251] */
       break;
@@ -3741,7 +3741,7 @@ static void drawgatedotsc(x, y, g, c)
 short x, y, g, c;
 {
   short i, z, rxx, rxy, ryx, ryy;
-  log_krec *WITH;
+  log_krec *krec;
   short FORLIM;
 
   if (g == 0 || vlsi)
@@ -3753,17 +3753,17 @@ short x, y, g, c;
     rxy = log_rotxy[z];
     ryx = log_rotyx[z];
     ryy = log_rotyy[z];
-    WITH = kind[(g & (log_kindoffset - 1)) - 1];
-    FORLIM = WITH->numpins;
+    krec = kind[(g & (log_kindoffset - 1)) - 1];
+    FORLIM = krec->numpins;
     for (i = 0; i < FORLIM; i++)
-      point(x + WITH->pin[i].x * rxx + WITH->pin[i].y * ryx,
-	    y + WITH->pin[i].x * rxy + WITH->pin[i].y * ryy);
+      point(x + krec->pin[i].x * rxx + krec->pin[i].y * ryx,
+	    y + krec->pin[i].x * rxy + krec->pin[i].y * ryy);
     return;
   }
-  WITH = kind[(g & (log_kindoffset - 1)) - 1];
-  FORLIM = WITH->numpins;
+  krec = kind[(g & (log_kindoffset - 1)) - 1];
+  FORLIM = krec->numpins;
   for (i = 0; i < FORLIM; i++)
-    point(x + WITH->pin[i].x, y + WITH->pin[i].y);
+    point(x + krec->pin[i].x, y + krec->pin[i].y);
 }
 
 
@@ -3773,9 +3773,9 @@ short x, y, g, c;
   short i, xx, yy, z, rxx, rxy, ryx, ryy;
   long savecol;
   boolean hascolor;
-  log_krec *WITH;
+  log_krec *krec;
   short FORLIM;
-  log_vectorrec *WITH1;
+  log_vectorrec *vec;
 
   if (zoom == 0)
     plaindrawgatec((int)(x * gg.scale - gg.xoff),
@@ -3791,11 +3791,11 @@ short x, y, g, c;
     hidecursor();
     m_color((long)c);
     hascolor = (c != gg.color.backgr && c != gg.color.conflict);
-    WITH = kind[(g & (log_kindoffset - 1)) - 1];
-    FORLIM = WITH->numvects;
+    krec = kind[(g & (log_kindoffset - 1)) - 1];
+    FORLIM = krec->numvects;
     for (i = 0; i < FORLIM; i++) {
-      WITH1 = &WITH->vector[i];
-      switch (WITH1->vkind) {
+      vec = &krec->vector[i];
+      switch (vec->vkind) {
 
       case '1':
 	if (hascolor)
@@ -3835,27 +3835,27 @@ short x, y, g, c;
       case 'v':
       case 'r':
 	drawvector2(
-	  &WITH->vector[i],
-	  (long)(xx + (WITH1->x1 * rxx + WITH1->y1 * ryx) / log_scale0),
-	  (long)(yy + (WITH1->x1 * rxy + WITH1->y1 * ryy) / log_scale0),
+	  &krec->vector[i],
+	  (long)(xx + (vec->x1 * rxx + vec->y1 * ryx) / log_scale0),
+	  (long)(yy + (vec->x1 * rxy + vec->y1 * ryy) / log_scale0),
 	  (long)
-	    (xx + (WITH1->x2 * rxx + WITH1->y2 * ryx) / log_scale0),
+	    (xx + (vec->x2 * rxx + vec->y2 * ryx) / log_scale0),
 	  (long)
 	  (yy +
-	   (WITH1->x2 * rxy + WITH1->y2 * ryy) / log_scale0));
+	   (vec->x2 * rxy + vec->y2 * ryy) / log_scale0));
 /* p2c: log.text, line 3556: Note:
  * Line breaker spent 1.0+1.00 seconds, 5000 tries on line 3806 [251] */
 	break;
 
       case 'C':
-	m_circle(xx + ((WITH1->x1 + WITH1->x2) * rxx + (WITH1->y1 +
-		    WITH1->y2) * ryx) / (log_scale0 * 2L),
-	  yy + ((WITH1->x1 + WITH1->x2) * rxy + (WITH1->y1 + WITH1->
+	m_circle(xx + ((vec->x1 + vec->x2) * rxx + (vec->y1 +
+		    vec->y2) * ryx) / (log_scale0 * 2L),
+	  yy + ((vec->x1 + vec->x2) * rxy + (vec->y1 + vec->
 		      y2) * ryy) / (log_scale0 * 2L),
-	  P_imax2((long)abs((WITH1->x1 - WITH1->x2) * rxx +
-		    (WITH1->y1 - WITH1->y2) * ryx),
-	      (long)abs((WITH1->x1 - WITH1->x2) * ryx +
-		    (WITH1->y1 - WITH1->y2) * ryy)) /
+	  P_imax2((long)abs((vec->x1 - vec->x2) * rxx +
+		    (vec->y1 - vec->y2) * ryx),
+	      (long)abs((vec->x1 - vec->x2) * ryx +
+		    (vec->y1 - vec->y2) * ryy)) /
 	    (log_scale0 * 2));
 /* p2c: log.text, line 3556: Note:
  * Line breaker spent 0.0+5.00 seconds, 5000 tries on line 3820 [251] */
@@ -3865,14 +3865,14 @@ short x, y, g, c;
 	savecol = m_curcolor();
 	m_color(m_trans);
 	m_ellipse(
-	  xx + ((WITH1->x1 + WITH1->x2) * rxx +
-		(WITH1->y1 + WITH1->y2) * ryx) / (log_scale0 * 2L),
-	  yy + ((WITH1->x1 + WITH1->x2) * rxy +
-		(WITH1->y1 + WITH1->y2) * ryy) / (log_scale0 * 2L),
-	  ((WITH1->x1 - WITH1->x2) * rxx +
-	      (WITH1->y1 - WITH1->y2) * ryx) / (log_scale0 * 2L),
-	  ((WITH1->x1 - WITH1->x2) * ryx +
-	      (WITH1->y1 - WITH1->y2) * ryy) / (log_scale0 * 2L),
+	  xx + ((vec->x1 + vec->x2) * rxx +
+		(vec->y1 + vec->y2) * ryx) / (log_scale0 * 2L),
+	  yy + ((vec->x1 + vec->x2) * rxy +
+		(vec->y1 + vec->y2) * ryy) / (log_scale0 * 2L),
+	  ((vec->x1 - vec->x2) * rxx +
+	      (vec->y1 - vec->y2) * ryx) / (log_scale0 * 2L),
+	  ((vec->x1 - vec->x2) * ryx +
+	      (vec->y1 - vec->y2) * ryy) / (log_scale0 * 2L),
 	  savecol);
 /* p2c: log.text, line 3556: Note:
  * Line breaker spent 1.0+3.00 seconds, 5000 tries on line 3837 [251] */
@@ -3881,14 +3881,14 @@ short x, y, g, c;
 
       case 'E':
 	m_ellipse(
-	  xx + ((WITH1->x1 + WITH1->x2) * rxx +
-		(WITH1->y1 + WITH1->y2) * ryx) / (log_scale0 * 2L),
-	  yy + ((WITH1->x1 + WITH1->x2) * rxy +
-		(WITH1->y1 + WITH1->y2) * ryy) / (log_scale0 * 2L),
-	  ((WITH1->x1 - WITH1->x2) * rxx +
-	      (WITH1->y1 - WITH1->y2) * ryx) / (log_scale0 * 2L),
-	  ((WITH1->x1 - WITH1->x2) * ryx +
-	      (WITH1->y1 - WITH1->y2) * ryy) / (log_scale0 * 2L),
+	  xx + ((vec->x1 + vec->x2) * rxx +
+		(vec->y1 + vec->y2) * ryx) / (log_scale0 * 2L),
+	  yy + ((vec->x1 + vec->x2) * rxy +
+		(vec->y1 + vec->y2) * ryy) / (log_scale0 * 2L),
+	  ((vec->x1 - vec->x2) * rxx +
+	      (vec->y1 - vec->y2) * ryx) / (log_scale0 * 2L),
+	  ((vec->x1 - vec->x2) * ryx +
+	      (vec->y1 - vec->y2) * ryy) / (log_scale0 * 2L),
 	  m_curcolor());
 /* p2c: log.text, line 3556: Note:
  * Line breaker spent 1.0+2.00 seconds, 5000 tries on line 3853 [251] */
@@ -3896,28 +3896,28 @@ short x, y, g, c;
 
       case 'c':
       case 'F':
-	drawvector4(&WITH->vector[i], (long)(xx + (WITH1->x1 * rxx +
-		  WITH1->y1 * ryx) / log_scale0), (long)(yy +
-	      (WITH1->x1 * rxy + WITH1->y1 * ryy) / log_scale0), (long)(xx +
-	      (WITH1->x2 * rxx + WITH1->y2 * ryx) / log_scale0),
+	drawvector4(&krec->vector[i], (long)(xx + (vec->x1 * rxx +
+		  vec->y1 * ryx) / log_scale0), (long)(yy +
+	      (vec->x1 * rxy + vec->y1 * ryy) / log_scale0), (long)(xx +
+	      (vec->x2 * rxx + vec->y2 * ryx) / log_scale0),
 	  (long)(yy +
-	      (WITH1->x2 * rxy + WITH1->y2 * ryy) / log_scale0),
+	      (vec->x2 * rxy + vec->y2 * ryy) / log_scale0),
 	  (long)(xx +
-	      (WITH1->x3 * rxx + WITH1->y3 * ryx) / log_scale0),
+	      (vec->x3 * rxx + vec->y3 * ryx) / log_scale0),
 	  (long)(yy +
-	      (WITH1->x3 * rxy + WITH1->y3 * ryy) / log_scale0),
+	      (vec->x3 * rxy + vec->y3 * ryy) / log_scale0),
 	  (long)(xx +
-	      (WITH1->x4 * rxx + WITH1->y4 * ryx) / log_scale0),
-	  (long)(yy + (WITH1->x4 * rxy + WITH1->y4 * ryy) /
+	      (vec->x4 * rxx + vec->y4 * ryx) / log_scale0),
+	  (long)(yy + (vec->x4 * rxy + vec->y4 * ryy) /
 		log_scale0));
 /* p2c: log.text, line 3556: Note:
  * Line breaker spent 0.0+6.00 seconds, 5000 tries on line 3873 [251] */
 	break;
 
       case 't':
-	drawtext(&WITH->vector[i], (long)gg.scale, (long)z,
-	  (long)(xx + (WITH1->x1 * rxx + WITH1->y1 * ryx) / log_scale0),
-	  (long)(yy + (WITH1->x1 * rxy + WITH1->y1 * ryy) / log_scale0));
+	drawtext(&krec->vector[i], (long)gg.scale, (long)z,
+	  (long)(xx + (vec->x1 * rxx + vec->y1 * ryx) / log_scale0),
+	  (long)(yy + (vec->x1 * rxy + vec->y1 * ryy) / log_scale0));
 	break;
       }
     }
@@ -3972,7 +3972,7 @@ short c;
 {
   short rxx, rxy, ryx, ryy, i, j, k;
   char s[7];
-  log_krec *WITH;
+  log_krec *krec;
   short FORLIM, FORLIM1;
   int tx,ty,ex,ey;
   int minx,miny,maxx,maxy;
@@ -3986,20 +3986,20 @@ short c;
   rxy = log_rotxy[g->rot];
   ryx = log_rotyx[g->rot];
   ryy = log_rotyy[g->rot];
-  WITH = g->kind;
+  krec = g->kind;
 
   /* use grab rectangle to determine which edge this pin is attached to. */
-  minx = ( WITH->x1 * rxx + WITH->y1 * ryx);
-  miny = ( WITH->x1 * rxy + WITH->y1 * ryy);
-  maxx = ( WITH->x2 * rxx + WITH->y2 * ryx);
-  maxy = ( WITH->x2 * rxy + WITH->y2 * ryy);
+  minx = ( krec->x1 * rxx + krec->y1 * ryx);
+  miny = ( krec->x1 * rxy + krec->y1 * ryy);
+  maxx = ( krec->x2 * rxx + krec->y2 * ryx);
+  maxy = ( krec->x2 * rxy + krec->y2 * ryy);
 
-  FORLIM = WITH->numpnums;
+  FORLIM = krec->numpnums;
   for (i = 0; i < FORLIM; i++) {
-    sprintf(s, "%d", WITH->pnum[i].num);
+    sprintf(s, "%d", krec->pnum[i].num);
     hw = strlen(s) * 5 / 2;
-    ex = (WITH->pnum[i].x * rxx + WITH->pnum[i].y * ryx);
-    ey = (WITH->pnum[i].x * rxy + WITH->pnum[i].y * ryy);
+    ex = (krec->pnum[i].x * rxx + krec->pnum[i].y * ryx);
+    ey = (krec->pnum[i].x * rxy + krec->pnum[i].y * ryy);
     if (ex < minx) {
       p = west;
     } else if (ex > maxx) {
@@ -5255,10 +5255,10 @@ static void pass()
   boolean havetime, hadconflicts;
   double mintime, dtime;
   boolean flag, flag2;
-  log_gattrrec *WITH;
-  log_hwrec *WITH1;
-  log_vwrec *WITH2;
-  log_srec *WITH3;
+  log_gattrrec *gattr;
+  log_hwrec *hw2;
+  log_vwrec *vw2;
+  log_srec *sr;
 
   watchdog = timers_sysclock();
   gg.busyflag = false;
@@ -5329,11 +5329,11 @@ static void pass()
       gg.htlast = NULL;
     }
     htcount = 0;
-    WITH = &histgattr[histminstep - 1];
-    if (WITH->blnk)
+    gattr = &histgattr[histminstep - 1];
+    if (gattr->blnk)
       histtime = gg.time;
     else
-      histtime = gg.time - WITH->r;
+      histtime = gg.time - gattr->r;
   }
   if (gg.histactive && !histgattr[histmaxstep - 1].blnk) {
     mintime = histgattr[histmaxstep - 1].r;
@@ -5505,43 +5505,43 @@ static void pass()
       flag = false;
       hw = gg.hwbase[gg.curpage - 1];
       while (hw != NULL) {
-	WITH1 = hw;
-	if ((!WITH1->node->conflict1 || !WITH1->node->conflict2) &&
-	    WITH1->node->changed && hw != gg.movinghw) {
+	hw2 = hw;
+	if ((!hw2->node->conflict1 || !hw2->node->conflict2) &&
+	    hw2->node->changed && hw != gg.movinghw) {
 	  hidecursor_hook();
 	  m_color(glowcol(hw->node,
 			  (long)gg.color.wire[hw->wcolr - log_wcol_normal]));
-	  hline(WITH1->x1, WITH1->x2, WITH1->y);
+	  hline(hw2->x1, hw2->x2, hw2->y);
 	  flag = true;
 	}
-	hw = WITH1->next;
+	hw = hw2->next;
       }
       vw = gg.vwbase[gg.curpage - 1];
       while (vw != NULL) {
-	WITH2 = vw;
-	if ((!WITH2->node->conflict1 || !WITH2->node->conflict2) &&
-	    WITH2->node->changed && vw != gg.movingvw) {
+	vw2 = vw;
+	if ((!vw2->node->conflict1 || !vw2->node->conflict2) &&
+	    vw2->node->changed && vw != gg.movingvw) {
 	  hidecursor_hook();
 	  m_color(glowcol(vw->node,
 			  (long)gg.color.wire[vw->wcolr - log_wcol_normal]));
-	  vline(WITH2->x, WITH2->y1, WITH2->y2);
+	  vline(vw2->x, vw2->y1, vw2->y2);
 	  flag = true;
 	}
-	vw = WITH2->next;
+	vw = vw2->next;
       }
       if (glowsolder) {
 	s = gg.sbase[gg.curpage - 1];
 	while (s != NULL) {
-	  WITH3 = s;
-	  n = WITH3->hwire->node;
+	  sr = s;
+	  n = sr->hwire->node;
 	  if ((!n->conflict1 || !n->conflict2) && n->changed &&
-	      WITH3->hwire != gg.movinghw && WITH3->vwire != gg.movingvw) {
+	      sr->hwire != gg.movinghw && sr->vwire != gg.movingvw) {
 	    hidecursor_hook();
-	    drawsolderc(WITH3->x, WITH3->y,
+	    drawsolderc(sr->x, sr->y,
 			(int)glowcol(n, (long)gg.color.solder));
 	    flag = true;
 	  }
-	  s = WITH3->next;
+	  s = sr->next;
 	}
       }
       if (flag) {
@@ -6572,7 +6572,7 @@ static void purgesignaltab()
   log_hnrec *hn;
   log_grec *g;
   short FORLIM;
-  log_sigrec *WITH;
+  log_sigrec *sig;
 
   FORLIM = gg.maxsignal;
   for (i = 0; i < FORLIM; i++)
@@ -6621,9 +6621,9 @@ static void purgesignaltab()
   for (i = 1; i <= FORLIM; i++) {
     if (!gg.signaltab[i - 1].f) {
       if (gg.signaltab[i -1].name && gg.signaltab[i - 1].np) {
-        WITH = &gg.signaltab[i - 1];
-        if (WITH->name != NULL)
-          strdispose(&WITH->name);
+        sig = &gg.signaltab[i - 1];
+        if (sig->name != NULL)
+          strdispose(&sig->name);
         n1 = gg.signaltab[i - 1].np;
         if (n1 && nodeexists(n1))
           unrefnode(&gg.signaltab[i - 1].np);
@@ -6717,7 +6717,7 @@ char *n_;
   short i;
   char STR1[256], STR2[256];
   short FORLIM;
-  log_sigrec *WITH;
+  log_sigrec *sig;
 
   strcpy(n, n_);
   strcpy(STR1, strltrim(strrtrim(strcpy(STR2, n))));
@@ -6742,11 +6742,11 @@ char *n_;
         i = 0;
       }
       if (i != 0) {
-        WITH = &gg.signaltab[i - 1];
-        WITH->name = strdup(n);
-        WITH->keep = false;
-        newnoderef(&WITH->np, 0, 1L);
-        WITH->temp = (na_long)0;
+        sig = &gg.signaltab[i - 1];
+        sig->name = strdup(n);
+        sig->keep = false;
+        newnoderef(&sig->np, 0, 1L);
+        sig->temp = (na_long)0;
       }
     }
   }
@@ -6927,7 +6927,7 @@ static void dumpnodes()
   boolean savebool;
   char STR3[9];
   short FORLIM;
-  log_krec *WITH;
+  log_krec *krec;
 
   savebool = gg.traceflag;
   gg.traceflag = true;
@@ -7034,8 +7034,8 @@ static void dumpnodes()
       fprintf(tracefile, "%12ld  G:%3d    X:%4d  Y:%4d  T:%s        %s\n",
 	      (long)g, g->g, g->x, g->y, g->kind->simtype->name,
 	      g->kind->name);
-      WITH = g->kind;
-      FORLIM = WITH->numpins;
+      krec = g->kind;
+      FORLIM = krec->numpins;
       for (i = 0; i < FORLIM; i++) {
 	fprintf(tracefile, "              Pin %2d   X:%4d  Y:%4d  N:%ld",
 		i + 1, g->pinpos[i].x, g->pinpos[i].y, (long)g->pin[i]);
@@ -9280,18 +9280,18 @@ static void initpinpos(g)
 log_grec *g;
 {
   short i, rxx, rxy, ryx, ryy;
-  log_krec *WITH;
+  log_krec *krec;
   short FORLIM;
 
   rxx = log_rotxx[g->rot];
   rxy = log_rotxy[g->rot];
   ryx = log_rotyx[g->rot];
   ryy = log_rotyy[g->rot];
-  WITH = g->kind;
-  FORLIM = WITH->numpins;
+  krec = g->kind;
+  FORLIM = krec->numpins;
   for (i = 0; i < FORLIM; i++) {
-    g->pinpos[i].x = g->x + WITH->pin[i].x * rxx + WITH->pin[i].y * ryx;
-    g->pinpos[i].y = g->y + WITH->pin[i].x * rxy + WITH->pin[i].y * ryy;
+    g->pinpos[i].x = g->x + krec->pin[i].x * rxx + krec->pin[i].y * ryx;
+    g->pinpos[i].y = g->y + krec->pin[i].x * rxy + krec->pin[i].y * ryy;
   }
 }
 
@@ -11266,15 +11266,15 @@ log_grec *g;
 short dx, dy;
 {
   short i, FORLIM;
-  log_pinposrec *WITH;
+  log_pinposrec *pinpos;
 
   g->x += dx;
   g->y += dy;
   FORLIM = g->kind->numpins;
   for (i = 0; i < FORLIM; i++) {
-    WITH = &g->pinpos[i];
-    WITH->x += dx;
-    WITH->y += dy;
+    pinpos = &g->pinpos[i];
+    pinpos->x += dx;
+    pinpos->y += dy;
   }
 }
 
@@ -12281,9 +12281,9 @@ boolean loadit;
   char STR1[256];
   short FORLIM, FORLIM1;
   long TEMP;
-  log_krec *WITH;
-  descrec *WITH1;
-  log_vectorrec *WITH2;
+  log_krec *krec;
+  descrec *desc;
+  log_vectorrec *vec;
   long FORLIM2;
 
   strcpy(n, n_);
@@ -12353,20 +12353,20 @@ boolean loadit;
 	}
 	TEMP = kind[i - 1]->code - 1;
 	P_clrbits_B(loadedgates, TEMP, 0, 3);
-	WITH = kind[i - 1];
+	krec = kind[i - 1];
 	calltoolkind(kind[i - 1], act_disposekind);
-	if (WITH->proc != NULL)
-	  Free(WITH->proc);
-	if (WITH->lbl != NULL)
-	  strlist_empty(&WITH->lbl);
-	if (WITH->attr != NULL)
-	  Free(WITH->attr);
-	if (WITH->vector != NULL)
-	  Free(WITH->vector);
-	if (WITH->pin != NULL)
-	  Free(WITH->pin);
-	if (WITH->pnum != NULL)
-	  Free(WITH->pnum);
+	if (krec->proc != NULL)
+	  Free(krec->proc);
+	if (krec->lbl != NULL)
+	  strlist_empty(&krec->lbl);
+	if (krec->attr != NULL)
+	  Free(krec->attr);
+	if (krec->vector != NULL)
+	  Free(krec->vector);
+	if (krec->pin != NULL)
+	  Free(krec->pin);
+	if (krec->pnum != NULL)
+	  Free(krec->pnum);
 	Free(kind[i - 1]);
 	kind[i - 1] = NULL;
       }
@@ -12378,58 +12378,58 @@ boolean loadit;
 	      0);
 	SETUPBUF(libf1[V.f - 1]->f, filerec);
 	GET(libf1[V.f - 1]->f, filerec);
-	WITH1 = readdesc((char*) &GETFBUF(libf1[V.f - 1]->f, filerec).b[16*((i00 - 1) &
+	desc = readdesc((char*) &GETFBUF(libf1[V.f - 1]->f, filerec).b[16*((i00 - 1) &
                 15)]);
 	kind[i - 1] = (log_krec *)Malloc(sizeof(log_krec));
-	kind[i - 1]->simtype = findsimtype(WITH1->simtype);
-	kind[i - 1]->numvects = WITH1->numvects;
-	kind[i - 1]->numpins = WITH1->numpins;
-	kind[i - 1]->flag.i = WITH1->flag;
+	kind[i - 1]->simtype = findsimtype(desc->simtype);
+	kind[i - 1]->numvects = desc->numvects;
+	kind[i - 1]->numpins = desc->numpins;
+	kind[i - 1]->flag.i = desc->flag;
 	if (kind[i - 1]->flag.expanded) {
-	  kind[i - 1]->bigprocsize = uncompress((long)WITH1->procsize, &V);
-	  kind[i - 1]->biglblsize = uncompress((long)WITH1->lblsize, &V);
+	  kind[i - 1]->bigprocsize = uncompress((long)desc->procsize, &V);
+	  kind[i - 1]->biglblsize = uncompress((long)desc->lblsize, &V);
 	  kind[i - 1]->numpnums = 0;
-	  kind[i - 1]->bigvectsize = uncompress((long)WITH1->numpnums, &V);
+	  kind[i - 1]->bigvectsize = uncompress((long)desc->numpnums, &V);
 	} else {
-	  kind[i - 1]->bigprocsize = WITH1->procsize * 4;
-	  kind[i - 1]->biglblsize = WITH1->lblsize * 4;
-	  kind[i - 1]->numpnums = WITH1->numpnums;
+	  kind[i - 1]->bigprocsize = desc->procsize * 4;
+	  kind[i - 1]->biglblsize = desc->lblsize * 4;
+	  kind[i - 1]->numpnums = desc->numpnums;
 	}
-	kind[i - 1]->x1 = WITH1->xx1;
-	kind[i - 1]->y1 = WITH1->yy1;
-	kind[i - 1]->x2 = WITH1->xx2;
-	kind[i - 1]->y2 = WITH1->yy2;
-	j1 = WITH1->ptr;
+	kind[i - 1]->x1 = desc->xx1;
+	kind[i - 1]->y1 = desc->yy1;
+	kind[i - 1]->x2 = desc->xx2;
+	kind[i - 1]->y2 = desc->yy2;
+	j1 = desc->ptr;
 	fseek(libf1[V.f - 1]->f, j1 / 64 * sizeof(filerec), 0);
 	SETUPBUF(libf1[V.f - 1]->f, filerec);
 	GET(libf1[V.f - 1]->f, filerec);
-	WITH = kind[i - 1];
-	WITH->code = i0;
-	strcpy(WITH->name, index_[i0 - 1]);
-	WITH->proc = NULL;
-	WITH->lbl = NULL;
-	WITH->attr = NULL;
-	WITH->vector = NULL;
-	WITH->pin = NULL;
-	WITH->pinnames = NULL;
-	WITH->pnum = NULL;
-	WITH->info = (na_long)0;
+	krec = kind[i - 1];
+	krec->code = i0;
+	strcpy(krec->name, index_[i0 - 1]);
+	krec->proc = NULL;
+	krec->lbl = NULL;
+	krec->attr = NULL;
+	krec->vector = NULL;
+	krec->pin = NULL;
+	krec->pinnames = NULL;
+	krec->pnum = NULL;
+	krec->info = (na_long)0;
 	V.p = j1 & 63;
-	WITH->bbx1 = -log_scale0;
-	WITH->bby1 = -log_scale0;
-	WITH->bbx2 = log_scale0;
-	WITH->bby2 = log_scale0;
-	bound(kind[i - 1], (long)WITH->x1, (long)WITH->y1, &V);
-	bound(kind[i - 1], (long)WITH->x2, (long)WITH->y2, &V);
-	if (WITH->numvects != 0) {
-	  if (WITH->flag.expanded) {
+	krec->bbx1 = -log_scale0;
+	krec->bby1 = -log_scale0;
+	krec->bbx2 = log_scale0;
+	krec->bby2 = log_scale0;
+	bound(kind[i - 1], (long)krec->x1, (long)krec->y1, &V);
+	bound(kind[i - 1], (long)krec->x2, (long)krec->y2, &V);
+	if (krec->numvects != 0) {
+	  if (krec->flag.expanded) {
 	    tempvects = (log_vectorrec *)
-			Malloc(WITH->numvects * sizeof(log_vectorrec) * 2);
+			Malloc(krec->numvects * sizeof(log_vectorrec) * 2);
 	    j = 0;
 	    curcol = '1';
 	    V.dist = 0;
 	    V.p *= 4;
-	    FORLIM1 = WITH->numvects;
+	    FORLIM1 = krec->numvects;
 	    for (j0 = 1; j0 <= FORLIM1; j0++) {
 	      ch = (char)readnum(&V);
 	      if (ch >= '1' && ch <= '7') {
@@ -12445,90 +12445,90 @@ boolean loadit;
 		}
 	      }
 	      j++;
-	      WITH2 = &tempvects[j - 1];
-	      WITH2->vkind = ch;
+	      vec = &tempvects[j - 1];
+	      vec->vkind = ch;
 	      switch (ch) {
 
 	      case 'v':
 	      case 'C':
 	      case 'e':
 	      case 'E':
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
-		WITH2->x2 = readcoord(&V);
-		WITH2->y2 = readcoord(&V);
-		WITH2->numcoords = 2;
-		bound(kind[i - 1], (long)WITH2->x1, (long)WITH2->y1, &V);
-		bound(kind[i - 1], (long)WITH2->x2,
-		      (long)WITH2->y2, &V);
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
+		vec->x2 = readcoord(&V);
+		vec->y2 = readcoord(&V);
+		vec->numcoords = 2;
+		bound(kind[i - 1], (long)vec->x1, (long)vec->y1, &V);
+		bound(kind[i - 1], (long)vec->x2,
+		      (long)vec->y2, &V);
 		break;
 
 	      case 'r':
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
-		WITH2->x2 = readcoord(&V);
-		WITH2->y2 = readcoord(&V);
-		WITH2->num = readcoord(&V);
-		WITH2->numcoords = 2;
-		bound(kind[i - 1], (long)WITH2->x1, (long)WITH2->y1, &V);
-		bound(kind[i - 1], (long)WITH2->x2,
-		      (long)WITH2->y2, &V);
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
+		vec->x2 = readcoord(&V);
+		vec->y2 = readcoord(&V);
+		vec->num = readcoord(&V);
+		vec->numcoords = 2;
+		bound(kind[i - 1], (long)vec->x1, (long)vec->y1, &V);
+		bound(kind[i - 1], (long)vec->x2,
+		      (long)vec->y2, &V);
 		break;
 
 	      case 'F':
 	      case 'c':
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
-		WITH2->x2 = readcoord(&V);
-		WITH2->y2 = readcoord(&V);
-		WITH2->x3 = readcoord(&V);
-		WITH2->y3 = readcoord(&V);
-		WITH2->x4 = readcoord(&V);
-		WITH2->y4 = readcoord(&V);
-		WITH2->numcoords = 4;
-		bound(kind[i - 1], (long)WITH2->x1, (long)WITH2->y1, &V);
-		bound(kind[i - 1], (long)WITH2->x2,
-		      (long)WITH2->y2, &V);
-		bound(kind[i - 1], (long)WITH2->x3,
-		      (long)WITH2->y3, &V);
-		bound(kind[i - 1], (long)WITH2->x4,
-		      (long)WITH2->y4, &V);
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
+		vec->x2 = readcoord(&V);
+		vec->y2 = readcoord(&V);
+		vec->x3 = readcoord(&V);
+		vec->y3 = readcoord(&V);
+		vec->x4 = readcoord(&V);
+		vec->y4 = readcoord(&V);
+		vec->numcoords = 4;
+		bound(kind[i - 1], (long)vec->x1, (long)vec->y1, &V);
+		bound(kind[i - 1], (long)vec->x2,
+		      (long)vec->y2, &V);
+		bound(kind[i - 1], (long)vec->x3,
+		      (long)vec->y3, &V);
+		bound(kind[i - 1], (long)vec->x4,
+		      (long)vec->y4, &V);
 		break;
 
 	      case 'p':
-		WITH2->num = readnum(&V);
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
-		WITH2->numcoords = 1;
-		bound(kind[i - 1], (long)WITH2->x1, (long)WITH2->y1, &V);
+		vec->num = readnum(&V);
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
+		vec->numcoords = 1;
+		bound(kind[i - 1], (long)vec->x1, (long)vec->y1, &V);
 		break;
 
 	      case 'b':
-		WITH2->num = readnum(&V);
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
-		WITH2->x2 = readcoord(&V);
-		WITH2->y2 = readcoord(&V);
-		WITH2->numcoords = 2;
-		bound(kind[i - 1], (long)WITH2->x1, (long)WITH2->y1, &V);
-		bound(kind[i - 1], (long)WITH2->x2,
-		      (long)WITH2->y2, &V);
+		vec->num = readnum(&V);
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
+		vec->x2 = readcoord(&V);
+		vec->y2 = readcoord(&V);
+		vec->numcoords = 2;
+		bound(kind[i - 1], (long)vec->x1, (long)vec->y1, &V);
+		bound(kind[i - 1], (long)vec->x2,
+		      (long)vec->y2, &V);
 		break;
 
 	      case 't':
-		WITH2->tsize = readnum(&V);
-		WITH2->torg = readnum(&V) - 1;
-		WITH2->x1 = readcoord(&V);
-		WITH2->y1 = readcoord(&V);
-		WITH2->numcoords = 1;
-		bound(kind[i - 1], (long)WITH2->x1, (long)WITH2->y1, &V);
+		vec->tsize = readnum(&V);
+		vec->torg = readnum(&V) - 1;
+		vec->x1 = readcoord(&V);
+		vec->y1 = readcoord(&V);
+		vec->numcoords = 1;
+		bound(kind[i - 1], (long)vec->x1, (long)vec->y1, &V);
 		j000 = readnum(&V);
 		buf[j000] = '\0';
 /* p2c: log.text, line 12128:
  * Note: Modification of string length may translate incorrectly [146] */
 		for (j00 = 0; j00 < j000; j00++)
 		  buf[j00] = (char)readnum(&V);
-		WITH2->sp = strdup(buf);
+		vec->sp = strdup(buf);
 		break;
 
 	      default:
@@ -12536,77 +12536,77 @@ boolean loadit;
 		break;
 	      }
 	    }
-	    WITH->numvects = j;
-	    WITH->vector = (log_vectorrec *)
-			   Malloc(WITH->numvects * sizeof(log_vectorrec));
-	    memmove((void *)WITH->vector, (void *)tempvects,
-		    WITH->numvects * sizeof(log_vectorrec));
-	    while (V.dist < WITH->bigvectsize)
+	    krec->numvects = j;
+	    krec->vector = (log_vectorrec *)
+			   Malloc(krec->numvects * sizeof(log_vectorrec));
+	    memmove((void *)krec->vector, (void *)tempvects,
+		    krec->numvects * sizeof(log_vectorrec));
+	    while (V.dist < krec->bigvectsize)
 	      j0 = readnum(&V);
 	    V.p /= 4;
 	    Free(tempvects);
 	  } else {
-	    WITH->vector = (log_vectorrec *)
-			   Malloc(WITH->numvects * sizeof(log_vectorrec));
-	    FORLIM1 = WITH->numvects;
+	    krec->vector = (log_vectorrec *)
+			   Malloc(krec->numvects * sizeof(log_vectorrec));
+	    FORLIM1 = krec->numvects;
 	    for (j = 0; j < FORLIM1; j++) {
 	      readint(&V);
-	      WITH->vector[j].vkind = 'v';
-	      WITH->vector[j].numcoords = 2;
-	      WITH->vector[j].x1 = GETFBUF(libf1[V.f - 1]->f, filerec).vec[V.p].x1;
-	      WITH->vector[j].y1 = GETFBUF(libf1[V.f - 1]->f, filerec).vec[V.p].y1;
-	      WITH->vector[j].x2 =
+	      krec->vector[j].vkind = 'v';
+	      krec->vector[j].numcoords = 2;
+	      krec->vector[j].x1 = GETFBUF(libf1[V.f - 1]->f, filerec).vec[V.p].x1;
+	      krec->vector[j].y1 = GETFBUF(libf1[V.f - 1]->f, filerec).vec[V.p].y1;
+	      krec->vector[j].x2 =
 		GETFBUF(libf1[V.f - 1]->f, filerec).vec[V.p].x2;
-	      WITH->vector[j].y2 =
+	      krec->vector[j].y2 =
 		GETFBUF(libf1[V.f - 1]->f, filerec).vec[V.p].y2;
-	      bound(kind[i - 1], (long)WITH->vector[j].x1,
-		    (long)WITH->vector[j].y1, &V);
-	      bound(kind[i - 1], (long)WITH->vector[j].x2,
-		    (long)WITH->vector[j].y2, &V);
+	      bound(kind[i - 1], (long)krec->vector[j].x1,
+		    (long)krec->vector[j].y1, &V);
+	      bound(kind[i - 1], (long)krec->vector[j].x2,
+		    (long)krec->vector[j].y2, &V);
 	      V.p++;
 	    }
 	  }
 	}
-	if (WITH->numpins != 0) {
-	  WITH->pin = (log_pinrec *)Malloc(WITH->numpins * sizeof(log_pinrec));
-	  WITH->pinnames = (na_strlist **)
-			   Malloc(WITH->numpins * sizeof(na_strlist *));
-	  FORLIM1 = WITH->numpins;
+	if (krec->numpins != 0) {
+	  krec->pin = (log_pinrec *)Malloc(krec->numpins * sizeof(log_pinrec));
+	  krec->pinnames = (na_strlist **)
+			   Malloc(krec->numpins * sizeof(na_strlist *));
+	  FORLIM1 = krec->numpins;
 	  for (j = 0; j < FORLIM1; j++) {
 	    readint(&V);
-	    WITH->pin[j].x = GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].x /
+	    krec->pin[j].x = GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].x /
 			     log_scale0;
-	    WITH->pin[j].y = GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].y /
+	    krec->pin[j].y = GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].y /
 			     log_scale0;
-	    WITH->pin[j].s = GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].s;
-	    WITH->pin[j].c = GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].c;
-	    bound(kind[i - 1], (long)(WITH->pin[j].x * log_scale0),
-		  (long)(WITH->pin[j].y * log_scale0), &V);
-	    WITH->pinnames[j] = NULL;
+	    krec->pin[j].s = GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].s;
+	    krec->pin[j].c = GETFBUF(libf1[V.f - 1]->f, filerec).pin[V.p].c;
+	    bound(kind[i - 1], (long)(krec->pin[j].x * log_scale0),
+		  (long)(krec->pin[j].y * log_scale0), &V);
+	    krec->pinnames[j] = NULL;
 	    V.p++;
 	  }
 	}
 /* p2c: log.text, line 12164: Note: Can't interpret size in NA_NEW [174] */
-	if (WITH->numpnums != 0) {
-	  WITH->pnum = (log_pnumrec *)Malloc(WITH->numpnums * 
+	if (krec->numpnums != 0) {
+	  krec->pnum = (log_pnumrec *)Malloc(krec->numpnums * 
                         sizeof(log_pnumrec));
-	  FORLIM1 = WITH->numpnums;
+	  FORLIM1 = krec->numpnums;
 	  for (j = 0; j < FORLIM1; j++) {
 	    readint(&V);
-            WITH->pnum[j] = readpnum((char *) &GETFBUF(libf1[V.f - 1]->f, filerec).b
+            krec->pnum[j] = readpnum((char *) &GETFBUF(libf1[V.f - 1]->f, filerec).b
                             [4*V.p]);
-	    bound(kind[i - 1], (long)WITH->pnum[j].x, (long)WITH->pnum[j].y,
+	    bound(kind[i - 1], (long)krec->pnum[j].x, (long)krec->pnum[j].y,
 		  &V);
 	    V.p++;
 	  }
 	}
 /* p2c: log.text, line 12180: Note: Can't interpret size in NA_NEW [174] */
-	WITH->numattrs = 0;
-	if (WITH->biglblsize != 0) {
-	  strlist_init(&WITH->lbl);
+	krec->numattrs = 0;
+	if (krec->biglblsize != 0) {
+	  strlist_init(&krec->lbl);
 	  *buf = '\0';
 	  ch = '\001';
-	  FORLIM2 = WITH->biglblsize / 4;
+	  FORLIM2 = krec->biglblsize / 4;
 	  for (j1 = 1; j1 <= FORLIM2; j1++) {
 	    readint(&V);
 	    for (j = 0; j <= 3; j++) {
@@ -12627,16 +12627,16 @@ boolean loadit;
 			j000 = strlen(buf) + 1;
 		      j00 = P_imin2((long)j00, (long)j000);
 		      if (j00 > 1) {
-			if (j0 <= WITH->numpins) {
+			if (j0 <= krec->numpins) {
 			  sprintf(STR1, "%.*s", j00 - 1, buf);
-			  l2 = strlist_append(&WITH->pinnames[j0 - 1], STR1);
+			  l2 = strlist_append(&krec->pinnames[j0 - 1], STR1);
 			  l2->value = (na_long)((long)j0);
 			}
 		      }
 		      strcpy(buf, buf + j00 - 1);
 		    }
 		  } else
-		    l2 = strlist_append(&WITH->lbl, buf);
+		    l2 = strlist_append(&krec->lbl, buf);
 		  *buf = '\0';
 		} else if (ch != '\0')
 		  sprintf(buf + strlen(buf), "%c", ch);
@@ -12644,29 +12644,29 @@ boolean loadit;
 	    }
 	    V.p++;
 	  }
-	  parselabel(&WITH->lbl, &j, &WITH->attr);
-	  WITH->numattrs = j;
+	  parselabel(&krec->lbl, &j, &krec->attr);
+	  krec->numattrs = j;
 	}
-	if (WITH->bigprocsize != 0) {
-	  WITH->proc = (uchar *)Malloc(WITH->bigprocsize);
-	  FORLIM2 = WITH->bigprocsize / 4;
+	if (krec->bigprocsize != 0) {
+	  krec->proc = (uchar *)Malloc(krec->bigprocsize);
+	  FORLIM2 = krec->bigprocsize / 4;
 	  for (j1 = 1; j1 <= FORLIM2; j1++) {
 	    readint(&V);
 	    for (j0 = 0; j0 <= 3; j0++)
-	      WITH->proc[j1 * 4 + j0 - 4] = GETFBUF(libf1[V.f - 1]->f,
+	      krec->proc[j1 * 4 + j0 - 4] = GETFBUF(libf1[V.f - 1]->f,
 						    filerec).c[V.p * 4 + j0];
 	    V.p++;
 	  }
 	} else {
-	  WITH->proc = (uchar *)Malloc(4L);
-	  WITH->proc[0] = '\0';
+	  krec->proc = (uchar *)Malloc(4L);
+	  krec->proc[0] = '\0';
 	}
-	WITH->bbx1 = -((log_scale0 - WITH->bbx1 - 1) / log_scale0);
-	WITH->bby1 = -((log_scale0 - WITH->bby1 - 1) / log_scale0);
-	WITH->bbx2 = (log_scale0 + WITH->bbx2 - 1) / log_scale0;
-	WITH->bby2 = (log_scale0 + WITH->bby2 - 1) / log_scale0;
-	WITH->bbmax = P_imax2(P_imax2((long)(-WITH->bbx1), (long)WITH->bbx2),
-			      P_imax2((long)(-WITH->bby1), (long)WITH->bby2));
+	krec->bbx1 = -((log_scale0 - krec->bbx1 - 1) / log_scale0);
+	krec->bby1 = -((log_scale0 - krec->bby1 - 1) / log_scale0);
+	krec->bbx2 = (log_scale0 + krec->bbx2 - 1) / log_scale0;
+	krec->bby2 = (log_scale0 + krec->bby2 - 1) / log_scale0;
+	krec->bbmax = P_imax2(P_imax2((long)(-krec->bbx1), (long)krec->bbx2),
+			      P_imax2((long)(-krec->bby1), (long)krec->bby2));
 	calltoolkind(kind[i - 1], act_newkind);
 	P_putbits_UB(loadedgates, i0 - 1, 1, 0, 3);
       RECOVER(try15);
@@ -12855,7 +12855,7 @@ log_grec *g;
   na_strlist *l1;
   long width, height, i;
   short gx, gy, gx1, gy1, gx2, gy2, mx, my, y, z;
-  log_krec *WITH;
+  log_krec *krec;
 
   width = 10;
   height = 0;
@@ -12876,15 +12876,15 @@ log_grec *g;
     gx = g->x * gg.scale - gg.xoff;
     gy = g->y * gg.scale - gg.yoff;
     z = g->rot;
-    WITH = g->kind;
-    gx1 = gx + (WITH->x1 * log_rotxx[z] + WITH->y1 * log_rotyx[z]) *
+    krec = g->kind;
+    gx1 = gx + (krec->x1 * log_rotxx[z] + krec->y1 * log_rotyx[z]) *
 	       gg.scale / log_scale0;
-    gx2 = gx + (WITH->x2 * log_rotxx[z] + WITH->y2 * log_rotyx[z]) *
+    gx2 = gx + (krec->x2 * log_rotxx[z] + krec->y2 * log_rotyx[z]) *
 	       gg.scale / log_scale0;
     sortshints(&gx1, &gx2);
-    gy1 = gy + (WITH->x1 * log_rotxy[z] + WITH->y1 * log_rotyy[z]) *
+    gy1 = gy + (krec->x1 * log_rotxy[z] + krec->y1 * log_rotyy[z]) *
 	       gg.scale / log_scale0;
-    gy2 = gy + (WITH->x2 * log_rotxy[z] + WITH->y2 * log_rotyy[z]) *
+    gy2 = gy + (krec->x2 * log_rotxy[z] + krec->y2 * log_rotyy[z]) *
 	       gg.scale / log_scale0;
     sortshints(&gy1, &gy2);
     gx1 -= 2;
@@ -13728,57 +13728,57 @@ boolean highlight;
 struct LOC_editattrs *LINK;
 {
   na_strlist *l1;
-  log_kattrrec *WITH;
+  log_kattrrec *kattr;
   char STR1[81];
   char STR4[256];
 
-  WITH = &LINK->kattr[i - 1];
-  if (WITH->y < LINK->ybase || WITH->y > LINK->ybase + txdown)
+  kattr = &LINK->kattr[i - 1];
+  if (kattr->y < LINK->ybase || kattr->y > LINK->ybase + txdown)
     return;
   remcursor();
-  nk_gotoxy(WITH->x, WITH->y - LINK->ybase);
+  nk_gotoxy(kattr->x, kattr->y - LINK->ybase);
   if (highlight)
     putchar(129);
 /* p2c: log.text, line 13282: Note: Character >= 128 encountered [281] */
 /* p2c: log.text, line 13282:
  * Note: WRITE statement contains color/attribute characters [203] */
   if (!LINK->gattr[i - 1].blnk) {
-    switch (WITH->dtype) {
+    switch (kattr->dtype) {
 
     case 'R':
-      fputs(realstr(STR1, LINK->gattr[i - 1].r, WITH->prec), stdout);
+      fputs(realstr(STR1, LINK->gattr[i - 1].r, kattr->prec), stdout);
       break;
 
     case 'U':
-      fputs(realunit(STR1, LINK->gattr[i - 1].r, WITH->prec,
-		     WITH->u, false), stdout);
+      fputs(realunit(STR1, LINK->gattr[i - 1].r, kattr->prec,
+		     kattr->u, false), stdout);
       break;
 
     case 'F':
       printf("%s%s",
-	     realstr(STR1, LINK->gattr[i - 1].r, WITH->prec),
-	     WITH->u);
+	     realstr(STR1, LINK->gattr[i - 1].r, kattr->prec),
+	     kattr->u);
       break;
 
     case 'I':
-      printf("%*ld", WITH->prec, LINK->gattr[i - 1].i1);
+      printf("%*ld", kattr->prec, LINK->gattr[i - 1].i1);
       break;
 
     case 'H':
-      fputs(strhex(STR4, LINK->gattr[i - 1].i1, (long)WITH->prec),
+      fputs(strhex(STR4, LINK->gattr[i - 1].i1, (long)kattr->prec),
 	    stdout);
       break;
 
     case 'C':
-      printf("%.*s", txacross - WITH->x + 1, LINK->gattr[i - 1].c);
+      printf("%.*s", txacross - kattr->x + 1, LINK->gattr[i - 1].c);
       break;
 
     case 'A':
-      printf("%.*s", txacross - WITH->x + 1, LINK->gattr[i - 1].sp);
+      printf("%.*s", txacross - kattr->x + 1, LINK->gattr[i - 1].sp);
       break;
 
     case 'B':
-      if (WITH->prec == 1) {
+      if (kattr->prec == 1) {
 	if (LINK->gattr[i - 1].b)
 	  printf("Yes");
 	else
@@ -13792,7 +13792,7 @@ struct LOC_editattrs *LINK;
       break;
 
     case 'V':
-      l1 = WITH->v;
+      l1 = kattr->v;
       while (l1 != NULL && (long)l1->value != LINK->gattr[i - 1].nv)
 	l1 = l1->next;
       if (l1 != NULL)
@@ -13802,7 +13802,7 @@ struct LOC_editattrs *LINK;
       break;
     }
   }
-  if (WITH->x == XPOS)
+  if (kattr->x == XPOS)
     putchar(' ');
   LINK->gattr[i - 1].x2 = XPOS - 1;   /*from CRT*/
   /*prob. no longer used*/
@@ -13865,21 +13865,21 @@ struct LOC_editattrs *LINK;
   long i;
   double r1;
   char s[81];
-  log_kattrrec *WITH;
+  log_kattrrec *kattr;
 
-  WITH = &LINK->kattr[p - 1];
-  switch (WITH->dtype) {
+  kattr = &LINK->kattr[p - 1];
+  switch (kattr->dtype) {
 
   case 'R':
-    realstr(s, LINK->gattr[p - 1].r, WITH->prec);
+    realstr(s, LINK->gattr[p - 1].r, kattr->prec);
     break;
 
   case 'U':
-    realunit(s, LINK->gattr[p - 1].r, WITH->prec, "", false);
+    realunit(s, LINK->gattr[p - 1].r, kattr->prec, "", false);
     break;
 
   case 'F':
-    realstr(s, LINK->gattr[p - 1].r, WITH->prec);
+    realstr(s, LINK->gattr[p - 1].r, kattr->prec);
     break;
   }
   strcat(s, " ");
@@ -13943,7 +13943,7 @@ long *attrstamp;
   char buf[256], savebuf[256];
   boolean exitflag, saveb, saveb2, touched, understood;
   short FORLIM;
-  log_gattrrec *WITH;
+  log_gattrrec *gattr;
   char STR1[256];
   char *STR2;
   char STR3[256];
@@ -13974,9 +13974,9 @@ long *attrstamp;
   callconfig(proc, &V);
   FORLIM = V.numattrs;
   for (i = 0; i < FORLIM; i++) {
-    WITH = &V.gattr[i];
+    gattr = &V.gattr[i];
     touched = false;
-    WITH->supr = false;
+    gattr->supr = false;
   }
   maskvalues(&V);
   FORLIM = V.numattrs;
@@ -14070,7 +14070,7 @@ long *attrstamp;
 	ch = '\003';
       p0 = V.p;
       understood = true;
-      WITH = &V.gattr[V.p - 1];
+      gattr = &V.gattr[V.p - 1];
       if (ch == '\003' || ch == ' ')
 	exitflag = true;
       else if ((ch & 255) != 251 && (ch & 255) != 250) {
@@ -14096,27 +14096,27 @@ long *attrstamp;
 	    case 'R':
 	    case 'U':
 	    case 'F':
-	      if (!WITH->blnk) {
+	      if (!gattr->blnk) {
 		r1 = scrnincr(V.p, &V);
-		saver = WITH->r;
-		WITH->r = cleanup(WITH->r + r1, r1, &V);
+		saver = gattr->r;
+		gattr->r = cleanup(gattr->r + r1, r1, &V);
 		if (tryconfig(&V)) {
 		  drawvalue(V.p, false, &V);
 		  touched = true;
 		} else
-		  WITH->r = saver;
+		  gattr->r = saver;
 	      }
 	      break;
 
 	    case 'I':
 	    case 'H':
-	      if (!WITH->blnk) {
-		WITH->i1++;
+	      if (!gattr->blnk) {
+		gattr->i1++;
 		if (tryconfig(&V)) {
 		  drawvalue(V.p, false, &V);
 		  touched = true;
 		} else
-		  WITH->i1--;
+		  gattr->i1--;
 	      }
 	      break;
 
@@ -14126,27 +14126,27 @@ long *attrstamp;
 	      break;
 
 	    case 'B':
-	      saveb = WITH->b;
-	      saveb2 = WITH->blnk;
-	      WITH->b = true;
-	      WITH->blnk = false;
+	      saveb = gattr->b;
+	      saveb2 = gattr->blnk;
+	      gattr->b = true;
+	      gattr->blnk = false;
 	      if (!tryconfig(&V)) {
-		WITH->b = saveb;
-		WITH->blnk = saveb2;
+		gattr->b = saveb;
+		gattr->blnk = saveb2;
 	      }
-	      if (WITH->b != saveb || WITH->blnk != saveb2) {
+	      if (gattr->b != saveb || gattr->blnk != saveb2) {
 		drawvalue(V.p, false, &V);
 		touched = true;
 	      }
 	      break;
 
 	    case 'V':
-	      savei = WITH->nv;
-	      if (WITH->nv < V.kattr[V.p - 1].nv - 1)
-		WITH->nv++;
+	      savei = gattr->nv;
+	      if (gattr->nv < V.kattr[V.p - 1].nv - 1)
+		gattr->nv++;
 	      if (!tryconfig(&V))
-		WITH->nv = savei;
-	      if (WITH->nv != savei) {
+		gattr->nv = savei;
+	      if (gattr->nv != savei) {
 		maskvalues(&V);
 		drawvalue(V.p, false, &V);
 		touched = true;
@@ -14166,27 +14166,27 @@ long *attrstamp;
 	    case 'R':
 	    case 'U':
 	    case 'F':
-	      if (!WITH->blnk) {
+	      if (!gattr->blnk) {
 		r1 = scrnincr(V.p, &V);
-		saver = WITH->r;
-		WITH->r = cleanup(WITH->r - r1, r1, &V);
+		saver = gattr->r;
+		gattr->r = cleanup(gattr->r - r1, r1, &V);
 		if (tryconfig(&V)) {
 		  drawvalue(V.p, false, &V);
 		  touched = true;
 		} else
-		  WITH->r = saver;
+		  gattr->r = saver;
 	      }
 	      break;
 
 	    case 'I':
 	    case 'H':
-	      if (!WITH->blnk) {
-		WITH->i1--;
+	      if (!gattr->blnk) {
+		gattr->i1--;
 		if (tryconfig(&V)) {
 		  drawvalue(V.p, false, &V);
 		  touched = true;
 		} else
-		  WITH->i1++;
+		  gattr->i1++;
 	      }
 	      break;
 
@@ -14196,27 +14196,27 @@ long *attrstamp;
 	      break;
 
 	    case 'B':
-	      saveb = WITH->b;
-	      saveb2 = WITH->blnk;
-	      WITH->b = false;
-	      WITH->blnk = false;
+	      saveb = gattr->b;
+	      saveb2 = gattr->blnk;
+	      gattr->b = false;
+	      gattr->blnk = false;
 	      if (!tryconfig(&V)) {
-		WITH->b = saveb;
-		WITH->blnk = saveb2;
+		gattr->b = saveb;
+		gattr->blnk = saveb2;
 	      }
-	      if (WITH->b != saveb || WITH->blnk != saveb2) {
+	      if (gattr->b != saveb || gattr->blnk != saveb2) {
 		drawvalue(V.p, false, &V);
 		touched = true;
 	      }
 	      break;
 
 	    case 'V':
-	      savei = WITH->nv;
-	      if (WITH->nv > 0)
-		WITH->nv--;
+	      savei = gattr->nv;
+	      if (gattr->nv > 0)
+		gattr->nv--;
 	      if (!tryconfig(&V))
-		WITH->nv = savei;
-	      if (WITH->nv != savei) {
+		gattr->nv = savei;
+	      if (gattr->nv != savei) {
 		maskvalues(&V);
 		drawvalue(V.p, false, &V);
 		touched = true;
@@ -14245,23 +14245,23 @@ long *attrstamp;
 	  strcpy(STR1, strltrim(buf));
 	  strcpy(buf, STR1);
 	  saveb2 = touched;
-	  saveb = WITH->blnk;
-	  saver = WITH->r;
+	  saveb = gattr->blnk;
+	  saver = gattr->r;
 	  if (*buf == '\0' ||
 	      !(buf[0] == '-' || buf[0] == '+' || buf[0] == '.' ||
 		isdigit(buf[0]))) {
 	    if (V.kattr[V.p - 1].opt)
-	      WITH->blnk = true;
+	      gattr->blnk = true;
 	    else {
-	      WITH->blnk = false;
-	      WITH->r = V.kattr[V.p - 1].r;
+	      gattr->blnk = false;
+	      gattr->r = V.kattr[V.p - 1].r;
 	    }
 	    touched = true;
 	  } else {
 	    TRY(try16);
 	      readreal(buf, &r1);
-	      WITH->r = r1;
-	      WITH->blnk = false;
+	      gattr->r = r1;
+	      gattr->blnk = false;
 	      touched = true;
 	    RECOVER(try16);
 	      if (P_escapecode == -20)
@@ -14270,8 +14270,8 @@ long *attrstamp;
 	    ENDTRY(try16);
 	  }
 	  if (!tryconfig(&V)) {
-	    WITH->r = saver;
-	    WITH->blnk = saveb;
+	    gattr->r = saver;
+	    gattr->blnk = saveb;
 	    touched = saveb2;
 	  }
 	  break;
@@ -14281,23 +14281,23 @@ long *attrstamp;
 	  strcpy(STR1, strltrim(buf));
 	  strcpy(buf, STR1);
 	  saveb2 = touched;
-	  saveb = WITH->blnk;
-	  savei = WITH->i1;
+	  saveb = gattr->blnk;
+	  savei = gattr->i1;
 	  if (*buf == '\0' ||
 	      !(buf[0] == '+' || buf[0] == '-' || isdigit(buf[0]))) {
 	    if (V.kattr[V.p - 1].opt)
-	      WITH->blnk = true;
+	      gattr->blnk = true;
 	    else {
-	      WITH->blnk = false;
-	      WITH->i1 = V.kattr[V.p - 1].i1;
+	      gattr->blnk = false;
+	      gattr->i1 = V.kattr[V.p - 1].i1;
 	    }
 	    touched = true;
 	  } else {
 	    TRY(try17);
 	      j1 = strtol(buf, &STR2, 10);
 	      j = STR2 - buf + 1;
-	      WITH->i1 = j1;
-	      WITH->blnk = false;
+	      gattr->i1 = j1;
+	      gattr->blnk = false;
 	      touched = true;
 	    RECOVER(try17);
 	      if (P_escapecode == -20)
@@ -14306,8 +14306,8 @@ long *attrstamp;
 	    ENDTRY(try17);
 	  }
 	  if (!tryconfig(&V)) {
-	    WITH->i1 = savei;
-	    WITH->blnk = saveb;
+	    gattr->i1 = savei;
+	    gattr->blnk = saveb;
 	    touched = saveb2;
 	  }
 	  break;
@@ -14317,22 +14317,22 @@ long *attrstamp;
 	  strcpy(STR1, strltrim(buf));
 	  strcpy(buf, STR1);
 	  saveb2 = touched;
-	  saveb = WITH->blnk;
-	  savei = WITH->i1;
+	  saveb = gattr->blnk;
+	  savei = gattr->i1;
 	  if (*buf == '\0' ||
 	      !(buf[0] >= 'a' && buf[0] <= 'f' ||
 		buf[0] >= 'A' && buf[0] <= 'F' || isdigit(buf[0]))) {
 	    if (V.kattr[V.p - 1].opt)
-	      WITH->blnk = true;
+	      gattr->blnk = true;
 	    else {
-	      WITH->blnk = false;
-	      WITH->i1 = V.kattr[V.p - 1].i1;
+	      gattr->blnk = false;
+	      gattr->i1 = V.kattr[V.p - 1].i1;
 	    }
 	    touched = true;
 	  } else {
 	    TRY(try18);
-	      WITH->i1 = strtol(buf, NULL, 16);
-	      WITH->blnk = false;
+	      gattr->i1 = strtol(buf, NULL, 16);
+	      gattr->blnk = false;
 	      touched = true;
 	    RECOVER(try18);
 	      if (P_escapecode == -20)
@@ -14341,16 +14341,16 @@ long *attrstamp;
 	    ENDTRY(try18);
 	  }
 	  if (!tryconfig(&V)) {
-	    WITH->i1 = savei;
-	    WITH->blnk = saveb;
+	    gattr->i1 = savei;
+	    gattr->blnk = saveb;
 	    touched = saveb2;
 	  }
 	  break;
 
 	case 'C':
-	  strcpy(buf, WITH->c);
+	  strcpy(buf, gattr->c);
 	  readlnpass(buf, 3);
-	  strcpy(savebuf, WITH->c);
+	  strcpy(savebuf, gattr->c);
 	  strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 	  strcpy(buf, STR1);
 	  if (*buf == '\0' && !V.kattr[V.p - 1].opt)
@@ -14360,71 +14360,71 @@ long *attrstamp;
 /* p2c: log.text, line 13845:
  * Note: Modification of string length may translate incorrectly [146] */
 	  }
-	  strcpy(WITH->c, buf);
+	  strcpy(gattr->c, buf);
 	  if (tryconfig(&V))
 	    touched = true;
 	  else
-	    strcpy(WITH->c, savebuf);
-	  WITH->blnk = (*WITH->c == '\0');
+	    strcpy(gattr->c, savebuf);
+	  gattr->blnk = (*gattr->c == '\0');
 	  break;
 
 	case 'A':
-	  strcpy(buf, WITH->c);
+	  strcpy(buf, gattr->c);
 	  readlnpass(buf, 3);
-	  strcpy(savebuf, WITH->sp);
+	  strcpy(savebuf, gattr->sp);
 	  strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 	  strcpy(buf, STR1);
 	  if (*buf == '\0' && !V.kattr[V.p - 1].opt)
 	    strcpy(buf, V.kattr[V.p - 1].sp);
-	  strchange(&WITH->sp, buf);
+	  strchange(&gattr->sp, buf);
 	  if (tryconfig(&V))
 	    touched = true;
 	  else
-	    strchange(&WITH->sp, savebuf);
-	  WITH->blnk = (*WITH->sp == '\0');
+	    strchange(&gattr->sp, savebuf);
+	  gattr->blnk = (*gattr->sp == '\0');
 	  break;
 
 	case 'B':
-	  saveb = WITH->blnk;
-	  saveb2 = WITH->b;
+	  saveb = gattr->blnk;
+	  saveb2 = gattr->b;
 	  ch = inkey2();
 	  if (ch == '1' || ch == 'y' || ch == 'Y' || ch == 't' || ch == 'T') {
-	    WITH->b = true;
-	    WITH->blnk = false;
+	    gattr->b = true;
+	    gattr->blnk = false;
 	  } else if (ch == '0' || ch == 'n' || ch == 'N' || ch == 'f' ||
 		     ch == 'F') {
-	    WITH->b = false;
-	    WITH->blnk = false;
+	    gattr->b = false;
+	    gattr->blnk = false;
 	  } else if ((ch == '\003' || ch == '\015' || ch == 'x' || ch == 'X') &&
 		     V.kattr[V.p - 1].opt)
-	    WITH->blnk = true;
+	    gattr->blnk = true;
 	  else if (ch == '\003' || ch == '\015' || ch == 'z' || ch == 'Z') {
-	    WITH->b = !WITH->b;
-	    WITH->blnk = false;
+	    gattr->b = !gattr->b;
+	    gattr->blnk = false;
 	  }
 	  if (tryconfig(&V))
 	    touched = true;
 	  else {
-	    WITH->blnk = saveb;
-	    WITH->b = saveb2;
+	    gattr->blnk = saveb;
+	    gattr->b = saveb2;
 	  }
 	  break;
 
 	case 'V':
 	  readlnpass(buf, 2);
-	  savei = WITH->nv;
+	  savei = gattr->nv;
 	  strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
 	  strcpy(buf, STR1);
 	  l1 = V.kattr[V.p - 1].v;
 	  while (l1 != NULL && strcicmp(l1->s, buf) != 0)
 	    l1 = l1->next;
 	  if (l1 != NULL)
-	    WITH->nv = (long)l1->value;
+	    gattr->nv = (long)l1->value;
 	  if (tryconfig(&V)) {
 	    maskvalues(&V);
 	    touched = true;
 	  } else
-	    WITH->nv = savei;
+	    gattr->nv = savei;
 	  break;
 	}
 	stamp(attrstamp);
@@ -14592,7 +14592,7 @@ char *buf;
   char savebuf[256];
   long j, j1;
   na_strlist *l1;
-  log_gattrrec *WITH;
+  log_gattrrec *gattr;
   char STR1[256];
   char *STR2;
   char STR3[256];
@@ -14601,7 +14601,7 @@ char *buf;
   V.kattr = kattr_;
   V.p = p_;
   touched = false;
-  WITH = &V.gattr[V.p - 1];
+  gattr = &V.gattr[V.p - 1];
   switch (V.kattr[V.p - 1].dtype) {
 
   case 'R':
@@ -14610,22 +14610,22 @@ char *buf;
     strcpy(STR1, strltrim(buf));
     strcpy(buf, STR1);
     saveb2 = touched;
-    saveb = WITH->blnk;
-    saver = WITH->r;
+    saveb = gattr->blnk;
+    saver = gattr->r;
     if (*buf == '\0' || !(buf[0] == '-' || buf[0] == '+' || buf[0] == '.' ||
 			  isdigit(buf[0]))) {
       if (V.kattr[V.p - 1].opt)
-	WITH->blnk = true;
+	gattr->blnk = true;
       else {
-	WITH->blnk = false;
-	WITH->r = V.kattr[V.p - 1].r;
+	gattr->blnk = false;
+	gattr->r = V.kattr[V.p - 1].r;
       }
       touched = true;
     } else {
       TRY(try19);
 	readreal(buf, &r1);
-	WITH->r = r1;
-	WITH->blnk = false;
+	gattr->r = r1;
+	gattr->blnk = false;
 	touched = true;
       RECOVER(try19);
 	if (P_escapecode == -20)
@@ -14633,8 +14633,8 @@ char *buf;
       ENDTRY(try19);
     }
     if (!tryconfig_(&V)) {
-      WITH->r = saver;
-      WITH->blnk = saveb;
+      gattr->r = saver;
+      gattr->blnk = saveb;
       touched = saveb2;
     }
     break;
@@ -14643,22 +14643,22 @@ char *buf;
     strcpy(STR1, strltrim(buf));
     strcpy(buf, STR1);
     saveb2 = touched;
-    saveb = WITH->blnk;
-    savei = WITH->i1;
+    saveb = gattr->blnk;
+    savei = gattr->i1;
     if (*buf == '\0' || !(buf[0] == '+' || buf[0] == '-' || isdigit(buf[0]))) {
       if (V.kattr[V.p - 1].opt)
-	WITH->blnk = true;
+	gattr->blnk = true;
       else {
-	WITH->blnk = false;
-	WITH->i1 = V.kattr[V.p - 1].i1;
+	gattr->blnk = false;
+	gattr->i1 = V.kattr[V.p - 1].i1;
       }
       touched = true;
     } else {
       TRY(try20);
 	j1 = strtol(buf, &STR2, 10);
 	j = STR2 - buf + 1;
-	WITH->i1 = j1;
-	WITH->blnk = false;
+	gattr->i1 = j1;
+	gattr->blnk = false;
 	touched = true;
       RECOVER(try20);
 	if (P_escapecode == -20)
@@ -14666,8 +14666,8 @@ char *buf;
       ENDTRY(try20);
     }
     if (!tryconfig_(&V)) {
-      WITH->i1 = savei;
-      WITH->blnk = saveb;
+      gattr->i1 = savei;
+      gattr->blnk = saveb;
       touched = saveb2;
     }
     break;
@@ -14676,22 +14676,22 @@ char *buf;
     strcpy(STR1, strltrim(buf));
     strcpy(buf, STR1);
     saveb2 = touched;
-    saveb = WITH->blnk;
-    savei = WITH->i1;
+    saveb = gattr->blnk;
+    savei = gattr->i1;
     if (*buf == '\0' ||
 	!(buf[0] >= 'a' && buf[0] <= 'f' || buf[0] >= 'A' && buf[0] <= 'F' ||
 	  isdigit(buf[0]))) {
       if (V.kattr[V.p - 1].opt)
-	WITH->blnk = true;
+	gattr->blnk = true;
       else {
-	WITH->blnk = false;
-	WITH->i1 = V.kattr[V.p - 1].i1;
+	gattr->blnk = false;
+	gattr->i1 = V.kattr[V.p - 1].i1;
       }
       touched = true;
     } else {
       TRY(try21);
-	WITH->i1 = strtol(buf, NULL, 16);
-	WITH->blnk = false;
+	gattr->i1 = strtol(buf, NULL, 16);
+	gattr->blnk = false;
 	touched = true;
       RECOVER(try21);
 	if (P_escapecode == -20)
@@ -14699,14 +14699,14 @@ char *buf;
       ENDTRY(try21);
     }
     if (!tryconfig_(&V)) {
-      WITH->i1 = savei;
-      WITH->blnk = saveb;
+      gattr->i1 = savei;
+      gattr->blnk = saveb;
       touched = saveb2;
     }
     break;
 
   case 'C':
-    strcpy(savebuf, WITH->c);
+    strcpy(savebuf, gattr->c);
     strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
     strcpy(buf, STR1);
     if (*buf == '\0' && !V.kattr[V.p - 1].opt)
@@ -14716,69 +14716,69 @@ char *buf;
 /* p2c: log.text, line 14167:
  * Note: Modification of string length may translate incorrectly [146] */
     }
-    strcpy(WITH->c, buf);
+    strcpy(gattr->c, buf);
     if (tryconfig_(&V))
       touched = true;
     else
-      strcpy(WITH->c, savebuf);
-    WITH->blnk = (*WITH->c == '\0');
+      strcpy(gattr->c, savebuf);
+    gattr->blnk = (*gattr->c == '\0');
     break;
 
   case 'A':
-    strcpy(savebuf, WITH->sp);
+    strcpy(savebuf, gattr->sp);
     strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
     strcpy(buf, STR1);
     if (*buf == '\0' && !V.kattr[V.p - 1].opt)
       strcpy(buf, V.kattr[V.p - 1].sp);
-    strchange(&WITH->sp, buf);
+    strchange(&gattr->sp, buf);
     if (tryconfig_(&V))
       touched = true;
     else
-      strchange(&WITH->sp, savebuf);
-    WITH->blnk = (*WITH->sp == '\0');
+      strchange(&gattr->sp, savebuf);
+    gattr->blnk = (*gattr->sp == '\0');
     break;
 
   case 'B':
-    saveb = WITH->blnk;
-    saveb2 = WITH->b;
+    saveb = gattr->blnk;
+    saveb2 = gattr->b;
     if (*buf == '\0')
       strcpy(buf, " ");
     if (buf[0] == '1' || buf[0] == 'y' || buf[0] == 'Y' || buf[0] == 't' ||
 	buf[0] == 'T') {
-      WITH->b = true;
-      WITH->blnk = false;
+      gattr->b = true;
+      gattr->blnk = false;
     } else if (buf[0] == '0' || buf[0] == 'n' || buf[0] == 'N' ||
 	       buf[0] == 'f' || buf[0] == 'F') {
-      WITH->b = false;
-      WITH->blnk = false;
+      gattr->b = false;
+      gattr->blnk = false;
     } else if ((buf[0] == 'x' || buf[0] == 'X' || buf[0] == ' ') &&
 	       V.kattr[V.p - 1].opt)
-      WITH->blnk = true;
+      gattr->blnk = true;
     else if (buf[0] == 'z' || buf[0] == 'Z' || buf[0] == ' ') {
-      WITH->b = !WITH->b;
-      WITH->blnk = false;
+      gattr->b = !gattr->b;
+      gattr->blnk = false;
     }
     if (tryconfig_(&V))
       touched = true;
     else {
-      WITH->blnk = saveb;
-      WITH->b = saveb2;
+      gattr->blnk = saveb;
+      gattr->b = saveb2;
     }
     break;
 
   case 'V':
-    savei = WITH->nv;
+    savei = gattr->nv;
     strcpy(STR1, strltrim(strrtrim(strcpy(STR3, buf))));
     strcpy(buf, STR1);
     l1 = V.kattr[V.p - 1].v;
     while (l1 != NULL && strcicmp(l1->s, buf) != 0)
       l1 = l1->next;
     if (l1 != NULL)
-      WITH->nv = (long)l1->value;
+      gattr->nv = (long)l1->value;
     if (tryconfig_(&V))
       touched = true;
     else
-      WITH->nv = savei;
+      gattr->nv = savei;
     break;
   }
   return touched;
@@ -14884,13 +14884,13 @@ static void flipgate(g)
 log_grec *g;
 {
   short i;
-  log_krec *WITH;
+  log_krec *krec;
 
   if (g->kind->flag.noflip) {
     configgate(g);
     return;
   }
-  WITH = g->kind;
+  krec = g->kind;
   if (g->kind->flag.toggle)
     i = 0;
   else
@@ -15871,56 +15871,56 @@ static void hnproc3()
 
 static void haproc1()
 {
-  log_gattrrec *WITH;
+  log_gattrrec *gattr;
 
-  WITH = &histgattr[histcurcount - 1];
-  if (WITH->i1 != htcount) {
-    WITH->i1 = htcount;
-    WITH->blnk = false;
-    WITH->changed = true;
+  gattr = &histgattr[histcurcount - 1];
+  if (gattr->i1 != htcount) {
+    gattr->i1 = htcount;
+    gattr->blnk = false;
+    gattr->changed = true;
   }
-  WITH = &histgattr[histcurtime - 1];
-  if (WITH->r != gg.time) {
-    WITH->r = gg.time;
-    WITH->blnk = false;
-    WITH->changed = true;
+  gattr = &histgattr[histcurtime - 1];
+  if (gattr->r != gg.time) {
+    gattr->r = gg.time;
+    gattr->blnk = false;
+    gattr->changed = true;
   }
-  WITH = &histgattr[histcurtstep - 1];
-  if (WITH->r == gg.prevtimestep)
+  gattr = &histgattr[histcurtstep - 1];
+  if (gattr->r == gg.prevtimestep)
     return;
-  WITH->r = gg.prevtimestep;
-  WITH->blnk = false;
-  WITH->changed = true;
+  gattr->r = gg.prevtimestep;
+  gattr->blnk = false;
+  gattr->changed = true;
 }
 
 
 static void haproc2()
 {
-  log_gattrrec *WITH;
+  log_gattrrec *gattr;
 
-  WITH = &histgattr[gg.actx - 1];
+  gattr = &histgattr[gg.actx - 1];
   switch (gg.actx) {
 
   case histtrigsig:
-    if (!strcmp(WITH->c, "(none)"))
+    if (!strcmp(gattr->c, "(none)"))
       histtrig = 0;
     else
-      histtrig = getsignal(0, WITH->c);
+      histtrig = getsignal(0, gattr->c);
     break;
 
   case histstarttime:
-    if (WITH->r <= 0)
-      WITH->blnk = true;
-    if (!WITH->blnk && WITH->r >= histgattr[histstoptime - 1].r) {
+    if (gattr->r <= 0)
+      gattr->blnk = true;
+    if (!gattr->blnk && gattr->r >= histgattr[histstoptime - 1].r) {
       histgattr[histstoptime - 1].blnk = true;
       histgattr[histstoptime - 1].changed = true;
     }
     break;
 
   case histstoptime:
-    if (WITH->r < 0)
-      WITH->blnk = true;
-    if (!WITH->blnk && WITH->r <= histgattr[histstarttime - 1].r) {
+    if (gattr->r < 0)
+      gattr->blnk = true;
+    if (!gattr->blnk && gattr->r <= histgattr[histstarttime - 1].r) {
       histgattr[histstarttime - 1].blnk = true;
       histgattr[histstarttime - 1].changed = true;
     }
@@ -15928,18 +15928,18 @@ static void haproc2()
 
   case histminstep:
   case histmaxstep:
-    if (WITH->r <= 0)
-      WITH->blnk = true;
+    if (gattr->r <= 0)
+      gattr->blnk = true;
     break;
 
   case histsecdiv:
-    if (WITH->r <= 0)
+    if (gattr->r <= 0)
       gg.actflag = false;
     break;
 
   case histmaxcount:
-    if (WITH->i1 < 2)
-      WITH->i1 = 2;
+    if (gattr->i1 < 2)
+      gattr->i1 = 2;
     break;
 
   case histcurcount:
@@ -21270,8 +21270,8 @@ static void initialize()
   nk_keytransinfo *keytrans;
   char STR2[256], STR3[256];
   short FORLIM;
-  nk_keytransinfo *WITH;
-  log_sigrec *WITH1;
+  nk_keytransinfo *kti;
+  log_sigrec *sig;
   FILE *f;
 
   // TEST!!!
@@ -21680,41 +21680,41 @@ static void initialize()
   curkeytrans = (nk_keytransinfo *)Malloc(sizeof(nk_keytransinfo));
   *curkeytrans = *keytrans;
   nk_settransarray(nk_ktsupplied, &curkeytrans);
-  WITH = curkeytrans;
+  kti = curkeytrans;
   for (i = 25; i <= 125; i++) {
-    if (WITH->matrix[i - nk_keylow][-nk_keymodlow].c == 154)   /*del chr*/
-      WITH->matrix[i - nk_keylow][-nk_keymodlow].c = 24;
-    else if (islower(WITH->matrix[i - nk_keylow][-nk_keymodlow].c)) {
-      WITH->matrix[i - nk_keylow][2 - nk_keymodlow].c =
-	WITH->matrix[i - nk_keylow][-nk_keymodlow].c + 71;
-      WITH->matrix[i - nk_keylow][3 - nk_keymodlow].c =
-	WITH->matrix[i - nk_keylow][-nk_keymodlow].c + 117;
-      WITH->matrix[i - nk_keylow][2 - nk_keymodlow].k = nk_kknormal;
-      WITH->matrix[i - nk_keylow][3 - nk_keymodlow].k = nk_kknormal;
-    } else if (isdigit(WITH->matrix[i - nk_keylow][-nk_keymodlow].c)) {
-      WITH->matrix[i - nk_keylow][2 - nk_keymodlow].c =
-	WITH->matrix[i - nk_keylow][-nk_keymodlow].c + 192;
-      WITH->matrix[i - nk_keylow][3 - nk_keymodlow].c =
-	WITH->matrix[i - nk_keylow][-nk_keymodlow].c + 192;
-      WITH->matrix[i - nk_keylow][2 - nk_keymodlow].k = nk_kknormal;
-      WITH->matrix[i - nk_keylow][3 - nk_keymodlow].k = nk_kknormal;
+    if (kti->matrix[i - nk_keylow][-nk_keymodlow].c == 154)   /*del chr*/
+      kti->matrix[i - nk_keylow][-nk_keymodlow].c = 24;
+    else if (islower(kti->matrix[i - nk_keylow][-nk_keymodlow].c)) {
+      kti->matrix[i - nk_keylow][2 - nk_keymodlow].c =
+	kti->matrix[i - nk_keylow][-nk_keymodlow].c + 71;
+      kti->matrix[i - nk_keylow][3 - nk_keymodlow].c =
+	kti->matrix[i - nk_keylow][-nk_keymodlow].c + 117;
+      kti->matrix[i - nk_keylow][2 - nk_keymodlow].k = nk_kknormal;
+      kti->matrix[i - nk_keylow][3 - nk_keymodlow].k = nk_kknormal;
+    } else if (isdigit(kti->matrix[i - nk_keylow][-nk_keymodlow].c)) {
+      kti->matrix[i - nk_keylow][2 - nk_keymodlow].c =
+	kti->matrix[i - nk_keylow][-nk_keymodlow].c + 192;
+      kti->matrix[i - nk_keylow][3 - nk_keymodlow].c =
+	kti->matrix[i - nk_keylow][-nk_keymodlow].c + 192;
+      kti->matrix[i - nk_keylow][2 - nk_keymodlow].k = nk_kknormal;
+      kti->matrix[i - nk_keylow][3 - nk_keymodlow].k = nk_kknormal;
     }
-    if (WITH->matrix[i - nk_keylow][1 - nk_keymodlow].c == 157)
+    if (kti->matrix[i - nk_keylow][1 - nk_keymodlow].c == 157)
 	  /*shift-left*/
-	    WITH->matrix[i - nk_keylow][1 - nk_keymodlow].c = 25;
-    else if (WITH->matrix[i - nk_keylow][1 - nk_keymodlow].c == 158)
-      WITH->matrix[i - nk_keylow][1 - nk_keymodlow].c = 26;
+	    kti->matrix[i - nk_keylow][1 - nk_keymodlow].c = 25;
+    else if (kti->matrix[i - nk_keylow][1 - nk_keymodlow].c == 158)
+      kti->matrix[i - nk_keylow][1 - nk_keymodlow].c = 26;
   }
   for (i = 60; i <= 79; i++) {
-    WITH->matrix[i - nk_keylow][1 - nk_keymodlow].c = i + 134;
-    WITH->matrix[i - nk_keylow][2 - nk_keymodlow].c = i + 68;
-    WITH->matrix[i - nk_keylow][3 - nk_keymodlow].c = i + 88;
-    WITH->matrix[i - nk_keylow][1 - nk_keymodlow].k = nk_kknormal;
-    WITH->matrix[i - nk_keylow][2 - nk_keymodlow].k = nk_kknormal;
-    WITH->matrix[i - nk_keylow][3 - nk_keymodlow].k = nk_kknormal;
+    kti->matrix[i - nk_keylow][1 - nk_keymodlow].c = i + 134;
+    kti->matrix[i - nk_keylow][2 - nk_keymodlow].c = i + 68;
+    kti->matrix[i - nk_keylow][3 - nk_keymodlow].c = i + 88;
+    kti->matrix[i - nk_keylow][1 - nk_keymodlow].k = nk_kknormal;
+    kti->matrix[i - nk_keylow][2 - nk_keymodlow].k = nk_kknormal;
+    kti->matrix[i - nk_keylow][3 - nk_keymodlow].k = nk_kknormal;
   }
-  WITH->matrix[46 - nk_keylow][-nk_keymodlow].c = 7;
-  WITH->matrix[46 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
+  kti->matrix[46 - nk_keylow][-nk_keymodlow].c = 7;
+  kti->matrix[46 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
   XRebindKeysym(m_display, XStringToKeysym("BackSpace"), NULL, 0, (unsigned char * )"\007", 1);
   gg.refrflag = true;
   gg.markers = false;
@@ -21747,9 +21747,9 @@ static void initialize()
   gg.signaltab = (log_sigrec *)Malloc(gg.maxsignal * sizeof(log_sigrec));
   FORLIM = gg.maxsignal;
   for (i = 0; i < FORLIM; i++) {
-    WITH1 = &gg.signaltab[i];
-    WITH1->name = NULL;
-    WITH1->np = NULL;
+    sig = &gg.signaltab[i];
+    sig->name = NULL;
+    sig->np = NULL;
   }
   gg.lastsignal = 0;
   gg.hnbase = NULL;

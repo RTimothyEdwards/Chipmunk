@@ -160,14 +160,14 @@ log_16_value v;
 static void getpointmark(num, defx, defy, x, y)
 short num, defx, defy, *x, *y;
 {
-  log_action *WITH;
-  log_hook2 *WITH1;
+  log_action *lact;
+  log_hook2 *hook2;
 
   *x = defx;
   *y = defy;
-  WITH = logsima_action.lact;
-  WITH1 = WITH->hook2;
-  (*WITH1->findpointmarker)(WITH->actgate->kind, num, x, y);
+  lact = logsima_action.lact;
+  hook2 = lact->hook2;
+  (*hook2->findpointmarker)(lact->actgate->kind, num, x, y);
 }
 
 
@@ -251,29 +251,29 @@ void Log_16_ledgate(act)
 log_16_action *act;
 {
   nodeinfo *pin1;
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *lact;
+  log_grec *actgate;
   char TEMP;
 
-  WITH = act->lact;
-  WITH1 = WITH->actgate;
+  lact = act->lact;
+  actgate = lact->actgate;
   switch (act->action) {
 
   case act_16_sim:
-    pin1 = (nodeinfo *)WITH1->pin[0]->info;
-    P_clrbits_S(*(unsigned long *)&(WITH1->vars), 0, 1);
-    P_putbits_US(*(unsigned long *)&(WITH1->vars), 0,
+    pin1 = (nodeinfo *)actgate->pin[0]->info;
+    P_clrbits_S(*(unsigned long *)&(actgate->vars), 0, 1);
+    P_putbits_US(*(unsigned long *)&(actgate->vars), 0,
 		 log_16_vi[(long)pin1->v - (long)log_none], 1);
     break;
 
   case act_16_draw:
-    if (WITH->refrflag || P_getbits_US((unsigned long)WITH1->vars, 0, 1) !=
-			  P_getbits_US((unsigned long)WITH1->vars, 1, 1)) {
+    if (lact->refrflag || P_getbits_US((unsigned long)actgate->vars, 0, 1) !=
+			  P_getbits_US((unsigned long)actgate->vars, 1, 1)) {
       log_16_led(act->lact, 0, 0,
-		 log_16_iv[P_getbits_US((unsigned long)WITH1->vars, 0, 1)]);
-      TEMP = P_getbits_US((unsigned long)WITH1->vars, 0, 1);
-      P_clrbits_S(*(unsigned long *)&(WITH1->vars), 1, 1);
-      P_putbits_US(*(unsigned long *)&(WITH1->vars), 1, TEMP, 1);
+		 log_16_iv[P_getbits_US((unsigned long)actgate->vars, 0, 1)]);
+      TEMP = P_getbits_US((unsigned long)actgate->vars, 0, 1);
+      P_clrbits_S(*(unsigned long *)&(actgate->vars), 1, 1);
+      P_putbits_US(*(unsigned long *)&(actgate->vars), 1, TEMP, 1);
     }
     break;
 
@@ -282,11 +282,11 @@ log_16_action *act;
     break;
 
   case act_16_gengate:
-    if (!strcmp(WITH->genfunc, "INERT"))
-      WITH->actflag = true;
-    else if (!strcmp(WITH->genfunc, "PLOT"))
+    if (!strcmp(lact->genfunc, "INERT"))
+      lact->actflag = true;
+    else if (!strcmp(lact->genfunc, "PLOT"))
       log_16_plotled(act->lact, 0, 0,
-	log_16_iv[P_getbits_US((unsigned long)WITH1->vars, 0, 1)]);
+	log_16_iv[P_getbits_US((unsigned long)actgate->vars, 0, 1)]);
     break;
   }
 }
@@ -298,47 +298,47 @@ log_16_action *act;
 {
   long i;
   nodeinfo *pin1;
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *lact;
+  log_grec *actgate;
   long FORLIM;
   char TEMP;
 
-  WITH = act->lact;
-  WITH1 = WITH->actgate;
+  lact = act->lact;
+  actgate = lact->actgate;
   switch (act->action) {
 
   case act_16_sim:
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 0)));
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 1)));
-    FORLIM = WITH1->kind->numpins;
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 1)));
+    FORLIM = actgate->kind->numpins;
     for (i = 0; i < FORLIM; i++) {
-      pin1 = (nodeinfo *)WITH1->pin[i]->info;
+      pin1 = (nodeinfo *)actgate->pin[i]->info;
       switch (pin1->v) {
 
       case log_zero:
-	WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (1L << 0));
+	actgate->vars = (na_long)(((unsigned long)actgate->vars) | (1L << 0));
 	break;
 
       case log_one:
-	WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (1L << 1));
+	actgate->vars = (na_long)(((unsigned long)actgate->vars) | (1L << 1));
 	break;
       }
     }
-    if ((((unsigned long)WITH1->vars) & (1L << 0)) != 0 &&
-	(((unsigned long)WITH1->vars) & (1L << 1)) != 0) {
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 0)));
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 1)));
+    if ((((unsigned long)actgate->vars) & (1L << 0)) != 0 &&
+	(((unsigned long)actgate->vars) & (1L << 1)) != 0) {
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 1)));
     }
     break;
 
   case act_16_draw:
-    if (WITH->refrflag || P_getbits_US((unsigned long)WITH1->vars, 0, 1) !=
-			  P_getbits_US((unsigned long)WITH1->vars, 1, 1)) {
+    if (lact->refrflag || P_getbits_US((unsigned long)actgate->vars, 0, 1) !=
+			  P_getbits_US((unsigned long)actgate->vars, 1, 1)) {
       log_16_led(act->lact, 0, 0,
-		 log_16_iv[P_getbits_US((unsigned long)WITH1->vars, 0, 1)]);
-      TEMP = P_getbits_US((unsigned long)WITH1->vars, 0, 1);
-      P_clrbits_S(*(unsigned long *)&(WITH1->vars), 1, 1);
-      P_putbits_US(*(unsigned long *)&(WITH1->vars), 1, TEMP, 1);
+		 log_16_iv[P_getbits_US((unsigned long)actgate->vars, 0, 1)]);
+      TEMP = P_getbits_US((unsigned long)actgate->vars, 0, 1);
+      P_clrbits_S(*(unsigned long *)&(actgate->vars), 1, 1);
+      P_putbits_US(*(unsigned long *)&(actgate->vars), 1, TEMP, 1);
     }
     break;
 
@@ -347,11 +347,11 @@ log_16_action *act;
     break;
 
   case act_16_gengate:
-    if (!strcmp(WITH->genfunc, "INERT"))
-      WITH->actflag = true;
-    else if (!strcmp(WITH->genfunc, "PLOT"))
+    if (!strcmp(lact->genfunc, "INERT"))
+      lact->actflag = true;
+    else if (!strcmp(lact->genfunc, "PLOT"))
       log_16_plotled(act->lact, 0, 0,
-	log_16_iv[P_getbits_US((unsigned long)WITH1->vars, 0, 1)]);
+	log_16_iv[P_getbits_US((unsigned long)actgate->vars, 0, 1)]);
     break;
   }
 }
@@ -361,111 +361,111 @@ log_16_action *act;
 void Log_16_clock(act)
 log_16_action *act;
 {
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *lact;
+  log_grec *actgate;
   int TEMP;
   long TEMP1;
 
-  WITH = act->lact;
-  WITH1 = WITH->actgate;
+  lact = act->lact;
+  actgate = lact->actgate;
   switch (act->action) {
 
   case act_16_sim:
     if (resetcounter > 0)
-      WITH1->info = (na_long)0;
-    if ((isstable || WITH1->attr[0].nv != 2) && (long)WITH1->info < 1) {
-      switch (WITH1->attr[0].nv) {
+      actgate->info = (na_long)0;
+    if ((isstable || actgate->attr[0].nv != 2) && (long)actgate->info < 1) {
+      switch (actgate->attr[0].nv) {
 
       case 0:
-	if (WITH1->attr[1].i1 == 0)
-	  WITH1->info = (na_long)0;
+	if (actgate->attr[1].i1 == 0)
+	  actgate->info = (na_long)0;
 	else
-	  WITH1->info = (na_long)(100 / WITH1->attr[1].i1);
+	  actgate->info = (na_long)(100 / actgate->attr[1].i1);
 	break;
 
       case 1:
-	WITH1->info = (na_long)WITH1->attr[2].i1;
+	actgate->info = (na_long)actgate->attr[2].i1;
 	break;
 
       case 2:
-	WITH1->info = (na_long)WITH1->attr[3].i1;
+	actgate->info = (na_long)actgate->attr[3].i1;
 	break;
       }
       if (resetcounter > 0) {
-	WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 0)));
-	WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (1L << 2));
-	P_clrbits_S(*(unsigned long *)&(WITH1->vars), 2, 1);
+	actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
+	actgate->vars = (na_long)(((unsigned long)actgate->vars) | (1L << 2));
+	P_clrbits_S(*(unsigned long *)&(actgate->vars), 2, 1);
       } else {
-	switch (WITH1->attr[4].nv) {
+	switch (actgate->attr[4].nv) {
 
 	case 0:
-	  TEMP = ((((unsigned long)WITH1->vars) & (1L << 0)) == 0);
-	  WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 0)));
-	  WITH1->vars = (na_long)
-			(((unsigned long)WITH1->vars) | (((long)TEMP) << 0));
-	  TEMP = ((((unsigned long)WITH1->vars) & (1L << 0)) == 0);
-	  WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 2)));
-	  WITH1->vars = (na_long)
-			(((unsigned long)WITH1->vars) | (((long)TEMP) << 2));
-	  if ((((unsigned long)WITH1->vars) & (1L << 0)) != 0)
-	    WITH1->info = (na_long)((long)WITH1->info / 2);
+	  TEMP = ((((unsigned long)actgate->vars) & (1L << 0)) == 0);
+	  actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
+	  actgate->vars = (na_long)
+			(((unsigned long)actgate->vars) | (((long)TEMP) << 0));
+	  TEMP = ((((unsigned long)actgate->vars) & (1L << 0)) == 0);
+	  actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 2)));
+	  actgate->vars = (na_long)
+			(((unsigned long)actgate->vars) | (((long)TEMP) << 2));
+	  if ((((unsigned long)actgate->vars) & (1L << 0)) != 0)
+	    actgate->info = (na_long)((long)actgate->info / 2);
 	  else
-	    WITH1->info = (na_long)((long)WITH1->info - (long)WITH1->info / 2);
+	    actgate->info = (na_long)((long)actgate->info - (long)actgate->info / 2);
 	  break;
 
 	case 1:
-	  TEMP1 = (P_getbits_US((unsigned long)WITH1->vars, 2, 1) + 1) & 3;
-	  P_clrbits_S(*(unsigned long *)&(WITH1->vars), 2, 1);
-	  P_putbits_US(*(unsigned long *)&(WITH1->vars), 2, TEMP1, 1);
-	  TEMP = ((((unsigned long)WITH1->vars) & (1L << 4)) != 0 &&
-		  (((unsigned long)WITH1->vars) & (1L << 5)) != 0);
-	  WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 0)));
-	  WITH1->vars = (na_long)
-			(((unsigned long)WITH1->vars) | (((long)TEMP) << 0));
-	  TEMP = ((((unsigned long)WITH1->vars) & (1L << 4)) == 0 &&
-		  (((unsigned long)WITH1->vars) & (1L << 5)) != 0);
-	  WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 2)));
-	  WITH1->vars = (na_long)
-			(((unsigned long)WITH1->vars) | (((long)TEMP) << 2));
-	  if (P_getbits_US((unsigned long)WITH1->vars, 2, 1) > 0 ||
-	      (long)WITH1->info < 4)
-	    WITH1->info = (na_long)((long)WITH1->info / 4);
+	  TEMP1 = (P_getbits_US((unsigned long)actgate->vars, 2, 1) + 1) & 3;
+	  P_clrbits_S(*(unsigned long *)&(actgate->vars), 2, 1);
+	  P_putbits_US(*(unsigned long *)&(actgate->vars), 2, TEMP1, 1);
+	  TEMP = ((((unsigned long)actgate->vars) & (1L << 4)) != 0 &&
+		  (((unsigned long)actgate->vars) & (1L << 5)) != 0);
+	  actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
+	  actgate->vars = (na_long)
+			(((unsigned long)actgate->vars) | (((long)TEMP) << 0));
+	  TEMP = ((((unsigned long)actgate->vars) & (1L << 4)) == 0 &&
+		  (((unsigned long)actgate->vars) & (1L << 5)) != 0);
+	  actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 2)));
+	  actgate->vars = (na_long)
+			(((unsigned long)actgate->vars) | (((long)TEMP) << 2));
+	  if (P_getbits_US((unsigned long)actgate->vars, 2, 1) > 0 ||
+	      (long)actgate->info < 4)
+	    actgate->info = (na_long)((long)actgate->info / 4);
 	  else
-	    WITH1->info = (na_long)((long)WITH1->info - (long)WITH1->info / 4 * 3);
+	    actgate->info = (na_long)((long)actgate->info - (long)actgate->info / 4 * 3);
 	  break;
 	}
       }
     }
-    switch (WITH1->attr[0].nv) {
+    switch (actgate->attr[0].nv) {
 
     case 0:
       if (newsystime > oldsystime && newsystime < oldsystime + 10000)
-	WITH1->info = (na_long)((long)WITH1->info + oldsystime - newsystime);
+	actgate->info = (na_long)((long)actgate->info + oldsystime - newsystime);
       break;
 
     case 1:
     case 2:
-      WITH1->info = (na_long)((long)WITH1->info - 1);
+      actgate->info = (na_long)((long)actgate->info - 1);
       break;
     }
     break;
 
   case act_16_draw:
-    if (WITH->refrflag || ((((unsigned long)WITH1->vars) & (1L << 1)) != 0) !=
-			  ((((unsigned long)WITH1->vars) & (1L << 0)) != 0)) {
+    if (lact->refrflag || ((((unsigned long)actgate->vars) & (1L << 1)) != 0) !=
+			  ((((unsigned long)actgate->vars) & (1L << 0)) != 0)) {
       log_16_led(act->lact, 5, -5,
-	log_16_bv[((((unsigned long)WITH1->vars) & (1L << 0)) != 0) - false]);
-      TEMP = ((((unsigned long)WITH1->vars) & (1L << 0)) != 0);
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 1)));
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((long)TEMP) << 1));
+	log_16_bv[((((unsigned long)actgate->vars) & (1L << 0)) != 0) - false]);
+      TEMP = ((((unsigned long)actgate->vars) & (1L << 0)) != 0);
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 1)));
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((long)TEMP) << 1));
     }
-    if (WITH->refrflag || ((((unsigned long)WITH1->vars) & (1L << 3)) != 0) !=
-			  ((((unsigned long)WITH1->vars) & (1L << 2)) != 0)) {
+    if (lact->refrflag || ((((unsigned long)actgate->vars) & (1L << 3)) != 0) !=
+			  ((((unsigned long)actgate->vars) & (1L << 2)) != 0)) {
       log_16_led(act->lact, 5, 5,
-	log_16_bv[((((unsigned long)WITH1->vars) & (1L << 2)) != 0) - false]);
-      TEMP = ((((unsigned long)WITH1->vars) & (1L << 2)) != 0);
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 3)));
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((long)TEMP) << 3));
+	log_16_bv[((((unsigned long)actgate->vars) & (1L << 2)) != 0) - false]);
+      TEMP = ((((unsigned long)actgate->vars) & (1L << 2)) != 0);
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 3)));
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((long)TEMP) << 3));
     }
     break;
 
@@ -475,22 +475,22 @@ log_16_action *act;
     break;
 
   case act_16_configchgate:
-    switch (WITH->actx) {
+    switch (lact->actx) {
 
     case 2:
     case 3:
     case 4:
-      if (WITH1->attr[WITH->actx - 1].i1 <= 0 ||
-	  WITH1->attr[WITH->actx - 1].i1 > 32767)
-	WITH->actflag = false;
+      if (actgate->attr[lact->actx - 1].i1 <= 0 ||
+	  actgate->attr[lact->actx - 1].i1 > 32767)
+	lact->actflag = false;
       break;
     }
-    WITH1->info = (na_long)10;
+    actgate->info = (na_long)10;
     break;
 
   case act_16_gengate:
-    if (!strcmp(WITH->genfunc, "INERT"))
-      WITH->actflag = true;
+    if (!strcmp(lact->genfunc, "INERT"))
+      lact->actflag = true;
     break;
   }
 }
@@ -521,23 +521,23 @@ void Log_16_switch(act)
 log_16_action *act;
 {
   short xx, yy;
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *lact;
+  log_grec *actgate;
   int TEMP;
 
-  WITH = act->lact;
-  WITH1 = WITH->actgate;
+  lact = act->lact;
+  actgate = lact->actgate;
   switch (act->action) {
 
   case act_16_draw:
-    if (WITH->refrflag || ((((unsigned long)WITH1->vars) & (1L << 1)) != 0) !=
-			  ((((unsigned long)WITH1->vars) & (1L << 0)) != 0)) {
+    if (lact->refrflag || ((((unsigned long)actgate->vars) & (1L << 1)) != 0) !=
+			  ((((unsigned long)actgate->vars) & (1L << 0)) != 0)) {
       getpointmark(1, 0, 0, &xx, &yy);
       log_16_led(act->lact, xx, yy,
-	log_16_bv[((((unsigned long)WITH1->vars) & (1L << 0)) != 0) - false]);
-      TEMP = ((((unsigned long)WITH1->vars) & (1L << 0)) != 0);
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 1)));
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((long)TEMP) << 1));
+	log_16_bv[((((unsigned long)actgate->vars) & (1L << 0)) != 0) - false]);
+      TEMP = ((((unsigned long)actgate->vars) & (1L << 0)) != 0);
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 1)));
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((long)TEMP) << 1));
     }
     break;
 
@@ -547,22 +547,22 @@ log_16_action *act;
     break;
 
   case act_16_touch:
-    TEMP = ((((unsigned long)WITH1->vars) & (1L << 0)) == 0);
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 0)));
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((long)TEMP) << 0));
-    WITH->actflag = true;
+    TEMP = ((((unsigned long)actgate->vars) & (1L << 0)) == 0);
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((long)TEMP) << 0));
+    lact->actflag = true;
     break;
 
   case act_16_gengate:
-    if (!strcmp(WITH->genfunc, "INERT")) {
-      WITH->actflag = true;
-      strcpy(WITH->actstr, "P");
-    } else if (!strcmp(WITH->genfunc, "PLOT")) {
+    if (!strcmp(lact->genfunc, "INERT")) {
+      lact->actflag = true;
+      strcpy(lact->actstr, "P");
+    } else if (!strcmp(lact->genfunc, "PLOT")) {
       getpointmark(1, 0, 0, &xx, &yy);
       log_16_plotled(act->lact, xx, yy,
-	log_16_bv[((((unsigned long)WITH1->vars) & (1L << 0)) != 0) - false]);
-    } else if (!strcmp(WITH->genfunc, "CONSTPINS"))
-      makeconstpin(act, 1L, (((unsigned long)WITH1->vars) & (1L << 0)) != 0);
+	log_16_bv[((((unsigned long)actgate->vars) & (1L << 0)) != 0) - false]);
+    } else if (!strcmp(lact->genfunc, "CONSTPINS"))
+      makeconstpin(act, 1L, (((unsigned long)actgate->vars) & (1L << 0)) != 0);
     break;
   }
 }
@@ -572,21 +572,21 @@ log_16_action *act;
 void Log_16_pulse(act)
 log_16_action *act;
 {
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *lact;
+  log_grec *actgate;
 
-  WITH = act->lact;
-  WITH1 = WITH->actgate;
+  lact = act->lact;
+  actgate = lact->actgate;
   if (act->action != act_16_sim)
     return;
-  if ((long)WITH1->info <= 0) {
-    if ((((unsigned long)WITH1->vars) & (1L << 0)) != 0)
-      WITH1->info = (na_long)6;
+  if ((long)actgate->info <= 0) {
+    if ((((unsigned long)actgate->vars) & (1L << 0)) != 0)
+      actgate->info = (na_long)6;
     return;
   }
-  WITH1->info = (na_long)((long)WITH1->info - 1);
-  if ((long)WITH1->info <= 0)
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 0)));
+  actgate->info = (na_long)((long)actgate->info - 1);
+  if ((long)actgate->info <= 0)
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
 }
 
 
@@ -594,23 +594,23 @@ log_16_action *act;
 void Log_16_break(act)
 log_16_action *act;
 {
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *lact;
+  log_grec *actgate;
 
-  WITH = act->lact;
-  WITH1 = WITH->actgate;
+  lact = act->lact;
+  actgate = lact->actgate;
   switch (act->action) {
 
   case act_16_sim:
-    if ((((unsigned long)WITH1->vars) & (1L << 0)) != 0) {
-      WITH->pwrflag = false;
-      (*WITH->hook.vmessage)("Simulation is OFF (triggered BREAK gate)");
+    if ((((unsigned long)actgate->vars) & (1L << 0)) != 0) {
+      lact->pwrflag = false;
+      (*lact->hook.vmessage)("Simulation is OFF (triggered BREAK gate)");
     }
     break;
 
   case act_16_gengate:
-    if (!strcmp(WITH->genfunc, "INERT"))
-      WITH->actflag = true;
+    if (!strcmp(lact->genfunc, "INERT"))
+      lact->actflag = true;
     break;
   }
 }
@@ -623,116 +623,116 @@ log_16_action *act;
   boolean flag;
   nodeinfo *pin1, *pin2;
   short tx, ty;
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *lact;
+  log_grec *actgate;
   int TEMP;
 
-  WITH = act->lact;
-  WITH1 = WITH->actgate;
+  lact = act->lact;
+  actgate = lact->actgate;
   switch (act->action) {
 
   case act_16_draw:
-    if (WITH->pwrflag && diggattr[digonoff - 1].nv != 0) {
-      pin1 = (nodeinfo *)WITH1->pin[0]->info;
-      pin2 = (nodeinfo *)WITH1->pin[1]->info;
+    if (lact->pwrflag && diggattr[digonoff - 1].nv != 0) {
+      pin1 = (nodeinfo *)actgate->pin[0]->info;
+      pin2 = (nodeinfo *)actgate->pin[1]->info;
       flag = (pin1->v == log_one);
-      if ((((unsigned long)WITH1->vars) & (1L << 14)) == 0 || isstable) {
-	TEMP = ((((unsigned long)WITH1->vars) & (1L << 8)) == 0);
-	WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 8)));
-	WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((long)TEMP) << 8));
+      if ((((unsigned long)actgate->vars) & (1L << 14)) == 0 || isstable) {
+	TEMP = ((((unsigned long)actgate->vars) & (1L << 8)) == 0);
+	actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 8)));
+	actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((long)TEMP) << 8));
 	/*need to look at gate attributes*/
-	if ((((unsigned long)WITH1->vars) & (1L << 8)) == 0) {
-	  TEMP = ((((unsigned long)WITH1->vars) & (1L << 9)) == 0);
-	  WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 9)));
-	  WITH1->vars = (na_long)
-			(((unsigned long)WITH1->vars) | (((long)TEMP) << 9));
-	  if ((((unsigned long)WITH1->vars) & (1L << 9)) == 0) {
-	    TEMP = ((((unsigned long)WITH1->vars) & (1L << 10)) == 0);
-	    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 10)));
-	    WITH1->vars =
-	      (na_long)(((unsigned long)WITH1->vars) | (((long)TEMP) << 10));
+	if ((((unsigned long)actgate->vars) & (1L << 8)) == 0) {
+	  TEMP = ((((unsigned long)actgate->vars) & (1L << 9)) == 0);
+	  actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 9)));
+	  actgate->vars = (na_long)
+			(((unsigned long)actgate->vars) | (((long)TEMP) << 9));
+	  if ((((unsigned long)actgate->vars) & (1L << 9)) == 0) {
+	    TEMP = ((((unsigned long)actgate->vars) & (1L << 10)) == 0);
+	    actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 10)));
+	    actgate->vars =
+	      (na_long)(((unsigned long)actgate->vars) | (((long)TEMP) << 10));
 	  }
 	}
-	if (pin2->v == log_one && (((unsigned long)WITH1->vars) & (1L << 2)) == 0) {
-	  WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 10)));
-	  WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 9)));
-	  WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 8)));
+	if (pin2->v == log_one && (((unsigned long)actgate->vars) & (1L << 2)) == 0) {
+	  actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 10)));
+	  actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 9)));
+	  actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 8)));
 	}
-	TEMP = ((((unsigned long)WITH1->vars) & (1L << 0)) != 0 ||
-		((((unsigned long)WITH1->vars) & (1L << 1)) != 0) != flag);
-	WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 0)));
-	WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((long)TEMP) << 0));
-	if (((((unsigned long)WITH1->vars) & (1L << 11)) == 0 ||
-	     (((unsigned long)WITH1->vars) & (1L << 8)) == 0) &&
-	    ((((unsigned long)WITH1->vars) & (1L << 12)) == 0 ||
-	     (((unsigned long)WITH1->vars) & (1L << 9)) == 0) &&
-	    ((((unsigned long)WITH1->vars) & (1L << 13)) == 0 ||
-	     (((unsigned long)WITH1->vars) & (1L << 10)) == 0) &&
-	    ((long)WITH1->info > 0 ||
+	TEMP = ((((unsigned long)actgate->vars) & (1L << 0)) != 0 ||
+		((((unsigned long)actgate->vars) & (1L << 1)) != 0) != flag);
+	actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
+	actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((long)TEMP) << 0));
+	if (((((unsigned long)actgate->vars) & (1L << 11)) == 0 ||
+	     (((unsigned long)actgate->vars) & (1L << 8)) == 0) &&
+	    ((((unsigned long)actgate->vars) & (1L << 12)) == 0 ||
+	     (((unsigned long)actgate->vars) & (1L << 9)) == 0) &&
+	    ((((unsigned long)actgate->vars) & (1L << 13)) == 0 ||
+	     (((unsigned long)actgate->vars) & (1L << 10)) == 0) &&
+	    ((long)actgate->info > 0 ||
 	     (pin2->v != log_zero &&
-	      (((unsigned long)WITH1->vars) & (1L << 2)) == 0))) {
+	      (((unsigned long)actgate->vars) & (1L << 2)) == 0))) {
 /* p2c: logsim.text, line 599: 
  * Note: Line breaker spent 2.0 seconds, 5000 tries on line 650 [251] */
 	  tx = 0;
 	  ty = 0;
-	  (*WITH->hook.xform)(WITH->actgate, &tx, &ty);
-	  tx += (long)WITH1->info * 2 - 7;
-	  (*WITH->hook.hidecursor)();
-	  m_color((long)WITH->color.backgr);
+	  (*lact->hook.xform)(lact->actgate, &tx, &ty);
+	  tx += (long)actgate->info * 2 - 7;
+	  (*lact->hook.hidecursor)();
+	  m_color((long)lact->color.backgr);
 	  m_drawline((long)tx, ty - 7L, (long)tx, ty + 6L);
 	  m_drawline(tx + 1L, ty - 7L, tx + 1L, ty + 4L);
-	  if ((((unsigned long)WITH1->vars) & (1L << 0)) != 0)
+	  if ((((unsigned long)actgate->vars) & (1L << 0)) != 0)
 	    m_color((long)scopecolor);
 	  else
-	    m_color((long)WITH->color.backgr);
+	    m_color((long)lact->color.backgr);
 	  m_drawline((long)tx, ty - 6L, (long)tx, ty + 3L);
 	  if (flag)
 	    m_color((long)scopecolor);
 	  else
-	    m_color((long)WITH->color.backgr);
+	    m_color((long)lact->color.backgr);
 	  m_drawline((long)tx, ty - 7L, tx + 2L, ty - 7L);
 	  if (flag)
-	    m_color((long)WITH->color.backgr);
+	    m_color((long)lact->color.backgr);
 	  else
 	    m_color((long)scopecolor);
 	  m_drawline((long)tx, ty + 4L, tx + 2L, ty + 4L);
-	  WITH1->info = (na_long)(((long)WITH1->info + 1) % 13);
+	  actgate->info = (na_long)(((long)actgate->info + 1) % 13);
 /* p2c: logsim.text, line 566:
  * Note: Using % for possibly-negative arguments [317] */
 	  tx = 0;
 	  ty = 0;
-	  (*WITH->hook.xform)(WITH->actgate, &tx, &ty);
-	  tx += (long)WITH1->info * 2 - 7;
+	  (*lact->hook.xform)(lact->actgate, &tx, &ty);
+	  tx += (long)actgate->info * 2 - 7;
 	  m_color((long)scopescancolor);
 	  m_drawline((long)tx, ty + 5L, (long)tx, ty + 6L);
-	  (*WITH->hook.unhidecursor)();
-	  WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 0)));
+	  (*lact->hook.unhidecursor)();
+	  actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
 	}
       }
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 1)));
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) |
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 1)));
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) |
 			      (((long)(pin1->v == log_one)) << 1));
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 2)));
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) |
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 2)));
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) |
 			      (((long)(pin2->v == log_one)) << 2));
     }
     break;
 
   case act_16_erase:
-    m_color((long)WITH->color.backgr);
+    m_color((long)lact->color.backgr);
     tx = 0;
     ty = 0;
-    (*WITH->hook.xform)(WITH->actgate, &tx, &ty);
+    (*lact->hook.xform)(lact->actgate, &tx, &ty);
     m_fillrect(tx - 7L, ty - 7L, tx + 19L, ty + 6L);
     break;
 
   case act_16_reset:
-    WITH1->info = (na_long)0;
+    actgate->info = (na_long)0;
     break;
 
   case act_16_gengate:
-    if (!strcmp(WITH->genfunc, "INERT"))
-      WITH->actflag = true;
+    if (!strcmp(lact->genfunc, "INERT"))
+      lact->actflag = true;
     break;
   }
 }
@@ -761,59 +761,59 @@ log_16_action *act_;
 {
   struct LOC_Log_16_7seg V;
   short t1, tx, ty;
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *act;
+  log_grec *actgate;
   int TEMP;
 
   V.act = act_;
-  WITH = V.act->lact;
-  WITH1 = WITH->actgate;
+  act = V.act->lact;
+  actgate = act->actgate;
   switch (V.act->action) {
 
   case act_16_sim:
-    if (((((unsigned long)WITH1->vars) & (1L << 2)) != 0) !=
-	((((unsigned long)WITH1->vars) & (1L << 6)) != 0) ||
-	((((unsigned long)WITH1->vars) & (1L << 3)) != 0) !=
-	((((unsigned long)WITH1->vars) & (1L << 7)) != 0) ||
-	((((unsigned long)WITH1->vars) & (1L << 4)) != 0) !=
-	((((unsigned long)WITH1->vars) & (1L << 8)) != 0) ||
-	((((unsigned long)WITH1->vars) & (1L << 5)) != 0) !=
-	((((unsigned long)WITH1->vars) & (1L << 9)) != 0)) {
+    if (((((unsigned long)actgate->vars) & (1L << 2)) != 0) !=
+	((((unsigned long)actgate->vars) & (1L << 6)) != 0) ||
+	((((unsigned long)actgate->vars) & (1L << 3)) != 0) !=
+	((((unsigned long)actgate->vars) & (1L << 7)) != 0) ||
+	((((unsigned long)actgate->vars) & (1L << 4)) != 0) !=
+	((((unsigned long)actgate->vars) & (1L << 8)) != 0) ||
+	((((unsigned long)actgate->vars) & (1L << 5)) != 0) !=
+	((((unsigned long)actgate->vars) & (1L << 9)) != 0)) {
 /* p2c: logsim.text, line 694: 
  * Note: Line breaker spent 3.0 seconds, 5000 tries on line 758 [251] */
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (1L << 0));
-      TEMP = ((((unsigned long)WITH1->vars) & (1L << 2)) != 0);
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 6)));
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((long)TEMP) << 6));
-      TEMP = ((((unsigned long)WITH1->vars) & (1L << 3)) != 0);
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 7)));
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((long)TEMP) << 7));
-      TEMP = ((((unsigned long)WITH1->vars) & (1L << 4)) != 0);
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 8)));
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((long)TEMP) << 8));
-      TEMP = ((((unsigned long)WITH1->vars) & (1L << 5)) != 0);
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 9)));
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((long)TEMP) << 9));
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) | (1L << 0));
+      TEMP = ((((unsigned long)actgate->vars) & (1L << 2)) != 0);
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 6)));
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((long)TEMP) << 6));
+      TEMP = ((((unsigned long)actgate->vars) & (1L << 3)) != 0);
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 7)));
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((long)TEMP) << 7));
+      TEMP = ((((unsigned long)actgate->vars) & (1L << 4)) != 0);
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 8)));
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((long)TEMP) << 8));
+      TEMP = ((((unsigned long)actgate->vars) & (1L << 5)) != 0);
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 9)));
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((long)TEMP) << 9));
     }
     break;
 
   case act_16_draw:
-    if (WITH->refrflag || (((unsigned long)WITH1->vars) & (1L << 0)) != 0) {
-      (*WITH->hook.hidecursor)();
+    if (act->refrflag || (((unsigned long)actgate->vars) & (1L << 0)) != 0) {
+      (*act->hook.hidecursor)();
       tx = 0;
       ty = 0;
-      (*WITH->hook.xform)(WITH->actgate, &tx, &ty);
-      m_color((long)WITH->color.backgr);
+      (*act->hook.xform)(act->actgate, &tx, &ty);
+      m_color((long)act->color.backgr);
       m_drawline(tx - 5L, ty - 10L, tx + 5L, ty - 10L);
       m_drawline(tx - 5L, (long)ty, tx + 5L, (long)ty);
       m_drawline(tx - 5L, ty + 10L, tx + 5L, ty + 10L);
       m_drawline(tx - 5L, ty - 10L, tx - 5L, ty + 10L);
       m_drawline(tx + 5L, ty - 10L, tx + 5L, ty + 10L);
       m_color((long)ledoncolor);
-      t1 = ((((unsigned long)WITH1->vars) & (1L << 6)) != 0) * 8 +
-	   ((((unsigned long)WITH1->vars) & (1L << 7)) != 0) * 4 +
-	   ((((unsigned long)WITH1->vars) & (1L << 8)) != 0) * 2 +
-	   ((((unsigned long)WITH1->vars) & (1L << 9)) != 0);
+      t1 = ((((unsigned long)actgate->vars) & (1L << 6)) != 0) * 8 +
+	   ((((unsigned long)actgate->vars) & (1L << 7)) != 0) * 4 +
+	   ((((unsigned long)actgate->vars) & (1L << 8)) != 0) * 2 +
+	   ((((unsigned long)actgate->vars) & (1L << 9)) != 0);
       if ((unsigned)t1 >= 32 || ((1L << t1) & 0x2812) == 0)
 	m_drawline(tx - 5L, ty - 10L, tx + 5L, ty - 10L);
       if ((unsigned)t1 >= 32 || ((1L << t1) & 0x1083) == 0)
@@ -828,16 +828,16 @@ log_16_action *act_;
 	m_drawline(tx + 5L, ty - 10L, tx + 5L, (long)ty);
       if ((unsigned)t1 >= 32 || ((1L << t1) & 0xd004L) == 0)
 	m_drawline(tx + 5L, (long)ty, tx + 5L, ty + 10L);
-      WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 0)));
-      (*WITH->hook.unhidecursor)();
+      actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
+      (*act->hook.unhidecursor)();
     }
     break;
 
   case act_16_erase:
     tx = 0;
     ty = 0;
-    (*WITH->hook.xform)(WITH->actgate, &tx, &ty);
-    m_color((long)WITH->color.backgr);
+    (*act->hook.xform)(act->actgate, &tx, &ty);
+    m_color((long)act->color.backgr);
     m_drawline(tx - 5L, ty - 10L, tx + 5L, ty - 10L);
     m_drawline(tx - 5L, (long)ty, tx + 5L, (long)ty);
     m_drawline(tx - 5L, ty + 10L, tx + 5L, ty + 10L);
@@ -846,17 +846,17 @@ log_16_action *act_;
     break;
 
   case act_16_gengate:
-    if (!strcmp(WITH->genfunc, "INERT"))
-      WITH->actflag = true;
-    else if (!strcmp(WITH->genfunc, "PLOT")) {
-      V.l1 = strlist_append(&WITH->actstrlist, "color onled");
+    if (!strcmp(act->genfunc, "INERT"))
+      act->actflag = true;
+    else if (!strcmp(act->genfunc, "PLOT")) {
+      V.l1 = strlist_append(&act->actstrlist, "color onled");
       tx = 0;
       ty = 0;
-      (*WITH->hook2->plainxform)(WITH->actgate, &tx, &ty);
-      t1 = ((((unsigned long)WITH1->vars) & (1L << 6)) != 0) * 8 +
-	   ((((unsigned long)WITH1->vars) & (1L << 7)) != 0) * 4 +
-	   ((((unsigned long)WITH1->vars) & (1L << 8)) != 0) * 2 +
-	   ((((unsigned long)WITH1->vars) & (1L << 9)) != 0);
+      (*act->hook2->plainxform)(act->actgate, &tx, &ty);
+      t1 = ((((unsigned long)actgate->vars) & (1L << 6)) != 0) * 8 +
+	   ((((unsigned long)actgate->vars) & (1L << 7)) != 0) * 4 +
+	   ((((unsigned long)actgate->vars) & (1L << 8)) != 0) * 2 +
+	   ((((unsigned long)actgate->vars) & (1L << 9)) != 0);
       if ((unsigned)t1 >= 32 || ((1L << t1) & 0x2812) == 0)
 	plotline(tx - 5, ty - 10, tx + 5, ty - 10, &V);
       if ((unsigned)t1 >= 32 || ((1L << t1) & 0x1083) == 0)
@@ -882,16 +882,16 @@ void Log_16_keypad(act)
 log_16_action *act;
 {
   short x1, y1, n;
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *lact;
+  log_grec *actgate;
 
-  WITH = act->lact;
-  WITH1 = WITH->actgate;
+  lact = act->lact;
+  actgate = lact->actgate;
   switch (act->action) {
 
   case act_16_touch:
-    x1 = (WITH->actx + 4) / 2;
-    y1 = (WITH->acty + 4) / 2;
+    x1 = (lact->actx + 4) / 2;
+    y1 = (lact->acty + 4) / 2;
     switch (y1 * 10 + x1) {
 
     case 0:
@@ -962,28 +962,28 @@ log_16_action *act;
       n = 0;
       break;
     }
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 2)));
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((n / 8L) & 1) << 2));
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 3)));
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((n / 4L) & 1) << 3));
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 4)));
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (((n / 2L) & 1) << 4));
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) & (~(1L << 5)));
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | ((n & 1L) << 5));
-    WITH1->vars = (na_long)(((unsigned long)WITH1->vars) | (1L << 0));
-    WITH->actflag = true;
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 2)));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((n / 8L) & 1) << 2));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 3)));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((n / 4L) & 1) << 3));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 4)));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) | (((n / 2L) & 1) << 4));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) & (~(1L << 5)));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) | ((n & 1L) << 5));
+    actgate->vars = (na_long)(((unsigned long)actgate->vars) | (1L << 0));
+    lact->actflag = true;
     break;
 
   case act_16_gengate:
-    if (!strcmp(WITH->genfunc, "INERT")) {
-      WITH->actflag = true;
-      strcpy(WITH->actstr, "KLMNP");
-    } else if (!strcmp(WITH->genfunc, "CONSTPINS")) {
-      makeconstpin(act, 1L, (((unsigned long)WITH1->vars) & (1L << 5)) != 0);
-      makeconstpin(act, 2L, (((unsigned long)WITH1->vars) & (1L << 4)) != 0);
-      makeconstpin(act, 3L, (((unsigned long)WITH1->vars) & (1L << 3)) != 0);
-      makeconstpin(act, 4L, (((unsigned long)WITH1->vars) & (1L << 2)) != 0);
-      makeconstpin(act, 5L, (((unsigned long)WITH1->vars) & (1L << 0)) != 0);
+    if (!strcmp(lact->genfunc, "INERT")) {
+      lact->actflag = true;
+      strcpy(lact->actstr, "KLMNP");
+    } else if (!strcmp(lact->genfunc, "CONSTPINS")) {
+      makeconstpin(act, 1L, (((unsigned long)actgate->vars) & (1L << 5)) != 0);
+      makeconstpin(act, 2L, (((unsigned long)actgate->vars) & (1L << 4)) != 0);
+      makeconstpin(act, 3L, (((unsigned long)actgate->vars) & (1L << 3)) != 0);
+      makeconstpin(act, 4L, (((unsigned long)actgate->vars) & (1L << 2)) != 0);
+      makeconstpin(act, 5L, (((unsigned long)actgate->vars) & (1L << 0)) != 0);
     }
     break;
   }
@@ -1046,25 +1046,25 @@ log_16_actionkinds kind;
 {
   short pg;
   log_grec *g, *saveactgate;
-  log_action *WITH;
+  log_action *lact;
   short FORLIM;
-  log_krec *WITH1;
+  log_krec *krec;
 
-  WITH = logsima_action.lact;
-  saveactgate = WITH->actgate;
-  FORLIM = WITH->numpages;
+  lact = logsima_action.lact;
+  saveactgate = lact->actgate;
+  FORLIM = lact->numpages;
   for (pg = 0; pg < FORLIM; pg++) {
-    g = WITH->gbase[pg];
+    g = lact->gbase[pg];
     while (g != NULL) {
-      WITH1 = g->kind;
-      if (WITH1->simtype == logsima_tool_16 && ((kindinfo *)WITH1->info)->hasproc) {
-	WITH->actgate = g;
+      krec = g->kind;
+      if (krec->simtype == logsima_tool_16 && ((kindinfo *)krec->info)->hasproc) {
+	lact->actgate = g;
 	callgate(kind);
       }
       g = g->next;
     }
   }
-  WITH->actgate = saveactgate;
+  lact->actgate = saveactgate;
 }
 
 
@@ -1074,18 +1074,18 @@ log_16_actionkinds kind;
 {
   kindinfo *ki;
   log_grec *saveactgate;
-  log_action *WITH;
-  log_krec *WITH1;
+  log_action *lact;
+  log_krec *actkind;
 
-  WITH = logsima_action.lact;
-  WITH1 = WITH->actkind;
-  saveactgate = WITH->actgate;
-  WITH->actgate = (log_grec *)WITH->actkind;
+  lact = logsima_action.lact;
+  actkind = lact->actkind;
+  saveactgate = lact->actgate;
+  lact->actgate = (log_grec *)lact->actkind;
       /*just to satisfy "with actgate^" statements*/
   logsima_action.action = kind;
-  ki = (kindinfo *)WITH1->info;
+  ki = (kindinfo *)actkind->info;
   (*ki->kindproc)(&logsima_action);
-  WITH->actgate = saveactgate;
+  lact->actgate = saveactgate;
 }
 
 
@@ -1095,14 +1095,14 @@ log_16_actionkinds kind;
 {
   kindinfo *ki;
   log_krec *k;
-  log_action *WITH;
+  log_action *lact;
 
-  WITH = logsima_action.lact;
+  lact = logsima_action.lact;
   k = kbase_16;
   while (k != NULL) {
     ki = (kindinfo *)k->info;
     if (ki->hasproc) {
-      WITH->actkind = k;
+      lact->actkind = k;
       callkind(kind);
     }
     k = ki->knext;
@@ -1116,29 +1116,29 @@ log_16_action *act;
 {
   short pg;
   log_grec *g;
-  log_action *WITH;
+  log_action *lact;
   short FORLIM;
-  log_krec *WITH1;
+  log_krec *kind;
 
-  WITH = act->lact;
+  lact = act->lact;
   oldsystime = newsystime;
   newsystime = timers_sysclock();
-  if (!passready || WITH->resetflag) {
+  if (!passready || lact->resetflag) {
     if (vddsig == NULL)
-      (*WITH->hook.getsig)("Vdd", &vddsig);
+      (*lact->hook.getsig)("Vdd", &vddsig);
     if (gndsig == NULL)
-      (*WITH->hook.getsig)("Gnd", &gndsig);
+      (*lact->hook.getsig)("Gnd", &gndsig);
     if (resetsig == NULL)
-      (*WITH->hook.getsig)("Reset", &resetsig);
-    if (WITH->resetflag) {
+      (*lact->hook.getsig)("Reset", &resetsig);
+    if (lact->resetflag) {
       callallgates(act_16_reset);
       resetcounter = 10;
     }
-    if (WITH->pwrflag) {
+    if (lact->pwrflag) {
       maketimebid = false;
       if (diggattr[digonoff - 1].nv != 0) {
-	(*WITH->hook.clearconflicts)(logsima_tool_16);
-	clearnodes(WITH->nbase);
+	(*lact->hook.clearconflicts)(logsima_tool_16);
+	clearnodes(lact->nbase);
 	if (vddsig->np->simtype == logsima_tool_16)
 	  log_16_output(act->lact, vddsig->np, log_one);
 	if (gndsig->np->simtype == logsima_tool_16)
@@ -1146,33 +1146,33 @@ log_16_action *act;
 	if (resetsig->np->simtype == logsima_tool_16)
 	  log_16_output(act->lact, resetsig->np,
 			log_16_bv[(resetcounter > 0) - false]);
-	FORLIM = WITH->numpages;
+	FORLIM = lact->numpages;
 	for (pg = 0; pg < FORLIM; pg++)
-	  executegates(&maketimebid, WITH->gbase[pg]);
+	  executegates(&maketimebid, lact->gbase[pg]);
 	nexttimebid = diggattr[digtimestep - 1].r;
       }
       passready = maketimebid;
     }
   }
-  if ( WITH->pwrflag && maketimebid )
-    WITH->busyflag = true;
+  if ( lact->pwrflag && maketimebid )
+    lact->busyflag = true;
   if (maketimebid)
     logsima_tool_16->nexttstep = nexttimebid;
   if (stabilizing && (isstable || timers_sysclock() > stabtime))
     stabilizing = false;
-  if (WITH->showpage > 0) {
-    g = WITH->gbase[WITH->showpage - 1];
+  if (lact->showpage > 0) {
+    g = lact->gbase[lact->showpage - 1];
     while (g != NULL) {
-      WITH1 = g->kind;
-      if (WITH1->simtype == logsima_tool_16 && ((kindinfo *)WITH1->info)->hasproc) {
-	WITH->actgate = g;
+      kind = g->kind;
+      if (kind->simtype == logsima_tool_16 && ((kindinfo *)kind->info)->hasproc) {
+	lact->actgate = g;
 	callgate(act_16_draw);
       }
       g = g->next;
     }
   }
-  if (WITH->probenode != NULL && WITH->probenode->simtype == logsima_tool_16)
-    WITH->baselinecolor = digglowcol(WITH->probenode, WITH->color.wire[0]);
+  if (lact->probenode != NULL && lact->probenode->simtype == logsima_tool_16)
+    lact->baselinecolor = digglowcol(lact->probenode, lact->color.wire[0]);
 }
 
 
@@ -1184,17 +1184,17 @@ log_16_action *act;
   log_nrec *n;
   nodeinfo *ni;
   boolean stable;
-  log_action *WITH;
+  log_action *lact;
 
-  WITH = act->lact;
-  if (!WITH->actflag)
+  lact = act->lact;
+  if (!lact->actflag)
     return;
   stable = true;
-  copynodes(WITH->nbase, &stable);
+  copynodes(lact->nbase, &stable);
   if (stabilizing) {
-    n = WITH->nbase;
+    n = lact->nbase;
     while (n != NULL) {
-      if (n->simtype == logsima_tool_16 && P_rand(&WITH->rndseed, 5L) == 0) {
+      if (n->simtype == logsima_tool_16 && P_rand(&lact->rndseed, 5L) == 0) {
 	ni = (nodeinfo *)n->info;
 	ni->v = ni->v00;
       }
@@ -1254,15 +1254,15 @@ static void status_16(flag)
 boolean *flag;
 {
   char s[256];
-  log_action *WITH;
+  log_action *lact;
 
-  WITH = logsima_action.lact;
+  lact = logsima_action.lact;
   nk_gotoxy(0, 4);
-  (*WITH->hook.realunit)(nexttimebid, 4, "s", s);
+  (*lact->hook.realunit)(nexttimebid, 4, "s", s);
   printf("Next time bid: %s\t\n", s);
   printf("Pass ready:    %5s\n", passready ? "TRUE" : "FALSE");
   printf("Stabilizing:   %5s\n", stabilizing ? "TRUE" : "FALSE");
-  WITH->actflag = false;
+  lact->actflag = false;
 }
 
 
@@ -1276,41 +1276,41 @@ static void parseicommand(lact)
 log_action *lact;
 {
   boolean flag;
-  log_action *WITH;
+  log_action *act;
 
-  WITH = lact;
-  if (!strcmp(WITH->func, "DIGON")) {
-    (*WITH->hook.clearfunc)();
+  act = lact;
+  if (!strcmp(act->func, "DIGON")) {
+    (*act->hook.clearfunc)();
     diggattr[digonoff - 1].nv = 1;
-    (*WITH->hook.vmessage)("Digital simulation is ON");
+    (*act->hook.vmessage)("Digital simulation is ON");
     return;
   }
-  if (!strcmp(WITH->func, "DIGOFF")) {
-    (*WITH->hook.clearfunc)();
+  if (!strcmp(act->func, "DIGOFF")) {
+    (*act->hook.clearfunc)();
     diggattr[digonoff - 1].nv = 0;
-    (*WITH->hook.vmessage)("Digital simulation is OFF");
+    (*act->hook.vmessage)("Digital simulation is OFF");
     return;
   }
-  if (!strcmp(WITH->func, "DIGONOFF")) {
+  if (!strcmp(act->func, "DIGONOFF")) {
     flag = (diggattr[digonoff - 1].nv != 0);
-    (*WITH->hook.getbool)(WITH->funcarg, &flag);
+    (*act->hook.getbool)(act->funcarg, &flag);
     diggattr[digonoff - 1].nv = flag;
-    (*WITH->hook.clearfunc)();
-    (*WITH->hook.vmessageflag)("Digital simulation is ",
+    (*act->hook.clearfunc)();
+    (*act->hook.vmessageflag)("Digital simulation is ",
 			       diggattr[digonoff - 1].nv != 0);
     return;
   }
-  if (!strcmp(WITH->func, "STABILIZE")) {
-    (*WITH->hook.clearfunc)();
+  if (!strcmp(act->func, "STABILIZE")) {
+    (*act->hook.clearfunc)();
     stabtime = timers_sysclock() +
 	       (long)floor(diggattr[stabdelay - 1].r * 100 + 0.5);
     stabilizing = true;
     return;
   }
-  if (!strcmp(WITH->func, "DIGSTEP")) {
-    (*WITH->hook.getreal)(WITH->funcarg, &diggattr[digtimestep - 1].r,
+  if (!strcmp(act->func, "DIGSTEP")) {
+    (*act->hook.getreal)(act->funcarg, &diggattr[digtimestep - 1].r,
 			  1e-8);
-    (*WITH->hook.clearfunc)();
+    (*act->hook.clearfunc)();
   }
 }
 
@@ -1318,12 +1318,12 @@ log_action *lact;
 static void parsecommand(lact)
 log_action *lact;
 {
-  log_action *WITH;
+  log_action *act;
 
-  WITH = lact;
-  if (!strcmp(WITH->func, "STABDELAY")) {
-    (*WITH->hook.getreal)(WITH->funcarg, &diggattr[stabdelay - 1].r, 5.0);
-    (*WITH->hook.clearfunc)();
+  act = lact;
+  if (!strcmp(act->func, "STABDELAY")) {
+    (*act->hook.getreal)(act->funcarg, &diggattr[stabdelay - 1].r, 5.0);
+    (*act->hook.clearfunc)();
   }
 }
 
@@ -1390,10 +1390,10 @@ static void newnode_16(lact, n)
 log_action *lact;
 log_nrec **n;
 {
-  log_action *WITH;
+  log_action *act;
 
-  WITH = lact;
-  (*WITH->hook.newnode)(n, log_16_simtype);
+  act = lact;
+  (*act->hook.newnode)(n, log_16_simtype);
   (*n)->keep = true;
   (*n)->ref = 1;
 }
@@ -1403,11 +1403,11 @@ static void disposenode_16(lact, n)
 log_action *lact;
 log_nrec **n;
 {
-  log_action *WITH;
+  log_action *act;
 
-  WITH = lact;
+  act = lact;
   (*n)->keep = false;
-  (*WITH->hook.switchnode)(n, NULL);
+  (*act->hook.switchnode)(n, NULL);
 }
 
 
@@ -1419,14 +1419,14 @@ static void digproc1()
 
 static void digproc2()
 {
-  log_gattrrec *WITH;
+  log_gattrrec *gattr;
 
-  WITH = &diggattr[logsima_action.lact->actx - 1];
+  gattr = &diggattr[logsima_action.lact->actx - 1];
   switch (logsima_action.lact->actx) {
 
   case 1:
   case 2:
-    if (WITH->r <= 0)
+    if (gattr->r <= 0)
       logsima_action.lact->actflag = false;
     break;
   }
@@ -1448,24 +1448,24 @@ struct LOC_Log_16_proc *LINK;
 {
   short pc, i, len;
   char procname[256];
-  log_krec *WITH;
+  log_krec *krec;
 
-  WITH = logsima_action.lact->actkind;
+  krec = logsima_action.lact->actkind;
   pc = 1;
-  while (WITH->proc[pc - 1] != '\0' && WITH->proc[pc - 1] != '\022')
+  while (krec->proc[pc - 1] != '\0' && krec->proc[pc - 1] != '\022')
     pc++;
-  if (WITH->proc[pc - 1] != '\022') {
+  if (krec->proc[pc - 1] != '\022') {
     LINK->ki->hasproc = false;
     LINK->ki->kindproc = nullkindproc;
     return;
   }
   pc += 2;
-  len = WITH->proc[pc - 1] - 128;
+  len = krec->proc[pc - 1] - 128;
   procname[len] = '\0';
 /* p2c: logsim.text, line 1155:
  * Note: Modification of string length may translate incorrectly [146] */
   for (i = 0; i < len; i++)
-    procname[i] = WITH->proc[pc + i];
+    procname[i] = krec->proc[pc + i];
   LINK->ki->hasproc = newci_findprocedure(procname,
       (void(**) (void))(&LINK->ki->kindproc));
   if (!LINK->ki->hasproc)
@@ -1487,7 +1487,7 @@ log_action *lact;
   char STR1[33];
   char STR2[46];
   char STR3[40];
-  log_action *WITH;
+  log_action *act;
   void (*TEMP) (void);
   void (*TEMP1) (void);
   void (*TEMP2) (void);
@@ -1500,18 +1500,18 @@ log_action *lact;
     sprintf(STR2, "log_16 gets %s", actionname(STR1, lact->action));
     (*lact->hook.trace)(STR2);
   }
-  WITH = lact;
-  switch (WITH->action) {
+  act = lact;
+  switch (act->action) {
 
   case act_init:
-    logsima_tool_16 = WITH->acttool;
-    WITH->acttool->ready = true;
-    WITH->acttool->simulator = true;
-    strcpy(WITH->acttool->shortname, "Digital");
-    if (*WITH->acttool->comment == '\0')
-      strcpy(WITH->acttool->comment, "Digital simulator");
+    logsima_tool_16 = act->acttool;
+    act->acttool->ready = true;
+    act->acttool->simulator = true;
+    strcpy(act->acttool->shortname, "Digital");
+    if (*act->acttool->comment == '\0')
+      strcpy(act->acttool->comment, "Digital simulator");
     logsima_init();
-    WITH->rndseed = timers_sysclock();
+    act->rndseed = timers_sysclock();
     newsystime = 0;
     vddsig = NULL;
     gndsig = NULL;
@@ -1529,13 +1529,13 @@ log_action *lact;
     logsima_action.hook_led = log_16_led;
     logsima_action.hook_eraled = log_16_eraled;
     logsima_action.hook_plotled = log_16_plotled;
-    l1 = strlist_append(&WITH->acttool->hlbl, "Digital signal trace");
-    l1 = strlist_append(&WITH->acttool->hlbl, "");
-    l1 = strlist_append(&WITH->acttool->hlbl,
+    l1 = strlist_append(&act->acttool->hlbl, "Digital signal trace");
+    l1 = strlist_append(&act->acttool->hlbl, "");
+    l1 = strlist_append(&act->acttool->hlbl,
 	"2VCyan,Orange,Yellow,Pink,Green,Red,White,Medium Red,Light Gray,Dark Cyan,Dark Yellow,Dark Red:Color:");
-    l1 = strlist_append(&WITH->acttool->hlbl, "BY:Phosphor visible:");
-    l1 = strlist_append(&WITH->acttool->hlbl, "");
-    l1 = strlist_append(&WITH->acttool->hlbl, "R.8:Signal height:");
+    l1 = strlist_append(&act->acttool->hlbl, "BY:Phosphor visible:");
+    l1 = strlist_append(&act->acttool->hlbl, "");
+    l1 = strlist_append(&act->acttool->hlbl, "R.8:Signal height:");
     strlist_init(&diglbl);
     l1 = strlist_append(&diglbl, "Digital simulator");
     l1 = strlist_append(&diglbl, "");
@@ -1544,8 +1544,8 @@ log_action *lact;
     l1 = strlist_append(&diglbl, "2R5:Stabilize time:");
     l1 = strlist_append(&diglbl, "");
     l1 = strlist_append(&diglbl, "1VOff,On:Digital simulation:");
-    (*WITH->hook.parselabel)(&diglbl, &dignumattrs, &digkattr);
-    (*WITH->hook.newattrs)(&diggattr, dignumattrs, digkattr);
+    (*act->hook.parselabel)(&diglbl, &dignumattrs, &digkattr);
+    (*act->hook.newattrs)(&diggattr, dignumattrs, digkattr);
     break;
 
   case act_clearmsg:
@@ -1574,20 +1574,20 @@ log_action *lact;
     TEMP = digproc1;
     TEMP1 = digproc2;
     TEMP2 = digproc3;
-    (*WITH->hook.editattrs)(diggattr, dignumattrs, digkattr, diglbl,
+    (*act->hook.editattrs)(diggattr, dignumattrs, digkattr, diglbl,
 			    "Digital", TEMP, TEMP1, TEMP2);
     break;
 
   case act_status:
-    status_16(&WITH->actflag);
+    status_16(&act->actflag);
     break;
 
   case act_color:
-    backgrcolor = WITH->color.backgr;
-    (*WITH->hook.getcolor)("ONLED", &ledoncolor, log_red);
-    (*WITH->hook.getcolor)("OFFLED", &ledoffcolor, log_black);
-    (*WITH->hook.getcolor)("SCOPE", &scopecolor, log_yellow);
-    (*WITH->hook.getcolor)("SCOPESCAN", &scopescancolor, log_white);
+    backgrcolor = act->color.backgr;
+    (*act->hook.getcolor)("ONLED", &ledoncolor, log_red);
+    (*act->hook.getcolor)("OFFLED", &ledoffcolor, log_black);
+    (*act->hook.getcolor)("SCOPE", &scopecolor, log_yellow);
+    (*act->hook.getcolor)("SCOPESCAN", &scopescancolor, log_white);
     break;
 
   case act_newkind:
@@ -1595,30 +1595,30 @@ log_action *lact;
     V.ki->info = NULL;
     V.ki->numppins = 0;
     V.ki->numpvars = 0;
-    if (WITH->actkind->proc[0] == '\027') {
+    if (act->actkind->proc[0] == '\027') {
       V.ki->instance = true;
-      if (WITH->actkind->proc[1] > '"')
-	V.ki->numppins = (WITH->actkind->proc[3] - 32) * 128 +
-			 WITH->actkind->proc[2] - 64;
-      if (WITH->actkind->proc[1] > '$')
-	V.ki->numpvars = (WITH->actkind->proc[5] - 32) * 128 +
-			 WITH->actkind->proc[4] - 64;
+      if (act->actkind->proc[1] > '"')
+	V.ki->numppins = (act->actkind->proc[3] - 32) * 128 +
+			 act->actkind->proc[2] - 64;
+      if (act->actkind->proc[1] > '$')
+	V.ki->numpvars = (act->actkind->proc[5] - 32) * 128 +
+			 act->actkind->proc[4] - 64;
     } else
       V.ki->instance = false;
     setupkindproc(&V);
     V.ki->knext = kbase_16;
-    kbase_16 = WITH->actkind;
-    WITH->actkind->info = (void *)V.ki;
+    kbase_16 = act->actkind;
+    act->actkind->info = (void *)V.ki;
     callkind(act_16_newkind);
     break;
 
   case act_disposekind:
-    V.ki = (kindinfo *)WITH->actkind->info;
-    if (WITH->actkind == kbase_16)
+    V.ki = (kindinfo *)act->actkind->info;
+    if (act->actkind == kbase_16)
       kbase_16 = ((kindinfo *)kbase_16->info)->knext;
     else {
       k2 = kbase_16;
-      while (k2 != NULL && ((kindinfo *)k2->info)->knext != WITH->actkind)
+      while (k2 != NULL && ((kindinfo *)k2->info)->knext != act->actkind)
 	k2 = ((kindinfo *)k2->info)->knext;
       if (k2 != NULL)
 	((kindinfo *)k2->info)->knext = V.ki->knext;
@@ -1628,19 +1628,19 @@ log_action *lact;
     break;
 
   case act_edit:
-    switch (WITH->acty) {
+    switch (act->acty) {
 
     case 0:
-      edit_16(&WITH->actproc, &WITH->actx, WITH->actstr);
+      edit_16(&act->actproc, &act->actx, act->actstr);
       break;
 
     case 1:
     case 2:
-      dump_16(&WITH->actproc, &WITH->actstrlist, WITH->acty == 1);
+      dump_16(&act->actproc, &act->actstrlist, act->acty == 1);
       break;
 
     case 3:
-      read_16(&WITH->actproc, &WITH->actx, WITH->actstrlist);
+      read_16(&act->actproc, &act->actx, act->actstrlist);
       break;
     }
     break;
@@ -1658,29 +1658,29 @@ log_action *lact;
     break;
 
   case act_glowcol:
-    WITH->actx = digglowcol(WITH->actnode, (int)WITH->actx);
+    act->actx = digglowcol(act->actnode, (int)act->actx);
     break;
 
   case act_trigger:
-    WITH->actflag = digtrigger(WITH->actnode);
+    act->actflag = digtrigger(act->actnode);
     break;
 
   case act_history:
   case act_nodeval:
-    ni = (nodeinfo *)WITH->actnode->info;
-    if (ni->v == ni->v00 || logsima_tool_16->deltatime == 0.0 || !WITH->pwrflag) {
+    ni = (nodeinfo *)act->actnode->info;
+    if (ni->v == ni->v00 || logsima_tool_16->deltatime == 0.0 || !act->pwrflag) {
       switch (ni->v00) {
 
       case log_none:
-	WITH->actval = 0.0;
+	act->actval = 0.0;
 	break;
 
       case log_zero:
-	WITH->actval = -0.5;
+	act->actval = -0.5;
 	break;
 
       case log_one:
-	WITH->actval = 0.5;
+	act->actval = 0.5;
 	break;
       }
     } else {
@@ -1712,30 +1712,30 @@ log_action *lact;
 	val2 = 0.5;
 	break;
       }
-      WITH->actval = val2 +
+      act->actval = val2 +
 		     (val1 - val2) * logsima_tool_16->deltatime / nexttimebid;
     }
-    if (WITH->action == act_nodeval)
-      WITH->actval += 0.5;
+    if (act->action == act_nodeval)
+      act->actval += 0.5;
     break;
 
   case act_histval:
-    WITH->actval *= WITH->actgattr[histsize - 1].r;
-    if (!WITH->actgattr[histvis - 1].b)
-      WITH->acty = -1;
+    act->actval *= act->actgattr[histsize - 1].r;
+    if (!act->actgattr[histvis - 1].b)
+      act->acty = -1;
     else
-      WITH->acty = histcolortable[WITH->actgattr[histcolor - 1].nv];
+      act->acty = histcolortable[act->actgattr[histcolor - 1].nv];
     break;
 
   case act_histstr:
-    if ((unsigned long)WITH->acty < 32 && ((1L << WITH->acty) & 0x6) != 0 &&
-	WITH->actval > -1 && WITH->actval < 1) {
-      if (WITH->actval > 0.2)
-	strcpy(WITH->actstr, "One");
-      else if (WITH->actval < -0.2)
-	strcpy(WITH->actstr, "Zero");
+    if ((unsigned long)act->acty < 32 && ((1L << act->acty) & 0x6) != 0 &&
+	act->actval > -1 && act->actval < 1) {
+      if (act->actval > 0.2)
+	strcpy(act->actstr, "One");
+      else if (act->actval < -0.2)
+	strcpy(act->actstr, "Zero");
       else
-	strcpy(WITH->actstr, "Not driven");
+	strcpy(act->actstr, "Not driven");
     }
     break;
 
@@ -1744,7 +1744,7 @@ log_action *lact;
     break;
 
   case act_newgate:
-    V.ki = (kindinfo *)WITH->actgate->kind->info;
+    V.ki = (kindinfo *)act->actgate->kind->info;
     if (V.ki->instance) {
       gi = (gateinfo *)Malloc(sizeof(gateinfo));
       gi->ppins = (log_nrec **)Malloc(V.ki->numppins * sizeof(log_nrec *));
@@ -1754,16 +1754,16 @@ log_action *lact;
       gi->pvars = (char *)Malloc((long)V.ki->numpvars);
       if (V.ki->numpvars != 0)
 	memset((void *)gi->pvars, 0, (long)V.ki->numpvars);
-      WITH->actgate->info = (void *)gi;
+      act->actgate->info = (void *)gi;
 
     }
     callgate(act_16_new);
     break;
 
   case act_disposegate:
-    V.ki = (kindinfo *)WITH->actgate->kind->info;
+    V.ki = (kindinfo *)act->actgate->kind->info;
     if (V.ki->instance) {
-      gi = (gateinfo *)WITH->actgate->info;
+      gi = (gateinfo *)act->actgate->info;
 
       /* code disposing ppins should go here */
 
@@ -1775,10 +1775,10 @@ log_action *lact;
     break;
 
   case act_copygate:
-    V.ki = (kindinfo *)WITH->actgate->kind->info;
+    V.ki = (kindinfo *)act->actgate->kind->info;
     if (V.ki->instance) {
       gi = (gateinfo *)Malloc(sizeof(gateinfo));
-      gi2 = (gateinfo *)WITH->actgate2->info;
+      gi2 = (gateinfo *)act->actgate2->info;
       gi->ppins = (log_nrec **)Malloc(V.ki->numppins * sizeof(log_nrec *));
 
       /* code initializing ppins should go here */
@@ -1786,7 +1786,7 @@ log_action *lact;
       gi->pvars = (char *)Malloc((long)V.ki->numpvars);
       if (V.ki->numpvars != 0)
 	memmove((void *)gi2->pvars, (void *)gi->pvars, (long)V.ki->numpvars);
-      WITH->actgate->info = (void *)gi;
+      act->actgate->info = (void *)gi;
     }
     callgate(act_16_copy);
     break;
@@ -1801,9 +1801,9 @@ log_action *lact;
 
   case act_connectgate:
     callgate(act_16_connect);
-    V.ki = (kindinfo *)WITH->actgate->kind->info;
+    V.ki = (kindinfo *)act->actgate->kind->info;
     if (V.ki->instance) {
-      gi = (gateinfo *)WITH->actgate->info;
+      gi = (gateinfo *)act->actgate->info;
       FORLIM = V.ki->numppins;
       for (i = 0; i < FORLIM; i++)   /*this calls Log_16_proc recursively*/
 	newnode_16(lact, &gi->ppins[i]);
@@ -1812,9 +1812,9 @@ log_action *lact;
 
   case act_disconnectgate:
     callgate(act_16_disconnect);
-    V.ki = (kindinfo *)WITH->actgate->kind->info;
+    V.ki = (kindinfo *)act->actgate->kind->info;
     if (V.ki->instance) {
-      gi = (gateinfo *)WITH->actgate->info;
+      gi = (gateinfo *)act->actgate->info;
       FORLIM = V.ki->numppins;
       for (i = 0; i < FORLIM; i++)   /*this calls Log_16_proc recursively*/
 	disposenode_16(lact, &gi->ppins[i]);
@@ -1839,7 +1839,7 @@ log_action *lact;
 
   case act_newnode:
     ni = (nodeinfo *)Malloc(sizeof(nodeinfo));
-    WITH->actnode->info = (void *)ni;
+    act->actnode->info = (void *)ni;
     ni->v = log_none;
     ni->v0 = log_none;
     ni->v00 = log_none;
@@ -1848,15 +1848,15 @@ log_action *lact;
     break;
 
   case act_disposenode:
-    ni = (nodeinfo *)WITH->actnode->info;
+    ni = (nodeinfo *)act->actnode->info;
     Free(ni);
     break;
 
   case act_copynode:
     ni = (nodeinfo *)Malloc(sizeof(nodeinfo));
-    ni2 = (nodeinfo *)WITH->actnode2->info;
+    ni2 = (nodeinfo *)act->actnode2->info;
     *ni = *ni2;
-    WITH->actnode->info = (void *)ni;
+    act->actnode->info = (void *)ni;
     break;
 
   case act_combineintonode:
@@ -1864,21 +1864,21 @@ log_action *lact;
     break;
 
   case act_combinenodes:
-    ni = (nodeinfo *)WITH->actnode->info;
-    ni2 = (nodeinfo *)WITH->actnode2->info;
+    ni = (nodeinfo *)act->actnode->info;
+    ni2 = (nodeinfo *)act->actnode2->info;
     ni->v = bcomb[(long)ni->v - (long)log_none][(long)ni2->v - (long)log_none];
     ni->v00 = ni->v;
     break;
 
   case act_writenode:
-    ni = (nodeinfo *)WITH->actnode->info;
-    fprintf(*WITH->actfile, "%d\n", (int)ni->v);
+    ni = (nodeinfo *)act->actnode->info;
+    fprintf(*act->actfile, "%d\n", (int)ni->v);
     break;
 
   case act_readnode:
-    ni = (nodeinfo *)WITH->actnode->info;
-    fscanf(*WITH->actfile, "%hd%*[^\n]", &i);
-    getc(*WITH->actfile);
+    ni = (nodeinfo *)act->actnode->info;
+    fscanf(*act->actfile, "%hd%*[^\n]", &i);
+    getc(*act->actfile);
     ni->v = log_16_iv[i];
     ni->v00 = ni->v;
     break;
@@ -1897,27 +1897,27 @@ log_action *lact;
 
   /* nothing to do */
   case act_genkind:
-    if (WITH->actkind == NULL)
+    if (act->actkind == NULL)
       callallkinds(act_16_genkind);
-    else if (!strcmp(WITH->genfunc, "DUMPKIND")) {
+    else if (!strcmp(act->genfunc, "DUMPKIND")) {
       callkind(act_16_genkind);
-      if (WITH->actstrlist == NULL) {
-	sprintf(STR3, "Definition for digital gate %s:", WITH->actkind->name);
-	l1 = strlist_insert(&WITH->actstrlist, STR3);
-	dump_16(&WITH->actkind->proc, &l1->next, true);
+      if (act->actstrlist == NULL) {
+	sprintf(STR3, "Definition for digital gate %s:", act->actkind->name);
+	l1 = strlist_insert(&act->actstrlist, STR3);
+	dump_16(&act->actkind->proc, &l1->next, true);
       }
     } else
       callkind(act_16_genkind);
     break;
 
   case act_gengate:   /*ignore*/
-    if (WITH->actgate == NULL)
+    if (act->actgate == NULL)
       callallgates(act_16_gengate);
-    else if (!strcmp(WITH->genfunc, "SHOWPINS")) {
+    else if (!strcmp(act->genfunc, "SHOWPINS")) {
       callgate(act_16_gengate);
-      if (!WITH->actflag) {
-	showgatepins(WITH->actgate);
-	WITH->actflag = true;
+      if (!act->actflag) {
+	showgatepins(act->actgate);
+	act->actflag = true;
       }
     } else
       callgate(act_16_gengate);

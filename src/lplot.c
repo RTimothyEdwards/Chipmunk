@@ -192,44 +192,44 @@ static void lplotproc1()
 static void lplotproc2()
 {
   char buf[256];
-  log_action *WITH;
-  log_gattrrec *WITH1;
+  log_action *act;
+  log_gattrrec *gattr;
 
-  WITH = lp_gg;
-  WITH1 = &lplotgattr[WITH->actx - 1];
-  switch (WITH->actx) {
+  act = lp_gg;
+  gattr = &lplotgattr[act->actx - 1];
+  switch (act->actx) {
 
   case plotaddr:
-    if (WITH1->i1 < 1 || WITH1->i1 > 63)
-      WITH->actflag = false;
+    if (gattr->i1 < 1 || gattr->i1 > 63)
+      act->actflag = false;
     break;
 
   case sizecode:
-    if (strlen(WITH1->c) == 1)
-      WITH1->c[0] = toupper(WITH1->c[0]);
-    else if (strcmp(WITH1->c, autosize))
-      strcpy(WITH1->c, autosize);
+    if (strlen(gattr->c) == 1)
+      gattr->c[0] = toupper(gattr->c[0]);
+    else if (strcmp(gattr->c, autosize))
+      strcpy(gattr->c, autosize);
     break;
 
   case psfilename:
-    strcpy(buf, WITH1->c);
+    strcpy(buf, gattr->c);
     newci_fixfname(buf, "ps", "");
-    if (strcmp(buf, WITH1->c))
-      strcpy(WITH1->c, buf);
+    if (strcmp(buf, gattr->c))
+      strcpy(gattr->c, buf);
     break;
 
   case hpglfilename:
-    strcpy(buf, WITH1->c);
+    strcpy(buf, gattr->c);
     newci_fixfname(buf, "hpgl", "");
-    if (strcmp(buf, WITH1->c))
-      strcpy(WITH1->c, buf);
+    if (strcmp(buf, gattr->c))
+      strcpy(gattr->c, buf);
     break;
 
   case fffilename:
-    strcpy(buf, WITH1->c);
+    strcpy(buf, gattr->c);
     newci_fixfname(buf, "ff", "");
-    if (strcmp(buf, WITH1->c))
-      strcpy(WITH1->c, buf);
+    if (strcmp(buf, gattr->c))
+      strcpy(gattr->c, buf);
     break;
   }
 }
@@ -262,16 +262,16 @@ static void fileproc1()
 
 static void fileproc2()
 {
-  log_action *WITH;
-  log_gattrrec *WITH1;
+  log_action *act;
+  log_gattrrec *gattr;
 
-  WITH = lp_gg;
-  WITH1 = &filegattr[WITH->actx - 1];
-  switch (WITH->actx) {
+  act = lp_gg;
+  gattr = &filegattr[act->actx - 1];
+  switch (act->actx) {
 
   case sdotsize:
-    if (WITH1->r <= 0)
-      WITH->actflag = false;
+    if (gattr->r <= 0)
+      act->actflag = false;
     break;
   }
 }
@@ -304,14 +304,14 @@ static void dataproc1()
 
 static void changexfunc()
 {
-  log_gattrrec *WITH;
+  log_gattrrec *gattr;
 
-  WITH = &datagattr[x_label - 1];
-  if (!strcmp(WITH->c, xfun) && strcmp(datagattr[x_func - 1].c, xfun) ||
-      *WITH->c == '\0') {
-    strcpy(WITH->c, datagattr[x_func - 1].c);
-    WITH->blnk = (*WITH->c == '\0');
-    WITH->changed = true;
+  gattr = &datagattr[x_label - 1];
+  if (!strcmp(gattr->c, xfun) && strcmp(datagattr[x_func - 1].c, xfun) ||
+      *gattr->c == '\0') {
+    strcpy(gattr->c, datagattr[x_func - 1].c);
+    gattr->blnk = (*gattr->c == '\0');
+    gattr->changed = true;
   }
   strcpy(xfun, datagattr[x_func - 1].c);
 }
@@ -319,14 +319,14 @@ static void changexfunc()
 
 static void changeyfunc()
 {
-  log_gattrrec *WITH;
+  log_gattrrec *gattr;
 
-  WITH = &datagattr[y_label - 1];
-  if (!strcmp(WITH->c, yfun) && strcmp(datagattr[y_func - 1].c, yfun) ||
-      *WITH->c == '\0') {
-    strcpy(WITH->c, datagattr[y_func - 1].c);
-    WITH->blnk = (*WITH->c == '\0');
-    WITH->changed = true;
+  gattr = &datagattr[y_label - 1];
+  if (!strcmp(gattr->c, yfun) && strcmp(datagattr[y_func - 1].c, yfun) ||
+      *gattr->c == '\0') {
+    strcpy(gattr->c, datagattr[y_func - 1].c);
+    gattr->blnk = (*gattr->c == '\0');
+    gattr->changed = true;
   }
   strcpy(yfun, datagattr[y_func - 1].c);
 }
@@ -347,31 +347,31 @@ long i, j;
 
 static void dataproc2()
 {
-  log_action *WITH;
-  log_gattrrec *WITH1;
+  log_action *act;
+  log_gattrrec *gattr;
 
-  WITH = lp_gg;
-  WITH1 = &datagattr[WITH->actx - 1];
-  switch (WITH->actx) {
+  act = lp_gg;
+  gattr = &datagattr[act->actx - 1];
+  switch (act->actx) {
 
   case x_func:
     changexfunc();
     break;
 
   case x_min:
-    if (!WITH1->blnk && !datagattr[x_max - 1].blnk) {
-      if (WITH1->r == datagattr[x_max - 1].r)
-	WITH->actflag = false;
-      else if (WITH1->r > datagattr[x_max - 1].r)
+    if (!gattr->blnk && !datagattr[x_max - 1].blnk) {
+      if (gattr->r == datagattr[x_max - 1].r)
+	act->actflag = false;
+      else if (gattr->r > datagattr[x_max - 1].r)
 	swap_((long)x_min, (long)x_max);
     }
     break;
 
   case x_max:
-    if (!WITH1->blnk && !datagattr[x_min - 1].blnk) {
-      if (WITH1->r == datagattr[x_min - 1].r)
-	WITH->actflag = false;
-      else if (WITH1->r < datagattr[x_min - 1].r)
+    if (!gattr->blnk && !datagattr[x_min - 1].blnk) {
+      if (gattr->r == datagattr[x_min - 1].r)
+	act->actflag = false;
+      else if (gattr->r < datagattr[x_min - 1].r)
 	swap_((long)x_min, (long)x_max);
     }
     break;
@@ -381,19 +381,19 @@ static void dataproc2()
     break;
 
   case y_min:
-    if (!WITH1->blnk && !datagattr[y_max - 1].blnk) {
-      if (WITH1->r == datagattr[y_max - 1].r)
-	WITH->actflag = false;
-      else if (WITH1->r > datagattr[y_max - 1].r)
+    if (!gattr->blnk && !datagattr[y_max - 1].blnk) {
+      if (gattr->r == datagattr[y_max - 1].r)
+	act->actflag = false;
+      else if (gattr->r > datagattr[y_max - 1].r)
 	swap_((long)y_min, (long)y_max);
     }
     break;
 
   case y_max:
-    if (!WITH1->blnk && !datagattr[y_min - 1].blnk) {
-      if (WITH1->r == datagattr[y_min - 1].r)
-	WITH->actflag = false;
-      else if (WITH1->r < datagattr[y_min - 1].r)
+    if (!gattr->blnk && !datagattr[y_min - 1].blnk) {
+      if (gattr->r == datagattr[y_min - 1].r)
+	act->actflag = false;
+      else if (gattr->r < datagattr[y_min - 1].r)
 	swap_((long)y_min, (long)y_max);
     }
     break;
@@ -430,12 +430,12 @@ static void varsproc1()
 
 static void varsproc2()
 {
-  log_action *WITH;
-  log_gattrrec *WITH1;
+  log_action *act;
+  log_gattrrec *gattr;
 
-  WITH = lp_gg;
-  WITH1 = &varsgattr[WITH->actx - 1];
-  switch (WITH->actx) {
+  act = lp_gg;
+  gattr = &varsgattr[act->actx - 1];
+  switch (act->actx) {
 
   case 1:
     /* blank case */
@@ -559,12 +559,12 @@ struct LOC_Log_lplot_proc *LINK;
   long addr, i;
   char size;
   char fn[256];
-  log_action *WITH;
+  log_action *act;
   long FORLIM;
   char STR2[256];
 
   *LINK->pspipe = '\0';
-  WITH = lp_gg;
+  act = lp_gg;
   switch (device) {
 
   case lplot_plotter:
@@ -581,7 +581,7 @@ struct LOC_Log_lplot_proc *LINK;
     RECOVER(try1);
       i = P_escapecode;
       if (i != -20)
-	(*WITH->hook.message)("LPLOT:  Unable to find plotter");
+	(*act->hook.message)("LPLOT:  Unable to find plotter");
       if (i == 1)
 	_Escape(-1);
       else
@@ -591,7 +591,7 @@ struct LOC_Log_lplot_proc *LINK;
 
   case lplot_screen:
     plot_warminitscreen(0L, (long)baselineoff, m_across, m_down);
-    (*WITH->hook.clearscreen)();
+    (*act->hook.clearscreen)();
     FORLIM = P_imin2((long)numscreenpens, (long)plot_numscreenpens);
     for (i = 0; i < FORLIM; i++)
       plot_screenpen[i] = screenpen[i];
@@ -660,7 +660,7 @@ struct LOC_Log_lplot_proc *LINK;
       i = P_escapecode;
       if (i != -20) {
 	sprintf(STR2, "LPLOT:  Unable to open output file %s", fn);
-	(*WITH->hook.message)(STR2);
+	(*act->hook.message)(STR2);
       }
       _Escape((int)i);
     ENDTRY(try2);
@@ -977,13 +977,13 @@ struct LOC_plotfile *LINK;
   long vx1, vy1, vx2, vy2;
   short rxx, rxy, ryx, ryy;
   long i, j, x0, y0, x3, y3;
-  log_action *WITH;
+  log_action *act;
   long FORLIM, FORLIM1;
-  log_vectorrec *WITH1;
+  log_vectorrec *vec;
 
-  WITH = lp_gg;
-  LINK->mysbase = WITH->sbase[WITH->curpage - 1];
-  g = WITH->gbase[WITH->curpage - 1];   /* add missing solder points */
+  act = lp_gg;
+  LINK->mysbase = act->sbase[act->curpage - 1];
+  g = act->gbase[act->curpage - 1];   /* add missing solder points */
   while (g != NULL) {
     k = g->kind;
     if (strlist_find(nosoldergates, k->name) == NULL) {
@@ -996,7 +996,7 @@ struct LOC_plotfile *LINK;
 	while (s != NULL && (s->x != x0 || s->y != y0))
 	  s = s->next;
 	if (s == NULL) {
-	  hw = WITH->hwbase[WITH->curpage - 1];
+	  hw = act->hwbase[act->curpage - 1];
 	  while (hw != NULL) {
 	    if (hw->y == y0 && hw->x1 <= x0 && x0 <= hw->x2) {
 	      if (hw->x1 < x0)
@@ -1006,7 +1006,7 @@ struct LOC_plotfile *LINK;
 	    }
 	    hw = hw->next;
 	  }
-	  vw = WITH->vwbase[WITH->curpage - 1];
+	  vw = act->vwbase[act->curpage - 1];
 	  while (vw != NULL) {
 	    if (vw->x == x0 && vw->y1 <= y0 && y0 <= vw->y2) {
 	      if (vw->y1 < y0)
@@ -1029,28 +1029,28 @@ struct LOC_plotfile *LINK;
 	      ryy = log_rotyy[g1->rot];
 	      FORLIM1 = k1->numvects;
 	      for (j = 0; j < FORLIM1; j++) {
-		WITH1 = &k1->vector[j];
-		if (WITH1->vkind == 'v' && (WITH1->x1 == WITH1->x2) !=
-					   (WITH1->y1 == WITH1->y2)) {
-		  vx1 = g1->x * 5 + WITH1->x1 * rxx + WITH1->y1 * ryx;
-		  vy1 = g1->y * 5 + WITH1->x1 * rxy + WITH1->y1 * ryy;
-		  vx2 = g1->x * 5 + WITH1->x2 * rxx + WITH1->y2 * ryx;
-		  vy2 = g1->y * 5 + WITH1->x2 * rxy + WITH1->y2 * ryy;
-		  if (vy1 == WITH1->y3 && vy2 == WITH1->y3) {
+		vec = &k1->vector[j];
+		if (vec->vkind == 'v' && (vec->x1 == vec->x2) !=
+					   (vec->y1 == vec->y2)) {
+		  vx1 = g1->x * 5 + vec->x1 * rxx + vec->y1 * ryx;
+		  vy1 = g1->y * 5 + vec->x1 * rxy + vec->y1 * ryy;
+		  vx2 = g1->x * 5 + vec->x2 * rxx + vec->y2 * ryx;
+		  vy2 = g1->y * 5 + vec->x2 * rxy + vec->y2 * ryy;
+		  if (vy1 == vec->y3 && vy2 == vec->y3) {
 		    sortints(&vx1, &vx2, LINK->LINK->LINK);
-		    if (vx1 <= WITH1->x3 && WITH1->x3 <= vx2) {
-		      if (vx1 < WITH1->x3)
+		    if (vx1 <= vec->x3 && vec->x3 <= vx2) {
+		      if (vx1 < vec->x3)
 			dirs |= 1L << ((long)west);
-		      if (vx2 > WITH1->x3)
+		      if (vx2 > vec->x3)
 			dirs |= 1L << ((long)east);
 		    }
-		  } else if (vx1 == WITH1->x3 &&
-			     vx2 == WITH1->x3) {
+		  } else if (vx1 == vec->x3 &&
+			     vx2 == vec->x3) {
 		    sortints(&vy1, &vy2, LINK->LINK->LINK);
-		    if (vy1 <= WITH1->y3 && WITH1->y3 <= vy2) {
-		      if (vy1 < WITH1->y3)
+		    if (vy1 <= vec->y3 && vec->y3 <= vy2) {
+		      if (vy1 < vec->y3)
 			dirs |= 1L << ((long)north);
-		      if (vy2 > WITH1->y3)
+		      if (vy2 > vec->y3)
 			dirs |= 1L << ((long)south);
 		    }
 		  }
@@ -1149,15 +1149,15 @@ struct LOC_doplotfile *LINK;
   double soldersize;
   boolean swap, horiz, flag, enabled;
   na_strlist *sl1, *sl2;
-  log_action *WITH;
+  log_action *act;
   long FORLIM;
-  log_vectorrec *WITH2;
+  log_vectorrec *vec;
   char STR1[256];
 
   V.LINK = LINK;
-  WITH = lp_gg;
+  act = lp_gg;
   initplotter(device, LINK->LINK);
-  g = WITH->gbase[WITH->curpage - 1];
+  g = act->gbase[act->curpage - 1];
   while (g != NULL) {
     g->temp = (na_long)(((unsigned long)g->temp) & (~(1L << 0)));
     g->temp = (na_long)(((unsigned long)g->temp) |
@@ -1168,13 +1168,13 @@ struct LOC_doplotfile *LINK;
   V.yy1 = 32767;   /*work well for this*/
   V.xx2 = -32768L;
   V.yy2 = -32768L;
-  if (WITH->markers) {
-    bound(WITH->markerx1, WITH->markery1, &V);
-    bound(WITH->markerx2, WITH->markery2, &V);
+  if (act->markers) {
+    bound(act->markerx1, act->markery1, &V);
+    bound(act->markerx2, act->markery2, &V);
   } else {
     *name = '\0';
     V.i = 0;
-    n = WITH->nbase;
+    n = act->nbase;
     while (n != NULL) {
       n->temp = (na_long)V.i;
       V.i++;
@@ -1193,7 +1193,7 @@ struct LOC_doplotfile *LINK;
 $end$*/
       n = n->next;
     }
-    g = WITH->gbase[WITH->curpage - 1];
+    g = act->gbase[act->curpage - 1];
     while (g != NULL) {
       if ((((unsigned long)g->temp) & (1L << 0)) == 0) {
 	bound(g->x - g->kind->bbmax, g->y - g->kind->bbmax, &V);
@@ -1201,25 +1201,25 @@ $end$*/
       }
       g = g->next;
     }
-    hw = WITH->hwbase[WITH->curpage - 1];
+    hw = act->hwbase[act->curpage - 1];
     while (hw != NULL) {
       bound(hw->x1, hw->y, &V);
       bound(hw->x2, hw->y, &V);
       hw = hw->next;
     }
-    vw = WITH->vwbase[WITH->curpage - 1];
+    vw = act->vwbase[act->curpage - 1];
     while (vw != NULL) {
       bound(vw->x, vw->y1, &V);
       bound(vw->x, vw->y2, &V);
       vw = vw->next;
     }
-    l = WITH->lbase[WITH->curpage - 1];
+    l = act->lbase[act->curpage - 1];
     while (l != NULL) {
       bound(l->x, l->y, &V);
       bound(l->x + l->w, l->y + 2, &V);
       l = l->next;
     }
-    b = WITH->bbase[WITH->curpage - 1];
+    b = act->bbase[act->curpage - 1];
     while (b != NULL) {
       bound(b->x1, b->y1, &V);
       bound(b->x2, b->y2, &V);
@@ -1238,7 +1238,7 @@ $end$*/
     V.yy1 -= 2;
     V.xx2 += 2;
     V.yy2 += 2;
-    g = WITH->gbase[WITH->curpage - 1];
+    g = act->gbase[act->curpage - 1];
     while (g != NULL) {   /*clear the "drawn" bits*/
       flag = (V.xx1 > g->x + g->kind->bbmax ||
 	      g->x - g->kind->bbmax > V.xx2 ||
@@ -1255,7 +1255,7 @@ $end$*/
       g->temp = (na_long)(((unsigned long)g->temp) | (((long)flag) << 2));
       g = g->next;
     }
-    hw = WITH->hwbase[WITH->curpage - 1];
+    hw = act->hwbase[act->curpage - 1];
     while (hw != NULL) {
       hw->temp = (na_long)(((unsigned long)hw->temp) & (~(1L << 0)));
       hw->temp = (na_long)(((unsigned long)hw->temp) |
@@ -1263,7 +1263,7 @@ $end$*/
 				    V.yy1 > hw->y || hw->y > V.yy2)) << 0));
       hw = hw->next;
     }
-    vw = WITH->vwbase[WITH->curpage - 1];
+    vw = act->vwbase[act->curpage - 1];
     while (vw != NULL) {
       vw->temp = (na_long)(((unsigned long)vw->temp) & (~(1L << 0)));
       vw->temp = (na_long)(((unsigned long)vw->temp) |
@@ -1271,7 +1271,7 @@ $end$*/
 				    V.yy1 > vw->y2 || vw->y1 > V.yy2)) << 0));
       vw = vw->next;
     }
-    s = WITH->sbase[WITH->curpage - 1];
+    s = act->sbase[act->curpage - 1];
     while (s != NULL) {
       s->temp = (na_long)(((unsigned long)s->temp) & (~(1L << 0)));
       s->temp = (na_long)(((unsigned long)s->temp) | (((long)(V.xx1 > s->x ||
@@ -1280,7 +1280,7 @@ $end$*/
 							 s->y > V.yy2)) << 0));
       s = s->next;
     }
-    b = WITH->bbase[WITH->curpage - 1];
+    b = act->bbase[act->curpage - 1];
     while (b != NULL) {
       b->temp = (na_long)(((unsigned long)b->temp) & (~(1L << 0)));
       b->temp = (na_long)(((unsigned long)b->temp) | (((long)(V.xx1 > b->x2 ||
@@ -1288,7 +1288,7 @@ $end$*/
 				b->y1 > V.yy2)) << 0));
       b = b->next;
     }
-    l = WITH->lbase[WITH->curpage - 1];
+    l = act->lbase[act->curpage - 1];
     while (l != NULL) {
       l->temp = (na_long)(((unsigned long)l->temp) & (~(1L << 0)));
       l->temp = (na_long)(((unsigned long)l->temp) |
@@ -1303,7 +1303,7 @@ $end$*/
     do {
       d = LONG_MAX;
       V.g1 = NULL;
-      g = WITH->gbase[WITH->curpage - 1];
+      g = act->gbase[act->curpage - 1];
       while (g != NULL) {
 	if ((((unsigned long)g->temp) & (1L << 0)) == 0) {
 	  d1 = labs(g->x - x1) + labs(g->y - y1);
@@ -1316,12 +1316,12 @@ $end$*/
       }
       if (V.g1 != NULL) {
 	k = V.g1->kind;
-	WITH->actflag = false;
-	WITH->actstrlist = NULL;
-	(*WITH->hook2->send_gengate)(V.g1, "PLOT");
-	sl2 = WITH->actstrlist;
+	act->actflag = false;
+	act->actstrlist = NULL;
+	(*act->hook2->send_gengate)(V.g1, "PLOT");
+	sl2 = act->actstrlist;
 	V.i = plot_charname(k->name);
-	if (!WITH->actflag) {
+	if (!act->actflag) {
 	  if (V.i < 0) {
 	    rxx = log_rotxx[V.g1->rot];
 	    rxy = log_rotxy[V.g1->rot];
@@ -1329,42 +1329,42 @@ $end$*/
 	    ryy = log_rotyy[V.g1->rot];
 	    FORLIM = k->numvects;
 	    for (V.i = 1; V.i <= FORLIM; V.i++) {
-	      WITH2 = &k->vector[V.i - 1];
-	      switch (WITH2->vkind) {
+	      vec = &k->vector[V.i - 1];
+	      switch (vec->vkind) {
 
 	      case 'v':
-		plot_move(V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx,
-			  -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy);
-		plot_draw(V.g1->x * sc_ + WITH2->x2 * rxx +
-			  WITH2->y2 * ryx,
-		  -V.g1->y * sc_ - WITH2->x2 * rxy - WITH2->y2 * ryy);
+		plot_move(V.g1->x * sc_ + vec->x1 * rxx + vec->y1 * ryx,
+			  -V.g1->y * sc_ - vec->x1 * rxy - vec->y1 * ryy);
+		plot_draw(V.g1->x * sc_ + vec->x2 * rxx +
+			  vec->y2 * ryx,
+		  -V.g1->y * sc_ - vec->x2 * rxy - vec->y2 * ryy);
 		break;
 
 	      case 'F':
-		xarr[0] = V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx;
-		yarr[0] = -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy;
-		xarr[1] = V.g1->x * sc_ + WITH2->x2 * rxx +
-			  WITH2->y2 * ryx;
-		yarr[1] = -V.g1->y * sc_ - WITH2->x2 * rxy -
-			  WITH2->y2 * ryy;
-		xarr[2] = V.g1->x * sc_ + WITH2->x3 * rxx +
-			  WITH2->y3 * ryx;
-		yarr[2] = -V.g1->y * sc_ - WITH2->x3 * rxy -
-			  WITH2->y3 * ryy;
-		xarr[3] = V.g1->x * sc_ + WITH2->x4 * rxx +
-			  WITH2->y4 * ryx;
-		yarr[3] = -V.g1->y * sc_ - WITH2->x4 * rxy -
-			  WITH2->y4 * ryy;
+		xarr[0] = V.g1->x * sc_ + vec->x1 * rxx + vec->y1 * ryx;
+		yarr[0] = -V.g1->y * sc_ - vec->x1 * rxy - vec->y1 * ryy;
+		xarr[1] = V.g1->x * sc_ + vec->x2 * rxx +
+			  vec->y2 * ryx;
+		yarr[1] = -V.g1->y * sc_ - vec->x2 * rxy -
+			  vec->y2 * ryy;
+		xarr[2] = V.g1->x * sc_ + vec->x3 * rxx +
+			  vec->y3 * ryx;
+		yarr[2] = -V.g1->y * sc_ - vec->x3 * rxy -
+			  vec->y3 * ryy;
+		xarr[3] = V.g1->x * sc_ + vec->x4 * rxx +
+			  vec->y4 * ryx;
+		yarr[3] = -V.g1->y * sc_ - vec->x4 * rxy -
+			  vec->y4 * ryy;
 		plot_polygon(4L, xarr, yarr, 1L);
 		break;
 
 	      case 'C':
-		xarr[0] = V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx;
-		yarr[0] = -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy;
-		xarr[1] = V.g1->x * sc_ + WITH2->x2 * rxx +
-			  WITH2->y2 * ryx;
-		yarr[1] = -V.g1->y * sc_ - WITH2->x2 * rxy -
-			  WITH2->y2 * ryy;
+		xarr[0] = V.g1->x * sc_ + vec->x1 * rxx + vec->y1 * ryx;
+		yarr[0] = -V.g1->y * sc_ - vec->x1 * rxy - vec->y1 * ryy;
+		xarr[1] = V.g1->x * sc_ + vec->x2 * rxx +
+			  vec->y2 * ryx;
+		yarr[1] = -V.g1->y * sc_ - vec->x2 * rxy -
+			  vec->y2 * ryy;
 		xarr[2] = P_imax2(labs(xarr[0] - xarr[1]),
 				  labs(yarr[0] - yarr[1]));
 		plot_rrellipse((xarr[0] + xarr[1]) / 2.0,
@@ -1374,43 +1374,43 @@ $end$*/
 
 	      case 'e':
 	      case 'E':
-		xarr[0] = V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx;
-		yarr[0] = -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy;
-		xarr[1] = V.g1->x * sc_ + WITH2->x2 * rxx +
-			  WITH2->y2 * ryx;
-		yarr[1] = -V.g1->y * sc_ - WITH2->x2 * rxy -
-			  WITH2->y2 * ryy;
+		xarr[0] = V.g1->x * sc_ + vec->x1 * rxx + vec->y1 * ryx;
+		yarr[0] = -V.g1->y * sc_ - vec->x1 * rxy - vec->y1 * ryy;
+		xarr[1] = V.g1->x * sc_ + vec->x2 * rxx +
+			  vec->y2 * ryx;
+		yarr[1] = -V.g1->y * sc_ - vec->x2 * rxy -
+			  vec->y2 * ryy;
 		plot_rrellipse((xarr[0] + xarr[1]) / 2.0,
 		  (yarr[0] + yarr[1]) / 2.0, labs(xarr[0] - xarr[1]) / 2.0,
-		  labs(yarr[0] - yarr[1]) / 2.0, (long)(WITH2->vkind == 'E'));
+		  labs(yarr[0] - yarr[1]) / 2.0, (long)(vec->vkind == 'E'));
 		break;
 
 	      case 'c':
-		plot_bezier(V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx,
-		  -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy,
-		  V.g1->x * sc_ + WITH2->x2 * rxx + WITH2->y2 *
-		      ryx, -V.g1->y * sc_ - WITH2->x2 * rxy -
-		    WITH2->y2 * ryy,
-		  V.g1->x * sc_ + WITH2->x3 * rxx +
-		    WITH2->y3 * ryx,
-		  -V.g1->y * sc_ - WITH2->x3 * rxy -
-		    WITH2->y3 * ryy,
-		  V.g1->x * sc_ + WITH2->x4 * rxx +
-		    WITH2->y4 * ryx,
-		  -V.g1->y * sc_ - WITH2->x4 * rxy -
-		    WITH2->y4 * ryy, 0L);
+		plot_bezier(V.g1->x * sc_ + vec->x1 * rxx + vec->y1 * ryx,
+		  -V.g1->y * sc_ - vec->x1 * rxy - vec->y1 * ryy,
+		  V.g1->x * sc_ + vec->x2 * rxx + vec->y2 *
+		      ryx, -V.g1->y * sc_ - vec->x2 * rxy -
+		    vec->y2 * ryy,
+		  V.g1->x * sc_ + vec->x3 * rxx +
+		    vec->y3 * ryx,
+		  -V.g1->y * sc_ - vec->x3 * rxy -
+		    vec->y3 * ryy,
+		  V.g1->x * sc_ + vec->x4 * rxx +
+		    vec->y4 * ryx,
+		  -V.g1->y * sc_ - vec->x4 * rxy -
+		    vec->y4 * ryy, 0L);
 /* p2c: lplot.text, line 2601: Note:
  * Line breaker spent 0.0+6.00 seconds, 5000 tries on line 1383 [251] */
 		break;
 
 	      case 'r':
 		plot_roundbox(
-		  V.g1->x * sc_ + WITH2->x1 * rxx + WITH2->y1 * ryx,
-		  -V.g1->y * sc_ - WITH2->x1 * rxy - WITH2->y1 * ryy,
-		  V.g1->x * sc_ + WITH2->x2 * rxx +
-		  WITH2->y2 * ryx,
-		  -V.g1->y * sc_ - WITH2->x2 * rxy -
-		    WITH2->y2 * ryy, 0L, 0L,
+		  V.g1->x * sc_ + vec->x1 * rxx + vec->y1 * ryx,
+		  -V.g1->y * sc_ - vec->x1 * rxy - vec->y1 * ryy,
+		  V.g1->x * sc_ + vec->x2 * rxx +
+		  vec->y2 * ryx,
+		  -V.g1->y * sc_ - vec->x2 * rxy -
+		    vec->y2 * ryy, 0L, 0L,
 		  0L);
 /* p2c: lplot.text, line 2601: 
  * Note: Line breaker spent 2.0 seconds, 5000 tries on line 1396 [251] */
@@ -1583,7 +1583,7 @@ $end$*/
       do {
 	d = LONG_MAX;
 	V.g1 = NULL;
-	g = WITH->gbase[WITH->curpage - 1];
+	g = act->gbase[act->curpage - 1];
 	while (g != NULL) {
 	  if ((((unsigned long)g->temp) & (1L << 2)) == 0) {
 	    d1 = labs(g->x - x1) + labs(g->y - y1);
@@ -1607,7 +1607,7 @@ $end$*/
 	}
       } while (V.g1 != NULL);
     }
-    if (!WITH->textinvisible) {
+    if (!act->textinvisible) {
       plot_color(getcolor("SIGNAL", "GATE", LINK->LINK));
       plot_selfont(lplotgattr[sigfontnum - 1].i1);
       plot_charsize(sc_ * filegattr[signal_font_size -1].i1, com_den, 2L);
@@ -1615,7 +1615,7 @@ $end$*/
       do {
 	d = LONG_MAX;
 	V.g1 = NULL;
-	g = WITH->gbase[WITH->curpage - 1];
+	g = act->gbase[act->curpage - 1];
 	while (g != NULL) {
 	  if ((((unsigned long)g->temp) & (1L << 1)) == 0) {
 	    d1 = labs(g->x - x1) + labs(g->y - y1);
@@ -1627,7 +1627,7 @@ $end$*/
 	  g = g->next;
 	}
 	if (V.g1 != NULL) {
-	  strcpy(name, WITH->signaltab[V.g1->sig - 1].name);
+	  strcpy(name, act->signaltab[V.g1->sig - 1].name);
 	  munchlabel(name, LINK->LINK);
 	  if (V.g1->kind->flag.nright == (V.g1->rot == 0))
 	    plot_genstring(V.g1->x * sc_ - sig_ofs, -V.g1->y * sc_, "cl", name);
@@ -1645,7 +1645,7 @@ $end$*/
       hw1 = NULL;
       vw1 = NULL;
       horiz = false;
-      hw = WITH->hwbase[WITH->curpage - 1];
+      hw = act->hwbase[act->curpage - 1];
       while (hw != NULL) {
 	if ((((unsigned long)hw->temp) & (1L << 0)) == 0) {
 	  d1 = labs(hw->x1 - x1) + labs(hw->y - y1);
@@ -1665,7 +1665,7 @@ $end$*/
 	}
 	hw = hw->next;
       }
-      vw = WITH->vwbase[WITH->curpage - 1];
+      vw = act->vwbase[act->curpage - 1];
       while (vw != NULL) {
 	if ((((unsigned long)vw->temp) & (1L << 0)) == 0) {
 	  d1 = labs(vw->x - x1) + labs(vw->y1 - y1);
@@ -1742,10 +1742,10 @@ $end$*/
 	}
       } while (s1 != NULL);
     }
-    if (!WITH->textinvisible) {
+    if (!act->textinvisible) {
       plot_color(getcolor("DASHBOX", "LABELTEXT", LINK->LINK));
       plot_linestyle(filegattr[box_style -1].i1);
-      b = WITH->bbase[WITH->curpage - 1];
+      b = act->bbase[act->curpage - 1];
       while (b != NULL) {
 	plot_move(b->x1 * sc_, -b->y1 * sc_);
 	plot_draw(b->x2 * sc_, -b->y1 * sc_);
@@ -1762,7 +1762,7 @@ $end$*/
       plot_selfont(lplotgattr[fontnum - 1].i1);
       plot_charsize(sc_ * filegattr[label_font_size -1].i1, com_den, 3L);
       plot_charorient(0.0, false);
-      l = WITH->lbase[WITH->curpage - 1];
+      l = act->lbase[act->curpage - 1];
       while (l != NULL) {
 	if (*l->name != '\0') {
 	  strcpy(st, l->name);
@@ -1793,7 +1793,7 @@ $end$*/
 	l = l->next;
       }
     }
-    while (V.mysbase != WITH->sbase[WITH->curpage - 1]) {
+    while (V.mysbase != act->sbase[act->curpage - 1]) {
       s = V.mysbase->next;
       Free(V.mysbase);
       V.mysbase = s;
@@ -1865,33 +1865,33 @@ struct LOC_doplotfile *LINK;
 {
   long x1, y1, xx1, yy1, x2, y2, xx2, yy2;
   char ch;
-  log_action *WITH;
+  log_action *act;
   
   m_colormode((long)m_xor);
-  WITH = lp_gg;
-  y1 = m_down - WITH->t.y;
-  plot_unxform(WITH->t.x, y1, &x1, &y1);
+  act = lp_gg;
+  y1 = m_down - act->t.y;
+  plot_unxform(act->t.x, y1, &x1, &y1);
   plot_xform(x1, y1, &xx1, &yy1);
   yy1 = m_down - yy1;
   if (yy1 <= LINK->LINK->baseline) {
     do {
-      y2 = m_down - WITH->t.y;
-      plot_unxform(WITH->t.x, y2, &x2, &y2);
+      y2 = m_down - act->t.y;
+      plot_unxform(act->t.x, y2, &x2, &y2);
       plot_xform(x2, y2, &xx2, &yy2);
       yy2 = m_down - yy2;
       if (yy2 <= LINK->LINK->baseline) {
-	m_color((long)(WITH->color.marker));
+	m_color((long)(act->color.marker));
 	m_drawrect(xx1, yy1, xx2, yy2);
       }
       do {
-	(*WITH->hook.pass)();
-	(*WITH->hook.pen)();
-      } while (!(WITH->t.moving || m_pollkbd()));
+	(*act->hook.pass)();
+	(*act->hook.pen)();
+      } while (!(act->t.moving || m_pollkbd()));
       if (yy2 <= LINK->LINK->baseline) {
-	m_color((long)(WITH->color.marker));
+	m_color((long)(act->color.marker));
 	m_drawrect(xx1, yy1, xx2, yy2);
       }
-    } while (WITH->t.depressed && !m_pollkbd());
+    } while (act->t.depressed && !m_pollkbd());
     if (!m_pollkbd() && x1 != x2 && y1 != y2 && yy2 <= LINK->LINK->baseline) {
       sortints(&x1, &x2, LINK->LINK);
       sortints(&y1, &y2, LINK->LINK);
@@ -1899,11 +1899,11 @@ struct LOC_doplotfile *LINK;
       x2 = x2/log_scale0;
       y1 = y1/log_scale0;
       y2 = y2/log_scale0;
-      WITH->markerx1 = x1;
-      WITH->markery1 = -y2;
-      WITH->markerx2 = x2;
-      WITH->markery2 = -y1;
-      WITH->markers = true;
+      act->markerx1 = x1;
+      act->markery1 = -y2;
+      act->markerx2 = x2;
+      act->markery2 = -y1;
+      act->markers = true;
       LINK->lrefrflag = true;
     }
   }
@@ -1939,10 +1939,10 @@ struct LOC_Log_lplot_proc *LINK;
   struct LOC_doplotfile V;
   boolean exitflag;
   char ch;
-  log_action *WITH;
+  log_action *act;
 
   V.LINK = LINK;
-  WITH = lp_gg;
+  act = lp_gg;
   V.lrefrflag = true;
   exitflag = false;
   do {
@@ -1951,31 +1951,31 @@ struct LOC_Log_lplot_proc *LINK;
     V.lrefrflag = false;
     ch = '\0';
     do {
-      (*WITH->hook.pass)();
-      (*WITH->hook.pen)();
+      (*act->hook.pass)();
+      (*act->hook.pen)();
       if (m_pollkbd())
-	(*WITH->hook.inkey)(&ch);
-    } while (!(WITH->t.dn || ch != '\0'));
-    (*WITH->hook.remcursor)();
+	(*act->hook.inkey)(&ch);
+    } while (!(act->t.dn || ch != '\0'));
+    (*act->hook.remcursor)();
     m_noclip();
-    if (WITH->t.dn) {
-      if (WITH->t.y > LINK->baseline) {
-	if (WITH->t.x < configpos - 3)
+    if (act->t.dn) {
+      if (act->t.y > LINK->baseline) {
+	if (act->t.x < configpos - 3)
 	  ch = EXEC;
-	else if (WITH->t.x < optionspos - 3)
+	else if (act->t.x < optionspos - 3)
 	  ch = 'C';
-	else if (WITH->t.x < nextpos - 3) {
+	else if (act->t.x < nextpos - 3) {
 	  ch = 'O';
 
-	} else if (WITH->t.x >= quit2pos - 3)
+	} else if (act->t.x >= quit2pos - 3)
 	  ch = EXEC;
-	else if (WITH->t.x >= filepos - 3)
+	else if (act->t.x >= filepos - 3)
 	  ch = 'F';
-	else if (WITH->t.x >= plotpos - 3)
+	else if (act->t.x >= plotpos - 3)
 	  ch = 'P';
-	else if (WITH->t.x >= zoomoutpos - 3) {
-	  if (WITH->markers) {
-	    WITH->markers = false;
+	else if (act->t.x >= zoomoutpos - 3) {
+	  if (act->markers) {
+	    act->markers = false;
 	    V.lrefrflag = true;
 	  }
 	}
@@ -2363,12 +2363,12 @@ struct LOC_doplotdata *LINK;
 {
   double stupid;
   long x1, y1, x2, y2, i;
-  log_action *WITH;
+  log_action *act;
   char STR1[17], STR2[17];
-  log_gattrrec *WITH1;
+  log_gattrrec *gattr;
   double mintmp,maxtmp,inttmp;
 
-  WITH = lp_gg;
+  act = lp_gg;
   initplotter(device, LINK->LINK);
   initsymtab(LINK);
   computedata(LINK);
@@ -2399,9 +2399,9 @@ struct LOC_doplotdata *LINK;
 	     datagattr[y_units - 1].c, isitlog(STR2, (long)y_scale));
     mam_getrange(1L,&mintmp,&maxtmp,&inttmp);
     mam_getrange(2L,&mintmp,&maxtmp,&inttmp);
-    WITH1 = &datagattr[datastyle - 1];
-    if (WITH1->nv != 0) {
-      switch (WITH1->nv) {
+    gattr = &datagattr[datastyle - 1];
+    if (gattr->nv != 0) {
+      switch (gattr->nv) {
 
       case 2:
 	mam_datastyle(2L);
@@ -2417,8 +2417,8 @@ struct LOC_doplotdata *LINK;
       }
       mam_plot(&LINK->xvec, &LINK->yvec, LINK->finalsize);
     }
-    WITH1 = &datagattr[datasymbol - 1];
-    switch (WITH1->nv) {
+    gattr = &datagattr[datasymbol - 1];
+    switch (gattr->nv) {
 
     case 1:
       mam_splot(&LINK->xvec, &LINK->yvec, LINK->finalsize, '*');
@@ -2431,7 +2431,7 @@ struct LOC_doplotdata *LINK;
     case 6:
       mam_symbolfont(14L);
       mam_symboloffset(0.0, 0.0);
-      mam_splot(&LINK->xvec, &LINK->yvec, LINK->finalsize, WITH1->nv + 63);
+      mam_splot(&LINK->xvec, &LINK->yvec, LINK->finalsize, gattr->nv + 63);
       break;
     }
     if (*datagattr[titlestring - 1].c != '\0')
@@ -2486,12 +2486,12 @@ struct LOC_Log_lplot_proc *LINK;
   char xfunc[256], yfunc[256];
   boolean exitflag;
   char ch;
-  log_action *WITH;
+  log_action *act;
 
   V.LINK = LINK;
   strcpy(xfunc, xfunc_);
   strcpy(yfunc, yfunc_);
-  WITH = lp_gg;
+  act = lp_gg;
   strcpy(xfun, datagattr[x_func - 1].c);
   if (*xfunc != '\0' && strcmp(xfunc, xfun)) {
     strcpy(datagattr[x_func - 1].c, xfunc);
@@ -2516,30 +2516,30 @@ struct LOC_Log_lplot_proc *LINK;
     V.lrefrflag = false;
     ch = '\0';
     do {
-      (*WITH->hook.pass)();
-      (*WITH->hook.pen)();
+      (*act->hook.pass)();
+      (*act->hook.pen)();
       if (m_pollkbd())
-	(*WITH->hook.inkey)(&ch);
-    } while (!(WITH->t.dn || ch != '\0'));
-    (*WITH->hook.remcursor)();
-    if (WITH->t.dn) {
-      if (WITH->t.y > LINK->baseline) {
-	if (WITH->t.x < configpos - 3)
+	(*act->hook.inkey)(&ch);
+    } while (!(act->t.dn || ch != '\0'));
+    (*act->hook.remcursor)();
+    if (act->t.dn) {
+      if (act->t.y > LINK->baseline) {
+	if (act->t.x < configpos - 3)
 	  ch = EXEC;
-	else if (WITH->t.x < optionspos - 3)
+	else if (act->t.x < optionspos - 3)
 	  ch = 'C';
-	else if (WITH->t.x < varspos - 3)
+	else if (act->t.x < varspos - 3)
 	  ch = 'O';
-	else if (WITH->t.x < next2pos - 3) {
+	else if (act->t.x < next2pos - 3) {
 	  ch = 'V';
 
-	} else if (WITH->t.x >= quit2pos - 3)
+	} else if (act->t.x >= quit2pos - 3)
 	  ch = EXEC;
-	else if (WITH->t.x >= filepos - 3)
+	else if (act->t.x >= filepos - 3)
 	  ch = 'F';
-	else if (WITH->t.x >= plotpos - 3)
+	else if (act->t.x >= plotpos - 3)
 	  ch = 'P';
-	else if (WITH->t.x >= zoomoutpos - 3)
+	else if (act->t.x >= zoomoutpos - 3)
 	  zoomoutcommand(&V);
       } else
 	zoomincommand_(&V);
@@ -2613,14 +2613,14 @@ struct LOC_Log_lplot_proc *LINK;
 {
   char args[256], cmd[256], cmd2[256];
   long esc, ior;
-  log_action *WITH;
+  log_action *act;
   char STR3[256];
 
   strcpy(args, args_);
   LINK->plotdev = lplot_nodev;
   if (setupcomplete(LINK)) {
-    WITH = lp_gg;
-    (*WITH->hook.getword)(args, cmd);
+    act = lp_gg;
+    (*act->hook.getword)(args, cmd);
     TRY(try10);
       if (!strcmp(cmd, "CIRCUIT") || *cmd == '\0')
 	doplotfile(LINK);
@@ -2637,12 +2637,12 @@ struct LOC_Log_lplot_proc *LINK;
       finish(LINK);
       (*lp_gg->hook.redrawscreen)();
       if (esc == -20)
-	(*WITH->hook.message)("LPLOT was stopped prematurely");
+	(*act->hook.message)("LPLOT was stopped prematurely");
       else if (esc == -1)
-	(*WITH->hook.message)("LPLOT halted unsuccessfully");
+	(*act->hook.message)("LPLOT halted unsuccessfully");
       else if (esc != 0) {
 	sprintf(STR3, "LPLOT crashed with %ld/%ld", esc, ior);
-	(*WITH->hook.message)(STR3);
+	(*act->hook.message)(STR3);
       }
     ENDTRY(try10);
     return;
@@ -2665,11 +2665,11 @@ struct LOC_parsecommand *LINK;
 {
   char word[256], buf[256];
   long i;
-  log_action *WITH;
+  log_action *act;
   char STR1[256];
 
-  WITH = lp_gg;
-  (*WITH->hook.getword)(LINK->args, word);
+  act = lp_gg;
+  (*act->hook.getword)(LINK->args, word);
   LINK->l1 = strlist_find(pencolors, word);
   if (LINK->l1 != NULL)
     return LINK->l1;
@@ -2679,11 +2679,11 @@ struct LOC_parsecommand *LINK;
       return ((na_strlist *)LINK->l1->value);
     else {
       strcpy(buf, word);
-      (*WITH->hook.getint)(buf, &i, -1L);
+      (*act->hook.getint)(buf, &i, -1L);
       if (i <= 0) {
 	if (*word != '\0') {
 	  sprintf(STR1, "LPLOT: Can't understand pen name %s", buf);
-	  (*WITH->hook.message)(STR1);
+	  (*act->hook.message)(STR1);
 	}
 	return NULL;
       } else {
@@ -2719,34 +2719,34 @@ struct LOC_Log_lplot_proc *LINK;
   char cmd[256], buf[256];
   na_strlist *l2;
   long i;
-  log_action *WITH;
-  log_gattrrec *WITH1;
+  log_action *act;
+  log_gattrrec *gattr;
   char STR3[256];
   double lw;
 
   V.LINK = LINK;
   strcpy(cmd, cmd_);
   strcpy(V.args, args_);
-  WITH = lp_gg;
+  act = lp_gg;
   if (!strcmp(cmd, "PENCOLOR")) {
-    (*WITH->hook.getword)(V.args, buf);
+    (*act->hook.getword)(V.args, buf);
     if (*buf != '\0') {
-      (*WITH->hook.getint)(V.args, &i, -1L);
+      (*act->hook.getint)(V.args, &i, -1L);
       if (i != -1) {
 	V.l1 = strlist_add(&pencolors, buf);
 	V.l1->value = (na_long)i;
       }
     }
    } else if (!strcmp(cmd, "FILE")) {
-     (*WITH->hook.getword)(V.args, buf);
+     (*act->hook.getword)(V.args, buf);
      newci_fixfname(buf, "ps", "");
-     WITH1 = &lplotgattr[psfilename - 1];
-     if (strcmp(buf, WITH1->c))
-       strcpy(WITH1->c, buf);
+     gattr = &lplotgattr[psfilename - 1];
+     if (strcmp(buf, gattr->c))
+       strcpy(gattr->c, buf);
      sprintf(STR3, "LPLOT:  plotting to %s", buf);
-     (*WITH->hook.message)(STR3);
+     (*act->hook.message)(STR3);
   } else if (!strcmp(cmd, "COLOR")) {
-    (*WITH->hook.getword)(V.args, buf);
+    (*act->hook.getword)(V.args, buf);
     if (*buf != '\0') {
       l2 = getpenname(&V);
       if (l2 != NULL) {
@@ -2759,7 +2759,7 @@ struct LOC_Log_lplot_proc *LINK;
     while (V.l1 != NULL) {
       if (!isdigit(V.l1->s[0])) {
 	sprintf(STR3, "Pen color %s = %ld", V.l1->s, (long)V.l1->value);
-	(*WITH->hook.message)(STR3);
+	(*act->hook.message)(STR3);
       }
       V.l1 = V.l1->next;
     }
@@ -2768,7 +2768,7 @@ struct LOC_Log_lplot_proc *LINK;
     while (V.l1 != NULL) {
       l2 = (na_strlist *)V.l1->value;
       sprintf(STR3, "Color %s = %s", V.l1->s, l2->s);
-      (*WITH->hook.message)(STR3);
+      (*act->hook.message)(STR3);
       V.l1 = V.l1->next;
     }
   } else if (!strcmp(cmd, "FONT"))
@@ -2784,7 +2784,7 @@ struct LOC_Log_lplot_proc *LINK;
   else if (!strcmp(cmd, "SIGFONT"))
     getintattr(&lplotgattr[sigfontnum - 1], &V);
   else if (!strcmp(cmd, "SIZE")) {
-    (*WITH->hook.getword)(V.args, buf);
+    (*act->hook.getword)(V.args, buf);
     if (strlen(buf) == 1)
       strcpy(lplotgattr[sizecode - 1].c, buf);
     else
@@ -2793,25 +2793,25 @@ struct LOC_Log_lplot_proc *LINK;
     configlplot();
   else if (!strcmp(cmd, "NODOTS")) {
     do {
-      (*WITH->hook.getword)(V.args, buf);
+      (*act->hook.getword)(V.args, buf);
       if (*buf != '\0')
 	V.l1 = strlist_add(&nosoldergates, buf);
     } while (*buf != '\0');
   } else if (!strcmp(cmd, "DOTS")) {
     do {
-      (*WITH->hook.getword)(V.args, buf);
+      (*act->hook.getword)(V.args, buf);
       if (*buf != '\0')
 	strlist_remove(&nosoldergates, buf);
     } while (*buf != '\0');
   } else if (!strcmp(cmd, "INVISIBLE")) {
     do {
-      (*WITH->hook.getword)(V.args, buf);
+      (*act->hook.getword)(V.args, buf);
       if (*buf != '\0')
 	V.l1 = strlist_add(&noplotgates, buf);
     } while (*buf != '\0');
   } else if (!strcmp(cmd, "VISIBLE")) {
     do {
-      (*WITH->hook.getword)(V.args, buf);
+      (*act->hook.getword)(V.args, buf);
       if (*buf != '\0')
 	strlist_remove(&noplotgates, buf);
     } while (*buf != '\0');
@@ -2834,9 +2834,9 @@ struct LOC_Log_lplot_proc *LINK;
     getintattr(&filegattr[gate_text_limit - 1], &V);
   } else {
     sprintf(STR3, "LPLOT:  Can't understand command %s", cmd);
-    (*WITH->hook.message)(STR3);
+    (*act->hook.message)(STR3);
   }
-  (*WITH->hook.clearfunc)();
+  (*act->hook.clearfunc)();
 }
 
 
@@ -2844,10 +2844,10 @@ static void status_lplot(LINK)
 struct LOC_Log_lplot_proc *LINK;
 {
   na_strlist *l1;
-  log_action *WITH;
+  log_action *act;
 
-  WITH = lp_gg;
-  if (!WITH->actflag)
+  act = lp_gg;
+  if (!act->actflag)
     return;
   nc_gotoXY(0, 4);
   printf("INVISIBLE gates: ");
@@ -2867,7 +2867,7 @@ struct LOC_Log_lplot_proc *LINK;
     l1 = l1->next;
   }
   printf("\n\nDo an \"LPLOT CONFIG\" for more status\n");
-  WITH->actflag = false;
+  act->actflag = false;
 }
 
 
@@ -2875,10 +2875,10 @@ static void init_lplot(LINK)
 struct LOC_Log_lplot_proc *LINK;
 {
   na_strlist *l1;
-  log_action *WITH;
+  log_action *act;
   char STR2[26];
 
-  WITH = lp_gg;
+  act = lp_gg;
   colors = NULL;
   pencolors = NULL;
   noplotgates = NULL;
@@ -2908,8 +2908,8 @@ struct LOC_Log_lplot_proc *LINK;
 		    "PostScript;C/tmp/*.ps | lpr  *:Output file name:");
   l1 = strlist_append(&lplotlbl, "HPGL;Clplot.hpgl:Output file name:");
   l1 = strlist_append(&lplotlbl, "FF;Clplot.ff:Output file name:");
-  (*WITH->hook.parselabel)(&lplotlbl, &lplotnumattrs, &lplotkattr);
-  (*WITH->hook.newattrs)(&lplotgattr, lplotnumattrs, lplotkattr);
+  (*act->hook.parselabel)(&lplotlbl, &lplotnumattrs, &lplotkattr);
+  (*act->hook.newattrs)(&lplotgattr, lplotnumattrs, lplotkattr);
   strlist_init(&filelbl);
   l1 = strlist_append(&filelbl, "LOG Circuit Plotting Options");
   l1 = strlist_append(&filelbl, "");
@@ -2926,8 +2926,8 @@ struct LOC_Log_lplot_proc *LINK;
   l1 = strlist_append(&filelbl, "R7.0:Line width");
   l1 = strlist_append(&filelbl, "I60:Gate text limit");
 
-  (*WITH->hook.parselabel)(&filelbl, &filenumattrs, &filekattr);
-  (*WITH->hook.newattrs)(&filegattr, filenumattrs, filekattr);
+  (*act->hook.parselabel)(&filelbl, &filenumattrs, &filekattr);
+  (*act->hook.newattrs)(&filegattr, filenumattrs, filekattr);
   strlist_init(&datalbl);
   l1 = strlist_append(&datalbl, "LOG Data Plotting Options");
   l1 = strlist_append(&datalbl, "");
@@ -2952,8 +2952,8 @@ struct LOC_Log_lplot_proc *LINK;
       "VNone,Stars,Squares,Solid squares,Circles,Solid circles,Triangles:Data point symbol:");
   l1 = strlist_append(&datalbl,
 		      "1VNo,Screen only,Yes:Display extra-large labels?");
-  (*WITH->hook.parselabel)(&datalbl, &datanumattrs, &datakattr);
-  (*WITH->hook.newattrs)(&datagattr, datanumattrs, datakattr);
+  (*act->hook.parselabel)(&datalbl, &datanumattrs, &datakattr);
+  (*act->hook.newattrs)(&datagattr, datanumattrs, datakattr);
   strlist_init(&varslbl);
   l1 = strlist_append(&varslbl, "LOG User Variables");
   l1 = strlist_append(&varslbl, "");
@@ -2963,8 +2963,8 @@ struct LOC_Log_lplot_proc *LINK;
   l1 = strlist_append(&varslbl, "C0:Variable D:");
   l1 = strlist_append(&varslbl, "C0:Variable E:");
   l1 = strlist_append(&varslbl, "C0:Variable F:");
-  (*WITH->hook.parselabel)(&varslbl, &varsnumattrs, &varskattr);
-  (*WITH->hook.newattrs)(&varsgattr, varsnumattrs, varskattr);
+  (*act->hook.parselabel)(&varslbl, &varsnumattrs, &varskattr);
+  (*act->hook.newattrs)(&varsgattr, varsnumattrs, varskattr);
 }
 
 
@@ -2999,45 +2999,45 @@ log_action *lact;
   char buf[256];
   char STR1[33];
   char STR2[44];
-  log_action *WITH;
+  log_action *act;
 
 
 
   V.outf = NULL;
   sprintf(STR2, "LPLOT got %s", actionname(STR1, lact->action, &V));
   (*lact->hook.trace)(STR2);
-  WITH = lact;
-  switch (WITH->action) {
+  act = lact;
+  switch (act->action) {
 
   case act_init:
-    (*WITH->hook.trace)("LPLOT entered INIT");
+    (*act->hook.trace)("LPLOT entered INIT");
     lp_gg = lact;
 
     ne_init(&nedesc);
 
     plot_initfonts();
-    WITH->acttool->ready = true;
-    WITH->acttool->keep = true;
-    strcpy(WITH->acttool->shortname, "LPLOT");
-    if (*WITH->acttool->comment == '\0')
-      strcpy(WITH->acttool->comment, "LOG plotting tool");
-    (*WITH->hook.trace)("LPLOT calling init_lplot");
+    act->acttool->ready = true;
+    act->acttool->keep = true;
+    strcpy(act->acttool->shortname, "LPLOT");
+    if (*act->acttool->comment == '\0')
+      strcpy(act->acttool->comment, "LOG plotting tool");
+    (*act->hook.trace)("LPLOT calling init_lplot");
     init_lplot(&V);
-    (*WITH->hook.trace)("LPLOT back from init_lplot");
+    (*act->hook.trace)("LPLOT back from init_lplot");
     break;
 
   case act_func:
-    if (!strcmp(WITH->func, "PLOT")) {
-      doit(WITH->funcarg, &V);
-      (*WITH->hook.clearfunc)();
-    } else if (!strcmp(WITH->func, "LPLOT") || !strcmp(WITH->func, "LPLOT:")) {
-      (*WITH->hook.getword)(WITH->funcarg, buf);
-      parsecommand(buf, WITH->funcarg, &V);
+    if (!strcmp(act->func, "PLOT")) {
+      doit(act->funcarg, &V);
+      (*act->hook.clearfunc)();
+    } else if (!strcmp(act->func, "LPLOT") || !strcmp(act->func, "LPLOT:")) {
+      (*act->hook.getword)(act->funcarg, buf);
+      parsecommand(buf, act->funcarg, &V);
     }
     break;
 
   case act_cnf:
-    parsecommand(WITH->func, WITH->funcarg, &V);
+    parsecommand(act->func, act->funcarg, &V);
     break;
 
   case act_status:
@@ -3045,12 +3045,12 @@ log_action *lact;
     break;
 
   case act_color:   /*log_red*/
-    (*WITH->hook.getcolor)("PEN1", screenpen, log_white);   /*log_green*/
-    (*WITH->hook.getcolor)("PEN2", &screenpen[1], log_red);   /*log_dyellow*/
-    (*WITH->hook.getcolor)("PEN3", &screenpen[2], log_green);   /*log_cyan*/
-    (*WITH->hook.getcolor)("PEN4", &screenpen[3], log_orange);   /*log_pink*/
-    (*WITH->hook.getcolor)("PEN5", &screenpen[4], log_cyan);   /*log_lgray*/
-    (*WITH->hook.getcolor)("PEN6", &screenpen[5], log_yellow);
+    (*act->hook.getcolor)("PEN1", screenpen, log_white);   /*log_green*/
+    (*act->hook.getcolor)("PEN2", &screenpen[1], log_red);   /*log_dyellow*/
+    (*act->hook.getcolor)("PEN3", &screenpen[2], log_green);   /*log_cyan*/
+    (*act->hook.getcolor)("PEN4", &screenpen[3], log_orange);   /*log_pink*/
+    (*act->hook.getcolor)("PEN5", &screenpen[4], log_cyan);   /*log_lgray*/
+    (*act->hook.getcolor)("PEN6", &screenpen[5], log_yellow);
     break;
   }
   if (V.outf != NULL)

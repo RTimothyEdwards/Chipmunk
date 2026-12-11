@@ -82,14 +82,14 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   double ExpoBot, BlendBot, dBlendBotdVpin1, ExpoTop, BlendTop,
 	 dBlendTopdVpin1, Cnonlin, dCnonlindVpin1;
-  log_grec *WITH;
-  AnaMatRec *WITH2;
+  log_grec *inst;
+  AnaMatRec *mat;
 
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   MoscapVar = (MoscapConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
   Pin1 = Pin1Ptr->nodenum;   /*The matrix index for each pin*/
   VPin1 = Pin1Ptr->last;   /*The voltage value for each pin*/
   VMem1 = A_Gate->Pininfo[0].Vmem;   /*If implementing capacitors yourself,*/
@@ -98,18 +98,18 @@ Analog_32_action *act;
   /*attributes may be referred to directly by attr^[]. syntax*/
 
   /*Use with statement to get to internal variables*/
-  if (WITH->attr[N_Model - 1].nv == Linear) {
+  if (inst->attr[N_Model - 1].nv == Linear) {
     if (AnaChangedDt)
-      MoscapVar->Tau = WITH->attr[N_LinCap - 1].r / AnaDt;
+      MoscapVar->Tau = inst->attr[N_LinCap - 1].r / AnaDt;
     MinI1 = MoscapVar->Tau * (VMem1 - VPin1);
     dI1dV1 = MoscapVar->Tau;
   } else {
-    ExpoBot = AnaExpo(MoscapVar->Kn2 * (WITH->attr[N_Vtn - 1].r - VPin1));
+    ExpoBot = AnaExpo(MoscapVar->Kn2 * (inst->attr[N_Vtn - 1].r - VPin1));
     BlendBot = 1 / (1 + ExpoBot);
     dBlendBotdVpin1 = MoscapVar->Kn2 * BlendBot * BlendBot * ExpoBot;
 
     ExpoTop = AnaExpo(
-	MoscapVar->Kn2 * (VPin1 - AnaVdd + WITH->attr[N_Vtp - 1].r));
+	MoscapVar->Kn2 * (VPin1 - AnaVdd + inst->attr[N_Vtp - 1].r));
     BlendTop = 1 / (1 + ExpoTop);
     dBlendTopdVpin1 = -MoscapVar->Kn2 * BlendTop * BlendTop * ExpoTop;
 
@@ -120,11 +120,11 @@ Analog_32_action *act;
     dI1dV1 = (Cnonlin + (VPin1 - VMem1) * dCnonlindVpin1) / AnaDt;
 
   }
-  WITH2 = AnaSystem;
-  WITH2->Mat[Pin1][AnaSysCol] += MinI1;
-  WITH2->Mat[Pin1][Pin1] += dI1dV1;
-  WITH2->MatNZ[Pin1][AnaSysCol] = true;
-  WITH2->MatNZ[Pin1][Pin1] = true;
+  mat = AnaSystem;
+  mat->Mat[Pin1][AnaSysCol] += MinI1;
+  mat->Mat[Pin1][Pin1] += dI1dV1;
+  mat->MatNZ[Pin1][AnaSysCol] = true;
+  mat->MatNZ[Pin1][Pin1] = true;
   AnaCapex(act->inst);
 }  /*Ex_Moscap*/
 
@@ -141,26 +141,26 @@ Analog_32_action *act;
   double VPin1, VMem1;
   MoscapConst *MoscapVar;
   Anainstlist *A_Gate;
-  log_grec *WITH;
+  log_grec *gate;
 
-  WITH = act->inst;   /*Use Dtlast, Dtlast+Accum for time values*/
-  A_Gate = (Anainstlist *)WITH->info;
+  gate = act->inst;   /*Use Dtlast, Dtlast+Accum for time values*/
+  A_Gate = (Anainstlist *)gate->info;
   MoscapVar = (MoscapConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
   VPin1 = Pin1Ptr->now;   /*The voltage value for each pin*/
   VMem1 = A_Gate->Pininfo[0].Vmem;   /*If implementing capacitors yourself,*/
   /*use this memory value*/
   switch (act->pin) {
 
   case 1:   /*Allows attr^[]. access*/
-    WITH = act->inst;
-    if (WITH->attr[N_Model - 1].nv == Linear)
+    gate = act->inst;
+    if (gate->attr[N_Model - 1].nv == Linear)
       act->Iin = MoscapVar->Tau * (VPin1 - VMem1) + act->Iin;
     else
       act->Iin = MoscapVar->HalfCap * (VPin1 - VMem1) * (1 / (1 + AnaExpo(
-		    MoscapVar->Kn2 * (WITH->attr[N_Vtn - 1].r - VPin1))) +
+		    MoscapVar->Kn2 * (gate->attr[N_Vtn - 1].r - VPin1))) +
 	      1 / (1 + AnaExpo(MoscapVar->Kn2 * (VPin1 - AnaVdd +
-			WITH->attr[N_Vtp - 1].r)))) / AnaDtlast + act->Iin;
+			gate->attr[N_Vtp - 1].r)))) / AnaDtlast + act->Iin;
 /* p2c: stdlib.text, line 560: Note:
  * Line breaker spent 3.0+1.00 seconds, 5000 tries on line 141 [251] */
     AnaCapIin(act);
@@ -181,56 +181,56 @@ ICMoscap *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICMoscap *WITH;
+  ICMoscap *ic;
   char *STR1;
 
-  WITH = NewIC;
+  ic = NewIC;
   do {
     AnaGetcommand("MOSCAP", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "NONLINEAR"))
-	WITH->InitModel = NonLinear;
+	ic->InitModel = NonLinear;
       if (!strcmp(Keyword, "LINEAR"))
-	WITH->InitModel = Linear;
+	ic->InitModel = Linear;
       if (!strcmp(Keyword, "LINCAP")) {
 	TRY(try1);
-	  WITH->InitLinCap = strtod(Arg, &STR1);
+	  ic->InitLinCap = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  WITH->InitLinCap = 2e-12;
+	  ic->InitLinCap = 2e-12;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "NONLINCAP")) {
 	TRY(try2);
-	  WITH->InitNonCap = strtod(Arg, &STR1);
+	  ic->InitNonCap = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try2);
-	  WITH->InitNonCap = 2e-12;
+	  ic->InitNonCap = 2e-12;
 	ENDTRY(try2);
       }
       if (!strcmp(Keyword, "VTN")) {
 	TRY(try3);
-	  WITH->InitVtn = strtod(Arg, &STR1);
+	  ic->InitVtn = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try3);
-	  WITH->InitVtn = 0.9;
+	  ic->InitVtn = 0.9;
 	ENDTRY(try3);
       }
       if (!strcmp(Keyword, "VTP")) {
 	TRY(try4);
-	  WITH->InitVtp = strtod(Arg, &STR1);
+	  ic->InitVtp = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try4);
-	  WITH->InitVtp = 0.9;
+	  ic->InitVtp = 0.9;
 	ENDTRY(try4);
       }
       if (!strcmp(Keyword, "KT/QN")) {
 	TRY(try5);
-	  WITH->InitKtqn = strtod(Arg, &STR1);
+	  ic->InitKtqn = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try5);
-	  WITH->InitKtqn = 0.04;
+	  ic->InitKtqn = 0.04;
 	ENDTRY(try5);
       }
     }
@@ -364,7 +364,7 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaCell_rec *Cellptr;
   ICMoscap *ICptr;
-  log_grec *WITH;
+  log_grec *inst;
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICMoscap *)Cellptr->Ainfo;
@@ -374,25 +374,25 @@ Analog_32_action *act;
   A_Gate = (Anainstlist *)act->inst->info;
   A_Gate->InstVar = (void *)MoscapVar;
   AnaCapInit(act->inst);   /*Initialize attributes of Cstart*/
-  WITH = act->inst;
-  WITH->attr[N_Model - 1].nv = ICptr->InitModel;
-  WITH->attr[N_Model - 1].blnk = false;
-  WITH->attr[N_Model - 1].changed = true;
-  WITH->attr[N_LinCap - 1].r = ICptr->InitLinCap;
-  WITH->attr[N_LinCap - 1].blnk = false;
-  WITH->attr[N_LinCap - 1].changed = true;
-  WITH->attr[N_NonCap - 1].r = ICptr->InitNonCap;
-  WITH->attr[N_NonCap - 1].blnk = false;
-  WITH->attr[N_NonCap - 1].changed = true;
-  WITH->attr[N_Vtn - 1].r = ICptr->InitVtn;
-  WITH->attr[N_Vtn - 1].blnk = false;
-  WITH->attr[N_Vtn - 1].changed = true;
-  WITH->attr[N_Vtp - 1].r = ICptr->InitVtp;
-  WITH->attr[N_Vtp - 1].blnk = false;
-  WITH->attr[N_Vtp - 1].changed = true;
-  WITH->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
-  WITH->attr[N_Ktqn - 1].blnk = false;
-  WITH->attr[N_Ktqn - 1].changed = true;
+  inst = act->inst;
+  inst->attr[N_Model - 1].nv = ICptr->InitModel;
+  inst->attr[N_Model - 1].blnk = false;
+  inst->attr[N_Model - 1].changed = true;
+  inst->attr[N_LinCap - 1].r = ICptr->InitLinCap;
+  inst->attr[N_LinCap - 1].blnk = false;
+  inst->attr[N_LinCap - 1].changed = true;
+  inst->attr[N_NonCap - 1].r = ICptr->InitNonCap;
+  inst->attr[N_NonCap - 1].blnk = false;
+  inst->attr[N_NonCap - 1].changed = true;
+  inst->attr[N_Vtn - 1].r = ICptr->InitVtn;
+  inst->attr[N_Vtn - 1].blnk = false;
+  inst->attr[N_Vtn - 1].changed = true;
+  inst->attr[N_Vtp - 1].r = ICptr->InitVtp;
+  inst->attr[N_Vtp - 1].blnk = false;
+  inst->attr[N_Vtp - 1].changed = true;
+  inst->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
+  inst->attr[N_Ktqn - 1].blnk = false;
+  inst->attr[N_Ktqn - 1].changed = true;
 }
 
 static void Copygate_Moscap(act)
@@ -429,7 +429,7 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaCell_rec *Cellptr;
   ICMoscap *ICptr;
-  log_grec *WITH;
+  log_grec *gate;
 
   AnaCapattrread((long)Cstart, act->inst);   /*Read capacitors*/
   A_Gate = (Anainstlist *)act->inst->info;
@@ -437,29 +437,29 @@ Analog_32_action *act;
   if (!AnaOldmodel) {
     Cellptr = (AnaCell_rec *)act->inst->kind->info;
     ICptr = (ICMoscap *)Cellptr->Ainfo;
-    WITH = act->inst;
-    WITH->attr[N_Model - 1].nv = ICptr->InitModel;
-    WITH->attr[N_Model - 1].blnk = false;
-    WITH->attr[N_Model - 1].changed = true;
-    WITH->attr[N_LinCap - 1].r = ICptr->InitLinCap;
-    WITH->attr[N_LinCap - 1].blnk = false;
-    WITH->attr[N_LinCap - 1].changed = true;
-    WITH->attr[N_NonCap - 1].r = ICptr->InitNonCap;
-    WITH->attr[N_NonCap - 1].blnk = false;
-    WITH->attr[N_NonCap - 1].changed = true;
-    WITH->attr[N_Vtn - 1].r = ICptr->InitVtn;
-    WITH->attr[N_Vtn - 1].blnk = false;
-    WITH->attr[N_Vtn - 1].changed = true;
-    WITH->attr[N_Vtp - 1].r = ICptr->InitVtp;
-    WITH->attr[N_Vtp - 1].blnk = false;
-    WITH->attr[N_Vtp - 1].changed = true;
-    WITH->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
-    WITH->attr[N_Ktqn - 1].blnk = false;
-    WITH->attr[N_Ktqn - 1].changed = true;
+    gate = act->inst;
+    gate->attr[N_Model - 1].nv = ICptr->InitModel;
+    gate->attr[N_Model - 1].blnk = false;
+    gate->attr[N_Model - 1].changed = true;
+    gate->attr[N_LinCap - 1].r = ICptr->InitLinCap;
+    gate->attr[N_LinCap - 1].blnk = false;
+    gate->attr[N_LinCap - 1].changed = true;
+    gate->attr[N_NonCap - 1].r = ICptr->InitNonCap;
+    gate->attr[N_NonCap - 1].blnk = false;
+    gate->attr[N_NonCap - 1].changed = true;
+    gate->attr[N_Vtn - 1].r = ICptr->InitVtn;
+    gate->attr[N_Vtn - 1].blnk = false;
+    gate->attr[N_Vtn - 1].changed = true;
+    gate->attr[N_Vtp - 1].r = ICptr->InitVtp;
+    gate->attr[N_Vtp - 1].blnk = false;
+    gate->attr[N_Vtp - 1].changed = true;
+    gate->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
+    gate->attr[N_Ktqn - 1].blnk = false;
+    gate->attr[N_Ktqn - 1].changed = true;
   }
-  WITH = act->inst;
-  MoscapVar->HalfCap = WITH->attr[N_NonCap - 1].r / 2;
-  MoscapVar->Kn2 = 1 / WITH->attr[N_Ktqn - 1].r;
+  gate = act->inst;
+  MoscapVar->HalfCap = gate->attr[N_NonCap - 1].r / 2;
+  MoscapVar->Kn2 = 1 / gate->attr[N_Ktqn - 1].r;
 }
 
 
@@ -470,18 +470,18 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaExt_rec *Node1Ptr;
   double Node1, Pin1;
-  log_grec *WITH;
+  log_grec *inst;
   char STR1[14];
   char STR2[18];
   char STR3[256];
   char STR4[256];
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   Pin1 = A_Gate->Pininfo[0].Vmem;
-  Node1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Node1Ptr = (AnaExt_rec *)inst->pin[0]->info;
   Node1 = Node1Ptr->ltimestep;
-  switch (WITH->attr[N_Model - 1].nv) {
+  switch (inst->attr[N_Model - 1].nv) {
 
   case NonLinear:
     sprintf(STR1, "MOS %s", Gatename);
@@ -500,12 +500,12 @@ Analog_32_action *act;
   }
   sprintf(STR4, "dV = %s", AnaProbeVoltStr(STR3, Pin1));
   AnaScoreboard(STR4, (long)AnaMessGate2);
-  if (WITH->attr[N_Model - 1].nv != NonLinear) {
+  if (inst->attr[N_Model - 1].nv != NonLinear) {
     AnaScoreboard("$", (long)AnaMessGate3);
     return;
   }
-  if (Pin1 < WITH->attr[N_Vtn - 1].r ||
-      Pin1 > AnaVdd - WITH->attr[N_Vtp - 1].r)
+  if (Pin1 < inst->attr[N_Vtn - 1].r ||
+      Pin1 > AnaVdd - inst->attr[N_Vtp - 1].r)
     AnaScoreboard("Half Capacitance", (long)AnaMessGate3);
   else
     AnaScoreboard("Full Capacitance", (long)AnaMessGate3);

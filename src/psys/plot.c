@@ -3089,9 +3089,9 @@ long *x, *y, num;
   short i;
   long xx, yy, x0, y0, x1, y1, x2, y2, x3, y3;
   double rad;
-  chardesc *WITH;
+  chardesc *cd;
   short FORLIM;
-  point *WITH1;
+  point *pt;
 
   defpen();
   x3 = -1000;
@@ -3100,23 +3100,23 @@ long *x, *y, num;
   yy = *y * sc;
   if (1 > num || num > plot_lastchar)
     return;
-  WITH = ix[num - 1];
-  FORLIM = WITH->numpts;
+  cd = ix[num - 1];
+  FORLIM = cd->numpts;
   for (i = 0; i < FORLIM; i++) {
-    WITH1 = &WITH->v[i];
-    if (WITH1->circ) {
-      rad = (double)((labs(x0 - SEXT(WITH1->px, 7)) + labs(
-			y0 - SEXT(WITH1->py, 7))) * csn * sc) / csdsc;
+    pt = &cd->v[i];
+    if (pt->circ) {
+      rad = (double)((labs(x0 - SEXT(pt->px, 7)) + labs(
+			y0 - SEXT(pt->py, 7))) * csn * sc) / csdsc;
       pcircle(0L, rad, rad);
       x3 = -1000;
     } else {
-      x0 = SEXT(WITH1->px, 7);
-      y0 = SEXT(WITH1->py, 7);
-      x1 = (SEXT(WITH1->px, 7) - SEXT(WITH->xleft, 8)) * sc;
-      y1 = (SEXT(WITH->ybase, 8) - SEXT(WITH1->py, 7)) * sc;
+      x0 = SEXT(pt->px, 7);
+      y0 = SEXT(pt->py, 7);
+      x1 = (SEXT(pt->px, 7) - SEXT(cd->xleft, 8)) * sc;
+      y1 = (SEXT(cd->ybase, 8) - SEXT(pt->py, 7)) * sc;
       x2 = (xx + x1 * csnxx + y1 * csnyx) / csdsc;
       y2 = (yy + x1 * csnxy + y1 * csnyy) / csdsc;
-      if (WITH1->drw)
+      if (pt->drw)
 	pdraw(x2, y2);
       else if (quality || labs(x2 - x3) + labs(y2 - y3) > 1)
 	pmove(x2, y2);
@@ -3124,8 +3124,8 @@ long *x, *y, num;
       y3 = y2;
     }
   }
-  *x += WITH->width * csnxx;
-  *y += WITH->width * csnxy;
+  *x += cd->width * csnxx;
+  *y += cd->width * csnxy;
 }
 
 
@@ -3183,7 +3183,7 @@ struct LOC_plotstring *LINK;
   long x0, y0, num;
   plot_fontrec *orgft;
   boolean done, flag;
-  chardesc *WITH;
+  chardesc *cd;
 
   done = false;
   while (LINK->i <= strlen(LINK->s) && !done) {
@@ -3288,9 +3288,9 @@ struct LOC_plotstring *LINK;
 	if (LINK->plotit)
 	  plotchar(LINK->x, LINK->y, (long)LINK->j);
 	else {
-	  WITH = ix[LINK->j - 1];
-	  *LINK->x += WITH->width * csnxx;
-	  *LINK->y += WITH->width * csnxy;
+	  cd = ix[LINK->j - 1];
+	  *LINK->x += cd->width * csnxx;
+	  *LINK->y += cd->width * csnxy;
 	}
       }
       break;

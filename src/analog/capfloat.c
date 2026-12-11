@@ -71,43 +71,43 @@ Analog_32_action *act;
   double VPin2, VMem2;
   CapfloatConst *CapfloatVar;
   Anainstlist *A_Gate;
-  log_grec *WITH;
-  AnaMatRec *WITH2;
+  log_grec *inst;
+  AnaMatRec *mat;
 
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   CapfloatVar = (CapfloatConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
   Pin1 = Pin1Ptr->nodenum;
   VPin1 = Pin1Ptr->last;
   VMem1 = A_Gate->Pininfo[0].Vmem;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
   Pin2 = Pin2Ptr->nodenum;
   VPin2 = Pin2Ptr->last;
   VMem2 = A_Gate->Pininfo[1].Vmem;
       /*Use with statement to get to internal variables*/
   if (AnaChangedDt)
-    CapfloatVar->Tau = WITH->attr[N_Cap - 1].r / AnaDt;
+    CapfloatVar->Tau = inst->attr[N_Cap - 1].r / AnaDt;
   MinI1 = CapfloatVar->Tau * (VPin2 - VPin1 + VMem1 - VMem2);
   MinI2 = -MinI1;
   dI1dV1 = CapfloatVar->Tau;
   dI1dV2 = -CapfloatVar->Tau;
   dI2dV1 = -CapfloatVar->Tau;
   dI2dV2 = CapfloatVar->Tau;
-  WITH2 = AnaSystem;
-  WITH2->Mat[Pin1][AnaSysCol] += MinI1;
-  WITH2->Mat[Pin2][AnaSysCol] += MinI2;
-  WITH2->Mat[Pin1][Pin1] += dI1dV1;
-  WITH2->Mat[Pin1][Pin2] += dI1dV2;
-  WITH2->Mat[Pin2][Pin1] += dI2dV1;
-  WITH2->Mat[Pin2][Pin2] += dI2dV2;
-  WITH2->MatNZ[Pin1][AnaSysCol] = true;
-  WITH2->MatNZ[Pin2][AnaSysCol] = true;
-  WITH2->MatNZ[Pin1][Pin1] = true;
-  WITH2->MatNZ[Pin1][Pin2] = true;
-  WITH2->MatNZ[Pin2][Pin1] = true;
-  WITH2->MatNZ[Pin2][Pin2] = true;
+  mat = AnaSystem;
+  mat->Mat[Pin1][AnaSysCol] += MinI1;
+  mat->Mat[Pin2][AnaSysCol] += MinI2;
+  mat->Mat[Pin1][Pin1] += dI1dV1;
+  mat->Mat[Pin1][Pin2] += dI1dV2;
+  mat->Mat[Pin2][Pin1] += dI2dV1;
+  mat->Mat[Pin2][Pin2] += dI2dV2;
+  mat->MatNZ[Pin1][AnaSysCol] = true;
+  mat->MatNZ[Pin2][AnaSysCol] = true;
+  mat->MatNZ[Pin1][Pin1] = true;
+  mat->MatNZ[Pin1][Pin2] = true;
+  mat->MatNZ[Pin2][Pin1] = true;
+  mat->MatNZ[Pin2][Pin2] = true;
   AnaCapex(act->inst);   /*Does execution of node capacitors*/
 }  /*Ex_Capfloat*/
 
@@ -126,27 +126,27 @@ Analog_32_action *act;
   double VPin2, VMem2;
   CapfloatConst *CapfloatVar;
   Anainstlist *A_Gate;
-  log_grec *WITH;
+  log_grec *gate;
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  gate = act->inst;
+  A_Gate = (Anainstlist *)gate->info;
   CapfloatVar = (CapfloatConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
   VPin1 = Pin1Ptr->now;
   VMem1 = A_Gate->Pininfo[0].Vmem;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Pin2Ptr = (AnaExt_rec *)gate->pin[1]->info;
   VPin2 = Pin2Ptr->now;
   VMem2 = A_Gate->Pininfo[1].Vmem;
   switch (act->pin) {
 
   case 1:
-    WITH = act->inst;
+    gate = act->inst;
     act->Iin = CapfloatVar->Tau * (VPin1 - VPin2 - VMem1 + VMem2) + act->Iin;
     AnaCapIin(act);
     break;
 
   case 2:
-    WITH = act->inst;
+    gate = act->inst;
     act->Iin = CapfloatVar->Tau * (VPin2 - VPin1 + VMem1 - VMem2) + act->Iin;
     AnaCapIin(act);
     break;
@@ -165,20 +165,20 @@ ICCapfloat *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICCapfloat *WITH;
+  ICCapfloat *ic;
   char *STR1;
 
-  WITH = NewIC;
+  ic = NewIC;
   do {
     AnaGetcommand("CAPFLOAT", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "CAP")) {
 	TRY(try1);
-	  WITH->ICCap = strtod(Arg, &STR1);
+	  ic->ICCap = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  WITH->ICCap = 1e-12;
+	  ic->ICCap = 1e-12;
 	ENDTRY(try1);
       }
     }
@@ -260,7 +260,7 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaCell_rec *Cellptr;
   ICCapfloat *ICptr;
-  log_grec *WITH;
+  log_grec *inst;
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICCapfloat *)Cellptr->Ainfo;
@@ -269,10 +269,10 @@ Analog_32_action *act;
   A_Gate = (Anainstlist *)act->inst->info;
   A_Gate->InstVar = (void *)CapfloatVar;
   AnaCapInit(act->inst);
-  WITH = act->inst;
-  WITH->attr[N_Cap - 1].r = ICptr->ICCap;
-  WITH->attr[N_Cap - 1].blnk = false;
-  WITH->attr[N_Cap - 1].changed = true;
+  inst = act->inst;
+  inst->attr[N_Cap - 1].r = ICptr->ICCap;
+  inst->attr[N_Cap - 1].blnk = false;
+  inst->attr[N_Cap - 1].changed = true;
 }
 
 static void Copygate_Capfloat(act)
@@ -309,13 +309,13 @@ Analog_32_action *act;
 {
   CapfloatConst *CapfloatVar;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
 
   AnaCapattrread((long)Cstart, act->inst);   /*Read capacitors*/
   A_Gate = (Anainstlist *)act->inst->info;
   CapfloatVar = (CapfloatConst *)A_Gate->InstVar;
   /*Set any internals variables to */
-  WITH1 = act->inst;
+  inst = act->inst;
 }
 
 static void Probe_Capfloat(act)
@@ -325,17 +325,17 @@ Analog_32_action *act;
   AnaExt_rec *Node1Ptr, *Node2Ptr;
   double Node1, Node2, Pin1, Pin2, d;
   char Name1[256], Name2[256];
-  log_grec *WITH;
+  log_grec *inst;
   char STR1[22];
   char STR2[256];
   char STR3[256];
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   Pin1 = A_Gate->Pininfo[0].Vmem;
   Pin2 = A_Gate->Pininfo[1].Vmem;
-  Node1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
-  Node2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Node1Ptr = (AnaExt_rec *)inst->pin[0]->info;
+  Node2Ptr = (AnaExt_rec *)inst->pin[1]->info;
   Node1 = Node1Ptr->ltimestep;
   Node2 = Node2Ptr->ltimestep;
   if (Node1 != Pin1 || Node2 != Pin2 || Node1 == AnaNotyet || Node2 == AnaNotyet) {

@@ -218,16 +218,16 @@ Analog_32_action *act;
   Iswitch2Const *Iswitch2Var;
   Anainstlist *A_Gate;
   double Fout, Etemp, Blend, Th;
-  log_grec *WITH;
-  AnaMatRec *WITH1;
+  log_grec *inst;
+  AnaMatRec *mat;
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   Iswitch2Var = (Iswitch2Const *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
   Pin1 = Pin1Ptr->nodenum;
   VPin1 = Pin1Ptr->last;   /*Use with statement to get to internal variables*/
-  switch (WITH->attr[N_Type - 1].nv) {
+  switch (inst->attr[N_Type - 1].nv) {
 
   case Bistable:
     Fout = Bistablemaker(act->inst, Iswitch2Var->Time, Iswitch2Var->State,
@@ -240,7 +240,7 @@ Analog_32_action *act;
     break;
   }
   Iswitch2Var->NewIideal = Fout;
-  Th = WITH->attr[N_Crowbar - 1].r - VPin1;
+  Th = inst->attr[N_Crowbar - 1].r - VPin1;
   if (fabs(Th) < 0.1) {
     Etemp = AnaExpo(7080 * Th);
     Blend = 1 / (1 + Etemp);
@@ -254,12 +254,12 @@ Analog_32_action *act;
       MinI1 = -Fout;
     dI1dV1 = 0.0;
   }
-  WITH1 = AnaSystem;
-  WITH1->Mat[Pin1][AnaSysCol] += MinI1;
-  WITH1->Mat[Pin1][Pin1] += dI1dV1;
+  mat = AnaSystem;
+  mat->Mat[Pin1][AnaSysCol] += MinI1;
+  mat->Mat[Pin1][Pin1] += dI1dV1;
 
-  WITH1->MatNZ[Pin1][AnaSysCol] = true;
-  WITH1->MatNZ[Pin1][Pin1] = true;
+  mat->MatNZ[Pin1][AnaSysCol] = true;
+  mat->MatNZ[Pin1][Pin1] = true;
   AnaCapex(act->inst);
 }  /*Ex_Iswitch2*/
 
@@ -277,18 +277,18 @@ Analog_32_action *act;
   Iswitch2Const *Iswitch2Var;
   Anainstlist *A_Gate;
   double Fout, Th;
-  log_grec *WITH;
+  log_grec *gate;
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  gate = act->inst;
+  A_Gate = (Anainstlist *)gate->info;
   Iswitch2Var = (Iswitch2Const *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
   VPin1 = Pin1Ptr->now;
   switch (act->pin) {
 
   case 1:
-    WITH = act->inst;
-    switch (WITH->attr[N_Type - 1].nv) {
+    gate = act->inst;
+    switch (gate->attr[N_Type - 1].nv) {
 
     case Bistable:
       Fout = Bistablemaker(act->inst, Iswitch2Var->Time, Iswitch2Var->State,
@@ -300,7 +300,7 @@ Analog_32_action *act;
 			     false, Iswitch2Var->OldIideal);
       break;
     }
-    Th = WITH->attr[N_Crowbar - 1].r - VPin1;
+    Th = gate->attr[N_Crowbar - 1].r - VPin1;
     if (fabs(Th) < 0.1)
       act->Iin = Fout / (1 + AnaExpo(7080 * Th)) + act->Iin;
     else {
@@ -323,111 +323,111 @@ ICIswitch2 *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICIswitch2 *WITH;
+  ICIswitch2 *ic;
   char *STR1;
 
-  WITH = NewIC;
+  ic = NewIC;
   do {
     AnaGetcommand("ISWITCH2", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "CROWBAR")) {
 	TRY(try1);
-	  WITH->ICCrowbar = strtod(Arg, &STR1);
+	  ic->ICCrowbar = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  WITH->ICCrowbar = 0.1;
+	  ic->ICCrowbar = 0.1;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "TYPE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "MONOSTABLE"))
-	  WITH->ICType = 1;
+	  ic->ICType = 1;
 	else
-	  WITH->ICType = 0;
+	  ic->ICType = 0;
       }
       if (!strcmp(Keyword, "BISTABLE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "IINIT")) {
 	  TRY(try2);
-	    WITH->ICbIinit = strtod(Arg, &STR1);
+	    ic->ICbIinit = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try2);
-	    WITH->ICbIinit = 0.0;
+	    ic->ICbIinit = 0.0;
 	  ENDTRY(try2);
 	}
 	if (!strcmp(Keyword, "IPULSE")) {
 	  TRY(try3);
-	    WITH->ICbIpulse = strtod(Arg, &STR1);
+	    ic->ICbIpulse = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try3);
-	    WITH->ICbIpulse = 10e-9;
+	    ic->ICbIpulse = 10e-9;
 	  ENDTRY(try3);
 	}
 	if (!strcmp(Keyword, "RISE")) {
 	  TRY(try4);
-	    WITH->ICbRise = strtod(Arg, &STR1);
+	    ic->ICbRise = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try4);
-	    WITH->ICbRise = 3 * AnaDtmax;
+	    ic->ICbRise = 3 * AnaDtmax;
 	  ENDTRY(try4);
 	}
 	if (!strcmp(Keyword, "FALL")) {
 	  TRY(try5);
-	    WITH->ICbFall = strtod(Arg, &STR1);
+	    ic->ICbFall = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try5);
-	    WITH->ICbFall = 3 * AnaDtmax;
+	    ic->ICbFall = 3 * AnaDtmax;
 	  ENDTRY(try5);
 	}
 	if (!strcmp(Keyword, "STATE")) {
 	  (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	  if (!strcmp(Keyword, "ON"))
-	    WITH->ICbState = On;
+	    ic->ICbState = On;
 	  else
-	    WITH->ICbState = Off;
+	    ic->ICbState = Off;
 	}
       }
       if (!strcmp(Keyword, "MONOSTABLE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "IINIT")) {
 	  TRY(try6);
-	    WITH->ICmIinit = strtod(Arg, &STR1);
+	    ic->ICmIinit = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try6);
-	    WITH->ICmIinit = 0.0;
+	    ic->ICmIinit = 0.0;
 	  ENDTRY(try6);
 	}
 	if (!strcmp(Keyword, "IPULSE")) {
 	  TRY(try7);
-	    WITH->ICmIpulse = strtod(Arg, &STR1);
+	    ic->ICmIpulse = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try7);
-	    WITH->ICmIpulse = 10e-9;
+	    ic->ICmIpulse = 10e-9;
 	  ENDTRY(try7);
 	}
 	if (!strcmp(Keyword, "RISE")) {
 	  TRY(try8);
-	    WITH->ICmRise = strtod(Arg, &STR1);
+	    ic->ICmRise = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try8);
-	    WITH->ICmRise = 3 * AnaDtmax;
+	    ic->ICmRise = 3 * AnaDtmax;
 	  ENDTRY(try8);
 	}
 	if (!strcmp(Keyword, "FALL")) {
 	  TRY(try9);
-	    WITH->ICmFall = strtod(Arg, &STR1);
+	    ic->ICmFall = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try9);
-	    WITH->ICmFall = 3 * AnaDtmax;
+	    ic->ICmFall = 3 * AnaDtmax;
 	  ENDTRY(try9);
 	}
 	if (!strcmp(Keyword, "WIDTH")) {
 	  TRY(try10);
-	    WITH->ICmWidth = strtod(Arg, &STR1);
+	    ic->ICmWidth = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try10);
-	    WITH->ICmWidth = 6 * AnaDtmax;
+	    ic->ICmWidth = 6 * AnaDtmax;
 	  ENDTRY(try10);
 	}
       }
@@ -479,22 +479,22 @@ Analog_32_action *act;
 {
   Iswitch2Const *Iswitch2Var;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   Iswitch2Var = (Iswitch2Const *)A_Gate->InstVar;
-  WITH1 = act->inst;
+  inst = act->inst;
   Iswitch2Var->Reset_Time = -1e20;
-  if (WITH1->attr[N_Type - 1].nv != Bistable) {
-    Iswitch2Var->Reset_Iideal = WITH1->attr[N_mIinit - 1].r;
+  if (inst->attr[N_Type - 1].nv != Bistable) {
+    Iswitch2Var->Reset_Iideal = inst->attr[N_mIinit - 1].r;
     Iswitch2Var->Reset_State = false;
     return;
   }
-  if (WITH1->attr[N_bState - 1].nv == Off) {
-    Iswitch2Var->Reset_Iideal = WITH1->attr[N_bIinit - 1].r;
+  if (inst->attr[N_bState - 1].nv == Off) {
+    Iswitch2Var->Reset_Iideal = inst->attr[N_bIinit - 1].r;
     Iswitch2Var->Reset_State = false;
   } else {
-    Iswitch2Var->Reset_Iideal = WITH1->attr[N_bIpulse - 1].r;
+    Iswitch2Var->Reset_Iideal = inst->attr[N_bIpulse - 1].r;
     Iswitch2Var->Reset_State = true;
   }
 }
@@ -590,7 +590,7 @@ Analog_32_action *act;
   AnaCell_rec *Cellptr;
   ICIswitch2 *ICptr;
   long Index;
-  log_grec *WITH;
+  log_grec *inst;
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICIswitch2 *)Cellptr->Ainfo;
@@ -606,22 +606,22 @@ Analog_32_action *act;
   Iswitch2Var->OldIideal = Iswitch2Var->Reset_Iideal;
   Iswitch2Var->Iideal = Iswitch2Var->OldIideal;
   AnaCapInit(act->inst);
-  WITH = act->inst;
-  WITH->attr[N_Crowbar - 1].r = ICptr->ICCrowbar;
-  WITH->attr[N_Type - 1].nv = ICptr->ICType;
-  WITH->attr[N_bIinit - 1].r = ICptr->ICbIinit;
-  WITH->attr[N_bIpulse - 1].r = ICptr->ICbIpulse;
-  WITH->attr[N_mIinit - 1].r = ICptr->ICmIinit;
-  WITH->attr[N_mIpulse - 1].r = ICptr->ICmIpulse;
-  WITH->attr[N_bRise - 1].r = ICptr->ICbRise;
-  WITH->attr[N_bFall - 1].r = ICptr->ICbFall;
-  WITH->attr[N_bState - 1].nv = ICptr->ICbState;
-  WITH->attr[N_mRise - 1].r = ICptr->ICmRise;
-  WITH->attr[N_mFall - 1].r = ICptr->ICmFall;
-  WITH->attr[N_mWidth - 1].r = ICptr->ICmWidth;
+  inst = act->inst;
+  inst->attr[N_Crowbar - 1].r = ICptr->ICCrowbar;
+  inst->attr[N_Type - 1].nv = ICptr->ICType;
+  inst->attr[N_bIinit - 1].r = ICptr->ICbIinit;
+  inst->attr[N_bIpulse - 1].r = ICptr->ICbIpulse;
+  inst->attr[N_mIinit - 1].r = ICptr->ICmIinit;
+  inst->attr[N_mIpulse - 1].r = ICptr->ICmIpulse;
+  inst->attr[N_bRise - 1].r = ICptr->ICbRise;
+  inst->attr[N_bFall - 1].r = ICptr->ICbFall;
+  inst->attr[N_bState - 1].nv = ICptr->ICbState;
+  inst->attr[N_mRise - 1].r = ICptr->ICmRise;
+  inst->attr[N_mFall - 1].r = ICptr->ICmFall;
+  inst->attr[N_mWidth - 1].r = ICptr->ICmWidth;
   for (Index = 0; Index <= Cstart - 2; Index++) {
-    WITH->attr[Index].blnk = false;
-    WITH->attr[Index].changed = true;
+    inst->attr[Index].blnk = false;
+    inst->attr[Index].changed = true;
   }
 }
 
@@ -658,13 +658,13 @@ Analog_32_action *act;
 {
   Iswitch2Const *Iswitch2Var;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
   char STR1[256];
 
   AnaCapattrread((long)Cstart, act->inst);   /*Read capacitors*/
   A_Gate = (Anainstlist *)act->inst->info;
   Iswitch2Var = (Iswitch2Const *)A_Gate->InstVar;
-  WITH1 = act->inst;
+  inst = act->inst;
   fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &Iswitch2Var->Time);
   getc(*AnaLogglobals->actfile);
   fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
@@ -737,11 +737,11 @@ Analog_32_action *act;
 {
   Iswitch2Const *Iswitch2Var;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   Iswitch2Var = (Iswitch2Const *)A_Gate->InstVar;
-  WITH1 = act->inst;
+  inst = act->inst;
   Iswitch2Var->Reset_State = Iswitch2Var->State;
   Iswitch2Var->Reset_Iideal = Iswitch2Var->OldIideal;
   Iswitch2Var->Reset_Time = Iswitch2Var->Time - AnaAccum;
@@ -754,19 +754,19 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaExt_rec *Pin1Ptr;
   double VPin1;
-  log_grec *WITH1;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   Iswitch2Var = (Iswitch2Const *)A_Gate->InstVar;
-  WITH1 = act->inst;
-  Pin1Ptr = (AnaExt_rec *)WITH1->pin[0]->info;
+  inst = act->inst;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
   VPin1 = Pin1Ptr->last;
-  Iswitch2Var->NewLimit = (WITH1->attr[N_Crowbar - 1].r - VPin1 > -0.0004);
-  if (WITH1->attr[N_Type - 1].nv != Monostable)
+  Iswitch2Var->NewLimit = (inst->attr[N_Crowbar - 1].r - VPin1 > -0.0004);
+  if (inst->attr[N_Type - 1].nv != Monostable)
     return;
   if (Iswitch2Var->State && AnaAccum + AnaDtlast >
-	WITH1->attr[N_mRise - 1].r + WITH1->attr[N_mFall - 1].r +
-	WITH1->attr[N_mWidth - 1].r + Iswitch2Var->Time)
+	inst->attr[N_mRise - 1].r + inst->attr[N_mFall - 1].r +
+	inst->attr[N_mWidth - 1].r + Iswitch2Var->Time)
     Iswitch2Var->NewState = false;
   else
     Iswitch2Var->NewState = Iswitch2Var->State;
@@ -797,14 +797,14 @@ Analog_32_action *act;
 {
   Iswitch2Const *Iswitch2Var;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   Iswitch2Var = (Iswitch2Const *)A_Gate->InstVar;
-  WITH1 = act->inst;
+  inst = act->inst;
   if (AnaLogglobals->showpage != act->page)
     return;
-  if (WITH1->attr[N_Type - 1].nv == Monostable) {
+  if (inst->attr[N_Type - 1].nv == Monostable) {
     if (Iswitch2Var->State != Iswitch2Var->OldState)
       Iswitch2fill(act->inst, Iswitch2Var->State, false);
   }
@@ -818,16 +818,16 @@ Analog_32_action *act;
 {
   Iswitch2Const *Iswitch2Var;
   Anainstlist *A_Gate;
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *act2;
+  log_grec *inst;
 
-  WITH = AnaLogglobals;
-  WITH1 = act->inst;
-  if (WITH->actx != -2 && WITH->actx != -3 && WITH->actx != -4 || WITH->acty != 0)
+  act2 = AnaLogglobals;
+  inst = act->inst;
+  if (act2->actx != -2 && act2->actx != -3 && act2->actx != -4 || act2->acty != 0)
     return;
   A_Gate = (Anainstlist *)act->inst->info;
   Iswitch2Var = (Iswitch2Const *)A_Gate->InstVar;
-  if (WITH1->attr[N_Type - 1].nv == Bistable) {
+  if (inst->attr[N_Type - 1].nv == Bistable) {
     Iswitch2Var->State = !Iswitch2Var->State;
     Iswitch2Var->Time = AnaAccum;
   } else {
@@ -838,7 +838,7 @@ Analog_32_action *act;
   }
   Iswitch2Var->OldIideal = Iswitch2Var->Iideal;
   Iswitch2fill(act->inst, Iswitch2Var->State, false);
-  WITH->actflag = true;
+  act2->actflag = true;
   AnaChanged = true;
 }
 
@@ -874,14 +874,14 @@ Analog_32_action *act;
   Iswitch2Const *Iswitch2Var;
   AnaExt_rec *Node1Ptr;
   double Node1, Pin1;
-  log_grec *WITH;
+  log_grec *inst;
   char STR1[256];
   char STR3[256];
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   Pin1 = A_Gate->Pininfo[0].Vmem;
-  Node1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Node1Ptr = (AnaExt_rec *)inst->pin[0]->info;
   Node1 = Node1Ptr->ltimestep;
   AnaScoreboard(GateName, (long)AnaMessGate1);
   if (Node1 != Pin1 || Node1 == AnaNotyet) {
@@ -892,7 +892,7 @@ Analog_32_action *act;
   }
   A_Gate = (Anainstlist *)act->inst->info;
   Iswitch2Var = (Iswitch2Const *)A_Gate->InstVar;
-  if (WITH->attr[N_Type - 1].nv == Bistable) {
+  if (inst->attr[N_Type - 1].nv == Bistable) {
     if (Iswitch2Var->State)
       AnaScoreboard("Bistable - On", (long)AnaMessGate2);
     else

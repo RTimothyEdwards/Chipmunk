@@ -2352,19 +2352,19 @@ log_action *act_;
 {
   struct LOC_Log_logspc_proc V;
   long esc, ior;
-  log_action *WITH;
+  log_action *act;
   char STR1[256];
 
   V.act = act_;
-  WITH = V.act;
-  switch (WITH->action) {
+  act = V.act;
+  switch (act->action) {
 
   case act_init:
-    WITH->acttool->ready = true;   /*yes, I am here*/
-    WITH->acttool->keep = true;   /*initialize me permanently*/
-    strcpy(WITH->acttool->shortname, "LOGSPC");   /*this is my brief name*/
-    if (*WITH->acttool->comment == '\0')   /*this is my long name*/
-      strcpy(WITH->acttool->comment, "LOG-to-SPC converter");
+    act->acttool->ready = true;   /*yes, I am here*/
+    act->acttool->keep = true;   /*initialize me permanently*/
+    strcpy(act->acttool->shortname, "LOGSPC");   /*this is my brief name*/
+    if (*act->acttool->comment == '\0')   /*this is my long name*/
+      strcpy(act->acttool->comment, "LOG-to-SPC converter");
     filename = (char *)Malloc(256);
     *filename = '\0';
     cellname = (char *)Malloc(256);
@@ -2394,41 +2394,41 @@ log_action *act_;
     break;
 
   case act_color:
-    (*WITH->hook.getcolor)("IDENTIFY", &identifycolor, log_red);
+    (*act->hook.getcolor)("IDENTIFY", &identifycolor, log_red);
     break;
 
   case act_cnf:
-    docommand(WITH->func, WITH->funcarg, true, &V);
-    (*WITH->hook.clearfunc)();
+    docommand(act->func, act->funcarg, true, &V);
+    (*act->hook.clearfunc)();
     break;
 
   case act_func:   /*ignore actions we don't care about*/
-    if (!strcmp(WITH->func, "LOGSPC")) {
+    if (!strcmp(act->func, "LOGSPC")) {
       V.errflag = false;
       TRY(try1);
-	dologspc(WITH->funcarg, &V);
+	dologspc(act->funcarg, &V);
       RECOVER(try1);
 	if (P_escapecode == -20)
 	  _Escape(P_escapecode);
 	if (P_escapecode != 1) {
 	  esc = P_escapecode;
 	  ior = P_ioresult;
-	  (*WITH->hook.beginerror)();
+	  (*act->hook.beginerror)();
 	  puts(_ShowEscape(STR1, esc, ior, "Error during LOGSPC"));
-	  (*WITH->hook.enderror)();
+	  (*act->hook.enderror)();
 	}
       ENDTRY(try1);
-      (*WITH->hook.clearfunc)();
-    } else if (!strcmp(WITH->func, "IDENTIFY")) {
+      (*act->hook.clearfunc)();
+    } else if (!strcmp(act->func, "IDENTIFY")) {
       V.errflag = false;
-      if (*WITH->funcarg == '\0')
+      if (*act->funcarg == '\0')
 	probecommand(&V);
       else
-	identifycommand(WITH->funcarg, &V);
-    } else if (!strcmp(WITH->func, "LOGSPC:")) {
+	identifycommand(act->funcarg, &V);
+    } else if (!strcmp(act->func, "LOGSPC:")) {
       V.errflag = false;
-      docommand("", WITH->funcarg, true, &V);
-      (*WITH->hook.clearfunc)();
+      docommand("", act->funcarg, true, &V);
+      (*act->hook.clearfunc)();
     }
     break;
   }

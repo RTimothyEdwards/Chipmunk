@@ -599,7 +599,7 @@ void mam_setup_generic()
 void mam_init_generic()
 {
   long i;
-  _REC_axis_limits *WITH;
+  _REC_axis_limits *lim;
 
   num_axes = 2;
 
@@ -625,19 +625,19 @@ $end$*/
 
   /*Set up the default values for the datalimits*/
   for (i = 0; i <= 2; i++) {
-    WITH = &DATALIMIT[i];
-    WITH->selfscale = false;
-    WITH->integerlabel = false;
-    WITH->engineering = false;
-    WITH->floating = false;
-    WITH->fixed = false;
-    WITH->absdatamin = LONG_MAX;
-    WITH->absdatamax = -LONG_MAX;
-    WITH->datamax = -LONG_MAX;
-    WITH->datamin = LONG_MAX;
-    *WITH->title = '\0';
-    *WITH->units = '\0';
-    WITH->dplotype = pt_linear;
+    lim = &DATALIMIT[i];
+    lim->selfscale = false;
+    lim->integerlabel = false;
+    lim->engineering = false;
+    lim->floating = false;
+    lim->fixed = false;
+    lim->absdatamin = LONG_MAX;
+    lim->absdatamax = -LONG_MAX;
+    lim->datamax = -LONG_MAX;
+    lim->datamin = LONG_MAX;
+    *lim->title = '\0';
+    *lim->units = '\0';
+    lim->dplotype = pt_linear;
   }
 
 }
@@ -826,33 +826,33 @@ long ytype, len;
 {
   double localmax, localmin, localamax, localamin;
   boolean sorted;
-  _REC_axis_limits *WITH;
+  _REC_axis_limits *lim;
 
-  WITH = DATALIMIT;
+  lim = DATALIMIT;
   maxmin(*x, len, &localmax, &localmin, &localamax, &localamin, &sorted);
-  if (localmax > WITH->datamax)
-    WITH->datamax = localmax;
-  if (localmin < WITH->datamin)
-    WITH->datamin = localmin;
-  if (localamax > WITH->absdatamax)
-    WITH->absdatamax = localamax;
-  if (localamin < WITH->absdatamin)
-    WITH->absdatamin = localamin;
-  WITH = &DATALIMIT[ytype - 1];
+  if (localmax > lim->datamax)
+    lim->datamax = localmax;
+  if (localmin < lim->datamin)
+    lim->datamin = localmin;
+  if (localamax > lim->absdatamax)
+    lim->absdatamax = localamax;
+  if (localamin < lim->absdatamin)
+    lim->absdatamin = localamin;
+  lim = &DATALIMIT[ytype - 1];
   /*
       writeln('xdatamax,xdatamin = ',datalimit[1].datamax,' ',datalimit[1].datamin);
       writeln('ydatamax,ydatamin = ',datalimit[ytype].datamax,' ',  datalimit[ytype].datamin);
   */
   /*if sorted = false then sort(x,y,len);*/
   maxmin(*y, len, &localmax, &localmin, &localamax, &localamin, &sorted);
-  if (localmax > WITH->datamax)
-    WITH->datamax = localmax;
-  if (localmin < WITH->datamin)
-    WITH->datamin = localmin;
-  if (localamax > WITH->absdatamax)
-    WITH->absdatamax = localamax;
-  if (localamin < WITH->absdatamin)
-    WITH->absdatamin = localamin;
+  if (localmax > lim->datamax)
+    lim->datamax = localmax;
+  if (localmin < lim->datamin)
+    lim->datamin = localmin;
+  if (localamax > lim->absdatamax)
+    lim->absdatamax = localamax;
+  if (localamin < lim->absdatamin)
+    lim->absdatamin = localamin;
 }
 
 
@@ -865,18 +865,18 @@ long len;
 {
   double localmax, localmin, localamax, localamin;
   boolean sorted;
-  _REC_axis_limits *WITH;
+  _REC_axis_limits *lim;
 
-  WITH = &DATALIMIT[axis - 1];
+  lim = &DATALIMIT[axis - 1];
   maxmin(*x, len, &localmax, &localmin, &localamax, &localamin, &sorted);
-  if (localmax > WITH->datamax)
-    WITH->datamax = localmax;
-  if (localmin < WITH->datamin)
-    WITH->datamin = localmin;
-  if (localamax > WITH->absdatamax)
-    WITH->absdatamax = localamax;
-  if (localamin < WITH->absdatamin)
-    WITH->absdatamin = localamin;
+  if (localmax > lim->datamax)
+    lim->datamax = localmax;
+  if (localmin < lim->datamin)
+    lim->datamin = localmin;
+  if (localamax > lim->absdatamax)
+    lim->absdatamax = localamax;
+  if (localamin < lim->absdatamin)
+    lim->absdatamin = localamin;
 }
 
 
@@ -1266,52 +1266,52 @@ long axis_type;
   char plot_range;
   double diff, rdiv;
   long ndiv;
-  _REC_axis_limits *WITH;
+  _REC_axis_limits *lim;
 
-  WITH = &DATALIMIT[axis_type - 1];   /* with */
-  if (WITH->dplotype == pt_log) {
-    WITH->datamin = mam_log(WITH->absdatamin);
-    WITH->datamax = mam_log(WITH->absdatamax);
+  lim = &DATALIMIT[axis_type - 1];   /* with */
+  if (lim->dplotype == pt_log) {
+    lim->datamin = mam_log(lim->absdatamin);
+    lim->datamax = mam_log(lim->absdatamax);
   }
 
-  if (WITH->datamax == WITH->datamin) {   /*DAVE 11/10/87*/
-    if (WITH->datamax == 0) {
-      WITH->datamax = 1.0;   /*arbitrary*/
-      WITH->datamin = -1.0;
+  if (lim->datamax == lim->datamin) {   /*DAVE 11/10/87*/
+    if (lim->datamax == 0) {
+      lim->datamax = 1.0;   /*arbitrary*/
+      lim->datamin = -1.0;
     } else {
-      WITH->datamax *= 1.5;
-      WITH->datamin *= 0.5;
+      lim->datamax *= 1.5;
+      lim->datamin *= 0.5;
     }
   }
 
-  diff = fabs(WITH->datamax - WITH->datamin);
+  diff = fabs(lim->datamax - lim->datamin);
 
-  WITH->intpower = 0;
-  if (WITH->dplotype == pt_log) {
-    if (!WITH->selfscale) {   /*DAVE 11/10/87*/
+  lim->intpower = 0;
+  if (lim->dplotype == pt_log) {
+    if (!lim->selfscale) {   /*DAVE 11/10/87*/
       if (diff <= 10)
-	WITH->plot_interval = 1.0;
+	lim->plot_interval = 1.0;
       else if (diff > 10 && diff <= 30)
-	WITH->plot_interval = 3.0;
+	lim->plot_interval = 3.0;
       else if (diff > 30 && diff <= 50)
-	WITH->plot_interval = 5.0;
+	lim->plot_interval = 5.0;
       else if (diff > 50 && diff < 100)
-	WITH->plot_interval = 10.0;
+	lim->plot_interval = 10.0;
       else
-	WITH->plot_interval = 20.0;
+	lim->plot_interval = 20.0;
     }
-    WITH->dpower = 0;
-  } else if (WITH->selfscale)
-    WITH->intpower = mag(WITH->plot_interval);   /*DAVE 11/10/87*/
-  else if (WITH->integerlabel && diff < 10)
-    WITH->plot_interval = 1.0;
+    lim->dpower = 0;
+  } else if (lim->selfscale)
+    lim->intpower = mag(lim->plot_interval);   /*DAVE 11/10/87*/
+  else if (lim->integerlabel && diff < 10)
+    lim->plot_interval = 1.0;
   else {
     while (diff < 5) {
-      WITH->intpower--;
+      lim->intpower--;
       diff *= 10;
     }
     while (diff >= 50) {
-      WITH->intpower++;
+      lim->intpower++;
       diff /= 10;
     }
 
@@ -1324,56 +1324,56 @@ long axis_type;
     case 8:
     case 9:
     case 10:
-      WITH->plot_interval = 1.0;
+      lim->plot_interval = 1.0;
       break;
 
     case 21:
     case 22:
     case 23:
     case 24:
-      WITH->plot_interval = 2.5;
+      lim->plot_interval = 2.5;
       break;
 
     default:
       if (plot_range >= 11 && plot_range <= 20)
-	WITH->plot_interval = 2.0;
+	lim->plot_interval = 2.0;
       else
-	WITH->plot_interval = 5.0;
+	lim->plot_interval = 5.0;
       break;
     }
-    if (WITH->integerlabel)
-      WITH->plot_interval = ma_rtrunc(WITH->plot_interval);
-    WITH->plot_interval = expon(WITH->plot_interval, WITH->intpower);
+    if (lim->integerlabel)
+      lim->plot_interval = ma_rtrunc(lim->plot_interval);
+    lim->plot_interval = expon(lim->plot_interval, lim->intpower);
   }
 
-  rdiv = WITH->datamin / WITH->plot_interval;
+  rdiv = lim->datamin / lim->plot_interval;
   ndiv = (long)rdiv;
-  if (WITH->datamin < 0 && rdiv - ndiv != 0)
+  if (lim->datamin < 0 && rdiv - ndiv != 0)
     ndiv--;
-  WITH->datamin = ndiv * WITH->plot_interval;
-  rdiv = WITH->datamax / WITH->plot_interval;
+  lim->datamin = ndiv * lim->plot_interval;
+  rdiv = lim->datamax / lim->plot_interval;
   ndiv = (long)rdiv;
-  if (WITH->datamax > 0 && rdiv - ndiv != 0)
+  if (lim->datamax > 0 && rdiv - ndiv != 0)
     ndiv++;
-  WITH->datamax = ndiv * WITH->plot_interval;
+  lim->datamax = ndiv * lim->plot_interval;
 
-  if (WITH->dplotype == pt_linear) {
-    WITH->dpower = mag(ma_max2(fabs(WITH->datamax), fabs(WITH->datamin)));
-    if (WITH->engineering)
-      WITH->dpower = (long)floor((WITH->dpower - 1.0) / 3 + 0.5) * 3;
-    else if (WITH->floating && WITH->dpower > -2 && WITH->dpower < 3 ||
-	     WITH->fixed) {
-      WITH->dpower = 0;
-      if (WITH->intpower > 0)
-	WITH->intpower = 0;
+  if (lim->dplotype == pt_linear) {
+    lim->dpower = mag(ma_max2(fabs(lim->datamax), fabs(lim->datamin)));
+    if (lim->engineering)
+      lim->dpower = (long)floor((lim->dpower - 1.0) / 3 + 0.5) * 3;
+    else if (lim->floating && lim->dpower > -2 && lim->dpower < 3 ||
+	     lim->fixed) {
+      lim->dpower = 0;
+      if (lim->intpower > 0)
+	lim->intpower = 0;
     }
     if (wallpaper)
-      printf("linear %12ld  %12ld\n", mag(WITH->datamax), mag(WITH->datamin));
+      printf("linear %12ld  %12ld\n", mag(lim->datamax), mag(lim->datamin));
   }
   if (wallpaper)
     printf("%s  %12ld  %12ld  %12ld% .5E  % .5E\n",
-	   plottype_NAMES[(long)WITH->dplotype], axis_type, WITH->dpower,
-	   WITH->intpower, WITH->datamax, WITH->datamin);
+	   plottype_NAMES[(long)lim->dplotype], axis_type, lim->dpower,
+	   lim->intpower, lim->datamax, lim->datamin);
 
 }
 
@@ -1386,15 +1386,15 @@ double tickpos;
 long axis_type, tickstart, tickstart2, ticklength;
 {
   long ty, tx;
-  _REC_device_limits *WITH;
+  _REC_device_limits *dev;
 
   plot_color(tickcolor);
   if (axis_type == 2 || axis_type == 3) {
     ty = trany(tickpos, axis_type);
     if (grid[axis_type - 1]) {
-      WITH = PLOTLIMIT;
-      movabs(WITH->plotmin, ty);
-      drawabs(WITH->plotmax, ty);
+      dev = PLOTLIMIT;
+      movabs(dev->plotmin, ty);
+      drawabs(dev->plotmax, ty);
       return;
     }
     if (!mirrored[axis_type - 1]) {
@@ -1415,9 +1415,9 @@ long axis_type, tickstart, tickstart2, ticklength;
   }
   tx = tranx(tickpos);
   if (grid[0]) {
-    WITH = &PLOTLIMIT[1];
-    movabs(tx, WITH->plotmin);
-    drawabs(tx, WITH->plotmax);
+    dev = &PLOTLIMIT[1];
+    movabs(tx, dev->plotmin);
+    drawabs(tx, dev->plotmax);
     return;
   }
   if (!mirrored[0]) {
@@ -1438,11 +1438,11 @@ long axis_type, labelstart, labelstart2;
 {
   long i, j;
   double lpos2;
-  _REC_axis_limits *WITH;
+  _REC_axis_limits *lim;
   long FORLIM;
 
-  WITH = &DATALIMIT[axis_type - 1];
-  FORLIM = (long)floor(WITH->plot_interval + 0.5);
+  lim = &DATALIMIT[axis_type - 1];
+  FORLIM = (long)floor(lim->plot_interval + 0.5);
   for (j = 1; j <= FORLIM; j++) {
     if (j > 1)
       tick(labelpos, axis_type, labelstart, labelstart2, TICKFRAC * 3 / 4);
@@ -1561,11 +1561,11 @@ static long needdigits(axis)
 long axis;
 {
   long ndigs;
-  _REC_axis_limits *WITH;
+  _REC_axis_limits *lim;
 
-  WITH = &DATALIMIT[axis - 1];
-  ndigs = labs(WITH->dpower - WITH->intpower);
-  if (fabs(normal(WITH->plot_interval, WITH->intpower) - 2.5) < 1e-3)
+  lim = &DATALIMIT[axis - 1];
+  ndigs = labs(lim->dpower - lim->intpower);
+  if (fabs(normal(lim->plot_interval, lim->intpower) - 2.5) < 1e-3)
     ndigs++;
   return ndigs;
 }
@@ -1581,26 +1581,26 @@ long axis_type, labelstart, labelstart2;
   char labelstr[256];
   long ndigs, len, ilabel;
   double labelpos, labelval;
-  _REC_axis_limits *WITH;
+  _REC_axis_limits *lim;
   long FORLIM;
   char STR1[256];
 
   ndigs = needdigits(axis_type);
   ilabel = 1;
-  WITH = &DATALIMIT[axis_type - 1];
-  FORLIM = (long)((WITH->datamax - WITH->datamin) / WITH->plot_interval + 0.001);
+  lim = &DATALIMIT[axis_type - 1];
+  FORLIM = (long)((lim->datamax - lim->datamin) / lim->plot_interval + 0.001);
   for (ilabel = 0; ilabel <= FORLIM; ilabel++) {
-    labelpos = WITH->datamin + WITH->plot_interval * ilabel;
+    labelpos = lim->datamin + lim->plot_interval * ilabel;
     tick(labelpos, axis_type, labelstart, labelstart2, TICKFRAC);
-    if (plotype == pt_log && labelpos < WITH->datamax)
+    if (plotype == pt_log && labelpos < lim->datamax)
       subtick(labelpos, axis_type, labelstart, labelstart2);
-    if (WITH->integerlabel)
+    if (lim->integerlabel)
       sprintf(labelstr, "%g", labelpos);
-    else if (WITH->engineering) {
-      labelval = normal(labelpos, WITH->dpower);
+    else if (lim->engineering) {
+      labelval = normal(labelpos, lim->dpower);
       sprintf(labelstr, "%g", labelval);
     } else {
-      labelval = normal(labelpos, WITH->dpower);
+      labelval = normal(labelpos, lim->dpower);
       sprintf(labelstr, "%*.*f", (int)(ndigs + 3), (int)ndigs, labelval);
       len = strlen(labelstr) + 1;
       labelstr[len - 1] = '\0';
@@ -1622,8 +1622,8 @@ long axis_type, labelstart, labelstart2;
 static void set_axis()
 {
   long ndigs, i, j, FORLIM;
-  _REC_axis_limits *WITH;
-  _REC_device_limits *WITH1;
+  _REC_axis_limits *lim;
+  _REC_device_limits *dev;
 
 
   TICKFRAC = fraction(ticksize);
@@ -1645,7 +1645,7 @@ static void set_axis()
 
 
   if (num_axes == 3) {
-    WITH = &DATALIMIT[2];
+    lim = &DATALIMIT[2];
     ndigs = needdigits(3L);
 
     PLOTLIMIT[0].plotmax +=
@@ -1661,14 +1661,14 @@ static void set_axis()
 
   FORLIM = num_axes;
   for (i = 1; i <= FORLIM; i++) {
-    WITH = &DATALIMIT[i - 1];
+    lim = &DATALIMIT[i - 1];
     if (i == 1)
       j = 1;
     else
       j = 2;
-    WITH1 = &PLOTLIMIT[j - 1];
-    transform(WITH->datamin, WITH->datamax, (double)WITH1->plotmin,
-	      (double)WITH1->plotmax, &WITH->scale, &WITH->offset);
+    dev = &PLOTLIMIT[j - 1];
+    transform(lim->datamin, lim->datamax, (double)dev->plotmin,
+	      (double)dev->plotmax, &lim->scale, &lim->offset);
   }
 
 }
@@ -1726,8 +1726,8 @@ void mam_drawaxes()
 {
   long xmid, ymid, len;
   char out[256];
-  _REC_device_limits *WITH;
-  _REC_axis_limits *WITH1;
+  _REC_device_limits *dev;
+  _REC_axis_limits *lim;
   char STR1[256], STR2[256], STR3[256];
 
 
@@ -1737,99 +1737,99 @@ void mam_drawaxes()
   drewaxes = true;
 
 
-  WITH = &PLOTLIMIT[1];
-  WITH1 = DATALIMIT;
+  dev = &PLOTLIMIT[1];
+  lim = DATALIMIT;
   /*label the x-axis*/
 
-  xmid = (PLOTLIMIT[0].plotmax - PLOTLIMIT[0].plotmin) / 2 + WITH->plotmin;
-  label_axis(WITH1->dplotype, 1L, WITH->plotmin, WITH->plotmax);
+  xmid = (PLOTLIMIT[0].plotmax - PLOTLIMIT[0].plotmin) / 2 + dev->plotmin;
+  label_axis(lim->dplotype, 1L, dev->plotmin, dev->plotmax);
   setupcharlimits(&axischar);
-  if (WITH1->engineering && *WITH1->units != '\0') {   /*DAVE 11/10/87*/
+  if (lim->engineering && *lim->units != '\0') {   /*DAVE 11/10/87*/
     sprintf(STR3, "%s  (%s%s)",
-	    WITH1->title, findstr(STR2, WITH1->dpower), WITH1->units);
+	    lim->title, findstr(STR2, lim->dpower), lim->units);
 
-    plot_genstring(xmid, WITH->titlemin + axischar.height * 2, "uc", STR3);
-  } else if (WITH1->dplotype == pt_linear && WITH1->dpower != 0 &&
-	     !WITH1->integerlabel) {
-    sprintf(out, "%ld", WITH1->dpower);
+    plot_genstring(xmid, dev->titlemin + axischar.height * 2, "uc", STR3);
+  } else if (lim->dplotype == pt_linear && lim->dpower != 0 &&
+	     !lim->integerlabel) {
+    sprintf(out, "%ld", lim->dpower);
     len = strlen(out) + 1;
     out[len - 1] = '\0';
     sprintf(STR2, "%s  (%s %s)",
-	    WITH1->title, superscript(STR3, "10", out), WITH1->units);
+	    lim->title, superscript(STR3, "10", out), lim->units);
 /* p2c: mamplot.text, line 1718:
  * Note: Modification of string length may translate incorrectly [146] */
-    plot_genstring(xmid, WITH->titlemin + axischar.height * 2 +
+    plot_genstring(xmid, dev->titlemin + axischar.height * 2 +
 			 lowerfudge * (axischar.height * 3 / 2), "uc", STR2);
-  } else if (*WITH1->units != '\0') {
-    sprintf(STR3, "%s  (%s)", WITH1->title, WITH1->units);
+  } else if (*lim->units != '\0') {
+    sprintf(STR3, "%s  (%s)", lim->title, lim->units);
 
-    plot_genstring(xmid, WITH->titlemin + axischar.height * 2, "uc", STR3);
+    plot_genstring(xmid, dev->titlemin + axischar.height * 2, "uc", STR3);
   } else
-    plot_genstring(xmid, WITH->titlemin + axischar.height * 2, "uc",
-		   WITH1->title);
+    plot_genstring(xmid, dev->titlemin + axischar.height * 2, "uc",
+		   lim->title);
 
   out[255] = '\0';
 
   /*label the y-axis*/
   ymid = (PLOTLIMIT[1].plotmax - PLOTLIMIT[1].plotmin) / 2 + PLOTLIMIT[1].plotmin;
 
-  WITH1 = &DATALIMIT[1];
-  WITH = PLOTLIMIT;
-  label_axis(WITH1->dplotype, 2L, WITH->plotmin, WITH->plotmax);
+  lim = &DATALIMIT[1];
+  dev = PLOTLIMIT;
+  label_axis(lim->dplotype, 2L, dev->plotmin, dev->plotmax);
   setupcharlimits(&axischar);
   plot_charorient(90.0, false);
 
-  if (WITH1->engineering && *WITH1->units != '\0') {   /*DAVE 11/10/87*/
+  if (lim->engineering && *lim->units != '\0') {   /*DAVE 11/10/87*/
     sprintf(STR1, "%s  (%s%s)",
-	    WITH1->title, findstr(STR2, WITH1->dpower), WITH1->units);
+	    lim->title, findstr(STR2, lim->dpower), lim->units);
 
-    plot_centerstring(WITH->titlemin + axischar.height * 2, ymid, STR1);
-  } else if (WITH1->dplotype == pt_linear && WITH1->dpower != 0 &&
-	     !WITH1->integerlabel) {
-    sprintf(out, "%ld", WITH1->dpower);
+    plot_centerstring(dev->titlemin + axischar.height * 2, ymid, STR1);
+  } else if (lim->dplotype == pt_linear && lim->dpower != 0 &&
+	     !lim->integerlabel) {
+    sprintf(out, "%ld", lim->dpower);
     len = strlen(out) + 1;
     out[len - 1] = '\0';
     sprintf(STR2, "%s  (%s %s)",
-	    WITH1->title, superscript(STR1, "10", out), WITH1->units);
+	    lim->title, superscript(STR1, "10", out), lim->units);
 /* p2c: mamplot.text, line 1757:
  * Note: Modification of string length may translate incorrectly [146] */
-    plot_centerstring(WITH->titlemin + axischar.height * 2, ymid, STR2);
-  } else if (*WITH1->units != '\0') {
-    sprintf(STR1, "%s  (%s)", WITH1->title, WITH1->units);
+    plot_centerstring(dev->titlemin + axischar.height * 2, ymid, STR2);
+  } else if (*lim->units != '\0') {
+    sprintf(STR1, "%s  (%s)", lim->title, lim->units);
     /*The user specified string for units was blank and there is no exponent*/
-    plot_centerstring(WITH->titlemin + axischar.height * 2, ymid, STR1);
+    plot_centerstring(dev->titlemin + axischar.height * 2, ymid, STR1);
   } else
-    plot_centerstring(WITH->titlemin + axischar.height * 2, ymid,
-		      WITH1->title);
+    plot_centerstring(dev->titlemin + axischar.height * 2, ymid,
+		      lim->title);
 
   plot_charorient(0.0, false);
 
   if (num_axes != 3)
     return;
 
-  WITH1 = &DATALIMIT[2];
-  WITH = PLOTLIMIT;
+  lim = &DATALIMIT[2];
+  dev = PLOTLIMIT;
   if (wallpaper)
     printf("calling define axis with %s\n",
-	   plottype_NAMES[(long)WITH1->dplotype]);
-  label_axis(WITH1->dplotype, 3L, WITH->plotmax, WITH->plotmin);
+	   plottype_NAMES[(long)lim->dplotype]);
+  label_axis(lim->dplotype, 3L, dev->plotmax, dev->plotmin);
   setupcharlimits(&axischar);
   plot_charorient(90.0, false);
-  if (WITH1->dplotype == pt_linear && WITH1->dpower != 0 &&
-      !WITH1->integerlabel) {
-    sprintf(out, "%ld", WITH1->dpower);
+  if (lim->dplotype == pt_linear && lim->dpower != 0 &&
+      !lim->integerlabel) {
+    sprintf(out, "%ld", lim->dpower);
     len = strlen(out) + 1;
     out[len - 1] = '\0';
     sprintf(STR2, "%s (%s %s)",
-	    WITH1->title, superscript(STR3, "10", out), WITH1->units);
+	    lim->title, superscript(STR3, "10", out), lim->units);
 /* p2c: mamplot.text, line 1785:
  * Note: Modification of string length may translate incorrectly [146] */
-    plot_centerstring(WITH->titlemax - axischar.height, ymid, STR2);
-  } else if (*WITH1->units != '\0') {
-    sprintf(STR3, "%s (%s)", WITH1->title, WITH1->units);
-    plot_centerstring(WITH->titlemax - axischar.height, ymid, STR3);
+    plot_centerstring(dev->titlemax - axischar.height, ymid, STR2);
+  } else if (*lim->units != '\0') {
+    sprintf(STR3, "%s (%s)", lim->title, lim->units);
+    plot_centerstring(dev->titlemax - axischar.height, ymid, STR3);
   } else
-    plot_centerstring(WITH->titlemax - axischar.height, ymid, WITH1->title);
+    plot_centerstring(dev->titlemax - axischar.height, ymid, lim->title);
   plot_charorient(0.0, false);
 
 

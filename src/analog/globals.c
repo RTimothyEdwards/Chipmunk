@@ -185,9 +185,9 @@ boolean Erase;
   Anainstlist *A_Gate;
   Analog_32_action Act;
   long FORLIM;
-  log_grec *WITH;
+  log_grec *gate;
   long FORLIM1;
-  AnaInstpinrec *WITH1;
+  AnaInstpinrec *ipin;
 
   if (Erase)
     Act.action = Analog_act_clear;
@@ -197,19 +197,19 @@ boolean Erase;
   for (Pages = 0; Pages < FORLIM; Pages++) {
     Count = AnaLogglobals->gbase[Pages];
     while (Count != NULL) {
-      WITH = Count;
-      if (WITH->kind->simtype->simtype == 32) {
-	A_Kind = (AnaCell_rec *)WITH->kind->info;
-	FORLIM1 = WITH->kind->numpins;
+      gate = Count;
+      if (gate->kind->simtype->simtype == 32) {
+	A_Kind = (AnaCell_rec *)gate->kind->info;
+	FORLIM1 = gate->kind->numpins;
 	for (Index = 0; Index < FORLIM1; Index++) {
 	  if (A_Kind->plist_cell[Index].active &&
-	      WITH->pin[Index]->simtype->simtype == 32) {
+	      gate->pin[Index]->simtype->simtype == 32) {
 	    A_Gate = (Anainstlist *)Count->info;
-	    WITH1 = &A_Gate->Pininfo[Index];
+	    ipin = &A_Gate->Pininfo[Index];
 	    if (Erase)
-	      WITH1->Vreset = AnaNotyet;
+	      ipin->Vreset = AnaNotyet;
 	    else
-	      WITH1->Vreset = WITH1->Vmem;
+	      ipin->Vreset = ipin->Vmem;
 	  }
 	}
 	Act.inst = Count;
@@ -237,7 +237,7 @@ long purpose;
   AnaCell_rec *A_Kind;
   log_grec *GCount;
   long Pages, Numpages;
-  log_grec *WITH;
+  log_grec *gate;
 
   strcpy(Newmessage, Newmessage_);
   Numpages = AnaLogglobals->numpages;
@@ -245,14 +245,14 @@ long purpose;
   while (Pages <= Numpages) {
     GCount = AnaLogglobals->gbase[Pages - 1];
     while (GCount != NULL) {
-      WITH = GCount;
-      if (WITH->kind->simtype->simtype == 32) {
+      gate = GCount;
+      if (gate->kind->simtype->simtype == 32) {
 	Act.action = Analog_act_message;
 	Act.page = Pages;
 	Act.inst = GCount;
 	strcpy(Act.message, Newmessage);
 	Act.messagenum = purpose;
-	A_Kind = (AnaCell_rec *)WITH->kind->info;
+	A_Kind = (AnaCell_rec *)gate->kind->info;
 	(*A_Kind->proc_cell)(&Act);
       }
       GCount = GCount->next;
@@ -524,17 +524,17 @@ log_grec *inst;
 {
   Anainstlist *A_Gate;
   long Index, Numpins;
-  AnaInstpinrec *WITH1;
+  AnaInstpinrec *ipin;
 
   A_Gate = (Anainstlist *)inst->info;
   Numpins = inst->kind->numpins;
   A_Gate->Pininfo = (AnaInstpinrec *)Malloc(sizeof(AnaInstpinrec) * Numpins);
   for (Index = 0; Index < Numpins; Index++) {
-    WITH1 = &A_Gate->Pininfo[Index];
-    WITH1->Cap = AnaNodecap;
-    WITH1->Tau = 0.0;
-    WITH1->Vmem = AnaNotyet;
-    WITH1->Vreset = AnaNotyet;
+    ipin = &A_Gate->Pininfo[Index];
+    ipin->Cap = AnaNodecap;
+    ipin->Tau = 0.0;
+    ipin->Vmem = AnaNotyet;
+    ipin->Vreset = AnaNotyet;
   }
 }
 
@@ -545,18 +545,18 @@ log_grec *inst;
 {
   Anainstlist *A_Gate, *A_Oldgate;
   long Index, Numpins;
-  AnaInstpinrec *WITH1;
+  AnaInstpinrec *ipin;
 
   A_Gate = (Anainstlist *)inst->info;
   Numpins = inst->kind->numpins;
   A_Gate->Pininfo = (AnaInstpinrec *)Malloc(sizeof(AnaInstpinrec) * Numpins);
   A_Oldgate = (Anainstlist *)AnaLogglobals->actgate2->info;
   for (Index = 0; Index < Numpins; Index++) {
-    WITH1 = &A_Gate->Pininfo[Index];
-    WITH1->Cap = A_Oldgate->Pininfo[Index].Cap;
-    WITH1->Tau = A_Oldgate->Pininfo[Index].Tau;
-    WITH1->Vmem = A_Oldgate->Pininfo[Index].Vmem;
-    WITH1->Vreset = A_Oldgate->Pininfo[Index].Vreset;
+    ipin = &A_Gate->Pininfo[Index];
+    ipin->Cap = A_Oldgate->Pininfo[Index].Cap;
+    ipin->Tau = A_Oldgate->Pininfo[Index].Tau;
+    ipin->Vmem = A_Oldgate->Pininfo[Index].Vmem;
+    ipin->Vreset = A_Oldgate->Pininfo[Index].Vreset;
   }
 }
 
@@ -578,13 +578,13 @@ log_grec *inst;
 {
   Anainstlist *A_Gate;
   long Index, Numpins;
-  AnaInstpinrec *WITH1;
+  AnaInstpinrec *ipin;
 
   A_Gate = (Anainstlist *)inst->info;
   Numpins = inst->kind->numpins;
   for (Index = 0; Index < Numpins; Index++) {
-    WITH1 = &A_Gate->Pininfo[Index];
-    WITH1->Vmem = WITH1->Vreset;
+    ipin = &A_Gate->Pininfo[Index];
+    ipin->Vmem = ipin->Vreset;
   }
 }
 
@@ -595,16 +595,16 @@ log_grec *inst;
   Anainstlist *A_Gate;
   long Index, Numpins;
   AnaExt_rec *Extnodeptr;
-  AnaInstpinrec *WITH1;
+  AnaInstpinrec *ipin;
 
   Numpins = inst->kind->numpins;
   A_Gate = (Anainstlist *)inst->info;
   for (Index = 0; Index < Numpins; Index++) {
-    WITH1 = &A_Gate->Pininfo[Index];
-    if (WITH1->Vmem != AnaNotyet) {   /*If an initial value exists*/
+    ipin = &A_Gate->Pininfo[Index];
+    if (ipin->Vmem != AnaNotyet) {   /*If an initial value exists*/
       Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
       if (Extnodeptr->ltimestep == AnaNotyet)
-	Extnodeptr->ltimestep = WITH1->Vmem;
+	Extnodeptr->ltimestep = ipin->Vmem;
     }
   }
 }
@@ -616,21 +616,21 @@ log_grec *inst;
   Anainstlist *A_Gate;
   long Index, Numpins;
   AnaExt_rec *Extnodeptr;
-  AnaInstpinrec *WITH1;
+  AnaInstpinrec *ipin;
 
   Numpins = inst->kind->numpins;
   A_Gate = (Anainstlist *)inst->info;
   for (Index = 0; Index < Numpins; Index++) {
     Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
-    WITH1 = &A_Gate->Pininfo[Index];
-    if (WITH1->Vmem != AnaNotyet) {   /*If Vmem full, guess if neccessary*/
+    ipin = &A_Gate->Pininfo[Index];
+    if (ipin->Vmem != AnaNotyet) {   /*If Vmem full, guess if neccessary*/
       if (Extnodeptr->ltimestep == AnaNotyet)
-	Extnodeptr->ltimestep = WITH1->Vmem;
+	Extnodeptr->ltimestep = ipin->Vmem;
     } else {  /*If Vmem empty,fill it somehow*/
       if (Extnodeptr->ltimestep != AnaNotyet)
-	WITH1->Vmem = Extnodeptr->ltimestep;
+	ipin->Vmem = Extnodeptr->ltimestep;
       else {
-	WITH1->Vmem = 0.0;
+	ipin->Vmem = 0.0;
 	Extnodeptr->ltimestep = AnaSmall;
       }
     }
@@ -660,26 +660,26 @@ log_grec *inst;
   Anainstlist *A_Gate;
   long Index, Numpins;
   AnaExt_rec *Extnodeptr;
-  AnaInstpinrec *WITH1;
-  AnaMatRec *WITH3;
+  AnaInstpinrec *ipin;
+  AnaMatRec *mat;
 
   Numpins = inst->kind->numpins;
   A_Gate = (Anainstlist *)inst->info;
   for (Index = 0; Index < Numpins; Index++) {
     Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
 	/*Vmem,Last,Cap,Nodenum,SysCol*/
-    WITH1 = &A_Gate->Pininfo[Index];
+    ipin = &A_Gate->Pininfo[Index];
     if (Extnodeptr->nodenum != 0) {   /*For constant Vdd,Gnd only!!!*/
       if (AnaChangedDt)
-	WITH1->Tau = WITH1->Cap / AnaDt;
-      WITH3 = AnaSystem;
-      WITH3->Mat[Extnodeptr->nodenum]
-	[AnaSysCol] += WITH1->Tau * (WITH1->Vmem - Extnodeptr->last);
-      WITH3->Mat[Extnodeptr->nodenum][Extnodeptr->nodenum] += WITH1->Tau;
-      WITH3->MatNZ[Extnodeptr->nodenum][AnaSysCol] = true;
-      WITH3->MatNZ[Extnodeptr->nodenum][Extnodeptr->nodenum] = true;
+	ipin->Tau = ipin->Cap / AnaDt;
+      mat = AnaSystem;
+      mat->Mat[Extnodeptr->nodenum]
+	[AnaSysCol] += ipin->Tau * (ipin->Vmem - Extnodeptr->last);
+      mat->Mat[Extnodeptr->nodenum][Extnodeptr->nodenum] += ipin->Tau;
+      mat->MatNZ[Extnodeptr->nodenum][AnaSysCol] = true;
+      mat->MatNZ[Extnodeptr->nodenum][Extnodeptr->nodenum] = true;
     } else
-      WITH1->Tau = 0.0;
+      ipin->Tau = 0.0;
   }
 }
 
@@ -689,12 +689,12 @@ Analog_32_action *act;
 {
   Anainstlist *A_Gate;
   AnaExt_rec *Extnodeptr;
-  AnaInstpinrec *WITH1;
+  AnaInstpinrec *ipin;
 
   A_Gate = (Anainstlist *)act->inst->info;
   Extnodeptr = (AnaExt_rec *)act->inst->pin[act->pin - 1]->info;
-  WITH1 = &A_Gate->Pininfo[act->pin - 1];
-  act->Iin += WITH1->Tau * (Extnodeptr->now - WITH1->Vmem);
+  ipin = &A_Gate->Pininfo[act->pin - 1];
+  act->Iin += ipin->Tau * (Extnodeptr->now - ipin->Vmem);
 }
 
 
@@ -705,20 +705,20 @@ boolean first;
 {
   Anainstlist *A_Gate;
   long Index, Address, Numpins;
-  AnaInstpinrec *WITH1;
+  AnaInstpinrec *ipin;
 
   Numpins = inst->kind->numpins;
   A_Gate = (Anainstlist *)inst->info;
   for (Index = 0; Index < Numpins; Index++) {
-    WITH1 = &A_Gate->Pininfo[Index];
+    ipin = &A_Gate->Pininfo[Index];
     Address = base + Index * 3;
-    if (inst->attr[Address - 1].r != WITH1->Vmem) {
-      inst->attr[Address - 1].r = WITH1->Vmem;
+    if (inst->attr[Address - 1].r != ipin->Vmem) {
+      inst->attr[Address - 1].r = ipin->Vmem;
       inst->attr[Address - 1].changed = true;
     }
     if (first) {
-      inst->attr[Address].r = WITH1->Vreset;
-      inst->attr[Address + 1].r = WITH1->Cap;
+      inst->attr[Address].r = ipin->Vreset;
+      inst->attr[Address + 1].r = ipin->Cap;
       inst->attr[Address].changed = true;
       inst->attr[Address + 1].changed = true;
     }
@@ -738,15 +738,15 @@ log_grec *inst;
 {
   Anainstlist *A_Gate;
   long Index, Numpins;
-  AnaInstpinrec *WITH1;
+  AnaInstpinrec *ipin;
 
   Numpins = inst->kind->numpins;
   A_Gate = (Anainstlist *)inst->info;
   for (Index = 0; Index < Numpins; Index++) {
-    WITH1 = &A_Gate->Pininfo[Index];
-    fprintf(*AnaLogglobals->actfile, "% .5E\n", WITH1->Vmem);
-    fprintf(*AnaLogglobals->actfile, "% .5E\n", WITH1->Vreset);
-    fprintf(*AnaLogglobals->actfile, "% .5E\n", WITH1->Cap);
+    ipin = &A_Gate->Pininfo[Index];
+    fprintf(*AnaLogglobals->actfile, "% .5E\n", ipin->Vmem);
+    fprintf(*AnaLogglobals->actfile, "% .5E\n", ipin->Vreset);
+    fprintf(*AnaLogglobals->actfile, "% .5E\n", ipin->Cap);
   }
 }
 
@@ -757,17 +757,17 @@ log_grec *inst;
 {
   Anainstlist *A_Gate;
   long Index, Numpins;
-  AnaInstpinrec *WITH1;
+  AnaInstpinrec *ipin;
 
   Numpins = inst->kind->numpins;
   A_Gate = (Anainstlist *)inst->info;
   for (Index = 0; Index < Numpins; Index++) {
-    WITH1 = &A_Gate->Pininfo[Index];
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &WITH1->Vmem);
+    ipin = &A_Gate->Pininfo[Index];
+    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Vmem);
     getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &WITH1->Vreset);
+    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Vreset);
     getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &WITH1->Cap);
+    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Cap);
     getc(*AnaLogglobals->actfile);
   }
 }
@@ -784,7 +784,7 @@ boolean ResetVal;
   log_grec *Count;
   long Pages, Numpages;
   boolean Erased;
-  log_grec *WITH;
+  log_grec *gate;
   long FORLIM1;
 
   Numpages = AnaLogglobals->numpages;
@@ -792,15 +792,15 @@ boolean ResetVal;
   for (Pages = 0; Pages < Numpages; Pages++) {
     Count = AnaLogglobals->gbase[Pages];
     while (Count != NULL) {
-      WITH = Count;
-      if (WITH->kind->simtype->simtype == 32) {
-	A_Kind = (AnaCell_rec *)WITH->kind->info;
-	FORLIM1 = WITH->kind->numpins;
+      gate = Count;
+      if (gate->kind->simtype->simtype == 32) {
+	A_Kind = (AnaCell_rec *)gate->kind->info;
+	FORLIM1 = gate->kind->numpins;
 	for (Index = 0; Index < FORLIM1; Index++) {
-	  if (WITH->pin[Index]->simtype->simtype == 32 &&
+	  if (gate->pin[Index]->simtype->simtype == 32 &&
 	      A_Kind->plist_cell[Index].active) {
 	    A_Gate = (Anainstlist *)Count->info;
-	    if (WITH->pin[Index] == Setnode) {
+	    if (gate->pin[Index] == Setnode) {
 	      if (ResetVal)
 		A_Gate->Pininfo[Index].Vreset = Value;
 	      else
@@ -917,7 +917,7 @@ void AnaMatdump()
   char Newdata[256];
   char STR3[256];
   long FORLIM, FORLIM1;
-  AnaMatRec *WITH;
+  AnaMatRec *mat;
 
   if (!AnaLogglobals->traceflag)
     return;
@@ -930,14 +930,14 @@ void AnaMatdump()
     FORLIM1 = AnaSysCol;
     for (Col = 1; Col <= FORLIM1; Col++) {
       *Newdata = '\0';
-      WITH = AnaSystem;
-      if (WITH->Mat[Row][Col] >= 0) {
+      mat = AnaSystem;
+      if (mat->Mat[Row][Col] >= 0) {
 	sprintf(Newdata, "+% .*E ",
-		P_max((int)(AnaDebugsize - 1) - 7, 1), WITH->Mat[Row][Col]);
+		P_max((int)(AnaDebugsize - 1) - 7, 1), mat->Mat[Row][Col]);
 	Dump = strlen(Newdata) + 1;
       } else {
 	sprintf(Newdata, "% .*E ",
-		P_max((int)AnaDebugsize - 7, 1), WITH->Mat[Row][Col]);
+		P_max((int)AnaDebugsize - 7, 1), mat->Mat[Row][Col]);
 	Dump = strlen(Newdata) + 1;
       }
       Dataout(Newdata);
@@ -951,8 +951,8 @@ void AnaMatdump()
     FORLIM1 = AnaSysCol;
     for (Col = 1; Col <= FORLIM1; Col++) {
       *Newdata = '\0';
-      WITH = AnaSystem;
-      if (WITH->MatNZ[Row][Col]) {
+      mat = AnaSystem;
+      if (mat->MatNZ[Row][Col]) {
 	sprintf(Newdata, "F");
 	Dump = strlen(Newdata) + 1;
       } else {
@@ -976,7 +976,7 @@ long Rownum;
   boolean Found;
   long Dump;
   char Newdata[256];
-  AnaMatRec *WITH1;
+  AnaMatRec *mat;
 
   Ext_Count = AnaLogglobals->nbase;
   Found = false;
@@ -986,16 +986,16 @@ long Rownum;
       if (A_Node->nodenum == Rownum) {
 	Found = true;
 	*Newdata = '\0';
-	WITH1 = AnaSystem;
-	if (A_Node->last + WITH1->Mat[A_Node->nodenum][AnaSysCol] >= 0) {
+	mat = AnaSystem;
+	if (A_Node->last + mat->Mat[A_Node->nodenum][AnaSysCol] >= 0) {
 	  sprintf(Newdata, " +% .*E ",
 		  P_max((int)(AnaDebugsize - 1) - 7, 1),
-		  A_Node->last + WITH1->Mat[A_Node->nodenum][AnaSysCol]);
+		  A_Node->last + mat->Mat[A_Node->nodenum][AnaSysCol]);
 	  Dump = strlen(Newdata) + 1;
 	} else {
 	  sprintf(Newdata, " % .*E ",
 		  P_max((int)AnaDebugsize - 7, 1),
-		  A_Node->last + WITH1->Mat[A_Node->nodenum][AnaSysCol]);
+		  A_Node->last + mat->Mat[A_Node->nodenum][AnaSysCol]);
 	  Dump = strlen(Newdata) + 1;
 	}
 	Dataout(Newdata);
@@ -1008,16 +1008,16 @@ long Rownum;
     if (Int_Count->nodenum == Rownum) {
       Found = true;
       *Newdata = '\0';
-      WITH1 = AnaSystem;
-      if (Int_Count->last + WITH1->Mat[Int_Count->nodenum][AnaSysCol] >= 0) {
+      mat = AnaSystem;
+      if (Int_Count->last + mat->Mat[Int_Count->nodenum][AnaSysCol] >= 0) {
 	sprintf(Newdata, " +% .*E ",
 		P_max((int)(AnaDebugsize - 1) - 7, 1),
-		Int_Count->last + WITH1->Mat[Int_Count->nodenum][AnaSysCol]);
+		Int_Count->last + mat->Mat[Int_Count->nodenum][AnaSysCol]);
 	Dump = strlen(Newdata) + 1;
       } else {
 	sprintf(Newdata, " % .*E ",
 		P_max((int)AnaDebugsize - 7, 1),
-		Int_Count->last + WITH1->Mat[Int_Count->nodenum][AnaSysCol]);
+		Int_Count->last + mat->Mat[Int_Count->nodenum][AnaSysCol]);
 	Dump = strlen(Newdata) + 1;
       }
       Dataout(Newdata);
@@ -1032,7 +1032,7 @@ void AnaDiffdump()
   long Row, Col, Dump;
   char Newdata[256];
   long FORLIM, FORLIM1;
-  AnaMatRec *WITH;
+  AnaMatRec *mat;
 
   if (!AnaLogglobals->traceflag)
     return;
@@ -1042,14 +1042,14 @@ void AnaDiffdump()
     FORLIM1 = AnaSysCol;
     for (Col = 1; Col <= FORLIM1; Col++) {
       *Newdata = '\0';
-      WITH = AnaSystem;
-      if (WITH->Mat[Row][Col] >= 0) {
+      mat = AnaSystem;
+      if (mat->Mat[Row][Col] >= 0) {
 	sprintf(Newdata, "+% .*E ",
-		P_max((int)(AnaDebugsize - 1) - 7, 1), WITH->Mat[Row][Col]);
+		P_max((int)(AnaDebugsize - 1) - 7, 1), mat->Mat[Row][Col]);
 	Dump = strlen(Newdata) + 1;
       } else {
 	sprintf(Newdata, "% .*E ",
-		P_max((int)AnaDebugsize - 7, 1), WITH->Mat[Row][Col]);
+		P_max((int)AnaDebugsize - 7, 1), mat->Mat[Row][Col]);
 	Dump = strlen(Newdata) + 1;
       }
       Dataout(Newdata);
@@ -1063,8 +1063,8 @@ void AnaDiffdump()
     FORLIM1 = AnaSysCol;
     for (Col = 1; Col <= FORLIM1; Col++) {
       *Newdata = '\0';
-      WITH = AnaSystem;
-      if (WITH->MatNZ[Row][Col]) {
+      mat = AnaSystem;
+      if (mat->MatNZ[Row][Col]) {
 	sprintf(Newdata, "F");
 	Dump = strlen(Newdata) + 1;
       } else {

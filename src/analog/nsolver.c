@@ -88,19 +88,19 @@ long Col;
   long I, Gr_index;
   double Greatest, Temp;
   boolean BTemp;
-  AnaMatRec *WITH;
+  AnaMatRec *mat;
   long FORLIM;
 
-  WITH = AnaSystem;
+  mat = AnaSystem;
   Gr_index = Col;
-  if (WITH->MatNZ[Col][Col])
-    Greatest = fabs(WITH->Mat[Col][Col]);
+  if (mat->MatNZ[Col][Col])
+    Greatest = fabs(mat->Mat[Col][Col]);
   else
     Greatest = 0.0;
   FORLIM = AnaSysRow;
   for (I = Col + 1; I <= FORLIM; I++) {   /*Make Gr_Index Point to Pivot*/
-    if (WITH->MatNZ[I][Col]) {
-      Temp = fabs(WITH->Mat[I][Col]);
+    if (mat->MatNZ[I][Col]) {
+      Temp = fabs(mat->Mat[I][Col]);
       if (Temp > Greatest) {
 	Greatest = Temp;
 	Gr_index = I;
@@ -115,12 +115,12 @@ long Col;
     return;
   FORLIM = AnaSysCol;
   for (I = Col; I <= FORLIM; I++) {
-    Temp = WITH->Mat[Col][I];
-    BTemp = WITH->MatNZ[Col][I];
-    WITH->Mat[Col][I] = WITH->Mat[Gr_index][I];
-    WITH->MatNZ[Col][I] = WITH->MatNZ[Gr_index][I];
-    WITH->Mat[Gr_index][I] = Temp;
-    WITH->MatNZ[Gr_index][I] = BTemp;
+    Temp = mat->Mat[Col][I];
+    BTemp = mat->MatNZ[Col][I];
+    mat->Mat[Col][I] = mat->Mat[Gr_index][I];
+    mat->MatNZ[Col][I] = mat->MatNZ[Gr_index][I];
+    mat->Mat[Gr_index][I] = Temp;
+    mat->MatNZ[Gr_index][I] = BTemp;
   }
 }
 
@@ -133,10 +133,10 @@ void Solve()
   /********************************************************************************/
   long I, J, K;
   double Temp;
-  AnaMatRec *WITH;
+  AnaMatRec *mat;
   long FORLIM, FORLIM1;
 
-  WITH = AnaSystem;
+  mat = AnaSystem;
   if (AnaEpoch != AnaE_Solve || AnaQuit())
     return;
   if (AnaS_Section == AnaS_Start) {
@@ -162,15 +162,15 @@ void Solve()
       if (AnaS_Section == AnaS_Divide && !AnaQuit()) {
 	FORLIM = AnaSysRow;
 	for (I = J; I <= FORLIM; I++) {   /*Divide Throught to get one's*/
-	  if (WITH->MatNZ[I][J])   /*Worst case J=1 : sysrow^2 Mult*/
+	  if (mat->MatNZ[I][J])   /*Worst case J=1 : sysrow^2 Mult*/
 	  {  /*Best case j=Sysrow: 1 Mult*/
-	    Temp = WITH->Mat[I][J];
+	    Temp = mat->Mat[I][J];
 	    if (fabs(Temp) > AnaEqn_Epsilon) {
 	      Temp = 1 / Temp;
 	      FORLIM1 = AnaSysCol;
 	      for (K = J + 1; K <= FORLIM1; K++) {
-		if (WITH->MatNZ[I][K])
-		  WITH->Mat[I][K] *= Temp;
+		if (mat->MatNZ[I][K])
+		  mat->Mat[I][K] *= Temp;
 	      }
 	    }
 	  }
@@ -181,28 +181,28 @@ void Solve()
 	continue;
       FORLIM = AnaSysRow;
       for (I = J + 1; I <= FORLIM; I++) {
-	if (WITH->MatNZ[I][J] && fabs(WITH->Mat[I][J]) > AnaEqn_Epsilon) {
+	if (mat->MatNZ[I][J] && fabs(mat->Mat[I][J]) > AnaEqn_Epsilon) {
 	  FORLIM1 = AnaSysCol;
 	  for (K = J + 1; K <= FORLIM1; K++) {
-	    if (WITH->MatNZ[J][K])   /*Subtract*/
+	    if (mat->MatNZ[J][K])   /*Subtract*/
 	    {  /*Bestcase j=Sysrow:1*/
-	      if (WITH->MatNZ[I][K])   /*Worstcase J=1:sysrow^2*/
-		WITH->Mat[I][K] -= WITH->Mat[J][K];
+	      if (mat->MatNZ[I][K])   /*Worstcase J=1:sysrow^2*/
+		mat->Mat[I][K] -= mat->Mat[J][K];
 	      else {
-		WITH->Mat[I][K] = -WITH->Mat[J][K];
-		WITH->MatNZ[I][K] = true;
+		mat->Mat[I][K] = -mat->Mat[J][K];
+		mat->MatNZ[I][K] = true;
 	      }
 	    }
 	  }
 	}
       }
       if (AnaDebugset) {
-	WITH->Mat[J][J] = 1.0;
-	WITH->MatNZ[J][J] = true;
+	mat->Mat[J][J] = 1.0;
+	mat->MatNZ[J][J] = true;
 	FORLIM = AnaSysRow;
 	for (I = J + 1; I <= FORLIM; I++) {
-	  WITH->Mat[I][J] = 0.0;
-	  WITH->MatNZ[I][J] = false;
+	  mat->Mat[I][J] = 0.0;
+	  mat->MatNZ[I][J] = false;
 	}
       }
       J++;
@@ -216,15 +216,15 @@ void Solve()
   if (AnaS_Section != AnaS_Finish || AnaQuit())
     return;
   if (!AnaError) {
-    Temp = WITH->Mat[AnaSysRow][AnaSysRow];
+    Temp = mat->Mat[AnaSysRow][AnaSysRow];
     if (fabs(Temp) < AnaEqn_Epsilon)
       AnaError = true;
     else {
-      if (WITH->MatNZ[AnaSysRow][AnaSysCol])
-	WITH->Mat[AnaSysRow][AnaSysCol] /= Temp;
+      if (mat->MatNZ[AnaSysRow][AnaSysCol])
+	mat->Mat[AnaSysRow][AnaSysCol] /= Temp;
       if (AnaDebugset) {
-	WITH->Mat[AnaSysRow][AnaSysRow] = 1.0;
-	WITH->MatNZ[AnaSysRow][AnaSysRow] = true;
+	mat->Mat[AnaSysRow][AnaSysRow] = 1.0;
+	mat->MatNZ[AnaSysRow][AnaSysRow] = true;
       }
     }
   }
@@ -232,14 +232,14 @@ void Solve()
     for (I = AnaSysRow - 1; I >= 1; I--) {   /*Total of N^2/2 Multiplies*/
       FORLIM1 = AnaSysRow;
       for (J = I + 1; J <= FORLIM1; J++) {
-	if (WITH->MatNZ[J][AnaSysCol] && WITH->MatNZ[I][J]) {
-	  if (WITH->MatNZ[I][AnaSysCol])
-	    WITH->Mat[I]
-	      [AnaSysCol] -= WITH->Mat[J][AnaSysCol] * WITH->Mat[I][J];
+	if (mat->MatNZ[J][AnaSysCol] && mat->MatNZ[I][J]) {
+	  if (mat->MatNZ[I][AnaSysCol])
+	    mat->Mat[I]
+	      [AnaSysCol] -= mat->Mat[J][AnaSysCol] * mat->Mat[I][J];
 	  else {
-	    WITH->Mat[I]
-	      [AnaSysCol] = -WITH->Mat[J][AnaSysCol] * WITH->Mat[I][J];
-	    WITH->MatNZ[I][AnaSysCol] = true;
+	    mat->Mat[I]
+	      [AnaSysCol] = -mat->Mat[J][AnaSysCol] * mat->Mat[I][J];
+	    mat->MatNZ[I][AnaSysCol] = true;
 	  }
 	}
       }

@@ -215,15 +215,15 @@ char *gateinstof(Result, g)
 char *Result;
 log_grec *g;
 {
-  log_gattrrec *WITH;
+  log_gattrrec *gattr;
 
   if (isinstgate(g)) {
-    WITH = &g->attr[attrinstof - 1];
-    if (strlen(WITH->c) > 2 && *WITH->c == '"' &&
-	strends(WITH->c, "\""))
-      return (strpart(Result, WITH->c, 2, (int)(strlen(WITH->c) - 1L)));
+    gattr = &g->attr[attrinstof - 1];
+    if (strlen(gattr->c) > 2 && *gattr->c == '"' &&
+	strends(gattr->c, "\""))
+      return (strpart(Result, gattr->c, 2, (int)(strlen(gattr->c) - 1L)));
     else
-      return strcpy(Result, WITH->c);
+      return strcpy(Result, gattr->c);
   } else
     return strcpy(Result, g->kind->name);
 }
@@ -465,135 +465,135 @@ log_action *act;
   boolean drawflag;
   short drawx, drawy;
   na_strlist *sl1;
-  log_action *WITH;
-  log_gattrrec *WITH1;
+  log_action *act2;
+  log_gattrrec *gattr;
   char STR2[256];
-  log_grec *WITH2;
-  ginstinfo *WITH3;
+  log_grec *actgate;
+  ginstinfo *info;
   char STR3[256];
 
-  WITH = act;
-  switch (WITH->action) {
+  act2 = act;
+  switch (act2->action) {
 
   case act_newgate:
   case act_copygate:
     ii = (ginstinfo *)Malloc(sizeof(ginstinfo));
-    (*WITH->hook2->findattrnum)(WITH->actgate->kind, "inst-of", "CA",
+    (*act2->hook2->findattrnum)(act2->actgate->kind, "inst-of", "CA",
 				&ii->instattr);
-    (*WITH->hook2->findattrnum)(WITH->actgate->kind, "gate-name", "CA",
+    (*act2->hook2->findattrnum)(act2->actgate->kind, "gate-name", "CA",
 				&ii->nameattr);
-    (*WITH->hook2->findattrnum)(WITH->actgate->kind, "disp-inst-name", "B",
+    (*act2->hook2->findattrnum)(act2->actgate->kind, "disp-inst-name", "B",
 				&ii->dispattr);
     ii->wasdrawn = NULL;
     ii->oldgattrstamp = 0;
-    WITH->actgate->info = (void *)ii;
+    act2->actgate->info = (void *)ii;
     break;
 
   case act_disposegate:
-    ii = (ginstinfo *)WITH->actgate->info;
+    ii = (ginstinfo *)act2->actgate->info;
     strdispose(&ii->wasdrawn);
     Free(ii);
     break;
 
   case act_configchgate:
-    WITH1 = &WITH->actgate->attr[WITH->actx - 1];
-    ii = (ginstinfo *)WITH->actgate->info;
-    if (WITH->actx == ii->instattr) {
-      if (*WITH1->c != '\0' && *WITH1->c != '"' &&
-	  !strends(WITH1->c, "\"")) {
-	sprintf(STR2, "\"%s\"", WITH1->c);
-	(*WITH->hook2->setgattr)(WITH->actgate, (int)WITH->actx, STR2);
+    gattr = &act2->actgate->attr[act2->actx - 1];
+    ii = (ginstinfo *)act2->actgate->info;
+    if (act2->actx == ii->instattr) {
+      if (*gattr->c != '\0' && *gattr->c != '"' &&
+	  !strends(gattr->c, "\"")) {
+	sprintf(STR2, "\"%s\"", gattr->c);
+	(*act2->hook2->setgattr)(act2->actgate, (int)act2->actx, STR2);
       }
     }
     break;
 
   case act_pass:
-    if (WITH->actgate != NULL && WITH->actflag) {
-      ii = (ginstinfo *)WITH->actgate->info;
-      WITH2 = WITH->actgate;
-      WITH3 = ii;
-      if (WITH->gattrstamp != WITH3->oldgattrstamp) {
-	WITH3->oldgattrstamp = WITH->gattrstamp;
-	if (WITH3->nameattr > 0 &&
-	    *WITH2->attr[WITH3->nameattr - 1].c != '\0')
-	  strcpy(newname, WITH2->attr[WITH3->nameattr - 1].c);
-	else if (WITH3->instattr > 0 &&
-		 *WITH2->attr[WITH3->instattr - 1].c != '\0')
-	  strpart(newname, WITH2->attr[WITH3->instattr - 1].c, 2,
-		  (int)(strlen(WITH2->attr[WITH3->instattr - 1].c) - 1L));
+    if (act2->actgate != NULL && act2->actflag) {
+      ii = (ginstinfo *)act2->actgate->info;
+      actgate = act2->actgate;
+      info = ii;
+      if (act2->gattrstamp != info->oldgattrstamp) {
+	info->oldgattrstamp = act2->gattrstamp;
+	if (info->nameattr > 0 &&
+	    *actgate->attr[info->nameattr - 1].c != '\0')
+	  strcpy(newname, actgate->attr[info->nameattr - 1].c);
+	else if (info->instattr > 0 &&
+		 *actgate->attr[info->instattr - 1].c != '\0')
+	  strpart(newname, actgate->attr[info->instattr - 1].c, 2,
+		  (int)(strlen(actgate->attr[info->instattr - 1].c) - 1L));
 	else
 	  *newname = '\0';
 	if (*newname != '\0') {
-	  if (WITH3->dispattr == 0 || WITH2->attr[WITH3->dispattr - 1].blnk) {
-	    if (WITH2->rot & 1) {
+	  if (info->dispattr == 0 || actgate->attr[info->dispattr - 1].blnk) {
+	    if (actgate->rot & 1) {
 	      if (m_strwidth(NULL, newname) >
-		  WITH2->kind->y2 - WITH2->kind->y1 - 3)
+		  actgate->kind->y2 - actgate->kind->y1 - 3)
 		*newname = '\0';
 	    } else {
 	      if (m_strwidth(NULL, newname) >
-		  WITH2->kind->x2 - WITH2->kind->x1 - 3)
+		  actgate->kind->x2 - actgate->kind->x1 - 3)
 		*newname = '\0';
 	    }
-	  } else if (!WITH2->attr[WITH3->dispattr - 1].b)
+	  } else if (!actgate->attr[info->dispattr - 1].b)
 	    *newname = '\0';
 	}
 	if (*newname == '\0')
-	  drawflag = (WITH3->wasdrawn != NULL);
+	  drawflag = (info->wasdrawn != NULL);
 	else
-	  drawflag = (WITH3->wasdrawn == NULL ||
-		      strcmp(WITH3->wasdrawn, newname));
-	if (drawflag && WITH3->wasdrawn != NULL) {
+	  drawflag = (info->wasdrawn == NULL ||
+		      strcmp(info->wasdrawn, newname));
+	if (drawflag && info->wasdrawn != NULL) {
 	  drawx = 0;
 	  drawy = 0;
-	  (*WITH->hook.xform)(WITH->actgate, &drawx, &drawy);
-	  (*WITH->hook.hidecursor)();
-	  m_color((long)WITH->color.backgr);
-	  m_centerstr((long)drawx, drawy - 4L, NULL, WITH3->wasdrawn);
-	  (*WITH->hook.unhidecursor)();
+	  (*act2->hook.xform)(act2->actgate, &drawx, &drawy);
+	  (*act2->hook.hidecursor)();
+	  m_color((long)act2->color.backgr);
+	  m_centerstr((long)drawx, drawy - 4L, NULL, info->wasdrawn);
+	  (*act2->hook.unhidecursor)();
 	}
 	if (drawflag) {
 	  if (*newname == '\0')
-	    strdispose(&WITH3->wasdrawn);
+	    strdispose(&info->wasdrawn);
 	  else
-	    strchange(&WITH3->wasdrawn, newname);
+	    strchange(&info->wasdrawn, newname);
 	}
       } else
 	drawflag = false;
-      if ((drawflag || WITH->refrflag) && WITH3->wasdrawn != NULL) {
+      if ((drawflag || act2->refrflag) && info->wasdrawn != NULL) {
 	drawx = 0;
 	drawy = 0;
-	(*WITH->hook.xform)(WITH->actgate, &drawx, &drawy);
-	(*WITH->hook.hidecursor)();
-	m_color((long)WITH->color.labeltext);
-	m_centerstr((long)drawx, drawy - 4L, NULL, WITH3->wasdrawn);
-	(*WITH->hook.unhidecursor)();
+	(*act2->hook.xform)(act2->actgate, &drawx, &drawy);
+	(*act2->hook.hidecursor)();
+	m_color((long)act2->color.labeltext);
+	m_centerstr((long)drawx, drawy - 4L, NULL, info->wasdrawn);
+	(*act2->hook.unhidecursor)();
       }
     }
     break;
 
   case act_erasegate:
-    ii = (ginstinfo *)WITH->actgate->info;
+    ii = (ginstinfo *)act2->actgate->info;
     if (ii->wasdrawn != NULL) {
       drawx = 0;
       drawy = 0;
-      (*WITH->hook.xform)(WITH->actgate, &drawx, &drawy);
-      (*WITH->hook.hidecursor)();
-      m_color((long)WITH->color.backgr);
+      (*act2->hook.xform)(act2->actgate, &drawx, &drawy);
+      (*act2->hook.hidecursor)();
+      m_color((long)act2->color.backgr);
       m_centerstr((long)drawx, drawy - 4L, NULL, ii->wasdrawn);
-      (*WITH->hook.unhidecursor)();
+      (*act2->hook.unhidecursor)();
     }
     break;
 
   case act_gengate:
-    if (!strcmp(WITH->genfunc, "PLOT") && WITH->actgate != NULL) {
-      ii = (ginstinfo *)WITH->actgate->info;
+    if (!strcmp(act2->genfunc, "PLOT") && act2->actgate != NULL) {
+      ii = (ginstinfo *)act2->actgate->info;
       if (ii->wasdrawn != NULL) {
-	sl1 = strlist_append(&WITH->actstrlist, "color gate");
+	sl1 = strlist_append(&act2->actstrlist, "color gate");
 	drawx = 0;
 	drawy = 0;
-	(*WITH->hook2->plainxform)(WITH->actgate, &drawx, &drawy);
+	(*act2->hook2->plainxform)(act2->actgate, &drawx, &drawy);
 	sprintf(STR3, "text %d %d 60 CC \"%s\"", drawx, drawy, ii->wasdrawn);
-	sl1 = strlist_append(&WITH->actstrlist, STR3);
+	sl1 = strlist_append(&act2->actstrlist, STR3);
       }
     }
     break;

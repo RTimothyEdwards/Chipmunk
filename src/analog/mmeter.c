@@ -155,57 +155,57 @@ Analog_32_action *act;
   ICMmeter *ICptr;
   Imeterrec *Intptr;
   Anainstlist *A_Gate;
-  log_grec *WITH;
-  Imeterrec *WITH1;
-  ICMmeter *WITH2;
+  log_grec *inst;
+  Imeterrec *meter;
+  ICMmeter *ic;
   char Newout[256];
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICMmeter *)Cellptr->Ainfo;
   A_Gate = (Anainstlist *)act->inst->info;
   Intptr = (Imeterrec *)A_Gate->InstVar;
-  WITH = act->inst;
-  WITH1 = Intptr;
-  WITH2 = ICptr;
-  WITH1->OldValid = WITH1->Valid;
-  WITH1->Valid = false;
-  A_Node = (AnaExt_rec *)WITH->pin[0]->info;
+  inst = act->inst;
+  meter = Intptr;
+  ic = ICptr;
+  meter->OldValid = meter->Valid;
+  meter->Valid = false;
+  A_Node = (AnaExt_rec *)inst->pin[0]->info;
   if (A_Node->refcnt == 0) {
-    WITH1->NewValue = 0.0;
-    if (WITH->attr[N_Function - 1].nv == Vdisplay)
-      strcpy(WITH1->NewOutStr, WITH2->InitVsymbol);
+    meter->NewValue = 0.0;
+    if (inst->attr[N_Function - 1].nv == Vdisplay)
+      strcpy(meter->NewOutStr, ic->InitVsymbol);
     else
-      strcpy(WITH1->NewOutStr, WITH2->InitIsymbol);
-    WITH1->NewBlank = true;
+      strcpy(meter->NewOutStr, ic->InitIsymbol);
+    meter->NewBlank = true;
     return;
   }
-  if (WITH->attr[N_Function - 1].nv == Vdisplay) {
-    WITH1->NewValue = A_Node->now;
-    if (fabs(WITH1->NewValue) < AnaVardone_Epsilon)
+  if (inst->attr[N_Function - 1].nv == Vdisplay) {
+    meter->NewValue = A_Node->now;
+    if (fabs(meter->NewValue) < AnaVardone_Epsilon)
       (*AnaLogglobals->hook.realunit)(0.0,
-	(int)WITH->attr[N_Prec - 1].i1, "V", Newout);
+	(int)inst->attr[N_Prec - 1].i1, "V", Newout);
     else
-      (*AnaLogglobals->hook.realunit)(WITH1->NewValue,
-	(int)WITH->attr[N_Prec - 1].i1, "V", Newout);
-    strcpy(WITH1->NewOutStr, Newout);
-    WITH1->NewBlank = false;
+      (*AnaLogglobals->hook.realunit)(meter->NewValue,
+	(int)inst->attr[N_Prec - 1].i1, "V", Newout);
+    strcpy(meter->NewOutStr, Newout);
+    meter->NewBlank = false;
     return;
   }
-  WITH1->NewValue = Itot(act);
+  meter->NewValue = Itot(act);
   if (act->ok) {
-    WITH1->NewBlank = false;
-    if (fabs(WITH1->NewValue) < 1e-15)
+    meter->NewBlank = false;
+    if (fabs(meter->NewValue) < 1e-15)
       (*AnaLogglobals->hook.realunit)(0.0,
-	(int)WITH->attr[N_Prec - 1].i1, "A", Newout);
+	(int)inst->attr[N_Prec - 1].i1, "A", Newout);
     else
-      (*AnaLogglobals->hook.realunit)(WITH1->NewValue,
-	(int)WITH->attr[N_Prec - 1].i1, "A", Newout);
-    strcpy(WITH1->NewOutStr, Newout);
+      (*AnaLogglobals->hook.realunit)(meter->NewValue,
+	(int)inst->attr[N_Prec - 1].i1, "A", Newout);
+    strcpy(meter->NewOutStr, Newout);
     return;
   }
-  WITH1->NewBlank = true;
-  strcpy(WITH1->NewOutStr, WITH2->InitIsymbol);
-  WITH1->NewValue = 0.0;
+  meter->NewBlank = true;
+  strcpy(meter->NewOutStr, ic->InitIsymbol);
+  meter->NewValue = 0.0;
 }  /*PreUpdate_Mmeter*/
 
 /*******************************************************************************/
@@ -217,26 +217,26 @@ Analog_32_action *act;
 {
   Imeterrec *Intptr;
   Anainstlist *A_Gate;
-  log_grec *WITH;
-  log_gattrrec *WITH2;
+  log_grec *inst;
+  log_gattrrec *gattr;
 
   A_Gate = (Anainstlist *)act->inst->info;
   Intptr = (Imeterrec *)A_Gate->InstVar;
-  WITH = act->inst;
+  inst = act->inst;
   Intptr->Valid = true;
-  WITH2 = &WITH->attr[N_Present - 1];
-  WITH2->changed = true;
+  gattr = &inst->attr[N_Present - 1];
+  gattr->changed = true;
   if (Intptr->NewBlank)
-    WITH2->blnk = true;
+    gattr->blnk = true;
   else {
-    WITH2->r = Intptr->NewValue;
-    WITH2->blnk = false;
+    gattr->r = Intptr->NewValue;
+    gattr->blnk = false;
   }
-  WITH2 = &WITH->attr[N_Format - 1];
+  gattr = &inst->attr[N_Format - 1];
   if (!Intptr->OldValid)
-    strcpy(Intptr->OldOutStr, WITH2->c);
-  strcpy(WITH2->c, Intptr->NewOutStr);
-  WITH2->changed = true;
+    strcpy(Intptr->OldOutStr, gattr->c);
+  strcpy(gattr->c, Intptr->NewOutStr);
+  gattr->changed = true;
 }  /*Update_Mmeter*/
 
 /*******************************************************************************/
@@ -250,33 +250,33 @@ Analog_32_action *act;
   boolean Left;
   Imeterrec *Intptr;
   Anainstlist *A_Gate;
-  log_grec *WITH;
-  Imeterrec *WITH1;
+  log_grec *inst;
+  Imeterrec *meter;
 
   A_Gate = (Anainstlist *)act->inst->info;
   Intptr = (Imeterrec *)A_Gate->InstVar;
-  WITH = act->inst;
-  WITH1 = Intptr;
-  WITH1->Valid = false;
-  if (!strcmp(WITH1->OldOutStr, WITH1->NewOutStr) ||
+  inst = act->inst;
+  meter = Intptr;
+  meter->Valid = false;
+  if (!strcmp(meter->OldOutStr, meter->NewOutStr) ||
       act->page != AnaLogglobals->showpage)
     return;
   (*AnaLogglobals->hook.hidecursor)();
-  Mmeter_Locate((long)WITH->rot, &tx, &ty, &Left);
+  Mmeter_Locate((long)inst->rot, &tx, &ty, &Left);
   (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
   m_color((long)AnaLogglobals->color.backgr);
   if (Left)
-    m_drawstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
+    m_drawstr((long)tx, (long)ty, NULL, meter->OldOutStr);
   else
-    m_rightstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
-  if (WITH->attr[N_Function - 1].nv == Vdisplay)
+    m_rightstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+  if (inst->attr[N_Function - 1].nv == Vdisplay)
     m_color((long)AnaColormap.C_Vmeter);
   else
     m_color((long)AnaColormap.C_Imeter);
   if (Left)
-    m_drawstr((long)tx, (long)ty, NULL, WITH1->NewOutStr);
+    m_drawstr((long)tx, (long)ty, NULL, meter->NewOutStr);
   else
-    m_rightstr((long)tx, (long)ty, NULL, WITH1->NewOutStr);
+    m_rightstr((long)tx, (long)ty, NULL, meter->NewOutStr);
   (*AnaLogglobals->hook.unhidecursor)();
 }  /*Update_Mmeter*/
 
@@ -291,15 +291,15 @@ Analog_32_action *act;
   Inoderec *Count, *Newnode;
   log_grec *Gcount;
   long Index;
-  log_grec *WITH;
+  log_grec *gate;
   long FORLIM;
 
   if (act->inst->attr[N_Function - 1].nv != 1)   /*If a current meter*/
     return;
-  WITH = act->inst;
-  Mx = WITH->pinpos[0].x;
-  My = WITH->pinpos[0].y;
-  A_Gate = (Anainstlist *)WITH->info;
+  gate = act->inst;
+  Mx = gate->pinpos[0].x;
+  My = gate->pinpos[0].y;
+  A_Gate = (Anainstlist *)gate->info;
   Intptr = (Imeterrec *)A_Gate->InstVar;
   Count = Intptr->Ilist;
   while (Count != NULL) {   /*Dispose any previous list*/
@@ -310,11 +310,11 @@ Analog_32_action *act;
   Intptr->Ilist = NULL;
   Gcount = AnaLogglobals->gbase[act->page - 1];
   while (Gcount != NULL) {   /*Make new list*/
-    WITH = Gcount;
-    if (WITH->kind->simtype->simtype == 32 && Gcount != act->inst) {
-      FORLIM = WITH->kind->numpins;
+    gate = Gcount;
+    if (gate->kind->simtype->simtype == 32 && Gcount != act->inst) {
+      FORLIM = gate->kind->numpins;
       for (Index = 1; Index <= FORLIM; Index++) {
-	if (WITH->pinpos[Index - 1].x == Mx && WITH->pinpos[Index - 1].y == My) {
+	if (gate->pinpos[Index - 1].x == Mx && gate->pinpos[Index - 1].y == My) {
 	  Newnode = (Inoderec *)Malloc(sizeof(Inoderec));
 	  Newnode->Igate = Gcount;
 	  Newnode->Ipin = Index;
@@ -338,34 +338,34 @@ Analog_32_action *act;
   boolean Left;
   Imeterrec *Intptr;
   Anainstlist *A_Gate;
-  log_grec *WITH;
-  Imeterrec *WITH1;
+  log_grec *inst;
+  Imeterrec *meter;
 
   A_Gate = (Anainstlist *)act->inst->info;
   Intptr = (Imeterrec *)A_Gate->InstVar;
-  WITH = act->inst;
-  WITH1 = Intptr;
+  inst = act->inst;
+  meter = Intptr;
   (*AnaLogglobals->hook.hidecursor)();
-  Mmeter_Locate((long)WITH->rot, &tx, &ty, &Left);
+  Mmeter_Locate((long)inst->rot, &tx, &ty, &Left);
   (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-  if (WITH1->Valid) {
-    WITH1->Valid = false;
-    if (strcmp(WITH1->OldOutStr, WITH->attr[N_Format - 1].c)) {
+  if (meter->Valid) {
+    meter->Valid = false;
+    if (strcmp(meter->OldOutStr, inst->attr[N_Format - 1].c)) {
       m_color((long)AnaLogglobals->color.backgr);
       if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
+	m_drawstr((long)tx, (long)ty, NULL, meter->OldOutStr);
       else
-	m_rightstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
+	m_rightstr((long)tx, (long)ty, NULL, meter->OldOutStr);
     }
   }
-  if (WITH->attr[N_Function - 1].nv == Vdisplay)
+  if (inst->attr[N_Function - 1].nv == Vdisplay)
     m_color((long)AnaColormap.C_Vmeter);
   else
     m_color((long)AnaColormap.C_Imeter);
   if (Left)
-    m_drawstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
+    m_drawstr((long)tx, (long)ty, NULL, inst->attr[N_Format - 1].c);
   else
-    m_rightstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
+    m_rightstr((long)tx, (long)ty, NULL, inst->attr[N_Format - 1].c);
   (*AnaLogglobals->hook.unhidecursor)();
 }  /*Refresh_Mmeter*/
 
@@ -376,9 +376,9 @@ Analog_32_action *act;
 static void Iin_Mmeter(act)
 Analog_32_action *act;
 {
-  log_grec *WITH;
+  log_grec *inst;
 
-  WITH = act->inst;
+  inst = act->inst;
 }
 
 /*******************************************************************************/
@@ -392,28 +392,28 @@ Analog_32_action *act;
   boolean Left;
   Imeterrec *Intptr;
   Anainstlist *A_Gate;
-  log_grec *WITH;
-  Imeterrec *WITH1;
+  log_grec *inst;
+  Imeterrec *meter;
 
   A_Gate = (Anainstlist *)act->inst->info;
   Intptr = (Imeterrec *)A_Gate->InstVar;
-  WITH = act->inst;
-  WITH1 = Intptr;
+  inst = act->inst;
+  meter = Intptr;
   (*AnaLogglobals->hook.hidecursor)();
-  Mmeter_Locate((long)WITH->rot, &tx, &ty, &Left);
+  Mmeter_Locate((long)inst->rot, &tx, &ty, &Left);
   (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
   m_color((long)AnaLogglobals->color.backgr);
-  if (WITH1->Valid) {
-    WITH1->Valid = false;
+  if (meter->Valid) {
+    meter->Valid = false;
     if (Left)
-      m_drawstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
+      m_drawstr((long)tx, (long)ty, NULL, meter->OldOutStr);
     else
-      m_rightstr((long)tx, (long)ty, NULL, WITH1->OldOutStr);
+      m_rightstr((long)tx, (long)ty, NULL, meter->OldOutStr);
   } else {
     if (Left)
-      m_drawstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
+      m_drawstr((long)tx, (long)ty, NULL, inst->attr[N_Format - 1].c);
     else
-      m_rightstr((long)tx, (long)ty, NULL, WITH->attr[N_Format - 1].c);
+      m_rightstr((long)tx, (long)ty, NULL, inst->attr[N_Format - 1].c);
   }
   (*AnaLogglobals->hook.unhidecursor)();
 }  /*Erase_Mmeter*/
@@ -425,12 +425,12 @@ ICMmeter *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICMmeter *WITH;
+  ICMmeter *ic;
   char STR1[256];
   char STR2[256];
   char *STR3;
 
-  WITH = NewIC;
+  ic = NewIC;
   do {
     AnaGetcommand("MMETER", Arg, &Found);
     if (Found) {
@@ -442,7 +442,7 @@ ICMmeter *NewIC;
 	/* Strread(Arg,1,Dummy,KeyWord); */
 	if (strlen(Keyword) > 32)
 	  Keyword[32] = '\0';
-	strcpy(WITH->InitVsymbol, Keyword);
+	strcpy(ic->InitVsymbol, Keyword);
 	strcpy(Keyword, " ");
       }
       if (!strcmp(Keyword, "INULL")) {
@@ -452,15 +452,15 @@ ICMmeter *NewIC;
 	/* Strread(Arg,1,Dummy,KeyWord); */
 	if (strlen(Keyword) > 32)
 	  Keyword[32] = '\0';
-	strcpy(WITH->InitIsymbol, Keyword);
+	strcpy(ic->InitIsymbol, Keyword);
 	strcpy(Keyword, " ");
       }
       if (!strcmp(Keyword, "PREC")) {
 	TRY(try1);
-	  WITH->Initprec = strtol(Arg, &STR3, 10);
+	  ic->Initprec = strtol(Arg, &STR3, 10);
 	  Dummy = STR3 - Arg + 1;
 	RECOVER(try1);
-	  WITH->Initprec = 3;
+	  ic->Initprec = 3;
 	ENDTRY(try1);
       }
     }
@@ -509,58 +509,58 @@ Analog_32_action *act;
   ICMmeter *ICptr;
   Imeterrec *Intptr;
   Anainstlist *A_Gate;
-  Analog_32_action *WITH;
-  ICMmeter *WITH1;
-  log_grec *WITH2;
-  log_gattrrec *WITH3;
+  Analog_32_action *act2;
+  ICMmeter *ic;
+  log_grec *gate;
+  log_gattrrec *gattr;
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICMmeter *)Cellptr->Ainfo;
   A_Gate = (Anainstlist *)act->inst->info;
   Intptr = (Imeterrec *)A_Gate->InstVar;
-  WITH = act;
-  WITH1 = ICptr;
-  Attrnum = WITH->pin;
+  act2 = act;
+  ic = ICptr;
+  Attrnum = act2->pin;
   if ((unsigned long)Attrnum < 32 && ((1L << Attrnum) & 0x6) != 0) {
-    WITH->ok = false;
+    act2->ok = false;
     return;
   }
   if (Attrnum == 3) {
-    WITH->ok = AnaDisplayrange(WITH->inst, Attrnum);
-    if (!WITH->ok || WITH->inst->attr[N_Present - 1].blnk)
+    act2->ok = AnaDisplayrange(act2->inst, Attrnum);
+    if (!act2->ok || act2->inst->attr[N_Present - 1].blnk)
       return;
-    WITH2 = WITH->inst;
-    Lastval = WITH2->attr[N_Present - 1].r;
-    if (WITH2->attr[N_Function - 1].nv == 0) {
+    gate = act2->inst;
+    Lastval = gate->attr[N_Present - 1].r;
+    if (gate->attr[N_Function - 1].nv == 0) {
       if (fabs(Lastval) < AnaVardone_Epsilon)
 	{ Lastval = 0.0; }
       (*AnaLogglobals->hook.realunit)(Lastval,
-      (int)WITH2->attr[N_Prec - 1].i1, "V", Newout);
+      (int)gate->attr[N_Prec - 1].i1, "V", Newout);
     } else {
       if (fabs(Lastval) < 1e-15)
 	{ Lastval = 0.0; }
       (*AnaLogglobals->hook.realunit)(Lastval,
-      (int)WITH2->attr[N_Prec - 1].i1, "A", Newout);
+      (int)gate->attr[N_Prec - 1].i1, "A", Newout);
     }
     if (Intptr->Valid) {
       Intptr->Valid = false;
       strcpy(Oldout, Intptr->OldOutStr);
     } else
-      strcpy(Oldout, WITH2->attr[N_Format - 1].c);
-    WITH3 = &WITH2->attr[N_Format - 1];
-    strcpy(WITH3->c, Newout);
-    WITH3->changed = true;
-    if (!AnaGate_On_Display(WITH->inst))
+      strcpy(Oldout, gate->attr[N_Format - 1].c);
+    gattr = &gate->attr[N_Format - 1];
+    strcpy(gattr->c, Newout);
+    gattr->changed = true;
+    if (!AnaGate_On_Display(act2->inst))
       return;
     (*AnaLogglobals->hook.hidecursor)();
-    Mmeter_Locate((long)WITH2->rot, &tx, &ty, &Left);
-    (*AnaLogglobals->hook.xform)(WITH->inst, &tx, &ty);
+    Mmeter_Locate((long)gate->rot, &tx, &ty, &Left);
+    (*AnaLogglobals->hook.xform)(act2->inst, &tx, &ty);
     m_color((long)AnaLogglobals->color.backgr);
     if (Left)
       m_drawstr((long)tx, (long)ty, NULL, Oldout);
     else
       m_rightstr((long)tx, (long)ty, NULL, Oldout);
-    if (WITH2->attr[N_Function - 1].nv == Vdisplay)
+    if (gate->attr[N_Function - 1].nv == Vdisplay)
       m_color((long)AnaColormap.C_Vmeter);
     else
       m_color((long)AnaColormap.C_Imeter);
@@ -573,36 +573,36 @@ Analog_32_action *act;
   }
   if (Attrnum != 4)
     return;
-  WITH2 = WITH->inst;
+  gate = act2->inst;
   if (Intptr->Valid) {
     Intptr->Valid = false;
     strcpy(Oldout, Intptr->OldOutStr);
   } else
-    strcpy(Oldout, WITH2->attr[N_Format - 1].c);
-  WITH3 = &WITH2->attr[N_Format - 1];
-  strcpy(WITH3->c, WITH1->InitVsymbol);
-  WITH3->changed = true;
-  WITH3 = &WITH2->attr[N_Present - 1];
-  WITH3->blnk = true;
-  WITH3->changed = true;
-  if (!AnaGate_On_Display(WITH->inst))
+    strcpy(Oldout, gate->attr[N_Format - 1].c);
+  gattr = &gate->attr[N_Format - 1];
+  strcpy(gattr->c, ic->InitVsymbol);
+  gattr->changed = true;
+  gattr = &gate->attr[N_Present - 1];
+  gattr->blnk = true;
+  gattr->changed = true;
+  if (!AnaGate_On_Display(act2->inst))
     return;
   (*AnaLogglobals->hook.hidecursor)();
-  Mmeter_Locate((long)WITH2->rot, &tx, &ty, &Left);
-  (*AnaLogglobals->hook.xform)(WITH->inst, &tx, &ty);
+  Mmeter_Locate((long)gate->rot, &tx, &ty, &Left);
+  (*AnaLogglobals->hook.xform)(act2->inst, &tx, &ty);
   m_color((long)AnaLogglobals->color.backgr);
   if (Left)
     m_drawstr((long)tx, (long)ty, NULL, Oldout);
   else
     m_rightstr((long)tx, (long)ty, NULL, Oldout);
-  if (WITH2->attr[N_Function - 1].nv == Vdisplay)
+  if (gate->attr[N_Function - 1].nv == Vdisplay)
     m_color((long)AnaColormap.C_Vmeter);
   else
     m_color((long)AnaColormap.C_Imeter);
   if (Left)
-    m_drawstr((long)tx, (long)ty, NULL, WITH2->attr[N_Format - 1].c);
+    m_drawstr((long)tx, (long)ty, NULL, gate->attr[N_Format - 1].c);
   else
-    m_rightstr((long)tx, (long)ty, NULL, WITH2->attr[N_Format - 1].c);
+    m_rightstr((long)tx, (long)ty, NULL, gate->attr[N_Format - 1].c);
   (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -620,14 +620,14 @@ Analog_32_action *act;
   ICMmeter *ICptr;
   Imeterrec *Intptr;
   Anainstlist *A_Gate;
-  log_grec *WITH;
-  ICMmeter *WITH1;
-  log_gattrrec *WITH2;
+  log_grec *inst;
+  ICMmeter *ic;
+  log_gattrrec *gattr;
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICMmeter *)Cellptr->Ainfo;
-  WITH = act->inst;
-  WITH1 = ICptr;
+  inst = act->inst;
+  ic = ICptr;
   if (act->page == AnaLogglobals->showpage) {
     A_Gate = (Anainstlist *)act->inst->info;
     Intptr = (Imeterrec *)A_Gate->InstVar;
@@ -635,9 +635,9 @@ Analog_32_action *act;
       Intptr->Valid = false;
       strcpy(Oldout, Intptr->OldOutStr);
     } else
-      strcpy(Oldout, WITH->attr[N_Format - 1].c);
+      strcpy(Oldout, inst->attr[N_Format - 1].c);
     (*AnaLogglobals->hook.hidecursor)();
-    Mmeter_Locate((long)WITH->rot, &tx, &ty, &Left);
+    Mmeter_Locate((long)inst->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
     m_color((long)AnaLogglobals->color.backgr);
     if (Left)
@@ -645,16 +645,16 @@ Analog_32_action *act;
     else
       m_rightstr((long)tx, (long)ty, NULL, Oldout);
   }
-  WITH2 = &WITH->attr[N_Format - 1];
-  strcpy(WITH2->c, WITH1->InitVsymbol);
-  WITH2->changed = true;
-  WITH2 = &WITH->attr[N_Present - 1];
-  WITH2->blnk = true;
-  WITH2->changed = true;
+  gattr = &inst->attr[N_Format - 1];
+  strcpy(gattr->c, ic->InitVsymbol);
+  gattr->changed = true;
+  gattr = &inst->attr[N_Present - 1];
+  gattr->blnk = true;
+  gattr->changed = true;
   if (act->page != AnaLogglobals->showpage)
     return;
-  strcpy(Oldout, WITH->attr[N_Format - 1].c);
-  if (WITH->attr[N_Function - 1].nv == Vdisplay)
+  strcpy(Oldout, inst->attr[N_Format - 1].c);
+  if (inst->attr[N_Function - 1].nv == Vdisplay)
     m_color((long)AnaColormap.C_Vmeter);
   else
     m_color((long)AnaColormap.C_Imeter);
@@ -679,23 +679,23 @@ Analog_32_action *act;
   ICMmeter *ICptr;
   Imeterrec *Intptr;
   Anainstlist *A_Gate;
-  log_grec *WITH;
-  ICMmeter *WITH1;
-  log_gattrrec *WITH2;
+  log_grec *inst;
+  ICMmeter *ic;
+  log_gattrrec *gattr;
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICMmeter *)Cellptr->Ainfo;
-  WITH = act->inst;
-  WITH1 = ICptr;
+  inst = act->inst;
+  ic = ICptr;
   A_Gate = (Anainstlist *)act->inst->info;
   Intptr = (Imeterrec *)A_Gate->InstVar;
   if (Intptr->Valid) {
     Intptr->Valid = false;
     strcpy(Oldout, Intptr->OldOutStr);
   } else
-    strcpy(Oldout, WITH->attr[N_Format - 1].c);
+    strcpy(Oldout, inst->attr[N_Format - 1].c);
   (*AnaLogglobals->hook.hidecursor)();
-  Mmeter_Locate((long)WITH->rot, &tx, &ty, &Left);
+  Mmeter_Locate((long)inst->rot, &tx, &ty, &Left);
   (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
   m_color((long)AnaLogglobals->color.backgr);
   if (Left)
@@ -703,12 +703,12 @@ Analog_32_action *act;
   else
     m_rightstr((long)tx, (long)ty, NULL, Oldout);
   (*AnaLogglobals->hook.unhidecursor)();
-  WITH2 = &WITH->attr[N_Format - 1];
-  strcpy(WITH2->c, WITH1->InitVsymbol);
-  WITH2->changed = true;
-  WITH2 = &WITH->attr[N_Present - 1];
-  WITH2->blnk = true;
-  WITH2->changed = true;
+  gattr = &inst->attr[N_Format - 1];
+  strcpy(gattr->c, ic->InitVsymbol);
+  gattr->changed = true;
+  gattr = &inst->attr[N_Present - 1];
+  gattr->blnk = true;
+  gattr->changed = true;
 }  /*Disconnect_Mmeter*/
 
 
@@ -720,20 +720,20 @@ Analog_32_action *act;
   ICMmeter *ICptr;
   Imeterrec *NewIV;
   Anainstlist *A_Gate;
-  log_grec *WITH;
+  log_grec *inst;
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICMmeter *)Cellptr->Ainfo;
-  WITH = act->inst;
-  strcpy(WITH->attr[N_Format - 1].c, ICptr->InitVsymbol);
-  WITH->attr[N_Format - 1].blnk = false;
-  WITH->attr[N_Format - 1].changed = true;
-  WITH->attr[N_Prec - 1].i1 = ICptr->Initprec;
-  WITH->attr[N_Prec - 1].blnk = false;
-  WITH->attr[N_Prec - 1].changed = true;
-  WITH->attr[N_Function - 1].nv = 0;
-  WITH->attr[N_Function - 1].blnk = false;
-  WITH->attr[N_Function - 1].changed = true;
+  inst = act->inst;
+  strcpy(inst->attr[N_Format - 1].c, ICptr->InitVsymbol);
+  inst->attr[N_Format - 1].blnk = false;
+  inst->attr[N_Format - 1].changed = true;
+  inst->attr[N_Prec - 1].i1 = ICptr->Initprec;
+  inst->attr[N_Prec - 1].blnk = false;
+  inst->attr[N_Prec - 1].changed = true;
+  inst->attr[N_Function - 1].nv = 0;
+  inst->attr[N_Function - 1].blnk = false;
+  inst->attr[N_Function - 1].changed = true;
   NewIV = (Imeterrec *)Malloc(sizeof(Imeterrec));
   NewIV->Ilist = NULL;
   NewIV->NewValue = 0.0;

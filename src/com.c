@@ -362,13 +362,13 @@ log_action *act_;
   struct LOC_Log_7_time V;
   short i, i1, i2, i3;
   boolean refr, draw;
-  log_action *WITH;
+  log_action *act;
   char STR1[256];
   char STR2[256], STR3[256];
 
   V.act = act_;
-  WITH = V.act;
-  switch (WITH->action) {
+  act = V.act;
+  switch (act->action) {
 
   case act_newkind:
     oldoldsimstate = simst_null;
@@ -401,7 +401,7 @@ log_action *act_;
     break;
 
   case act_pass:
-    if (WITH->actgate == NULL) {
+    if (act->actgate == NULL) {
       if (timeexists || timeinit) {
 	for (i = 0; i < timeattrs; i++) {
 	  switch (timeattr[i].dtype) {
@@ -416,19 +416,19 @@ log_action *act_;
 	  }
 	  strcpy(timeattr[i].disp0, timeattr[i].disp);
 	}
-	timeattr[attr_time - 1].r = WITH->time;
-	timeattr[attr_tstep - 1].r = WITH->prevtimestep;
-	if (WITH->oldsimstate == simst_running) {
+	timeattr[attr_time - 1].r = act->time;
+	timeattr[attr_tstep - 1].r = act->prevtimestep;
+	if (act->oldsimstate == simst_running) {
 	  perftime = sysclock();
 	  timeattr[attr_perf - 1].r = (perftime - oldperftime) / 100.0;
 	  oldperftime = perftime;
 	}
-	timeattr[attr_fast - 1].i = WITH->fastspeed;
+	timeattr[attr_fast - 1].i = act->fastspeed;
 	timeattr[attr_clock - 1].i = sysclock() / 100;
 	if (watchflag)
 	  timeattr[attr_watch - 1].i = sysclock() - watchtime;
-	refr = (WITH->refrflag || timechanged);
-	draw = (refr || WITH->oldsimstate != oldoldsimstate);
+	refr = (act->refrflag || timechanged);
+	draw = (refr || act->oldsimstate != oldoldsimstate);
 	for (i = 0; i < timeattrs; i++) {
 	  if (!attrsame((long)(i + 1), &V) || timeinit) {
 	    switch (i + 1) {
@@ -477,32 +477,32 @@ log_action *act_;
 	drawtime = draw;
 	refrtime = refr;
 	old3simstate = oldoldsimstate;
-	oldoldsimstate = WITH->oldsimstate;
+	oldoldsimstate = act->oldsimstate;
 	timechanged = false;
 	timeinit = false;
       } else
 	drawtime = false;
-    } else if (WITH->actflag && drawtime) {
-      timeinfo = (_REC_timeinfoarr *)WITH->actgate->info;
+    } else if (act->actflag && drawtime) {
+      timeinfo = (_REC_timeinfoarr *)act->actgate->info;
       for (i = 0; i < timeattrs; i++)
 	timeinfo[i].y0 = timeinfo[i].y;
-      if (((long)WITH->actgate->vars) & 1) {
+      if (((long)act->actgate->vars) & 1) {
 	V.y = ystart;
 	for (i = 0; i < timeattrs; i++) {
-	  if (WITH->actgate->attr[i].b) {
+	  if (act->actgate->attr[i].b) {
 	    timeinfo[i].y = V.y;
 	    V.y += yincr;
 	  } else
 	    timeinfo[i].y = -1;
 	}
-	WITH->actgate->vars = (na_long)(V.y * 2);
+	act->actgate->vars = (na_long)(V.y * 2);
       }
       V.x = 0;
       V.y = 0;
-      (*V.act->hook.xform)(WITH->actgate, &V.x, &V.y);
+      (*V.act->hook.xform)(act->actgate, &V.x, &V.y);
       (*V.act->hook.hidecursorrect)(V.x - 50L, V.y - 3L, V.x + 50L,
-				    V.y + (long)WITH->actgate->vars / 2L);
-      m_color((long)WITH->color.backgr);
+				    V.y + (long)act->actgate->vars / 2L);
+      m_color((long)act->color.backgr);
       for (i = 0; i < timeattrs; i++) {
 	if ((refrtime || strcmp(timeattr[i].disp0, timeattr[i].disp)) &&
 	    timeinfo[i].y0 > 0)
@@ -523,11 +523,11 @@ log_action *act_;
     break;
 
   case act_erasegate:
-    timeinfo = (_REC_timeinfoarr *)WITH->actgate->info;
+    timeinfo = (_REC_timeinfoarr *)act->actgate->info;
     V.x = 0;
     V.y = 0;
-    (*WITH->hook.xform)(WITH->actgate, &V.x, &V.y);
-    m_color((long)WITH->color.backgr);
+    (*act->hook.xform)(act->actgate, &V.x, &V.y);
+    m_color((long)act->color.backgr);
     for (i = 0; i < timeattrs; i++) {
       if (timeinfo[i].y > 0)
 	m_centerstr((long)V.x, (long)(V.y + timeinfo[i].y), NULL,
@@ -539,39 +539,39 @@ log_action *act_;
   case act_newgate:
   case act_copygate:
     timeinfo = (_REC_timeinfoarr *)Malloc(sizeof(timeinfoarr));
-    WITH->actgate->info = (void *)timeinfo;
+    act->actgate->info = (void *)timeinfo;
     for (i = 0; i < timeattrs; i++)
       timeinfo[i].y = -1;
     timeexists = true;
     timechanged = true;
-    WITH->actgate->vars = (na_long)(((long)WITH->actgate->vars) | 1);
+    act->actgate->vars = (na_long)(((long)act->actgate->vars) | 1);
     break;
 
   case act_readgate:  /*vars was read in since newgate*/
-    WITH->actgate->vars = (na_long)(((long)WITH->actgate->vars) | 1);
+    act->actgate->vars = (na_long)(((long)act->actgate->vars) | 1);
     break;
 
   case act_disposegate:
-    timeinfo = (_REC_timeinfoarr *)WITH->actgate->info;
+    timeinfo = (_REC_timeinfoarr *)act->actgate->info;
     Free(timeinfo);
     break;
 
   case act_configchgate:
     timechanged = true;
-    WITH->actgate->vars = (na_long)(((long)WITH->actgate->vars) | 1);
+    act->actgate->vars = (na_long)(((long)act->actgate->vars) | 1);
     break;
 
   case act_touchgate:
-    if (WITH->actx == 2 && WITH->acty == 2) {
-      touchwatch(WITH->actgate, &V);
-      WITH->actflag = true;
+    if (act->actx == 2 && act->acty == 2) {
+      touchwatch(act->actgate, &V);
+      act->actflag = true;
     }
     break;
 
   case act_func:
-    if (!strcmp(WITH->func, "STOPWATCH")) {
+    if (!strcmp(act->func, "STOPWATCH")) {
       touchwatch(NULL, &V);
-      (*WITH->hook.clearfunc)();
+      (*act->hook.clearfunc)();
     }
     break;
   }
@@ -723,17 +723,17 @@ log_action *act;
   log_grec *g;
   void (*myproc) (log_action *act);
   log_krec *unfound;
-  log_action *WITH;
+  log_action *act2;
   char STR1[42];
   long FORLIM;
 
-  WITH = act;
-  switch (WITH->action) {
+  act2 = act;
+  switch (act2->action) {
 
   case act_init:
-    WITH->acttool->simulator = true;
-    WITH->acttool->ready = true;
-    WITH->acttool->nostatus = true;
+    act2->acttool->simulator = true;
+    act2->acttool->ready = true;
+    act2->acttool->nostatus = true;
     procs_7 = (void(**) (log_action *act))Malloc(sizeof(procarray));
     procs_7[0] = nullproc;
     procs_7[1] = nullproc;
@@ -743,12 +743,12 @@ log_action *act;
     break;
 
   case act_edit:
-    edit_7(WITH->actproc, &WITH->actx, &WITH->actstrlist, WITH->acty);
+    edit_7(act2->actproc, &act2->actx, &act2->actstrlist, act2->acty);
     break;
 
   case act_newkind:
-    if (WITH->actkind->proc[0] != '\0') {
-      proc_name_7(buf, WITH->actkind->proc);
+    if (act2->actkind->proc[0] != '\0') {
+      proc_name_7(buf, act2->actkind->proc);
       if (*buf == '\0' || !newci_findprocedure(buf, (void(**) (void))(&myproc)))
 	myproc = nullproc;
       i = 1;
@@ -756,21 +756,21 @@ log_action *act;
 	i++;
       if (i == 256)
 	i = 1;
-      WITH->actkind->proc[0] = (char)i;
+      act2->actkind->proc[0] = (char)i;
       if (i > numprocs_7) {
 	procs_7[i] = myproc;
 	numprocs_7 = i;
-	WITH->actflag = true;
+	act2->actflag = true;
       } else
-	WITH->actflag = false;
-      WITH->actx = i;
+	act2->actflag = false;
+      act2->actx = i;
       (*procs_7[i])(act);
     }
     break;
 
   case act_disposekind:
-    (*procs_7[WITH->actkind->proc[0]])(act);
-    if (WITH->actkind == unfoundkind)
+    (*procs_7[act2->actkind->proc[0]])(act);
+    if (act2->actkind == unfoundkind)
       unfoundkind = NULL;
     break;
 
@@ -794,20 +794,20 @@ log_action *act;
     break;
 
   case act_pass:
-    WITH->actgate = NULL;
+    act2->actgate = NULL;
     FORLIM = numprocs_7;
     for (i = 2; i <= FORLIM; i++)
       (*procs_7[i])(act);
     unfound = unfoundkind;
     unfoundkind = NULL;
-    FORLIM = WITH->numpages;
+    FORLIM = act2->numpages;
     for (i = 1; i <= FORLIM; i++) {
-      g = WITH->gbase[i - 1];
+      g = act2->gbase[i - 1];
       while (g != NULL) {
-	if (g->kind->simtype == WITH->acttool) {
-	  WITH->actgate = g;
-	  WITH->action = act_pass;
-	  WITH->actflag = (i == WITH->showpage);
+	if (g->kind->simtype == act2->acttool) {
+	  act2->actgate = g;
+	  act2->action = act_pass;
+	  act2->actflag = (i == act2->showpage);
 	  (*procs_7[g->kind->proc[0]])(act);
 	}
 	g = g->next;
@@ -816,7 +816,7 @@ log_action *act;
     if (unfoundkind != NULL) {
       if (unfoundkind != unfound || !unfoundshown) {
 	sprintf(STR1, "Unable to find program for gate %s", unfoundkind->name);
-	(*WITH->hook.message)(STR1);
+	(*act2->hook.message)(STR1);
 	unfoundshown = true;
       }
     } else
@@ -835,12 +835,12 @@ log_action *act;
   case act_configgate:
   case act_configchgate:
   case act_configrelgate:
-    (*procs_7[WITH->actgate->kind->proc[0]])(act);
+    (*procs_7[act2->actgate->kind->proc[0]])(act);
     break;
 
   case act_genkind:
-    if (WITH->actkind != NULL)
-      (*procs_7[WITH->actkind->proc[0]])(act);
+    if (act2->actkind != NULL)
+      (*procs_7[act2->actkind->proc[0]])(act);
     else {
       FORLIM = numprocs_7;
       for (i = 2; i <= FORLIM; i++)
@@ -849,19 +849,19 @@ log_action *act;
     break;
 
   case act_gengate:
-    if (WITH->actgate != NULL)
-      (*procs_7[WITH->actgate->kind->proc[0]])(act);
+    if (act2->actgate != NULL)
+      (*procs_7[act2->actgate->kind->proc[0]])(act);
     else {
       FORLIM = numprocs_7;
       for (i = 2; i <= FORLIM; i++)
 	(*procs_7[i])(act);
-      FORLIM = WITH->numpages;
+      FORLIM = act2->numpages;
       for (i = 0; i < FORLIM; i++) {
-	g = WITH->gbase[i];
+	g = act2->gbase[i];
 	while (g != NULL) {
-	  if (g->kind->simtype == WITH->acttool) {
-	    WITH->actgate = g;
-	    WITH->action = act_gengate;
+	  if (g->kind->simtype == act2->acttool) {
+	    act2->actgate = g;
+	    act2->action = act_gengate;
 	    (*procs_7[g->kind->proc[0]])(act);
 	  }
 	  g = g->next;

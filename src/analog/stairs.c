@@ -191,23 +191,23 @@ Analog_32_action *act;
   StairsConst *StairsVar;
   Anainstlist *A_Gate;
   double Fout, Ftime;
-  log_grec *WITH;
-  AnaMatRec *WITH1;
+  log_grec *inst;
+  AnaMatRec *mat;
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   StairsVar = (StairsConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
   Pin1 = Pin1Ptr->nodenum;
   VPin1 = Pin1Ptr->last;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
   Pin2 = Pin2Ptr->nodenum;
   VPin2 = Pin2Ptr->last;   /*Use with statement to get to internal variables*/
-  if (WITH->attr[N_Freeze - 1].b)
+  if (inst->attr[N_Freeze - 1].b)
     Ftime = StairsVar->Timez;
   else
     Ftime = StairsVar->Timez + AnaDt;
-  switch (WITH->attr[N_Type - 1].nv) {
+  switch (inst->attr[N_Type - 1].nv) {
 
   case 0:
     Fout = Stairmaker(act->inst, Ftime, StairsVar->First);
@@ -220,20 +220,20 @@ Analog_32_action *act;
   dI1dV2 = -StairsVar->Conductance;
   dI2dV1 = -StairsVar->Conductance;
   dI2dV2 = StairsVar->Conductance;
-  WITH1 = AnaSystem;
-  WITH1->Mat[Pin1][AnaSysCol] += MinI1;
-  WITH1->Mat[Pin1][Pin1] += dI1dV1;
-  WITH1->Mat[Pin1][Pin2] += dI1dV2;
-  WITH1->Mat[Pin2][AnaSysCol] += MinI2;
-  WITH1->Mat[Pin2][Pin1] += dI2dV1;
-  WITH1->Mat[Pin2][Pin2] += dI2dV2;
+  mat = AnaSystem;
+  mat->Mat[Pin1][AnaSysCol] += MinI1;
+  mat->Mat[Pin1][Pin1] += dI1dV1;
+  mat->Mat[Pin1][Pin2] += dI1dV2;
+  mat->Mat[Pin2][AnaSysCol] += MinI2;
+  mat->Mat[Pin2][Pin1] += dI2dV1;
+  mat->Mat[Pin2][Pin2] += dI2dV2;
 
-  WITH1->MatNZ[Pin1][AnaSysCol] = true;
-  WITH1->MatNZ[Pin1][Pin1] = true;
-  WITH1->MatNZ[Pin1][Pin2] = true;
-  WITH1->MatNZ[Pin2][AnaSysCol] = true;
-  WITH1->MatNZ[Pin2][Pin1] = true;
-  WITH1->MatNZ[Pin2][Pin2] = true;
+  mat->MatNZ[Pin1][AnaSysCol] = true;
+  mat->MatNZ[Pin1][Pin1] = true;
+  mat->MatNZ[Pin1][Pin2] = true;
+  mat->MatNZ[Pin2][AnaSysCol] = true;
+  mat->MatNZ[Pin2][Pin1] = true;
+  mat->MatNZ[Pin2][Pin2] = true;
   AnaCapex(act->inst);
 }  /*Ex_Stairs*/
 
@@ -252,24 +252,24 @@ Analog_32_action *act;
   StairsConst *StairsVar;
   Anainstlist *A_Gate;
   double Fout, Ftime;
-  log_grec *WITH;
+  log_grec *gate;
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  gate = act->inst;
+  A_Gate = (Anainstlist *)gate->info;
   StairsVar = (StairsConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
   VPin1 = Pin1Ptr->now;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Pin2Ptr = (AnaExt_rec *)gate->pin[1]->info;
   Vpin2 = Pin2Ptr->now;
   switch (act->pin) {
 
   case 1:
-    WITH = act->inst;
-    if (WITH->attr[N_Freeze - 1].b)
+    gate = act->inst;
+    if (gate->attr[N_Freeze - 1].b)
       Ftime = StairsVar->Timez;
     else
       Ftime = StairsVar->Timez + AnaDtlast;
-    switch (WITH->attr[N_Type - 1].nv) {
+    switch (gate->attr[N_Type - 1].nv) {
 
     case 0:
       Fout = Stairmaker(act->inst, Ftime, StairsVar->First);
@@ -280,12 +280,12 @@ Analog_32_action *act;
     break;
 
   case 2:
-    WITH = act->inst;
-    if (WITH->attr[N_Freeze - 1].b)
+    gate = act->inst;
+    if (gate->attr[N_Freeze - 1].b)
       Ftime = StairsVar->Timez;
     else
       Ftime = StairsVar->Timez + AnaDtlast;
-    switch (WITH->attr[N_Type - 1].nv) {
+    switch (gate->attr[N_Type - 1].nv) {
 
     case 0:
       Fout = Stairmaker(act->inst, Ftime, StairsVar->First);
@@ -308,83 +308,83 @@ ICStairs *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICStairs *WITH;
+  ICStairs *ic;
   char *STR1;
 
-  WITH = NewIC;
+  ic = NewIC;
   do {
     AnaGetcommand("STAIRS", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "FREEZE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
-	WITH->ICFreeze = false;
+	ic->ICFreeze = false;
 	if (!strcmp(Keyword, "ON"))
-	  WITH->ICFreeze = true;
+	  ic->ICFreeze = true;
       }
       if (!strcmp(Keyword, "RES")) {
 	TRY(try1);
-	  WITH->ICRes = strtod(Arg, &STR1);
+	  ic->ICRes = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  WITH->ICRes = 50.0;
+	  ic->ICRes = 50.0;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "TYPE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "STAIRS"))
-	  WITH->ICType = 0;
+	  ic->ICType = 0;
 	else
-	  WITH->ICType = 0;
+	  ic->ICType = 0;
       }
       if (!strcmp(Keyword, "STAIRSTEP")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "VSTART")) {
 	  TRY(try2);
-	    WITH->ICtVstart = strtod(Arg, &STR1);
+	    ic->ICtVstart = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try2);
-	    WITH->ICtVstart = 0.0;
+	    ic->ICtVstart = 0.0;
 	  ENDTRY(try2);
 	}
 	if (!strcmp(Keyword, "VEND")) {
 	  TRY(try3);
-	    WITH->ICtVend = strtod(Arg, &STR1);
+	    ic->ICtVend = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try3);
-	    WITH->ICtVend = AnaVdd;
+	    ic->ICtVend = AnaVdd;
 	  ENDTRY(try3);
 	}
 	if (!strcmp(Keyword, "NUMSTEPS")) {
 	  TRY(try4);
-	    WITH->ICtNumsteps = strtol(Arg, &STR1, 10);
+	    ic->ICtNumsteps = strtol(Arg, &STR1, 10);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try4);
-	    WITH->ICtNumsteps = 5;
+	    ic->ICtNumsteps = 5;
 	  ENDTRY(try4);
 	}
 	if (!strcmp(Keyword, "STEPTIME")) {
 	  TRY(try5);
-	    WITH->ICtSteptime = strtod(Arg, &STR1);
+	    ic->ICtSteptime = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try5);
-	    WITH->ICtSteptime = AnaDtmax * 10;
+	    ic->ICtSteptime = AnaDtmax * 10;
 	  ENDTRY(try5);
 	}
 	if (!strcmp(Keyword, "TRAN")) {
 	  TRY(try6);
-	    WITH->ICtTrantime = strtod(Arg, &STR1);
+	    ic->ICtTrantime = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try6);
-	    WITH->ICtTrantime = AnaDtmax * 2;
+	    ic->ICtTrantime = AnaDtmax * 2;
 	  ENDTRY(try6);
 	}
 	if (!strcmp(Keyword, "RDELAY")) {
 	  TRY(try7);
-	    WITH->ICtRdelay = strtod(Arg, &STR1);
+	    ic->ICtRdelay = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try7);
-	    WITH->ICtRdelay = 0.0;
+	    ic->ICtRdelay = 0.0;
 	  ENDTRY(try7);
 	}
       }
@@ -512,7 +512,7 @@ Analog_32_action *act;
   AnaCell_rec *Cellptr;
   ICStairs *ICptr;
   long Index;
-  log_grec *WITH;
+  log_grec *inst;
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICStairs *)Cellptr->Ainfo;
@@ -529,19 +529,19 @@ Analog_32_action *act;
   A_Gate = (Anainstlist *)act->inst->info;
   A_Gate->InstVar = (void *)StairsVar;
   AnaCapInit(act->inst);
-  WITH = act->inst;
-  WITH->attr[N_Freeze - 1].b = ICptr->ICFreeze;
-  WITH->attr[N_Res - 1].r = ICptr->ICRes;
-  WITH->attr[N_Type - 1].nv = ICptr->ICType;
-  WITH->attr[N_tVstart - 1].r = ICptr->ICtVstart;
-  WITH->attr[N_tVend - 1].r = ICptr->ICtVend;
-  WITH->attr[N_tNumsteps - 1].i1 = ICptr->ICtNumsteps;
-  WITH->attr[N_tSteptime - 1].r = ICptr->ICtSteptime;
-  WITH->attr[N_tTrantime - 1].r = ICptr->ICtTrantime;
-  WITH->attr[N_tRdelay - 1].r = ICptr->ICtRdelay;
+  inst = act->inst;
+  inst->attr[N_Freeze - 1].b = ICptr->ICFreeze;
+  inst->attr[N_Res - 1].r = ICptr->ICRes;
+  inst->attr[N_Type - 1].nv = ICptr->ICType;
+  inst->attr[N_tVstart - 1].r = ICptr->ICtVstart;
+  inst->attr[N_tVend - 1].r = ICptr->ICtVend;
+  inst->attr[N_tNumsteps - 1].i1 = ICptr->ICtNumsteps;
+  inst->attr[N_tSteptime - 1].r = ICptr->ICtSteptime;
+  inst->attr[N_tTrantime - 1].r = ICptr->ICtTrantime;
+  inst->attr[N_tRdelay - 1].r = ICptr->ICtRdelay;
   for (Index = 0; Index <= Cstart - 2; Index++) {
-    WITH->attr[Index].blnk = false;
-    WITH->attr[Index].changed = true;
+    inst->attr[Index].blnk = false;
+    inst->attr[Index].changed = true;
   }
 }
 
@@ -578,14 +578,14 @@ Analog_32_action *act;
 {
   StairsConst *StairsVar;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
   char STR1[256];
 
   AnaCapattrread((long)Cstart, act->inst);   /*Read capacitors*/
   A_Gate = (Anainstlist *)act->inst->info;
   StairsVar = (StairsConst *)A_Gate->InstVar;
-  WITH1 = act->inst;
-  StairsVar->Conductance = 1 / WITH1->attr[N_Res - 1].r;
+  inst = act->inst;
+  StairsVar->Conductance = 1 / inst->attr[N_Res - 1].r;
   fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &StairsVar->Timez);
   getc(*AnaLogglobals->actfile);
   fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
@@ -688,14 +688,14 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaExt_rec *Pin1Ptr, *Pin2Ptr;
   double VPin1, VPin2;
-  log_grec *WITH;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   StairsVar = (StairsConst *)A_Gate->InstVar;
-  WITH = act->inst;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  inst = act->inst;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
   VPin1 = Pin1Ptr->now;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
   VPin2 = Pin2Ptr->now;
   StairsVar->NewLimit = (fabs(VPin1 - VPin2 - StairsVar->Videal) > 0.1);
 }
@@ -705,15 +705,15 @@ Analog_32_action *act;
 {
   StairsConst *StairsVar;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
 
   AnaCapUpdate(act->inst);
   A_Gate = (Anainstlist *)act->inst->info;
   StairsVar = (StairsConst *)A_Gate->InstVar;
-  WITH1 = act->inst;
+  inst = act->inst;
   StairsVar->OldLimit = StairsVar->Limit;
   StairsVar->Limit = StairsVar->NewLimit;
-  if (!WITH1->attr[N_Freeze - 1].b)
+  if (!inst->attr[N_Freeze - 1].b)
     StairsVar->Timez += AnaDtlast;
 }
 
@@ -723,22 +723,22 @@ Analog_32_action *act;
   StairsConst *StairsVar;
   Anainstlist *A_Gate;
   double Period;
-  log_grec *WITH1;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   StairsVar = (StairsConst *)A_Gate->InstVar;
-  WITH1 = act->inst;
-  if (!WITH1->attr[N_Freeze - 1].b) {
-    if (WITH1->attr[N_Type - 1].nv == 1) {
+  inst = act->inst;
+  if (!inst->attr[N_Freeze - 1].b) {
+    if (inst->attr[N_Type - 1].nv == 1) {
       if (StairsVar->First) {
-	if (StairsVar->Timez > WITH1->attr[N_tRdelay - 1].r) {
+	if (StairsVar->Timez > inst->attr[N_tRdelay - 1].r) {
 	  StairsVar->First = false;
-	  StairsVar->Timez -= WITH1->attr[N_tRdelay - 1].r;
+	  StairsVar->Timez -= inst->attr[N_tRdelay - 1].r;
 	}
       }
       if (!StairsVar->First) {
-	Period = (WITH1->attr[N_tNumsteps - 1].i1 + 1) *
-	    (WITH1->attr[N_tSteptime - 1].r + WITH1->attr[N_tTrantime - 1].r);
+	Period = (inst->attr[N_tNumsteps - 1].i1 + 1) *
+	    (inst->attr[N_tSteptime - 1].r + inst->attr[N_tTrantime - 1].r);
 	if (StairsVar->Timez > Period)
 	  StairsVar->Timez -= Period * (long)(StairsVar->Timez / Period);
       }
@@ -753,15 +753,15 @@ Analog_32_action *act;
 static void Touch_Stairs(act)
 Analog_32_action *act;
 {
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *act2;
+  log_grec *inst;
 
-  WITH = AnaLogglobals;
-  WITH1 = act->inst;
-  if (WITH->actx != 1 && WITH->actx != 2 || WITH->acty != 0 && WITH->acty != 1)
+  act2 = AnaLogglobals;
+  inst = act->inst;
+  if (act2->actx != 1 && act2->actx != 2 || act2->acty != 0 && act2->acty != 1)
     return;
-  WITH1->attr[N_Freeze - 1].b = !WITH1->attr[N_Freeze - 1].b;
-  WITH->actflag = true;
+  inst->attr[N_Freeze - 1].b = !inst->attr[N_Freeze - 1].b;
+  act2->actflag = true;
   AnaChanged = true;
   Switchfill(act->inst, false);
 }
@@ -798,16 +798,16 @@ Analog_32_action *act;
   StairsConst *StairsVar;
   AnaExt_rec *Node1Ptr, *Node2Ptr;
   double Node1, Node2, Pin1, Pin2, d;
-  log_grec *WITH;
+  log_grec *inst;
   char STR1[256];
   char STR2[256];
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   Pin1 = A_Gate->Pininfo[0].Vmem;
   Pin2 = A_Gate->Pininfo[1].Vmem;
-  Node1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
-  Node2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Node1Ptr = (AnaExt_rec *)inst->pin[0]->info;
+  Node2Ptr = (AnaExt_rec *)inst->pin[1]->info;
   Node1 = Node1Ptr->ltimestep;
   Node2 = Node2Ptr->ltimestep;
   A_Gate = (Anainstlist *)act->inst->info;

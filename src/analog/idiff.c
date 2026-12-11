@@ -209,26 +209,26 @@ Analog_32_action *act;
   IDiffConst *IDiffVar;
   Anainstlist *A_Gate;
   double Fout, Ftime, Etemp, Blend, Th;
-  log_grec *WITH;
-  AnaMatRec *WITH1;
+  log_grec *inst;
+  AnaMatRec *mat;
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   IDiffVar = (IDiffConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
   Pin1 = Pin1Ptr->nodenum;
   VPin1 = Pin1Ptr->last;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
   Pin2 = Pin2Ptr->nodenum;
   VPin2 = Pin2Ptr->last;   /*Use with statement to get to internal variables*/
-  if (WITH->attr[N_Freeze - 1].b)
+  if (inst->attr[N_Freeze - 1].b)
     Ftime = IDiffVar->Time;
   else
     Ftime = IDiffVar->Time + AnaDt;
-  switch (WITH->attr[N_Type - 1].nv) {
+  switch (inst->attr[N_Type - 1].nv) {
 
   case 0:
-    Fout = WITH->attr[N_Dc - 1].r;
+    Fout = inst->attr[N_Dc - 1].r;
     break;
 
   case 1:
@@ -236,19 +236,19 @@ Analog_32_action *act;
     break;
 
   case 2:
-    if (Ftime < WITH->attr[N_sDelay - 1].r)
-      Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
-	       sin(6.2831853 * (WITH->attr[N_sPhase - 1].r / 360));
+    if (Ftime < inst->attr[N_sDelay - 1].r)
+      Fout = inst->attr[N_sOffset - 1].r + inst->attr[N_sAmp - 1].r *
+	       sin(6.2831853 * (inst->attr[N_sPhase - 1].r / 360));
     else
-      Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
-	       sin(6.2831853 * (WITH->attr[N_sFreq - 1].r *
-				(Ftime - WITH->attr[N_sDelay - 1].r) +
-				WITH->attr[N_sPhase - 1].r / 360));
+      Fout = inst->attr[N_sOffset - 1].r + inst->attr[N_sAmp - 1].r *
+	       sin(6.2831853 * (inst->attr[N_sFreq - 1].r *
+				(Ftime - inst->attr[N_sDelay - 1].r) +
+				inst->attr[N_sPhase - 1].r / 360));
 /* p2c: tools.text, line 4796: Note:
  * Line breaker spent 2.0+1.00 seconds, 5000 tries on line 224 [251] */
     break;
   }
-  Th = VPin2 - VPin1 + WITH->attr[N_Crowbar - 1].r;
+  Th = VPin2 - VPin1 + inst->attr[N_Crowbar - 1].r;
   if (fabs(Th) < 0.1) {
     Etemp = AnaExpo(7080 * Th);
     Blend = 1 / (1 + Etemp);
@@ -266,20 +266,20 @@ Analog_32_action *act;
   dI2dV1 = -dI2dV2;
   dI1dV1 = dI2dV2;
   dI1dV2 = dI2dV1;
-  WITH1 = AnaSystem;
-  WITH1->Mat[Pin1][AnaSysCol] += MinI1;
-  WITH1->Mat[Pin1][Pin1] += dI1dV1;
-  WITH1->Mat[Pin1][Pin2] += dI1dV2;
-  WITH1->Mat[Pin2][AnaSysCol] += MinI2;
-  WITH1->Mat[Pin2][Pin1] += dI2dV1;
-  WITH1->Mat[Pin2][Pin2] += dI2dV2;
+  mat = AnaSystem;
+  mat->Mat[Pin1][AnaSysCol] += MinI1;
+  mat->Mat[Pin1][Pin1] += dI1dV1;
+  mat->Mat[Pin1][Pin2] += dI1dV2;
+  mat->Mat[Pin2][AnaSysCol] += MinI2;
+  mat->Mat[Pin2][Pin1] += dI2dV1;
+  mat->Mat[Pin2][Pin2] += dI2dV2;
 
-  WITH1->MatNZ[Pin1][AnaSysCol] = true;
-  WITH1->MatNZ[Pin1][Pin1] = true;
-  WITH1->MatNZ[Pin1][Pin2] = true;
-  WITH1->MatNZ[Pin2][AnaSysCol] = true;
-  WITH1->MatNZ[Pin2][Pin1] = true;
-  WITH1->MatNZ[Pin2][Pin2] = true;
+  mat->MatNZ[Pin1][AnaSysCol] = true;
+  mat->MatNZ[Pin1][Pin1] = true;
+  mat->MatNZ[Pin1][Pin2] = true;
+  mat->MatNZ[Pin2][AnaSysCol] = true;
+  mat->MatNZ[Pin2][Pin1] = true;
+  mat->MatNZ[Pin2][Pin2] = true;
   AnaCapex(act->inst);
 }  /*Ex_IDiff*/
 
@@ -298,27 +298,27 @@ Analog_32_action *act;
   IDiffConst *IDiffVar;
   Anainstlist *A_Gate;
   double Fout, Ftime, Th;
-  log_grec *WITH;
+  log_grec *gate;
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  gate = act->inst;
+  A_Gate = (Anainstlist *)gate->info;
   IDiffVar = (IDiffConst *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
   VPin1 = Pin1Ptr->now;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Pin2Ptr = (AnaExt_rec *)gate->pin[1]->info;
   Vpin2 = Pin2Ptr->now;
   switch (act->pin) {
 
   case 1:
-    WITH = act->inst;
-    if (WITH->attr[N_Freeze - 1].b)
+    gate = act->inst;
+    if (gate->attr[N_Freeze - 1].b)
       Ftime = IDiffVar->Time;
     else
       Ftime = IDiffVar->Time + AnaDtlast;
-    switch (WITH->attr[N_Type - 1].nv) {
+    switch (gate->attr[N_Type - 1].nv) {
 
     case 0:
-      Fout = WITH->attr[N_Dc - 1].r;
+      Fout = gate->attr[N_Dc - 1].r;
       break;
 
     case 1:
@@ -326,19 +326,19 @@ Analog_32_action *act;
       break;
 
     case 2:
-      if (Ftime < WITH->attr[N_sDelay - 1].r)
-	Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
-		 sin(6.2831853 * (WITH->attr[N_sPhase - 1].r / 360));
+      if (Ftime < gate->attr[N_sDelay - 1].r)
+	Fout = gate->attr[N_sOffset - 1].r + gate->attr[N_sAmp - 1].r *
+		 sin(6.2831853 * (gate->attr[N_sPhase - 1].r / 360));
       else
-	Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
-		 sin(6.2831853 * (WITH->attr[N_sFreq - 1].r *
-				  (Ftime - WITH->attr[N_sDelay - 1].r) +
-				  WITH->attr[N_sPhase - 1].r / 360));
+	Fout = gate->attr[N_sOffset - 1].r + gate->attr[N_sAmp - 1].r *
+		 sin(6.2831853 * (gate->attr[N_sFreq - 1].r *
+				  (Ftime - gate->attr[N_sDelay - 1].r) +
+				  gate->attr[N_sPhase - 1].r / 360));
 /* p2c: tools.text, line 4796: Note:
  * Line breaker spent 3.0+1.00 seconds, 5000 tries on line 314 [251] */
       break;
     }
-    Th = Vpin2 - VPin1 + WITH->attr[N_Crowbar - 1].r;
+    Th = Vpin2 - VPin1 + gate->attr[N_Crowbar - 1].r;
     if (fabs(Th) < 0.1)
       act->Iin = Fout / (1 + AnaExpo(7080 * Th)) + act->Iin;
     else {
@@ -349,15 +349,15 @@ Analog_32_action *act;
     break;
 
   case 2:
-    WITH = act->inst;
-    if (WITH->attr[N_Freeze - 1].b)
+    gate = act->inst;
+    if (gate->attr[N_Freeze - 1].b)
       Ftime = IDiffVar->Time;
     else
       Ftime = IDiffVar->Time + AnaDtlast;
-    switch (WITH->attr[N_Type - 1].nv) {
+    switch (gate->attr[N_Type - 1].nv) {
 
     case 0:
-      Fout = WITH->attr[N_Dc - 1].r;
+      Fout = gate->attr[N_Dc - 1].r;
       break;
 
     case 1:
@@ -365,19 +365,19 @@ Analog_32_action *act;
       break;
 
     case 2:
-      if (Ftime < WITH->attr[N_sDelay - 1].r)
-	Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
-		 sin(6.2831853 * (WITH->attr[N_sPhase - 1].r / 360));
+      if (Ftime < gate->attr[N_sDelay - 1].r)
+	Fout = gate->attr[N_sOffset - 1].r + gate->attr[N_sAmp - 1].r *
+		 sin(6.2831853 * (gate->attr[N_sPhase - 1].r / 360));
       else
-	Fout = WITH->attr[N_sOffset - 1].r + WITH->attr[N_sAmp - 1].r *
-		 sin(6.2831853 * (WITH->attr[N_sFreq - 1].r *
-				  (Ftime - WITH->attr[N_sDelay - 1].r) +
-				  WITH->attr[N_sPhase - 1].r / 360));
+	Fout = gate->attr[N_sOffset - 1].r + gate->attr[N_sAmp - 1].r *
+		 sin(6.2831853 * (gate->attr[N_sFreq - 1].r *
+				  (Ftime - gate->attr[N_sDelay - 1].r) +
+				  gate->attr[N_sPhase - 1].r / 360));
 /* p2c: tools.text, line 4796: 
  * Note: Line breaker spent 3.0 seconds, 5000 tries on line 353 [251] */
       break;
     }
-    Th = Vpin2 - VPin1 + WITH->attr[N_Crowbar - 1].r;
+    Th = Vpin2 - VPin1 + gate->attr[N_Crowbar - 1].r;
     if (fabs(Th) < 0.1)
       act->Iin = act->Iin - Fout / (1 + AnaExpo(7080 * Th));
     else {
@@ -401,88 +401,88 @@ ICIDiff *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICIDiff *WITH;
+  ICIDiff *ic;
   char *STR1;
 
-  WITH = NewIC;
+  ic = NewIC;
   do {
     AnaGetcommand("IDIFF", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "FREEZE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
-	WITH->ICFreeze = false;
+	ic->ICFreeze = false;
 	if (!strcmp(Keyword, "ON"))
-	  WITH->ICFreeze = true;
+	  ic->ICFreeze = true;
       }
       if (!strcmp(Keyword, "CROWBAR")) {
 	TRY(try1);
-	  WITH->ICCrowbar = strtod(Arg, &STR1);
+	  ic->ICCrowbar = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  WITH->ICCrowbar = 0.1;
+	  ic->ICCrowbar = 0.1;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "TYPE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "SINE"))
-	  WITH->ICType = 2;
+	  ic->ICType = 2;
 	else {
 	  if (!strcmp(Keyword, "PULSE"))
-	    WITH->ICType = 1;
+	    ic->ICType = 1;
 	  else
-	    WITH->ICType = 0;
+	    ic->ICType = 0;
 	}
 	strcpy(Keyword, "  ");
       }
       if (!strcmp(Keyword, "DC")) {
 	TRY(try2);
-	  WITH->ICdc = strtod(Arg, &STR1);
+	  ic->ICdc = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try2);
-	  WITH->ICdc = 1e-9;
+	  ic->ICdc = 1e-9;
 	ENDTRY(try2);
       }
       if (!strcmp(Keyword, "SINE")) {
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "OFFSET")) {
 	  TRY(try3);
-	    WITH->ICsOffset = strtod(Arg, &STR1);
+	    ic->ICsOffset = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try3);
-	    WITH->ICsOffset = 5e-9;
+	    ic->ICsOffset = 5e-9;
 	  ENDTRY(try3);
 	}
 	if (!strcmp(Keyword, "AMP")) {
 	  TRY(try4);
-	    WITH->ICsAmp = strtod(Arg, &STR1);
+	    ic->ICsAmp = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try4);
-	    WITH->ICsAmp = 1e-9;
+	    ic->ICsAmp = 1e-9;
 	  ENDTRY(try4);
 	}
 	if (!strcmp(Keyword, "FREQ")) {
 	  TRY(try5);
-	    WITH->ICsFreq = strtod(Arg, &STR1);
+	    ic->ICsFreq = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try5);
-	    WITH->ICsFreq = 1 / (AnaDtmax * 10);
+	    ic->ICsFreq = 1 / (AnaDtmax * 10);
 	  ENDTRY(try5);
 	}
 	if (!strcmp(Keyword, "PHASE")) {
 	  TRY(try6);
-	    WITH->ICsPhase = strtod(Arg, &STR1);
+	    ic->ICsPhase = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try6);
-	    WITH->ICsPhase = 0.0;
+	    ic->ICsPhase = 0.0;
 	  ENDTRY(try6);
 	}
 	if (!strcmp(Keyword, "DELAY")) {
 	  TRY(try7);
-	    WITH->ICsDelay = strtod(Arg, &STR1);
+	    ic->ICsDelay = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try7);
-	    WITH->ICsDelay = 0.0;
+	    ic->ICsDelay = 0.0;
 	  ENDTRY(try7);
 	}
       }
@@ -490,66 +490,66 @@ ICIDiff *NewIC;
 	(*AnaLogglobals->hook.getword)(Arg, Keyword);
 	if (!strcmp(Keyword, "IINIT")) {
 	  TRY(try8);
-	    WITH->ICpIinit = strtod(Arg, &STR1);
+	    ic->ICpIinit = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try8);
-	    WITH->ICpIinit = 0.0;
+	    ic->ICpIinit = 0.0;
 	  ENDTRY(try8);
 	}
 	if (!strcmp(Keyword, "IPULSE")) {
 	  TRY(try9);
-	    WITH->ICpIpulse = strtod(Arg, &STR1);
+	    ic->ICpIpulse = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try9);
-	    WITH->ICpIpulse = 100e-9;
+	    ic->ICpIpulse = 100e-9;
 	  ENDTRY(try9);
 	}
 	if (!strcmp(Keyword, "DELAY")) {
 	  TRY(try10);
-	    WITH->ICpDelay = strtod(Arg, &STR1);
+	    ic->ICpDelay = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try10);
-	    WITH->ICpDelay = 6 * AnaDtmax;
+	    ic->ICpDelay = 6 * AnaDtmax;
 	  ENDTRY(try10);
 	}
 	if (!strcmp(Keyword, "RISE")) {
 	  TRY(try11);
-	    WITH->ICpRise = strtod(Arg, &STR1);
+	    ic->ICpRise = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try11);
-	    WITH->ICpRise = AnaDtmax * 3;
+	    ic->ICpRise = AnaDtmax * 3;
 	  ENDTRY(try11);
 	}
 	if (!strcmp(Keyword, "FALL")) {
 	  TRY(try12);
-	    WITH->ICpFall = strtod(Arg, &STR1);
+	    ic->ICpFall = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try12);
-	    WITH->ICpFall = AnaDtmax * 3;
+	    ic->ICpFall = AnaDtmax * 3;
 	  ENDTRY(try12);
 	}
 	if (!strcmp(Keyword, "WIDTH")) {
 	  TRY(try13);
-	    WITH->ICpWidth = strtod(Arg, &STR1);
+	    ic->ICpWidth = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try13);
-	    WITH->ICpWidth = 6 * AnaDtmax;
+	    ic->ICpWidth = 6 * AnaDtmax;
 	  ENDTRY(try13);
 	}
 	if (!strcmp(Keyword, "PERIOD")) {
 	  TRY(try14);
-	    WITH->ICpPeriod = strtod(Arg, &STR1);
+	    ic->ICpPeriod = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try14);
-	    WITH->ICpPeriod = 20 * AnaDtmax;
+	    ic->ICpPeriod = 20 * AnaDtmax;
 	  ENDTRY(try14);
 	}
 	if (!strcmp(Keyword, "RDELAY")) {
 	  TRY(try15);
-	    WITH->ICpRDelay = strtod(Arg, &STR1);
+	    ic->ICpRDelay = strtod(Arg, &STR1);
 	    Dummy = STR1 - Arg + 1;
 	  RECOVER(try15);
-	    WITH->ICpRDelay = 0.0;
+	    ic->ICpRDelay = 0.0;
 	  ENDTRY(try15);
 	}
       }
@@ -731,7 +731,7 @@ Analog_32_action *act;
   AnaCell_rec *Cellptr;
   ICIDiff *ICptr;
   long Index;
-  log_grec *WITH;
+  log_grec *inst;
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICIDiff *)Cellptr->Ainfo;
@@ -747,27 +747,27 @@ Analog_32_action *act;
   A_Gate = (Anainstlist *)act->inst->info;
   A_Gate->InstVar = (void *)IDiffVar;
   AnaCapInit(act->inst);
-  WITH = act->inst;
-  WITH->attr[N_Freeze - 1].b = ICptr->ICFreeze;
-  WITH->attr[N_Crowbar - 1].r = ICptr->ICCrowbar;
-  WITH->attr[N_Type - 1].nv = ICptr->ICType;
-  WITH->attr[N_Dc - 1].r = ICptr->ICdc;
-  WITH->attr[N_pIinit - 1].r = ICptr->ICpIinit;
-  WITH->attr[N_pIpulse - 1].r = ICptr->ICpIpulse;
-  WITH->attr[N_pDelay - 1].r = ICptr->ICpDelay;
-  WITH->attr[N_pRise - 1].r = ICptr->ICpRise;
-  WITH->attr[N_pFall - 1].r = ICptr->ICpFall;
-  WITH->attr[N_pWidth - 1].r = ICptr->ICpWidth;
-  WITH->attr[N_pPeriod - 1].r = ICptr->ICpPeriod;
-  WITH->attr[N_pRDelay - 1].r = ICptr->ICpRDelay;
-  WITH->attr[N_sOffset - 1].r = ICptr->ICsOffset;
-  WITH->attr[N_sAmp - 1].r = ICptr->ICsAmp;
-  WITH->attr[N_sFreq - 1].r = ICptr->ICsFreq;
-  WITH->attr[N_sPhase - 1].r = ICptr->ICsPhase;
-  WITH->attr[N_sDelay - 1].r = ICptr->ICsDelay;
+  inst = act->inst;
+  inst->attr[N_Freeze - 1].b = ICptr->ICFreeze;
+  inst->attr[N_Crowbar - 1].r = ICptr->ICCrowbar;
+  inst->attr[N_Type - 1].nv = ICptr->ICType;
+  inst->attr[N_Dc - 1].r = ICptr->ICdc;
+  inst->attr[N_pIinit - 1].r = ICptr->ICpIinit;
+  inst->attr[N_pIpulse - 1].r = ICptr->ICpIpulse;
+  inst->attr[N_pDelay - 1].r = ICptr->ICpDelay;
+  inst->attr[N_pRise - 1].r = ICptr->ICpRise;
+  inst->attr[N_pFall - 1].r = ICptr->ICpFall;
+  inst->attr[N_pWidth - 1].r = ICptr->ICpWidth;
+  inst->attr[N_pPeriod - 1].r = ICptr->ICpPeriod;
+  inst->attr[N_pRDelay - 1].r = ICptr->ICpRDelay;
+  inst->attr[N_sOffset - 1].r = ICptr->ICsOffset;
+  inst->attr[N_sAmp - 1].r = ICptr->ICsAmp;
+  inst->attr[N_sFreq - 1].r = ICptr->ICsFreq;
+  inst->attr[N_sPhase - 1].r = ICptr->ICsPhase;
+  inst->attr[N_sDelay - 1].r = ICptr->ICsDelay;
   for (Index = 0; Index <= Cstart - 2; Index++) {
-    WITH->attr[Index].blnk = false;
-    WITH->attr[Index].changed = true;
+    inst->attr[Index].blnk = false;
+    inst->attr[Index].changed = true;
   }
 }
 
@@ -804,13 +804,13 @@ Analog_32_action *act;
 {
   IDiffConst *IDiffVar;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
   char STR1[256];
 
   AnaCapattrread((long)Cstart, act->inst);   /*Read capacitors*/
   A_Gate = (Anainstlist *)act->inst->info;
   IDiffVar = (IDiffConst *)A_Gate->InstVar;
-  WITH1 = act->inst;
+  inst = act->inst;
   fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &IDiffVar->Time);
   getc(*AnaLogglobals->actfile);
   fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", STR1);
@@ -910,16 +910,16 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaExt_rec *Pin1Ptr, *Pin2Ptr;
   double VPin1, VPin2;
-  log_grec *WITH;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   IDiffVar = (IDiffConst *)A_Gate->InstVar;
-  WITH = act->inst;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
+  inst = act->inst;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
   VPin1 = Pin1Ptr->now;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
   VPin2 = Pin2Ptr->now;
-  IDiffVar->NewLimit = (VPin2 - VPin1 + WITH->attr[N_Crowbar - 1].r > -0.0004);
+  IDiffVar->NewLimit = (VPin2 - VPin1 + inst->attr[N_Crowbar - 1].r > -0.0004);
 }
 
 static void Update_IDiff(act)
@@ -927,15 +927,15 @@ Analog_32_action *act;
 {
   IDiffConst *IDiffVar;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
 
   AnaCapUpdate(act->inst);
   A_Gate = (Anainstlist *)act->inst->info;
   IDiffVar = (IDiffConst *)A_Gate->InstVar;
-  WITH1 = act->inst;
+  inst = act->inst;
   IDiffVar->OldLimit = IDiffVar->Limit;
   IDiffVar->Limit = IDiffVar->NewLimit;
-  if (!WITH1->attr[N_Freeze - 1].b)
+  if (!inst->attr[N_Freeze - 1].b)
     IDiffVar->Time += AnaDtlast;
 }
 
@@ -944,23 +944,23 @@ Analog_32_action *act;
 {
   IDiffConst *IDiffVar;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   IDiffVar = (IDiffConst *)A_Gate->InstVar;
-  WITH1 = act->inst;
-  if (!WITH1->attr[N_Freeze - 1].b) {
-    if (WITH1->attr[N_Type - 1].nv == 1) {
+  inst = act->inst;
+  if (!inst->attr[N_Freeze - 1].b) {
+    if (inst->attr[N_Type - 1].nv == 1) {
       if (IDiffVar->First) {
-	if (IDiffVar->Time > WITH1->attr[N_pRDelay - 1].r) {
+	if (IDiffVar->Time > inst->attr[N_pRDelay - 1].r) {
 	  IDiffVar->First = false;
-	  IDiffVar->Time -= WITH1->attr[N_pRDelay - 1].r;
+	  IDiffVar->Time -= inst->attr[N_pRDelay - 1].r;
 	}
       }
       if (!IDiffVar->First) {
-	if (IDiffVar->Time > WITH1->attr[N_pPeriod - 1].r)
-	  IDiffVar->Time -= WITH1->attr[N_pPeriod - 1].r *
-	      (long)(IDiffVar->Time / WITH1->attr[N_pPeriod - 1].r);
+	if (IDiffVar->Time > inst->attr[N_pPeriod - 1].r)
+	  IDiffVar->Time -= inst->attr[N_pPeriod - 1].r *
+	      (long)(IDiffVar->Time / inst->attr[N_pPeriod - 1].r);
       }
     }
   }
@@ -972,15 +972,15 @@ Analog_32_action *act;
 static void Touch_IDiff(act)
 Analog_32_action *act;
 {
-  log_action *WITH;
-  log_grec *WITH1;
+  log_action *act2;
+  log_grec *inst;
 
-  WITH = AnaLogglobals;
-  WITH1 = act->inst;
-  if (WITH->actx != 1 && WITH->actx != 2 || WITH->acty != 0 && WITH->acty != 1)
+  act2 = AnaLogglobals;
+  inst = act->inst;
+  if (act2->actx != 1 && act2->actx != 2 || act2->acty != 0 && act2->acty != 1)
     return;
-  WITH1->attr[N_Freeze - 1].b = !WITH1->attr[N_Freeze - 1].b;
-  WITH->actflag = true;
+  inst->attr[N_Freeze - 1].b = !inst->attr[N_Freeze - 1].b;
+  act2->actflag = true;
   AnaChanged = true;
   Switchfill(act->inst, false);
 }
@@ -1019,24 +1019,24 @@ Analog_32_action *act;
   IDiffConst *IdiffVar;
   AnaExt_rec *Node1Ptr, *Node2Ptr;
   double Node1, Node2, Pin1, Pin2;
-  log_grec *WITH;
+  log_grec *inst;
   char STR1[20];
   char STR2[24];
   char STR3[22];
   char STR4[256];
   char STR6[256];
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   Pin1 = A_Gate->Pininfo[0].Vmem;
   Pin2 = A_Gate->Pininfo[1].Vmem;
-  Node1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
-  Node2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
+  Node1Ptr = (AnaExt_rec *)inst->pin[0]->info;
+  Node2Ptr = (AnaExt_rec *)inst->pin[1]->info;
   Node1 = Node1Ptr->ltimestep;
   Node2 = Node2Ptr->ltimestep;
   A_Gate = (Anainstlist *)act->inst->info;
   IdiffVar = (IDiffConst *)A_Gate->InstVar;
-  switch (WITH->attr[N_Type - 1].nv) {
+  switch (inst->attr[N_Type - 1].nv) {
 
   case 0:
     sprintf(STR1, "%s (DC)", Gatename);
@@ -1062,9 +1062,9 @@ Analog_32_action *act;
     AnaScoreboard("Voltage limited", (long)AnaMessGate2);
   else
     AnaScoreboard("Full current delivered", (long)AnaMessGate2);
-  if (WITH->attr[N_Type - 1].nv == 0) {
+  if (inst->attr[N_Type - 1].nv == 0) {
     sprintf(STR6, "I = %s (Ideal)",
-	    AnaProbeAmpStr(STR4, WITH->attr[N_Dc - 1].r));
+	    AnaProbeAmpStr(STR4, inst->attr[N_Dc - 1].r));
     AnaScoreboard(STR6, (long)AnaMessGate3);
   } else
     AnaScoreboard("$", (long)AnaMessGate3);

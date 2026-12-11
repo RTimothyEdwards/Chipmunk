@@ -128,16 +128,16 @@ Analog_32_action *act;
 	 InvRBlend, R1Vcb, lamRBlend, Irev, dRBlenddS, dIrdE, dIrdB, dIrdC,
 	 Ib, dIbdE, dIbdB, dIbdC, Ic, dIcdE, dIcdC, dIcdB, Ie, dIedE, dIedB,
 	 dIedC;
-  log_grec *WITH;
-  AnaMatRec *WITH1;
+  log_grec *inst;
+  AnaMatRec *mat;
 
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   PNP1Var = (PNP1Const *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
-  Pin3Ptr = (AnaExt_rec *)WITH->pin[2]->info;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
+  Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
+  Pin3Ptr = (AnaExt_rec *)inst->pin[2]->info;
   Pin1 = Pin1Ptr->nodenum;
   Pin2 = Pin2Ptr->nodenum;
   Pin3 = Pin3Ptr->nodenum;
@@ -221,9 +221,9 @@ Analog_32_action *act;
   dI3dV1 = dIedB;
   dI3dV2 = dIedC;
   dI3dV3 = dIedE;
-  if (WITH->attr[N_Cbc - 1].r != 0) {   /*C base-collector*/
+  if (inst->attr[N_Cbc - 1].r != 0) {   /*C base-collector*/
     if (AnaChangedDt)
-      PNP1Var->TauCbc = WITH->attr[N_Cbc - 1].r / AnaDt;
+      PNP1Var->TauCbc = inst->attr[N_Cbc - 1].r / AnaDt;
     Icap = PNP1Var->TauCbc * (Vcb - VMem2 + VMem1);   /*4*/
     MinI2 -= Icap;
     dI2dV1 -= PNP1Var->TauCbc;
@@ -233,9 +233,9 @@ Analog_32_action *act;
     dI1dV2 -= PNP1Var->TauCbc;
   }
   /*3*/
-  if (WITH->attr[N_Cbe - 1].r != 0) {   /*C base-emitter*/
+  if (inst->attr[N_Cbe - 1].r != 0) {   /*C base-emitter*/
     if (AnaChangedDt)
-      PNP1Var->TauCbe = WITH->attr[N_Cbe - 1].r / AnaDt;
+      PNP1Var->TauCbe = inst->attr[N_Cbe - 1].r / AnaDt;
     Icap = PNP1Var->TauCbe * (Veb - VMem3 + VMem1);
     MinI3 -= Icap;
     dI3dV1 -= PNP1Var->TauCbe;
@@ -244,36 +244,36 @@ Analog_32_action *act;
     dI1dV1 += PNP1Var->TauCbe;
     dI1dV3 -= PNP1Var->TauCbe;
   }
-  WITH1 = AnaSystem;
+  mat = AnaSystem;
   if (Pin1 != 0) {
-    WITH1->Mat[Pin1][AnaSysCol] += MinI1;
-    WITH1->Mat[Pin1][Pin1] += dI1dV1;
-    WITH1->Mat[Pin1][Pin2] += dI1dV2;
-    WITH1->Mat[Pin1][Pin3] += dI1dV3;
-    WITH1->MatNZ[Pin1][Pin1] = true;
-    WITH1->MatNZ[Pin1][Pin2] = true;
-    WITH1->MatNZ[Pin1][Pin3] = true;
-    WITH1->MatNZ[Pin1][AnaSysCol] = true;
+    mat->Mat[Pin1][AnaSysCol] += MinI1;
+    mat->Mat[Pin1][Pin1] += dI1dV1;
+    mat->Mat[Pin1][Pin2] += dI1dV2;
+    mat->Mat[Pin1][Pin3] += dI1dV3;
+    mat->MatNZ[Pin1][Pin1] = true;
+    mat->MatNZ[Pin1][Pin2] = true;
+    mat->MatNZ[Pin1][Pin3] = true;
+    mat->MatNZ[Pin1][AnaSysCol] = true;
   }
   if (Pin2 != 0) {
-    WITH1->Mat[Pin2][AnaSysCol] += MinI2;
-    WITH1->Mat[Pin2][Pin1] += dI2dV1;
-    WITH1->Mat[Pin2][Pin2] += dI2dV2;
-    WITH1->Mat[Pin2][Pin3] += dI2dV3;
-    WITH1->MatNZ[Pin2][AnaSysCol] = true;
-    WITH1->MatNZ[Pin2][Pin1] = true;
-    WITH1->MatNZ[Pin2][Pin2] = true;
-    WITH1->MatNZ[Pin2][Pin3] = true;
+    mat->Mat[Pin2][AnaSysCol] += MinI2;
+    mat->Mat[Pin2][Pin1] += dI2dV1;
+    mat->Mat[Pin2][Pin2] += dI2dV2;
+    mat->Mat[Pin2][Pin3] += dI2dV3;
+    mat->MatNZ[Pin2][AnaSysCol] = true;
+    mat->MatNZ[Pin2][Pin1] = true;
+    mat->MatNZ[Pin2][Pin2] = true;
+    mat->MatNZ[Pin2][Pin3] = true;
   }
   if (Pin3 != 0) {
-    WITH1->Mat[Pin3][Pin1] += dI3dV1;
-    WITH1->Mat[Pin3][Pin2] += dI3dV2;
-    WITH1->Mat[Pin3][Pin3] += dI3dV3;
-    WITH1->Mat[Pin3][AnaSysCol] += MinI3;
-    WITH1->MatNZ[Pin3][AnaSysCol] = true;
-    WITH1->MatNZ[Pin3][Pin1] = true;
-    WITH1->MatNZ[Pin3][Pin2] = true;
-    WITH1->MatNZ[Pin3][Pin3] = true;
+    mat->Mat[Pin3][Pin1] += dI3dV1;
+    mat->Mat[Pin3][Pin2] += dI3dV2;
+    mat->Mat[Pin3][Pin3] += dI3dV3;
+    mat->Mat[Pin3][AnaSysCol] += MinI3;
+    mat->MatNZ[Pin3][AnaSysCol] = true;
+    mat->MatNZ[Pin3][Pin1] = true;
+    mat->MatNZ[Pin3][Pin2] = true;
+    mat->MatNZ[Pin3][Pin3] = true;
   }
   AnaCapex(act->inst);   /*Does execution of node capacitors*/
 }  /*Ex_PNP1*/
@@ -296,15 +296,15 @@ Analog_32_action *act;
   PNP1Const *PNP1Var;
   Anainstlist *A_Gate;
   double Veb, Vcb, Ib, Ic, Ie, ExpVeb, FBlend, Ifor, ExpVcb, RBlend, Irev;
-  log_grec *WITH;
+  log_grec *gate;
 
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  gate = act->inst;
+  A_Gate = (Anainstlist *)gate->info;
   PNP1Var = (PNP1Const *)A_Gate->InstVar;
-  Pin1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
-  Pin2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
-  Pin3Ptr = (AnaExt_rec *)WITH->pin[2]->info;
+  Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
+  Pin2Ptr = (AnaExt_rec *)gate->pin[1]->info;
+  Pin3Ptr = (AnaExt_rec *)gate->pin[2]->info;
   VPin1 = Pin1Ptr->now;
   VPin2 = Pin2Ptr->now;
   VPin3 = Pin3Ptr->now;
@@ -314,10 +314,10 @@ Analog_32_action *act;
   switch (act->pin) {
 
   case 1:
-    WITH = act->inst;
-    if (WITH->attr[N_Cbc - 1].r != 0)   /*C base-collector*/
+    gate = act->inst;
+    if (gate->attr[N_Cbc - 1].r != 0)   /*C base-collector*/
       act->Iin = PNP1Var->TauCbc * (VPin1 - VPin2 - VMem1 + VMem2) + act->Iin;
-    if (WITH->attr[N_Cbe - 1].r != 0)   /*C base-emitter*/
+    if (gate->attr[N_Cbe - 1].r != 0)   /*C base-emitter*/
       act->Iin = PNP1Var->TauCbe * (VPin1 - VPin3 - VMem1 + VMem3) + act->Iin;
 
     Veb = VPin3 - VPin1;
@@ -340,8 +340,8 @@ Analog_32_action *act;
     break;
 
   case 2:
-    WITH = act->inst;
-    if (WITH->attr[N_Cbc - 1].r != 0)
+    gate = act->inst;
+    if (gate->attr[N_Cbc - 1].r != 0)
       act->Iin = PNP1Var->TauCbc * (VPin2 - VPin1 - VMem2 + VMem1) + act->Iin;
 
     Veb = VPin3 - VPin1;
@@ -364,8 +364,8 @@ Analog_32_action *act;
     break;
 
   case 3:
-    WITH = act->inst;
-    if (WITH->attr[N_Cbe - 1].r != 0)
+    gate = act->inst;
+    if (gate->attr[N_Cbe - 1].r != 0)
       act->Iin = PNP1Var->TauCbe * (VPin3 - VPin1 - VMem3 + VMem1) + act->Iin;
 
     Veb = VPin3 - VPin1;
@@ -402,92 +402,92 @@ ICPNP1 *NewIC;
   boolean Found;
   char Arg[256], Keyword[256];
   long Dummy;
-  ICPNP1 *WITH;
+  ICPNP1 *ic;
   char *STR1;
 
-  WITH = NewIC;
+  ic = NewIC;
   do {
     AnaGetcommand("PNP1", Arg, &Found);
     if (Found) {
       (*AnaLogglobals->hook.getword)(Arg, Keyword);
       if (!strcmp(Keyword, "BETAF")) {
 	TRY(try1);
-	  WITH->ICbetaF = strtod(Arg, &STR1);
+	  ic->ICbetaF = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try1);
-	  WITH->ICbetaF = 100.0;
+	  ic->ICbetaF = 100.0;
 	ENDTRY(try1);
       }
       if (!strcmp(Keyword, "VCROW")) {
 	TRY(try2);
-	  WITH->ICVcrow = strtod(Arg, &STR1);
+	  ic->ICVcrow = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try2);
-	  WITH->ICVcrow = 0.8;
+	  ic->ICVcrow = 0.8;
 	ENDTRY(try2);
       }
       if (!strcmp(Keyword, "BETAR")) {
 	TRY(try3);
-	  WITH->ICbetaR = strtod(Arg, &STR1);
+	  ic->ICbetaR = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try3);
-	  WITH->ICbetaR = 1.0;
+	  ic->ICbetaR = 1.0;
 	ENDTRY(try3);
       }
       if (!strcmp(Keyword, "IS")) {
 	TRY(try4);
-	  WITH->ICIs = strtod(Arg, &STR1);
+	  ic->ICIs = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try4);
-	  WITH->ICIs = 1e-15;
+	  ic->ICIs = 1e-15;
 	ENDTRY(try4);
       }
       if (!strcmp(Keyword, "KT/Q")) {
 	TRY(try5);
-	  WITH->ICKtq = strtod(Arg, &STR1);
+	  ic->ICKtq = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try5);
-	  WITH->ICKtq = 0.025;
+	  ic->ICKtq = 0.025;
 	ENDTRY(try5);
       }
       if (!strcmp(Keyword, "CBE")) {
 	TRY(try6);
-	  WITH->InitCbe = strtod(Arg, &STR1);
+	  ic->InitCbe = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try6);
-	  WITH->InitCbe = 10e-15;
+	  ic->InitCbe = 10e-15;
 	ENDTRY(try6);
       }
       if (!strcmp(Keyword, "CBC")) {
 	TRY(try7);
-	  WITH->InitCbc = strtod(Arg, &STR1);
+	  ic->InitCbc = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try7);
-	  WITH->InitCbc = 10e-15;
+	  ic->InitCbc = 10e-15;
 	ENDTRY(try7);
       }
       if (!strcmp(Keyword, "CBSUB")) {
 	TRY(try8);
-	  WITH->InitCgb = strtod(Arg, &STR1);
+	  ic->InitCgb = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try8);
-	  WITH->InitCgb = 10e-15;
+	  ic->InitCgb = 10e-15;
 	ENDTRY(try8);
       }
       if (!strcmp(Keyword, "CCSUB")) {
 	TRY(try9);
-	  WITH->InitCdb = strtod(Arg, &STR1);
+	  ic->InitCdb = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try9);
-	  WITH->InitCdb = 10e-15;
+	  ic->InitCdb = 10e-15;
 	ENDTRY(try9);
       }
       if (!strcmp(Keyword, "CESUB")) {
 	TRY(try10);
-	  WITH->InitCsb = strtod(Arg, &STR1);
+	  ic->InitCsb = strtod(Arg, &STR1);
 	  Dummy = STR1 - Arg + 1;
 	RECOVER(try10);
-	  WITH->InitCsb = 10e-15;
+	  ic->InitCsb = 10e-15;
 	ENDTRY(try10);
       }
     }
@@ -668,7 +668,7 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaCell_rec *Cellptr;
   ICPNP1 *ICptr;
-  log_grec *WITH;
+  log_grec *inst;
 
   Cellptr = (AnaCell_rec *)act->inst->kind->info;
   ICptr = (ICPNP1 *)Cellptr->Ainfo;
@@ -696,28 +696,28 @@ Analog_32_action *act;
   A_Gate->Pininfo[0].Cap = ICptr->InitCgb;
   A_Gate->Pininfo[1].Cap = ICptr->InitCdb;
   A_Gate->Pininfo[2].Cap = ICptr->InitCsb;
-  WITH = act->inst;
-  WITH->attr[N_Cbc - 1].r = ICptr->InitCbc;   /*Cbc*/
-  WITH->attr[N_Cbc - 1].blnk = false;
-  WITH->attr[N_Cbc - 1].changed = true;
-  WITH->attr[N_Cbe - 1].r = ICptr->InitCbe;   /*Cbe*/
-  WITH->attr[N_Cbe - 1].blnk = false;
-  WITH->attr[N_Cbe - 1].changed = true;
-  WITH->attr[N_betaF - 1].r = ICptr->ICbetaF;
-  WITH->attr[N_betaF - 1].blnk = false;
-  WITH->attr[N_betaF - 1].changed = true;
-  WITH->attr[N_betaR - 1].r = ICptr->ICbetaR;
-  WITH->attr[N_betaR - 1].blnk = false;
-  WITH->attr[N_betaR - 1].changed = true;
-  WITH->attr[N_Is - 1].r = ICptr->ICIs;
-  WITH->attr[N_Is - 1].blnk = false;
-  WITH->attr[N_Is - 1].changed = true;
-  WITH->attr[N_Ktq - 1].r = ICptr->ICKtq;
-  WITH->attr[N_Ktq - 1].blnk = false;
-  WITH->attr[N_Ktq - 1].changed = true;
-  WITH->attr[N_Vcrow - 1].r = ICptr->ICVcrow;
-  WITH->attr[N_Vcrow - 1].blnk = false;
-  WITH->attr[N_Vcrow - 1].changed = true;
+  inst = act->inst;
+  inst->attr[N_Cbc - 1].r = ICptr->InitCbc;   /*Cbc*/
+  inst->attr[N_Cbc - 1].blnk = false;
+  inst->attr[N_Cbc - 1].changed = true;
+  inst->attr[N_Cbe - 1].r = ICptr->InitCbe;   /*Cbe*/
+  inst->attr[N_Cbe - 1].blnk = false;
+  inst->attr[N_Cbe - 1].changed = true;
+  inst->attr[N_betaF - 1].r = ICptr->ICbetaF;
+  inst->attr[N_betaF - 1].blnk = false;
+  inst->attr[N_betaF - 1].changed = true;
+  inst->attr[N_betaR - 1].r = ICptr->ICbetaR;
+  inst->attr[N_betaR - 1].blnk = false;
+  inst->attr[N_betaR - 1].changed = true;
+  inst->attr[N_Is - 1].r = ICptr->ICIs;
+  inst->attr[N_Is - 1].blnk = false;
+  inst->attr[N_Is - 1].changed = true;
+  inst->attr[N_Ktq - 1].r = ICptr->ICKtq;
+  inst->attr[N_Ktq - 1].blnk = false;
+  inst->attr[N_Ktq - 1].changed = true;
+  inst->attr[N_Vcrow - 1].r = ICptr->ICVcrow;
+  inst->attr[N_Vcrow - 1].blnk = false;
+  inst->attr[N_Vcrow - 1].changed = true;
 }
 
 static void Copygate_PNP1(act)
@@ -756,7 +756,7 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaCell_rec *Cellptr;
   ICPNP1 *ICptr;
-  log_grec *WITH;
+  log_grec *gate;
 
   AnaCapattrread(1L, act->inst);
   A_Gate = (Anainstlist *)act->inst->info;
@@ -767,44 +767,44 @@ Analog_32_action *act;
     A_Gate->Pininfo[0].Cap = ICptr->InitCgb;
     A_Gate->Pininfo[1].Cap = ICptr->InitCdb;
     A_Gate->Pininfo[2].Cap = ICptr->InitCsb;
-    WITH = act->inst;
-    WITH->attr[N_Cbc - 1].r = ICptr->InitCbc;   /*Cbc*/
-    WITH->attr[N_Cbc - 1].blnk = false;
-    WITH->attr[N_Cbc - 1].changed = true;
-    WITH->attr[N_Cbe - 1].r = ICptr->InitCbe;   /*Cbe*/
-    WITH->attr[N_Cbe - 1].blnk = false;
-    WITH->attr[N_Cbe - 1].changed = true;
-    WITH->attr[N_betaF - 1].r = ICptr->ICbetaF;
-    WITH->attr[N_betaF - 1].blnk = false;
-    WITH->attr[N_betaF - 1].changed = true;
-    WITH->attr[N_betaR - 1].r = ICptr->ICbetaR;
-    WITH->attr[N_betaR - 1].blnk = false;
-    WITH->attr[N_betaR - 1].changed = true;
-    WITH->attr[N_Is - 1].r = ICptr->ICIs;
-    WITH->attr[N_Is - 1].blnk = false;
-    WITH->attr[N_Is - 1].changed = true;
-    WITH->attr[N_Ktq - 1].r = ICptr->ICKtq;
-    WITH->attr[N_Ktq - 1].blnk = false;
-    WITH->attr[N_Ktq - 1].changed = true;
-    WITH->attr[N_Vcrow - 1].r = ICptr->ICVcrow;
-    WITH->attr[N_Vcrow - 1].blnk = false;
-    WITH->attr[N_Vcrow - 1].changed = true;
+    gate = act->inst;
+    gate->attr[N_Cbc - 1].r = ICptr->InitCbc;   /*Cbc*/
+    gate->attr[N_Cbc - 1].blnk = false;
+    gate->attr[N_Cbc - 1].changed = true;
+    gate->attr[N_Cbe - 1].r = ICptr->InitCbe;   /*Cbe*/
+    gate->attr[N_Cbe - 1].blnk = false;
+    gate->attr[N_Cbe - 1].changed = true;
+    gate->attr[N_betaF - 1].r = ICptr->ICbetaF;
+    gate->attr[N_betaF - 1].blnk = false;
+    gate->attr[N_betaF - 1].changed = true;
+    gate->attr[N_betaR - 1].r = ICptr->ICbetaR;
+    gate->attr[N_betaR - 1].blnk = false;
+    gate->attr[N_betaR - 1].changed = true;
+    gate->attr[N_Is - 1].r = ICptr->ICIs;
+    gate->attr[N_Is - 1].blnk = false;
+    gate->attr[N_Is - 1].changed = true;
+    gate->attr[N_Ktq - 1].r = ICptr->ICKtq;
+    gate->attr[N_Ktq - 1].blnk = false;
+    gate->attr[N_Ktq - 1].changed = true;
+    gate->attr[N_Vcrow - 1].r = ICptr->ICVcrow;
+    gate->attr[N_Vcrow - 1].blnk = false;
+    gate->attr[N_Vcrow - 1].changed = true;
   }
-  WITH = act->inst;
-  PNP1Var->betaF = WITH->attr[N_betaF - 1].r;
-  PNP1Var->betaR = WITH->attr[N_betaR - 1].r;
-  PNP1Var->Is = WITH->attr[N_Is - 1].r;
+  gate = act->inst;
+  PNP1Var->betaF = gate->attr[N_betaF - 1].r;
+  PNP1Var->betaR = gate->attr[N_betaR - 1].r;
+  PNP1Var->Is = gate->attr[N_Is - 1].r;
   MAKE_ICEO(PNP1Var);
   MAKE_IECO(PNP1Var);
-  PNP1Var->lam = 1 / WITH->attr[N_Ktq - 1].r;
+  PNP1Var->lam = 1 / gate->attr[N_Ktq - 1].r;
   PNP1Var->For1 = PNP1Var->ICEO *
-		  (AnaExpo(PNP1Var->lam * WITH->attr[N_Vcrow - 1].r) - 1) /
-		  WITH->attr[N_Vcrow - 1].r;
+		  (AnaExpo(PNP1Var->lam * gate->attr[N_Vcrow - 1].r) - 1) /
+		  gate->attr[N_Vcrow - 1].r;
   PNP1Var->R1 = PNP1Var->IECO *
-		(AnaExpo(PNP1Var->lam * WITH->attr[N_Vcrow - 1].r) - 1) /
-		WITH->attr[N_Vcrow - 1].r;
-  PNP1Var->For2 = AnaExpo(-PNP1Var->lam * WITH->attr[N_Vcrow - 1].r);
-  PNP1Var->R2 = AnaExpo(-PNP1Var->lam * WITH->attr[N_Vcrow - 1].r);
+		(AnaExpo(PNP1Var->lam * gate->attr[N_Vcrow - 1].r) - 1) /
+		gate->attr[N_Vcrow - 1].r;
+  PNP1Var->For2 = AnaExpo(-PNP1Var->lam * gate->attr[N_Vcrow - 1].r);
+  PNP1Var->R2 = AnaExpo(-PNP1Var->lam * gate->attr[N_Vcrow - 1].r);
   PNP1Var->TauCbc = 0.0;
   PNP1Var->TauCbe = 0.0;
 }
@@ -815,21 +815,21 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr;
   double Node1, Node2, Node3, Pin1, Pin2, Pin3;
-  log_grec *WITH;
+  log_grec *inst;
   char STR1[18];
   char STR2[12];
   char STR3[16];
   char STR4[256];
   char STR5[256];
 
-  WITH = act->inst;
-  A_Gate = (Anainstlist *)WITH->info;
+  inst = act->inst;
+  A_Gate = (Anainstlist *)inst->info;
   Pin1 = A_Gate->Pininfo[0].Vmem;
   Pin2 = A_Gate->Pininfo[1].Vmem;
   Pin3 = A_Gate->Pininfo[2].Vmem;
-  Node1Ptr = (AnaExt_rec *)WITH->pin[0]->info;
-  Node2Ptr = (AnaExt_rec *)WITH->pin[1]->info;
-  Node3Ptr = (AnaExt_rec *)WITH->pin[2]->info;
+  Node1Ptr = (AnaExt_rec *)inst->pin[0]->info;
+  Node2Ptr = (AnaExt_rec *)inst->pin[1]->info;
+  Node3Ptr = (AnaExt_rec *)inst->pin[2]->info;
   Node1 = Node1Ptr->ltimestep;
   Node2 = Node2Ptr->ltimestep;
   Node3 = Node3Ptr->ltimestep;
@@ -864,8 +864,8 @@ Analog_32_action *act;
   }
   sprintf(STR5, "Vec = %s", AnaProbeVoltStr(STR4, Pin3 - Pin2));
   AnaScoreboard(STR5, (long)AnaMessGate2);
-  if (Pin3 - Pin1 > WITH->attr[N_Vcrow - 1].r ||
-      Pin2 - Pin1 > WITH->attr[N_Vcrow - 1].r)
+  if (Pin3 - Pin1 > inst->attr[N_Vcrow - 1].r ||
+      Pin2 - Pin1 > inst->attr[N_Vcrow - 1].r)
     AnaScoreboard("Too much base current", (long)AnaMessGate3);
   else {
     sprintf(STR5, "Veb = %s", AnaProbeVoltStr(STR4, Pin3 - Pin1));
@@ -896,19 +896,19 @@ Analog_32_action *act;
   Anainstlist *A_Gate;
   AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr;
   double VPin1, Vpin2, Vpin3;
-  log_grec *WITH1;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   PNP1Var = (PNP1Const *)A_Gate->InstVar;
-  WITH1 = act->inst;
-  Pin1Ptr = (AnaExt_rec *)WITH1->pin[0]->info;
-  Pin2Ptr = (AnaExt_rec *)WITH1->pin[1]->info;
-  Pin3Ptr = (AnaExt_rec *)WITH1->pin[2]->info;
+  inst = act->inst;
+  Pin1Ptr = (AnaExt_rec *)inst->pin[0]->info;
+  Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
+  Pin3Ptr = (AnaExt_rec *)inst->pin[2]->info;
   VPin1 = Pin1Ptr->last;
   Vpin2 = Pin2Ptr->last;
   Vpin3 = Pin3Ptr->last;
-  PNP1Var->NewLimit = (Vpin3 - VPin1 >= WITH1->attr[N_Vcrow - 1].r ||
-		       Vpin2 - VPin1 >= WITH1->attr[N_Vcrow - 1].r);
+  PNP1Var->NewLimit = (Vpin3 - VPin1 >= inst->attr[N_Vcrow - 1].r ||
+		       Vpin2 - VPin1 >= inst->attr[N_Vcrow - 1].r);
 }
 
 static void Update_PNP1(act)
@@ -929,11 +929,11 @@ Analog_32_action *act;
 {
   PNP1Const *PNP1Var;
   Anainstlist *A_Gate;
-  log_grec *WITH1;
+  log_grec *inst;
 
   A_Gate = (Anainstlist *)act->inst->info;
   PNP1Var = (PNP1Const *)A_Gate->InstVar;
-  WITH1 = act->inst;
+  inst = act->inst;
   if (AnaLogglobals->showpage == act->page) {
     if (PNP1Var->OldLimit != PNP1Var->Limit)
       Limitfill(act->inst, PNP1Var->Limit, false);

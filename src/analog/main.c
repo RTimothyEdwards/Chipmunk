@@ -43,16 +43,16 @@ static void Update (void);
 static void Clear_Array()
 {
   long Row, Col;
-  AnaMatRec *WITH;
+  AnaMatRec *mat;
   long FORLIM, FORLIM1;
 
-  WITH = AnaSystem;
+  mat = AnaSystem;
   FORLIM = AnaSysRow;
   for (Row = 0; Row <= FORLIM; Row++) {
     FORLIM1 = AnaSysCol;
     for (Col = 0; Col <= FORLIM1; Col++) {
-      WITH->Mat[Row][Col] = 0.0;
-      WITH->MatNZ[Row][Col] = false;
+      mat->Mat[Row][Col] = 0.0;
+      mat->MatNZ[Row][Col] = false;
     }
   }
 }
@@ -1397,7 +1397,7 @@ void Analog_Reset()
   AnaCell_rec *A_Kind;
   log_grec *GCount;
   long Pages, Numpages;
-  log_grec *WITH;
+  log_grec *gate;
 
   NCount = AnaLogglobals->nbase;
   while (NCount != NULL) {
@@ -1419,12 +1419,12 @@ void Analog_Reset()
   while (Pages <= Numpages) {
     GCount = AnaLogglobals->gbase[Pages - 1];
     while (GCount != NULL) {
-      WITH = GCount;
-      if (WITH->kind->simtype->simtype == 32) {
+      gate = GCount;
+      if (gate->kind->simtype->simtype == 32) {
 	Act.action = Analog_act_reset;
 	Act.page = Pages;
 	Act.inst = GCount;
-	A_Kind = (AnaCell_rec *)WITH->kind->info;
+	A_Kind = (AnaCell_rec *)gate->kind->info;
 	(*A_Kind->proc_cell)(&Act);
       }
       GCount = GCount->next;
@@ -1451,18 +1451,18 @@ void Analog_Refresh()
   AnaCell_rec *A_Kind;
   log_grec *GCount;
   long Showpage;
-  log_grec *WITH;
+  log_grec *gate;
 
   Showpage = AnaLogglobals->showpage;
   if (Showpage <= 0)
     return;
   GCount = AnaLogglobals->gbase[Showpage - 1];
   while (GCount != NULL) {
-    WITH = GCount;
-    if (WITH->kind->simtype->simtype == 32) {
+    gate = GCount;
+    if (gate->kind->simtype->simtype == 32) {
       Act.action = Analog_act_refresh;
       Act.inst = GCount;
-      A_Kind = (AnaCell_rec *)WITH->kind->info;
+      A_Kind = (AnaCell_rec *)gate->kind->info;
       (*A_Kind->proc_cell)(&Act);
     }
     GCount = GCount->next;
@@ -1547,7 +1547,7 @@ boolean *Inuse, *Ok;
   log_grec *Count;
   long Pages, Numpages;
   Anainstlist *A_Gate;
-  log_grec *WITH;
+  log_grec *gate;
   char STR1[26];
   long FORLIM1;
 
@@ -1557,23 +1557,23 @@ boolean *Inuse, *Ok;
   for (Pages = 0; Pages < Numpages; Pages++) {
     Count = AnaLogglobals->gbase[Pages];
     while (Count != NULL) {
-      WITH = Count;
-      if (WITH->kind->simtype->simtype == 32) {
+      gate = Count;
+      if (gate->kind->simtype->simtype == 32) {
 	A_Gate = (Anainstlist *)Count->info;
 	A_Gate->NotReady = false;
-	A_Kind = (AnaCell_rec *)WITH->kind->info;
+	A_Kind = (AnaCell_rec *)gate->kind->info;
 	if (!A_Kind->simulatable) {
 	  *Ok = false;
 	  A_Gate->NotReady = true;
-	  sprintf(STR1, "%s doesn't simulate", WITH->kind->name);
+	  sprintf(STR1, "%s doesn't simulate", gate->kind->name);
 	  AnaScoreboard(STR1, (long)AnaMessScoreboard);
 	} else {
-	  FORLIM1 = WITH->kind->numpins;
+	  FORLIM1 = gate->kind->numpins;
 	  for (Index = 0; Index < FORLIM1; Index++) {
 	    if (A_Kind->plist_cell[Index].active &&
-		WITH->pin[Index]->simtype->simtype == 32) {
+		gate->pin[Index]->simtype->simtype == 32) {
 	      *Inuse = true;
-	      A_Node = (AnaExt_rec *)WITH->pin[Index]->info;
+	      A_Node = (AnaExt_rec *)gate->pin[Index]->info;
 	      A_Node->refcnt++;
 	      A_Node->Ok_Alone = (A_Node->Ok_Alone &&
 				  A_Kind->plist_cell[Index].standalone);
@@ -1602,7 +1602,7 @@ boolean display;
   long Pages, Numpages;
   Anainstlist *A_Gate;
   boolean FirstFound, Found;
-  log_grec *WITH;
+  log_grec *gate;
   char STR1[24];
 
   Numpages = AnaLogglobals->numpages;
@@ -1610,23 +1610,23 @@ boolean display;
   for (Pages = 0; Pages < Numpages; Pages++) {
     Count = AnaLogglobals->gbase[Pages];
     while (Count != NULL) {
-      WITH = Count;
-      if (WITH->kind->simtype->simtype == 32) {
+      gate = Count;
+      if (gate->kind->simtype->simtype == 32) {
 	A_Kind = (AnaCell_rec *)Count->kind->info;
 	Index = 1;
 	Found = false;
-	while (Index <= WITH->kind->numpins && !Found &&
+	while (Index <= gate->kind->numpins && !Found &&
 	       A_Kind->plist_cell[Index - 1].active) {
-	  if (WITH->pin[Index - 1]->simtype->simtype == 32 &&
-	      WITH->pin[Index - 1] != Anagndnode &&
-	      WITH->pin[Index - 1] != AnaVddnode) {
-	    A_Node = (AnaExt_rec *)WITH->pin[Index - 1]->info;
+	  if (gate->pin[Index - 1]->simtype->simtype == 32 &&
+	      gate->pin[Index - 1] != Anagndnode &&
+	      gate->pin[Index - 1] != AnaVddnode) {
+	    A_Node = (AnaExt_rec *)gate->pin[Index - 1]->info;
 	    if (A_Node->refcnt == 1 && !A_Node->Ok_Alone) {
 	      Found = true;
 	      A_Gate = (Anainstlist *)Count->info;
 	      A_Gate->NotReady = true;
 	      if (FirstFound && display) {
-		sprintf(STR1, "%s is unconnected", WITH->kind->name);
+		sprintf(STR1, "%s is unconnected", gate->kind->name);
 		AnaScoreboard(STR1, (long)AnaMessScoreboard);
 		FirstFound = false;
 	      }
@@ -1710,15 +1710,15 @@ static void Dimcheck()
   long Pages, Numpages;
   Anainstlist *A_Gate;
   long FORLIM;
-  log_grec *WITH;
+  log_grec *gate;
 
   Numpages = AnaLogglobals->numpages;
   FORLIM = Numpages;
   for (Pages = 0; Pages < FORLIM; Pages++) {
     Count = AnaLogglobals->gbase[Pages];
     while (Count != NULL) {
-      WITH = Count;
-      if (WITH->kind->simtype->simtype == 32) {
+      gate = Count;
+      if (gate->kind->simtype->simtype == 32) {
 	A_Gate = (Anainstlist *)Count->info;
 	(*AnaLogglobals->hook.setdimgate)(Count, A_Gate->NotReady);
       }
@@ -1739,15 +1739,15 @@ static void UnDim()
   long Pages, Numpages;
   Anainstlist *A_Gate;
   long FORLIM;
-  log_grec *WITH;
+  log_grec *gate;
 
   Numpages = AnaLogglobals->numpages;
   FORLIM = Numpages;
   for (Pages = 0; Pages < FORLIM; Pages++) {
     Count = AnaLogglobals->gbase[Pages];
     while (Count != NULL) {
-      WITH = Count;
-      if (WITH->kind->simtype->simtype == 32) {
+      gate = Count;
+      if (gate->kind->simtype->simtype == 32) {
 	A_Gate = (Anainstlist *)Count->info;
 	(*AnaLogglobals->hook.setdimgate)(Count, false);
       }
@@ -1898,19 +1898,19 @@ static void Analog_Guess()
   long Pages, Numpages;
   AnaCell_rec *A_Kind;
   Analog_32_action Act;
-  log_grec *WITH;
+  log_grec *gate;
 
   Numpages = AnaLogglobals->numpages;
   Pages = 1;
   while (Pages <= Numpages) {
     Count = AnaLogglobals->gbase[Pages - 1];
     while (Count != NULL) {
-      WITH = Count;
-      if (WITH->kind->simtype->simtype == 32) {
+      gate = Count;
+      if (gate->kind->simtype->simtype == 32) {
 	Act.action = Analog_act_pass1;
 	Act.page = Pages;
 	Act.inst = Count;
-	A_Kind = (AnaCell_rec *)WITH->kind->info;
+	A_Kind = (AnaCell_rec *)gate->kind->info;
 	(*A_Kind->proc_cell)(&Act);
       }
       Count = Count->next;
@@ -1921,12 +1921,12 @@ static void Analog_Guess()
   while (Pages <= Numpages) {
     Count = AnaLogglobals->gbase[Pages - 1];
     while (Count != NULL) {
-      WITH = Count;
-      if (WITH->kind->simtype->simtype == 32) {
+      gate = Count;
+      if (gate->kind->simtype->simtype == 32) {
 	Act.action = Analog_act_pass2;
 	Act.page = Pages;
 	Act.inst = Count;
-	A_Kind = (AnaCell_rec *)WITH->kind->info;
+	A_Kind = (AnaCell_rec *)gate->kind->info;
 	(*A_Kind->proc_cell)(&Act);
       }
       Count = Count->next;
@@ -2004,14 +2004,14 @@ void Analog_GlobalCommand(Found, Accepted)
 boolean *Found, *Accepted;
 {   /*Func is command, Funcarg^ is argument*/
   long Temp;
-  log_action *WITH;
+  log_action *act;
   char STR2[256];
 
 
-  WITH = AnaLogglobals;
+  act = AnaLogglobals;
   *Found = false;
   *Accepted = false;
-  if (!strcmp(WITH->func, "SET")) {
+  if (!strcmp(act->func, "SET")) {
     *Found = true;
     *Accepted = true;
     AnaErase = false;
@@ -2020,7 +2020,7 @@ boolean *Found, *Accepted;
     (*AnaLogglobals->hook.vmessage)("Setting reset memory");
     return;
   }
-  if (!strcmp(WITH->func, "ERASE")) {
+  if (!strcmp(act->func, "ERASE")) {
     *Found = true;
     *Accepted = true;
     AnaErase = true;
@@ -2029,7 +2029,7 @@ boolean *Found, *Accepted;
     (*AnaLogglobals->hook.vmessage)("Erasing reset memory");
     return;
   }
-  if (!strcmp(WITH->func, "EXACT")) {
+  if (!strcmp(act->func, "EXACT")) {
     *Found = true;
     *Accepted = true;
     AnaExact = true;
@@ -2037,7 +2037,7 @@ boolean *Found, *Accepted;
     (*AnaLogglobals->hook.vmessage)("Restoring accuracy");
     return;
   }
-  if (!strcmp(WITH->func, "RELAXED")) {
+  if (!strcmp(act->func, "RELAXED")) {
     *Found = true;
     *Accepted = true;
     AnaExact = false;
@@ -2045,34 +2045,34 @@ boolean *Found, *Accepted;
     (*AnaLogglobals->hook.vmessage)("Relaxing accuracy");
     return;
   }
-  if (!strcmp(WITH->func, "OLDMODEL")) {
+  if (!strcmp(act->func, "OLDMODEL")) {
     *Found = true;
     *Accepted = true;
     AnaOldmodel = true;
     (*AnaLogglobals->hook.vmessage)("Loads will use saved model parameters");
     return;
   }
-  if (!strcmp(WITH->func, "NEWMODEL")) {
+  if (!strcmp(act->func, "NEWMODEL")) {
     *Found = true;
     *Accepted = true;
     AnaOldmodel = false;
     (*AnaLogglobals->hook.vmessage)("Loads will use present model parameters");
     return;
   }
-  if (!strcmp(WITH->func, "DEBUG")) {
+  if (!strcmp(act->func, "DEBUG")) {
     *Found = true;
     *Accepted = true;
-    (*AnaLogglobals->hook.getbool)(WITH->funcarg, &AnaDebugset);
+    (*AnaLogglobals->hook.getbool)(act->funcarg, &AnaDebugset);
     if (AnaDebugset)
       (*AnaLogglobals->hook.vmessage)("Debug mode on");
     else
       (*AnaLogglobals->hook.vmessage)("Debug mode off");
     return;
   }
-  if (!strcmp(WITH->func, "TIMER")) {
+  if (!strcmp(act->func, "TIMER")) {
     *Found = true;
     *Accepted = true;
-    (*AnaLogglobals->hook.getbool)(WITH->funcarg, &AnaTimermode);
+    (*AnaLogglobals->hook.getbool)(act->funcarg, &AnaTimermode);
     if (AnaTimermode)
       (*AnaLogglobals->hook.vmessage)("Timer on");
     else
@@ -2081,18 +2081,18 @@ boolean *Found, *Accepted;
     AnaTimerval = 0;
     return;
   }
-  if (!strcmp(WITH->func, "DEBUGSIZE")) {
+  if (!strcmp(act->func, "DEBUGSIZE")) {
     *Found = true;
     *Accepted = true;
-    (*AnaLogglobals->hook.getint)(WITH->funcarg, &AnaDebugsize, AnaDebugsize);
+    (*AnaLogglobals->hook.getint)(act->funcarg, &AnaDebugsize, AnaDebugsize);
     sprintf(STR2, "Debug size is %ld", AnaDebugsize);
     (*AnaLogglobals->hook.vmessage)(STR2);
     return;
   }
-  if (!strcmp(WITH->func, "DIM")) {
+  if (!strcmp(act->func, "DIM")) {
     *Found = true;
     *Accepted = true;
-    (*AnaLogglobals->hook.getbool)(WITH->funcarg, &AnaDimgate);
+    (*AnaLogglobals->hook.getbool)(act->funcarg, &AnaDimgate);
     if (AnaDimgate) {
       (*AnaLogglobals->hook.vmessage)("Unconnected gates are dimmed");
       AnaChanged = true;
@@ -2102,10 +2102,10 @@ boolean *Found, *Accepted;
     }
     return;
   }
-  if (!strcmp(WITH->func, "PROBEPREC")) {
+  if (!strcmp(act->func, "PROBEPREC")) {
     *Found = true;
     *Accepted = true;
-    (*AnaLogglobals->hook.getint)(WITH->funcarg, &Temp, AnaProbeprec);
+    (*AnaLogglobals->hook.getint)(act->funcarg, &Temp, AnaProbeprec);
     if (Temp < 1)
       *Found = false;
     else
@@ -2114,11 +2114,11 @@ boolean *Found, *Accepted;
     (*AnaLogglobals->hook.vmessage)(STR2);
     return;
   }
-  if (strcmp(WITH->func, "HYSTERESIS"))
+  if (strcmp(act->func, "HYSTERESIS"))
     return;
   *Found = true;
   *Accepted = true;
-  (*AnaLogglobals->hook.getint)(WITH->funcarg, &AnaHysteresis, AnaHysteresis);
+  (*AnaLogglobals->hook.getint)(act->funcarg, &AnaHysteresis, AnaHysteresis);
   sprintf(STR2, "Hysteresis is %ld", AnaHysteresis);
   (*AnaLogglobals->hook.vmessage)(STR2);
 }
@@ -2277,7 +2277,7 @@ static void Evaluate()
   AnaCell_rec *A_Kind;
   Analog_32_action Act;
   boolean Timeout;
-  log_grec *WITH;
+  log_grec *gate;
 
   Numpages = AnaLogglobals->numpages;
   if (AnaEpoch != AnaE_Evaluate || AnaQuit())
@@ -2293,11 +2293,11 @@ static void Evaluate()
       AnaLastgate = AnaLogglobals->gbase[Pages - 1];
     Count = AnaLastgate;
     while (Count != NULL && !Timeout) {
-      WITH = Count;
-      if (WITH->kind->simtype->simtype == 32) {
+      gate = Count;
+      if (gate->kind->simtype->simtype == 32) {
 	Act.action = Analog_act_ex;
 	Act.inst = Count;
-	A_Kind = (AnaCell_rec *)WITH->kind->info;
+	A_Kind = (AnaCell_rec *)gate->kind->info;
 	(*A_Kind->proc_cell)(&Act);
       }
       Count = Count->next;
@@ -2347,11 +2347,11 @@ boolean *Overflow, *Done;
   AnaExt_rec *A_Node;
   AnaInt_rec *Int_Count;
   double Change;
-  AnaMatRec *WITH;
+  AnaMatRec *mat;
 
   if (AnaEpoch != AnaE_Calculate || AnaQuit())
     return;
-  WITH = AnaSystem;
+  mat = AnaSystem;
   if (AnaDebugset)
     AnaDiffdump();
   *Overflow = false;
@@ -2365,7 +2365,7 @@ boolean *Overflow, *Done;
       if (A_Node->nodenum == 0)
 	A_Node->now = A_Node->last;
       else {
-	A_Node->now = A_Node->last + WITH->Mat[A_Node->nodenum][AnaSysCol];
+	A_Node->now = A_Node->last + mat->Mat[A_Node->nodenum][AnaSysCol];
 	if (A_Node->now > AnaHighest || A_Node->now < AnaLowest) {
 	  *Overflow = true;
 	  *Done = false;
@@ -2388,7 +2388,7 @@ boolean *Overflow, *Done;
   }
   Int_Count = AnaInt_nodelist;
   while (Int_Count != NULL) {
-    Int_Count->now = Int_Count->last + WITH->Mat[Int_Count->nodenum]
+    Int_Count->now = Int_Count->last + mat->Mat[Int_Count->nodenum]
 		     [AnaSysCol];
     if (Int_Count->now > AnaHighest || Int_Count->now < AnaLowest) {
       *Overflow = true;
@@ -2591,9 +2591,9 @@ static void Memory()
   AnaCell_rec *A_Kind;
   Analog_32_action Act;
   boolean Timeout;
-  log_grec *WITH;
-  log_action *WITH1;
-  log_tool *WITH2;
+  log_grec *gate;
+  log_action *act;
+  log_tool *tool;
 
   Numpages = AnaLogglobals->numpages;
   if (AnaEpoch == AnaE_Memory1 && !AnaQuit()) {
@@ -2604,9 +2604,9 @@ static void Memory()
 	AnaLastgate = AnaLogglobals->gbase[Pages - 1];
       Count = AnaLastgate;
       while (Count != NULL && !Timeout) {
-	WITH = Count;
-	if (WITH->kind->simtype->simtype == 32) {
-	  A_Kind = (AnaCell_rec *)WITH->kind->info;
+	gate = Count;
+	if (gate->kind->simtype->simtype == 32) {
+	  A_Kind = (AnaCell_rec *)gate->kind->info;
 	  if (A_Kind->phase == Anacomplex) {
 	    Act.page = Pages;
 	    Act.action = Analog_act_preupdate;
@@ -2640,16 +2640,16 @@ static void Memory()
   switch (AnaTimestate) {
 
   case Anasettime:
-    WITH1 = AnaLogglobals;
-    WITH2 = AnaLogglobals->acttool;
-    WITH2->nexttstep = AnaDtlast;
+    act = AnaLogglobals;
+    tool = AnaLogglobals->acttool;
+    tool->nexttstep = AnaDtlast;
     AnaTimestate = Anawait;
     break;
 
   case Anawait:
-    WITH1 = AnaLogglobals;
-    WITH2 = AnaLogglobals->acttool;
-    WITH2->nexttstep = AnaDtlast;
+    act = AnaLogglobals;
+    tool = AnaLogglobals->acttool;
+    tool->nexttstep = AnaDtlast;
     break;
 
   case Anacontinue:
@@ -2660,9 +2660,9 @@ static void Memory()
 	AnaLastgate = AnaLogglobals->gbase[Pages - 1];
       Count = AnaLastgate;
       while (Count != NULL && !Timeout) {
-	WITH = Count;
-	if (WITH->kind->simtype->simtype == 32) {
-	  A_Kind = (AnaCell_rec *)WITH->kind->info;
+	gate = Count;
+	if (gate->kind->simtype->simtype == 32) {
+	  A_Kind = (AnaCell_rec *)gate->kind->info;
 	  if (A_Kind->phase == Anacomplex) {
 	    Act.page = Pages;
 	    Act.action = Analog_act_display;
@@ -2708,7 +2708,7 @@ void Analog_Tstep()
   AnaCell_rec *A_Kind;
   Analog_32_action Act;
   long Pages, FORLIM;
-  log_grec *WITH;
+  log_grec *gate;
 
   if (!(AnaLogglobals->actflag && AnaTimestate == Anawait))
     return;
@@ -2718,9 +2718,9 @@ void Analog_Tstep()
   for (Pages = 0; Pages < FORLIM; Pages++) {
     Count = AnaLogglobals->gbase[Pages];
     while (Count != NULL) {
-      WITH = Count;
-      if (WITH->kind->simtype->simtype == 32) {
-	A_Kind = (AnaCell_rec *)WITH->kind->info;
+      gate = Count;
+      if (gate->kind->simtype->simtype == 32) {
+	A_Kind = (AnaCell_rec *)gate->kind->info;
 	Act.action = Analog_act_update;
 	Act.inst = Count;
 	(*A_Kind->proc_cell)(&Act);
