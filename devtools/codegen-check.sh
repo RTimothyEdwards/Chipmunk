@@ -16,6 +16,11 @@
 #
 #   Exit status is 0 if all objects are identical, 1 otherwise.
 #
+#   CODEGEN_CFLAGS overrides the compiler flags.  For example, removing a
+#   local variable that only copies another one changes -O0 code but
+#   should not change optimized code, so check such a change with
+#       CODEGEN_CFLAGS="-O2 -g0 -DNDEBUG" devtools/codegen-check.sh
+#
 #   Renaming a function or variable changes only symbol names; that is
 #   accepted (and listed) if the renaming is consistent throughout the
 #   program.  See devtools/codegen-compare.py for the exact rules.
@@ -26,7 +31,7 @@ rev=${1:-HEAD}
 
 top=`git rev-parse --show-toplevel` || exit 2
 work=`mktemp -d "${TMPDIR:-/tmp}/codegen.XXXXXX"` || exit 2
-flags="-O0 -g0 -DNDEBUG"
+flags=${CODEGEN_CFLAGS:-"-O0 -g0 -DNDEBUG"}
 
 build() {   # build DIR: configure and compile, objects only
     ( cd "$1" && ./configure CFLAGS="$flags" >config.out 2>&1 &&

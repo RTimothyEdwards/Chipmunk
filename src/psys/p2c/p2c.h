@@ -303,14 +303,6 @@ typedef struct {
 #define P_min(a,b)   ((a) < (b) ? (a) : (b))
 
 
-/* Fix toupper/tolower on Suns and other stupid BSD systems */
-#ifdef toupper
-# undef toupper
-# undef tolower
-# define toupper(c)   my_toupper(c)
-# define tolower(c)   my_tolower(c)
-#endif
-
 #ifndef _toupper
 # if 'A' == 65 && 'a' == 97
 #  define _toupper(c)  ((c)-'a'+'A')
