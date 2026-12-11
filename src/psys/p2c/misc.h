@@ -13,13 +13,6 @@
 #endif
 
 
-#ifdef MISC_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define misc_null 0
 
 #define misc_nullchar '\0'
@@ -110,7 +103,7 @@ typedef struct misc_passentry
 } misc_passentry;
 
 
-vextern uchar misc_idle;
+extern uchar misc_idle;
 
 
 /* idle character -- 3.0 bug jws 3/20/84 */
@@ -125,8 +118,6 @@ extern void misc_lockdown(void);
 
 extern char *tilde_expand(char *s);
 
-
-#undef vextern
 
 #endif /*MISC_H*/
 

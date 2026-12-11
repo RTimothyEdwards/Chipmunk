@@ -27,7 +27,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/p2c.h>
 
 
-#define NFET7T_G
 #include "nfet7t.h"
 
 

@@ -17,13 +17,6 @@
 #endif
 
 
-#ifdef LOGSIMA_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 typedef struct nodeinfo
 {
     log_16_value v, v0, v00, defv, truev;
@@ -45,9 +38,9 @@ typedef struct gateinfo
 } gateinfo;
 
 
-vextern log_tool *logsima_tool_16;
-vextern log_16_action logsima_action;
-vextern void (*logsima_dig_inst)(log_16_action *act);
+extern log_tool *logsima_tool_16;
+extern log_16_action logsima_action;
+extern void (*logsima_dig_inst)(log_16_action *act);
 
 
 extern void logsima_init(void);
@@ -58,8 +51,6 @@ extern void clearnodes(log_nrec *n);
 extern void copynodes(log_nrec *n, boolean *stable);
 extern void callgate(log_16_actionkinds action);
 
-
-#undef vextern
 
 #endif /*LOGSIMA_H*/
 

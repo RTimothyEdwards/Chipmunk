@@ -1,4 +1,3 @@
-#define MYLIB_G
 #define XK_MISCELLANY
 
 /* #define ENABLE_DEBUGGING */
@@ -24,6 +23,20 @@
 
 #include <p2c/p2c.h>
 #include <p2c/mylib.h>
+
+/* Global variables declared in mylib.h */
+_PROCEDURE m_usercolor[16];
+_PROCEDURE m_fastusercolor;
+uchar m_chgfrom, m_chgto;
+m_colorarray m_chgtable;
+boolean m_blackflag;
+long m_hitcount, m_across, m_down;
+long m_maxcolor, m_scanmask;
+Display *m_display;
+Window m_window;
+int m_initialized;
+int BlackAndWhite = False;
+int screennum;
 
 /* From newcrt.c (newcrt.h cannot be included here: it redefines printf etc.) */
 extern void nc_refreshScreen(void);
@@ -190,10 +203,6 @@ char m_display_name[DISPLAY_NAME_LENGTH] = "";
 
 boolean m_autoraise = false;
 
-Display *m_display;
-Window m_window;
-int screennum;
-int BlackAndWhite = False;
 int m_events_received;
 
 /*int m_across, m_down, m_maxcolor;*/

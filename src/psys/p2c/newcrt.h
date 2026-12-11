@@ -4,13 +4,6 @@
 #include <X11/Xlib.h>
 
 
-#ifdef NEWCRT_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 /* Caged_date="r      nc_revision='V1.01: $X';" */
 #define nc_revision "V1.01: Dec 17, 1988 11:00 pm"
 
@@ -121,26 +114,24 @@ typedef nc_crtword nc_scrtype[];
 typedef uchar nc_colorarray[3][256];
 
 
-#ifndef NEWCRT_G
 extern nc_windowRec *nc_curWindow;
 extern nc_windowRec *nc_mainWindow, *nc_lastLineWindow, *nc_statusWindow,
 	*nc_defaultWindow;
-#endif
-vextern int nc_text_in_window;
-vextern Window nc_window;
-vextern int nc_initialized;
-vextern GC nc_gc;
-vextern short nc_highlight, nc_defaultHighlight;
-vextern nc_windowRec *nc_tempWindow;
-vextern nc_fontRec nc_fonts[nc_maxFonts + 1];
-vextern char *nc_commands;
-vextern _PROCEDURE nc_startAlphaHook, nc_endAlphaHook;
-vextern struct
+extern int nc_text_in_window;
+extern Window nc_window;
+extern int nc_initialized;
+extern GC nc_gc;
+extern short nc_highlight, nc_defaultHighlight;
+extern nc_windowRec *nc_tempWindow;
+extern nc_fontRec nc_fonts[nc_maxFonts + 1];
+extern char *nc_commands;
+extern _PROCEDURE nc_startAlphaHook, nc_endAlphaHook;
+extern struct nc_g_rec
 {
     short left, top, xincr, yincr, width, height, colors, gColors;
 } nc_g;
-vextern nc_crtword *nc_screen;
-vextern uchar (*nc_colors)[256];
+extern nc_crtword *nc_screen;
+extern uchar (*nc_colors)[256];
 
 
 /* Simulation routines.  Should GO AWAY. */
@@ -243,8 +234,6 @@ char *nc_gets(char *s);
 #define gets nc_gets
 #define fgets nc_fgets
 
-
-#undef vextern
 
 #endif /*NEWCRT_H*/
 

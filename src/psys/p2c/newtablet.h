@@ -3,13 +3,6 @@
 #define NEWTABLET_H
 
 
-#ifdef NEWTABLET_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 typedef enum
 {
     nt_none,
@@ -29,11 +22,11 @@ typedef char nt_mkeytype[4][1 - 0 + 1];
 #define nt_maxDev nt_knob
 
 
-vextern long nt_dial[9];
-vextern long nt_knobX, nt_knobY;
-vextern boolean nt_IsCursor[(long)nt_maxDev - (long)nt_minDev + 1];
-vextern nt_mkeytype nt_MButtonKey;
-vextern nt_dev nt_PreferredTablet;
+extern long nt_dial[9];
+extern long nt_knobX, nt_knobY;
+extern boolean nt_IsCursor[(long)nt_maxDev - (long)nt_minDev + 1];
+extern nt_mkeytype nt_MButtonKey;
+extern nt_dev nt_PreferredTablet;
 
 
 extern boolean nt_install(void);
@@ -52,8 +45,6 @@ extern long nt_dialchange(long dial);
 extern void nt_setdial(long dial, long val);
 extern void nt_ResetMouseButtons(void);
 
-
-#undef vextern
 
 #endif /*NEWTABLET_H*/
 

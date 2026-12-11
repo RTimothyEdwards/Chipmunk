@@ -8,15 +8,8 @@
 #endif
 
 
-#ifdef GENERAL_3_G
-#define vextern
-#else
-#define vextern extern
-#endif
 extern char *ioerror_message(char *P_Result, long ioerror);
 
-
-#undef vextern
 
 #endif /*GENERAL_3_H*/
 

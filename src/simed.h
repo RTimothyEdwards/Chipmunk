@@ -29,13 +29,6 @@
 #endif
 
 
-#ifdef LOGSIMED_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 extern void edit_16(uchar **proc, long *proclen, char *name);
 extern void dump_16(uchar **proc, na_strlist **sl, boolean indenting);
 
@@ -47,8 +40,6 @@ extern long length_16(uchar *proc, long pc);
 
 extern long assem_16(char *buf, uchar *proc, long *pc);
 
-
-#undef vextern
 
 #endif /*LOGSIMED_H*/
 

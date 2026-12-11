@@ -40,7 +40,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/p2c.h>
 
 
-#define LPLOT_G
 #include "lplot.h"
 
 

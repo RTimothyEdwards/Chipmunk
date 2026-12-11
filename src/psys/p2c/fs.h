@@ -17,13 +17,6 @@
 #endif
 
 
-#ifdef FS_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 typedef enum
 {
     fs_cnormal,
@@ -118,8 +111,6 @@ extern void fs_fwritestrenum(char *s, long *p2, int i, int rleng, fs_vptr p);
 extern void fs_freadstrbool(char *s, long *p2, boolean *b);
 extern void fs_fwritestrbool(char *s, long *p2, int b, int rleng);
 
-
-#undef vextern
 
 #endif /*FS_H*/
 

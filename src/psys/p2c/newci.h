@@ -3,13 +3,6 @@
 #define NEWCI_H
 
 
-#ifdef NEWCI_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define timers_userphase 0
 
 /*must be zero*/
@@ -67,23 +60,23 @@ typedef struct timers_desc
 #define newci_exitescapecode 18346
 
 
-vextern _PROCEDURE newci_progentryhook;
-vextern _PROCEDURE newci_progexithook;
+extern _PROCEDURE newci_progentryhook;
+extern _PROCEDURE newci_progexithook;
 extern int P_argc;
 extern char **P_argv;
-vextern char *newci_programname;
-vextern char *newci_programargs;
-vextern boolean newci_rediroutput, newci_redirinput;
-vextern char newci_inputhighlight;
-vextern boolean newci_markuserflag, newci_ucfilenames, newci_verbose;
-vextern short newci_errorcode;
-vextern char *newci_shellname;
-vextern boolean newci_shellflag, respond_flag, respond_enable;
-vextern long newci_exitcode;
-vextern _PROCEDURE newci_checkrespondhook;
-vextern short timers_phase, timers_permphase;
-vextern long timers_clocks[16];
-vextern FILE **newci_stdterm;
+extern char *newci_programname;
+extern char *newci_programargs;
+extern boolean newci_rediroutput, newci_redirinput;
+extern char newci_inputhighlight;
+extern boolean newci_markuserflag, newci_ucfilenames, newci_verbose;
+extern short newci_errorcode;
+extern char *newci_shellname;
+extern boolean newci_shellflag, respond_flag, respond_enable;
+extern long newci_exitcode;
+extern _PROCEDURE newci_checkrespondhook;
+extern short timers_phase, timers_permphase;
+extern long timers_clocks[16];
+extern FILE **newci_stdterm;
 
 
 extern FILE **newci_stdin(void);
@@ -173,8 +166,6 @@ extern long newci_fullseconds(void);
 extern void newci_fulltime(long *sec, long *csec);
 extern long newci_dayofweek(void);
 
-
-#undef vextern
 
 #endif /*NEWCI_H*/
 

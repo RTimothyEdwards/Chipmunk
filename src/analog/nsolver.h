@@ -12,12 +12,6 @@
 #endif
 
 
-#ifdef NSOLVER_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
 /*$If Float$
  $float_hdw on$
  $End$*/
@@ -28,8 +22,6 @@
 
 extern void Solve(void);
 
-
-#undef vextern
 
 #endif /*NSOLVER_H*/
 

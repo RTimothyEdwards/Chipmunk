@@ -12,13 +12,6 @@
 #endif
 
 
-#ifdef LOGDIG_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define log_16_simtype 16
 
 
@@ -78,12 +71,11 @@ typedef struct log_16_action
     void (*hook_plotled)(log_action *lact, short x, short y, log_16_value v);
 } log_16_action;
 
-vextern const log_16_viarr log_16_vi;
-vextern const log_16_ivarr log_16_iv;
-vextern const log_16_vbarr log_16_vb;
-vextern const log_16_bvarr log_16_bv;
+extern const log_16_viarr log_16_vi;
+extern const log_16_ivarr log_16_iv;
+extern const log_16_vbarr log_16_vb;
+extern const log_16_bvarr log_16_bv;
 
-#undef vextern
 
 #endif /*LOGDIG_H*/
 

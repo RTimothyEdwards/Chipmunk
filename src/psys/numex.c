@@ -8,8 +8,10 @@
 #include <p2c/p2c.h>
 
 
-#define NUMEX_G
 #include <p2c/numex.h>
+
+/* Global variables declared in numex.h */
+na_quadword *ne_argarray;
 
 
 typedef ne_datatype typetab[76];

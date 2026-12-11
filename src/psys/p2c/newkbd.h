@@ -20,13 +20,6 @@
 #endif
 
 
-#ifdef NEWKBD_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define nk_newkbddatestamp "Version of Jan 15, 1985 6:12 pm"
 
 
@@ -94,13 +87,13 @@ typedef struct nk_remap_info
 typedef nk_remap_info nk_remap_array[];
 
 
-vextern char nk_error_fid[fidleng + 1];
-vextern CRTWORD *nk_screen;
+extern char nk_error_fid[fidleng + 1];
+extern CRTWORD *nk_screen;
 #define nk_screenhigh nc_highlight
 #define nk_screenwidth (80)
-/*  vextern short nk_screenwidth, nk_screenhigh;  */
-vextern char (*nk_k0k9)[72];
-vextern boolean nk_capslock;
+/*  extern short nk_screenwidth, nk_screenhigh;  */
+extern char (*nk_k0k9)[72];
+extern boolean nk_capslock;
 
 
 extern void nk_lockkeyboard(void);
@@ -142,8 +135,6 @@ extern void nk_unmap(int numkeys, nk_remap_info *newdefs);
 extern void nk_newkbdinstall(void);
 extern void nk_newkbdremove(void);
 
-
-#undef vextern
 
 #endif /*NEWKBD_H*/
 

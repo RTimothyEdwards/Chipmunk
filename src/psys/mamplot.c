@@ -62,8 +62,10 @@
 #include <p2c/p2c.h>
 
 
-#define PLOT_ROUTINES_G
 #include <p2c/plot_routines.h>
+
+/* Global variables declared in plot_routines.h */
+long lowerfudge;
 
 /*file support*/
 

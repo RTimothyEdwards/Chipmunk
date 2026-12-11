@@ -16,13 +16,6 @@
 #endif
 
 
-#ifdef LOGHIER_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 typedef short log_shintarray[log_million];
 
 
@@ -46,8 +39,6 @@ extern void examinetemplate(log_grec *g, log_nrec **pp, long ppsize,
 
 extern void Log_7_ginst(log_action *act);
 
-
-#undef vextern
 
 #endif /*LOGHIER_H*/
 

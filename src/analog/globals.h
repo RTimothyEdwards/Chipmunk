@@ -20,13 +20,6 @@
 #endif
 
 
-#ifdef GLOBALS_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 /*T*/
 
 
@@ -515,23 +508,23 @@ typedef struct AnaKlistnode
 /*******************************************************************************/
 /*System data structures*/
 
-vextern log_action *AnaLogglobals;    /*Log's global variables*/
-vextern log_action *AnaLogIglobals;   /*Log's global variables*/
-vextern AnaInt_rec *AnaInt_nodelist;  /*List of current internal pointers*/
-vextern AnaAnalog_Colors AnaColormap; /*The color map*/
-vextern AnaAnalog_Levels AnaLevelmap; /*The glow mode level map*/
-vextern AnaCheckarray AnaLimits;      /*Array for checking system parameters*/
-vextern AnaCommand_rec *AnaClist;     /*Structure for holding cnf commands*/
-vextern AnaKlistnode *AnaKlist;       /*Structure for tracking analog gates*/
-vextern log_sigrec *AnaVddsig, *Anagndsig;
+extern log_action *AnaLogglobals;    /*Log's global variables*/
+extern log_action *AnaLogIglobals;   /*Log's global variables*/
+extern AnaInt_rec *AnaInt_nodelist;  /*List of current internal pointers*/
+extern AnaAnalog_Colors AnaColormap; /*The color map*/
+extern AnaAnalog_Levels AnaLevelmap; /*The glow mode level map*/
+extern AnaCheckarray AnaLimits;      /*Array for checking system parameters*/
+extern AnaCommand_rec *AnaClist;     /*Structure for holding cnf commands*/
+extern AnaKlistnode *AnaKlist;       /*Structure for tracking analog gates*/
+extern log_sigrec *AnaVddsig, *Anagndsig;
 /*Signal pointers for Vdd and Gnd*/
-vextern log_nrec *AnaVddnode, *Anagndnode;
+extern log_nrec *AnaVddnode, *Anagndnode;
 /*Signal pointers for Vdd and Gnd*/
 /*******************************************************************************/
 
 
 /*******************************************************************************/
-vextern char AnaCh; /*Used for 'press any key' debugging*/
+extern char AnaCh; /*Used for 'press any key' debugging*/
 /*******************************************************************************/
 
 
@@ -540,58 +533,58 @@ vextern char AnaCh; /*Used for 'press any key' debugging*/
 
 /*Holds state of entire pass procedure*/
 
-vextern boolean AnaReady;   /*Says That a circuit is ready to simulate*/
-vextern boolean AnaChanged; /*Says That a change has been made*/
+extern boolean AnaReady;   /*Says That a circuit is ready to simulate*/
+extern boolean AnaChanged; /*Says That a change has been made*/
 
 /*Holds state of simulation proper*/
 
-vextern boolean AnaStart; /*Indicates whether this is initial timestep*/
-vextern boolean AnaError; /*Simulation flag*/
-vextern boolean AnaDone, AnaOverflow; /*Simulation flags*/
-vextern boolean AnaToobig;            /*Simulation flag*/
-vextern boolean AnaToosmall;          /*Simulation flag*/
-vextern boolean AnaSuccess;           /*Simulation flag*/
-vextern long AnaItercount, AnaItermax;
+extern boolean AnaStart; /*Indicates whether this is initial timestep*/
+extern boolean AnaError; /*Simulation flag*/
+extern boolean AnaDone, AnaOverflow; /*Simulation flags*/
+extern boolean AnaToobig;            /*Simulation flag*/
+extern boolean AnaToosmall;          /*Simulation flag*/
+extern boolean AnaSuccess;           /*Simulation flag*/
+extern long AnaItercount, AnaItermax;
 /*Variables for adaptive iteration watchdog*/
-vextern double AnaAccum;         /*Total accumulated timed*/
-vextern double AnaDt, AnaDtlast; /*Present and last timestep of system*/
-vextern boolean AnaChangedDt;    /*A new dt has happened*/
-vextern boolean AnaChangedP;     /*A transistor parameter has changed*/
-vextern boolean AnaInuse;        /*At least one analog gate exists*/
-vextern long AnaDtcount;         /*Counting variable to prevent roundoff*/
-vextern long AnaRelaxcount;
+extern double AnaAccum;         /*Total accumulated timed*/
+extern double AnaDt, AnaDtlast; /*Present and last timestep of system*/
+extern boolean AnaChangedDt;    /*A new dt has happened*/
+extern boolean AnaChangedP;     /*A transistor parameter has changed*/
+extern boolean AnaInuse;        /*At least one analog gate exists*/
+extern long AnaDtcount;         /*Counting variable to prevent roundoff*/
+extern long AnaRelaxcount;
 /*Comparison variable for Dtcount for relaxation*/
-vextern boolean AnaExact;      /*Flag for doing accuracy checking*/
-vextern boolean AnaDifficult;  /*Flag for a difficult simulation*/
-vextern boolean AnaToomany;    /*Flag for too many iterations*/
-vextern boolean AnaErase;      /*State of reset memory*/
-vextern boolean AnaOldmodel;   /*Model selection when loading in gates*/
-vextern boolean AnaDebugset;   /*Flag used in debugging mode*/
-vextern long AnaDebugsize;     /*Number of significant digits for debug mode*/
-vextern boolean AnaTimermode;  /*Mode selection for benchmarking*/
-vextern boolean AnaTimerstate; /*State bit for timer state machine*/
-vextern long AnaTimerval;      /*Benchmark memory location*/
-vextern double AnaVshift;      /*Smallest voltage not requiring a gearshift*/
-vextern boolean AnaDimgate;    /*Switch for dimming unconnected gates*/
+extern boolean AnaExact;      /*Flag for doing accuracy checking*/
+extern boolean AnaDifficult;  /*Flag for a difficult simulation*/
+extern boolean AnaToomany;    /*Flag for too many iterations*/
+extern boolean AnaErase;      /*State of reset memory*/
+extern boolean AnaOldmodel;   /*Model selection when loading in gates*/
+extern boolean AnaDebugset;   /*Flag used in debugging mode*/
+extern long AnaDebugsize;     /*Number of significant digits for debug mode*/
+extern boolean AnaTimermode;  /*Mode selection for benchmarking*/
+extern boolean AnaTimerstate; /*State bit for timer state machine*/
+extern long AnaTimerval;      /*Benchmark memory location*/
+extern double AnaVshift;      /*Smallest voltage not requiring a gearshift*/
+extern boolean AnaDimgate;    /*Switch for dimming unconnected gates*/
 
-vextern boolean AnaProbeOn;        /*State of probe mode*/
-vextern char AnaLastnodeStr[256];  /*last node voltage displayed*/
-vextern char AnaLastGate1Str[256]; /*last gate1 message displayed*/
-vextern char AnaLastGate2Str[256]; /*last gate2 message displayed*/
-vextern char AnaLastGate3Str[256]; /*last gate3 message displayed*/
-vextern char AnaLastGate4Str[256]; /*last gate3 message displayed*/
-vextern char AnaLastGate5Str[256]; /*last gate3 message displayed*/
+extern boolean AnaProbeOn;        /*State of probe mode*/
+extern char AnaLastnodeStr[256];  /*last node voltage displayed*/
+extern char AnaLastGate1Str[256]; /*last gate1 message displayed*/
+extern char AnaLastGate2Str[256]; /*last gate2 message displayed*/
+extern char AnaLastGate3Str[256]; /*last gate3 message displayed*/
+extern char AnaLastGate4Str[256]; /*last gate3 message displayed*/
+extern char AnaLastGate5Str[256]; /*last gate3 message displayed*/
 
-vextern long AnaGateHystercount; /*Hysteresis counter for probemode*/
-vextern long AnaNodeHystercount; /*Hysteresis counter for probemode*/
+extern long AnaGateHystercount; /*Hysteresis counter for probemode*/
+extern long AnaNodeHystercount; /*Hysteresis counter for probemode*/
 
 
 /*holds state of state machine*/
 
-vextern Anaepochs_type AnaEpoch;  /*Holds present epoch of simulator*/
-vextern long AnaLastpage;         /*Lastpage evaluated;  0->Clear array*/
-vextern log_grec *AnaLastgate;    /*Lastgate evaluated*/
-vextern Anatimetype AnaTimestate; /*Present time state of system*/
+extern Anaepochs_type AnaEpoch;  /*Holds present epoch of simulator*/
+extern long AnaLastpage;         /*Lastpage evaluated;  0->Clear array*/
+extern log_grec *AnaLastgate;    /*Lastgate evaluated*/
+extern Anatimetype AnaTimestate; /*Present time state of system*/
 
 /*******************************************************************************/
 
@@ -604,7 +597,7 @@ vextern Anatimetype AnaTimestate; /*Present time state of system*/
     Quit:Boolean;              {Variable for watchdog}
 $end$*/
 
-vextern long AnaStoptime; /*Variable for 'slow' watchdog*/
+extern long AnaStoptime; /*Variable for 'slow' watchdog*/
 /*******************************************************************************/
 
 
@@ -612,39 +605,39 @@ vextern long AnaStoptime; /*Variable for 'slow' watchdog*/
 /*simulation variables open to the public*/
 
 
-vextern double AnaVdd;   /*System Power*/
-vextern double AnaDtmax; /*largest allowable timestep*/
-vextern double AnaVstep; /*Maximum voltage step allowed in simulation*/
+extern double AnaVdd;   /*System Power*/
+extern double AnaDtmax; /*largest allowable timestep*/
+extern double AnaVstep; /*Maximum voltage step allowed in simulation*/
 
-vextern double AnaHighest; /*Highest voltage allowed in simulation*/
-vextern double AnaLowest;  /*Lowest voltage allowed in simulation*/
-vextern double AnaSmall;   /*Guess on a capacitor when Vc=0*/
+extern double AnaHighest; /*Highest voltage allowed in simulation*/
+extern double AnaLowest;  /*Lowest voltage allowed in simulation*/
+extern double AnaSmall;   /*Guess on a capacitor when Vc=0*/
 
-vextern double AnaTol;         /*Maximum percentage difference for convergance*/
-vextern double AnaEqn_Epsilon; /*epsilon for equation solver*/
-vextern double AnaVardone_Epsilon; /*epsilon for eqn zero test*/
+extern double AnaTol;         /*Maximum percentage difference for convergance*/
+extern double AnaEqn_Epsilon; /*epsilon for equation solver*/
+extern double AnaVardone_Epsilon; /*epsilon for eqn zero test*/
 
-vextern double AnaTimefactor; /*How much to scale timestep */
-vextern double AnaTimemin;    /*lowest allowable timestep */
-vextern long AnaIterfirstmax; /*Number of iterations for first try*/
-vextern long AnaTimeincrease; /*Factor to increase maximum interation by*/
-vextern double AnaSrange;     /*Range of optimal voltage steps in simulation*/
+extern double AnaTimefactor; /*How much to scale timestep */
+extern double AnaTimemin;    /*lowest allowable timestep */
+extern long AnaIterfirstmax; /*Number of iterations for first try*/
+extern long AnaTimeincrease; /*Factor to increase maximum interation by*/
+extern double AnaSrange;     /*Range of optimal voltage steps in simulation*/
 
-vextern double AnaTimerelax; /*Minimum time to relax accuracy checking*/
-vextern double AnaNodecap;   /*Capacitance on a node*/
+extern double AnaTimerelax; /*Minimum time to relax accuracy checking*/
+extern double AnaNodecap;   /*Capacitance on a node*/
 
-vextern long AnaProbeprec;  /*Precision of probe mode displays*/
-vextern long AnaHysteresis; /*Amount of Hysteresis in probe mode*/
+extern long AnaProbeprec;  /*Precision of probe mode displays*/
+extern long AnaHysteresis; /*Amount of Hysteresis in probe mode*/
 
 /*******************************************************************************/
 
 /*******************************************************************************/
 /*Variables for equation solver*/
 
-vextern long AnaSysRow, AnaSysCol;
-vextern AnaMatRec *AnaSystem;
-vextern AnaSolve_Type AnaS_Section;
-vextern long AnaLastJ;
+extern long AnaSysRow, AnaSysCol;
+extern AnaMatRec *AnaSystem;
+extern AnaSolve_Type AnaS_Section;
+extern long AnaLastJ;
 
 
 /*******************************************************************************/
@@ -752,20 +745,19 @@ typedef struct AnaChannelParameters
 } AnaChannelParameters;
 
 
-vextern AnaPhysicalConstants AnaPhysical;
-vextern AnaPhysicalConstants AnaMaxPhysical;
-vextern AnaPhysicalConstants AnaMinPhysical;
-vextern AnaFabParameters AnaGenFab;
-vextern AnaFabParameters AnaMaxGenFab;
-vextern AnaFabParameters AnaMinGenFab;
-vextern AnaChannelParameters AnaNFab;
-vextern AnaChannelParameters AnaMaxNFab;
-vextern AnaChannelParameters AnaMinNFab;
-vextern AnaChannelParameters AnaPFab;
-vextern AnaChannelParameters AnaMaxPFab;
-vextern AnaChannelParameters AnaMinPFab;
+extern AnaPhysicalConstants AnaPhysical;
+extern AnaPhysicalConstants AnaMaxPhysical;
+extern AnaPhysicalConstants AnaMinPhysical;
+extern AnaFabParameters AnaGenFab;
+extern AnaFabParameters AnaMaxGenFab;
+extern AnaFabParameters AnaMinGenFab;
+extern AnaChannelParameters AnaNFab;
+extern AnaChannelParameters AnaMaxNFab;
+extern AnaChannelParameters AnaMinNFab;
+extern AnaChannelParameters AnaPFab;
+extern AnaChannelParameters AnaMaxPFab;
+extern AnaChannelParameters AnaMinPFab;
 
-#undef vextern
 
 #endif /*GLOBALS_H*/
 

@@ -32,13 +32,6 @@
 #endif
 
 
-#ifdef TC_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 /*$If Float$
   $float_hdw on$
   $End$*/
@@ -53,8 +46,6 @@ extern void Log_hwr_initlib_32(Analog_32_action *act);
 
 extern void Log_fwr_initlib_32(Analog_32_action *act);
 
-
-#undef vextern
 
 #endif /*TC_H*/
 

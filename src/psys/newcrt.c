@@ -1,4 +1,3 @@
-#define NEWCRT_G
 #define HIRES
 
 #include <stdio.h>
@@ -7,6 +6,20 @@
 
 #include <p2c/p2c.h>
 #include <p2c/newcrt.h>
+
+/* Global variables declared in newcrt.h */
+int nc_text_in_window;
+Window nc_window;
+int nc_initialized;
+GC nc_gc;
+short nc_highlight, nc_defaultHighlight;
+nc_windowRec *nc_tempWindow;
+nc_fontRec nc_fonts[nc_maxFonts + 1];
+char *nc_commands;
+_PROCEDURE nc_startAlphaHook, nc_endAlphaHook;
+struct nc_g_rec nc_g;
+nc_crtword *nc_screen;
+uchar (*nc_colors)[256];
 
 #ifndef MYLIB_H
 #include <p2c/mylib.h>

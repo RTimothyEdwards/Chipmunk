@@ -46,13 +46,6 @@
 #endif
 
 
-#ifdef LOGSIM_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 extern void Log_16_proc(log_action *lact);
 extern void Log_16_7seg(log_16_action *act);
 extern void Log_16_break(log_16_action *act);
@@ -69,8 +62,6 @@ extern void log_16_conf(log_16_action *act, log_nrec *n);
 
 extern void log_16_noprog(log_16_action *act);
 
-
-#undef vextern
 
 #endif /*LOGSIM_H*/
 

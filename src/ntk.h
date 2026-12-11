@@ -36,17 +36,8 @@
 #endif
 
 
-#ifdef LOGNTK_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 extern void Log_logntk_proc(log_action *act);
 
-
-#undef vextern
 
 #endif /*LOGNTK_H*/
 

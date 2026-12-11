@@ -32,13 +32,6 @@
 #endif
 
 
-#ifdef DIODE1_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 /*$If Float$
   $float_hdw on$
   $End$*/
@@ -46,8 +39,6 @@
 
 extern void Log_Diode1_INITLIB_32(Analog_32_action *act);
 
-
-#undef vextern
 
 #endif /*DIODE1_H*/
 

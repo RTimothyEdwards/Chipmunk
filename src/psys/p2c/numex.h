@@ -12,13 +12,6 @@
 #endif
 
 
-#ifdef NUMEX_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define ne_maxargs 255
 
 #define ne_badvalue 1.2345678e277 /*not likely to occur in nature*/
@@ -240,7 +233,7 @@ typedef struct ne_desc
 #define ne_kind_nex 'Z'
 
 
-vextern na_quadword *ne_argarray;
+extern na_quadword *ne_argarray;
 
 
 extern void ne_init(ne_desc *desc);
@@ -315,8 +308,6 @@ extern char *ne_seval(char *Result, ne_nexrec *nex);
 
 extern boolean ne_readreal(char *s, double *r, ne_desc *desc);
 
-
-#undef vextern
 
 #endif /*NUMEX_H*/
 

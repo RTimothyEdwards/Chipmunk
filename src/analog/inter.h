@@ -41,12 +41,6 @@
 #endif
 
 
-#ifdef INTER_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
 /*$If Float$
 $float_hdw on$
 $End$*/
@@ -60,8 +54,6 @@ extern void Log_32_proc(log_action *act);
 
 extern void Log_33_proc(log_action *act);
 
-
-#undef vextern
 
 #endif /*INTER_H*/
 

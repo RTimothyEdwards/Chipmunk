@@ -32,12 +32,6 @@
 #endif
 
 
-#ifdef MAIN_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
 /*$If Float$
 $float_hdw on$
 $End$*/
@@ -61,8 +55,6 @@ extern void Analog_TechnologyCnf(void);
 
 extern void Analog_Tstep(void);
 
-
-#undef vextern
 
 #endif /*MAIN_H*/
 

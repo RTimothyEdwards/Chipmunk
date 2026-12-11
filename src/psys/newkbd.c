@@ -1,4 +1,3 @@
-#define NEWKBD_G
 
 #include <p2c/p2c.h>
 
@@ -8,6 +7,12 @@
 
 #ifndef NEWKBD_H
 #include <p2c/newkbd.h>
+
+/* Global variables declared in newkbd.h */
+char nk_error_fid[fidleng + 1];
+CRTWORD *nk_screen;
+char (*nk_k0k9)[72];
+boolean nk_capslock;
 #endif
 
 #ifndef MYLIB_H

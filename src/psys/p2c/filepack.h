@@ -14,13 +14,6 @@
 #endif
 
 
-#ifdef FILEPACK_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 typedef char fp_volumearray[50][26];
 
 typedef enum
@@ -74,8 +67,6 @@ extern void fp_closeoutfile(fib *outfib, int option);
 extern long fp_uwrite(fib *f, char *buffer, long request);
 extern long fp_uread(fib *f, char *buffer, long request);
 
-
-#undef vextern
 
 #endif /*FILEPACK_H*/
 

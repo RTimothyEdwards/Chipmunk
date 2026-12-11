@@ -12,13 +12,6 @@
 #endif
 
 
-#ifdef LUNIX_PAS_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 /* CAGED_date="r      lunix_date0='lunix of $X'; { $u $]" */
 #define lunix_lunix_date0 "lunix of Nov 2, 1988 11:45 pm"
 
@@ -28,7 +21,7 @@
 
 #define lunix_lunix_date lunix_lunix_date0
 
-vextern const datetimerec lunix_null_dt;
+extern const datetimerec lunix_null_dt;
 
 
 /* utmp/wtmp/.times stuff removed */
@@ -73,8 +66,6 @@ extern void lunix_moreend(void);
 extern char *lunix_depasswd(char *lunix_Result, char *s);
 extern char *lunix_hexout(char *lunix_Result, long value, long size);
 
-
-#undef vextern
 
 #endif /*LUNIX_PAS_H*/
 

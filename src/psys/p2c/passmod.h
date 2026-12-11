@@ -12,13 +12,6 @@
 #endif
 
 
-#ifdef PASSWORDMOD_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 /*but see later Import*/
 /*******************************************************************/
 /* Caged_Date="R        PasswordDateConst='$d $N $Y';" */
@@ -41,15 +34,15 @@ typedef char mam_SRMnameArray[mam_MaxSRMs][vidleng + 1];
 typedef char mam_SRMnameList[50];
 
 
-vextern char mam_PasswordDate[vidleng + 1];
-vextern _PROCEDURE mam_SRMsetPrefixHook;
-vextern boolean mam_PatchActive, mam_Verbose, mam_NoLowerCase, mam_AutoSRM;
-vextern char mam_HomePassword[tidleng + 1];
-vextern char mam_DefaultSRM;
-vextern char mam_PasswordProgram[fidleng + 1];
-vextern char mam_NumSRMs;
-vextern char (*mam_SRMnames)[vidleng + 1];
-vextern char *mam_VolSRMs;
+extern char mam_PasswordDate[vidleng + 1];
+extern _PROCEDURE mam_SRMsetPrefixHook;
+extern boolean mam_PatchActive, mam_Verbose, mam_NoLowerCase, mam_AutoSRM;
+extern char mam_HomePassword[tidleng + 1];
+extern char mam_DefaultSRM;
+extern char mam_PasswordProgram[fidleng + 1];
+extern char mam_NumSRMs;
+extern char (*mam_SRMnames)[vidleng + 1];
+extern char *mam_VolSRMs;
 
 
 /*How many SRMs actually online*/
@@ -105,8 +98,6 @@ extern void mam_InitRoots(void);
 extern void mam_FindWhere(int system, char *fn, long *vol);
 extern void mam_UserInit(char *path);
 
-
-#undef vextern
 
 #endif /*PASSWORDMOD_H*/
 

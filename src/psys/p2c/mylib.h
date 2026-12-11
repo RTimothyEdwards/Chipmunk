@@ -4,12 +4,6 @@
 
 #include <X11/Xlib.h>
 
-#ifdef MYLIB_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
 
 typedef uchar m_colorarray[17];
 
@@ -119,20 +113,20 @@ typedef struct m_tablet_info
 #define m_extarc 3
 
 
-vextern _PROCEDURE m_usercolor[16];
-vextern _PROCEDURE m_fastusercolor;
-vextern uchar m_chgfrom, m_chgto;
-vextern m_colorarray m_chgtable;
-vextern boolean m_blackflag;
-vextern long m_hitcount, m_across, m_down;
+extern _PROCEDURE m_usercolor[16];
+extern _PROCEDURE m_fastusercolor;
+extern uchar m_chgfrom, m_chgto;
+extern m_colorarray m_chgtable;
+extern boolean m_blackflag;
+extern long m_hitcount, m_across, m_down;
 #define m_machine "X"
-/*   vextern uchar m_machine[20];  */
-vextern long m_maxcolor, m_scanmask;
-vextern Display *m_display;
-vextern Window m_window;
-vextern int m_initialized;
-vextern int BlackAndWhite;
-vextern int screennum;
+/*   extern uchar m_machine[20];  */
+extern long m_maxcolor, m_scanmask;
+extern Display *m_display;
+extern Window m_window;
+extern int m_initialized;
+extern int BlackAndWhite;
+extern int screennum;
 
 #define ColorsInSet 16
 #define ColorSets 4
@@ -239,8 +233,6 @@ extern uchar m_inkey(void);
 extern uchar m_inkeyn(void);
 extern uchar m_testkey(void);
 
-
-#undef vextern
 
 #endif /*MYLIB_H*/
 

@@ -33,12 +33,6 @@
 #endif
 
 
-#ifdef NPN2_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
 /*$If Float$
   $float_hdw on$
   $End$*/
@@ -46,8 +40,6 @@
 
 extern void Log_NPN2_INITLIB_32(Analog_32_action *act);
 
-
-#undef vextern
 
 #endif /*NPN2_H*/
 

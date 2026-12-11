@@ -16,17 +16,10 @@
 #endif
 
 
-#ifdef HPIB_0_G
-#define vextern
-#else
-#define vextern extern
-#endif
 extern void set_hpib(int select_code, int line);
 extern void clear_hpib(int select_code, int line);
 extern boolean hpib_line(int select_code, int line);
 
-
-#undef vextern
 
 #endif /*HPIB_0_H*/
 

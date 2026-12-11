@@ -8,13 +8,6 @@
 #endif
 
 
-#ifdef PLOT_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define plot_numscreenpens 8
 
 
@@ -65,10 +58,10 @@ typedef struct plot_devrec
 } plot_devrec;
 
 
-vextern plot_fontrec *plot_fontbase;
-vextern plot_namerec *plot_namebase;
-vextern long plot_lastchar, plot_bx1, plot_bx2, plot_by1, plot_by2;
-vextern long plot_screenpen[plot_numscreenpens];
+extern plot_fontrec *plot_fontbase;
+extern plot_namerec *plot_namebase;
+extern long plot_lastchar, plot_bx1, plot_bx2, plot_by1, plot_by2;
+extern long plot_screenpen[plot_numscreenpens];
 
 
 extern void plot_p1p2(long x1, long y1, long x2, long y2);
@@ -162,8 +155,6 @@ extern void plot_stringrel(char *s);
 extern long plot_stringwidth(char *s);
 extern void plot_headerfile(char *fn, boolean incflag);
 
-
-#undef vextern
 
 #endif /*PLOT_H*/
 

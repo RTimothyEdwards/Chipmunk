@@ -3,13 +3,6 @@
 #define SYSGLOBALS_H
 
 
-#ifdef SYSGLOBALS_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 typedef char fsidctype[20];
 
 
@@ -369,40 +362,38 @@ typedef struct datetimerec
 } datetimerec;
 
 
-vextern short sysescapecode;
-vextern void **openfileptr, **recoverblock, **heapmax, **heapbase;
-vextern long sysioresult, hardwarestatus, locklevel;
-vextern unitentry *unitable;
-vextern inttabletype interrupttable;
-vextern long endisrhook, actionspending;
-vextern FILE **gfiles[6];
-vextern _PROCEDURE *amtable;
-vextern char (*suffixtable)[6];
-vextern short *efttable;
-vextern long sysunit;
-vextern char syvid[vidleng + 1], dkvid[vidleng + 1];
-vextern char syslibrary[fidleng + 1];
-vextern _PROCEDURE debugger;
-vextern _PROCEDURE cleariohook;
-vextern inttabletype perminttable;
-vextern _PROCEDURE deferredaction[10];
-vextern _PROCEDURE serialtextamhook;
-vextern char sysname[10];
-vextern struct
+extern short sysescapecode;
+extern void **openfileptr, **recoverblock, **heapmax, **heapbase;
+extern long sysioresult, hardwarestatus, locklevel;
+extern unitentry *unitable;
+extern inttabletype interrupttable;
+extern long endisrhook, actionspending;
+extern FILE **gfiles[6];
+extern _PROCEDURE *amtable;
+extern char (*suffixtable)[6];
+extern short *efttable;
+extern long sysunit;
+extern char syvid[vidleng + 1], dkvid[vidleng + 1];
+extern char syslibrary[fidleng + 1];
+extern _PROCEDURE debugger;
+extern _PROCEDURE cleariohook;
+extern inttabletype perminttable;
+extern _PROCEDURE deferredaction[10];
+extern _PROCEDURE serialtextamhook;
+extern char sysname[10];
+extern struct sysflag_rec
 {
     unsigned reserved1 : 1, reserved2 : 1, nointhpib : 1, crtconfigreg : 1,
 	    nokeyboard : 1, highlightsxorbiggraphics : 1, biggraphics : 1,
 	    alpha50 : 1;
 } sysflag;
-vextern struct
+extern struct sysflag2_rec
 {
     char pad7to1;
     unsigned prompresent : 1;
 } sysflag2;
-vextern short endsysvars;
+extern short endsysvars;
 
-
-#undef vextern
 
 #endif /*SYSGLOBALS_H*/
 

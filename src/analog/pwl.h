@@ -32,13 +32,6 @@
 #endif
 
 
-#ifdef PWL_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 /*$If Float$
 $float_hdw on$
 $End$*/
@@ -49,8 +42,6 @@ $End$*/
 
 extern void Log_pwl_initlib_32(Analog_32_action *act);
 
-
-#undef vextern
 
 #endif /*PWL_H*/
 

@@ -1,4 +1,3 @@
-#define NEWCI_G
 
 #include <stdio.h>
 #include <ctype.h>
@@ -9,6 +8,23 @@
 #include <time.h>
 #include <p2c/p2c.h>
 #include <p2c/newci.h>
+
+/* Global variables declared in newci.h */
+_PROCEDURE newci_progentryhook;
+_PROCEDURE newci_progexithook;
+char *newci_programname;
+char *newci_programargs;
+boolean newci_rediroutput, newci_redirinput;
+char newci_inputhighlight;
+boolean newci_markuserflag, newci_ucfilenames, newci_verbose;
+short newci_errorcode;
+char *newci_shellname;
+boolean newci_shellflag, respond_flag, respond_enable;
+long newci_exitcode;
+_PROCEDURE newci_checkrespondhook;
+short timers_phase, timers_permphase;
+long timers_clocks[16];
+FILE **newci_stdterm;
 #include <p2c/newcrt.h>
 
 

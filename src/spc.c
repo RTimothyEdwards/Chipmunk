@@ -134,7 +134,6 @@ char pre_file[256] = "", post_file[256] = ""; /* for #include-esque stuff */
 
 #include <p2c/p2c.h>
 
-#define LOGSPC_G
 #include "spc.h"
 
 extern double AnaVdd;

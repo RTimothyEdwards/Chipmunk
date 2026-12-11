@@ -8,13 +8,6 @@
 #endif
 
 
-#ifdef CITINFOMOD_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define P_citStandAlone 0
 #define P_citCS10Land 1
 #define P_citCES 2
@@ -32,12 +25,10 @@ typedef struct P_citinforec
 } P_citinforec;
 
 
-vextern P_citinforec *P_citinfo;
-vextern _PROCEDURE P_changeCitInfoHook;
-vextern long P_citSystem;
+extern P_citinforec *P_citinfo;
+extern _PROCEDURE P_changeCitInfoHook;
+extern long P_citSystem;
 
-
-#undef vextern
 
 #endif /*CITINFOMOD_H*/
 

@@ -5,8 +5,10 @@
 #include <p2c/p2c.h>
 
 
-#define MATH_G
 #include <p2c/math.h>
+
+/* Global variables declared in math.h */
+long ma_dummy;
 
 
 const ma_complex ma_c0 = { 0.0, 0.0 };

@@ -3,13 +3,6 @@
 #include <X11/Xlib.h>
 
 
-#ifdef LOADER_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 extern void markuser(void);
 
 

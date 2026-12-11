@@ -8,13 +8,6 @@
 #endif
 
 
-#ifdef IODECLARATIONS_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define P_iominisc 0
 #define P_iomaxisc 31
 #define P_minrealisc 7
@@ -278,24 +271,22 @@ typedef struct buf_info_type
 } buf_info_type;
 
 
-vextern io_funny_proc dma_ch_0;
-vextern uchar dma_isc_0;
-vextern io_funny_proc dma_ch_1;
-vextern uchar dma_isc_1;
-vextern isrib dma_isrib0, dma_isrib1;
-vextern boolean dma_here;
-vextern char io_work_char;
-vextern long ioe_result, ioe_isc;
-vextern isc_table_type isc_table[P_iomaxisc - P_iominisc + 1];
-vextern char io_revid[97];
-vextern _PROCEDURE io_error_link;
+extern io_funny_proc dma_ch_0;
+extern uchar dma_isc_0;
+extern io_funny_proc dma_ch_1;
+extern uchar dma_isc_1;
+extern isrib dma_isrib0, dma_isrib1;
+extern boolean dma_here;
+extern char io_work_char;
+extern long ioe_result, ioe_isc;
+extern isc_table_type isc_table[P_iomaxisc - P_iominisc + 1];
+extern char io_revid[97];
+extern _PROCEDURE io_error_link;
 
 
 extern void io_escape(long my_code, long select_code);
 extern uchar io_find_isc(void **iod_temp);
 
-
-#undef vextern
 
 #endif /*IODECLARATIONS_H*/
 

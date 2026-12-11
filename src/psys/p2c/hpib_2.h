@@ -17,11 +17,6 @@
 #endif
 
 
-#ifdef HPIB_2_G
-#define vextern
-#else
-#define vextern extern
-#endif
 extern void abort_hpib(int select_code);
 extern void P_clear(long device);
 extern void P_listen(int select_code, int address);
@@ -37,8 +32,6 @@ extern void P_trigger(long device);
 extern void P_unlisten(int select_code);
 extern void P_untalk(int select_code);
 
-
-#undef vextern
 
 #endif /*HPIB_2_H*/
 

@@ -8,7 +8,6 @@
 #include <p2c/p2c.h>
 
 
-#define REGEX_G
 #include <p2c/regex.h>
 
 

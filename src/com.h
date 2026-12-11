@@ -28,13 +28,6 @@
 #endif
 
 
-#ifdef LOGCOM_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 extern void Log_0_proc(log_action *act);
 extern void Log_1_proc(log_action *act);
 /*obsolete*/
@@ -46,8 +39,6 @@ extern void Log_17_proc(log_action *act);
 
 extern void Log_7_time(log_action *act);
 
-
-#undef vextern
 
 #endif /*LOGCOM_H*/
 

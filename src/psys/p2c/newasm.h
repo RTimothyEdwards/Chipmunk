@@ -3,13 +3,6 @@
 #define NEWASM_H
 
 
-#ifdef NEWASM_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define na_scale 65536L
 
 #define na_rbias 1023
@@ -387,8 +380,6 @@ extern na_strlist *strlist_insert(na_strlist **base, char *s);
 
 extern void strlist_dump(FILE *f, na_strlistrec *base);
 
-
-#undef vextern
 
 #endif /*NEWASM_H*/
 

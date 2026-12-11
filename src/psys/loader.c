@@ -1,4 +1,3 @@
-#define LOADER_G
 
 #include <p2c/p2c.h>
 

@@ -16,13 +16,6 @@
 #endif
 
 
-#ifdef PLOT_ROUTINES_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define mam_x 1
 #define mam_y 2
 #define mam_y2 3
@@ -181,10 +174,8 @@ extern double mam_normal(double mean, double stddev, double x);
 extern void mam_lower_title(char *s);
 
 
-vextern long lowerfudge;
+extern long lowerfudge;
 
-
-#undef vextern
 
 #endif /*PLOT_ROUTINES_H*/
 

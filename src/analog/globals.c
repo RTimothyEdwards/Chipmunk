@@ -32,8 +32,96 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/p2c.h>
 
 
-#define GLOBALS_G
 #include "globals.h"
+
+/* Global variables declared in globals.h */
+log_action *AnaLogglobals;
+log_action *AnaLogIglobals;
+AnaInt_rec *AnaInt_nodelist;
+AnaAnalog_Colors AnaColormap;
+AnaAnalog_Levels AnaLevelmap;
+AnaCheckarray AnaLimits;
+AnaCommand_rec *AnaClist;
+AnaKlistnode *AnaKlist;
+log_sigrec *AnaVddsig, *Anagndsig;
+log_nrec *AnaVddnode, *Anagndnode;
+char AnaCh;
+boolean AnaReady;
+boolean AnaChanged;
+boolean AnaStart;
+boolean AnaError;
+boolean AnaDone, AnaOverflow;
+boolean AnaToobig;
+boolean AnaToosmall;
+boolean AnaSuccess;
+long AnaItercount, AnaItermax;
+double AnaAccum;
+double AnaDt, AnaDtlast;
+boolean AnaChangedDt;
+boolean AnaChangedP;
+boolean AnaInuse;
+long AnaDtcount;
+long AnaRelaxcount;
+boolean AnaExact;
+boolean AnaDifficult;
+boolean AnaToomany;
+boolean AnaErase;
+boolean AnaOldmodel;
+boolean AnaDebugset;
+long AnaDebugsize;
+boolean AnaTimermode;
+boolean AnaTimerstate;
+long AnaTimerval;
+double AnaVshift;
+boolean AnaDimgate;
+boolean AnaProbeOn;
+char AnaLastnodeStr[256];
+char AnaLastGate1Str[256];
+char AnaLastGate2Str[256];
+char AnaLastGate3Str[256];
+char AnaLastGate4Str[256];
+char AnaLastGate5Str[256];
+long AnaGateHystercount;
+long AnaNodeHystercount;
+Anaepochs_type AnaEpoch;
+long AnaLastpage;
+log_grec *AnaLastgate;
+Anatimetype AnaTimestate;
+long AnaStoptime;
+double AnaVdd;
+double AnaDtmax;
+double AnaVstep;
+double AnaHighest;
+double AnaLowest;
+double AnaSmall;
+double AnaTol;
+double AnaEqn_Epsilon;
+double AnaVardone_Epsilon;
+double AnaTimefactor;
+double AnaTimemin;
+long AnaIterfirstmax;
+long AnaTimeincrease;
+double AnaSrange;
+double AnaTimerelax;
+double AnaNodecap;
+long AnaProbeprec;
+long AnaHysteresis;
+long AnaSysRow, AnaSysCol;
+AnaMatRec *AnaSystem;
+AnaSolve_Type AnaS_Section;
+long AnaLastJ;
+AnaPhysicalConstants AnaPhysical;
+AnaPhysicalConstants AnaMaxPhysical;
+AnaPhysicalConstants AnaMinPhysical;
+AnaFabParameters AnaGenFab;
+AnaFabParameters AnaMaxGenFab;
+AnaFabParameters AnaMinGenFab;
+AnaChannelParameters AnaNFab;
+AnaChannelParameters AnaMaxNFab;
+AnaChannelParameters AnaMinNFab;
+AnaChannelParameters AnaPFab;
+AnaChannelParameters AnaMaxPFab;
+AnaChannelParameters AnaMinPFab;
 
 #ifndef NEWCRT_H
 #include <p2c/newcrt.h>

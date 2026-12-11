@@ -15,13 +15,6 @@
 #endif
 
 
-#ifdef LOGDEF_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define log_maxpages 9  /* Maximum page number */
 #define log_maxpins 255 /* Maximum number of pins on a gate */
 #define log_lablen 255  /* Maximum length of labels */
@@ -74,15 +67,15 @@
 typedef short log_zoomtab[5];
 typedef short log_rottab[8];
 
-vextern const log_rottab log_rotxx;
-vextern const log_rottab log_rotxy;
-vextern const log_rottab log_rotyx;
-vextern const log_rottab log_rotyy;
-vextern const log_rottab log_irotxx;
-vextern const log_rottab log_irotxy;
-vextern const log_rottab log_irotyx;
-vextern const log_rottab log_irotyy;
-vextern const log_zoomtab zoomscales;
+extern const log_rottab log_rotxx;
+extern const log_rottab log_rotxy;
+extern const log_rottab log_rotyx;
+extern const log_rottab log_rotyy;
+extern const log_rottab log_irotxx;
+extern const log_rottab log_irotxy;
+extern const log_rottab log_irotyx;
+extern const log_rottab log_irotyy;
+extern const log_zoomtab zoomscales;
 
 typedef void *log_long;
 
@@ -725,8 +718,6 @@ typedef struct log_tool
     double deltatime;
 } log_tool;
 
-
-#undef vextern
 
 #endif /*LOGDEF_H*/
 

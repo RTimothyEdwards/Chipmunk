@@ -1,4 +1,3 @@
-#define RND_G
 
 #include <stdlib.h>
 #include <p2c/rnd.h>

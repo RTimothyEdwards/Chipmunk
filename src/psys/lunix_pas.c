@@ -1,10 +1,12 @@
-#define LUNIX_PAS_G
 
 
 #include <time.h>
 
 #include <p2c/p2c.h>
 #include <p2c/lunix_pas.h>
+
+/* Global variables declared in lunix_pas.h */
+const datetimerec lunix_null_dt;
 #include <p2c/sysglobals.h>
 
 

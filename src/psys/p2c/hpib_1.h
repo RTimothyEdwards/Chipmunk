@@ -16,11 +16,6 @@
 #endif
 
 
-#ifdef HPIB_1_G
-#define vextern
-#else
-#define vextern extern
-#endif
 extern void send_command(int select_code, int command);
 extern char my_address(int select_code);
 extern boolean active_controller(int select_code);
@@ -31,8 +26,6 @@ extern char set_to_talk(long device);
 extern char set_to_listen(long device);
 extern boolean end_set(int select_code);
 
-
-#undef vextern
 
 #endif /*HPIB_1_H*/
 

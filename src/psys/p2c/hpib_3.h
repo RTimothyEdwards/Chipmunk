@@ -17,11 +17,6 @@
 #endif
 
 
-#ifdef HPIB_3_G
-#define vextern
-#else
-#define vextern extern
-#endif
 extern boolean P_requested(int select_code);
 extern long P_ppoll(int select_code);
 extern long P_spoll(long device);
@@ -31,8 +26,6 @@ extern boolean P_talker(int select_code);
 extern boolean P_remoted(int select_code);
 extern boolean locked_out(int select_code);
 
-
-#undef vextern
 
 #endif /*HPIB_3_H*/
 

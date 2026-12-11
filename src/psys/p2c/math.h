@@ -8,13 +8,6 @@
 #endif
 
 
-#ifdef MATH_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 typedef struct ma_complex
 {
     double re, im;
@@ -33,12 +26,12 @@ typedef struct ma_complex
 #define ma_dr 0.0174532925199433
 #define ma_rd 57.2957795130823
 
-vextern const ma_complex ma_c0;
-vextern const ma_complex ma_c1;
-vextern const ma_complex ma_cm1;
-vextern const ma_complex ma_cI;
-vextern const ma_complex ma_cmI;
-vextern const ma_complex ma_cpi;
+extern const ma_complex ma_c0;
+extern const ma_complex ma_c1;
+extern const ma_complex ma_cm1;
+extern const ma_complex ma_cI;
+extern const ma_complex ma_cmI;
+extern const ma_complex ma_cpi;
 
 #define ma_fmt_vprec 1
 #define ma_fmt_usej 2
@@ -46,7 +39,7 @@ vextern const ma_complex ma_cpi;
 #define ma_fmt_useparen 8
 
 
-vextern long ma_dummy;
+extern long ma_dummy;
 
 
 /* obsolete -- use initrandom/seedrandom */
@@ -181,8 +174,6 @@ extern long ma_irandom(void *s, long min, long max);
 extern double ma_rrandom(void *s, double min, double max);
 extern double ma_nrandom(void *s, double mean, double sdev);
 
-
-#undef vextern
 
 #endif /*MATH_H*/
 

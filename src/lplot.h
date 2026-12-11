@@ -46,17 +46,8 @@
 #endif
 
 
-#ifdef LPLOT_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 extern void Log_lplot_proc(log_action *lact);
 
-
-#undef vextern
 
 #endif /*LPLOT_H*/
 

@@ -8,13 +8,6 @@
 #endif
 
 
-#ifdef REGEX_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 #define re_defchars "\\[]^-*?+$.|~(){}:=<>"
 #define re_shellchars "\\[]^-    ?       *  "
 
@@ -29,8 +22,6 @@ extern boolean re_matchstr(char *s, char *pat);
 extern boolean re_matchsubstr(char *s, char *pat, long start, long *last);
 extern void re_grepl(char *s, char *pat, char *rpl);
 
-
-#undef vextern
 
 #endif /*REGEX_H*/
 

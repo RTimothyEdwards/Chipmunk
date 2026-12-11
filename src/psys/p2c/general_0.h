@@ -8,14 +8,7 @@
 #endif
 
 
-#ifdef GENERAL_0_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
-vextern drv_table_type kbd_crt_drivers, dummy_drivers;
+extern drv_table_type kbd_crt_drivers, dummy_drivers;
 
 
 extern short ioread_word(int select_code, int register_);
@@ -27,8 +20,6 @@ extern void P_iocontrol(int select_code, int register_, int value);
 extern void kernel_initialize(void);
 extern void io_system_reset(void);
 
-
-#undef vextern
 
 #endif /*GENERAL_0_H*/
 

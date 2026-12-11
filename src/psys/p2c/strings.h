@@ -3,13 +3,6 @@
 #define STRINGS_H
 
 
-#ifdef STRINGS_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 /********************************************************************/
 
 
@@ -52,8 +45,6 @@ extern void pstr_SortBuffer(pstr_Buffer *buf, long recsize, long max,
 			    _PROCEDURE proc);
 extern void pstr_NullSwapProc(long i, long j);
 
-
-#undef vextern
 
 #endif /*STRINGS_H*/
 

@@ -25,21 +25,12 @@
 #endif
 
 
-#ifdef MYGATES_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 extern void Log_mygates_sram8k(log_16_action *act);
 extern void Log_mygates_ascdisp(log_16_action *act);
 
 
 extern void Log_mygates_asckbd(log_16_action *act);
 
-
-#undef vextern
 
 #endif /*MYGATES_H*/
 

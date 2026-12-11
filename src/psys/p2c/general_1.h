@@ -8,11 +8,6 @@
 #endif
 
 
-#ifdef GENERAL_1_G
-#define vextern
-#else
-#define vextern extern
-#endif
 extern void P_ioinitialize(void);
 extern void P_iouninitialize(void);
 extern void P_ioreset(int select_code);
@@ -22,8 +17,6 @@ extern void P_readword(int select_code, long *num);
 extern void P_writeword(int select_code, long value);
 extern void set_timeout(int select_code, double time);
 
-
-#undef vextern
 
 #endif /*GENERAL_1_H*/
 

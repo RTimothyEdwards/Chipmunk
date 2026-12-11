@@ -36,17 +36,8 @@
 #endif
 
 
-#ifdef LOGSPC_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 extern void Log_logspc_proc(log_action *act);
 
-
-#undef vextern
 
 #endif /*LOGSPC_H*/
 

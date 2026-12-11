@@ -1,4 +1,3 @@
-#define FILEPACK_G
 
 #include <stdio.h>
 #include <math.h>

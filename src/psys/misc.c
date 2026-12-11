@@ -1,8 +1,10 @@
-#define MISC_G
 
 #include <stdio.h>
 #include <p2c/p2c.h>
 #include <p2c/misc.h>
+
+/* Global variables declared in misc.h */
+uchar misc_idle;
 
 #ifndef LACK_GETPWNAM
 #include <pwd.h>

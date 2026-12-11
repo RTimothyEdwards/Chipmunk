@@ -8,13 +8,6 @@
 #endif
 
 
-#ifdef ASM_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
-
 extern void asm_moveleft(long *s, long *d, long z);
 extern void asm_moveright(long *s, long *d, long z);
 extern void asm_fastmove(void *s, void *d, long z);
@@ -47,8 +40,6 @@ extern void asm_icache_off(void);
 extern void asm_icache_on(void);
 extern void asm_flush_icache(void);
 
-
-#undef vextern
 
 #endif /*ASM_H*/
 

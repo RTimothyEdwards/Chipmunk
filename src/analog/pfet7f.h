@@ -33,12 +33,6 @@
 #endif
 
 
-#ifdef PFET7F_G
-#define vextern
-#else
-#define vextern extern
-#endif
-
 /*$If Float$
 $float_hdw on$
 $End$*/
@@ -49,8 +43,6 @@ $End$*/
 
 extern void Log_PFET7F_INITLIB_32(Analog_32_action *act);
 
-
-#undef vextern
 
 #endif /*PFET7F_H*/
 

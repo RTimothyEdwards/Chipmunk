@@ -40,8 +40,13 @@ extern char *GetChipmunkPath(char *ev, char *deft);
 #include <p2c/p2c.h>
 
 
-#define PLOT_G
 #include <p2c/plot.h>
+
+/* Global variables declared in plot.h */
+plot_fontrec *plot_fontbase;
+plot_namerec *plot_namebase;
+long plot_lastchar, plot_bx1, plot_bx2, plot_by1, plot_by2;
+long plot_screenpen[plot_numscreenpens];
 
 
 #ifndef GENERAL_1_H
