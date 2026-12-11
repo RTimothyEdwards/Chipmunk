@@ -5620,14 +5620,6 @@ reallocgate(log_grec *g, boolean clearit)
 }
 
 
-/* Context shared by reconnectgate() and its nested helper functions */
-struct reconnectgate_ctx
-{
-    log_grec *g;
-    instinfo *ii;
-    long lastwest;
-};
-
 /*
  *---------------------------------------------------------------------
  * check --
@@ -5635,17 +5627,17 @@ struct reconnectgate_ctx
  */
 
 static void
-check(char *dir, long conn, long port, struct reconnectgate_ctx *ctx)
+check(char *dir, long conn, long port, log_grec *g, instinfo *ii, long lastwest)
 {
     char buf[256], STR1[256];
 
     if (conn == port)
 	return;
-    if (ctx->lastwest != 0)
+    if (lastwest != 0)
     { /*and*/
 	/* (act.lact^.curpage = act.lact^.showpage) */
-	sprintf(buf, "Gate %s has %ld %s connection", instname(STR1, ctx->g),
-		conn, dir);
+	sprintf(buf, "Gate %s has %ld %s connection", instname(STR1, g), conn,
+		dir);
 	if (conn != 1)
 	    strcat(buf, "s");
 	sprintf(buf + strlen(buf), " but %ld %s port", port, dir);
@@ -5654,7 +5646,7 @@ check(char *dir, long conn, long port, struct reconnectgate_ctx *ctx)
 	showerrormsg(NULL, buf); /*nil to prevent flashing message in hdef*/
     }
     /*no message if totally unconnected*/
-    ctx->ii->okay = false;
+    ii->okay = false;
 }
 
 
@@ -5669,31 +5661,33 @@ check(char *dir, long conn, long port, struct reconnectgate_ctx *ctx)
 static void
 reconnectgate(log_grec *g_)
 {
-    struct reconnectgate_ctx ctx;
+    log_grec *g;
+    instinfo *ii;
+    long lastwest;
     hdefrec *hdef;
     long lastnorth, lasteast, lastsouth;
     short *pnum;
     log_action *lact;
 
-    ctx.g = g_;
+    g = g_;
     lact = logsima_action.lact;
-    ctx.ii = (instinfo *)ctx.g->info;
-    hdef = ctx.ii->hdef;
+    ii = (instinfo *)g->info;
+    hdef = ii->hdef;
     if (hdef->gtempl == NULL)
     {
-	ctx.ii->pins = ctx.g->pin; /*easy one-to-one mapping*/
+	ii->pins = g->pin; /*easy one-to-one mapping*/
 	return;
     }
     pnum = NULL;
-    examinetemplate(ctx.g, ctx.ii->pins, hdef->numports,
-		    isgenericinstgate(ctx.g), &pnum, &lastnorth, &lasteast,
-		    &lastsouth, &ctx.lastwest);
-    check("north", lastnorth, hdef->lastnorth, &ctx);
-    check("east", lasteast - lastnorth, hdef->lasteast - hdef->lastnorth, &ctx);
-    check("south", lastsouth - lasteast, hdef->lastsouth - hdef->lasteast,
-	  &ctx);
-    check("west", ctx.lastwest - lastsouth, hdef->numports - hdef->lastsouth,
-	  &ctx);
+    examinetemplate(g, ii->pins, hdef->numports, isgenericinstgate(g), &pnum,
+		    &lastnorth, &lasteast, &lastsouth, &lastwest);
+    check("north", lastnorth, hdef->lastnorth, g, ii, lastwest);
+    check("east", lasteast - lastnorth, hdef->lasteast - hdef->lastnorth, g, ii,
+	  lastwest);
+    check("south", lastsouth - lasteast, hdef->lastsouth - hdef->lasteast, g,
+	  ii, lastwest);
+    check("west", lastwest - lastsouth, hdef->numports - hdef->lastsouth, g, ii,
+	  lastwest);
     Free(pnum);
 }
 

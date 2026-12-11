@@ -1768,12 +1768,6 @@ digproc3(void)
 }
 
 
-/* Context shared by Log_16_proc() and its nested helper functions */
-struct Log_16_proc_ctx
-{
-    kindinfo *ki;
-};
-
 /*
  *---------------------------------------------------------------------
  * setupkindproc --
@@ -1781,7 +1775,7 @@ struct Log_16_proc_ctx
  */
 
 static void
-setupkindproc(struct Log_16_proc_ctx *ctx)
+setupkindproc(kindinfo *ki)
 {
     short pc, i, len;
     char procname[256];
@@ -1793,8 +1787,8 @@ setupkindproc(struct Log_16_proc_ctx *ctx)
 	pc++;
     if (krec->proc[pc - 1] != '\022')
     {
-	ctx->ki->hasproc = false;
-	ctx->ki->kindproc = nullkindproc;
+	ki->hasproc = false;
+	ki->kindproc = nullkindproc;
 	return;
     }
     pc += 2;
@@ -1803,10 +1797,10 @@ setupkindproc(struct Log_16_proc_ctx *ctx)
     /* p2c: Note: Modification of string length may translate incorrectly */
     for (i = 0; i < len; i++)
 	procname[i] = krec->proc[pc + i];
-    ctx->ki->hasproc = newci_findprocedure(
-	    procname, (void (**)(void))(&ctx->ki->kindproc));
-    if (!ctx->ki->hasproc)
-	ctx->ki->kindproc = log_16_noprog;
+    ki->hasproc =
+	    newci_findprocedure(procname, (void (**)(void))(&ki->kindproc));
+    if (!ki->hasproc)
+	ki->kindproc = log_16_noprog;
 }
 
 
@@ -1819,7 +1813,7 @@ setupkindproc(struct Log_16_proc_ctx *ctx)
 void
 Log_16_proc(log_action *lact)
 {
-    struct Log_16_proc_ctx ctx;
+    kindinfo *ki;
     nodeinfo *ni, *ni2;
     log_krec *k2;
     gateinfo *gi, *gi2;
@@ -1935,31 +1929,31 @@ Log_16_proc(log_action *lact)
 	    break;
 
 	case act_newkind:
-	    ctx.ki = (kindinfo *)Malloc(sizeof(kindinfo));
-	    ctx.ki->info = NULL;
-	    ctx.ki->numppins = 0;
-	    ctx.ki->numpvars = 0;
+	    ki = (kindinfo *)Malloc(sizeof(kindinfo));
+	    ki->info = NULL;
+	    ki->numppins = 0;
+	    ki->numpvars = 0;
 	    if (lact->actkind->proc[0] == '\027')
 	    {
-		ctx.ki->instance = true;
+		ki->instance = true;
 		if (lact->actkind->proc[1] > '"')
-		    ctx.ki->numppins = (lact->actkind->proc[3] - 32) * 128 +
-				       lact->actkind->proc[2] - 64;
+		    ki->numppins = (lact->actkind->proc[3] - 32) * 128 +
+				   lact->actkind->proc[2] - 64;
 		if (lact->actkind->proc[1] > '$')
-		    ctx.ki->numpvars = (lact->actkind->proc[5] - 32) * 128 +
-				       lact->actkind->proc[4] - 64;
+		    ki->numpvars = (lact->actkind->proc[5] - 32) * 128 +
+				   lact->actkind->proc[4] - 64;
 	    }
 	    else
-		ctx.ki->instance = false;
-	    setupkindproc(&ctx);
-	    ctx.ki->knext = kbase_16;
+		ki->instance = false;
+	    setupkindproc(ki);
+	    ki->knext = kbase_16;
 	    kbase_16 = lact->actkind;
-	    lact->actkind->info = (void *)ctx.ki;
+	    lact->actkind->info = (void *)ki;
 	    callkind(act_16_newkind);
 	    break;
 
 	case act_disposekind:
-	    ctx.ki = (kindinfo *)lact->actkind->info;
+	    ki = (kindinfo *)lact->actkind->info;
 	    if (lact->actkind == kbase_16)
 		kbase_16 = ((kindinfo *)kbase_16->info)->knext;
 	    else
@@ -1969,10 +1963,10 @@ Log_16_proc(log_action *lact)
 		       ((kindinfo *)k2->info)->knext != lact->actkind)
 		    k2 = ((kindinfo *)k2->info)->knext;
 		if (k2 != NULL)
-		    ((kindinfo *)k2->info)->knext = ctx.ki->knext;
+		    ((kindinfo *)k2->info)->knext = ki->knext;
 	    }
 	    callkind(act_16_disposekind);
-	    Free(ctx.ki);
+	    Free(ki);
 	    break;
 
 	case act_edit:
@@ -2099,26 +2093,26 @@ Log_16_proc(log_action *lact)
 	    break;
 
 	case act_newgate:
-	    ctx.ki = (kindinfo *)lact->actgate->kind->info;
-	    if (ctx.ki->instance)
+	    ki = (kindinfo *)lact->actgate->kind->info;
+	    if (ki->instance)
 	    {
 		gi = (gateinfo *)Malloc(sizeof(gateinfo));
-		gi->ppins = (log_nrec **)Malloc(ctx.ki->numppins *
-						sizeof(log_nrec *));
+		gi->ppins =
+			(log_nrec **)Malloc(ki->numppins * sizeof(log_nrec *));
 
 		/* code initializing ppins should go here */
 
-		gi->pvars = (char *)Malloc((long)ctx.ki->numpvars);
-		if (ctx.ki->numpvars != 0)
-		    memset((void *)gi->pvars, 0, (long)ctx.ki->numpvars);
+		gi->pvars = (char *)Malloc((long)ki->numpvars);
+		if (ki->numpvars != 0)
+		    memset((void *)gi->pvars, 0, (long)ki->numpvars);
 		lact->actgate->info = (void *)gi;
 	    }
 	    callgate(act_16_new);
 	    break;
 
 	case act_disposegate:
-	    ctx.ki = (kindinfo *)lact->actgate->kind->info;
-	    if (ctx.ki->instance)
+	    ki = (kindinfo *)lact->actgate->kind->info;
+	    if (ki->instance)
 	    {
 		gi = (gateinfo *)lact->actgate->info;
 
@@ -2132,20 +2126,20 @@ Log_16_proc(log_action *lact)
 	    break;
 
 	case act_copygate:
-	    ctx.ki = (kindinfo *)lact->actgate->kind->info;
-	    if (ctx.ki->instance)
+	    ki = (kindinfo *)lact->actgate->kind->info;
+	    if (ki->instance)
 	    {
 		gi = (gateinfo *)Malloc(sizeof(gateinfo));
 		gi2 = (gateinfo *)lact->actgate2->info;
-		gi->ppins = (log_nrec **)Malloc(ctx.ki->numppins *
-						sizeof(log_nrec *));
+		gi->ppins =
+			(log_nrec **)Malloc(ki->numppins * sizeof(log_nrec *));
 
 		/* code initializing ppins should go here */
 
-		gi->pvars = (char *)Malloc((long)ctx.ki->numpvars);
-		if (ctx.ki->numpvars != 0)
+		gi->pvars = (char *)Malloc((long)ki->numpvars);
+		if (ki->numpvars != 0)
 		    memmove((void *)gi2->pvars, (void *)gi->pvars,
-			    (long)ctx.ki->numpvars);
+			    (long)ki->numpvars);
 		lact->actgate->info = (void *)gi;
 	    }
 	    callgate(act_16_copy);
@@ -2161,11 +2155,11 @@ Log_16_proc(log_action *lact)
 
 	case act_connectgate:
 	    callgate(act_16_connect);
-	    ctx.ki = (kindinfo *)lact->actgate->kind->info;
-	    if (ctx.ki->instance)
+	    ki = (kindinfo *)lact->actgate->kind->info;
+	    if (ki->instance)
 	    {
 		gi = (gateinfo *)lact->actgate->info;
-		FORLIM = ctx.ki->numppins;
+		FORLIM = ki->numppins;
 		for (i = 0; i < FORLIM;
 		     i++) /*this calls Log_16_proc recursively*/
 		    newnode_16(lact, &gi->ppins[i]);
@@ -2174,11 +2168,11 @@ Log_16_proc(log_action *lact)
 
 	case act_disconnectgate:
 	    callgate(act_16_disconnect);
-	    ctx.ki = (kindinfo *)lact->actgate->kind->info;
-	    if (ctx.ki->instance)
+	    ki = (kindinfo *)lact->actgate->kind->info;
+	    if (ki->instance)
 	    {
 		gi = (gateinfo *)lact->actgate->info;
-		FORLIM = ctx.ki->numppins;
+		FORLIM = ki->numppins;
 		for (i = 0; i < FORLIM;
 		     i++) /*this calls Log_16_proc recursively*/
 		    disposenode_16(lact, &gi->ppins[i]);

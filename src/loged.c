@@ -6425,12 +6425,6 @@ getdefn(krec *kind, na_strlist **def, long mode)
 #define headerspc 0.2
 
 
-/* Context shared by dumpcmd() and its nested helper functions */
-struct dumpcmd_ctx
-{
-    FILE *f;
-};
-
 /*
  *---------------------------------------------------------------------
  * writestr --
@@ -6438,7 +6432,7 @@ struct dumpcmd_ctx
  */
 
 static void
-writestr(char *s_, struct dumpcmd_ctx *ctx)
+writestr(char *s_, FILE *f)
 {
     char s[256];
     long i;
@@ -6463,7 +6457,7 @@ writestr(char *s_, struct dumpcmd_ctx *ctx)
 		break;
 	}
     }
-    fprintf(ctx->f, "(%s)\n", s);
+    fprintf(f, "(%s)\n", s);
 }
 
 
@@ -6476,7 +6470,7 @@ writestr(char *s_, struct dumpcmd_ctx *ctx)
 static void
 dumpcmd(void)
 {
-    struct dumpcmd_ctx ctx;
+    FILE *f;
     long i, n, curcol;
     long st[log_maxpins / 32 + 2];
     na_strlist *def, *fonts, *l1;
@@ -6493,7 +6487,7 @@ dumpcmd(void)
     int spool = 0;
     char unixCommand[256];
 
-    ctx.f = NULL;
+    f = NULL;
     if (curkind == NULL)
 	wrmsg("No current gate");
     else
@@ -6508,54 +6502,53 @@ dumpcmd(void)
 	}
 	else
 	    newci_fixfname(argument, "ps", "");
-	if (ctx.f != NULL)
-	    ctx.f = freopen(argument, "w", ctx.f);
+	if (f != NULL)
+	    f = freopen(argument, "w", f);
 	else
-	    ctx.f = fopen(argument, "w");
-	if (ctx.f == NULL)
+	    f = fopen(argument, "w");
+	if (f == NULL)
 	    _EscIO(FileNotFound);
-	fprintf(ctx.f, "%%!Not-Quite-PS-Adobe-1.0\n"); /*stolen from Until*/
-	fprintf(ctx.f, "%%%%Creator: Loged\n");
+	fprintf(f, "%%!Not-Quite-PS-Adobe-1.0\n"); /*stolen from Until*/
+	fprintf(f, "%%%%Creator: Loged\n");
 	sprintf(prefile, "%s/preamble.ps", LOGLIB);
 	preamble = fopen(prefile, "r");
 	while ((predata = fgetc(preamble)) != EOF)
 	{
-	    putc(predata, ctx.f);
+	    putc(predata, f);
 	}
 	fclose(preamble);
-	fprintf(ctx.f,
-		"/BOX { 2 copy M 3 index exch L 3 -1 roll 2 index L exch "
-		"L CP } def\n");
-	fprintf(ctx.f, "%%%%EndProlog\n");
+	fprintf(f, "/BOX { 2 copy M 3 index exch L 3 -1 roll 2 index L exch "
+		   "L CP } def\n");
+	fprintf(f, "%%%%EndProlog\n");
 	/*$if false$ writeln(f, '{/TeX-MBB [20 20 576 756] def} Not-In-TeX'); $end$*/
-	fprintf(ctx.f, "{/TeX-MBB [0 0 612 792] def} Not-In-TeX\n");
-	fprintf(ctx.f, "[ 0 0 8.5 11 ] TeX-do-square-scale\n");
-	fprintf(ctx.f, "0 11 translate -90 rotate FILLSTROKE\n");
+	fprintf(f, "{/TeX-MBB [0 0 612 792] def} Not-In-TeX\n");
+	fprintf(f, "[ 0 0 8.5 11 ] TeX-do-square-scale\n");
+	fprintf(f, "0 11 translate -90 rotate FILLSTROKE\n");
 
 	/* Gate name */
-	fprintf(ctx.f, "/bigfont 40 /Helvetica-Bold DF bigfont SF\n");
-	writestr(kind.name, &ctx);
-	fprintf(ctx.f, "0.5 8.2 TUL\n");
-	writestr(kind.name, &ctx);
-	fprintf(ctx.f, "10.5 8.2 TUR\n");
+	fprintf(f, "/bigfont 40 /Helvetica-Bold DF bigfont SF\n");
+	writestr(kind.name, f);
+	fprintf(f, "0.5 8.2 TUL\n");
+	writestr(kind.name, f);
+	fprintf(f, "10.5 8.2 TUR\n");
 
 	/* Picture */
-	fprintf(ctx.f, "save 3.5 4.5 translate 3 %d div dup scale\n", gridmax);
-	fprintf(ctx.f, "/pinfont 10 /Helvetica DF pinfont SF\n");
-	fprintf(ctx.f, ".2 pt SLW 0 SG\n");
-	fprintf(ctx.f, "NP %d dup dup neg dup BOX SP\n", gridmax);
-	fprintf(ctx.f, "2 pt SLW .95 SG\n");
-	fprintf(ctx.f, "NP %d %d %d %d BOX SP\n", kind.xx1, -kind.yy1, kind.xx2,
+	fprintf(f, "save 3.5 4.5 translate 3 %d div dup scale\n", gridmax);
+	fprintf(f, "/pinfont 10 /Helvetica DF pinfont SF\n");
+	fprintf(f, ".2 pt SLW 0 SG\n");
+	fprintf(f, "NP %d dup dup neg dup BOX SP\n", gridmax);
+	fprintf(f, "2 pt SLW .95 SG\n");
+	fprintf(f, "NP %d %d %d %d BOX SP\n", kind.xx1, -kind.yy1, kind.xx2,
 		-kind.yy2);
-	fprintf(ctx.f, ".9 SG\n");
+	fprintf(f, ".9 SG\n");
 	FORLIM = kind.numpins;
 	for (i = 0; i < FORLIM; i++)
 	{
 	    if (kind.pinsim[i] != nopin)
-		fprintf(ctx.f, "%d %d 5 pt 0 360 arc FP\n", kind.pin[i].x,
+		fprintf(f, "%d %d 5 pt 0 360 arc FP\n", kind.pin[i].x,
 			-kind.pin[i].y);
 	}
-	fprintf(ctx.f, "1 pt SLW 0 SG gsave 1 SLC 1 SLJ\n");
+	fprintf(f, "1 pt SLW 0 SG gsave 1 SLC 1 SLJ\n");
 	fonts = NULL;
 	markerfont = false;
 	curcol = 1;
@@ -6567,25 +6560,25 @@ dumpcmd(void)
 	    {
 		curcol = vec->col;
 		if (vec->col == 1 || vec->col == 3 && vec->kind == 't')
-		    fprintf(ctx.f, "0 SG\n");
+		    fprintf(f, "0 SG\n");
 		else
-		    fprintf(ctx.f, ".5 SG\n");
+		    fprintf(f, ".5 SG\n");
 	    }
 	    switch (vec->kind)
 	    {
 		case 'v':
-		    fprintf(ctx.f, "NP %d %d M %d %d L SP\n", vec->x1, -vec->y1,
+		    fprintf(f, "NP %d %d M %d %d L SP\n", vec->x1, -vec->y1,
 			    vec->x2, -vec->y2);
 		    break;
 
 		case 'F':
-		    fprintf(ctx.f, "NP %d %d M %d %d L %d %d L %d %d L CP FP\n",
+		    fprintf(f, "NP %d %d M %d %d L %d %d L %d %d L CP FP\n",
 			    vec->x1, -vec->y1, vec->x2, -vec->y2, vec->x3,
 			    -vec->y3, vec->x4, -vec->y4);
 		    break;
 
 		case 'C':
-		    fprintf(ctx.f, "NP %1.1f %1.1f %1.1f 0 360 arc CP SP\n",
+		    fprintf(f, "NP %1.1f %1.1f %1.1f 0 360 arc CP SP\n",
 			    (vec->x1 + vec->x2) / 2.0,
 			    (vec->y1 + vec->y2) / -2.0,
 			    P_imax2((long)abs(vec->x1 - vec->x2),
@@ -6595,38 +6588,38 @@ dumpcmd(void)
 
 		case 'e':
 		case 'E':
-		    fprintf(ctx.f, "NP %d %1.1f M\n", vec->x1,
+		    fprintf(f, "NP %d %1.1f M\n", vec->x1,
 			    (vec->y1 + vec->y2) / -2.0);
-		    fprintf(ctx.f, "%d %1.2f %1.2f %d %1.1f %d curveto\n",
-			    vec->x1, -0.22386 * vec->y1 - 0.77614 * vec->y2,
+		    fprintf(f, "%d %1.2f %1.2f %d %1.1f %d curveto\n", vec->x1,
+			    -0.22386 * vec->y1 - 0.77614 * vec->y2,
 			    0.22386 * vec->x2 + 0.77614 * vec->x1, -vec->y2,
 			    (vec->x1 + vec->x2) / 2.0, -vec->y2);
-		    fprintf(ctx.f, "%1.2f %d %d %1.2f %d %1.1f curveto\n",
+		    fprintf(f, "%1.2f %d %d %1.2f %d %1.1f curveto\n",
 			    0.22386 * vec->x1 + 0.77614 * vec->x2, -vec->y2,
 			    vec->x2, -0.22386 * vec->y1 - 0.77614 * vec->y2,
 			    vec->x2, (vec->y1 + vec->y2) / -2.0);
-		    fprintf(ctx.f, "%d %1.2f %1.2f %d %1.1f %d curveto\n",
-			    vec->x2, -0.22386 * vec->y2 - 0.77614 * vec->y1,
+		    fprintf(f, "%d %1.2f %1.2f %d %1.1f %d curveto\n", vec->x2,
+			    -0.22386 * vec->y2 - 0.77614 * vec->y1,
 			    0.22386 * vec->x1 + 0.77614 * vec->x2, -vec->y1,
 			    (vec->x1 + vec->x2) / 2.0, -vec->y1);
-		    fprintf(ctx.f, "%1.2f %d %d %1.2f %d %1.1f curveto CP",
+		    fprintf(f, "%1.2f %d %d %1.2f %d %1.1f curveto CP",
 			    0.22386 * vec->x2 + 0.77614 * vec->x1, -vec->y1,
 			    vec->x1, -0.22386 * vec->y2 - 0.77614 * vec->y1,
 			    vec->x1, (vec->y1 + vec->y2) / -2.0);
 		    if (vec->kind == 'e')
-			fprintf(ctx.f, " SP\n");
+			fprintf(f, " SP\n");
 		    else
-			fprintf(ctx.f, " FP\n");
+			fprintf(f, " FP\n");
 		    break;
 
 		case 'r':
 		    if (abs(vec->x1 - vec->x2) <= vec->num * 2 ||
 			abs(vec->y1 - vec->y2) <= vec->num * 2)
-			fprintf(ctx.f, "NP %d %d %d %d BOX SP\n", vec->x1,
-				-vec->y1, vec->x2, -vec->y2);
+			fprintf(f, "NP %d %d %d %d BOX SP\n", vec->x1, -vec->y1,
+				vec->x2, -vec->y2);
 		    else
 		    {
-			fprintf(ctx.f,
+			fprintf(f,
 				"NP %ld %ld M %ld %ld %d -90 0 arc %ld %ld %d "
 				"0 90 arc\n",
 				P_imin2((long)vec->x1, (long)vec->x2) +
@@ -6642,7 +6635,7 @@ dumpcmd(void)
 				P_imax2((long)(-vec->y1), (long)(-vec->y2)) -
 					vec->num,
 				vec->num);
-			fprintf(ctx.f,
+			fprintf(f,
 				"%ld %ld %d 90 180 arc %ld %ld %d 180 270 arc "
 				"CP SP\n",
 				P_imin2((long)vec->x1, (long)vec->x2) +
@@ -6659,38 +6652,37 @@ dumpcmd(void)
 		    break;
 
 		case 'c':
-		    fprintf(ctx.f, "NP %d %d M %d %d %d %d %d %d curveto SP\n",
+		    fprintf(f, "NP %d %d M %d %d %d %d %d %d curveto SP\n",
 			    vec->x1, -vec->y1, vec->x2, -vec->y2, vec->x3,
 			    -vec->y3, vec->x4, -vec->y4);
 		    break;
 
 		case 'p':
 		    if (!markerfont)
-			fprintf(ctx.f, "/markfont 10 /Times-Italic DF\n");
+			fprintf(f, "/markfont 10 /Times-Italic DF\n");
 		    markerfont = true;
-		    fprintf(ctx.f, "gsave 0 SLW NP \n");
-		    fprintf(ctx.f, "%d 3 pt sub %d 3 pt sub M\n", vec->x1,
+		    fprintf(f, "gsave 0 SLW NP \n");
+		    fprintf(f, "%d 3 pt sub %d 3 pt sub M\n", vec->x1,
 			    -vec->y1);
-		    fprintf(ctx.f, "%d 3 pt add %d 3 pt add L\n", vec->x1,
+		    fprintf(f, "%d 3 pt add %d 3 pt add L\n", vec->x1,
 			    -vec->y1);
-		    fprintf(ctx.f, "%d 3 pt sub %d 3 pt add M\n", vec->x1,
+		    fprintf(f, "%d 3 pt sub %d 3 pt add M\n", vec->x1,
 			    -vec->y1);
-		    fprintf(ctx.f, "%d 3 pt add %d 3 pt sub L\n", vec->x1,
+		    fprintf(f, "%d 3 pt add %d 3 pt sub L\n", vec->x1,
 			    -vec->y1);
-		    fprintf(ctx.f, "SP grestore markfont SF\n");
-		    fprintf(ctx.f, "(%d) %d 8 pt add %d TCL\n", vec->num,
-			    vec->x1, -vec->y1);
+		    fprintf(f, "SP grestore markfont SF\n");
+		    fprintf(f, "(%d) %d 8 pt add %d TCL\n", vec->num, vec->x1,
+			    -vec->y1);
 		    break;
 
 		case 'b':
 		    if (!markerfont)
-			fprintf(ctx.f, "/markfont 10 /Times-Italic DF\n");
+			fprintf(f, "/markfont 10 /Times-Italic DF\n");
 		    markerfont = true;
-		    fprintf(ctx.f,
-			    "gsave 0 SLW NP %d %d %d %d BOX SP grestore\n",
+		    fprintf(f, "gsave 0 SLW NP %d %d %d %d BOX SP grestore\n",
 			    vec->x1, -vec->y1, vec->x2, -vec->y2);
-		    fprintf(ctx.f, "markfont SF\n");
-		    fprintf(ctx.f, "(%d) %1.1f %1.1f TCC\n", vec->num,
+		    fprintf(f, "markfont SF\n");
+		    fprintf(f, "(%d) %1.1f %1.1f TCC\n", vec->num,
 			    (vec->x1 + vec->x2) / 2.0,
 			    (vec->y1 + vec->y2) / -2.0);
 		    break;
@@ -6701,21 +6693,21 @@ dumpcmd(void)
 		    {
 			sprintf(STR1, "%d", vec->tsize);
 			l1 = strlist_add(&fonts, STR1);
-			fprintf(ctx.f,
+			fprintf(f,
 				"/font%d /Helvetica findfont %1.1f scalefont "
 				"def\n",
 				vec->tsize, vec->tsize / 10.0);
 		    }
-		    fprintf(ctx.f, "font%d SF /STRH %1.3f def\n", vec->tsize,
+		    fprintf(f, "font%d SF /STRH %1.3f def\n", vec->tsize,
 			    vec->tsize * 0.08);
-		    writestr(vec->sp, &ctx);
-		    fprintf(ctx.f, "%d %d T%s\n", vec->x1, -vec->y1,
+		    writestr(vec->sp, f);
+		    fprintf(f, "%d %d T%s\n", vec->x1, -vec->y1,
 			    strsub(STR2, "ULUCURCLCCCRLLLCLR",
 				   vec->torg * 2 + 1, 2));
 		    break;
 	    }
 	}
-	fprintf(ctx.f, "grestore\n");
+	fprintf(f, "grestore\n");
 	strlist_empty(&fonts);
 	l1 = kind.pinnames;
 	FORLIM = kind.numpins;
@@ -6734,26 +6726,26 @@ dumpcmd(void)
 			sprintf(name + strlen(name), " \"%s\"", l1->s);
 		    l1 = l1->next;
 		}
-		writestr(name, &ctx);
+		writestr(name, f);
 		if (kind.pin[i - 1].x < kind.xx1 &&
 		    P_ibetween((long)kind.yy1, (long)kind.pin[i - 1].y,
 			       (long)kind.yy2))
-		    fprintf(ctx.f, "%d %d TCR\n", kind.pin[i - 1].x - gridscale,
+		    fprintf(f, "%d %d TCR\n", kind.pin[i - 1].x - gridscale,
 			    -kind.pin[i - 1].y);
 		else if (kind.pin[i - 1].x > kind.xx2 &&
 			 P_ibetween((long)kind.yy1, (long)kind.pin[i - 1].y,
 				    (long)kind.yy2))
-		    fprintf(ctx.f, "%d %d TCL\n", kind.pin[i - 1].x + gridscale,
+		    fprintf(f, "%d %d TCL\n", kind.pin[i - 1].x + gridscale,
 			    -kind.pin[i - 1].y);
 		else if (kind.pin[i - 1].y < kind.yy1 &&
 			 P_ibetween((long)kind.xx1, (long)kind.pin[i - 1].x,
 				    (long)kind.xx2))
-		    fprintf(ctx.f, "%d %d TLC\n", kind.pin[i - 1].x,
+		    fprintf(f, "%d %d TLC\n", kind.pin[i - 1].x,
 			    gridscale - kind.pin[i - 1].y);
 		else if (kind.pin[i - 1].y > kind.yy2 &&
 			 P_ibetween((long)kind.xx1, (long)kind.pin[i - 1].x,
 				    (long)kind.xx2))
-		    fprintf(ctx.f, "%d %d TUC\n", kind.pin[i - 1].x,
+		    fprintf(f, "%d %d TUC\n", kind.pin[i - 1].x,
 			    -kind.pin[i - 1].y - gridscale);
 		else
 		{
@@ -6763,16 +6755,16 @@ dumpcmd(void)
 			dx *= norm;
 			dy *= norm;
 		    }
-		    fprintf(ctx.f, "%1.2f %1.2f TCC\n", kind.pin[i - 1].x + dx,
+		    fprintf(f, "%1.2f %1.2f TCC\n", kind.pin[i - 1].x + dx,
 			    dy - kind.pin[i - 1].y);
 		}
 	    }
 	}
-	fprintf(ctx.f, "restore\n");
+	fprintf(f, "restore\n");
 
 	/* Definition */
-	fprintf(ctx.f, "/labelfont 10 /Helvetica DF labelfont SF\n");
-	fprintf(ctx.f, "/notefont 8 /Times-Italic DF\n");
+	fprintf(f, "/labelfont 10 /Helvetica DF labelfont SF\n");
+	fprintf(f, "/notefont 8 /Times-Italic DF\n");
 	getdefn(&kind, &def, 1L);
 	if (def != NULL)
 	{
@@ -6789,20 +6781,19 @@ dumpcmd(void)
 	    {
 		if (*l1->s != '\0')
 		{
-		    writestr(l1->s, &ctx);
-		    fprintf(ctx.f, "%1.2f %1.2f TUL\n", lblx, y);
+		    writestr(l1->s, f);
+		    fprintf(f, "%1.2f %1.2f TUL\n", lblx, y);
 		}
 		y -= lblspc;
 		l1 = l1->next;
 	    }
 	    if (l1 != NULL)
-		fprintf(ctx.f,
+		fprintf(f,
 			"notefont SF (etc\\274) %1.2f %1.2f TUL labelfont SF\n",
 			lblx, y);
 	    strlist_empty(&def);
 	}
-	fprintf(ctx.f, ".2 pt SLW NP %1.2f %1.2f M 6 0 R SP\n", lblx - 0.1,
-		lblsep);
+	fprintf(f, ".2 pt SLW NP %1.2f %1.2f M 6 0 R SP\n", lblx - 0.1, lblsep);
 
 	/* write labels */
 	y = lblsep - 0.2;
@@ -6819,34 +6810,34 @@ dumpcmd(void)
 		i++;
 	    if (*name != '\0')
 	    {
-		writestr(name, &ctx);
-		fprintf(ctx.f, "%1.2f %1.2f TUL\n", lblx, y);
+		writestr(name, f);
+		fprintf(f, "%1.2f %1.2f TUL\n", lblx, y);
 	    }
 	    y -= lblspc;
 	}
 	if (kind.lbl[i - 1] != '\0')
-	    fprintf(ctx.f, "notefont SF (etc\\274) %1.2f %1.2f TUL\n", lblx, y);
+	    fprintf(f, "notefont SF (etc\\274) %1.2f %1.2f TUL\n", lblx, y);
 
 	/* other information */
-	fprintf(ctx.f, "/headerfont 12 /Helvetica DF headerfont SF\n");
+	fprintf(f, "/headerfont 12 /Helvetica DF headerfont SF\n");
 	x = headerx1;
 	y = headery;
 	if (*filename != '\0')
 	{
 	    sprintf(STR3, "File: %s", filename);
-	    writestr(STR3, &ctx);
+	    writestr(STR3, f);
 	}
 	else
-	    writestr("File: (unknown)", &ctx);
-	fprintf(ctx.f, "%1.2f %1.2f TLL\n", x, y);
+	    writestr("File: (unknown)", f);
+	fprintf(f, "%1.2f %1.2f TLL\n", x, y);
 	y -= headerspc;
 	sprintf(STR3, "Group: %d", kind.group);
-	writestr(STR3, &ctx);
-	fprintf(ctx.f, "%1.2f %1.2f TLL\n", x, y);
+	writestr(STR3, f);
+	fprintf(f, "%1.2f %1.2f TLL\n", x, y);
 	y -= headerspc;
 	sprintf(STR3, "Simtype: %d", kind.simtype);
-	writestr(STR3, &ctx);
-	fprintf(ctx.f, "%1.2f %1.2f TLL\n", x, y);
+	writestr(STR3, f);
+	fprintf(f, "%1.2f %1.2f TLL\n", x, y);
 	x = headerx2;
 	y = headery - headerspc;
 	strcpy(name, "Connectivity: ");
@@ -6872,27 +6863,27 @@ dumpcmd(void)
 	}
 	if (*st == 0L)
 	    strcat(name, "None");
-	writestr(name, &ctx);
-	fprintf(ctx.f, "%1.2f %1.2f TLL\n", x, y);
+	writestr(name, f);
+	fprintf(f, "%1.2f %1.2f TLL\n", x, y);
 	y -= headerspc;
 	flagcmd(&kind, name, 1L);
 	if (*name == '\0')
-	    writestr("Flags: None", &ctx);
+	    writestr("Flags: None", f);
 	else
 	{
 	    sprintf(STR3, "Flags: %s", name);
-	    writestr(STR3, &ctx);
+	    writestr(STR3, f);
 	}
-	fprintf(ctx.f, "%1.2f %1.2f TLL\n", x, y);
+	fprintf(f, "%1.2f %1.2f TLL\n", x, y);
 
-	fprintf(ctx.f, "{showpage} Not-In-TeX UNTILFINISH\n");
-	fprintf(ctx.f, "%%%%EndFile\n");
-	if (ctx.f != NULL)
-	    fclose(ctx.f);
-	ctx.f = NULL;
+	fprintf(f, "{showpage} Not-In-TeX UNTILFINISH\n");
+	fprintf(f, "%%%%EndFile\n");
+	if (f != NULL)
+	    fclose(f);
+	f = NULL;
     }
-    if (ctx.f != NULL)
-	fclose(ctx.f);
+    if (f != NULL)
+	fclose(f);
     if (spool)
     {
 	strcpy(unixCommand, "lpr -h ");
@@ -7453,12 +7444,6 @@ readfile(char *filename_, char *gname_)
 }
 
 
-/* Context shared by writefile() and its nested helper functions */
-struct writefile_ctx
-{
-    FILE *f;
-};
-
 /*
  *---------------------------------------------------------------------
  * writeit --
@@ -7466,7 +7451,7 @@ struct writefile_ctx
  */
 
 static void
-writeit(krec *k, struct writefile_ctx *ctx)
+writeit(krec *k, FILE *f)
 {
     short i, n, curcol;
     na_strlist *def, *l1;
@@ -7477,12 +7462,12 @@ writeit(krec *k, struct writefile_ctx *ctx)
     vectorrec *vec;
     long SET[257];
 
-    fprintf(ctx->f, "kind %s\n", k->name);
+    fprintf(f, "kind %s\n", k->name);
     if (k->simtype != 0)
-	fprintf(ctx->f, "simtype %d\n", k->simtype);
+	fprintf(f, "simtype %d\n", k->simtype);
     if (k->group != 0)
-	fprintf(ctx->f, "group %d\n", k->group);
-    fprintf(ctx->f, "grab %d %d %d %d\n", k->xx1, k->yy1, k->xx2, k->yy2);
+	fprintf(f, "group %d\n", k->group);
+    fprintf(f, "grab %d %d %d %d\n", k->xx1, k->yy1, k->xx2, k->yy2);
     curcol = 1;
     FORLIM = k->numvects;
     for (i = 0; i < FORLIM; i++)
@@ -7490,91 +7475,88 @@ writeit(krec *k, struct writefile_ctx *ctx)
 	vec = &k->vector[i];
 	if (vec->col != curcol)
 	{
-	    fprintf(ctx->f, "color ");
+	    fprintf(f, "color ");
 	    switch (vec->col)
 	    {
 		case 1:
-		    fprintf(ctx->f, "cyan");
+		    fprintf(f, "cyan");
 		    break;
 
 		case 2:
-		    fprintf(ctx->f, "green");
+		    fprintf(f, "green");
 		    break;
 
 		case 3:
-		    fprintf(ctx->f, "yellow");
+		    fprintf(f, "yellow");
 		    break;
 
 		case 4:
-		    fprintf(ctx->f, "red");
+		    fprintf(f, "red");
 		    break;
 
 		case 5:
-		    fprintf(ctx->f, "orange");
+		    fprintf(f, "orange");
 		    break;
 
 		case 6:
-		    fprintf(ctx->f, "black");
+		    fprintf(f, "black");
 		    break;
 
 		case 7:
-		    fprintf(ctx->f, "white");
+		    fprintf(f, "white");
 		    break;
 	    }
-	    putc('\n', ctx->f);
+	    putc('\n', f);
 	    curcol = vec->col;
 	}
 	switch (vec->kind)
 	{
 	    case 'v':
-		fprintf(ctx->f, "vector %d %d %d %d\n", vec->x1, vec->y1,
-			vec->x2, vec->y2);
+		fprintf(f, "vector %d %d %d %d\n", vec->x1, vec->y1, vec->x2,
+			vec->y2);
 		break;
 
 	    case 'C':
-		fprintf(ctx->f, "circle %d %d %d %d\n", vec->x1, vec->y1,
-			vec->x2, vec->y2);
+		fprintf(f, "circle %d %d %d %d\n", vec->x1, vec->y1, vec->x2,
+			vec->y2);
 		break;
 
 	    case 'F':
-		fprintf(ctx->f, "fpoly %d %d %d %d %d %d %d %d\n", vec->x1,
-			vec->y1, vec->x2, vec->y2, vec->x3, vec->y3, vec->x4,
-			vec->y4);
+		fprintf(f, "fpoly %d %d %d %d %d %d %d %d\n", vec->x1, vec->y1,
+			vec->x2, vec->y2, vec->x3, vec->y3, vec->x4, vec->y4);
 		break;
 
 	    case 'e':
-		fprintf(ctx->f, "ellipse %d %d %d %d\n", vec->x1, vec->y1,
-			vec->x2, vec->y2);
+		fprintf(f, "ellipse %d %d %d %d\n", vec->x1, vec->y1, vec->x2,
+			vec->y2);
 		break;
 
 	    case 'E':
-		fprintf(ctx->f, "fellipse %d %d %d %d\n", vec->x1, vec->y1,
-			vec->x2, vec->y2);
+		fprintf(f, "fellipse %d %d %d %d\n", vec->x1, vec->y1, vec->x2,
+			vec->y2);
 		break;
 
 	    case 'r':
-		fprintf(ctx->f, "roundbox %d %d %d %d %d\n", vec->x1, vec->y1,
+		fprintf(f, "roundbox %d %d %d %d %d\n", vec->x1, vec->y1,
 			vec->x2, vec->y2, vec->num);
 		break;
 
 	    case 'c':
-		fprintf(ctx->f, "bezier %d %d %d %d %d %d %d %d\n", vec->x1,
-			vec->y1, vec->x2, vec->y2, vec->x3, vec->y3, vec->x4,
-			vec->y4);
+		fprintf(f, "bezier %d %d %d %d %d %d %d %d\n", vec->x1, vec->y1,
+			vec->x2, vec->y2, vec->x3, vec->y3, vec->x4, vec->y4);
 		break;
 
 	    case 'p':
-		fprintf(ctx->f, "marker %d %d %d\n", vec->num, vec->x1,
-			vec->y1);
+		fprintf(f, "marker %d %d %d\n", vec->num, vec->x1, vec->y1);
 		break;
 
 	    case 'b':
-		fprintf(ctx->f, "marker %d %d %d %d %d\n", vec->num, vec->x1,
+		fprintf(f, "marker %d %d %d %d %d\n", vec->num, vec->x1,
 			vec->y1, vec->x2, vec->y2);
 		break;
 
 	    case 't':
-		fprintf(ctx->f, "text %d %d %s %d \"%s\"\n", vec->x1, vec->y1,
+		fprintf(f, "text %d %d %s %d \"%s\"\n", vec->x1, vec->y1,
 			strsub(STR2, "ulucurclcccrlllclr", vec->torg * 2 + 1,
 			       2),
 			vec->tsize, vec->sp);
@@ -7584,8 +7566,8 @@ writeit(krec *k, struct writefile_ctx *ctx)
     FORLIM = k->numpnums;
     for (i = 1; i <= FORLIM; i++)
     {
-	fprintf(ctx->f, "pinnum %d %d %d\n", k->pinnum[i - 1],
-		k->pinoff[i - 1].x, k->pinoff[i - 1].y);
+	fprintf(f, "pinnum %d %d %d\n", k->pinnum[i - 1], k->pinoff[i - 1].x,
+		k->pinoff[i - 1].y);
     }
     l1 = k->pinnames;
     FORLIM = k->numpins;
@@ -7593,17 +7575,17 @@ writeit(krec *k, struct writefile_ctx *ctx)
     {
 	if (k->pinsim[i - 1] != nopin)
 	{
-	    fprintf(ctx->f, "pin #%d ", i);
+	    fprintf(f, "pin #%d ", i);
 	    while (l1 != NULL && (long)l1->value <= i)
 	    {
 		if ((long)l1->value == i)
-		    fprintf(ctx->f, "\"%s\" ", l1->s);
+		    fprintf(f, "\"%s\" ", l1->s);
 		l1 = l1->next;
 	    }
-	    fprintf(ctx->f, "%d %d", k->pin[i - 1].x, k->pin[i - 1].y);
+	    fprintf(f, "%d %d", k->pin[i - 1].x, k->pin[i - 1].y);
 	    if (k->pinsim[i - 1] != k->simtype)
-		fprintf(ctx->f, " %d", k->pinsim[i - 1]);
-	    putc('\n', ctx->f);
+		fprintf(f, " %d", k->pinsim[i - 1]);
+	    putc('\n', f);
 	}
     }
     P_expset(st, 0L);
@@ -7613,26 +7595,26 @@ writeit(krec *k, struct writefile_ctx *ctx)
 	if (k->pinsim[i - 1] != nopin && k->pincon[i - 1] != 0 &&
 	    !P_inset(i, st))
 	{
-	    fprintf(ctx->f, "connect %d", i);
+	    fprintf(f, "connect %d", i);
 	    n = i;
 	    do
 	    {
 		n = k->pincon[n - 1];
 		if (n != i)
-		    fprintf(ctx->f, " %d", n);
+		    fprintf(f, " %d", n);
 		P_addset(st, n);
 	    } while (n != i);
-	    putc('\n', ctx->f);
+	    putc('\n', f);
 	}
     }
     flagcmd(k, buf, 2L);
     if (*buf != '\0')
-	fprintf(ctx->f, "flags %s\n", buf);
+	fprintf(f, "flags %s\n", buf);
     getdefn(k, &def, 2L);
     l1 = def;
     while (l1 != NULL)
     {
-	fprintf(ctx->f, "def \"%s\"\n", l1->s);
+	fprintf(f, "def \"%s\"\n", l1->s);
 	l1 = l1->next;
     }
     i = 1;
@@ -7645,11 +7627,11 @@ writeit(krec *k, struct writefile_ctx *ctx)
 	    i++;
 	}
 	if (*buf != '\0' || k->lbl[i - 1] != '\0')
-	    fprintf(ctx->f, "label \"%s\"\n", buf);
+	    fprintf(f, "label \"%s\"\n", buf);
 	if (k->lbl[i - 1] == '\001')
 	    i++;
     }
-    putc('\n', ctx->f);
+    putc('\n', f);
 }
 
 
@@ -7662,7 +7644,7 @@ writeit(krec *k, struct writefile_ctx *ctx)
 static void
 writefile(char *filename_, char *gname_)
 {
-    struct writefile_ctx ctx;
+    FILE *f;
     char filename[256], gname[256], ggroup[256];
     krec *k;
     boolean verify;
@@ -7670,37 +7652,37 @@ writefile(char *filename_, char *gname_)
 
     strcpy(filename, filename_);
     strcpy(gname, gname_);
-    ctx.f = NULL;
+    f = NULL;
     newci_fixfname(filename, "gate", "");
     if (strciends(filename, ".gate"))
 	wshapes(filename);
     else
     {
 	wildcards(gname, ggroup, &verify);
-	if (ctx.f != NULL)
-	    ctx.f = freopen(filename, "w", ctx.f);
+	if (f != NULL)
+	    f = freopen(filename, "w", f);
 	else
-	    ctx.f = fopen(filename, "w");
-	if (ctx.f == NULL)
+	    f = fopen(filename, "w");
+	if (f == NULL)
 	    _EscIO(FileNotFound);
-	fprintf(ctx.f, "# Created by LOGED on %s\n\n\n", strdate(STR2, ""));
+	fprintf(f, "# Created by LOGED on %s\n\n\n", strdate(STR2, ""));
 	flushcurkind();
 	k = kbase;
 	while (k != NULL)
 	{
 	    if (comparestr(k->name, gname) && comparegroup(k->group, ggroup))
-		writeit(k, &ctx);
+		writeit(k, f);
 	    k = k->next;
 	}
-	fprintf(ctx.f, "\n# End of file.\n\n");
-	if (ctx.f != NULL)
-	    fclose(ctx.f);
-	ctx.f = NULL;
+	fprintf(f, "\n# End of file.\n\n");
+	if (f != NULL)
+	    fclose(f);
+	f = NULL;
 	if (*gname == '\0')
 	    savedflag = true;
     }
-    if (ctx.f != NULL)
-	fclose(ctx.f);
+    if (f != NULL)
+	fclose(f);
 }
 
 
