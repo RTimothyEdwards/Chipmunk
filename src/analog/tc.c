@@ -140,9 +140,7 @@ static long AmpRange;
  */
 
 static void
-Limitfill(Inst, Limitflag, Erase)
-    log_grec *Inst;
-    boolean Limitflag, Erase;
+Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
 {
     short LLx, LLy, URx, URy;
 
@@ -176,8 +174,7 @@ Limitfill(Inst, Limitflag, Erase)
  */
 
 static void
-GetCnf_TCAmp(NewIC)
-    ICTCAmp *NewIC;
+GetCnf_TCAmp(ICTCAmp *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -354,8 +351,7 @@ GetCnf_TCAmp(NewIC)
  */
 
 static void
-INITLIB_TCAMP(act)
-    Analog_32_action *act;
+INITLIB_TCAMP(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICTCAmp *NewIC;
@@ -437,9 +433,7 @@ INITLIB_TCAMP(act)
  */
 
 static boolean
-TCAmpcheck(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+TCAmpcheck(log_grec *Inst, long Attrnum)
 {
     boolean Result;
     TCAmpConst *TCAmpVar;
@@ -565,8 +559,7 @@ TCAmpcheck(Inst, Attrnum)
  */
 
 static void
-Attr_TCAmp(act)
-    Analog_32_action *act;
+Attr_TCAmp(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -592,8 +585,7 @@ Attr_TCAmp(act)
  */
 
 static void
-Newgate_TCAmp(act)
-    Analog_32_action *act;
+Newgate_TCAmp(Analog_32_action *act)
 {
     TCAmpConst *TCAmpVar;
     Anainstlist *A_Gate;
@@ -696,8 +688,7 @@ Newgate_TCAmp(act)
  */
 
 static void
-Copygate_TCAmp(act)
-    Analog_32_action *act;
+Copygate_TCAmp(Analog_32_action *act)
 {
     TCAmpConst *TCAmpVar, *Old_TCAmpvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -719,8 +710,7 @@ Copygate_TCAmp(act)
  */
 
 static void
-Dispose_TCAmp(act)
-    Analog_32_action *act;
+Dispose_TCAmp(Analog_32_action *act)
 {
     TCAmpConst *TCAmpVar;
     Anainstlist *A_Gate;
@@ -739,8 +729,7 @@ Dispose_TCAmp(act)
  */
 
 static void
-Readgate_TCAmp(act)
-    Analog_32_action *act;
+Readgate_TCAmp(Analog_32_action *act)
 {
     TCAmpConst *TCAmpVar;
     Anainstlist *A_Gate;
@@ -844,8 +833,7 @@ Readgate_TCAmp(act)
  */
 
 static void
-Reset_TCAmp(act)
-    Analog_32_action *act;
+Reset_TCAmp(Analog_32_action *act)
 {
     TCAmpConst *TCAmpVar;
     Anainstlist *A_Gate;
@@ -868,8 +856,7 @@ Reset_TCAmp(act)
  */
 
 static void
-PreUpdate_TCAmp(act)
-    Analog_32_action *act;
+PreUpdate_TCAmp(Analog_32_action *act)
 {
     TCAmpConst *TCAmpVar;
     Anainstlist *A_Gate;
@@ -924,8 +911,7 @@ PreUpdate_TCAmp(act)
  */
 
 static void
-Update_TCAmp(act)
-    Analog_32_action *act;
+Update_TCAmp(Analog_32_action *act)
 {
     TCAmpConst *TCAmpVar;
     Anainstlist *A_Gate;
@@ -945,8 +931,7 @@ Update_TCAmp(act)
  */
 
 static void
-Display_TCAmp(act)
-    Analog_32_action *act;
+Display_TCAmp(Analog_32_action *act)
 {
     TCAmpConst *TCAmpVar;
     Anainstlist *A_Gate;
@@ -970,8 +955,7 @@ Display_TCAmp(act)
  */
 
 static void
-Refresh_TCAmp(act)
-    Analog_32_action *act;
+Refresh_TCAmp(Analog_32_action *act)
 {
     TCAmpConst *TCAmpVar;
     Anainstlist *A_Gate;
@@ -989,8 +973,7 @@ Refresh_TCAmp(act)
  */
 
 static void
-Erase_TCAmp(act)
-    Analog_32_action *act;
+Erase_TCAmp(Analog_32_action *act)
 {
     TCAmpConst *TCAmpVar;
     Anainstlist *A_Gate;
@@ -1008,8 +991,7 @@ Erase_TCAmp(act)
  */
 
 static void
-Probe_TCAmp(act)
-    Analog_32_action *act;
+Probe_TCAmp(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr, *Node4Ptr;
@@ -1163,8 +1145,7 @@ Probe_TCAmp(act)
  */
 
 static void
-Ex_TCAmp(act)
-    Analog_32_action *act;
+Ex_TCAmp(Analog_32_action *act)
 {
     double MinI1, dI1dV1, dI1dV2, dI1dV3, dI1dV4, MinI2, dI2dV1, dI2dV2, dI2dV3,
 	    dI2dV4, MinI3, dI3dV1, dI3dV2, dI3dV3, dI3dV4, MinI4, dI4dV1,
@@ -1777,8 +1758,7 @@ Ex_TCAmp(act)
  */
 
 static void
-Iin_TCAmp(act)
-    Analog_32_action *act;
+Iin_TCAmp(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -2046,8 +2026,7 @@ Iin_TCAmp(act)
  */
 
 static void
-TC_System(act)
-    Analog_32_action *act;
+TC_System(Analog_32_action *act)
 {
     /****************************************************************************/
     /*            Procedure To Simulate Cell In Algorithm                        */
@@ -2143,8 +2122,7 @@ TC_System(act)
  */
 
 static void
-Ex_Abs(act)
-    Analog_32_action *act;
+Ex_Abs(Analog_32_action *act)
 {
     double MinI1, dI1dV1, dI1dV2, dI1dV3, dI1dV4, MinI2, dI2dV1, dI2dV2, dI2dV3,
 	    dI2dV4, MinI3, dI3dV1, dI3dV2, dI3dV3, dI3dV4, MinI4, dI4dV1,
@@ -2562,8 +2540,7 @@ Ex_Abs(act)
  */
 
 static void
-Iin_Abs(act)
-    Analog_32_action *act;
+Iin_Abs(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -2763,8 +2740,7 @@ Iin_Abs(act)
  */
 
 static void
-Abs_System(act)
-    Analog_32_action *act;
+Abs_System(Analog_32_action *act)
 {
     /****************************************************************************/
     /*            Procedure To Simulate Cell In Algorithm                        */
@@ -2860,8 +2836,7 @@ Abs_System(act)
  */
 
 void
-Log_opamp_initlib_32(act)
-    Analog_32_action *act;
+Log_opamp_initlib_32(Analog_32_action *act)
 {
     AmpRange = Normal;
     TC_System(act);
@@ -2875,8 +2850,7 @@ Log_opamp_initlib_32(act)
  */
 
 void
-Log_wramp_initlib_32(act)
-    Analog_32_action *act;
+Log_wramp_initlib_32(Analog_32_action *act)
 {
     AmpRange = Wide;
     TC_System(act);
@@ -2890,8 +2864,7 @@ Log_wramp_initlib_32(act)
  */
 
 void
-Log_hwr_initlib_32(act)
-    Analog_32_action *act;
+Log_hwr_initlib_32(Analog_32_action *act)
 {
     AmpRange = Hwr;
     Abs_System(act);
@@ -2905,8 +2878,7 @@ Log_hwr_initlib_32(act)
  */
 
 void
-Log_fwr_initlib_32(act)
-    Analog_32_action *act;
+Log_fwr_initlib_32(Analog_32_action *act)
 {
     AmpRange = Fwr;
     Abs_System(act);

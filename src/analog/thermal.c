@@ -62,8 +62,7 @@ typedef struct ICThermal
  */
 
 static void
-GetCnf_Thermal(NewIC)
-    ICThermal *NewIC;
+GetCnf_Thermal(ICThermal *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -113,8 +112,7 @@ GetCnf_Thermal(NewIC)
  */
 
 static void
-initlib_Thermal(act)
-    Analog_32_action *act;
+initlib_Thermal(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICThermal *NewIC;
@@ -139,8 +137,7 @@ initlib_Thermal(act)
  */
 
 static void
-Refresh_Thermal(act)
-    Analog_32_action *act;
+Refresh_Thermal(Analog_32_action *act)
 {
     short Tx, Ty;
     Anainstlist *A_Gate;
@@ -198,8 +195,7 @@ Refresh_Thermal(act)
  */
 
 static void
-Erase_Thermal(act)
-    Analog_32_action *act;
+Erase_Thermal(Analog_32_action *act)
 {
     short Tx, Ty;
     Anainstlist *A_Gate;
@@ -226,8 +222,7 @@ Erase_Thermal(act)
  */
 
 static void
-Attr_Thermal(act)
-    Analog_32_action *act;
+Attr_Thermal(Analog_32_action *act)
 {
     long Attrnum;
     log_grec *inst;
@@ -334,8 +329,7 @@ Attr_Thermal(act)
  */
 
 static void
-Openconfig_Thermal(act)
-    Analog_32_action *act;
+Openconfig_Thermal(Analog_32_action *act)
 {
     long Index;
     log_grec *inst;
@@ -361,8 +355,7 @@ Openconfig_Thermal(act)
  */
 
 static void
-Readgate_Thermal(act)
-    Analog_32_action *act;
+Readgate_Thermal(Analog_32_action *act)
 {
     log_grec *inst;
     char STR1[256];
@@ -384,8 +377,7 @@ Readgate_Thermal(act)
  */
 
 static void
-Newgate_Thermal(act)
-    Analog_32_action *act;
+Newgate_Thermal(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaCell_rec *Cellptr;
@@ -444,8 +436,7 @@ Newgate_Thermal(act)
  */
 
 static void
-Copygate_Thermal(act)
-    Analog_32_action *act;
+Copygate_Thermal(Analog_32_action *act)
 {
     ThermalConst *ThermalVar, *Old_ThermalVar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -465,8 +456,7 @@ Copygate_Thermal(act)
  */
 
 static void
-Dispose_Thermal(act)
-    Analog_32_action *act;
+Dispose_Thermal(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     ThermalConst *ThermalVar;
@@ -488,8 +478,7 @@ Dispose_Thermal(act)
  */
 
 void
-Log_THERMAL_initlib_32(act)
-    Analog_32_action *act;
+Log_THERMAL_initlib_32(Analog_32_action *act)
 {
     /*Body of procedure*/
 

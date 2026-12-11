@@ -90,9 +90,7 @@ typedef struct ICVswitch
  */
 
 static void
-Vswitchfill(Inst, State, Erase)
-    log_grec *Inst;
-    boolean State, Erase;
+Vswitchfill(log_grec *Inst, boolean State, boolean Erase)
 {
     short LLx, LLy, URx, URy;
 
@@ -123,9 +121,7 @@ Vswitchfill(Inst, State, Erase)
  */
 
 static void
-Limitfill(Inst, Limitflag, Erase)
-    log_grec *Inst;
-    boolean Limitflag, Erase;
+Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
 {
     short LLx, LLy, URx, URy;
 
@@ -157,11 +153,8 @@ Limitfill(Inst, Limitflag, Erase)
  */
 
 static double
-Bistablemaker(Inst, time, State, Ex, OldVideal)
-    log_grec *Inst;
-    double time;
-    boolean State, Ex;
-    double OldVideal;
+Bistablemaker(log_grec *Inst, double time, boolean State, boolean Ex,
+	      double OldVideal)
 {
     double Newtime, Ratio;
 
@@ -201,11 +194,8 @@ Bistablemaker(Inst, time, State, Ex, OldVideal)
  */
 
 static double
-Monostablemaker(Inst, time, State, Ex, OldVideal)
-    log_grec *Inst;
-    double time;
-    boolean State, Ex;
-    double OldVideal;
+Monostablemaker(log_grec *Inst, double time, boolean State, boolean Ex,
+		double OldVideal)
 {
     double Newtime, Ratio;
 
@@ -254,8 +244,7 @@ Monostablemaker(Inst, time, State, Ex, OldVideal)
  */
 
 static void
-Ex_Vswitch(act)
-    Analog_32_action *act;
+Ex_Vswitch(Analog_32_action *act)
 {
     double MinI1, dI1dV1;
     AnaExt_rec *Pin1Ptr;
@@ -307,8 +296,7 @@ Ex_Vswitch(act)
  */
 
 static void
-Iin_Vswitch(act)
-    Analog_32_action *act;
+Iin_Vswitch(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1;
@@ -359,8 +347,7 @@ Iin_Vswitch(act)
  */
 
 static void
-GetCnf_Vswitch(NewIC)
-    ICVswitch *NewIC;
+GetCnf_Vswitch(ICVswitch *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -501,8 +488,7 @@ GetCnf_Vswitch(NewIC)
  */
 
 static void
-initlib_Vswitch(act)
-    Analog_32_action *act;
+initlib_Vswitch(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICVswitch *NewIC;
@@ -542,8 +528,7 @@ initlib_Vswitch(act)
  */
 
 static void
-ResetInit_Vswitch(act)
-    Analog_32_action *act;
+ResetInit_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -579,10 +564,7 @@ ResetInit_Vswitch(act)
  */
 
 static boolean
-Vswitchcheck(Inst, Attrnum, act)
-    log_grec *Inst;
-    long Attrnum;
-    Analog_32_action *act;
+Vswitchcheck(log_grec *Inst, long Attrnum, Analog_32_action *act)
 {
     boolean Result;
     VswitchConst *VswitchVar;
@@ -664,8 +646,7 @@ Vswitchcheck(Inst, Attrnum, act)
  */
 
 static void
-Attr_Vswitch(act)
-    Analog_32_action *act;
+Attr_Vswitch(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -684,8 +665,7 @@ Attr_Vswitch(act)
  */
 
 static void
-Newgate_Vswitch(act)
-    Analog_32_action *act;
+Newgate_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -736,8 +716,7 @@ Newgate_Vswitch(act)
  */
 
 static void
-Copygate_Vswitch(act)
-    Analog_32_action *act;
+Copygate_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar, *Old_Vswitchvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -759,8 +738,7 @@ Copygate_Vswitch(act)
  */
 
 static void
-Dispose_Vswitch(act)
-    Analog_32_action *act;
+Dispose_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -778,8 +756,7 @@ Dispose_Vswitch(act)
  */
 
 static void
-Readgate_Vswitch(act)
-    Analog_32_action *act;
+Readgate_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -820,8 +797,7 @@ Readgate_Vswitch(act)
  */
 
 static void
-Writegate_Vswitch(act)
-    Analog_32_action *act;
+Writegate_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -849,8 +825,7 @@ Writegate_Vswitch(act)
  */
 
 static void
-Reset_Vswitch(act)
-    Analog_32_action *act;
+Reset_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -880,8 +855,7 @@ Reset_Vswitch(act)
  */
 
 static void
-Set_Vswitch(act)
-    Analog_32_action *act;
+Set_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -903,8 +877,7 @@ Set_Vswitch(act)
  */
 
 static void
-PreUpdate_Vswitch(act)
-    Analog_32_action *act;
+PreUpdate_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -936,8 +909,7 @@ PreUpdate_Vswitch(act)
  */
 
 static void
-Update_Vswitch(act)
-    Analog_32_action *act;
+Update_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -962,8 +934,7 @@ Update_Vswitch(act)
  */
 
 static void
-Display_Vswitch(act)
-    Analog_32_action *act;
+Display_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -991,8 +962,7 @@ Display_Vswitch(act)
  */
 
 static void
-Touch_Vswitch(act)
-    Analog_32_action *act;
+Touch_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -1032,8 +1002,7 @@ Touch_Vswitch(act)
  */
 
 static void
-Refresh_Vswitch(act)
-    Analog_32_action *act;
+Refresh_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -1051,8 +1020,7 @@ Refresh_Vswitch(act)
  */
 
 static void
-Erase_Vswitch(act)
-    Analog_32_action *act;
+Erase_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
@@ -1071,8 +1039,7 @@ Erase_Vswitch(act)
  */
 
 static void
-Probe_Vswitch(act)
-    Analog_32_action *act;
+Probe_Vswitch(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     VswitchConst *VswitchVar;
@@ -1132,8 +1099,7 @@ Probe_Vswitch(act)
  */
 
 void
-Log_vswitch_initlib_32(act)
-    Analog_32_action *act;
+Log_vswitch_initlib_32(Analog_32_action *act)
 {
     /*Main Procedure*/
 

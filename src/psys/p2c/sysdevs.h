@@ -576,7 +576,7 @@ extern void KEYBUFOPS(int OP, char *C);
 /** STATUSLINE *******************************************/
 extern void SETSTATUS(long N, int C);
 extern char RUNLIGHT(void);
-extern void SETRUNLIGHT(int C);
+extern void SETRUNLIGHT(char c);
 
 
 #undef vextern

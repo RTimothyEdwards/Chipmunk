@@ -73,7 +73,7 @@ static int show_all_mylib_calls, show_all_X_calls, show_flushes, show_pen_calls,
  */
 
 static void
-init_debug_flags()
+init_debug_flags(void)
 {
     show_all_mylib_calls = (getenv("SHOW_ALL_MYLIB_CALLS") != NULL);
     show_all_X_calls = (getenv("SHOW_ALL_X_CALLS") != NULL);
@@ -151,8 +151,7 @@ static char *timername;
  */
 
 void
-starttimer(name)
-    char *name;
+starttimer(char *name)
 {
     timername = name;
 
@@ -166,7 +165,7 @@ starttimer(name)
  */
 
 void
-stoptimer()
+stoptimer(void)
 {
     gettimeofday(&second, &tzp);
 
@@ -396,8 +395,7 @@ static char *progname = "mylib";
  */
 
 void
-GeneralTransform(x, y)
-    int *x, *y;
+GeneralTransform(int *x, int *y)
 {
     int newx, newy;
 
@@ -415,8 +413,7 @@ GeneralTransform(x, y)
  */
 
 void
-DeltaTransform(x, y)
-    int *x, *y;
+DeltaTransform(int *x, int *y)
 {
     int newx, newy;
 
@@ -434,8 +431,7 @@ DeltaTransform(x, y)
  */
 
 void
-LimitedTransform(x, y)
-    int *x, *y;
+LimitedTransform(int *x, int *y)
 {
     int newx, newy;
 
@@ -453,8 +449,7 @@ LimitedTransform(x, y)
  */
 
 void
-GeneralUnTransform(x, y)
-    int *x, *y;
+GeneralUnTransform(int *x, int *y)
 {
     int x1, y1, newx, newy, det;
 
@@ -476,8 +471,7 @@ GeneralUnTransform(x, y)
  */
 
 void
-m_cache(newstate)
-    int newstate;
+m_cache(int newstate)
 {
     if (!newstate && !nocache)
     {
@@ -494,8 +488,7 @@ m_cache(newstate)
  */
 
 void
-m_choosecolors(colorset)
-    int colorset;
+m_choosecolors(int colorset)
 {
     int i;
 
@@ -531,7 +524,7 @@ int red_mask, green_mask, blue_mask;
  */
 
 void
-DisplayInitialize()
+DisplayInitialize(void)
 {
     int i, j, numcolors;
     char *bwdef; /* mike godfrey */
@@ -551,7 +544,7 @@ DisplayInitialize()
     int visual_table[visual_table_len];
     char *log_color;
 #endif /* HIRES */
-    char *ep, *getenv();
+    char *ep;
     extern int nc_text_in_window;
 
     if (nc_text_in_window == 1 && (ep = getenv("AUTORAISE")) != NULL)
@@ -994,7 +987,7 @@ DisplayInitialize()
  */
 
 void
-mapkey()
+mapkey(void)
 {
     Xfprintf(stderr, "several XRebindKeysym()'s\n");
     XRebindKeysym(m_display, XK_Find, NULL, 0, (unsigned char *)"", 0);
@@ -1032,7 +1025,7 @@ mapkey()
  */
 
 void
-WindowInitialize()
+WindowInitialize(void)
 {
     Window root;
     int i, x, y;
@@ -1385,8 +1378,7 @@ static unsigned char *default_linestyle[ColorsInSet];
  */
 
 static unsigned char *
-FigureOutBWLine(r, g, b)
-    int r, g, b;
+FigureOutBWLine(int r, int g, int b)
 {
     /* This is just a matter of taste */
 
@@ -1411,8 +1403,7 @@ FigureOutBWLine(r, g, b)
  */
 
 static void
-do_init_screen(full)
-    int full;
+do_init_screen(int full)
 {
     Window root;
     int i, x, y;
@@ -1594,8 +1585,7 @@ do_init_screen(full)
  */
 
 void
-m_set_display_name(display_name)
-    char *display_name;
+m_set_display_name(char *display_name)
 {
     Mfprintf(stderr, "m_set_display_name(\"%s\")\n", display_name);
 
@@ -1612,7 +1602,7 @@ m_set_display_name(display_name)
  */
 
 void
-m_init_screen()
+m_init_screen(void)
 {
     Mfprintf(stderr, "m_init_screen()\n");
 
@@ -1626,7 +1616,7 @@ m_init_screen()
  */
 
 void
-m_init_graphics()
+m_init_graphics(void)
 {
     Mfprintf(stderr, "m_init_graphics()\n");
 
@@ -1647,7 +1637,7 @@ m_init_graphics()
  */
 
 void
-m_init_graphics_nopen()
+m_init_graphics_nopen(void)
 {
     Mfprintf(stderr, "m_init_graphics_nopen()\n");
     do_init_screen(1);
@@ -1660,7 +1650,7 @@ m_init_graphics_nopen()
  */
 
 void
-m_init_dzg()
+m_init_dzg(void)
 {
     Mfprintf(stderr, "m_init_dzg()\n");
 
@@ -1675,7 +1665,7 @@ m_init_dzg()
  */
 
 void
-m_init_colors()
+m_init_colors(void)
 {
     Mfprintf(stderr, "m_init_colors()\n");
 
@@ -1689,8 +1679,7 @@ m_init_colors()
  */
 
 void
-m_init_pen(hpib_address)
-    int hpib_address;
+m_init_pen(int hpib_address)
 {
     Mfprintf(stderr, "m_init_pen(%d)\n", hpib_address);
 }
@@ -1702,8 +1691,7 @@ m_init_pen(hpib_address)
  */
 
 void
-m_version(version)
-    int version;
+m_version(int version)
 {
     Mfprintf(stderr, "m_version(%d)\n", version);
 
@@ -1718,7 +1706,7 @@ m_version(version)
  */
 
 long
-m_curversion()
+m_curversion(void)
 {
     Mfprintf(stderr, "m_curversion()\n");
 
@@ -1732,8 +1720,7 @@ m_curversion()
  */
 
 void
-m_modern(flag)
-    int flag;
+m_modern(int flag)
 {
     Mfprintf(stderr, "m_modern(%d)\n", flag);
 
@@ -1760,8 +1747,7 @@ static int pointbuf_size[16];
  */
 
 static void
-buffer_point(color, x, y)
-    int color, x, y;
+buffer_point(int color, int x, int y)
 {
     pointbuf[color][pointbuf_size[color]].x = x;
     pointbuf[color][pointbuf_size[color]].y = y;
@@ -1781,7 +1767,7 @@ buffer_point(color, x, y)
  */
 
 static void
-flush_points()
+flush_points(void)
 {
     int color;
 
@@ -1806,8 +1792,7 @@ static int linebuf_size[16];
  */
 
 static void
-buffer_line(color, x1, y1, x2, y2)
-    int color, x1, y1, x2, y2;
+buffer_line(int color, int x1, int y1, int x2, int y2)
 {
     linebuf[color][linebuf_size[color]].x1 = x1;
     linebuf[color][linebuf_size[color]].y1 = y1;
@@ -1828,7 +1813,7 @@ buffer_line(color, x1, y1, x2, y2)
  */
 
 static void
-flush_lines()
+flush_lines(void)
 {
     int color;
 
@@ -1854,8 +1839,7 @@ static int rectbuf_size[16];
  */
 
 static void
-buffer_rect(color, x, y, width, height)
-    int color, x, y, width, height;
+buffer_rect(int color, int x, int y, int width, int height)
 {
     rectbuf[color][rectbuf_size[color]].x = x;
     rectbuf[color][rectbuf_size[color]].y = y;
@@ -1877,7 +1861,7 @@ buffer_rect(color, x, y, width, height)
  */
 
 static void
-flush_rects()
+flush_rects(void)
 {
     int color;
 
@@ -1903,8 +1887,7 @@ static int fillrectbuf_size[16];
  */
 
 static void
-buffer_fillrect(color, x, y, width, height)
-    int color, x, y, width, height;
+buffer_fillrect(int color, int x, int y, int width, int height)
 {
     fillrectbuf[color][fillrectbuf_size[color]].x = x;
     fillrectbuf[color][fillrectbuf_size[color]].y = y;
@@ -1926,7 +1909,7 @@ buffer_fillrect(color, x, y, width, height)
  */
 
 static void
-flush_fillrects()
+flush_fillrects(void)
 {
     int color;
 
@@ -1949,7 +1932,7 @@ flush_fillrects()
  */
 
 static void
-flush_buffers()
+flush_buffers(void)
 {
     flush_points();
     flush_lines();
@@ -1969,7 +1952,7 @@ flush_buffers()
  */
 
 void
-m_clear()
+m_clear(void)
 {
     Mfprintf(stderr, "m_clear()\n");
 
@@ -1993,8 +1976,7 @@ m_clear()
  */
 
 void
-m_clearwindow(from, lines)
-    int from, lines;
+m_clearwindow(int from, int lines)
 {
     Mfprintf(stderr, "m_clearwindow(%d, %d)\n", from, lines);
 
@@ -2018,7 +2000,7 @@ m_clearwindow(from, lines)
  */
 
 void
-m_vsync()
+m_vsync(void)
 {
     Mfprintf(stderr, "m_vsync()\n");
 }
@@ -2032,8 +2014,7 @@ int m_clip_x1, m_clip_y1, m_clip_x2, m_clip_y2;
  */
 
 void
-m_clip(x1, y1, x2, y2)
-    int x1, y1, x2, y2;
+m_clip(int x1, int y1, int x2, int y2)
 {
     XRectangle rect;
     int i;
@@ -2095,7 +2076,7 @@ m_clip(x1, y1, x2, y2)
  */
 
 void
-m_noclip()
+m_noclip(void)
 {
     int i;
 
@@ -2138,8 +2119,7 @@ m_noclip()
  */
 
 void
-m_transform(xx, yx, xy, yy, d, ax, ay)
-    int xx, yx, xy, yy, d, ax, ay;
+m_transform(int xx, int yx, int xy, int yy, int d, int ax, int ay)
 {
     flip = 0;
     trans = 1;
@@ -2163,7 +2143,7 @@ m_transform(xx, yx, xy, yy, d, ax, ay)
  */
 
 void
-m_notransform()
+m_notransform(void)
 {
     Mfprintf(stderr, "m_notransform()\n");
 
@@ -2178,7 +2158,7 @@ m_notransform()
  */
 
 void
-m_upside_down()
+m_upside_down(void)
 {
     Mfprintf(stderr, "m_upside_down()\n");
 
@@ -2193,9 +2173,7 @@ m_upside_down()
  */
 
 void
-m_rotscale(rot, scale, ax, ay)
-    double rot, scale;
-    int ax, ay;
+m_rotscale(double rot, double scale, int ax, int ay)
 {
     int s, c;
 
@@ -2214,9 +2192,7 @@ m_rotscale(rot, scale, ax, ay)
  */
 
 void
-m_rotscaled(rot, scale, ax, ay)
-    double rot, scale;
-    int ax, ay;
+m_rotscaled(double rot, double scale, int ax, int ay)
 {
     Mfprintf(stderr, "m_rotscaled(%f, %f, %d, %d)\n", rot, scale, ax, ay);
 
@@ -2234,7 +2210,7 @@ static int cursx, cursy;
  */
 
 static void
-turncursoroff()
+turncursoroff(void)
 {
     Mfprintf(stderr, "turncursoroff()\n");
     /*  fprintf(stderr, "turncursoroff() at (%d,%d)\n", cursx, cursy);  */
@@ -2261,7 +2237,7 @@ turncursoroff()
  */
 
 static void
-turncursoron()
+turncursoron(void)
 {
     Mfprintf(stderr, "turncursoron() at (%d,%d)\n", cursx, cursy);
     /*  fprintf(stderr, "turncursoron() at (%d,%d)\n", cursx, cursy);  */
@@ -2298,7 +2274,7 @@ turncursoron()
  */
 
 void
-m_nocursor()
+m_nocursor(void)
 {
     Mfprintf(stderr, "m_nocursor()\n");
 
@@ -2321,8 +2297,7 @@ static m_tablet_info mouse;
  */
 
 void
-m_cursor(x, y)
-    int x, y;
+m_cursor(int x, int y)
 {
     Mfprintf(stderr, "m_cursor(%d, %d)\n", x, y);
     /*  fprintf(stderr, "m_cursor(%d, %d)\n", x, y);  */
@@ -2382,8 +2357,7 @@ static struct
  */
 
 void
-m_choosecursor(n)
-    int n;
+m_choosecursor(int n)
 {
     Cursor newcursor;
 
@@ -2429,8 +2403,7 @@ m_choosecursor(n)
  */
 
 void
-m_colormode(c)
-    int c;
+m_colormode(int c)
 {
     int i;
 
@@ -2579,8 +2552,7 @@ m_colormode(c)
  */
 
 void
-m_color(newcolor)
-    int newcolor;
+m_color(int newcolor)
 {
     Mfprintf(stderr, "m_color(%d)\n", newcolor);
 
@@ -2604,7 +2576,7 @@ m_color(newcolor)
  */
 
 long
-m_curcolor()
+m_curcolor(void)
 {
     Mfprintf(stderr, "m_curcolor() = %d\n", currentcolor);
 
@@ -2618,7 +2590,7 @@ m_curcolor()
  */
 
 long
-m_curcolormode()
+m_curcolormode(void)
 {
     Mfprintf(stderr, "m_curcolormode() = %d\n", currentmode);
 
@@ -2632,8 +2604,7 @@ m_curcolormode()
  */
 
 void
-m_setcolor(c, r, g, b)
-    int c, r, g, b;
+m_setcolor(int c, int r, int g, int b)
 {
     unsigned char *d;
 #ifdef HIRES
@@ -2733,8 +2704,7 @@ m_setcolor(c, r, g, b)
  */
 
 void
-m_seecolor(c, r, g, b)
-    int c, *r, *g, *b;
+m_seecolor(int c, int *r, int *g, int *b)
 {
     Mfprintf(stderr, "m_seecolor(%d)\n", c);
 
@@ -2755,8 +2725,7 @@ m_seecolor(c, r, g, b)
  */
 
 void
-m_setcolors(r, g, b)
-    m_colorarray r, g, b;
+m_setcolors(m_colorarray r, m_colorarray g, m_colorarray b)
 {
     int i;
     unsigned char *d;
@@ -2859,8 +2828,7 @@ m_setcolors(r, g, b)
  */
 
 void
-m_seecolors(r, g, b)
-    m_colorarray r, g, b;
+m_seecolors(m_colorarray r, m_colorarray g, m_colorarray b)
 {
     int i;
 
@@ -2881,9 +2849,8 @@ m_seecolors(r, g, b)
  */
 
 void
-m_vsetcolors(first, num, r, g, b)
-    int first, num;
-    m_vcolorarray r, g, b;
+m_vsetcolors(int first, int num, m_vcolorarray r, m_vcolorarray g,
+	     m_vcolorarray b)
 {
     int i;
     unsigned char *d;
@@ -2993,9 +2960,7 @@ m_vsetcolors(first, num, r, g, b)
  */
 
 void
-m_vseecolors(first, num, r, g, b)
-    int first, num;
-    m_colorarray r, g, b;
+m_vseecolors(int first, int num, m_colorarray r, m_colorarray g, m_colorarray b)
 {
     int i;
 
@@ -3023,8 +2988,7 @@ static int linewidth = 0;
  */
 
 void
-m_linestyle(s)
-    int s;
+m_linestyle(int s)
 {
     int st, i, j, onoff, firstisoff = 0;
     char dashlist[16];
@@ -3156,7 +3120,7 @@ m_linestyle(s)
  */
 
 void
-m_nolinestyle()
+m_nolinestyle(void)
 {
     int i;
 
@@ -3199,7 +3163,7 @@ m_nolinestyle()
  */
 
 long
-m_curlinestyle()
+m_curlinestyle(void)
 {
     Mfprintf(stderr, "m_curlinestyle()\n");
 
@@ -3213,8 +3177,7 @@ m_curlinestyle()
  */
 
 void
-m_setlinestyle(s, mask)
-    int s, mask;
+m_setlinestyle(int s, int mask)
 {
     Mfprintf(stderr, "m_setlinestyle(%d, %d)\n", s, mask);
 
@@ -3241,8 +3204,7 @@ m_setlinestyle(s, mask)
  */
 
 void
-m_seelinestyle(s, mask)
-    int s, *mask;
+m_seelinestyle(int s, int *mask)
 {
     Mfprintf(stderr, "m_seelinestyle(%d, mask)\n", s);
 
@@ -3256,8 +3218,7 @@ m_seelinestyle(s, mask)
  */
 
 void
-m_linewidth(w)
-    int w;
+m_linewidth(int w)
 {
     int i;
 
@@ -3338,7 +3299,7 @@ m_linewidth(w)
  */
 
 void
-m_nolinewidth()
+m_nolinewidth(void)
 {
     int i;
 
@@ -3429,8 +3390,7 @@ static int curx = 0, cury = 0;
  */
 
 void
-m_move(x, y)
-    int x, y;
+m_move(int x, int y)
 {
     Mfprintf(stderr, "m_move(%d, %d)\n", x, y);
 
@@ -3447,8 +3407,7 @@ m_move(x, y)
  */
 
 void
-m_moverel(dx, dy)
-    int dx, dy;
+m_moverel(int dx, int dy)
 {
     Mfprintf(stderr, "m_moverel(%d, %d)\n", dx, dy);
 
@@ -3465,8 +3424,7 @@ m_moverel(dx, dy)
  */
 
 int
-hitdet_line(x1, y1, x2, y2)
-    int x1, y1, x2, y2;
+hitdet_line(int x1, int y1, int x2, int y2)
 {
     int oc1 = 0, oc2 = 0;
     int val;
@@ -3537,8 +3495,7 @@ hitdet_line(x1, y1, x2, y2)
  */
 
 void
-m_draw(x, y)
-    int x, y;
+m_draw(int x, int y)
 {
     Mfprintf(stderr, "m_draw(%d, %d)\n", x, y);
 
@@ -3585,8 +3542,7 @@ m_draw(x, y)
  */
 
 void
-m_drawrel(dx, dy)
-    int dx, dy;
+m_drawrel(int dx, int dy)
 {
     Mfprintf(stderr, "m_drawrel(%d, %d)\n", dx, dy);
 
@@ -3634,8 +3590,7 @@ m_drawrel(dx, dy)
  */
 
 void
-m_move2(x, y)
-    int x, y;
+m_move2(int x, int y)
 {
     Mfprintf(stderr, "m_move2(%d, %d)\n", x, y);
 
@@ -3652,8 +3607,7 @@ m_move2(x, y)
  */
 
 void
-m_moverel2(dx, dy)
-    int dx, dy;
+m_moverel2(int dx, int dy)
 {
     Mfprintf(stderr, "m_moverel2(%d, %d)\n", dx, dy);
 
@@ -3670,8 +3624,7 @@ m_moverel2(dx, dy)
  */
 
 void
-m_seeposn(x, y)
-    int *x, *y;
+m_seeposn(int *x, int *y)
 {
     int tx, ty;
 
@@ -3693,8 +3646,7 @@ m_seeposn(x, y)
  */
 
 void
-m_drawline(x1, y1, x2, y2)
-    int x1, y1, x2, y2;
+m_drawline(int x1, int y1, int x2, int y2)
 {
     Mfprintf(stderr, "m_drawline(%d, %d, %d, %d)\n", x1, y1, x2, y2);
 
@@ -3743,8 +3695,7 @@ m_drawline(x1, y1, x2, y2)
  */
 
 int
-hitdet_drawrect(x1, y1, x2, y2)
-    int x1, y1, x2, y2;
+hitdet_drawrect(int x1, int y1, int x2, int y2)
 {
     if (((x1 >= m_clip_x1 && x1 <= m_clip_x2) ||
 	 (x2 >= m_clip_x1 && x2 <= m_clip_x2)) &&
@@ -3766,8 +3717,7 @@ hitdet_drawrect(x1, y1, x2, y2)
  */
 
 void
-m_drawrect(x1, y1, x2, y2)
-    int x1, y1, x2, y2;
+m_drawrect(int x1, int y1, int x2, int y2)
 {
     int x, y;
 
@@ -3834,8 +3784,7 @@ m_drawrect(x1, y1, x2, y2)
  */
 
 int
-hitdet_fillrect(x1, y1, x2, y2)
-    int x1, y1, x2, y2;
+hitdet_fillrect(int x1, int y1, int x2, int y2)
 {
     return ((x1 >= m_clip_x1 || x2 >= m_clip_x1) &&
 	    (x1 <= m_clip_x2 || x2 <= m_clip_x2) &&
@@ -3850,8 +3799,7 @@ hitdet_fillrect(x1, y1, x2, y2)
  */
 
 void
-m_fillrect(x1, y1, x2, y2)
-    int x1, y1, x2, y2;
+m_fillrect(int x1, int y1, int x2, int y2)
 {
     int x, y;
 
@@ -3920,8 +3868,7 @@ m_fillrect(x1, y1, x2, y2)
  */
 
 void
-m_grid(x1, y1, x2, y2, dx, dy, ax, ay)
-    int x1, y1, x2, y2, dx, dy, ax, ay;
+m_grid(int x1, int y1, int x2, int y2, int dx, int dy, int ax, int ay)
 {
     struct grid *swapgrid;
     int x, y, wid, hei, i, j;
@@ -4132,8 +4079,7 @@ m_grid(x1, y1, x2, y2, dx, dy, ax, ay)
  */
 
 int
-hitdet_point(x, y)
-    int x, y;
+hitdet_point(int x, int y)
 {
     return (x >= m_clip_x1 && x <= m_clip_x2 && y >= m_clip_y1 &&
 	    y <= m_clip_y2);
@@ -4146,8 +4092,7 @@ hitdet_point(x, y)
  */
 
 void
-m_drawpoint(x, y)
-    int x, y;
+m_drawpoint(int x, int y)
 {
     TRNSFRM(x, y);
 
@@ -4190,8 +4135,7 @@ m_drawpoint(x, y)
  */
 
 int
-hitdet_ellipse(x, y, rx, ry, filled)
-    int x, y, rx, ry, filled;
+hitdet_ellipse(int x, int y, int rx, int ry, int filled)
 {
     int clp_x1 = m_clip_x1, clp_x2 = m_clip_x2;
     int clp_y1 = m_clip_y1, clp_y2 = m_clip_y2;
@@ -4295,8 +4239,7 @@ hitdet_ellipse(x, y, rx, ry, filled)
  */
 
 void
-m_circle(x, y, r)
-    int x, y, r;
+m_circle(int x, int y, int r)
 {
     Mfprintf(stderr, "m_circle(%d, %d, %d)\n", x, y, r);
 
@@ -4337,8 +4280,7 @@ m_circle(x, y, r)
  */
 
 void
-m_ellipse(x, y, rx, ry, c)
-    int x, y, rx, ry, c;
+m_ellipse(int x, int y, int rx, int ry, int c)
 {
     Mfprintf(stderr, "m_ellipse(%d, %d, %d, %d, %d)\n", x, y, rx, ry, c);
 
@@ -4390,8 +4332,7 @@ m_ellipse(x, y, rx, ry, c)
  */
 
 void
-m_ellipse2(x, y, rx, ry, c1, c2)
-    int x, y, rx, ry, c1, c2;
+m_ellipse2(int x, int y, int rx, int ry, int c1, int c2)
 {
     Mfprintf(stderr, "m_ellipse2(%d, %d, %d, %d, %d, %d)\n", x, y, rx, ry, c1,
 	     c2);
@@ -4444,10 +4385,8 @@ m_ellipse2(x, y, rx, ry, c1, c2)
  */
 
 void
-m_drawarc(x, y, rx, ry, theta1, theta2, rotate, chord)
-    long x, y, rx, ry;
-    double theta1, theta2, rotate;
-    long chord;
+m_drawarc(long x, long y, long rx, long ry, double theta1, double theta2,
+	  double rotate, long chord)
 {
     double a, c1, s1, c2, s2, c3, s3, rc, rs, d, th1, th2, start, stop, rcc1,
 	    rcs1, rsc1, rss1, rcc2, rcs2, rsc2, rss2, temp;
@@ -4639,10 +4578,8 @@ typedef long pts[506];
  */
 
 void
-m_fillarc(x, y, rx, ry, theta1, theta2, rotate, chord)
-    long x, y, rx, ry;
-    double theta1, theta2, rotate;
-    long chord;
+m_fillarc(long x, long y, long rx, long ry, double theta1, double theta2,
+	  double rotate, long chord)
 {
     pts xp, yp;
     double ss, cc, rs, rc, rsx, rsy, rcx, rcy, th, temp;
@@ -4749,8 +4686,7 @@ m_fillarc(x, y, rx, ry, theta1, theta2, rotate, chord)
  */
 
 void
-m_roundrect(x1, y1, x2, y2, rx, ry, c)
-    int x1, y1, x2, y2, rx, ry, c;
+m_roundrect(int x1, int y1, int x2, int y2, int rx, int ry, int c)
 {
     int x, y, wid, hei;
 
@@ -4811,8 +4747,7 @@ m_roundrect(x1, y1, x2, y2, rx, ry, c)
  */
 
 void
-m_roundrect2(x1, y1, x2, y2, rx, ry, c1, c2)
-    int x1, y1, x2, y2, rx, ry, c1, c2;
+m_roundrect2(int x1, int y1, int x2, int y2, int rx, int ry, int c1, int c2)
 {
     int x, y, wid, hei;
 
@@ -4876,8 +4811,7 @@ static int bezthresh;
  */
 
 int
-hitdet_bezier(x1, y1, x2, y2, x3, y3, x4, y4)
-    int x1, y1, x2, y2, x3, y3, x4, y4;
+hitdet_bezier(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4)
 {
     int minx, maxx, miny, maxy;
 
@@ -4934,8 +4868,8 @@ hitdet_bezier(x1, y1, x2, y2, x3, y3, x4, y4)
  */
 
 void
-dobezier(x1, y1, x2, y2, x3, y3, x4, y4, fx, fy)
-    int x1, y1, x2, y2, x3, y3, x4, y4, fx, fy;
+dobezier(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4, int fx,
+	 int fy)
 {
     if ((abs((y4 - y3) * (x3 - x1) - (y3 - y1) * (x4 - x3)) < bezthresh) &&
 	(abs((y4 - y2) * (x2 - x1) - (y2 - y1) * (x4 - x2)) < bezthresh))
@@ -4969,8 +4903,7 @@ dobezier(x1, y1, x2, y2, x3, y3, x4, y4, fx, fy)
  */
 
 void
-m_bezier(x1, y1, x2, y2, x3, y3, x4, y4)
-    int x1, y1, x2, y2, x3, y3, x4, y4;
+m_bezier(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4)
 {
     Mfprintf(stderr, "m_bezier(%d, %d, %d, %d, %d, %d, %d, %d)\n", x1, y1, x2,
 	     y2, x3, y3, x4, y4);
@@ -5017,8 +4950,8 @@ m_bezier(x1, y1, x2, y2, x3, y3, x4, y4)
  */
 
 void
-m_bezier2(x1, y1, x2, y2, x3, y3, x4, y4, thresh)
-    int x1, y1, x2, y2, x3, y3, x4, y4, thresh;
+m_bezier2(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4,
+	  int thresh)
 {
     Mfprintf(stderr, "m_bezier2(%d, %d, %d, %d, %d, %d, %d, %d, %d)\n", x1, y1,
 	     x2, y2, x3, y3, x4, y4, thresh);
@@ -5066,8 +4999,8 @@ m_bezier2(x1, y1, x2, y2, x3, y3, x4, y4, thresh)
  */
 
 void
-m_cbezier(x1, y1, x2, y2, x3, y3, x4, y4, thresh)
-    int x1, y1, x2, y2, x3, y3, x4, y4, thresh;
+m_cbezier(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4,
+	  int thresh)
 {
     Mfprintf(stderr, "m_cbezier(%d, %d, %d, %d, %d, %d, %d, %d, %d)\n", x1, y1,
 	     x2, y2, x3, y3, x4, y4, thresh);
@@ -5135,9 +5068,9 @@ struct LOC_polycurve
  */
 
 static void
-polycurve_doit(x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5, LINK_polycurve)
-    long x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5;
-    struct LOC_polycurve *LINK_polycurve;
+polycurve_doit(long x0, long y0, long x1, long y1, long x2, long y2, long x3,
+	       long y3, long x4, long y4, long x5, long y5,
+	       struct LOC_polycurve *LINK_polycurve)
 {
     if (((x4 < 0) ? -x4 : x4) + ((x5 < 0) ? -x5 : x5) + ((y4 < 0) ? -y4 : y4) +
 		((y5 < 0) ? -y5 : y5) <
@@ -5178,8 +5111,8 @@ polycurve_doit(x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5, LINK_polycurve)
  */
 
 void
-m_polycurve(x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5)
-    double x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5;
+m_polycurve(double x0, double y0, double x1, double y1, double x2, double y2,
+	    double x3, double y3, double x4, double y4, double x5, double y5)
 {
     struct LOC_polycurve V_polycurve;
 
@@ -5201,9 +5134,7 @@ m_polycurve(x0, y0, x1, y1, x2, y2, x3, y3, x4, y4, x5, y5)
  */
 
 int
-hitdet_drawpoly(n, points)
-    int n;
-    XPoint *points;
+hitdet_drawpoly(int n, XPoint *points)
 {
     int i;
 
@@ -5227,8 +5158,7 @@ hitdet_drawpoly(n, points)
  */
 
 void
-m_drawpoly(n, x, y)
-    int n, x[], y[];
+m_drawpoly(int n, int x[], int y[])
 {
     XPoint *pointlist;
     int i, newx, newy;
@@ -5296,9 +5226,7 @@ m_drawpoly(n, x, y)
  */
 
 int
-hitdet_fillpoly(n, points)
-    int n;
-    XPoint *points;
+hitdet_fillpoly(int n, XPoint *points)
 {
     int i, y1, y2, count;
     XPoint *pt1, *pt2;
@@ -5349,8 +5277,7 @@ struct hitdet_edge
  */
 
 int
-hitdet_fillpoly_comp(e1, e2)
-    struct hitdet_edge *e1, *e2;
+hitdet_fillpoly_comp(struct hitdet_edge *e1, struct hitdet_edge *e2)
 {
     return e1->y1 - e2->y1;
 }
@@ -5362,8 +5289,7 @@ hitdet_fillpoly_comp(e1, e2)
  */
 
 int
-hitdet_fillpoly(n, x, y)
-    int n, x[], y[];
+hitdet_fillpoly(int n, int x[], int y[])
 {
     int i, j, count, cury1, cury2, first, last;
     struct hitdet_edge *edges, *e, tedge;
@@ -5499,8 +5425,7 @@ hitdet_fillpoly(n, x, y)
  */
 
 void
-m_fillpoly(n, x, y)
-    int n, x[], y[];
+m_fillpoly(int n, int x[], int y[])
 {
     XPoint *pointlist;
     int i, j, newx, newy;
@@ -5554,8 +5479,7 @@ m_fillpoly(n, x, y)
  */
 
 void
-m_displaytext(str)
-    char *str;
+m_displaytext(char *str)
 {
     int dir, desc, len;
     XCharStruct size;
@@ -5605,9 +5529,7 @@ m_displaytext(str)
  */
 
 void
-m_drawstr(x, y, f, str)
-    int x, y;
-    char *f, *str;
+m_drawstr(int x, int y, char *f, char *str)
 {
     int dir, desc, len;
     XCharStruct size;
@@ -5653,9 +5575,7 @@ m_drawstr(x, y, f, str)
  */
 
 void
-m_centerstr(x, y, f, str)
-    int x, y;
-    char *f, *str;
+m_centerstr(int x, int y, char *f, char *str)
 {
     int dir, desc, len;
     XCharStruct size;
@@ -5704,9 +5624,7 @@ m_centerstr(x, y, f, str)
  */
 
 void
-m_rightstr(x, y, f, str)
-    int x, y;
-    char *f, *str;
+m_rightstr(int x, int y, char *f, char *str)
 {
     int dir, desc, len;
     XCharStruct size;
@@ -5754,8 +5672,7 @@ m_rightstr(x, y, f, str)
  */
 
 long
-m_strwidth(f, str) /* daveg, 10/6/89 */
-char *f, *str;
+m_strwidth(char *f, char *str) /* daveg, 10/6/89 */
 {
     Mfprintf(stderr, "m_strwidth(f, %s)\n", str);
 
@@ -5785,7 +5702,7 @@ m_picturevar *p;
  */
 
 void
-m_graphics_on()
+m_graphics_on(void)
 {
     XWindowChanges changes;
 
@@ -5809,7 +5726,7 @@ m_graphics_on()
  */
 
 void
-m_alpha_on()
+m_alpha_on(void)
 {
     XWindowChanges changes;
 
@@ -5831,8 +5748,7 @@ m_alpha_on()
  */
 
 void
-m_readpen(pen)
-    m_tablet_info *pen;
+m_readpen(m_tablet_info *pen)
 {
     XEvent event;
     int newx, newy;
@@ -5945,8 +5861,7 @@ m_readpen(pen)
  */
 
 void
-m_trackpen(pen)
-    m_tablet_info *pen;
+m_trackpen(m_tablet_info *pen)
 {
     Pfprintf(stderr, "m_trackpen(pen)\n");
 
@@ -5963,8 +5878,7 @@ m_trackpen(pen)
  */
 
 void
-m_trackpen2(pen)
-    m_tablet_info *pen;
+m_trackpen2(m_tablet_info *pen)
 {
     XEvent event;
     int found = 0, giveup = 0;
@@ -6129,8 +6043,7 @@ m_trackpen2(pen)
  */
 
 void
-m_waitpen(pen)
-    m_tablet_info *pen;
+m_waitpen(m_tablet_info *pen)
 {
     XEvent event;
     int x, y;
@@ -6167,7 +6080,7 @@ m_waitpen(pen)
  */
 
 boolean
-m_pollkbd()
+m_pollkbd(void)
 {
     XEvent event;
     char buf[10];
@@ -6257,7 +6170,7 @@ m_pollkbd()
  */
 
 uchar
-m_inkey()
+m_inkey(void)
 {
     XEvent event;
     char buf[10];
@@ -6317,7 +6230,7 @@ m_inkey()
  */
 
 uchar
-m_inkeyn()
+m_inkeyn(void)
 {
     XEvent event;
     char buf[10];
@@ -6379,7 +6292,7 @@ m_inkeyn()
  */
 
 uchar
-m_testkey()
+m_testkey(void)
 {
     XEvent event;
     char buf[10];
@@ -6447,8 +6360,7 @@ m_testkey()
  */
 
 boolean
-m_yes_or_no(prompt)
-    char *prompt;
+m_yes_or_no(char *prompt)
 {
     Window root, popup, yesbutton, nobutton;
     char buf[10];
@@ -6683,9 +6595,7 @@ m_yes_or_no(prompt)
  */
 
 void
-m_makechar(cp, a, b, c, d, e, f)
-    void **cp;
-    long a, b, c, d, e, f;
+m_makechar(void **cp, long a, long b, long c, long d, long e, long f)
 {
 }
 
@@ -6697,9 +6607,7 @@ m_makechar(cp, a, b, c, d, e, f)
  */
 
 void
-m_changechar(cp, a, b, c, d, e)
-    void **cp;
-    long a, b, c, d, e;
+m_changechar(void **cp, long a, long b, long c, long d, long e)
 {
 }
 
@@ -6711,7 +6619,6 @@ m_changechar(cp, a, b, c, d, e)
  */
 
 void
-m_drawchar(cp)
-    void **cp;
+m_drawchar(void **cp)
 {
 }

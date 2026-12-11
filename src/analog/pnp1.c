@@ -70,9 +70,7 @@ typedef struct ICPNP1
  */
 
 static void
-Limitfill(Inst, Limitflag, Erase)
-    log_grec *Inst;
-    boolean Limitflag, Erase;
+Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
 {
     short LLx, LLy, URx, URy;
 
@@ -112,8 +110,7 @@ Limitfill(Inst, Limitflag, Erase)
  */
 
 static void
-Ex_PNP1(act)
-    Analog_32_action *act;
+Ex_PNP1(Analog_32_action *act)
 {
     double MinI1, MinI2, MinI3, dI1dV1, dI1dV2, dI1dV3, dI2dV1, dI2dV2, dI2dV3,
 	    dI3dV1, dI3dV2, dI3dV3;
@@ -293,8 +290,7 @@ Ex_PNP1(act)
  */
 
 static void
-Iin_PNP1(act)
-    Analog_32_action *act;
+Iin_PNP1(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -416,8 +412,7 @@ Iin_PNP1(act)
  */
 
 static void
-GetCnf_PNP1(NewIC)
-    ICPNP1 *NewIC;
+GetCnf_PNP1(ICPNP1 *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -534,8 +529,7 @@ GetCnf_PNP1(NewIC)
  */
 
 static void
-initlib_PNP1(act)
-    Analog_32_action *act;
+initlib_PNP1(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICPNP1 *NewIC;
@@ -585,9 +579,7 @@ initlib_PNP1(act)
  */
 
 static boolean
-PNP1check(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+PNP1check(log_grec *Inst, long Attrnum)
 {
     boolean Result;
     PNP1Const *PNP1Var;
@@ -724,8 +716,7 @@ PNP1check(Inst, Attrnum)
  */
 
 static void
-Attr_PNP1(act)
-    Analog_32_action *act;
+Attr_PNP1(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -750,8 +741,7 @@ Attr_PNP1(act)
  */
 
 static void
-Newgate_PNP1(act)
-    Analog_32_action *act;
+Newgate_PNP1(Analog_32_action *act)
 {
     PNP1Const *PNP1Var;
     Anainstlist *A_Gate;
@@ -817,8 +807,7 @@ Newgate_PNP1(act)
  */
 
 static void
-Copygate_PNP1(act)
-    Analog_32_action *act;
+Copygate_PNP1(Analog_32_action *act)
 {
     PNP1Const *PNP1Var, *Old_PNP1var;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -841,8 +830,7 @@ Copygate_PNP1(act)
  */
 
 static void
-Dispose_PNP1(act)
-    Analog_32_action *act;
+Dispose_PNP1(Analog_32_action *act)
 {
     PNP1Const *PNP1Var;
     Anainstlist *A_Gate;
@@ -860,8 +848,7 @@ Dispose_PNP1(act)
  */
 
 static void
-Readgate_PNP1(act)
-    Analog_32_action *act;
+Readgate_PNP1(Analog_32_action *act)
 {
     PNP1Const *PNP1Var;
     Anainstlist *A_Gate;
@@ -928,8 +915,7 @@ Readgate_PNP1(act)
  */
 
 static void
-Probe_PNP1(act)
-    Analog_32_action *act;
+Probe_PNP1(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr;
@@ -1001,8 +987,7 @@ Probe_PNP1(act)
  */
 
 static void
-Reset_PNP1(act)
-    Analog_32_action *act;
+Reset_PNP1(Analog_32_action *act)
 {
     PNP1Const *PNP1Var;
     Anainstlist *A_Gate;
@@ -1024,8 +1009,7 @@ Reset_PNP1(act)
  */
 
 static void
-PreUpdate_PNP1(act)
-    Analog_32_action *act;
+PreUpdate_PNP1(Analog_32_action *act)
 {
     PNP1Const *PNP1Var;
     Anainstlist *A_Gate;
@@ -1053,8 +1037,7 @@ PreUpdate_PNP1(act)
  */
 
 static void
-Update_PNP1(act)
-    Analog_32_action *act;
+Update_PNP1(Analog_32_action *act)
 {
     PNP1Const *PNP1Var;
     Anainstlist *A_Gate;
@@ -1073,8 +1056,7 @@ Update_PNP1(act)
  */
 
 static void
-Display_PNP1(act)
-    Analog_32_action *act;
+Display_PNP1(Analog_32_action *act)
 {
     PNP1Const *PNP1Var;
     Anainstlist *A_Gate;
@@ -1098,8 +1080,7 @@ Display_PNP1(act)
  */
 
 static void
-Refresh_PNP1(act)
-    Analog_32_action *act;
+Refresh_PNP1(Analog_32_action *act)
 {
     PNP1Const *PNP1Var;
     Anainstlist *A_Gate;
@@ -1116,8 +1097,7 @@ Refresh_PNP1(act)
  */
 
 static void
-Erase_PNP1(act)
-    Analog_32_action *act;
+Erase_PNP1(Analog_32_action *act)
 {
     PNP1Const *PNP1Var;
     Anainstlist *A_Gate;
@@ -1140,8 +1120,7 @@ Erase_PNP1(act)
  */
 
 void
-Log_PNP1_INITLIB_32(act)
-    Analog_32_action *act;
+Log_PNP1_INITLIB_32(Analog_32_action *act)
 {
     /*Main Procedure*/
 

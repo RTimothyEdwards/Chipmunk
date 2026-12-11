@@ -47,7 +47,7 @@ static void Update(void);
  */
 
 static void
-Clear_Array()
+Clear_Array(void)
 {
     long Row, Col;
     AnaMatRec *mat;
@@ -76,7 +76,7 @@ Clear_Array()
  */
 
 void
-Analog_Status()
+Analog_Status(void)
 {
     char Temp[256];
 
@@ -228,7 +228,7 @@ Analog_Status()
  */
 
 void
-Analog_InitTechnology()
+Analog_InitTechnology(void)
 {
     /*===========================================================================*/
 
@@ -440,7 +440,7 @@ Analog_InitTechnology()
  */
 
 void
-Analog_InitVar()
+Analog_InitVar(void)
 {
     /*===========================================================================*/
 
@@ -561,7 +561,7 @@ Analog_InitVar()
  */
 
 static void
-NewAnalog_SystemInit()
+NewAnalog_SystemInit(void)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -691,7 +691,7 @@ NewAnalog_SystemInit()
  */
 
 void
-Analog_Systeminit()
+Analog_Systeminit(void)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -906,7 +906,7 @@ Analog_Systeminit()
  */
 
 void
-Analog_TechnologyCnf()
+Analog_TechnologyCnf(void)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -1546,7 +1546,7 @@ Analog_TechnologyCnf()
  */
 
 void
-Analog_Reset()
+Analog_Reset(void)
 {
     log_nrec *NCount;
     AnaExt_rec *A_Node;
@@ -1614,7 +1614,7 @@ Analog_Reset()
  */
 
 void
-Analog_Refresh()
+Analog_Refresh(void)
 {
     /********************************************************************************/
     Analog_32_action Act;
@@ -1653,8 +1653,7 @@ Analog_Refresh()
  */
 
 void
-Analog_Newkind(newkindptr)
-    log_krec *newkindptr;
+Analog_Newkind(log_krec *newkindptr)
 {
     char Procname[256];
     long Index;
@@ -1702,7 +1701,7 @@ Analog_Newkind(newkindptr)
  */
 
 static void
-Nodelist_init()
+Nodelist_init(void)
 {
     /********************************************************************************/
     log_nrec *Count;
@@ -1732,8 +1731,7 @@ Nodelist_init()
  */
 
 static void
-Nodelist_refcnt(Inuse, Ok)
-    boolean *Inuse, *Ok;
+Nodelist_refcnt(boolean *Inuse, boolean *Ok)
 {
     /********************************************************************************/
     AnaExt_rec *A_Node;
@@ -1801,8 +1799,7 @@ Nodelist_refcnt(Inuse, Ok)
  */
 
 static void
-Single_Find(display)
-    boolean display;
+Single_Find(boolean display)
 {
     /********************************************************************************/
     AnaExt_rec *A_Node;
@@ -1869,9 +1866,7 @@ Single_Find(display)
  */
 
 static void
-Nodelist_Check(Ok, Totnodes)
-    boolean *Ok;
-    long *Totnodes;
+Nodelist_Check(boolean *Ok, long *Totnodes)
 {
     /********************************************************************************/
     log_nrec *Count;
@@ -1948,7 +1943,7 @@ Nodelist_Check(Ok, Totnodes)
  */
 
 static void
-Dimcheck()
+Dimcheck(void)
 {
     /******************************************************************************/
     log_grec *Count;
@@ -1986,7 +1981,7 @@ Dimcheck()
  */
 
 static void
-UnDim()
+UnDim(void)
 {
     /******************************************************************************/
     log_grec *Count;
@@ -2024,9 +2019,7 @@ UnDim()
  */
 
 static void
-Analog_Syntax_Check(Ok, Totnodes)
-    boolean *Ok;
-    long *Totnodes;
+Analog_Syntax_Check(boolean *Ok, long *Totnodes)
 {
     /*  Ok: Set if ok to simulate net;
       Totnodes: Total number of external nodes, already numbered
@@ -2085,8 +2078,7 @@ Analog_Syntax_Check(Ok, Totnodes)
  */
 
 static void
-Internal_Number(Totnodes)
-    long *Totnodes;
+Internal_Number(long *Totnodes)
 {
     /********************************************************************************/
     AnaInt_rec *Count;
@@ -2112,8 +2104,7 @@ Internal_Number(Totnodes)
  */
 
 static void
-Analog_Allocate(Totnodes)
-    long Totnodes;
+Analog_Allocate(long Totnodes)
 {
     /********************************************************************************/
     AnaSysRow = Totnodes;
@@ -2131,7 +2122,7 @@ Analog_Allocate(Totnodes)
  */
 
 static boolean
-Ext_Anynil()
+Ext_Anynil(void)
 {
     boolean Result;
     log_nrec *Count;
@@ -2162,7 +2153,7 @@ Ext_Anynil()
  */
 
 static boolean
-Anynil()
+Anynil(void)
 {
     log_nrec *Count;
     AnaExt_rec *A_Node;
@@ -2199,7 +2190,7 @@ Anynil()
  */
 
 static void
-Analog_Guess()
+Analog_Guess(void)
 {
     log_grec *Count;
     long Pages, Numpages;
@@ -2261,7 +2252,7 @@ Analog_Guess()
  */
 
 static void
-Timestep()
+Timestep(void)
 {
     /********************************************************************************/
     AnaStart = true;
@@ -2284,7 +2275,7 @@ Timestep()
  */
 
 void
-Analog_Setup()
+Analog_Setup(void)
 {
     /********************************************************************************/
     long Totnodes;
@@ -2316,7 +2307,7 @@ Analog_Setup()
  */
 
 void
-Analog_Cleanup()
+Analog_Cleanup(void)
 {
     /********************************************************************************/
     AnaChanged = true;
@@ -2337,8 +2328,7 @@ Analog_Cleanup()
  */
 
 void
-Analog_GlobalCommand(Found, Accepted)
-    boolean *Found, *Accepted;
+Analog_GlobalCommand(boolean *Found, boolean *Accepted)
 { /*Func is command, Funcarg^ is argument*/
     long Temp;
     log_action *act;
@@ -2485,7 +2475,7 @@ Analog_GlobalCommand(Found, Accepted)
  */
 
 void
-Analog_Probemode()
+Analog_Probemode(void)
 {
     AnaExt_rec *Probenode;
     double Value;
@@ -2576,7 +2566,7 @@ Analog_Probemode()
  */
 
 static void
-Update()
+Update(void)
 {
     log_nrec *Ext_Count;
     AnaExt_rec *A_Node;
@@ -2616,7 +2606,7 @@ Update()
 
 /*Doneproc**/
 static void
-Refresh()
+Refresh(void)
 {
     log_nrec *Ext_Count;
     AnaExt_rec *A_Node;
@@ -2674,7 +2664,7 @@ Refresh()
  */
 
 static void
-Evaluate()
+Evaluate(void)
 {
     log_grec *Count;
     long Pages, Numpages;
@@ -2743,8 +2733,7 @@ Evaluate()
  */
 
 static boolean
-Vardone(Oldvar, NewVar)
-    double Oldvar, NewVar;
+Vardone(double Oldvar, double NewVar)
 {
     if (fabs(Oldvar) > AnaVardone_Epsilon)
 	return (fabs(1 - NewVar / Oldvar) < AnaTol);
@@ -2766,8 +2755,7 @@ Vardone(Oldvar, NewVar)
 
 /*Doneproc**/
 static void
-Calculate(Overflow, Done)
-    boolean *Overflow, *Done;
+Calculate(boolean *Overflow, boolean *Done)
 {
     log_nrec *Ext_Count;
     AnaExt_rec *A_Node;
@@ -2860,7 +2848,7 @@ Calculate(Overflow, Done)
  */
 
 static void
-Backtrack()
+Backtrack(void)
 {
     log_nrec *Ext_Count;
     AnaExt_rec *A_Node;
@@ -2894,8 +2882,7 @@ Backtrack()
  */
 
 static void
-OldAdapt(Done)
-    boolean Done;
+OldAdapt(boolean Done)
 {
     if (AnaEpoch != AnaE_Adapt || AnaQuit())
 	return;
@@ -2965,8 +2952,7 @@ OldAdapt(Done)
  */
 
 static void
-Adapt(Done)
-    boolean Done;
+Adapt(boolean Done)
 {
     if (AnaEpoch != AnaE_Adapt || AnaQuit())
 	return;
@@ -3053,7 +3039,7 @@ Adapt(Done)
  */
 
 static void
-Timestep_Update()
+Timestep_Update(void)
 {
     log_nrec *Ext_Count;
     AnaExt_rec *A_Node;
@@ -3096,7 +3082,7 @@ Timestep_Update()
  */
 
 static void
-Memory()
+Memory(void)
 {
     log_grec *Count;
     long Pages, Numpages;
@@ -3240,7 +3226,7 @@ Memory()
  */
 
 void
-Analog_Tstep()
+Analog_Tstep(void)
 {
     log_grec *Count;
     AnaCell_rec *A_Kind;
@@ -3282,7 +3268,7 @@ Analog_Tstep()
  */
 
 void
-Analog_Simulate()
+Analog_Simulate(void)
 {
     AnaTimeinit();
     Evaluate();

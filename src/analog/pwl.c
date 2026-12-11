@@ -135,10 +135,7 @@ typedef struct ICPWL
  */
 
 static void
-Limitfill(Inst, Limitflag, Erase)
-    log_grec *Inst;
-    char Limitflag;
-    boolean Erase;
+Limitfill(log_grec *Inst, char Limitflag, boolean Erase)
 {
     Anainstlist *A_Gate;
     PWLConst *PWLVar;
@@ -204,9 +201,7 @@ Limitfill(Inst, Limitflag, Erase)
  */
 
 static void
-locate(x, n, v, j)
-    double x[], v;
-    int n, *j;
+locate(double x[], int n, double v, int *j)
 {
     int ascnd, ju, jm, jl;
 
@@ -232,10 +227,7 @@ locate(x, n, v, j)
  */
 
 static void
-interp(v, j, PWLVar, i, didv)
-    double v, *i, *didv;
-    int j;
-    PWLConst *PWLVar;
+interp(double v, int j, PWLConst *PWLVar, double *i, double *didv)
 {
     double s;
 
@@ -271,8 +263,7 @@ interp(v, j, PWLVar, i, didv)
  */
 
 static void
-Ex_PWL(act)
-    Analog_32_action *act;
+Ex_PWL(Analog_32_action *act)
 {
     double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
     AnaExt_rec *Pin1Ptr;
@@ -350,8 +341,7 @@ Ex_PWL(act)
  */
 
 static void
-Iin_PWL(act)
-    Analog_32_action *act;
+Iin_PWL(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -424,9 +414,9 @@ Iin_PWL(act)
  */
 
 static void
-findcircle(x1, y1, x2, y2, x3, y3, rd, xc, yc, xl, xr, sd, ml, mr, bl, br)
-    double x1, y1, x2, y2, x3, y3, *rd;
-    double *xc, *yc, *xl, *xr, *sd, *ml, *mr, *bl, *br;
+findcircle(double x1, double y1, double x2, double y2, double x3, double y3,
+	   double *rd, double *xc, double *yc, double *xl, double *xr,
+	   double *sd, double *ml, double *mr, double *bl, double *br)
 {
     double r;
     double pxl, pyl, pxr, pyr;
@@ -502,10 +492,7 @@ retry:
  */
 
 static void
-pwl2c(x, y, n, radius, PWLVar)
-    double x[], y[], radius;
-    int n;
-    PWLConst *PWLVar;
+pwl2c(double x[], double y[], int n, double radius, PWLConst *PWLVar)
 {
     double r[MAX_PWL - 2];
     double xc[MAX_PWL - 2], yc[MAX_PWL - 2], xl[MAX_PWL - 2], xr[MAX_PWL - 2];
@@ -550,8 +537,7 @@ pwl2c(x, y, n, radius, PWLVar)
  */
 
 static char
-CheckPWLFile(datafile)
-    FILE *datafile;
+CheckPWLFile(FILE *datafile)
 {
     int n;
     double x[MAX_PWL], y[MAX_PWL];
@@ -584,10 +570,7 @@ CheckPWLFile(datafile)
  */
 
 static void
-LoadPWLVar(PWLVar, datafileName, radius)
-    PWLConst *PWLVar;
-    char *datafileName;
-    double radius;
+LoadPWLVar(PWLConst *PWLVar, char *datafileName, double radius)
 {
     double x[MAX_PWL], y[MAX_PWL];
     int n, i;
@@ -622,8 +605,7 @@ LoadPWLVar(PWLVar, datafileName, radius)
  */
 
 static void
-GetCnf_PWL(NewIC)
-    ICPWL *NewIC;
+GetCnf_PWL(ICPWL *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -685,8 +667,7 @@ GetCnf_PWL(NewIC)
  */
 
 static void
-initlib_PWL(act)
-    Analog_32_action *act;
+initlib_PWL(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICPWL *NewIC;
@@ -720,9 +701,7 @@ initlib_PWL(act)
  */
 
 static boolean
-PWLcheck(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+PWLcheck(log_grec *Inst, long Attrnum)
 {
     boolean Result;
     PWLConst *PWLVar;
@@ -774,8 +753,7 @@ PWLcheck(Inst, Attrnum)
  */
 
 static void
-Attr_PWL(act)
-    Analog_32_action *act;
+Attr_PWL(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -794,8 +772,7 @@ Attr_PWL(act)
  */
 
 static void
-Newgate_PWL(act)
-    Analog_32_action *act;
+Newgate_PWL(Analog_32_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -844,8 +821,7 @@ Newgate_PWL(act)
  */
 
 static void
-Copygate_PWL(act)
-    Analog_32_action *act;
+Copygate_PWL(Analog_32_action *act)
 {
     PWLConst *PWLVar, *Old_PWLvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -868,8 +844,7 @@ Copygate_PWL(act)
  */
 
 static void
-Dispose_PWL(act)
-    Analog_32_action *act;
+Dispose_PWL(Analog_32_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -887,8 +862,7 @@ Dispose_PWL(act)
  */
 
 static void
-Readgate_PWL(act)
-    Analog_32_action *act;
+Readgate_PWL(Analog_32_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -911,8 +885,7 @@ Readgate_PWL(act)
  */
 
 static void
-Probe_PWL(act)
-    Analog_32_action *act;
+Probe_PWL(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr;
@@ -979,8 +952,7 @@ Probe_PWL(act)
  */
 
 static void
-Reset_PWL(act)
-    Analog_32_action *act;
+Reset_PWL(Analog_32_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -1003,8 +975,7 @@ Reset_PWL(act)
  */
 
 static void
-PreUpdate_PWL(act)
-    Analog_32_action *act;
+PreUpdate_PWL(Analog_32_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -1036,8 +1007,7 @@ PreUpdate_PWL(act)
  */
 
 static void
-Update_PWL(act)
-    Analog_32_action *act;
+Update_PWL(Analog_32_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -1057,8 +1027,7 @@ Update_PWL(act)
  */
 
 static void
-Display_PWL(act)
-    Analog_32_action *act;
+Display_PWL(Analog_32_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -1082,8 +1051,7 @@ Display_PWL(act)
  */
 
 static void
-Refresh_PWL(act)
-    Analog_32_action *act;
+Refresh_PWL(Analog_32_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -1100,8 +1068,7 @@ Refresh_PWL(act)
  */
 
 static void
-Erase_PWL(act)
-    Analog_32_action *act;
+Erase_PWL(Analog_32_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -1124,8 +1091,7 @@ Erase_PWL(act)
  */
 
 void
-Log_PWL_INITLIB_32(act)
-    Analog_32_action *act;
+Log_PWL_INITLIB_32(Analog_32_action *act)
 {
     /*Main Procedure*/
 

@@ -105,10 +105,7 @@ static short backgrcolor, ledoncolor, ledoffcolor, scopecolor, scopescancolor;
  */
 
 static void
-log_16_input(lact, n, v)
-    log_action *lact;
-    log_nrec *n;
-    log_16_value *v;
+log_16_input(log_action *lact, log_nrec *n, log_16_value *v)
 {
     nodeinfo *ni;
 
@@ -124,10 +121,7 @@ log_16_input(lact, n, v)
  */
 
 static void
-log_16_output(lact, n, v)
-    log_action *lact;
-    log_nrec *n;
-    log_16_value v;
+log_16_output(log_action *lact, log_nrec *n, log_16_value v)
 {
     nodeinfo *ni;
 
@@ -148,10 +142,7 @@ log_16_output(lact, n, v)
  */
 
 static void
-log_16_ocoutput(lact, n, v)
-    log_action *lact;
-    log_nrec *n;
-    log_16_value v;
+log_16_ocoutput(log_action *lact, log_nrec *n, log_16_value v)
 {
     nodeinfo *ni;
 
@@ -172,8 +163,7 @@ log_16_ocoutput(lact, n, v)
  */
 
 static void
-getpointmark(num, defx, defy, x, y)
-    short num, defx, defy, *x, *y;
+getpointmark(short num, short defx, short defy, short *x, short *y)
 {
     log_action *lact;
     log_hook2 *hook2;
@@ -193,10 +183,7 @@ getpointmark(num, defx, defy, x, y)
  */
 
 static void
-log_16_led(lact, x, y, v)
-    log_action *lact;
-    short x, y;
-    log_16_value v;
+log_16_led(log_action *lact, short x, short y, log_16_value v)
 {
     (*lact->hook.xform)(lact->actgate, &x, &y);
     (*lact->hook.hidecursorrect)(x - 2L, y - 2L, x + 2L, y + 2L);
@@ -226,9 +213,7 @@ log_16_led(lact, x, y, v)
  */
 
 static void
-log_16_eraled(lact, x, y)
-    log_action *lact;
-    short x, y;
+log_16_eraled(log_action *lact, short x, short y)
 {
     (*lact->hook.xform)(lact->actgate, &x, &y);
     (*lact->hook.hidecursorrect)(x - 2L, y - 2L, x + 2L, y + 2L);
@@ -245,10 +230,7 @@ log_16_eraled(lact, x, y)
  */
 
 static void
-log_16_plotled(lact, x, y, v)
-    log_action *lact;
-    short x, y;
-    log_16_value v;
+log_16_plotled(log_action *lact, short x, short y, log_16_value v)
 {
     na_strlistrec *l1;
     char STR2[256];
@@ -281,8 +263,7 @@ log_16_plotled(lact, x, y, v)
  */
 
 void
-Log_16_ledgate(act)
-    log_16_action *act;
+Log_16_ledgate(log_16_action *act)
 {
     nodeinfo *pin1;
     log_action *lact;
@@ -337,8 +318,7 @@ Log_16_ledgate(act)
  */
 
 void
-Log_16_ledgate2(act)
-    log_16_action *act;
+Log_16_ledgate2(log_16_action *act)
 {
     long i;
     nodeinfo *pin1;
@@ -422,8 +402,7 @@ Log_16_ledgate2(act)
  */
 
 void
-Log_16_clock(act)
-    log_16_action *act;
+Log_16_clock(log_16_action *act)
 {
     log_action *lact;
     log_grec *actgate;
@@ -620,10 +599,7 @@ Log_16_clock(act)
  */
 
 static void
-makeconstpin(act, num, val)
-    log_16_action *act;
-    long num;
-    boolean val;
+makeconstpin(log_16_action *act, long num, boolean val)
 {
     na_strlistrec *l1;
     char STR1[256];
@@ -646,8 +622,7 @@ makeconstpin(act, num, val)
  */
 
 void
-Log_16_switch(act)
-    log_16_action *act;
+Log_16_switch(log_16_action *act)
 {
     short xx, yy;
     log_action *lact;
@@ -719,8 +694,7 @@ Log_16_switch(act)
  */
 
 void
-Log_16_pulse(act)
-    log_16_action *act;
+Log_16_pulse(log_16_action *act)
 {
     log_action *lact;
     log_grec *actgate;
@@ -749,8 +723,7 @@ Log_16_pulse(act)
  */
 
 void
-Log_16_break(act)
-    log_16_action *act;
+Log_16_break(log_16_action *act)
 {
     log_action *lact;
     log_grec *actgate;
@@ -783,8 +756,7 @@ Log_16_break(act)
  */
 
 void
-Log_16_scope(act)
-    log_16_action *act;
+Log_16_scope(log_16_action *act)
 {
     boolean flag;
     nodeinfo *pin1, *pin2;
@@ -947,9 +919,7 @@ struct LOC_Log_16_7seg
  */
 
 static void
-plotline(x1, y1, x2, y2, LINK)
-    short x1, y1, x2, y2;
-    struct LOC_Log_16_7seg *LINK;
+plotline(short x1, short y1, short x2, short y2, struct LOC_Log_16_7seg *LINK)
 {
     char STR2[256];
 
@@ -965,8 +935,7 @@ plotline(x1, y1, x2, y2, LINK)
  */
 
 void
-Log_16_7seg(act_)
-    log_16_action *act_;
+Log_16_7seg(log_16_action *act_)
 {
     struct LOC_Log_16_7seg V;
     short t1, tx, ty;
@@ -1105,8 +1074,7 @@ Log_16_7seg(act_)
  */
 
 void
-Log_16_keypad(act)
-    log_16_action *act;
+Log_16_keypad(log_16_action *act)
 {
     short x1, y1, n;
     log_action *lact;
@@ -1244,9 +1212,7 @@ Log_16_keypad(act)
  */
 
 static short
-digglowcol(n, nonecolor)
-    log_nrec *n;
-    short nonecolor;
+digglowcol(log_nrec *n, short nonecolor)
 {
     short Result;
     nodeinfo *ni;
@@ -1277,8 +1243,7 @@ digglowcol(n, nonecolor)
  */
 
 static boolean
-digtrigger(n)
-    log_nrec *n;
+digtrigger(log_nrec *n)
 {
     boolean Result;
     nodeinfo *ni;
@@ -1298,8 +1263,7 @@ digtrigger(n)
  */
 
 static void
-callallgates(kind)
-    log_16_actionkinds kind;
+callallgates(log_16_actionkinds kind)
 {
     short pg;
     log_grec *g, *saveactgate;
@@ -1336,8 +1300,7 @@ callallgates(kind)
  */
 
 static void
-callkind(kind)
-    log_16_actionkinds kind;
+callkind(log_16_actionkinds kind)
 {
     kindinfo *ki;
     log_grec *saveactgate;
@@ -1363,8 +1326,7 @@ callkind(kind)
  */
 
 static void
-callallkinds(kind)
-    log_16_actionkinds kind;
+callallkinds(log_16_actionkinds kind)
 {
     kindinfo *ki;
     log_krec *k;
@@ -1392,8 +1354,7 @@ callallkinds(kind)
  */
 
 static void
-pass_16(act)
-    log_16_action *act;
+pass_16(log_16_action *act)
 {
     short pg;
     log_grec *g;
@@ -1472,8 +1433,7 @@ pass_16(act)
  */
 
 static void
-tstep_16(act)
-    log_16_action *act;
+tstep_16(log_16_action *act)
 {
     log_nrec *n;
     nodeinfo *ni;
@@ -1516,9 +1476,7 @@ tstep_16(act)
  */
 
 void
-log_16_conf(act, n)
-    log_16_action *act;
-    log_nrec *n;
+log_16_conf(log_16_action *act, log_nrec *n)
 {
     (*act->lact->hook.nodeconflict)(n);
 }
@@ -1531,8 +1489,7 @@ log_16_conf(act, n)
  */
 
 void
-log_16_noprog(act)
-    log_16_action *act;
+log_16_noprog(log_16_action *act)
 {
     char STR1[44];
 
@@ -1553,8 +1510,7 @@ log_16_noprog(act)
  */
 
 static void
-nullkindproc(act)
-    log_16_action *act;
+nullkindproc(log_16_action *act)
 {
     /* ignore all calls */
 }
@@ -1570,8 +1526,7 @@ nullkindproc(act)
  */
 
 static void
-status_16(flag)
-    boolean *flag;
+status_16(boolean *flag)
 {
     char s[256];
     log_action *lact;
@@ -1596,8 +1551,7 @@ status_16(flag)
  */
 
 static void
-parseicommand(lact)
-    log_action *lact;
+parseicommand(log_action *lact)
 {
     boolean flag;
 
@@ -1649,8 +1603,7 @@ parseicommand(lact)
  */
 
 static void
-parsecommand(lact)
-    log_action *lact;
+parsecommand(log_action *lact)
 {
     if (!strcmp(lact->func, "STABDELAY"))
     {
@@ -1697,9 +1650,7 @@ static char *log_actionkinds_NAMES[] = {
  */
 
 static char *
-actionname(Result, action)
-    char *Result;
-    log_actionkinds action;
+actionname(char *Result, log_actionkinds action)
 {
     long i;
     char s[33];
@@ -1719,8 +1670,7 @@ actionname(Result, action)
  */
 
 static void
-showgatepins(g)
-    log_grec *g;
+showgatepins(log_grec *g)
 {
     short i, FORLIM;
     char STR1[256];
@@ -1749,9 +1699,7 @@ showgatepins(g)
  */
 
 static void
-newnode_16(lact, n)
-    log_action *lact;
-    log_nrec **n;
+newnode_16(log_action *lact, log_nrec **n)
 {
     (*lact->hook.newnode)(n, log_16_simtype);
     (*n)->keep = true;
@@ -1766,9 +1714,7 @@ newnode_16(lact, n)
  */
 
 static void
-disposenode_16(lact, n)
-    log_action *lact;
-    log_nrec **n;
+disposenode_16(log_action *lact, log_nrec **n)
 {
     (*n)->keep = false;
     (*lact->hook.switchnode)(n, NULL);
@@ -1782,7 +1728,7 @@ disposenode_16(lact, n)
  */
 
 static void
-digproc1()
+digproc1(void)
 {
 }
 
@@ -1794,7 +1740,7 @@ digproc1()
  */
 
 static void
-digproc2()
+digproc2(void)
 {
     log_gattrrec *gattr;
 
@@ -1817,7 +1763,7 @@ digproc2()
  */
 
 static void
-digproc3()
+digproc3(void)
 {
 }
 
@@ -1835,8 +1781,7 @@ struct LOC_Log_16_proc
  */
 
 static void
-setupkindproc(LINK)
-    struct LOC_Log_16_proc *LINK;
+setupkindproc(struct LOC_Log_16_proc *LINK)
 {
     short pc, i, len;
     char procname[256];
@@ -1872,8 +1817,7 @@ setupkindproc(LINK)
  */
 
 void
-Log_16_proc(lact)
-    log_action *lact;
+Log_16_proc(log_action *lact)
 {
     struct LOC_Log_16_proc V;
     nodeinfo *ni, *ni2;

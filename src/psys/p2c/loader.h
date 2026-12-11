@@ -10,7 +10,7 @@
 #endif
 
 
-extern void markuser();
+extern void markuser(void);
 
 
 #endif /* LOADER_H */

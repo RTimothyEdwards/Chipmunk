@@ -73,9 +73,9 @@ typedef struct log_16_action
     void (*hook_input)(log_action *lact, log_nrec *n, log_16_value *v);
     void (*hook_output)(log_action *lact, log_nrec *n, log_16_value v);
     void (*hook_ocoutput)(log_action *lact, log_nrec *n, log_16_value v);
-    void (*hook_led)(log_action *lact, int x, int y, log_16_value v);
-    void (*hook_eraled)(log_action *lact, int x, int y);
-    void (*hook_plotled)(log_action *lact, int x, int y, log_16_value v);
+    void (*hook_led)(log_action *lact, short x, short y, log_16_value v);
+    void (*hook_eraled)(log_action *lact, short x, short y);
+    void (*hook_plotled)(log_action *lact, short x, short y, log_16_value v);
 } log_16_action;
 
 vextern const log_16_viarr log_16_vi;

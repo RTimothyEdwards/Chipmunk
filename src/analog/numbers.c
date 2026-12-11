@@ -69,8 +69,7 @@ typedef struct ICNumbers
  */
 
 static void
-GetCnf_Numbers(NewIC)
-    ICNumbers *NewIC;
+GetCnf_Numbers(ICNumbers *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -101,8 +100,7 @@ GetCnf_Numbers(NewIC)
  */
 
 static void
-initlib_NUMBERS(act)
-    Analog_32_action *act;
+initlib_NUMBERS(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICNumbers *NewIC;
@@ -137,8 +135,7 @@ initlib_NUMBERS(act)
  */
 
 static void
-Attr_Numbers(act)
-    Analog_32_action *act;
+Attr_Numbers(Analog_32_action *act)
 {
     long Attrnum;
     log_grec *inst;
@@ -322,8 +319,7 @@ Attr_Numbers(act)
  */
 
 static void
-Openconfig_Numbers(act)
-    Analog_32_action *act;
+Openconfig_Numbers(Analog_32_action *act)
 {
     long Index;
     log_grec *inst;
@@ -361,8 +357,7 @@ Openconfig_Numbers(act)
  */
 
 static void
-Readgate_Numbers(act)
-    Analog_32_action *act;
+Readgate_Numbers(Analog_32_action *act)
 {
     log_grec *inst;
     char STR1[256];
@@ -405,8 +400,7 @@ Readgate_Numbers(act)
  */
 
 static void
-Writegate_Numbers(act)
-    Analog_32_action *act;
+Writegate_Numbers(Analog_32_action *act)
 {
     fprintf(*AnaLogglobals->actfile, "%s\n", AnaErase ? " TRUE" : "FALSE");
     fprintf(*AnaLogglobals->actfile, "%s\n", AnaExact ? " TRUE" : "FALSE");
@@ -420,8 +414,7 @@ Writegate_Numbers(act)
  */
 
 static void
-Message_Numbers(act)
-    Analog_32_action *act;
+Message_Numbers(Analog_32_action *act)
 {
     short Tx, Ty;
     NumbersConst *NumbersVar;
@@ -793,8 +786,7 @@ Message_Numbers(act)
  */
 
 static void
-Refresh_Numbers(act)
-    Analog_32_action *act;
+Refresh_Numbers(Analog_32_action *act)
 {
     short Tx, Ty;
     Anainstlist *A_Gate;
@@ -905,8 +897,7 @@ Refresh_Numbers(act)
  */
 
 static void
-Erase_Numbers(act)
-    Analog_32_action *act;
+Erase_Numbers(Analog_32_action *act)
 {
     short Tx, Ty;
     Anainstlist *A_Gate;
@@ -993,8 +984,7 @@ Erase_Numbers(act)
  */
 
 static void
-Newgate_Numbers(act)
-    Analog_32_action *act;
+Newgate_Numbers(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaCell_rec *Cellptr;
@@ -1029,8 +1019,7 @@ Newgate_Numbers(act)
  */
 
 static void
-Copygate_Numbers(act)
-    Analog_32_action *act;
+Copygate_Numbers(Analog_32_action *act)
 {
     NumbersConst *NumbersVar, *Old_NumbersVar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -1051,8 +1040,7 @@ Copygate_Numbers(act)
  */
 
 static void
-Dispose_Numbers(act)
-    Analog_32_action *act;
+Dispose_Numbers(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     NumbersConst *NumbersVar;
@@ -1070,8 +1058,7 @@ Dispose_Numbers(act)
  */
 
 static void
-Touch_Numbers(act)
-    Analog_32_action *act;
+Touch_Numbers(Analog_32_action *act)
 {
     log_action *act2;
 
@@ -1118,8 +1105,7 @@ Touch_Numbers(act)
  */
 
 static void
-Probe_Numbers(act)
-    Analog_32_action *act;
+Probe_Numbers(Analog_32_action *act)
 {
     char dtstr[256];
     char STR2[256];
@@ -1234,8 +1220,7 @@ Probe_Numbers(act)
  */
 
 void
-Log_numbers_initlib_32(act)
-    Analog_32_action *act;
+Log_numbers_initlib_32(Analog_32_action *act)
 {
     /*Body of procedure*/
 

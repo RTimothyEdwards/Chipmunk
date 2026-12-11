@@ -46,7 +46,7 @@ Cursor probe_cursor, box_cursor;
  */
 
 void
-setup_log_cursors()
+setup_log_cursors(void)
 {
     Pixmap pix;
 
@@ -87,8 +87,7 @@ static int cursor_color = -1;
  */
 
 void
-recolor_log_cursors(color, force)
-    int color, force;
+recolor_log_cursors(int color, int force)
 {
     if (color == cursor_color && !force)
 	return;
@@ -119,8 +118,7 @@ static int cursor_shape = -1;
  */
 
 void
-choose_log_cursor(curs)
-    int curs;
+choose_log_cursor(int curs)
 {
     if (curs == cursor_shape)
 	return;
@@ -153,7 +151,7 @@ choose_log_cursor(curs)
  */
 
 void
-init_X_screen()
+init_X_screen(void)
 {
     setup_log_cursors();
     choose_log_cursor(0);
@@ -185,7 +183,7 @@ extern int m_clip_x1, m_clip_y1, m_clip_x2, m_clip_y2;
  */
 
 void
-m_saveclip()
+m_saveclip(void)
 {
     save_clip_x1 = m_clip_x1;
     save_clip_x2 = m_clip_x2;
@@ -200,7 +198,7 @@ m_saveclip()
  */
 
 void
-m_unclip()
+m_unclip(void)
 {
     m_clip(save_clip_x1, save_clip_y1, save_clip_x2, save_clip_y2);
 }
@@ -212,8 +210,9 @@ m_unclip()
  *---------------------------------------------------------------------
  */
 
+/* Fonts other than the default X font are not supported; ignored. */
 void
-m_setfont()
+m_setfont(m_chpicrec **f)
 {
 }
 
@@ -223,8 +222,9 @@ m_setfont()
  *---------------------------------------------------------------------
  */
 
+/* Fonts other than the default X font are not supported; ignored. */
 void
-m_seefont()
+m_seefont(m_chpicrec ***f)
 {
 }
 
@@ -235,7 +235,7 @@ m_seefont()
  */
 
 void
-m_disposepicture()
+m_disposepicture(void)
 {
 }
 
@@ -246,7 +246,7 @@ m_disposepicture()
  */
 
 void
-m_getcpicture()
+m_getcpicture(void)
 {
 }
 
@@ -257,7 +257,7 @@ m_getcpicture()
  */
 
 void
-m_putcpicture()
+m_putcpicture(void)
 {
 }
 
@@ -375,7 +375,7 @@ findprocedure(char *name, void (**proc)())
  */
 
 void
-newci_inputmap()
+newci_inputmap(void)
 {
 }
 
@@ -386,7 +386,7 @@ newci_inputmap()
  */
 
 void
-newci_inputunmap()
+newci_inputunmap(void)
 {
 }
 
@@ -397,8 +397,7 @@ newci_inputunmap()
  */
 
 void
-nc_insLine(x, dx)
-    int x, dx;
+nc_insLine(int x, int dx)
 {
     printf("nc_insLine not implemented\n");
 }

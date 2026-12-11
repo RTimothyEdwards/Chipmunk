@@ -72,11 +72,11 @@ vextern long plot_screenpen[plot_numscreenpens];
 
 
 extern void plot_p1p2(long x1, long y1, long x2, long y2);
-extern void plot_init(long addr, int sizecode);
+extern void plot_init(long addr, char sizecode);
 extern void plot_initscreen(long x1, long y1, long x2, long y2);
 extern void plot_warminitscreen(long x1, long y1, long x2, long y2);
 extern void plot_initgen(char *fn);
-extern void plot_initfile(FILE **f, int sizecode, int hascircles);
+extern void plot_initfile(FILE **f, char sizecode, boolean hascircles);
 extern void plot_initps(FILE **f);
 extern void plot_initff(FILE **f);
 extern void plot_init_fast(void);
@@ -148,9 +148,9 @@ extern void plot_selfont(long num);
 extern long plot_height(void);
 extern void plot_charsize(long num, long den, long scale);
 extern void plot_charscale(long scale);
-extern void plot_charorient(double theta, int mirrorx);
+extern void plot_charorient(double theta, boolean mirrorx);
 extern void plot_charaspect(long horiz, long vert, long den);
-extern long plot_charnum(int ch);
+extern long plot_charnum(char ch);
 extern long plot_charname(char *s);
 extern void plot_ssoffset(long sub, long sup, long den);
 extern void plot_char(long x, long y, long num);

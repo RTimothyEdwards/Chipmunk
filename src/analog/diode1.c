@@ -62,9 +62,7 @@ typedef struct ICDiode1
  */
 
 static void
-Limitfill(Inst, Limitflag, Erase)
-    log_grec *Inst;
-    boolean Limitflag, Erase;
+Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
 {
     short LLx, LLy, URx, URy;
 
@@ -98,8 +96,7 @@ Limitfill(Inst, Limitflag, Erase)
  */
 
 static void
-Ex_Diode1(act)
-    Analog_32_action *act;
+Ex_Diode1(Analog_32_action *act)
 {
     double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
     AnaExt_rec *Pin1Ptr;
@@ -181,8 +178,7 @@ Ex_Diode1(act)
  */
 
 static void
-Iin_Diode1(act)
-    Analog_32_action *act;
+Iin_Diode1(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -240,8 +236,7 @@ Iin_Diode1(act)
  */
 
 static void
-GetCnf_Diode1(NewIC)
-    ICDiode1 *NewIC;
+GetCnf_Diode1(ICDiode1 *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -313,8 +308,7 @@ GetCnf_Diode1(NewIC)
  */
 
 static void
-initlib_Diode1(act)
-    Analog_32_action *act;
+initlib_Diode1(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICDiode1 *NewIC;
@@ -349,9 +343,7 @@ initlib_Diode1(act)
  */
 
 static boolean
-Diode1check(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+Diode1check(log_grec *Inst, long Attrnum)
 {
     boolean Result;
     Diode1Const *Diode1Var;
@@ -421,8 +413,7 @@ Diode1check(Inst, Attrnum)
  */
 
 static void
-Attr_Diode1(act)
-    Analog_32_action *act;
+Attr_Diode1(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -441,8 +432,7 @@ Attr_Diode1(act)
  */
 
 static void
-Newgate_Diode1(act)
-    Analog_32_action *act;
+Newgate_Diode1(Analog_32_action *act)
 {
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
@@ -486,8 +476,7 @@ Newgate_Diode1(act)
  */
 
 static void
-Copygate_Diode1(act)
-    Analog_32_action *act;
+Copygate_Diode1(Analog_32_action *act)
 {
     Diode1Const *Diode1Var, *Old_Diode1var;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -510,8 +499,7 @@ Copygate_Diode1(act)
  */
 
 static void
-Dispose_Diode1(act)
-    Analog_32_action *act;
+Dispose_Diode1(Analog_32_action *act)
 {
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
@@ -529,8 +517,7 @@ Dispose_Diode1(act)
  */
 
 static void
-Readgate_Diode1(act)
-    Analog_32_action *act;
+Readgate_Diode1(Analog_32_action *act)
 {
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
@@ -574,8 +561,7 @@ Readgate_Diode1(act)
  */
 
 static void
-Probe_Diode1(act)
-    Analog_32_action *act;
+Probe_Diode1(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr;
@@ -637,8 +623,7 @@ Probe_Diode1(act)
  */
 
 static void
-Reset_Diode1(act)
-    Analog_32_action *act;
+Reset_Diode1(Analog_32_action *act)
 {
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
@@ -660,8 +645,7 @@ Reset_Diode1(act)
  */
 
 static void
-PreUpdate_Diode1(act)
-    Analog_32_action *act;
+PreUpdate_Diode1(Analog_32_action *act)
 {
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
@@ -686,8 +670,7 @@ PreUpdate_Diode1(act)
  */
 
 static void
-Update_Diode1(act)
-    Analog_32_action *act;
+Update_Diode1(Analog_32_action *act)
 {
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
@@ -706,8 +689,7 @@ Update_Diode1(act)
  */
 
 static void
-Display_Diode1(act)
-    Analog_32_action *act;
+Display_Diode1(Analog_32_action *act)
 {
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
@@ -731,8 +713,7 @@ Display_Diode1(act)
  */
 
 static void
-Refresh_Diode1(act)
-    Analog_32_action *act;
+Refresh_Diode1(Analog_32_action *act)
 {
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
@@ -749,8 +730,7 @@ Refresh_Diode1(act)
  */
 
 static void
-Erase_Diode1(act)
-    Analog_32_action *act;
+Erase_Diode1(Analog_32_action *act)
 {
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
@@ -773,8 +753,7 @@ Erase_Diode1(act)
  */
 
 void
-Log_Diode1_INITLIB_32(act)
-    Analog_32_action *act;
+Log_Diode1_INITLIB_32(Analog_32_action *act)
 {
     /*Main Procedure*/
 

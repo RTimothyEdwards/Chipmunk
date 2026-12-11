@@ -11,8 +11,6 @@
  */
 
 void
-set_timeout(sc, sec)
-    int sc;
-    double sec;
+set_timeout(int sc, double sec)
 {
 }

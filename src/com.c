@@ -174,8 +174,7 @@ static boolean unfoundshown;
  */
 
 void
-Log_0_proc(act)
-    log_action *act;
+Log_0_proc(log_action *act)
 {
     switch (act->action)
     {
@@ -195,11 +194,7 @@ Log_0_proc(act)
  */
 
 static void
-edit_1(proc, proclen, sl, mode)
-    uchar *proc;
-    long *proclen;
-    na_strlist **sl;
-    long mode;
+edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
 {
     long i;
     na_strlist *l1;
@@ -284,8 +279,7 @@ edit_1(proc, proclen, sl, mode)
  */
 
 void
-Log_1_proc(act)
-    log_action *act;
+Log_1_proc(log_action *act)
 {
     switch (act->action)
     {
@@ -320,9 +314,7 @@ struct LOC_Log_7_time
  */
 
 static void
-displaystate(state, LINK)
-    log_simstatekinds state;
-    struct LOC_Log_7_time *LINK;
+displaystate(log_simstatekinds state, struct LOC_Log_7_time *LINK)
 {
     switch (state)
     {
@@ -356,9 +348,7 @@ displaystate(state, LINK)
  */
 
 static boolean
-attrsame(i, LINK)
-    long i;
-    struct LOC_Log_7_time *LINK;
+attrsame(long i, struct LOC_Log_7_time *LINK)
 {
     boolean Result;
 
@@ -382,9 +372,7 @@ attrsame(i, LINK)
  */
 
 static void
-touchwatch(g, LINK)
-    log_grec *g;
-    struct LOC_Log_7_time *LINK;
+touchwatch(log_grec *g, struct LOC_Log_7_time *LINK)
 {
     if (watchflag)
     {
@@ -407,8 +395,7 @@ touchwatch(g, LINK)
  */
 
 static void
-checkcolors(LINK)
-    struct LOC_Log_7_time *LINK;
+checkcolors(struct LOC_Log_7_time *LINK)
 {
     (*LINK->act->hook.getcolor)("TIME", &timecolor, log_dyellow);
 }
@@ -421,8 +408,7 @@ checkcolors(LINK)
  */
 
 void
-Log_7_time(act_)
-    log_action *act_;
+Log_7_time(log_action *act_)
 {
     struct LOC_Log_7_time V;
     short i, i1, i2, i3;
@@ -675,8 +661,7 @@ Log_7_time(act_)
  */
 
 void
-Log_2_proc(act)
-    log_action *act;
+Log_2_proc(log_action *act)
 {
     log_grec *g;
 
@@ -717,9 +702,7 @@ Log_2_proc(act)
  */
 
 static char *
-proc_name_7(Result, proc)
-    char *Result;
-    uchar *proc;
+proc_name_7(char *Result, uchar *proc)
 {
     long i;
     char buf[256];
@@ -750,11 +733,7 @@ proc_name_7(Result, proc)
  */
 
 static void
-edit_7(proc, proclen, sl, mode)
-    uchar *proc;
-    long *proclen;
-    na_strlist **sl;
-    long mode;
+edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
 {
     long i;
     na_strlist *l1;
@@ -831,8 +810,7 @@ edit_7(proc, proclen, sl, mode)
  */
 
 static void
-nullproc(act)
-    log_action *act;
+nullproc(log_action *act)
 {
     if (act->action == act_pass && act->actgate != NULL)
 	unfoundkind = act->actgate->kind;
@@ -846,8 +824,7 @@ nullproc(act)
  */
 
 void
-Log_7_proc(act)
-    log_action *act;
+Log_7_proc(log_action *act)
 {
     long i;
     char buf[256];
@@ -1025,8 +1002,7 @@ Log_7_proc(act)
  */
 
 void
-Log_17_proc(act)
-    log_action *act;
+Log_17_proc(log_action *act)
 {
     switch (act->action)
     {

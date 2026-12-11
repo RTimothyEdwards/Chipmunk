@@ -73,9 +73,7 @@ static void append(struct LOC_dasm_16 *LINK, char *s);
 
 /* the buf and bufsiz are initialized in dasm_16() */
 static void
-append(LINK, s)
-    struct LOC_dasm_16 *LINK;
-    char *s;
+append(struct LOC_dasm_16 *LINK, char *s)
 {
 #define GROW_SIZE 1024
     char *tmp;
@@ -102,9 +100,7 @@ append(LINK, s)
  */
 
 static char
-vr(i, LINK)
-    long i;
-    struct LOC_dasmop *LINK;
+vr(long i, struct LOC_dasmop *LINK)
 {
     return ((char)((i & 15) + 65));
 }
@@ -116,8 +112,7 @@ vr(i, LINK)
  */
 
 static long
-getpseudo(LINK)
-    struct LOC_dasmop *LINK;
+getpseudo(struct LOC_dasmop *LINK)
 {
     long Result;
 
@@ -142,9 +137,7 @@ getpseudo(LINK)
  */
 
 static void
-dasmoppar(z, LINK)
-    uchar z;
-    struct LOC_dasmop *LINK;
+dasmoppar(uchar z, struct LOC_dasmop *LINK)
 {
     uchar ch;
 
@@ -166,8 +159,7 @@ dasmoppar(z, LINK)
  */
 
 static void
-dasmop(LINK)
-    struct LOC_dasm_16 *LINK;
+dasmop(struct LOC_dasm_16 *LINK)
 {
     struct LOC_dasmop V;
     uchar ch;
@@ -699,9 +691,7 @@ dasmop(LINK)
 
 /* the caller must ensure it is freed. */
 char *
-dasm_16(proc_, pc_)
-    uchar *proc_;
-    long *pc_;
+dasm_16(uchar *proc_, long *pc_)
 {
     struct LOC_dasm_16 V;
 
@@ -734,9 +724,7 @@ dasm_16(proc_, pc_)
  */
 
 long
-indent_16(proc, pc)
-    uchar *proc;
-    long pc;
+indent_16(uchar *proc, long pc)
 {
     long Result;
 
@@ -771,8 +759,7 @@ struct LOC_length_16
  */
 
 static void
-instlen(LINK)
-    struct LOC_length_16 *LINK;
+instlen(struct LOC_length_16 *LINK)
 {
     uchar ch;
 
@@ -909,9 +896,7 @@ instlen(LINK)
  */
 
 long
-length_16(proc_, pc_)
-    uchar *proc_;
-    long pc_;
+length_16(uchar *proc_, long pc_)
 {
     struct LOC_length_16 V;
     long savepc;
@@ -945,9 +930,7 @@ static void assem(struct LOC_assem_16 *LINK);
  */
 
 static void
-store(b, LINK)
-    short b;
-    struct LOC_assem_16 *LINK;
+store(short b, struct LOC_assem_16 *LINK)
 {
     (*LINK->pc)++;
     LINK->proc[*LINK->pc - 1] = b;
@@ -960,10 +943,7 @@ store(b, LINK)
  */
 
 static boolean
-strcheck(s, pref, LINK)
-    char *s;
-    char *pref;
-    struct LOC_assem_16 *LINK;
+strcheck(char *s, char *pref, struct LOC_assem_16 *LINK)
 {
     if (strbegins(s, pref))
     {
@@ -987,8 +967,7 @@ struct LOC_assem
  */
 
 static void
-factor(LINK)
-    struct LOC_assem *LINK;
+factor(struct LOC_assem *LINK)
 {
     long i, j, FORLIM;
     char STR2[6];
@@ -1407,8 +1386,7 @@ factor(LINK)
  */
 
 static void
-assem(LINK)
-    struct LOC_assem_16 *LINK;
+assem(struct LOC_assem_16 *LINK)
 {
     struct LOC_assem V;
     long i, j, i0;
@@ -1456,10 +1434,7 @@ assem(LINK)
  */
 
 long
-assem_16(buf_, proc_, pc_)
-    char *buf_;
-    uchar *proc_;
-    long *pc_;
+assem_16(char *buf_, uchar *proc_, long *pc_)
 {
     struct LOC_assem_16 V;
     long Result;
@@ -1559,9 +1534,7 @@ struct LOC_edit_16
  */
 
 static void
-resizeproc(len, LINK)
-    long len;
-    struct LOC_edit_16 *LINK;
+resizeproc(long len, struct LOC_edit_16 *LINK)
 {
     long newlen;
     uchar *newproc;
@@ -1585,8 +1558,7 @@ resizeproc(len, LINK)
  */
 
 static void
-dasminst(LINK)
-    struct LOC_edit_16 *LINK;
+dasminst(struct LOC_edit_16 *LINK)
 {
     long ind;
     char *buf;
@@ -1616,8 +1588,7 @@ dasminst(LINK)
  */
 
 static void
-showdef(LINK)
-    struct LOC_edit_16 *LINK;
+showdef(struct LOC_edit_16 *LINK)
 {
     long i, pc0, FORLIM;
 
@@ -1662,9 +1633,7 @@ showdef(LINK)
  */
 
 static boolean
-insertinst(p, n, LINK)
-    long p, n;
-    struct LOC_edit_16 *LINK;
+insertinst(long p, long n, struct LOC_edit_16 *LINK)
 {
     long i;
 
@@ -1692,9 +1661,7 @@ insertinst(p, n, LINK)
  */
 
 static void
-deleteinst(p, n, LINK)
-    long p, n;
-    struct LOC_edit_16 *LINK;
+deleteinst(long p, long n, struct LOC_edit_16 *LINK)
 {
     long i;
 
@@ -1713,10 +1680,7 @@ deleteinst(p, n, LINK)
  */
 
 static long
-doassem(s, repl, LINK)
-    char *s;
-    boolean repl;
-    struct LOC_edit_16 *LINK;
+doassem(char *s, boolean repl, struct LOC_edit_16 *LINK)
 {
     long Result, i, FORLIM;
 
@@ -1742,10 +1706,7 @@ doassem(s, repl, LINK)
  */
 
 static void
-bogusreadln(s, hasdef, LINK)
-    char *s;
-    boolean hasdef;
-    struct LOC_edit_16 *LINK;
+bogusreadln(char *s, boolean hasdef, struct LOC_edit_16 *LINK)
 {
     long pos;
 
@@ -1767,10 +1728,7 @@ bogusreadln(s, hasdef, LINK)
  */
 
 void
-edit_16(proc_, proclen_, name_)
-    uchar **proc_;
-    long *proclen_;
-    char *name_;
+edit_16(uchar **proc_, long *proclen_, char *name_)
 {
     struct LOC_edit_16 V;
     long x1, y1, sx, sy;
@@ -2042,10 +2000,7 @@ edit_16(proc_, proclen_, name_)
  */
 
 void
-dump_16(proc, sl, indenting)
-    uchar **proc;
-    na_strlist **sl;
-    boolean indenting;
+dump_16(uchar **proc, na_strlist **sl, boolean indenting)
 {
     long pc, indent, oindent, proclen;
     na_strlist *l1;
@@ -2093,10 +2048,7 @@ dump_16(proc, sl, indenting)
  */
 
 void
-read_16(proc, proclen, sl)
-    uchar **proc;
-    long *proclen;
-    na_strlist *sl;
+read_16(uchar **proc, long *proclen, na_strlist *sl)
 {
     long pc, instrptr, i, newlen;
     uchar instr[1023];

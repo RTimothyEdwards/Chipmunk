@@ -96,12 +96,10 @@ typedef struct ICNfet
  */
 
 static void
-Show_W_L(Inst, erase)
-    log_grec *Inst;
-    boolean erase;
+Show_W_L(log_grec *Inst, boolean erase)
 {
     short Lx, Ly, Wx, Wy;
-    void drawnum3();
+    void drawnum3(short x, short y, short n);
     short oldWx, oldWy, oldLx, oldLy;
     int W, L;
     float scale;
@@ -213,8 +211,7 @@ Show_W_L(Inst, erase)
  */
 
 void
-drawnum3(x, y, n)
-    short x, y, n;
+drawnum3(short x, short y, short n)
 {
     char s[4];
 
@@ -241,8 +238,7 @@ drawnum3(x, y, n)
  */
 
 static void
-Ex_NSPC1(act)
-    Analog_32_action *act;
+Ex_NSPC1(Analog_32_action *act)
 {
     double MinI2, dI2dV1, dI2dV2, dI2dV3, dI2dV4, MinI3, dI3dV1, dI3dV2, dI3dV3,
 	    dI3dV4, MinI1, dI1dV1, dI1dV2, dI1dV3, dI1dV4, MinI4, dI4dV1,
@@ -473,8 +469,7 @@ Ex_NSPC1(act)
  */
 
 static void
-Iin_NSPC1(act)
-    Analog_32_action *act;
+Iin_NSPC1(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr, *Pin4Ptr;
     double VPin1, VPin2, VPin3, VPin4, VMem1, VMem2, VMem3, VMem4;
@@ -620,8 +615,7 @@ Iin_NSPC1(act)
  */
 
 static void
-GetCnf_Nspc1(NewIC)
-    ICNfet *NewIC;
+GetCnf_Nspc1(ICNfet *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -783,8 +777,7 @@ GetCnf_Nspc1(NewIC)
  */
 
 static void
-initlib_NSPC1(act)
-    Analog_32_action *act;
+initlib_NSPC1(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICNfet *NewIC;
@@ -832,9 +825,7 @@ initlib_NSPC1(act)
  */
 
 static boolean
-Nfetcheck(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+Nfetcheck(log_grec *Inst, long Attrnum)
 {
     boolean Result;
     NfetConst *NfetVar;
@@ -1002,8 +993,7 @@ Nfetcheck(Inst, Attrnum)
  */
 
 static void
-Attr_Nspc1(act)
-    Analog_32_action *act;
+Attr_Nspc1(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -1032,8 +1022,7 @@ Attr_Nspc1(act)
  */
 
 static void
-Newgate_Nspc1(act)
-    Analog_32_action *act;
+Newgate_Nspc1(Analog_32_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -1114,8 +1103,7 @@ Newgate_Nspc1(act)
  */
 
 static void
-Copygate_Nspc1(act)
-    Analog_32_action *act;
+Copygate_Nspc1(Analog_32_action *act)
 {
     NfetConst *NfetVar, *Old_Nfetvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -1136,8 +1124,7 @@ Copygate_Nspc1(act)
  */
 
 static void
-Dispose_Nspc1(act)
-    Analog_32_action *act;
+Dispose_Nspc1(Analog_32_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -1155,8 +1142,7 @@ Dispose_Nspc1(act)
  */
 
 static void
-Readgate_Nspc1(act)
-    Analog_32_action *act;
+Readgate_Nspc1(Analog_32_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -1245,8 +1231,7 @@ Readgate_Nspc1(act)
  */
 
 static void
-Probe_Nspc1(act)
-    Analog_32_action *act;
+Probe_Nspc1(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr, *Node4Ptr;
@@ -1341,8 +1326,7 @@ Probe_Nspc1(act)
  */
 
 void
-Log_NSPC1_INITLIB_32(act)
-    Analog_32_action *act;
+Log_NSPC1_INITLIB_32(Analog_32_action *act)
 {
     /*Main Procedure*/
 

@@ -71,9 +71,7 @@ struct LOC_Log_mygates_sram8k
  */
 
 static void
-peek(n, LINK)
-    long n;
-    struct LOC_Log_mygates_sram8k *LINK;
+peek(long n, struct LOC_Log_mygates_sram8k *LINK)
 {
     log_16_action *act;
     log_action *lact;
@@ -108,9 +106,7 @@ peek(n, LINK)
  */
 
 static void
-poke(n, LINK)
-    long n;
-    struct LOC_Log_mygates_sram8k *LINK;
+poke(long n, struct LOC_Log_mygates_sram8k *LINK)
 {
     log_16_action *act;
     log_action *lact;
@@ -143,8 +139,7 @@ poke(n, LINK)
  */
 
 static void
-configchgate(LINK)
-    struct LOC_Log_mygates_sram8k *LINK;
+configchgate(struct LOC_Log_mygates_sram8k *LINK)
 {
     long index_;
     boolean lineflag;
@@ -272,8 +267,7 @@ configchgate(LINK)
  */
 
 void
-Log_mygates_sram8k(act_)
-    log_16_action *act_;
+Log_mygates_sram8k(log_16_action *act_)
 { /*sram8k*/
     struct LOC_Log_mygates_sram8k V;
     log_16_value v;
@@ -440,8 +434,7 @@ Log_mygates_sram8k(act_)
  */
 
 static long
-byte_reverse(n)
-    long n;
+byte_reverse(long n)
 {
     return (((n / 128) & 1) + ((n / 64) & 1) * 2 + ((n / 32) & 1) * 4 +
 	    ((n / 16) & 1) * 8 + ((n / 8) & 1) * 16 + ((n / 4) & 1) * 32 +
@@ -479,9 +472,7 @@ struct LOC_Log_mygates_ascdisp
  */
 
 static void
-findorg(xorg, yorg, LINK)
-    long *xorg, *yorg;
-    struct LOC_Log_mygates_ascdisp *LINK;
+findorg(long *xorg, long *yorg, struct LOC_Log_mygates_ascdisp *LINK)
 {
     short tx, ty;
     dispinfo *dip;
@@ -503,8 +494,7 @@ findorg(xorg, yorg, LINK)
  */
 
 static void
-xorcursor(LINK)
-    struct LOC_Log_mygates_ascdisp *LINK;
+xorcursor(struct LOC_Log_mygates_ascdisp *LINK)
 {
     long xorg, yorg;
     dispinfo *dip;
@@ -528,8 +518,7 @@ xorcursor(LINK)
  */
 
 static void
-erasedisp(LINK)
-    struct LOC_Log_mygates_ascdisp *LINK;
+erasedisp(struct LOC_Log_mygates_ascdisp *LINK)
 {
     long xorg, yorg;
     dispinfo *dip;
@@ -552,8 +541,7 @@ erasedisp(LINK)
  */
 
 static void
-refrdisp(LINK)
-    struct LOC_Log_mygates_ascdisp *LINK;
+refrdisp(struct LOC_Log_mygates_ascdisp *LINK)
 {
     long x, y, yy, xorg, yorg;
     dispinfo *dip;
@@ -593,8 +581,7 @@ refrdisp(LINK)
  */
 
 static void
-cleardisp(LINK)
-    struct LOC_Log_mygates_ascdisp *LINK;
+cleardisp(struct LOC_Log_mygates_ascdisp *LINK)
 {
     log_action *act;
     dispinfo *dip;
@@ -614,8 +601,7 @@ cleardisp(LINK)
  */
 
 static void
-scrollup(LINK)
-    struct LOC_Log_mygates_ascdisp *LINK;
+scrollup(struct LOC_Log_mygates_ascdisp *LINK)
 {
     log_action *act;
     dispinfo *dip;
@@ -635,9 +621,7 @@ scrollup(LINK)
  */
 
 static void
-drawchar(ch, LINK)
-    char ch;
-    struct LOC_Log_mygates_ascdisp *LINK;
+drawchar(char ch, struct LOC_Log_mygates_ascdisp *LINK)
 {
     short attrnum;
     log_action *act;
@@ -754,8 +738,7 @@ drawchar(ch, LINK)
  */
 
 void
-Log_mygates_ascdisp(act_)
-    log_16_action *act_;
+Log_mygates_ascdisp(log_16_action *act_)
 { /*ascdisp*/
     struct LOC_Log_mygates_ascdisp V;
     dispinfo *dip2;
@@ -852,8 +835,7 @@ Log_mygates_ascdisp(act_)
  */
 
 void
-Log_mygates_asckbd(act)
-    log_16_action *act;
+Log_mygates_asckbd(log_16_action *act)
 {
     char ch;
     long keyx, keyy;

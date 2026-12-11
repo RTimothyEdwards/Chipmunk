@@ -113,7 +113,7 @@ extern void nk_keybufclear(void);
 extern void nk_keylastclear(void);
 #define nk_getkey m_inkey
 /*  extern Char nk_getkey (void);  */
-extern void nk_ungetkey(int c);
+extern void nk_ungetkey(uchar c);
 extern void nk_addkey(int c);
 #define nk_testkey(x) m_testkey()
 /*  extern Char nk_testkey (int whichkey);  */
@@ -125,7 +125,7 @@ extern void nk_addstr(char *s);
 #define nk_getxy(x, y) nc_getXY(x, y)
 /*  extern Void nk_gotoxy (int x, int y);  */
 /*  extern Void nk_getxy (long *x, long *y);  */
-extern void nk_crtwritestr(int x, int y, char *s, int field);
+extern void nk_crtwritestr(short x, short y, char *str, short field);
 extern void nk_crtreadstr(int x, int y, char *s);
 extern void nk_getcomperr(long errnum, char *errstr);
 #define nk_setrpgbufsize(x) 0

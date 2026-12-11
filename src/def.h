@@ -439,28 +439,28 @@ typedef struct log_hooks
     void (*nodeconflict)(log_nrec *n);
     void (*gateconflict)(log_grec *g);
     void (*clearconflicts)(struct log_tool *tool);
-    void (*setdimgate)(log_grec *g, int dim);
+    void (*setdimgate)(log_grec *g, boolean dim);
     void (*xform)(log_grec *g, short *x, short *y);
     void (*getsig)(char *name, log_sigrec **sig);
-    void (*report)(int num, char *name);
+    void (*report)(short num, char *s);
     void (*alert)(void);
     void (*warning)(void);
     void (*working)(void);
     void (*message)(char *msg);
     void (*vmessage)(char *msg);
-    void (*vmessageflag)(char *msg, int b);
+    void (*vmessageflag)(char *msg, boolean b);
     void (*trace)(char *msg);
     void (*dump)(char *msg);
     void (*setdump)(char *name);
     void (*closefiles)(void);
     void (*clearalpha)(void);
-    void (*drawstr)(int x, int y, char *s);
-    void (*rightstr)(int x, int y, char *s);
-    void (*centerstr)(int x, int y, char *s);
+    void (*drawstr)(short x, short y, char *s);
+    void (*rightstr)(short x, short y, char *s);
+    void (*centerstr)(short x, short y, char *s);
     void (*clip)(void);
     void (*remcursor)(void);
     void (*clearscreen)(void);
-    void (*setmode)(char *s);
+    void (*setmode)(const char *s);
     void (*getword)(char *buf, char *wrd);
     void (*getint)(char *buf, long *i, long def);
     void (*getreal)(char *buf, double *r, double def);
@@ -471,11 +471,11 @@ typedef struct log_hooks
     void (*scroll)(void);
     void (*trykbdscroll)(void);
     void (*inkey)(char *ch);
-    void (*udrawgate)(int x, int y, int g, int c);
-    void (*gdrawgate)(int x, int y, int g, int c);
+    void (*udrawgate)(short x, short y, short g, short c);
+    void (*gdrawgate)(short x, short y, short g, short c);
     void (*drawgate)(log_grec *g);
     void (*erasegate)(log_grec *g);
-    void (*drawnode)(log_nrec *n, int c);
+    void (*drawnode)(log_nrec *n, short c);
     void (*refresh)(void); /*quietly refresh drawing area*/
     void (*refreshsoon)(void);
     void (*beginbottom)(void);
@@ -484,50 +484,50 @@ typedef struct log_hooks
     void (*enderror)(void);
     void (*redraw)(void);       /*redraw drawing area*/
     void (*redrawscreen)(void); /*redraw entire screen*/
-    void (*change)(int pg);
-    void (*newgate)(log_grec **g, int gt);
+    void (*change)(short pg);
+    void (*newgate)(log_grec **g, short gt);
     void (*copygate)(log_grec *old, log_grec **g);
     void (*disposegate)(log_grec **g);
-    void (*newnode)(log_nrec **n, int st);
+    void (*newnode)(log_nrec **n, uchar st);
     void (*copynode)(log_nrec *old, log_nrec **n);
     void (*disposenode)(log_nrec **n);
     void (*switchnode)(log_nrec **n, log_nrec *n2);
     void (*dumpnodes)(void);
-    void (*readlnpass)(char *s, int mode);
+    void (*readlnpass)(char *s, short mode);
     void (*clearfunc)(void);
     void (*refrfunc)(void);
     void (*assertfunc)(char *name);
-    void (*findobject)(int x, int y);
-    void (*findwire)(int x, int y);
+    void (*findobject)(short x, short y);
+    void (*findwire)(short x, short y);
     void (*deletehw)(log_hwrec *hw);
     void (*deletevw)(log_vwrec *vw);
     void (*disconnectgate)(log_grec *g);
     void (*deletegate)(log_grec *g);
-    void (*addhw)(int x1, int x2, int y);
-    void (*addvw)(int x, int y1, int y2);
+    void (*addhw)(short x1, short x2, short y);
+    void (*addvw)(short x, short y1, short y2);
     void (*connectgate)(log_grec *g, boolean *success);
     void (*waitnear)(void);
-    void (*addgate)(int x, int y, int gtype);
-    void (*uaddgate)(int x, int y, int gtype);
+    void (*addgate)(short x, short y, short gtype);
+    void (*uaddgate)(short x, short y, short gtype);
     void (*getgate)(char *name, short *gtype);
-    void (*realunit)(double r, int p, char *u, char *s);
-    void (*realunit2)(double r, int p, char *u, char *s);
+    void (*realunit)(double r, short p, char *u, char *s);
+    void (*realunit2)(double r, short p, char *u, char *s);
     void (*addlabel)(log_lrec **l, char *s);
-    void (*getcolor)(char *name, short *val, int def);
-    void (*setcmap)(int n, int r, int g, int b);
+    void (*getcolor)(char *name_, short *val, short def);
+    void (*setcmap)(short n, short r, short g, short b);
     void (*parselabel)(na_strlistrec **lbl, short *numattrs,
 		       log_kattrrec **attr);
-    void (*editattrs)(log_gattrrec *gattr, int numattrs, log_kattrrec *kattr,
-		      na_strlistrec *lbl, char *name, void (*proc)(void),
+    void (*editattrs)(log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
+		      na_strlist *lbl, char *name, void (*proc)(void),
 		      void (*chproc)(void), void (*relproc)(void));
-    void (*newattrs)(log_gattrrec **gattr, int numattrs, log_kattrrec *kattr);
-    void (*disposeattrs)(log_gattrrec **gattr, int numattrs,
+    void (*newattrs)(log_gattrrec **gattr, short numattrs, log_kattrrec *kattr);
+    void (*disposeattrs)(log_gattrrec **gattr, short numattrs,
 			 log_kattrrec *kattr);
-    void (*copyattrs)(log_gattrrec **gattr, log_gattrrec *oldattr, int numattrs,
-		      log_kattrrec *kattr);
+    void (*copyattrs)(log_gattrrec **gattr, log_gattrrec *oldattr,
+		      short numattrs, log_kattrrec *kattr);
     void (*initscreen)(void);
     void (*clearshowalpha)(void);
-    void (*setupregion)(log_regrec **r, int pagenum);
+    void (*setupregion)(log_regrec **r, short pagenum);
     void (*stamp)(long *i);
     void (*noclip)(void);
 } log_hooks;
@@ -535,18 +535,18 @@ typedef struct log_hooks
 typedef struct log_hook2
 {
     void (*getnodeval)(log_nrec *n, double *val, char *opts);
-    void (*solderat)(int x, int y);
+    void (*solderat)(short x, short y);
     void (*unsolderwires)(log_hwrec *hw, log_vwrec *vw);
     void (*settofrom)(log_grec **g, char *name);
     void (*findattrnum)(log_krec *k, char *name, char *kinds, short *num);
-    void (*findattrname)(log_krec *k, int num, char *name);
+    void (*findattrname)(log_krec *k, short num, char *name);
     void (*findpinnum)(log_krec *k, char *name, short *num);
-    void (*findpinname)(log_krec *k, int num, char *name);
-    void (*setgattr)(log_grec *g, int num, char *value);
-    void (*setnattr)(log_nrec *n, int num, char *value);
-    void (*findpointmarker)(log_krec *k, int num, short *x, short *y);
-    void (*findboxmarker)(log_krec *k, int num, short *x1, short *y1, short *x2,
-			  short *y2);
+    void (*findpinname)(log_krec *k, short num, char *name);
+    void (*setgattr)(log_grec *g, short num, char *value_);
+    void (*setnattr)(log_nrec *n, short num, char *value_);
+    void (*findpointmarker)(log_krec *k, short num, short *x, short *y);
+    void (*findboxmarker)(log_krec *k, short num, short *x1, short *y1,
+			  short *x2, short *y2);
     void (*send_general)(struct log_tool *sim, char *act);
     void (*send_gennode)(log_nrec *n, char *act);
     void (*send_genkind)(log_krec *k, char *act);
@@ -555,14 +555,14 @@ typedef struct log_hook2
     void (*send_allnodes)(char *act);
     void (*send_allkinds)(char *act);
     void (*send_allgates)(char *act);
-    void (*addlabelat)(int x, int y, char *s);
-    void (*addboxat)(int x1, int y1, int x2, int y2);
+    void (*addlabelat)(short x, short y, char *s);
+    void (*addboxat)(short x1, short y1, short x2, short y2);
     void (*plainxform)(log_grec *g, short *x, short *y);
-    void (*findattrnum2)(int numattrs, log_kattrrec *kattr, na_strlistrec *lbl,
+    void (*findattrnum2)(short numattrs, log_kattrrec *kattr, na_strlist *lbl,
 			 char *name, char *kinds, short *num);
-    void (*findattrname2)(int numattrs, log_kattrrec *kattr, na_strlistrec *lbl,
-			  int num, char *name);
-    void (*showpinname)(log_grec *g, int i, int c, char *name);
+    void (*findattrname2)(short numattrs, log_kattrrec *kattr, na_strlist *lbl,
+			  short num, char *name);
+    void (*showpinname)(log_grec *g, short i, short c, char *name);
 } log_hook2;
 
 typedef struct log_colorrec

@@ -58,8 +58,7 @@ typedef struct ICResfloat
  */
 
 static void
-Ex_Resfloat(act)
-    Analog_32_action *act;
+Ex_Resfloat(Analog_32_action *act)
 {
     double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
     AnaExt_rec *Pin1Ptr;
@@ -115,8 +114,7 @@ Ex_Resfloat(act)
  */
 
 static void
-Iin_Resfloat(act)
-    Analog_32_action *act;
+Iin_Resfloat(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -164,8 +162,7 @@ Iin_Resfloat(act)
  */
 
 static void
-GetCnf_Resfloat(NewIC)
-    ICResfloat *NewIC;
+GetCnf_Resfloat(ICResfloat *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -201,8 +198,7 @@ GetCnf_Resfloat(NewIC)
  */
 
 static void
-initlib_Resfloat(act)
-    Analog_32_action *act;
+initlib_Resfloat(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICResfloat *NewIC;
@@ -233,9 +229,7 @@ initlib_Resfloat(act)
  */
 
 static boolean
-Resfloatcheck(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+Resfloatcheck(log_grec *Inst, long Attrnum)
 {
     boolean Result;
     ResfloatConst *ResfloatVar;
@@ -266,8 +260,7 @@ Resfloatcheck(Inst, Attrnum)
  */
 
 static void
-Attr_Resfloat(act)
-    Analog_32_action *act;
+Attr_Resfloat(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -286,8 +279,7 @@ Attr_Resfloat(act)
  */
 
 static void
-Newgate_Resfloat(act)
-    Analog_32_action *act;
+Newgate_Resfloat(Analog_32_action *act)
 {
     ResfloatConst *ResfloatVar;
     Anainstlist *A_Gate;
@@ -315,8 +307,7 @@ Newgate_Resfloat(act)
  */
 
 static void
-Copygate_Resfloat(act)
-    Analog_32_action *act;
+Copygate_Resfloat(Analog_32_action *act)
 {
     ResfloatConst *ResfloatVar, *Old_Resfloatvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -339,8 +330,7 @@ Copygate_Resfloat(act)
  */
 
 static void
-Dispose_Resfloat(act)
-    Analog_32_action *act;
+Dispose_Resfloat(Analog_32_action *act)
 {
     ResfloatConst *ResfloatVar;
     Anainstlist *A_Gate;
@@ -358,8 +348,7 @@ Dispose_Resfloat(act)
  */
 
 static void
-Readgate_Resfloat(act)
-    Analog_32_action *act;
+Readgate_Resfloat(Analog_32_action *act)
 {
     ResfloatConst *ResfloatVar;
     Anainstlist *A_Gate;
@@ -380,8 +369,7 @@ Readgate_Resfloat(act)
  */
 
 static void
-Probe_Resfloat(act)
-    Analog_32_action *act;
+Probe_Resfloat(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr;
@@ -453,8 +441,7 @@ Probe_Resfloat(act)
  */
 
 void
-Log_resfloat_initlib_32(act)
-    Analog_32_action *act;
+Log_resfloat_initlib_32(Analog_32_action *act)
 {
     /*Main Procedure*/
 

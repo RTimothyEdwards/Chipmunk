@@ -11,8 +11,7 @@
  */
 
 void
-P_random(seed)
-    long *seed;
+P_random(long *seed)
 {
     static short xsubi[3];
 
@@ -28,9 +27,7 @@ P_random(seed)
  */
 
 long
-P_rand(seed, limit)
-    long *seed;
-    long limit;
+P_rand(long *seed, long limit)
 {
     long ret;
 

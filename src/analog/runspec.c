@@ -52,8 +52,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
  */
 
 static void
-initlib_Runspec(act)
-    Analog_32_action *act;
+initlib_Runspec(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
 
@@ -74,8 +73,7 @@ initlib_Runspec(act)
  */
 
 static void
-Reload_Runspec(act)
-    Analog_32_action *act;
+Reload_Runspec(Analog_32_action *act)
 {
     log_grec *inst;
 
@@ -118,8 +116,7 @@ Reload_Runspec(act)
  */
 
 static void
-Attr_Runspec(act)
-    Analog_32_action *act;
+Attr_Runspec(Analog_32_action *act)
 {
     long Attrnum;
     log_grec *inst;
@@ -235,8 +232,7 @@ Attr_Runspec(act)
  */
 
 static void
-Openconfig_Runspec(act)
-    Analog_32_action *act;
+Openconfig_Runspec(Analog_32_action *act)
 {
     long Index;
     log_grec *inst;
@@ -254,8 +250,7 @@ Openconfig_Runspec(act)
  */
 
 static void
-Readgate_Runspec(act)
-    Analog_32_action *act;
+Readgate_Runspec(Analog_32_action *act)
 {
     log_grec *inst;
     char STR1[256];
@@ -283,8 +278,7 @@ Readgate_Runspec(act)
  */
 
 static void
-Newgate_Runspec(act)
-    Analog_32_action *act;
+Newgate_Runspec(Analog_32_action *act)
 {
     Analog_32_action Newact;
     char Newout[256];
@@ -306,8 +300,7 @@ Newgate_Runspec(act)
  */
 
 void
-Log_RUNSPEC_initlib_32(act)
-    Analog_32_action *act;
+Log_RUNSPEC_initlib_32(Analog_32_action *act)
 {
     /*Body of procedure*/
 

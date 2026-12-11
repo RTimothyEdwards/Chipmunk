@@ -97,12 +97,10 @@ typedef struct ICPfet
  */
 
 static void
-Show_W_L(Inst, erase)
-    log_grec *Inst;
-    boolean erase;
+Show_W_L(log_grec *Inst, boolean erase)
 {
     short Lx, Ly, Wx, Wy;
-    void drawnum3();
+    void drawnum3(short x, short y, short n);
     long oldWx, oldWy, oldLx, oldLy;
     int W, L;
     float scale;
@@ -191,8 +189,7 @@ Show_W_L(Inst, erase)
  */
 
 static void
-Ex_PSPC1(act)
-    Analog_32_action *act;
+Ex_PSPC1(Analog_32_action *act)
 {
     double MinI2, dI2dV1, dI2dV2, dI2dV3, dI2dV4, MinI3, dI3dV1, dI3dV2, dI3dV3,
 	    dI3dV4, MinI1, dI1dV1, dI1dV2, dI1dV3, dI1dV4, MinI4, dI4dV1,
@@ -426,8 +423,7 @@ Ex_PSPC1(act)
  */
 
 static void
-Iin_PSPC1(act)
-    Analog_32_action *act;
+Iin_PSPC1(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr, *Pin4Ptr;
     double VPin1, VPin2, VPin3, VPin4, VMem1, VMem2, VMem3, VMem4;
@@ -571,8 +567,7 @@ Iin_PSPC1(act)
  */
 
 static void
-GetCnf_Pspc1(NewIC)
-    ICPfet *NewIC;
+GetCnf_Pspc1(ICPfet *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -734,8 +729,7 @@ GetCnf_Pspc1(NewIC)
  */
 
 static void
-initlib_PSPC1(act)
-    Analog_32_action *act;
+initlib_PSPC1(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICPfet *NewIC;
@@ -783,9 +777,7 @@ initlib_PSPC1(act)
  */
 
 static boolean
-Pfetcheck(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+Pfetcheck(log_grec *Inst, long Attrnum)
 {
     boolean Result;
     PfetConst *PfetVar;
@@ -948,8 +940,7 @@ Pfetcheck(Inst, Attrnum)
  */
 
 static void
-Attr_Pspc1(act)
-    Analog_32_action *act;
+Attr_Pspc1(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -984,8 +975,7 @@ Attr_Pspc1(act)
  */
 
 static void
-Newgate_Pspc1(act)
-    Analog_32_action *act;
+Newgate_Pspc1(Analog_32_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -1066,8 +1056,7 @@ Newgate_Pspc1(act)
  */
 
 static void
-Copygate_Pspc1(act)
-    Analog_32_action *act;
+Copygate_Pspc1(Analog_32_action *act)
 {
     PfetConst *PfetVar, *Old_Pfetvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -1088,8 +1077,7 @@ Copygate_Pspc1(act)
  */
 
 static void
-Dispose_Pspc1(act)
-    Analog_32_action *act;
+Dispose_Pspc1(Analog_32_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -1107,8 +1095,7 @@ Dispose_Pspc1(act)
  */
 
 static void
-Readgate_Pspc1(act)
-    Analog_32_action *act;
+Readgate_Pspc1(Analog_32_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -1197,8 +1184,7 @@ Readgate_Pspc1(act)
  */
 
 static void
-Probe_Pspc1(act)
-    Analog_32_action *act;
+Probe_Pspc1(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr, *Node4Ptr;
@@ -1293,8 +1279,7 @@ Probe_Pspc1(act)
  */
 
 void
-Log_PSPC1_INITLIB_32(act)
-    Analog_32_action *act;
+Log_PSPC1_INITLIB_32(Analog_32_action *act)
 {
     /*Main Procedure*/
 

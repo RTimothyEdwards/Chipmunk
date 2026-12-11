@@ -95,9 +95,7 @@ typedef struct ICNfet
  */
 
 static boolean
-Nfetconsts(Inst)
-    log_grec *Inst;
-
+Nfetconsts(log_grec *Inst)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -178,8 +176,7 @@ Nfetconsts(Inst)
  */
 
 static void
-Ex_NFET7T(act)
-    Analog_32_action *act;
+Ex_NFET7T(Analog_32_action *act)
 {
     log_grec *inst;
     AnaMatRec *mat;
@@ -427,8 +424,7 @@ Ex_NFET7T(act)
  */
 
 static void
-Iin_NFET7T(act)
-    Analog_32_action *act;
+Iin_NFET7T(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr;
     double VPin1, VPin2, VPin3, VMem1, VMem2, VMem3;
@@ -590,8 +586,7 @@ Iin_NFET7T(act)
  */
 
 static void
-GetCnf_Nfet7T(NewIC)
-    ICNfet *NewIC;
+GetCnf_Nfet7T(ICNfet *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -680,8 +675,7 @@ GetCnf_Nfet7T(NewIC)
  */
 
 static void
-initlib_NFET7T(act)
-    Analog_32_action *act;
+initlib_NFET7T(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICNfet *NewIC;
@@ -720,9 +714,7 @@ initlib_NFET7T(act)
  */
 
 static boolean
-Nfetcheck(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+Nfetcheck(log_grec *Inst, long Attrnum)
 {
     boolean Result;
     NfetConst *NfetVar;
@@ -739,7 +731,7 @@ Nfetcheck(Inst, Attrnum)
 		Inst->attr[N_Wdrawn - 1].r > 1e6)
 		Result = false;
 	    else
-		Nfetconsts(Inst, Attrnum);
+		Nfetconsts(Inst);
 	    break;
 
 	case N_Ldrawn:
@@ -756,7 +748,7 @@ Nfetcheck(Inst, Attrnum)
 		Inst->attr[N_SArea - 1].blnk || Inst->attr[N_SArea - 1].r > 1e6)
 		Result = false;
 	    else
-		Nfetconsts(Inst, Attrnum);
+		Nfetconsts(Inst);
 	    break;
 
 	case N_DArea:
@@ -764,7 +756,7 @@ Nfetcheck(Inst, Attrnum)
 		Inst->attr[N_DArea - 1].blnk || Inst->attr[N_DArea - 1].r > 1e6)
 		Result = false;
 	    else
-		Nfetconsts(Inst, Attrnum);
+		Nfetconsts(Inst);
 	    break;
 
 	case N_NaOffset:
@@ -773,7 +765,7 @@ Nfetcheck(Inst, Attrnum)
 		Inst->attr[N_NaOffset - 1].r > 1e6)
 		Result = false;
 	    else
-		Nfetconsts(Inst, Attrnum);
+		Nfetconsts(Inst);
 	    break;
 
 	case N_MuOffset:
@@ -782,7 +774,7 @@ Nfetcheck(Inst, Attrnum)
 		Inst->attr[N_MuOffset - 1].r > 1e6)
 		Result = false;
 	    else
-		Nfetconsts(Inst, Attrnum);
+		Nfetconsts(Inst);
 	    break;
 
 	case N_QssOffset:
@@ -791,7 +783,7 @@ Nfetcheck(Inst, Attrnum)
 		Inst->attr[N_QssOffset - 1].r > 1000)
 		Result = false;
 	    else
-		Nfetconsts(Inst, Attrnum);
+		Nfetconsts(Inst);
 	    break;
 
 	case N_Vt:
@@ -818,8 +810,7 @@ Nfetcheck(Inst, Attrnum)
  */
 
 static void
-Attr_Nfet7T(act)
-    Analog_32_action *act;
+Attr_Nfet7T(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -849,8 +840,7 @@ Attr_Nfet7T(act)
  */
 
 static void
-Newgate_Nfet7T(act)
-    Analog_32_action *act;
+Newgate_Nfet7T(Analog_32_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -907,8 +897,7 @@ Newgate_Nfet7T(act)
  */
 
 static void
-Copygate_Nfet7T(act)
-    Analog_32_action *act;
+Copygate_Nfet7T(Analog_32_action *act)
 {
     NfetConst *NfetVar, *Old_Nfetvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -929,8 +918,7 @@ Copygate_Nfet7T(act)
  */
 
 static void
-Dispose_Nfet7T(act)
-    Analog_32_action *act;
+Dispose_Nfet7T(Analog_32_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -948,8 +936,7 @@ Dispose_Nfet7T(act)
  */
 
 static void
-Readgate_Nfet7T(act)
-    Analog_32_action *act;
+Readgate_Nfet7T(Analog_32_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -1009,8 +996,7 @@ Readgate_Nfet7T(act)
  */
 
 static void
-Probe_Nfet7T(act)
-    Analog_32_action *act;
+Probe_Nfet7T(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr;
@@ -1091,8 +1077,7 @@ Probe_Nfet7T(act)
  */
 
 static void
-Update_Nfet7T(act)
-    Analog_32_action *act;
+Update_Nfet7T(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     NfetConst *NfetVar;
@@ -1124,8 +1109,7 @@ Update_Nfet7T(act)
  */
 
 void
-Log_NFET7T_INITLIB_32(act)
-    Analog_32_action *act;
+Log_NFET7T_INITLIB_32(Analog_32_action *act)
 {
     /*Main Procedure*/
 

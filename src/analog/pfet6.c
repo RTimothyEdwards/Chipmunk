@@ -76,8 +76,7 @@ typedef struct ICPfet
  */
 
 static void
-Ex_PFET6(act)
-    Analog_32_action *act;
+Ex_PFET6(Analog_32_action *act)
 {
     double MinI2, dI2dV1, dI2dV2, dI2dV3, dI2dV4, MinI3, dI3dV1, dI3dV2, dI3dV3,
 	    dI3dV4, MinI1, dI1dV1, dI1dV2, dI1dV3, dI1dV4, MinI4, dI4dV1,
@@ -309,8 +308,7 @@ Ex_PFET6(act)
  */
 
 static void
-Iin_PFET6(act)
-    Analog_32_action *act;
+Iin_PFET6(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr, *Pin4Ptr;
     double VPin1, VPin2, VPin3, VPin4, VMem1, VMem2, VMem3, VMem4;
@@ -453,8 +451,7 @@ Iin_PFET6(act)
  */
 
 static void
-GetCnf_Pfet6(NewIC)
-    ICPfet *NewIC;
+GetCnf_Pfet6(ICPfet *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -588,8 +585,7 @@ GetCnf_Pfet6(NewIC)
  */
 
 static void
-initlib_PFET6(act)
-    Analog_32_action *act;
+initlib_PFET6(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICPfet *NewIC;
@@ -635,9 +631,7 @@ initlib_PFET6(act)
  */
 
 static boolean
-Pfetcheck(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+Pfetcheck(log_grec *Inst, long Attrnum)
 {
     boolean Result;
     PfetConst *PfetVar;
@@ -776,8 +770,7 @@ Pfetcheck(Inst, Attrnum)
  */
 
 static void
-Attr_Pfet6(act)
-    Analog_32_action *act;
+Attr_Pfet6(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -802,8 +795,7 @@ Attr_Pfet6(act)
  */
 
 static void
-Newgate_Pfet6(act)
-    Analog_32_action *act;
+Newgate_Pfet6(Analog_32_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -871,8 +863,7 @@ Newgate_Pfet6(act)
  */
 
 static void
-Copygate_Pfet6(act)
-    Analog_32_action *act;
+Copygate_Pfet6(Analog_32_action *act)
 {
     PfetConst *PfetVar, *Old_Pfetvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -893,8 +884,7 @@ Copygate_Pfet6(act)
  */
 
 static void
-Dispose_Pfet6(act)
-    Analog_32_action *act;
+Dispose_Pfet6(Analog_32_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -912,8 +902,7 @@ Dispose_Pfet6(act)
  */
 
 static void
-Readgate_Pfet6(act)
-    Analog_32_action *act;
+Readgate_Pfet6(Analog_32_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -986,8 +975,7 @@ Readgate_Pfet6(act)
  */
 
 static void
-Probe_Pfet6(act)
-    Analog_32_action *act;
+Probe_Pfet6(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr, *Node4Ptr;
@@ -1082,8 +1070,7 @@ Probe_Pfet6(act)
  */
 
 void
-Log_PFET6_INITLIB_32(act)
-    Analog_32_action *act;
+Log_PFET6_INITLIB_32(Analog_32_action *act)
 {
     /*Main Procedure*/
 

@@ -87,8 +87,7 @@ If no row >= col has a non-zero col value, then the system is
  */
 
 static void
-BestRow(Col)
-    long Col;
+BestRow(long Col)
 {
     long I, Gr_index;
     double Greatest, Temp;
@@ -144,7 +143,7 @@ BestRow(Col)
  */
 
 void
-Solve()
+Solve(void)
 {
     /********************************************************************************/
     long I, J, K;

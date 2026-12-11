@@ -20,10 +20,7 @@
  */
 
 void
-fp_open_dir(dirfib, dirname, dirinfo)
-    fib *dirfib;
-    char *dirname;
-    misc_catentry *dirinfo;
+fp_open_dir(fib *dirfib, char *dirname, misc_catentry *dirinfo)
 {
     fprintf(stderr, "FILEPACK kluge: fp_open_dir not yet supported\n");
 }
@@ -35,8 +32,7 @@ fp_open_dir(dirfib, dirname, dirinfo)
  */
 
 void
-fp_close_dir(dfib)
-    fib *dfib;
+fp_close_dir(fib *dfib)
 {
     fprintf(stderr, "FILEPACK kluge: fp_close_dir not yet supported\n");
 }
@@ -48,10 +44,7 @@ fp_close_dir(dfib)
  */
 
 void
-fp_cat_dir(dfib, numfiles, where)
-    fib *dfib;
-    short *numfiles;
-    void **where;
+fp_cat_dir(fib *dfib, short *numfiles, void **where)
 {
     fprintf(stderr, "FILEPACK kluge: fp_cat_dir not yet supported\n");
     *numfiles = 0;
@@ -64,8 +57,7 @@ fp_cat_dir(dfib, numfiles, where)
  */
 
 void
-fp_change(filename1, filename2)
-    char *filename1, *filename2;
+fp_change(char *filename1, char *filename2)
 {
     char filename3[256];
     char *cp;
@@ -97,8 +89,7 @@ fp_change(filename1, filename2)
  */
 
 boolean
-fp_getwd(path, rootname)
-    char *path, *rootname;
+fp_getwd(char *path, char *rootname)
 {
     rootname[0] = '\0';
     getcwd(path, fidleng + 1);
@@ -111,8 +102,7 @@ fp_getwd(path, rootname)
  */
 
 void
-fp_remove(filename)
-    char *filename;
+fp_remove(char *filename)
 {
     unlink(filename);
 }

@@ -16,8 +16,7 @@ struct record
  */
 
 char *
-fakemalloc(size)
-    long size;
+fakemalloc(long size)
 {
     struct record *retval;
 
@@ -38,8 +37,7 @@ fakemalloc(size)
  */
 
 void
-mark(state)
-    struct record **state;
+mark(struct record **state)
 {
     *state = mark_first_mallocced_info;
 }
@@ -51,8 +49,7 @@ mark(state)
  */
 
 void
-release(state)
-    struct record **state;
+release(struct record **state)
 {
     struct record *save;
 

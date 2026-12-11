@@ -19,9 +19,7 @@
  */
 
 boolean
-newci_findprocedure(name, start)
-    char *name;
-    _PROCEDURE *start;
+newci_findprocedure(char *name, _PROCEDURE *start)
 {
     return (0);
 }
@@ -34,8 +32,7 @@ newci_findprocedure(name, start)
  */
 
 boolean
-newci_findprogram(name)
-    char *name;
+newci_findprogram(char *name)
 {
     return (0);
 }
@@ -48,8 +45,7 @@ newci_findprogram(name)
  */
 
 void
-newci_loadprogram(name)
-    char *name;
+newci_loadprogram(char *name)
 {
     return;
 }
@@ -62,8 +58,7 @@ newci_loadprogram(name)
  */
 
 void
-newci_markprogram(id)
-    long *id;
+newci_markprogram(long *id)
 {
     *id = 0;
     return;
@@ -77,8 +72,7 @@ newci_markprogram(id)
  */
 
 void
-newci_releaseprogram(id)
-    long *id;
+newci_releaseprogram(long *id)
 {
     *id = 0;
     return;
@@ -102,13 +96,8 @@ extern void newci_inputstring(char *s, int mode, char *possterm, char *term,
 
 /*  This procedure should be made to do something real.  */
 void
-newci_inputstring(s, mode, possterm, term, echoterm, pos)
-    char *s;
-    int mode;
-    char *possterm;
-    char *term;
-    int echoterm;
-    long *pos;
+newci_inputstring(char *s, int mode, char *possterm, char *term, int echoterm,
+		  long *pos)
 {
     char buf[1024];
     char *cp;
@@ -128,10 +117,7 @@ newci_inputstring(s, mode, possterm, term, echoterm, pos)
  */
 
 static void
-goodfixname(name, ext, home, force)
-    char *name;
-    char *ext, *home;
-    boolean force;
+goodfixname(char *name, char *ext, char *home, boolean force)
 {
     long i;
     boolean hassuffix;
@@ -190,8 +176,7 @@ goodfixname(name, ext, home, force)
  */
 
 void
-newci_fixfname(s, ext, home)
-    char *s, *ext, *home;
+newci_fixfname(char *s, char *ext, char *home)
 {
     goodfixname(s, ext, home, 0);
 }
@@ -203,8 +188,7 @@ newci_fixfname(s, ext, home)
  */
 
 void
-newci_forcefname(s, ext, home)
-    char *s, *ext, *home;
+newci_forcefname(char *s, char *ext, char *home)
 {
     goodfixname(s, ext, home, 1);
 }
@@ -217,8 +201,7 @@ newci_forcefname(s, ext, home)
  */
 
 void
-newci_fullshellescape(args, opts)
-    char *args, *opts;
+newci_fullshellescape(char *args, char *opts)
 {
     while (isspace(*args) || *args == '!')
 	args++;
@@ -237,8 +220,7 @@ newci_fullshellescape(args, opts)
  */
 
 void
-newci_shellescape(args)
-    char *args;
+newci_shellescape(char *args)
 {
     newci_fullshellescape(args, "");
 }
@@ -250,9 +232,7 @@ newci_shellescape(args)
  */
 
 void
-newci_fulleditescape(fn, opts, ln, pos)
-    char *fn, *opts;
-    long ln, pos;
+newci_fulleditescape(char *fn, char *opts, long ln, long pos)
 {
     if (fork())
 	wait(NULL);
@@ -268,7 +248,7 @@ newci_fulleditescape(fn, opts, ln, pos)
  */
 
 void
-newci_eatargument()
+newci_eatargument(void)
 {
     int i;
 
@@ -284,10 +264,7 @@ newci_eatargument()
  */
 
 void
-newci_parseswitch(tab, size, bad)
-    newci_parsetab tab;
-    long size;
-    char *bad;
+newci_parseswitch(newci_parsetab tab, long size, char *bad)
 {
     int i, j, found, pos = 1;
 
@@ -352,7 +329,7 @@ newci_parseswitch(tab, size, bad)
  */
 
 long
-timers_sysclock()
+timers_sysclock(void)
 {
     struct timeval time;
     struct timezone tz;
@@ -370,7 +347,7 @@ timers_sysclock()
  */
 
 long
-newci_fullseconds()
+newci_fullseconds(void)
 {
     return (time(NULL));
 }
@@ -383,7 +360,7 @@ newci_fullseconds()
  */
 
 void
-newci_nullrecover()
+newci_nullrecover(void)
 {
     _Escape(P_escapecode);
 }

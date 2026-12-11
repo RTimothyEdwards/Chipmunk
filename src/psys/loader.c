@@ -14,6 +14,6 @@
  */
 
 void
-markuser()
+markuser(void)
 {
 }

@@ -50,7 +50,7 @@ vextern long ma_dummy;
 
 
 /* obsolete -- use initrandom/seedrandom */
-extern boolean ma_trapuf(int flag);
+extern boolean ma_trapuf(boolean flag);
 extern double ma_rround(double r);
 extern double ma_rrounde(double r);
 extern double ma_rtrunc(double r);

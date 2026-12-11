@@ -11,9 +11,7 @@
  */
 
 char *
-ioerror_message(s, err)
-    char *s;
-    long err;
+ioerror_message(char *s, long err)
 {
     sprintf(s, "ioerror_message ERROR number %ld", err);
 }

@@ -30,9 +30,7 @@ misc_upc(char *s)
  */
 
 void
-misc_getioerrmsg(s, i)
-    char *s;
-    long i;
+misc_getioerrmsg(char *s, long i)
 {
     sprintf(s, "misc_getioerrmsg Error number %ld", i);
 }
@@ -44,8 +42,7 @@ misc_getioerrmsg(s, i)
  */
 
 void
-misc_printerror(esc, ior)
-    long esc, ior;
+misc_printerror(long esc, long ior)
 {
 }
 
@@ -64,8 +61,7 @@ misc_printerror(esc, ior)
  */
 
 char *
-tilde_expand(s)
-    char *s;
+tilde_expand(char *s)
 {
     char *name;
     char *ret = NULL;
@@ -113,8 +109,7 @@ tilde_expand(s)
  * replace a leading '~' with the value of the $HOME environment variable.
  */
 char *
-tilde_expand(s)
-    char *s;
+tilde_expand(char *s)
 {
     char *hp;
     char *ret = NULL;

@@ -11,9 +11,7 @@
  */
 
 void
-P_readstring(sc, s)
-    long sc;
-    char *s;
+P_readstring(long sc, char *s)
 {
 }
 
@@ -24,9 +22,7 @@ P_readstring(sc, s)
  */
 
 void
-P_writestring(sc, s)
-    long sc;
-    char *s;
+P_writestring(long sc, char *s)
 {
 }
 
@@ -37,8 +33,6 @@ P_writestring(sc, s)
  */
 
 void
-P_writestringln(sc, s)
-    long sc;
-    char *s;
+P_writestringln(long sc, char *s)
 {
 }

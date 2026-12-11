@@ -40,8 +40,7 @@
  */
 
 void
-na_fill(d, w, n)
-    register long *d, w, n;
+na_fill(register long *d, register long w, register long n)
 {
     if (n <= 0)
 	return;
@@ -99,9 +98,7 @@ na_fill(d, w, n)
  */
 
 void
-na_fillword(d, w, n)
-    long *d;
-    long w, n;
+na_fillword(long *d, long w, long n)
 {
     na_fill(d, ((unsigned short)w) | (w << 16), n * 2);
 }
@@ -116,9 +113,7 @@ na_fillword(d, w, n)
  */
 
 void
-na_exch(s, d, size)
-    long *s, *d;
-    register long size;
+na_exch(long *s, long *d, register long size)
 {
     switch (size)
     {
@@ -177,9 +172,7 @@ na_exch(s, d, size)
  */
 
 long
-na_scaneq(s, what, size)
-    long *s, what;
-    register long size;
+na_scaneq(long *s, long what, register long size)
 {
     register uchar *cp = (uchar *)s;
     register uchar ch = what;
@@ -204,9 +197,7 @@ na_scaneq(s, what, size)
  */
 
 long
-na_scanne(s, what, size)
-    long *s, what;
-    register long size;
+na_scanne(long *s, long what, register long size)
 {
     register uchar *cp = (uchar *)s;
     register uchar ch = what;
@@ -231,9 +222,7 @@ na_scanne(s, what, size)
  */
 
 void
-na_alloc(p, s)
-    void **p;
-    long s;
+na_alloc(void **p, long s)
 {
     *p = malloc(s);
 }
@@ -246,9 +235,7 @@ na_alloc(p, s)
  */
 
 void
-na_outeralloc(p, s, parframe)
-    void **p;
-    long s, parframe;
+na_outeralloc(void **p, long s, long parframe)
 {
     *p = malloc(s);
 }
@@ -261,8 +248,7 @@ na_outeralloc(p, s, parframe)
  */
 
 void
-na_free(p)
-    void **p;
+na_free(void **p)
 {
     free(*p);
     *p = NULL;
@@ -278,9 +264,7 @@ na_free(p)
  */
 
 boolean
-na_test(n, x)
-    register long n;
-    long x;
+na_test(register long n, long x)
 {
     if ((unsigned long)n > 31)
 	return 0;
@@ -295,9 +279,7 @@ na_test(n, x)
  */
 
 void
-na_set(n, x)
-    register long n;
-    long *x;
+na_set(register long n, long *x)
 {
     if ((unsigned long)n > 31)
 	return;
@@ -312,9 +294,7 @@ na_set(n, x)
  */
 
 void
-na_clear(n, x)
-    register long n;
-    long *x;
+na_clear(register long n, long *x)
 {
     if ((unsigned long)n > 31)
 	return;
@@ -329,8 +309,7 @@ na_clear(n, x)
  */
 
 long
-na_po2(n)
-    register long n;
+na_po2(register long n)
 {
     if ((unsigned long)n > 31)
 	return 0;
@@ -345,8 +324,7 @@ na_po2(n)
  */
 
 long
-na_log2(n)
-    long n;
+na_log2(long n)
 {
     register unsigned long un = n;
     register int v;
@@ -364,8 +342,7 @@ na_log2(n)
  */
 
 long
-na_lobits(n)
-    register long n;
+na_lobits(register long n)
 {
     if (n <= 0)
 	return 0;
@@ -382,8 +359,7 @@ na_lobits(n)
  */
 
 long
-na_hibits(n)
-    register long n;
+na_hibits(register long n)
 {
     if (n <= 0)
 	return 0;
@@ -400,8 +376,7 @@ na_hibits(n)
  */
 
 long
-na_asl(n, x)
-    register long n, x;
+na_asl(register long n, register long x)
 {
     if (n > 0)
     {
@@ -427,8 +402,7 @@ na_asl(n, x)
  */
 
 long
-na_lsl(n, x)
-    register long n, x;
+na_lsl(register long n, register long x)
 {
     if (n > 0)
     {
@@ -453,8 +427,7 @@ na_lsl(n, x)
  */
 
 long
-na_rol(n, x)
-    register long n, x;
+na_rol(register long n, register long x)
 {
     return ROL_L(x, n & 31);
 }
@@ -487,8 +460,7 @@ na_rol(n, x)
 
 /* Clear a bit-field to zeros */
 void
-na_bfclr(v, offset, size)
-    register long *v, offset, size;
+na_bfclr(register long *v, register long offset, register long size)
 {
     if (size <= 0)
 	return;
@@ -519,8 +491,7 @@ na_bfclr(v, offset, size)
 
 /* Set a bit-field to ones */
 void
-na_bfset(v, offset, size)
-    register long *v, offset, size;
+na_bfset(register long *v, register long offset, register long size)
 {
     if (size <= 0)
 	return;
@@ -551,8 +522,7 @@ na_bfset(v, offset, size)
 
 /* Toggle the bits in a bit-field */
 void
-na_bfchg(v, offset, size)
-    register long *v, offset, size;
+na_bfchg(register long *v, register long offset, register long size)
 {
     if (size <= 0)
 	return;
@@ -583,8 +553,7 @@ na_bfchg(v, offset, size)
 
 /* Test if a bit-field contains any ones */
 boolean
-na_bftst(v, offset, size)
-    register long *v, offset, size;
+na_bftst(register long *v, register long offset, register long size)
 {
     if (size <= 0)
 	return 0;
@@ -613,9 +582,7 @@ na_bftst(v, offset, size)
 
 /* Set or clear a bit-field according to a boolean value */
 void
-na_bffill(v, offset, size, b)
-    long *v, offset, size;
-    boolean b;
+na_bffill(long *v, long offset, long size, boolean b)
 {
     if (b)
 	na_bfset(v, offset, size);
@@ -632,8 +599,8 @@ na_bffill(v, offset, size, b)
 
 /* Move a bit-field into another bit-field */
 void
-na_bfmove(s, soff, d, doff, size)
-    register long *s, soff, *d, doff, size;
+na_bfmove(register long *s, register long soff, register long *d,
+	  register long doff, register long size)
 {
     if (size <= 0)
 	return;
@@ -672,8 +639,8 @@ na_bfmove(s, soff, d, doff, size)
 
 /* Bitwise AND two bit fields */
 void
-na_bfand(s, soff, d, doff, size)
-    register long *s, soff, *d, doff, size;
+na_bfand(register long *s, register long soff, register long *d,
+	 register long doff, register long size)
 {
     if (size <= 0)
 	return;
@@ -709,8 +676,8 @@ na_bfand(s, soff, d, doff, size)
 
 /* Bitwise AND-NOT two bit fields */
 void
-na_bfbic(s, soff, d, doff, size)
-    register long *s, soff, *d, doff, size;
+na_bfbic(register long *s, register long soff, register long *d,
+	 register long doff, register long size)
 {
     if (size <= 0)
 	return;
@@ -744,8 +711,8 @@ na_bfbic(s, soff, d, doff, size)
 
 /* Bitwise OR two bit fields */
 void
-na_bfor(s, soff, d, doff, size)
-    register long *s, soff, *d, doff, size;
+na_bfor(register long *s, register long soff, register long *d,
+	register long doff, register long size)
 {
     if (size <= 0)
 	return;
@@ -779,8 +746,8 @@ na_bfor(s, soff, d, doff, size)
 
 /* Bitwise XOR two bit fields */
 void
-na_bfxor(s, soff, d, doff, size)
-    register long *s, soff, *d, doff, size;
+na_bfxor(register long *s, register long soff, register long *d,
+	 register long doff, register long size)
 {
     if (size <= 0)
 	return;
@@ -814,8 +781,7 @@ na_bfxor(s, soff, d, doff, size)
 
 /* Reverse a bit field LSB-for-MSB */
 void
-na_bfrev(v, offset, size)
-    register long *v, offset, size;
+na_bfrev(register long *v, register long offset, register long size)
 {
     if (size <= 1)
 	return;
@@ -885,8 +851,8 @@ na_bfrev(v, offset, size)
 
 /* Insert a value (up to 32 bits) into a bit-field */
 void
-na_bfins(v, offset, size, val)
-    register long *v, offset, size, val;
+na_bfins(register long *v, register long offset, register long size,
+	 register long val)
 {
     register long mask;
 
@@ -920,8 +886,7 @@ na_bfins(v, offset, size, val)
 
 /* Extract an unsigned value (up to 32 bits) from a bit-field */
 long
-na_bfextu(v, offset, size)
-    register long *v, offset, size;
+na_bfextu(register long *v, register long offset, register long size)
 {
     register long val;
 
@@ -945,8 +910,7 @@ na_bfextu(v, offset, size)
 
 /* Extract a signed value (up to 32 bits) from a bit-field */
 long
-na_bfexts(v, offset, size)
-    register long *v, offset, size;
+na_bfexts(register long *v, register long offset, register long size)
 {
     register long val;
 
@@ -969,8 +933,7 @@ na_bfexts(v, offset, size)
 
 /* Find first (left-most) 'one' bit in a bit-field */
 long
-na_bfffo(v, offset, size)
-    register long *v, offset, size;
+na_bfffo(register long *v, register long offset, register long size)
 {
     register long val;
 
@@ -1019,8 +982,7 @@ na_bfffo(v, offset, size)
 
 /* Find first (left-most) 'zero' bit in a bit-field */
 long
-na_bfffz(v, offset, size)
-    register long *v, offset, size;
+na_bfffz(register long *v, register long offset, register long size)
 {
     register long val;
 
@@ -1069,8 +1031,7 @@ na_bfffz(v, offset, size)
 
 /* Count the number of 'one' bits in a bit-field */
 long
-na_bfcount(v, offset, size)
-    register long *v, offset, size;
+na_bfcount(register long *v, register long offset, register long size)
 {
     register long val, count = 0;
 
@@ -1112,8 +1073,7 @@ na_bfcount(v, offset, size)
 
 /* Cardinality of a set */
 long
-na_setcard(s)
-    long *s;
+na_setcard(long *s)
 {
     return na_bfcount(s + 1, 0, *s << 5);
 }
@@ -1127,8 +1087,7 @@ na_setcard(s)
 
 /* Highest ordinal value in set */
 long
-na_setlast(s)
-    long *s;
+na_setlast(long *s)
 {
     register long count, val;
 
@@ -1160,8 +1119,7 @@ na_setlast(s)
 
 /* Next value in set after a certain value */
 long
-na_setnext(s, offset)
-    long *s, offset;
+na_setnext(long *s, long offset)
 {
     long val;
 
@@ -1183,8 +1141,7 @@ na_setnext(s, offset)
 
 /* Next value not in set after a certain value */
 long
-na_setnextnot(s, offset)
-    long *s, offset;
+na_setnextnot(long *s, long offset)
 {
     long val;
 
@@ -1207,8 +1164,7 @@ na_setnextnot(s, offset)
  */
 
 double
-P_rmin(a, b)
-    double a, b;
+P_rmin(double a, double b)
 {
     if (a < b)
 	return a;
@@ -1224,8 +1180,7 @@ P_rmin(a, b)
  */
 
 double
-P_rmax(a, b)
-    double a, b;
+P_rmax(double a, double b)
 {
     if (a > b)
 	return a;
@@ -1241,8 +1196,7 @@ P_rmax(a, b)
  */
 
 long
-P_rsgn(a)
-    double a;
+P_rsgn(double a)
 {
     if (a < 0)
 	return -1;
@@ -1260,8 +1214,7 @@ P_rsgn(a)
  */
 
 long
-P_isgn(a)
-    register long a;
+P_isgn(register long a)
 {
     if (a < 0)
 	return -1;
@@ -1279,8 +1232,7 @@ P_isgn(a)
  */
 
 long
-P_imin2(a, b)
-    register long a, b;
+P_imin2(register long a, register long b)
 {
     if (a < b)
 	return a;
@@ -1296,8 +1248,7 @@ P_imin2(a, b)
  */
 
 long
-P_imax2(a, b)
-    register long a, b;
+P_imax2(register long a, register long b)
 {
     if (a > b)
 	return a;
@@ -1313,8 +1264,7 @@ P_imax2(a, b)
  */
 
 long
-P_imin3(a, b, c)
-    register long a, b, c;
+P_imin3(register long a, register long b, register long c)
 {
     if (a < b)
 	return (a < c) ? c : a;
@@ -1330,8 +1280,7 @@ P_imin3(a, b, c)
  */
 
 long
-P_imax3(a, b, c)
-    register long a, b, c;
+P_imax3(register long a, register long b, register long c)
 {
     if (a > b)
 	return (a > c) ? c : a;
@@ -1347,8 +1296,7 @@ P_imax3(a, b, c)
  */
 
 long
-P_imin4(a, b, c, d)
-    register long a, b, c, d;
+P_imin4(register long a, register long b, register long c, register long d)
 {
     if (a < b)
 	if (a < c)
@@ -1369,8 +1317,7 @@ P_imin4(a, b, c, d)
  */
 
 long
-P_imax4(a, b, c, d)
-    register long a, b, c, d;
+P_imax4(register long a, register long b, register long c, register long d)
 {
     if (a > b)
 	if (a > c)
@@ -1391,8 +1338,7 @@ P_imax4(a, b, c, d)
  */
 
 void
-P_iswap2(a, b)
-    register long *a, *b;
+P_iswap2(register long *a, register long *b)
 {
     register long t;
 
@@ -1409,8 +1355,7 @@ P_iswap2(a, b)
  */
 
 void
-P_isort2(a, b)
-    register long *a, *b;
+P_isort2(register long *a, register long *b)
 {
     register long t;
 
@@ -1430,8 +1375,7 @@ P_isort2(a, b)
  */
 
 void
-P_isort3(a, b, c)
-    register long *a, *b, *c;
+P_isort3(register long *a, register long *b, register long *c)
 {
     register long t;
 
@@ -1480,8 +1424,7 @@ P_isort3(a, b, c)
  */
 
 void
-P_isort4(a, b, c, d)
-    register long *a, *b, *c, *d;
+P_isort4(register long *a, register long *b, register long *c, register long *d)
 {
     register long t;
 
@@ -1515,8 +1458,7 @@ P_isort4(a, b, c, d)
  */
 
 long
-P_ibound(min, i, max)
-    register long min, i, max;
+P_ibound(register long min, register long i, register long max)
 {
     if (max > min)
 	return (i < min) ? min : (i > max) ? max : i;
@@ -1532,8 +1474,7 @@ P_ibound(min, i, max)
  */
 
 boolean
-P_ibetween(min, i, max)
-    register long min, i, max;
+P_ibetween(register long min, register long i, register long max)
 {
     if (min <= i)
 	return (i <= max);
@@ -1549,8 +1490,8 @@ P_ibetween(min, i, max)
  */
 
 boolean
-P_ibetweenm(min, i, max, margin)
-    register long min, i, max, margin;
+P_ibetweenm(register long min, register long i, register long max,
+	    register long margin)
 {
     return ((min - margin <= i) && (i <= max + margin)) ||
 	   ((max - margin <= i) && (i <= min + margin));
@@ -1564,8 +1505,7 @@ P_ibetweenm(min, i, max, margin)
  */
 
 void
-P_iamin(min, i)
-    register long *min, i;
+P_iamin(register long *min, register long i)
 {
     if (i < *min)
 	*min = i;
@@ -1579,8 +1519,7 @@ P_iamin(min, i)
  */
 
 void
-P_iamax(max, i)
-    register long *max, i;
+P_iamax(register long *max, register long i)
 {
     if (i > *max)
 	*max = i;
@@ -1594,8 +1533,7 @@ P_iamax(max, i)
  */
 
 void
-P_iaminmax(min, max, i)
-    register long *min, *max, i;
+P_iaminmax(register long *min, register long *max, register long i)
 {
     if (i < *min)
 	*min = i;
@@ -1611,8 +1549,7 @@ P_iaminmax(min, max, i)
  */
 
 long
-P_isqrt(n)
-    long n;
+P_isqrt(long n)
 {
     return (long)sqrt(
 	    (double)n); /* ought to use a better algorithm for this! */
@@ -1626,8 +1563,7 @@ P_isqrt(n)
  */
 
 long
-P_ipow(y, x)
-    register long y, x;
+P_ipow(register long y, register long x)
 {
     register long n;
 
@@ -1682,9 +1618,7 @@ P_ipow(y, x)
  */
 
 void
-na_addc(a, b, c)
-    long *a, b;
-    boolean *c;
+na_addc(long *a, long b, boolean *c)
 {
     *a += b + *c;
     *c = ((unsigned long)*a < (unsigned long)b);
@@ -1698,9 +1632,7 @@ na_addc(a, b, c)
  */
 
 void
-na_subc(a, b, c)
-    long *a, b;
-    boolean *c;
+na_subc(long *a, long b, boolean *c)
 {
     boolean newc = ((unsigned long)*a < (unsigned long)b);
 
@@ -1716,8 +1648,7 @@ na_subc(a, b, c)
  */
 
 long
-na_smul(a, b)
-    long a, b;
+na_smul(long a, long b)
 {
     return (unsigned long)a * (unsigned long)b;
 }
@@ -1730,8 +1661,7 @@ na_smul(a, b)
  */
 
 long
-na_umul(a, b)
-    long a, b;
+na_umul(long a, long b)
 {
     return (unsigned long)a * (unsigned long)b;
 }
@@ -1744,8 +1674,7 @@ na_umul(a, b)
  */
 
 na_quadword
-na_smul64(a, b)
-    long a, b;
+na_smul64(long a, long b)
 {
     na_quadword q;
 
@@ -1775,8 +1704,7 @@ na_smul64(a, b)
  */
 
 na_quadword
-na_umul64(a, b)
-    long a, b;
+na_umul64(long a, long b)
 {
     na_quadword q;
     unsigned short ah = a >> 16, al = a;
@@ -1809,8 +1737,7 @@ static void *userqsortlink;
  */
 
 static int
-qsortfunc(a, b)
-    long *a, *b;
+qsortfunc(long *a, long *b)
 {
     return (*userqsortfunc)(*a, *b);
 }
@@ -1822,8 +1749,7 @@ qsortfunc(a, b)
  */
 
 static int
-qsortfunc2(a, b)
-    long *a, *b;
+qsortfunc2(long *a, long *b)
 {
     return (*userqsortfunc)(*a, *b, userqsortlink);
 }
@@ -1835,10 +1761,7 @@ qsortfunc2(a, b)
  */
 
 void
-na_qsort(a, n, comp)
-    na_long *a;
-    long n;
-    _PROCEDURE comp;
+na_qsort(na_long *a, long n, _PROCEDURE comp)
 {
     if (comp.link)
     {
@@ -1865,8 +1788,7 @@ na_qsort(a, n, comp)
  */
 
 void
-strsafeappend(s, s2)
-    register char *s, *s2;
+strsafeappend(register char *s, register char *s2)
 {
     register char *cp;
 
@@ -1887,8 +1809,7 @@ strsafeappend(s, s2)
  */
 
 char *
-strupper(res, s)
-    register char *res, *s;
+strupper(register char *res, register char *s)
 {
     register char *d = res;
     while (*s)
@@ -1905,8 +1826,7 @@ strupper(res, s)
  */
 
 char *
-strlower(res, s)
-    register char *res, *s;
+strlower(register char *res, register char *s)
 {
     register char *d = res;
     while (*s)
@@ -1923,9 +1843,7 @@ strlower(res, s)
  */
 
 char *
-strpart(res, s, first, last)
-    char *res, *s;
-    long first, last;
+strpart(char *res, char *s, long first, long last)
 {
     return strsub(res, s, first, last - first + 1);
 }
@@ -1938,9 +1856,7 @@ strpart(res, s, first, last)
  */
 
 char *
-strlast(res, s, num)
-    char *res, *s;
-    long num;
+strlast(char *res, char *s, long num)
 {
     register char *cp;
 
@@ -1959,9 +1875,7 @@ strlast(res, s, num)
  */
 
 char *
-strcjust(res, s, wid)
-    register char *res, *s;
-    register long wid;
+strcjust(register char *res, register char *s, register long wid)
 {
     register int len = strlen(s), wid2;
     register char *cp = res;
@@ -1991,8 +1905,7 @@ strcjust(res, s, wid)
  */
 
 boolean
-strbegins(s1, s2)
-    register char *s1, *s2;
+strbegins(register char *s1, register char *s2)
 {
     while (*s2)
 	if (*s1++ != *s2++)
@@ -2008,8 +1921,7 @@ strbegins(s1, s2)
  */
 
 boolean
-strends(s1, s2)
-    register char *s1, *s2;
+strends(register char *s1, register char *s2)
 {
     register int skip = strlen(s1) - strlen(s2);
 
@@ -2026,8 +1938,7 @@ strends(s1, s2)
  */
 
 boolean
-strcibegins(s1, s2)
-    register char *s1, *s2;
+strcibegins(register char *s1, register char *s2)
 {
     while (*s2)
 	if (isalpha(*s1) ? (toupper(*s1++) != toupper(*s2++))
@@ -2044,8 +1955,7 @@ strcibegins(s1, s2)
  */
 
 boolean
-strciends(s1, s2)
-    register char *s1, *s2;
+strciends(register char *s1, register char *s2)
 {
     register int skip = strlen(s1) - strlen(s2);
 
@@ -2077,9 +1987,8 @@ register char *s1, *s2;
  */
 
 long
-strsubcmp(n, s1, i1, s2, i2)
-    register char *s1, *s2;
-    register long n, i1, i2;
+strsubcmp(register long n, register char *s1, register long i1,
+	  register char *s2, register long i2)
 {
     if (i1 <= 0)
 	s1 = (char *)"";
@@ -2112,9 +2021,8 @@ strsubcmp(n, s1, i1, s2, i2)
  */
 
 boolean
-strcisubcmp(n, s1, i1, s2, i2)
-    register char *s1, *s2;
-    register long n, i1, i2;
+strcisubcmp(register long n, register char *s1, register long i1,
+	    register char *s2, register long i2)
 {
     if (i1 <= 0)
 	s1 = (char *)"";
@@ -2152,9 +2060,8 @@ strcisubcmp(n, s1, i1, s2, i2)
  */
 
 void
-strsubst(repl, s, index, size)
-    register char *repl, *s;
-    register long index, size;
+strsubst(register char *repl, register char *s, register long index,
+	 register long size)
 {
     register int len = strlen(repl);
 
@@ -2183,9 +2090,7 @@ strsubst(repl, s, index, size)
  */
 
 char *
-strint2(res, i, w)
-    char *res;
-    long i, w;
+strint2(char *res, long i, long w)
 {
     if (w < 0)
 	sprintf(res, "%0*ld", (int)(-w), i);
@@ -2202,9 +2107,7 @@ strint2(res, i, w)
  */
 
 long
-strposb(s1, s2, i)
-    register char *s1, *s2;
-    register long i;
+strposb(register char *s1, register char *s2, register long i)
 {
     register int len1, len2;
 
@@ -2227,9 +2130,7 @@ strposb(s1, s2, i)
  */
 
 long
-strposc(s1, ch, i)
-    register char *s1, ch;
-    register long i;
+strposc(register char *s1, register char ch, register long i)
 {
     register char *cp = s1;
 
@@ -2252,9 +2153,7 @@ strposc(s1, ch, i)
  */
 
 long
-strcipos2(s1, s2, i)
-    register char *s1, *s2;
-    register long i;
+strcipos2(register char *s1, register char *s2, register long i)
 {
     register char *cp = s1;
     register int len = strlen(s2);
@@ -2278,9 +2177,7 @@ strcipos2(s1, s2, i)
  */
 
 long
-strciposb(s1, s2, i)
-    register char *s1, *s2;
-    register long i;
+strciposb(register char *s1, register char *s2, register long i)
 {
     register int len;
 
@@ -2302,9 +2199,7 @@ strciposb(s1, s2, i)
  */
 
 long
-strposcset(s1, s2, i)
-    register char *s1, *s2;
-    register long i;
+strposcset(register char *s1, register char *s2, register long i)
 {
     register char *cp = s1, *cp2;
     register char ch, ch2;
@@ -2331,9 +2226,7 @@ strposcset(s1, s2, i)
  */
 
 long
-strposbcset(s1, s2, i)
-    register char *s1, *s2;
-    register long i;
+strposbcset(register char *s1, register char *s2, register long i)
 {
     register char *cp2;
     register char ch, ch2;
@@ -2362,8 +2255,7 @@ strposbcset(s1, s2, i)
  */
 
 boolean
-strsubset(s1, s2)
-    register char *s1, *s2;
+strsubset(register char *s1, register char *s2)
 {
     register char *cp, ch, ch2;
 
@@ -2384,8 +2276,7 @@ strsubset(s1, s2)
  */
 
 boolean
-strcommon(s1, s2)
-    register char *s1, *s2;
+strcommon(register char *s1, register char *s2)
 {
     return strsubset(s1, s2) && strsubset(s2, s1);
 }
@@ -2398,8 +2289,7 @@ strcommon(s1, s2)
  */
 
 long
-strlenv(s1)
-    register char *s1;
+strlenv(register char *s1)
 {
     register int len = 0;
     register char ch;
@@ -2441,9 +2331,7 @@ strlenv(s1)
  */
 
 char *
-strhex(res, i, w)
-    char *res;
-    long i, w;
+strhex(char *res, long i, long w)
 {
     if (w < 1 || w > 8)
 	sprintf(res, "%lX", i);
@@ -2460,9 +2348,7 @@ strhex(res, i, w)
  */
 
 char *
-strbinary(res, i, w)
-    char *res;
-    register long i, w;
+strbinary(char *res, register long i, register long w)
 {
     if (w < 1 || w > 32)
     {
@@ -2497,8 +2383,7 @@ strbinary(res, i, w)
  */
 
 char *
-strdate(res, opts) /* ignore opts for now */
-char *res, *opts;
+strdate(char *res, char *opts) /* ignore opts for now */
 {
     time_t t = time((long *)0);
     strcpy(res, (char *)ctime(&t));
@@ -2514,8 +2399,7 @@ char *res, *opts;
  */
 
 void
-strword(s, word)
-    register char *s, *word;
+strword(register char *s, register char *word)
 {
     register char *s1 = s;
 
@@ -2539,8 +2423,7 @@ strword(s, word)
  */
 
 void
-strword2(s, word)
-    register char *s, *word;
+strword2(register char *s, register char *word)
 {
     register char *s1 = s;
     register char ch;
@@ -2576,9 +2459,7 @@ strword2(s, word)
  */
 
 void
-strcomment(s, bracket)
-    register char *s;
-    char *bracket;
+strcomment(register char *s, char *bracket)
 {
     register char *cp;
     register char ch1, ch2;
@@ -2620,9 +2501,7 @@ strcomment(s, bracket)
  */
 
 void
-strcompress(s, chars, all)
-    register char *s, *chars;
-    boolean all;
+strcompress(register char *s, register char *chars, boolean all)
 {
     register char *cp = s, *cp2;
     register char ch;
@@ -2662,7 +2541,7 @@ strcompress(s, chars, all)
  */
 
 static void
-outmem()
+outmem(void)
 {
     fprintf(stderr, "Memory full!\n");
     exit(1);
@@ -2677,8 +2556,7 @@ outmem()
  */
 
 char *
-strdup(s)
-    char *s;
+strdup(char *s)
 {
     char *sp;
     int len = strlen(s);
@@ -2699,8 +2577,7 @@ strdup(s)
  */
 
 void
-strdispose(sp)
-    char **sp;
+strdispose(char **sp)
 {
     if (*sp)
 	free(*sp);
@@ -2715,8 +2592,7 @@ strdispose(sp)
  */
 
 void
-strchange(sp, s)
-    char **sp, *s;
+strchange(char **sp, char *s)
 {
     int len1, len2 = strlen(s);
     if (*sp)
@@ -2743,8 +2619,7 @@ strchange(sp, s)
  */
 
 void
-strlist_init(base)
-    na_strlist **base;
+strlist_init(na_strlist **base)
 {
     *base = NULL;
 }
@@ -2757,9 +2632,7 @@ strlist_init(base)
  */
 
 na_strlist *
-strlist_add(base, s)
-    register na_strlist **base;
-    register char *s;
+strlist_add(register na_strlist **base, register char *s)
 {
     register na_strlist *lp;
     register int len = strlen(s);
@@ -2789,9 +2662,7 @@ strlist_add(base, s)
  */
 
 na_strlist *
-strlist_append(base, s)
-    register na_strlist **base;
-    register char *s;
+strlist_append(register na_strlist **base, register char *s)
 {
     register na_strlist *lp;
     register int len = strlen(s);
@@ -2818,9 +2689,7 @@ strlist_append(base, s)
  */
 
 na_strlist *
-strlist_insert(base, s)
-    register na_strlist **base;
-    register char *s;
+strlist_insert(register na_strlist **base, register char *s)
 {
     register na_strlist *lp;
     register int len = strlen(s);
@@ -2845,9 +2714,7 @@ strlist_insert(base, s)
  */
 
 na_strlist *
-strlist_find(base, s)
-    register na_strlist *base;
-    register char *s;
+strlist_find(register na_strlist *base, register char *s)
 {
     while (base && strcmp(base->s, s))
 	base = base->next;
@@ -2862,9 +2729,7 @@ strlist_find(base, s)
  */
 
 na_strlist *
-strlist_cifind(base, s)
-    register na_strlist *base;
-    register char *s;
+strlist_cifind(register na_strlist *base, register char *s)
 {
     while (base && strcicmp(base->s, s))
 	base = base->next;
@@ -2879,9 +2744,8 @@ strlist_cifind(base, s)
  */
 
 void
-strlist_change(base, lp, s)
-    register na_strlist **base, **lp;
-    register char *s;
+strlist_change(register na_strlist **base, register na_strlist **lp,
+	       register char *s)
 {
     register na_strlist *lp2 = *lp, *lp3;
     register int len = strlen(s);
@@ -2914,9 +2778,7 @@ strlist_change(base, lp, s)
  */
 
 void
-strlist_remove(base, s)
-    register na_strlist **base;
-    register char *s;
+strlist_remove(register na_strlist **base, register char *s)
 {
     register na_strlist *lp;
 
@@ -2940,8 +2802,7 @@ strlist_remove(base, s)
  */
 
 void
-strlist_delete(base, lp)
-    register na_strlist **base, *lp;
+strlist_delete(register na_strlist **base, register na_strlist *lp)
 {
     register na_strlist *lp2;
 
@@ -2965,8 +2826,7 @@ strlist_delete(base, lp)
  */
 
 void
-strlist_dispose(ptr)
-    register na_strlist **ptr;
+strlist_dispose(register na_strlist **ptr)
 {
     free(*ptr);
     *ptr = NULL;
@@ -2980,8 +2840,7 @@ strlist_dispose(ptr)
  */
 
 void
-strlist_empty(base)
-    register na_strlist **base;
+strlist_empty(register na_strlist **base)
 {
     register na_strlist *lp;
 
@@ -3000,8 +2859,7 @@ strlist_empty(base)
  */
 
 void
-strlist_copy(dest, src)
-    register na_strlist **dest, *src;
+strlist_copy(register na_strlist **dest, register na_strlist *src)
 {
     register na_strlist *lp;
 
@@ -3027,9 +2885,7 @@ strlist_copy(dest, src)
  */
 
 void
-strlist_dump(f, base)
-    register FILE *f;
-    register na_strlist *base;
+strlist_dump(register FILE *f, register na_strlist *base)
 {
     while (base)
     {
@@ -3046,8 +2902,7 @@ strlist_dump(f, base)
  */
 
 double
-na_srtor(x)
-    void *x;
+na_srtor(void *x)
 {
     return (*((float *)&x));
 }
@@ -3060,8 +2915,7 @@ na_srtor(x)
  */
 
 void *
-na_rtosr(x)
-    double x;
+na_rtosr(double x)
 {
     float y = x;
 

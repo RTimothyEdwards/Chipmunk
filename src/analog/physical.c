@@ -53,8 +53,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
  */
 
 static void
-initlib_Physical(act)
-    Analog_32_action *act;
+initlib_Physical(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
 
@@ -75,8 +74,7 @@ initlib_Physical(act)
  */
 
 static void
-Reload_Physical(act)
-    Analog_32_action *act;
+Reload_Physical(Analog_32_action *act)
 {
     log_grec *inst;
 
@@ -127,8 +125,7 @@ Reload_Physical(act)
  */
 
 static void
-Attr_Physical(act)
-    Analog_32_action *act;
+Attr_Physical(Analog_32_action *act)
 {
     long Attrnum;
     log_grec *inst;
@@ -238,8 +235,7 @@ Attr_Physical(act)
  */
 
 static void
-Openconfig_Physical(act)
-    Analog_32_action *act;
+Openconfig_Physical(Analog_32_action *act)
 {
     long Index;
     log_grec *inst;
@@ -257,8 +253,7 @@ Openconfig_Physical(act)
  */
 
 static void
-Readgate_Physical(act)
-    Analog_32_action *act;
+Readgate_Physical(Analog_32_action *act)
 {
     log_grec *inst;
     char STR1[256];
@@ -285,8 +280,7 @@ Readgate_Physical(act)
  */
 
 static void
-Newgate_Physical(act)
-    Analog_32_action *act;
+Newgate_Physical(Analog_32_action *act)
 {
     Analog_32_action Newact;
     char Newout[256];
@@ -308,8 +302,7 @@ Newgate_Physical(act)
  */
 
 void
-Log_PHYSICAL_initlib_32(act)
-    Analog_32_action *act;
+Log_PHYSICAL_initlib_32(Analog_32_action *act)
 {
     /*Body of procedure*/
 

@@ -37,7 +37,7 @@
 
 
 extern void edit_16(uchar **proc, long *proclen, char *name);
-extern void dump_16(uchar **proc, na_strlist **sl, int indenting);
+extern void dump_16(uchar **proc, na_strlist **sl, boolean indenting);
 
 extern void read_16(uchar **proc, long *proclen, na_strlist *sl);
 extern char *dasm_16(uchar *proc, long *pc);

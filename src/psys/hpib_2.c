@@ -12,7 +12,6 @@
  */
 
 void
-abort_hpib(sc)
-    int sc;
+abort_hpib(int sc)
 {
 }

@@ -18,8 +18,7 @@ typedef union swap2
  */
 
 short
-getshortsw(c)
-    char *c;
+getshortsw(char *c)
 {
     swap2 s;
 
@@ -44,8 +43,7 @@ getshortsw(c)
  */
 
 short
-shortsw(sh)
-    short sh;
+shortsw(short sh)
 {
     swap2 s1, s2;
     s1.ival = sh;
@@ -76,8 +74,7 @@ typedef union swap4
  */
 
 long
-getintsw(c)
-    char *c;
+getintsw(char *c)
 {
     swap4 s;
 
@@ -105,8 +102,7 @@ getintsw(c)
  */
 
 long
-intsw(ii)
-    long ii;
+intsw(long ii)
 {
     swap4 s1, s2;
     s1.ival = ii;
@@ -136,8 +132,7 @@ intsw(ii)
  */
 
 short
-reverse(s)
-    short s;
+reverse(short s)
 {
     short b = 0, i;
     b = s & 0x1;

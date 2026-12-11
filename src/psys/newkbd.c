@@ -46,10 +46,7 @@ static char *KeyNames[] = {
 };
 
 extern void
-nk_crtwritestr(x, y, str, field)
-    short x, y;
-    char *str;
-    short field;
+nk_crtwritestr(short x, short y, char *str, short field)
 {
     int len, field2;
     short savehighlight = nc_highlight;
@@ -81,34 +78,29 @@ nk_crtwritestr(x, y, str, field)
 }
 
 extern void
-nk_ungetstr(str)
-    char *str;
+nk_ungetstr(char *str)
 {
     fprintf(stderr, "NEWKBD kluge:  nk_ungetstr() not supported on UNIX\n");
 }
 
 
 extern void
-nk_deluserkey(ukr)
-    nk_userkeyrec *ukr;
+nk_deluserkey(nk_userkeyrec *ukr)
 {
     fprintf(stderr, "NEWKBD kluge:  nk_deluserkey() not supported on UNIX\n");
 }
 
 
 extern void
-nk_adduserkey(perm, keynum, keymod, proc, ukr)
-    int perm, keynum, keymod;
-    _PROCEDURE proc;
-    nk_userkeyrec *ukr;
+nk_adduserkey(int perm, int keynum, int keymod, _PROCEDURE proc,
+	      nk_userkeyrec *ukr)
 {
     fprintf(stderr, "NEWKBD kluge:  nk_adduserkey() not supported on UNIX\n");
 }
 
 
 extern void
-nk_ungetkey(c)
-    uchar c;
+nk_ungetkey(uchar c)
 {
     XEvent event;
     char buf[2];
@@ -129,7 +121,7 @@ nk_ungetkey(c)
  */
 
 extern void
-nk_keybufclear()
+nk_keybufclear(void)
 {
     XEvent event;
 
@@ -145,9 +137,7 @@ nk_keybufclear()
  */
 
 void
-nk_settransarray(mode, mat)
-    int mode;
-    nk_keytransinfo **mat;
+nk_settransarray(int mode, nk_keytransinfo **mat)
 {
     static int dummy;
 

@@ -60,8 +60,7 @@ static void (*callcache[255 - 32])(log_16_action *); /* first 32 are unused */
  */
 
 static void
-nullproc_16(act)
-    log_16_action *act;
+nullproc_16(log_16_action *act)
 {
     /* do nothing */
 }
@@ -74,7 +73,7 @@ nullproc_16(act)
  */
 
 void
-logsima_init()
+logsima_init(void)
 {
     callcache[0] = nullproc_16;
     callcache_next = 33;
@@ -88,8 +87,7 @@ logsima_init()
  */
 
 void
-clearnodes(n)
-    register log_nrec *n;
+clearnodes(register log_nrec *n)
 {
     register log_tool *tool16 = logsima_action.lact->acttool;
     register nodeinfo *nip;
@@ -113,9 +111,7 @@ clearnodes(n)
  */
 
 void
-copynodes(n, stable)
-    register log_nrec *n;
-    boolean *stable;
+copynodes(register log_nrec *n, boolean *stable)
 {
     register log_tool *tool16 = logsima_action.lact->acttool;
     register nodeinfo *nip;
@@ -158,8 +154,7 @@ static gateinfo *g_info;
  */
 
 static void
-processcall(action)
-    log_16_actionkinds action;
+processcall(log_16_actionkinds action)
 {
     uchar num;
     int len;
@@ -207,8 +202,7 @@ processcall(action)
  */
 
 void
-callgate(action)
-    log_16_actionkinds action;
+callgate(log_16_actionkinds action)
 {
     uchar *save_proc = g_proc;
     log_krec *kind;
@@ -236,8 +230,7 @@ callgate(action)
  */
 
 static void
-record_conflict(np)
-    log_nrec *np;
+record_conflict(log_nrec *np)
 {
     (*logsima_action.lact->hook.nodeconflict)(np);
 }
@@ -294,7 +287,7 @@ static int fix_table[3] = { log_zero, log_zero, log_one };
  */
 
 static char *
-debug_dasm()
+debug_dasm(void)
 {
 #define SAFETY_MARGIN 256
     long pc = 1;
@@ -342,7 +335,7 @@ debug_dasm()
  */
 
 static log_nrec *
-g_pinnum()
+g_pinnum(void)
 {
     register uchar ch;
 
@@ -377,7 +370,7 @@ g_pinnum()
  */
 
 static log_16_value
-g_expr()
+g_expr(void)
 {
     register uchar ch;
     register nodeinfo *nip;
@@ -494,7 +487,7 @@ g_expr()
  */
 
 static void
-g_stmts()
+g_stmts(void)
 {
     register uchar ch, ch2;
     register int temp;
@@ -781,11 +774,7 @@ g_stmts()
  */
 
 void
-executeprog(pr, pins, ginfo, vars)
-    uchar *pr;
-    log_nrec **pins;
-    gateinfo *ginfo;
-    na_long *vars;
+executeprog(uchar *pr, log_nrec **pins, gateinfo *ginfo, na_long *vars)
 {
     uchar *s_proc = g_proc;
     long s_vars = g_vars;
@@ -813,9 +802,7 @@ executeprog(pr, pins, ginfo, vars)
  */
 
 void
-executegates(active, g)
-    boolean *active;
-    register log_grec *g;
+executegates(boolean *active, register log_grec *g)
 {
     register log_tool *tool16 = logsima_action.lact->acttool;
 

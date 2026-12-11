@@ -134,7 +134,7 @@ int jc_winX, jc_winY, x_pad, y_pad;
  */
 
 static void
-WindowInitialize()
+WindowInitialize(void)
 {
     Window root;
     XEvent event;
@@ -212,9 +212,7 @@ WindowInitialize()
  */
 
 void
-nc_makeWindow(w, ptop, pheight, pleft, pwidth)
-    nc_windowRec *w;
-    int ptop, pheight, pleft, pwidth;
+nc_makeWindow(nc_windowRec *w, int ptop, int pheight, int pleft, int pwidth)
 {
     w->top = ptop;
     w->height = pheight;
@@ -247,7 +245,7 @@ nc_makeWindow(w, ptop, pheight, pleft, pwidth)
  */
 
 void
-nc_initialize()
+nc_initialize(void)
 {
     int i, dir, des;
     XCharStruct cs;
@@ -308,13 +306,12 @@ nc_initialize()
  */
 
 void
-nc_setGraphics(on_or_off)
-    int on_or_off;
+nc_setGraphics(int on_or_off)
 {
 }
 
 
-extern void CheckRefresh();
+extern void CheckRefresh(void);
 
 /*
  *---------------------------------------------------------------------
@@ -323,9 +320,7 @@ extern void CheckRefresh();
  */
 
 void
-nc_putChar(x, y, c)
-    int x, y;
-    uchar c;
+nc_putChar(int x, int y, uchar c)
 {
     if (!nc_initialized)
 	nc_initialize();
@@ -357,8 +352,7 @@ extern void nc_fprintf(FILE *outfile, char *fmt, ...);
  */
 
 static void
-show_string(str)
-    char *str;
+show_string(char *str)
 {
     unsigned char c;
 
@@ -380,10 +374,8 @@ show_string(str)
  *---------------------------------------------------------------------
  */
 
-void nc_putChars(x, y, len, cp) /* daveg, 10/6/89 */
-	int x,
-	y, len;
-char *cp;
+void
+nc_putChars(int x, int y, int len, char *cp) /* daveg, 10/6/89 */
 {
     if (!nc_text_in_window)
     {
@@ -433,8 +425,7 @@ char *cp;
  */
 
 static void
-refresh_area(x1, y1, x2, y2)
-    int x1, y1, x2, y2;
+refresh_area(int x1, int y1, int x2, int y2)
 {
     nc_crtword *p;
     int i, j, len;
@@ -478,7 +469,7 @@ refresh_area(x1, y1, x2, y2)
  */
 
 void
-nc_refreshScreen()
+nc_refreshScreen(void)
 {
     XEvent event;
 #if 0
@@ -524,7 +515,7 @@ nc_refreshScreen()
  */
 
 void
-CheckRefresh()
+CheckRefresh(void)
 {
     XEvent event;
 
@@ -539,8 +530,7 @@ CheckRefresh()
  */
 
 void
-nc_setWindow_(w)
-    nc_windowRec *w;
+nc_setWindow_(nc_windowRec *w)
 {
     if (!nc_text_in_window)
     {
@@ -559,8 +549,7 @@ nc_setWindow_(w)
  */
 
 void
-nc_setHighlight(newhighlight)
-    int newhighlight;
+nc_setHighlight(int newhighlight)
 {
     if (!nc_text_in_window)
     {
@@ -613,9 +602,7 @@ nc_setHighlight(newhighlight)
  */
 
 void
-nc_putStr(x, y, str)
-    int x, y;
-    char *str;
+nc_putStr(int x, int y, char *str)
 {
     if (!nc_text_in_window)
     {
@@ -663,9 +650,7 @@ nc_putStr(x, y, str)
  */
 
 void
-nc_writeStr(x, y, str_)
-    int x, y;
-    char *str_;
+nc_writeStr(int x, int y, char *str_)
 {
     int i, len;
     unsigned char *str = (unsigned char *)str_;
@@ -859,7 +844,7 @@ nc_writeStr(x, y, str_)
  */
 
 static void
-Handle_Graphics_Exposures()
+Handle_Graphics_Exposures(void)
 {
     XEvent event;
     XGraphicsExposeEvent *gx;
@@ -898,7 +883,7 @@ Handle_Graphics_Exposures()
  */
 
 void
-nc_scrollUp()
+nc_scrollUp(void)
 {
     int i;
 
@@ -936,8 +921,7 @@ nc_scrollUp()
  */
 
 void
-nc_clearXY(x, y, dx, dy)
-    int x, y, dx, dy;
+nc_clearXY(int x, int y, int dx, int dy)
 {
     int i, j;
 
@@ -974,8 +958,7 @@ nc_clearXY(x, y, dx, dy)
  */
 
 void
-nc_getXY(x, y)
-    long *x, *y;
+nc_getXY(long *x, long *y)
 {
     if (!nc_text_in_window)
     {
@@ -996,8 +979,7 @@ nc_getXY(x, y)
  */
 
 void
-nc_gotoXY(x, y)
-    int x, y;
+nc_gotoXY(int x, int y)
 {
     /*  fprintf(stderr, "nc_gotoXY(%d,%d)\n", x, y);  */
     if (!nc_text_in_window)
@@ -1019,8 +1001,7 @@ nc_gotoXY(x, y)
  */
 
 static void
-fix_string(str, buf)
-    unsigned char *str, *buf;
+fix_string(unsigned char *str, unsigned char *buf)
 {
     unsigned char *cp1, *cp2;
 
@@ -1149,8 +1130,7 @@ nc_fprintf(FILE *outfile, char *fmt, ...)
  */
 
 void
-nc_puts(s)
-    char *s;
+nc_puts(char *s)
 {
     char str2[1024];
 
@@ -1175,9 +1155,7 @@ nc_puts(s)
  */
 
 void
-nc_fputs(s, outfile)
-    char *s;
-    FILE *outfile;
+nc_fputs(char *s, FILE *outfile)
 {
     char printbuffer[2000];
     char *p;
@@ -1201,9 +1179,6 @@ nc_fputs(s, outfile)
 }
 
 
-extern void nc_putc();
-
-
 /*
  *---------------------------------------------------------------------
  * nc_putchar --
@@ -1211,8 +1186,7 @@ extern void nc_putc();
  */
 
 void
-nc_putchar(c)
-    uchar c;
+nc_putchar(uchar c)
 {
     char buffer[2];
 
@@ -1241,9 +1215,7 @@ nc_putchar(c)
  */
 
 void
-nc_putc(c, outfile)
-    uchar c;
-    FILE *outfile;
+nc_putc(uchar c, FILE *outfile)
 {
     uchar buffer[2];
 
@@ -1260,7 +1232,7 @@ nc_putc(c, outfile)
  */
 
 void
-nc_togglecursor()
+nc_togglecursor(void)
 {
     if (!nc_initialized)
 	return;
@@ -1288,7 +1260,7 @@ nc_togglecursor()
  */
 
 void
-nc_cursor_on()
+nc_cursor_on(void)
 {
     if (!cursor_flag)
 	nc_togglecursor();
@@ -1301,7 +1273,7 @@ nc_cursor_on()
  */
 
 void
-nc_cursor_off()
+nc_cursor_off(void)
 {
     if (cursor_flag)
 	nc_togglecursor();
@@ -1314,8 +1286,7 @@ nc_cursor_off()
  */
 
 char *
-nc_gets(buf)
-    char *buf;
+nc_gets(char *buf)
 {
     static char *cursor = "\374";
     static char *space = " ";
@@ -1418,10 +1389,7 @@ nc_gets(buf)
  */
 
 char *
-nc_fgets(s, n, stream)
-    char *s;
-    int n;
-    FILE *stream;
+nc_fgets(char *s, int n, FILE *stream)
 {
     if (nc_text_in_window && (stream == stdin))
 	return (nc_gets(s));
@@ -1439,7 +1407,7 @@ nc_fgets(s, n, stream)
  */
 
 short
-nc_gType()
+nc_gType(void)
 {
     return nc_g300;
 }
@@ -1451,7 +1419,7 @@ nc_gType()
  */
 
 boolean
-nc_alphashared()
+nc_alphashared(void)
 {
     return false;
 }

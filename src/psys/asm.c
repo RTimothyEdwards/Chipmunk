@@ -11,9 +11,7 @@
  */
 
 void
-asm_newbytes(p, n)
-    void **p;
-    long n;
+asm_newbytes(void **p, long n)
 {
     *p = malloc(n);
 }

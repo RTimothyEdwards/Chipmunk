@@ -51,8 +51,7 @@ static short attrinstof, attrinstname;
  */
 
 void
-hier_init(act)
-    log_action *act;
+hier_init(log_action *act)
 {
     lact = act;
     attrkind = NULL;
@@ -66,9 +65,7 @@ hier_init(act)
  */
 
 boolean
-commandlabel(lp, cmd, args)
-    log_lrec *lp;
-    char *cmd, *args;
+commandlabel(log_lrec *lp, char *cmd, char *args)
 {
     boolean Result;
     long i, j;
@@ -127,9 +124,7 @@ commandlabel(lp, cmd, args)
  */
 
 log_brec *
-labelbox(lp, pg)
-    log_lrec *lp;
-    short pg;
+labelbox(log_lrec *lp, short pg)
 {
     log_brec *bp, *bp2;
     char STR2[256];
@@ -165,9 +160,7 @@ labelbox(lp, pg)
  */
 
 boolean
-pointinbox(bp, x, y)
-    log_brec *bp;
-    short x, y;
+pointinbox(log_brec *bp, short x, short y)
 {
     return (bp == NULL || (P_ibetween((long)bp->x1, (long)x, (long)bp->x2) &&
 			   P_ibetween((long)bp->y1, (long)y, (long)bp->y2)));
@@ -181,9 +174,7 @@ pointinbox(bp, x, y)
  */
 
 boolean
-gateinbox(bp, g)
-    log_brec *bp;
-    log_grec *g;
+gateinbox(log_brec *bp, log_grec *g)
 {
     return (bp == NULL || (P_ibetween((long)bp->x1, (long)g->x, (long)bp->x2) &&
 			   P_ibetween((long)bp->y1, (long)g->y, (long)bp->y2)));
@@ -197,9 +188,7 @@ gateinbox(bp, g)
  */
 
 boolean
-labelinbox(bp, l)
-    log_brec *bp;
-    log_lrec *l;
+labelinbox(log_brec *bp, log_lrec *l)
 {
     return (bp == NULL ||
 	    (P_ibetween((long)bp->x1, (long)l->x, (long)(bp->x2 - l->w)) &&
@@ -214,8 +203,7 @@ labelinbox(bp, l)
  */
 
 boolean
-boxinbox(bp, bp2)
-    log_brec *bp, *bp2;
+boxinbox(log_brec *bp, log_brec *bp2)
 {
     return (bp == NULL || (bp->x1 <= bp2->x1 && bp2->x2 <= bp->x2 &&
 			   bp->y1 <= bp2->y1 && bp2->y2 <= bp->y2));
@@ -229,8 +217,7 @@ boxinbox(bp, bp2)
  */
 
 boolean
-boxtouchbox(bp, bp2)
-    log_brec *bp, *bp2;
+boxtouchbox(log_brec *bp, log_brec *bp2)
 {
     return (bp != NULL && bp2 != NULL &&
 	    (P_ibetween((long)bp->x1, (long)bp2->x1, (long)bp->x2) ||
@@ -247,8 +234,7 @@ boxtouchbox(bp, bp2)
  */
 
 boolean
-isinstgate(g)
-    log_grec *g;
+isinstgate(log_grec *g)
 {
     if (g->kind == attrkind)
 	return (attrinstof != 0 && *g->attr[attrinstof - 1].c != '\0');
@@ -266,8 +252,7 @@ isinstgate(g)
  */
 
 boolean
-isgenericinstgate(g)
-    log_grec *g;
+isgenericinstgate(log_grec *g)
 {
     short num;
     if (isinstgate(g))
@@ -287,9 +272,7 @@ isgenericinstgate(g)
  */
 
 char *
-gateinstof(Result, g)
-    char *Result;
-    log_grec *g;
+gateinstof(char *Result, log_grec *g)
 {
     log_gattrrec *gattr;
 
@@ -313,9 +296,7 @@ gateinstof(Result, g)
  */
 
 char *
-gateinstname(Result, g)
-    char *Result;
-    log_grec *g;
+gateinstname(char *Result, log_grec *g)
 {
     if (g->kind != attrkind)
     {
@@ -338,8 +319,7 @@ gateinstname(Result, g)
 
 /* Find a list of all definitions on the page, sorted according to dependencies */
 na_strlist *
-defndirectory(pg)
-    short pg;
+defndirectory(short pg)
 {
     char buf[256], buf2[256];
     na_strlist *dir, *l1, *l2, **lprev;
@@ -438,14 +418,9 @@ defndirectory(pg)
  */
 
 void
-examinetemplate(g, pp, ppsize, isgeneric, pnum, lastnorth, lasteast, lastsouth,
-		lastwest)
-    log_grec *g;
-    log_nrec **pp;
-    long ppsize;
-    boolean isgeneric;
-    short **pnum;
-    long *lastnorth, *lasteast, *lastsouth, *lastwest;
+examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
+		short **pnum, long *lastnorth, long *lasteast, long *lastsouth,
+		long *lastwest)
 {
     long i, j;
     short xx1, xx2;
@@ -592,8 +567,7 @@ typedef struct ginstinfo
  */
 
 void
-Log_7_ginst(act)
-    log_action *act;
+Log_7_ginst(log_action *act)
 {
     ginstinfo *ii;
     char newname[256];

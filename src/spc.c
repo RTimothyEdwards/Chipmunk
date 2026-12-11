@@ -139,7 +139,7 @@ char pre_file[256] = "", post_file[256] = ""; /* for #include-esque stuff */
 
 extern double AnaVdd;
 
-char *my_strdup();
+char *my_strdup(char *s);
 #undef strdup
 #define strdup my_strdup
 
@@ -203,9 +203,7 @@ static char nodeprefix[11];
  */
 
 static na_strlist *
-strlist_find_r(l1, wrd_)
-    na_strlist *l1;
-    char *wrd_;
+strlist_find_r(na_strlist *l1, char *wrd_)
 {
     char wrd[256];
 
@@ -223,9 +221,7 @@ strlist_find_r(l1, wrd_)
  */
 
 static boolean
-tryreset(f, fn)
-    FILE **f;
-    char *fn;
+tryreset(FILE **f, char *fn)
 {
     na_strlist *l1;
     char buf[256];
@@ -282,9 +278,7 @@ struct LOC_Log_logspc_proc
  */
 
 static void
-message(s_, LINK)
-    char *s_;
-    struct LOC_Log_logspc_proc *LINK;
+message(char *s_, struct LOC_Log_logspc_proc *LINK)
 {
     char s[256];
     char STR1[256];
@@ -302,9 +296,7 @@ message(s_, LINK)
  */
 
 static void
-emessage(s_, LINK)
-    char *s_;
-    struct LOC_Log_logspc_proc *LINK;
+emessage(char *s_, struct LOC_Log_logspc_proc *LINK)
 {
     char s[256];
     char STR1[256];
@@ -323,9 +315,7 @@ emessage(s_, LINK)
  */
 
 static void
-vmessage(s_, LINK)
-    char *s_;
-    struct LOC_Log_logspc_proc *LINK;
+vmessage(char *s_, struct LOC_Log_logspc_proc *LINK)
 {
     char s[256];
     char STR1[256];
@@ -343,9 +333,7 @@ vmessage(s_, LINK)
  */
 
 static void
-addlabel(s_, LINK)
-    char *s_;
-    struct LOC_Log_logspc_proc *LINK;
+addlabel(char *s_, struct LOC_Log_logspc_proc *LINK)
 {
     char s[256];
     log_lrec *l1;
@@ -362,9 +350,7 @@ addlabel(s_, LINK)
  */
 
 static void
-getword(buf, w, LINK)
-    char *buf, *w;
-    struct LOC_Log_logspc_proc *LINK;
+getword(char *buf, char *w, struct LOC_Log_logspc_proc *LINK)
 {
     (*LINK->act->hook.getword)(buf, w); /*converts to upper case*/
 }
@@ -377,9 +363,7 @@ getword(buf, w, LINK)
  */
 
 static void
-spice_strword(s, word, filePtr)
-    register char *s, *word;
-    FILE *filePtr;
+spice_strword(register char *s, register char *word, FILE *filePtr)
 {
     register char *s1 = s;
     register char *s2 = s;
@@ -423,10 +407,7 @@ spice_strword(s, word, filePtr)
  */
 
 static void
-getint(buf, i, def, LINK)
-    char *buf;
-    long *i, def;
-    struct LOC_Log_logspc_proc *LINK;
+getint(char *buf, long *i, long def, struct LOC_Log_logspc_proc *LINK)
 {
     (*LINK->act->hook.getint)(buf, i, def);
 }
@@ -439,10 +420,7 @@ getint(buf, i, def, LINK)
  */
 
 static void
-readstrlist(buf, l1, LINK)
-    char *buf;
-    na_strlist **l1;
-    struct LOC_Log_logspc_proc *LINK;
+readstrlist(char *buf, na_strlist **l1, struct LOC_Log_logspc_proc *LINK)
 {
     na_strlist *l2;
     char arg[256];
@@ -463,10 +441,7 @@ readstrlist(buf, l1, LINK)
  */
 
 static void
-readstrlista(buf, l1, LINK)
-    char *buf;
-    na_strlist **l1;
-    struct LOC_Log_logspc_proc *LINK;
+readstrlista(char *buf, na_strlist **l1, struct LOC_Log_logspc_proc *LINK)
 {
     na_strlist *l2;
     char arg[256];
@@ -490,11 +465,8 @@ readstrlista(buf, l1, LINK)
  */
 
 static void
-readstrlistr(buf, l1, named, LINK)
-    char *buf;
-    na_strlist **l1;
-    boolean named;
-    struct LOC_Log_logspc_proc *LINK;
+readstrlistr(char *buf, na_strlist **l1, boolean named,
+	     struct LOC_Log_logspc_proc *LINK)
 {
     na_strlist *l2;
     char arg[256], rex[256];
@@ -523,10 +495,8 @@ readstrlistr(buf, l1, named, LINK)
  */
 
 static void
-addcell(c1, name, cname, fname, LINK)
-    cellrec **c1;
-    char *name, *cname, *fname;
-    struct LOC_Log_logspc_proc *LINK;
+addcell(cellrec **c1, char *name, char *cname, char *fname,
+	struct LOC_Log_logspc_proc *LINK)
 {
     *c1 = (cellrec *)Malloc(sizeof(cellrec));
     strcpy((*c1)->name, name);
@@ -548,10 +518,8 @@ addcell(c1, name, cname, fname, LINK)
  */
 
 static void
-docommand(buf1_, buf_, complain, LINK)
-    char *buf1_, *buf_;
-    boolean complain;
-    struct LOC_Log_logspc_proc *LINK;
+docommand(char *buf1_, char *buf_, boolean complain,
+	  struct LOC_Log_logspc_proc *LINK)
 {
     char buf1[256], buf[256], buf2[256], buf3[256];
     cellrec *c1;
@@ -782,9 +750,7 @@ docommand(buf1_, buf_, complain, LINK)
  */
 
 static void
-namenode(n, LINK)
-    log_nrec *n;
-    struct LOC_Log_logspc_proc *LINK;
+namenode(log_nrec *n, struct LOC_Log_logspc_proc *LINK)
 {
     char buf[256], buf2[256];
     na_strlist *l1;
@@ -837,9 +803,7 @@ namenode(n, LINK)
  */
 
 static boolean
-trynamegate(g, LINK)
-    log_grec *g;
-    struct LOC_Log_logspc_proc *LINK;
+trynamegate(log_grec *g, struct LOC_Log_logspc_proc *LINK)
 {
     char name[256];
 
@@ -866,9 +830,7 @@ trynamegate(g, LINK)
  */
 
 static void
-namecellgates(c, LINK)
-    cellrec *c;
-    struct LOC_Log_logspc_proc *LINK;
+namecellgates(cellrec *c, struct LOC_Log_logspc_proc *LINK)
 {
     log_grec *g;
     log_nrec **portlist;
@@ -912,9 +874,7 @@ namecellgates(c, LINK)
  */
 
 static void
-nameprimgates(p, LINK)
-    primrec *p;
-    struct LOC_Log_logspc_proc *LINK;
+nameprimgates(primrec *p, struct LOC_Log_logspc_proc *LINK)
 {
     char buf[256];
     log_grec *g;
@@ -956,10 +916,7 @@ nameprimgates(p, LINK)
  */
 
 static void
-prolog(args_, bp, LINK)
-    char *args_;
-    log_brec *bp;
-    struct LOC_Log_logspc_proc *LINK;
+prolog(char *args_, log_brec *bp, struct LOC_Log_logspc_proc *LINK)
 {
     char args[256];
     log_lrec *lb1;
@@ -1186,8 +1143,7 @@ prolog(args_, bp, LINK)
  */
 
 static void
-epilog(LINK)
-    struct LOC_Log_logspc_proc *LINK;
+epilog(struct LOC_Log_logspc_proc *LINK)
 {
     cellrec *c;
     transrec *t;
@@ -1260,9 +1216,7 @@ epilog(LINK)
  */
 
 static void
-addbogusname(newcmd, newthing, LINK)
-    char *newcmd, *newthing;
-    struct LOC_Log_logspc_proc *LINK;
+addbogusname(char *newcmd, char *newthing, struct LOC_Log_logspc_proc *LINK)
 {
     log_lrec *l1;
     char cmd[256], args[256];
@@ -1287,9 +1241,7 @@ addbogusname(newcmd, newthing, LINK)
  */
 
 static na_strlist *
-mydefndirectory(pg, LINK)
-    short pg;
-    struct LOC_Log_logspc_proc *LINK;
+mydefndirectory(short pg, struct LOC_Log_logspc_proc *LINK)
 {
     na_strlist *l1;
 
@@ -1331,9 +1283,7 @@ struct LOC_readcells
  */
 
 static void
-readcellfile(fn, LINK)
-    char *fn;
-    struct LOC_readcells *LINK;
+readcellfile(char *fn, struct LOC_readcells *LINK)
 {
     na_strlist *l1;
     boolean done, copying, prewarp;
@@ -1430,8 +1380,7 @@ readcellfile(fn, LINK)
  */
 
 static void
-readcells(LINK)
-    struct LOC_dologspc *LINK;
+readcells(struct LOC_dologspc *LINK)
 {
     struct LOC_readcells V;
     log_grec *g;
@@ -1596,9 +1545,7 @@ struct LOC_writefile
  */
 
 static void
-writeword(w, LINK)
-    char *w;
-    struct LOC_writefile *LINK;
+writeword(char *w, struct LOC_writefile *LINK)
 {
     if (LINK->linelen + strlen(w) > 77)
     {
@@ -1621,8 +1568,7 @@ writeword(w, LINK)
  */
 
 static void
-writefile(LINK)
-    struct LOC_dologspc *LINK;
+writefile(struct LOC_dologspc *LINK)
 {
     struct LOC_writefile V;
     log_grec *g;
@@ -2319,8 +2265,7 @@ writefile(LINK)
  */
 
 static void
-showports(LINK)
-    struct LOC_dologspc *LINK;
+showports(struct LOC_dologspc *LINK)
 {
     char buf[256];
     na_strlist *l1;
@@ -2345,9 +2290,7 @@ showports(LINK)
  */
 
 static void
-dologspc(args_, LINK)
-    char *args_;
-    struct LOC_Log_logspc_proc *LINK;
+dologspc(char *args_, struct LOC_Log_logspc_proc *LINK)
 {
     struct LOC_dologspc V;
     char args[256];
@@ -2585,8 +2528,7 @@ dologspc(args_, LINK)
  */
 
 static void
-probecommand(LINK)
-    struct LOC_Log_logspc_proc *LINK;
+probecommand(struct LOC_Log_logspc_proc *LINK)
 {
     na_strlist *defndir, *l1, *curdef;
     boolean exitflag, boxed;
@@ -2759,9 +2701,7 @@ probecommand(LINK)
  */
 
 static void
-identifycommand(args_, LINK)
-    char *args_;
-    struct LOC_Log_logspc_proc *LINK;
+identifycommand(char *args_, struct LOC_Log_logspc_proc *LINK)
 {
     char args[256];
     na_strlist *defndir, *arglist, *argl;
@@ -2844,8 +2784,7 @@ identifycommand(args_, LINK)
  */
 
 void
-Log_logspc_proc(act_)
-    log_action *act_;
+Log_logspc_proc(log_action *act_)
 {
     struct LOC_Log_logspc_proc V;
     long esc, ior;

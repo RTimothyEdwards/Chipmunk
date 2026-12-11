@@ -25,7 +25,7 @@ static P_citinforec citinfo;
  */
 
 void
-_local_p2c_init()
+_local_p2c_init(void)
 {
     P_citinfo = &citinfo;
     {

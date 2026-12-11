@@ -47,9 +47,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
  */
 
 char *
-AnaProbeVoltStr(AnaResult, Val)
-    char *AnaResult;
-    double Val;
+AnaProbeVoltStr(char *AnaResult, double Val)
 {
     char Outstr[256];
 
@@ -68,9 +66,7 @@ AnaProbeVoltStr(AnaResult, Val)
  */
 
 char *
-AnaProbeAmpStr(AnaResult, Val)
-    char *AnaResult;
-    double Val;
+AnaProbeAmpStr(char *AnaResult, double Val)
 {
     char Outstr[256];
 
@@ -89,8 +85,7 @@ AnaProbeAmpStr(AnaResult, Val)
  */
 
 long
-AnaGlowVal(Intensity)
-    long Intensity;
+AnaGlowVal(long Intensity)
 {
     if (Intensity > AnaLevelmap.Level_c)
     {
@@ -126,7 +121,7 @@ AnaGlowVal(Intensity)
  */
 
 void
-AnaTimeReset()
+AnaTimeReset(void)
 {
     /*Should be called whenever: 1)Resetting simulation.
                               2)Initializing analog.
@@ -161,8 +156,7 @@ AnaTimeReset()
  */
 
 void
-AnaDummyGate(act)
-    Analog_32_action *act;
+AnaDummyGate(Analog_32_action *act)
 {
     switch (act->action)
     {
@@ -192,8 +186,7 @@ AnaDummyGate(act)
  */
 
 void
-AnaDummyInit(dummykindptr)
-    log_krec *dummykindptr;
+AnaDummyInit(log_krec *dummykindptr)
 {
     AnaCell_rec *NewCell;
     long Index, FORLIM;
@@ -227,8 +220,7 @@ AnaDummyInit(dummykindptr)
  */
 
 void
-AnaAnalog_ChangeReset(Erase)
-    boolean Erase;
+AnaAnalog_ChangeReset(boolean Erase)
 {
     /********************************************************************************/
     log_grec *Count;
@@ -288,9 +280,7 @@ AnaAnalog_ChangeReset(Erase)
  */
 
 void
-AnaScoreboard(Newmessage_, purpose)
-    char *Newmessage_;
-    long purpose;
+AnaScoreboard(char *Newmessage_, long purpose)
 {
     /*******************************************************************************/
     char Newmessage[256];
@@ -336,10 +326,7 @@ AnaScoreboard(Newmessage_, purpose)
  */
 
 void
-AnaGetcommand(Keyword, Arg, Found)
-    char *Keyword;
-    char *Arg;
-    boolean *Found;
+AnaGetcommand(char *Keyword, char *Arg, boolean *Found)
 {
     /*Key to search under*/
     /*command if found*/
@@ -375,9 +362,7 @@ AnaGetcommand(Keyword, Arg, Found)
  */
 
 void
-AnaAddcommand(Keyword, Arg)
-    char *Keyword;
-    char *Arg;
+AnaAddcommand(char *Keyword, char *Arg)
 {
     /*Key to search under*/
     /*command if found*/
@@ -399,7 +384,7 @@ AnaAddcommand(Keyword, Arg)
  */
 
 void
-AnaPopcommand()
+AnaPopcommand(void)
 {
     AnaCommand_rec *Temp;
 
@@ -420,9 +405,7 @@ AnaPopcommand()
  */
 
 void
-AnaGetvar(Varname, Value)
-    char *Varname;
-    double *Value;
+AnaGetvar(char *Varname, double *Value)
 {
     long Temp;
     char Name[256];
@@ -492,8 +475,7 @@ $end$*/
  */
 
 double
-AnaTanch(V)
-    double V;
+AnaTanch(double V)
 {
     double Temp;
 
@@ -524,8 +506,7 @@ AnaTanch(V)
  */
 
 double
-AnaExpo(V)
-    double V;
+AnaExpo(double V)
 {
     if (V < -700)
 	return 0.0;
@@ -540,8 +521,7 @@ AnaExpo(V)
  */
 
 double
-AnaSqrt(V)
-    double V;
+AnaSqrt(double V)
 {
     if (V < 0)
 	return 0.0;
@@ -561,9 +541,7 @@ AnaSqrt(V)
  */
 
 boolean
-AnaVrange(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+AnaVrange(log_grec *Inst, long Attrnum)
 {
     boolean AnaResult;
 
@@ -585,10 +563,7 @@ AnaVrange(Inst, Attrnum)
  */
 
 boolean
-AnaCrange(Inst, Attrnum, OkZero)
-    log_grec *Inst;
-    long Attrnum;
-    boolean OkZero;
+AnaCrange(log_grec *Inst, long Attrnum, boolean OkZero)
 {
     boolean AnaResult;
 
@@ -617,9 +592,7 @@ AnaCrange(Inst, Attrnum, OkZero)
  */
 
 boolean
-AnaDisplayrange(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+AnaDisplayrange(log_grec *Inst, long Attrnum)
 {
     boolean AnaResult;
 
@@ -638,8 +611,7 @@ AnaDisplayrange(Inst, Attrnum)
  */
 
 boolean
-AnaGate_On_Display(Inst)
-    log_grec *Inst;
+AnaGate_On_Display(log_grec *Inst)
 {
     boolean AnaResult;
     log_grec *GCount;
@@ -677,8 +649,7 @@ AnaGate_On_Display(Inst)
  */
 
 void
-AnaCapInit(inst)
-    log_grec *inst;
+AnaCapInit(log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Index, Numpins;
@@ -705,8 +676,7 @@ AnaCapInit(inst)
  */
 
 void
-AnaCapCopy(inst)
-    log_grec *inst;
+AnaCapCopy(log_grec *inst)
 {
     Anainstlist *A_Gate, *A_Oldgate;
     long Index, Numpins;
@@ -734,8 +704,7 @@ AnaCapCopy(inst)
  */
 
 void
-AnaCapDispose(inst)
-    log_grec *inst;
+AnaCapDispose(log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Numpins;
@@ -753,8 +722,7 @@ AnaCapDispose(inst)
  */
 
 void
-AnaCapReset(inst)
-    log_grec *inst;
+AnaCapReset(log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Index, Numpins;
@@ -777,8 +745,7 @@ AnaCapReset(inst)
  */
 
 void
-AnaCappass1(inst)
-    log_grec *inst;
+AnaCappass1(log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Index, Numpins;
@@ -807,8 +774,7 @@ AnaCappass1(inst)
  */
 
 void
-AnaCappass2(inst)
-    log_grec *inst;
+AnaCappass2(log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Index, Numpins;
@@ -847,8 +813,7 @@ AnaCappass2(inst)
  */
 
 void
-AnaCapUpdate(inst)
-    log_grec *inst;
+AnaCapUpdate(log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Index, Numpins;
@@ -871,8 +836,7 @@ AnaCapUpdate(inst)
  */
 
 void
-AnaCapex(inst)
-    log_grec *inst;
+AnaCapex(log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Index, Numpins;
@@ -911,8 +875,7 @@ AnaCapex(inst)
  */
 
 void
-AnaCapIin(act)
-    Analog_32_action *act;
+AnaCapIin(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Extnodeptr;
@@ -932,10 +895,7 @@ AnaCapIin(act)
  */
 
 void
-AnaCapattrload(base, inst, first)
-    long base;
-    log_grec *inst;
-    boolean first;
+AnaCapattrload(long base, log_grec *inst, boolean first)
 {
     Anainstlist *A_Gate;
     long Index, Address, Numpins;
@@ -977,9 +937,7 @@ AnaCapattrload(base, inst, first)
  */
 
 void
-AnaCapattrwrite(base, inst)
-    long base;
-    log_grec *inst;
+AnaCapattrwrite(long base, log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Index, Numpins;
@@ -1004,9 +962,7 @@ AnaCapattrwrite(base, inst)
  */
 
 void
-AnaCapattrread(base, inst)
-    long base;
-    log_grec *inst;
+AnaCapattrread(long base, log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Index, Numpins;
@@ -1034,10 +990,7 @@ AnaCapattrread(base, inst)
  */
 
 static void
-NodevalSet(Setnode, Value, ResetVal)
-    log_nrec *Setnode;
-    double Value;
-    boolean ResetVal;
+NodevalSet(log_nrec *Setnode, double Value, boolean ResetVal)
 {
     AnaCell_rec *A_Kind;
     Anainstlist *A_Gate;
@@ -1097,10 +1050,7 @@ NodevalSet(Setnode, Value, ResetVal)
  */
 
 void
-AnaCapattrinsert(base, attrnum, inst, Ok)
-    long base, attrnum;
-    log_grec *inst;
-    boolean *Ok;
+AnaCapattrinsert(long base, long attrnum, log_grec *inst, boolean *Ok)
 {
     Anainstlist *A_Gate;
     long Nodenum, Param;
@@ -1180,8 +1130,7 @@ AnaCapattrinsert(base, attrnum, inst, Ok)
  */
 
 static void
-Dataout(data)
-    char *data;
+Dataout(char *data)
 {
     if (AnaLogglobals->traceflag)
 	fputs(data, *AnaLogglobals->tracefile);
@@ -1195,7 +1144,7 @@ Dataout(data)
  */
 
 static void
-Linefeed()
+Linefeed(void)
 {
     if (AnaLogglobals->traceflag)
 	putc('\n', *AnaLogglobals->tracefile);
@@ -1209,7 +1158,7 @@ Linefeed()
  */
 
 static void
-Openfiles()
+Openfiles(void)
 {
     if (!AnaLogglobals->traceopen)
 	(*AnaLogglobals->hook.trace)("anaLOG opening tracefile");
@@ -1223,7 +1172,7 @@ Openfiles()
  */
 
 void
-AnaMatdump()
+AnaMatdump(void)
 {
     long Row, Col, Dump;
     char Newdata[256];
@@ -1297,8 +1246,7 @@ AnaMatdump()
  */
 
 static void
-PrintResult(Rownum)
-    long Rownum;
+PrintResult(long Rownum)
 {
     log_nrec *Ext_Count;
     AnaExt_rec *A_Node;
@@ -1377,7 +1325,7 @@ PrintResult(Rownum)
  */
 
 void
-AnaDiffdump()
+AnaDiffdump(void)
 {
     long Row, Col, Dump;
     char Newdata[256];
@@ -1470,7 +1418,7 @@ int stepcount = 0;
  */
 
 boolean
-AnaQuit()
+AnaQuit(void)
 {
     boolean AnaResult;
 
@@ -1498,7 +1446,7 @@ AnaQuit()
  */
 
 void
-AnaTimeinit()
+AnaTimeinit(void)
 {
     AnaLogglobals->acttool->nexttstep = 0.0;
     AnaStoptime = timers_sysclock() + AnaLogglobals->fastspeed;
@@ -1514,7 +1462,7 @@ AnaTimeinit()
  */
 
 void
-AnaParamUpdate()
+AnaParamUpdate(void)
 {
     AnaPhysical.Ut = (AnaPhysical.k * AnaPhysical.T) / AnaPhysical.q;
 

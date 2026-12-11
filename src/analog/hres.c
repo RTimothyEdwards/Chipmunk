@@ -122,9 +122,7 @@ typedef enum
  */
 
 static void
-Limitfill(Inst, Limitflag, Erase)
-    log_grec *Inst;
-    boolean Limitflag, Erase;
+Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
 {
     short LLx, LLy, URx, URy;
 
@@ -157,8 +155,7 @@ Limitfill(Inst, Limitflag, Erase)
  */
 
 static void
-GetCnf_Hres(NewIC)
-    ICHres *NewIC;
+GetCnf_Hres(ICHres *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -318,8 +315,7 @@ GetCnf_Hres(NewIC)
  */
 
 static void
-INITLIB_Hres(act)
-    Analog_32_action *act;
+INITLIB_Hres(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICHres *NewIC;
@@ -383,9 +379,7 @@ INITLIB_Hres(act)
  */
 
 static boolean
-Hrescheck(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+Hrescheck(log_grec *Inst, long Attrnum)
 {
     boolean Result;
     HresConst *HresVar;
@@ -508,8 +502,7 @@ Hrescheck(Inst, Attrnum)
  */
 
 static void
-Attr_Hres(act)
-    Analog_32_action *act;
+Attr_Hres(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -535,8 +528,7 @@ Attr_Hres(act)
  */
 
 static void
-Newgate_Hres(act)
-    Analog_32_action *act;
+Newgate_Hres(Analog_32_action *act)
 {
     HresConst *HresVar;
     Anainstlist *A_Gate;
@@ -620,8 +612,7 @@ Newgate_Hres(act)
  */
 
 static void
-Copygate_Hres(act)
-    Analog_32_action *act;
+Copygate_Hres(Analog_32_action *act)
 {
     HresConst *HresVar, *Old_Hresvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -643,8 +634,7 @@ Copygate_Hres(act)
  */
 
 static void
-Dispose_Hres(act)
-    Analog_32_action *act;
+Dispose_Hres(Analog_32_action *act)
 {
     HresConst *HresVar;
     Anainstlist *A_Gate;
@@ -663,8 +653,7 @@ Dispose_Hres(act)
  */
 
 static void
-Readgate_Hres(act)
-    Analog_32_action *act;
+Readgate_Hres(Analog_32_action *act)
 {
     HresConst *HresVar;
     Anainstlist *A_Gate;
@@ -751,8 +740,7 @@ Readgate_Hres(act)
  */
 
 static void
-Reset_Hres(act)
-    Analog_32_action *act;
+Reset_Hres(Analog_32_action *act)
 {
     HresConst *HresVar;
     Anainstlist *A_Gate;
@@ -774,8 +762,7 @@ Reset_Hres(act)
  */
 
 static void
-PreUpdate_Hres(act)
-    Analog_32_action *act;
+PreUpdate_Hres(Analog_32_action *act)
 {
     HresConst *HresVar;
     Anainstlist *A_Gate;
@@ -812,8 +799,7 @@ PreUpdate_Hres(act)
  */
 
 static void
-Update_Hres(act)
-    Analog_32_action *act;
+Update_Hres(Analog_32_action *act)
 {
     HresConst *HresVar;
     Anainstlist *A_Gate;
@@ -833,8 +819,7 @@ Update_Hres(act)
  */
 
 static void
-Display_Hres(act)
-    Analog_32_action *act;
+Display_Hres(Analog_32_action *act)
 {
     HresConst *HresVar;
     Anainstlist *A_Gate;
@@ -858,8 +843,7 @@ Display_Hres(act)
  */
 
 static void
-Refresh_Hres(act)
-    Analog_32_action *act;
+Refresh_Hres(Analog_32_action *act)
 {
     HresConst *HresVar;
     Anainstlist *A_Gate;
@@ -877,8 +861,7 @@ Refresh_Hres(act)
  */
 
 static void
-Erase_Hres(act)
-    Analog_32_action *act;
+Erase_Hres(Analog_32_action *act)
 {
     HresConst *HresVar;
     Anainstlist *A_Gate;
@@ -898,8 +881,7 @@ Erase_Hres(act)
  */
 
 static void
-Ex_Hres(act)
-    Analog_32_action *act;
+Ex_Hres(Analog_32_action *act)
 {
     double MinIin, dIindVin, dIindVout, dIindVlow, dIindVhigh, MinIout,
 	    dIoutdVin, dIoutdVout, dIoutdVlow, dIoutdVhigh, MinIlow, dIlowdVin,
@@ -1256,8 +1238,7 @@ Ex_Hres(act)
  */
 
 static void
-Iin_Hres(act)
-    Analog_32_action *act;
+Iin_Hres(Analog_32_action *act)
 {
     AnaExt_rec *PinInPtr;
     double VPinIn, VMemIn;
@@ -1457,8 +1438,7 @@ Iin_Hres(act)
  */
 
 static void
-Probe_Hres(act)
-    Analog_32_action *act;
+Probe_Hres(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *NodeInPtr, *NodeOutPtr, *NodeHighPtr, *NodeLowPtr;
@@ -1541,8 +1521,7 @@ Probe_Hres(act)
  */
 
 void
-Log_hres_initlib_32(act)
-    Analog_32_action *act;
+Log_hres_initlib_32(Analog_32_action *act)
 {
     /*Main Procedure*/
 

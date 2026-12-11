@@ -153,9 +153,7 @@ static boolean clip_there;
  */
 
 double
-mam_mean(x, len)
-    double **x;
-    long len;
+mam_mean(double **x, long len)
 {
     double result;
     long i;
@@ -175,9 +173,7 @@ mam_mean(x, len)
  */
 
 double
-mam_stddev(x, len)
-    double **x;
-    long len;
+mam_stddev(double **x, long len)
 {
     double result, sumxsquared, sumsquaredx;
     long i;
@@ -205,8 +201,7 @@ mam_stddev(x, len)
  */
 
 double
-mam_normal(mean, stddev, x)
-    double mean, stddev, x;
+mam_normal(double mean, double stddev, double x)
 {
     /* return the probability density of value x, with a distribution
      of mean and stddev */
@@ -226,8 +221,7 @@ mam_normal(mean, stddev, x)
  */
 
 double
-mam_log(x)
-    double x;
+mam_log(double x)
 {
     double Result;
 
@@ -248,8 +242,7 @@ mam_log(x)
 
 /* Convert from fraction of paper height to window units */
 static long
-fraction(frac)
-    double frac;
+fraction(double frac)
 {
     return ((long)((PLOTLIMIT[1].titlemax - PLOTLIMIT[1].titlemin) * frac));
 }
@@ -267,9 +260,7 @@ fraction(frac)
 
 /*Vector memory management*/
 void
-mam_new(vec, size)
-    double **vec;
-    long size;
+mam_new(double **vec, long size)
 {
     *vec = (double *)Malloc(size * sizeof(double));
 }
@@ -282,9 +273,7 @@ mam_new(vec, size)
  */
 
 void
-mam_dispose(vec, size)
-    double **vec;
-    long size;
+mam_dispose(double **vec, long size)
 {
     Free(*vec);
 }
@@ -297,8 +286,7 @@ mam_dispose(vec, size)
  */
 
 void
-mam_gridaxis(axis)
-    long axis;
+mam_gridaxis(long axis)
 {
     /*DAVE 11/10/87*/
     grid[axis - 1] = true;
@@ -312,7 +300,7 @@ mam_gridaxis(axis)
  */
 
 void
-mam_grid()
+mam_grid(void)
 {
     long i;
 
@@ -328,8 +316,7 @@ mam_grid()
  */
 
 void
-mam_mirroraxis(axis)
-    long axis;
+mam_mirroraxis(long axis)
 {
     mirrored[axis - 1] = true;
 }
@@ -342,7 +329,7 @@ mam_mirroraxis(axis)
  */
 
 void
-mam_tex()
+mam_tex(void)
 {
     texmode = true;
 }
@@ -356,8 +343,7 @@ mam_tex()
 
 /*Specify Integer Labels*/
 void
-mam_intlabel(axis)
-    long axis;
+mam_intlabel(long axis)
 {
     DATALIMIT[axis - 1].integerlabel = true;
 }
@@ -370,8 +356,7 @@ mam_intlabel(axis)
  */
 
 void
-mam_englabel(axis)
-    long axis;
+mam_englabel(long axis)
 {
     DATALIMIT[axis - 1].engineering = true;
 }
@@ -384,8 +369,7 @@ mam_englabel(axis)
  */
 
 void
-mam_fltlabel(axis)
-    long axis;
+mam_fltlabel(long axis)
 {
     DATALIMIT[axis - 1].floating = true;
 }
@@ -398,8 +382,7 @@ mam_fltlabel(axis)
  */
 
 void
-mam_fixlabel(axis)
-    long axis;
+mam_fixlabel(long axis)
 {
     DATALIMIT[axis - 1].fixed = true;
 }
@@ -413,9 +396,7 @@ mam_fixlabel(axis)
 
 /*Let the user define the scaling parameters and set flag*/
 void
-mam_range(axis, min, max)
-    long axis;
-    double min, max;
+mam_range(long axis, double min, double max)
 {
     DATALIMIT[axis - 1].datamin = min;
     DATALIMIT[axis - 1].datamax = max;
@@ -431,9 +412,7 @@ mam_range(axis, min, max)
  */
 
 void
-mam_fullrange(axis, min, max, interval)
-    long axis;
-    double min, max, interval;
+mam_fullrange(long axis, double min, double max, double interval)
 {
     DATALIMIT[axis - 1].datamin = min;
     DATALIMIT[axis - 1].datamax = max;
@@ -451,9 +430,7 @@ mam_fullrange(axis, min, max, interval)
  */
 
 void
-mam_getrange(axis, min, max, interval)
-    long axis;
-    double *min, *max, *interval;
+mam_getrange(long axis, double *min, double *max, double *interval)
 {
     *min = DATALIMIT[axis - 1].datamin;
     if (DATALIMIT[axis - 1].dplotype == pt_log) /*from MATH module*/
@@ -472,7 +449,7 @@ mam_getrange(axis, min, max, interval)
  */
 
 void
-mam_quality()
+mam_quality(void)
 {
     plot_quality();
 }
@@ -485,8 +462,7 @@ mam_quality()
  */
 
 void
-mam_axissize(frac)
-    double frac;
+mam_axissize(double frac)
 {
     axischar.height_frac = frac;
 }
@@ -499,8 +475,7 @@ mam_axissize(frac)
  */
 
 void
-mam_axisfont(num)
-    long num;
+mam_axisfont(long num)
 {
     axischar.font = num;
 }
@@ -513,8 +488,7 @@ mam_axisfont(num)
  */
 
 void
-mam_axiscolor(col)
-    long col;
+mam_axiscolor(long col)
 {
     axischar.color = col;
 }
@@ -527,8 +501,7 @@ mam_axiscolor(col)
  */
 
 void
-mam_labelsize(frac)
-    double frac;
+mam_labelsize(double frac)
 {
     labelchar.height_frac = frac;
 }
@@ -541,8 +514,7 @@ mam_labelsize(frac)
  */
 
 void
-mam_labelfont(num)
-    long num;
+mam_labelfont(long num)
 {
     labelchar.font = num;
 }
@@ -555,8 +527,7 @@ mam_labelfont(num)
  */
 
 void
-mam_labelcolor(col)
-    long col;
+mam_labelcolor(long col)
 {
     labelchar.color = col;
 }
@@ -569,8 +540,7 @@ mam_labelcolor(col)
  */
 
 void
-mam_titlesize(frac)
-    double frac;
+mam_titlesize(double frac)
 {
     titlechar.height_frac = frac;
 }
@@ -583,8 +553,7 @@ mam_titlesize(frac)
  */
 
 void
-mam_titlefont(num)
-    long num;
+mam_titlefont(long num)
 {
     titlechar.font = num;
 }
@@ -597,8 +566,7 @@ mam_titlefont(num)
  */
 
 void
-mam_titlecolor(col)
-    long col;
+mam_titlecolor(long col)
 {
     titlechar.color = col;
 }
@@ -611,8 +579,7 @@ mam_titlecolor(col)
  */
 
 void
-mam_symbolsize(frac)
-    double frac;
+mam_symbolsize(double frac)
 {
     symbolchar.height_frac = frac;
 }
@@ -625,8 +592,7 @@ mam_symbolsize(frac)
  */
 
 void
-mam_symbolfont(num)
-    long num;
+mam_symbolfont(long num)
 {
     symbolchar.font = num;
 }
@@ -639,8 +605,7 @@ mam_symbolfont(num)
  */
 
 void
-mam_symbolcolor(col)
-    long col;
+mam_symbolcolor(long col)
 {
     symbolchar.color = col;
 }
@@ -653,8 +618,7 @@ mam_symbolcolor(col)
  */
 
 void
-mam_symboloffset(xfrac, yfrac)
-    double xfrac, yfrac;
+mam_symboloffset(double xfrac, double yfrac)
 {
     symbolxoff = xfrac;
     symbolyoff = yfrac;
@@ -668,8 +632,7 @@ mam_symboloffset(xfrac, yfrac)
  */
 
 void
-mam_setfontfile(fn)
-    char *fn;
+mam_setfontfile(char *fn)
 {
     plot_fontfile(fn);
 }
@@ -682,8 +645,7 @@ mam_setfontfile(fn)
  */
 
 void
-mam_ticksize(frac)
-    double frac;
+mam_ticksize(double frac)
 {
     ticksize = frac;
 }
@@ -696,8 +658,7 @@ mam_ticksize(frac)
  */
 
 void
-mam_tickcolor(col)
-    long col;
+mam_tickcolor(long col)
 {
     tickcolor = col;
 }
@@ -710,8 +671,7 @@ mam_tickcolor(col)
  */
 
 void
-mam_bordercolor(col)
-    long col;
+mam_bordercolor(long col)
 {
     bordercolor = col;
 }
@@ -724,8 +684,7 @@ mam_bordercolor(col)
  */
 
 void
-mam_datacolor(col)
-    long col;
+mam_datacolor(long col)
 {
     datacolor = col;
 }
@@ -738,8 +697,7 @@ mam_datacolor(col)
  */
 
 void
-mam_datastyle(style)
-    long style;
+mam_datastyle(long style)
 {
     datastyle = style;
 }
@@ -752,8 +710,7 @@ mam_datastyle(style)
  */
 
 void
-mam_charsize(frac)
-    double frac;
+mam_charsize(double frac)
 {
     mam_axissize(frac);
     mam_labelsize(frac);
@@ -768,8 +725,7 @@ mam_charsize(frac)
  */
 
 void
-mam_font(num)
-    long num;
+mam_font(long num)
 {
     mam_axisfont(num);
     mam_labelfont(num);
@@ -785,8 +741,7 @@ mam_font(num)
  */
 
 void
-mam_color(col)
-    long col;
+mam_color(long col)
 {
     mam_axiscolor(col);
     mam_labelcolor(col);
@@ -805,10 +760,7 @@ mam_color(col)
  */
 
 static void
-initcharlimits(rec, size, font, color)
-    char_limits *rec;
-    double size;
-    long font, color;
+initcharlimits(char_limits *rec, double size, long font, long color)
 {
     rec->height_frac = size;
     rec->font = font;
@@ -823,8 +775,7 @@ initcharlimits(rec, size, font, color)
  */
 
 static void
-computecharlimits(rec)
-    char_limits *rec;
+computecharlimits(char_limits *rec)
 {
     rec->height = fraction(rec->height_frac);
     plot_selfont(rec->font);
@@ -842,8 +793,7 @@ computecharlimits(rec)
  */
 
 static void
-setupcharlimits(rec)
-    char_limits *rec;
+setupcharlimits(char_limits *rec)
 {
     computecharlimits(rec);
     plot_charorient(0.0, false);
@@ -862,7 +812,7 @@ setupcharlimits(rec)
  */
 
 void
-mam_setup_generic()
+mam_setup_generic(void)
 {
     long i;
 
@@ -897,7 +847,7 @@ mam_setup_generic()
  */
 
 void
-mam_init_generic()
+mam_init_generic(void)
 {
     long i;
     _REC_axis_limits *lim;
@@ -952,7 +902,7 @@ $end$*/
 
 /**************************************************/
 void
-mam_init_plotter()
+mam_init_plotter(void)
 {
     mam_setup_generic();
     plot_init_fast();
@@ -967,8 +917,7 @@ mam_init_plotter()
  */
 
 void
-mam_init_file(fname)
-    char *fname;
+mam_init_file(char *fname)
 {
     mam_setup_generic();
     plot_initfile_fast(fname);
@@ -983,8 +932,7 @@ mam_init_file(fname)
  */
 
 void
-mam_init_ps(fname)
-    char *fname;
+mam_init_ps(char *fname)
 {
     mam_setup_generic();
     plot_initps_fast(fname);
@@ -999,7 +947,7 @@ mam_init_ps(fname)
  */
 
 void
-mam_init_screen()
+mam_init_screen(void)
 {
     mam_setup_generic();
     plot_initscreen_fast();
@@ -1014,7 +962,7 @@ mam_init_screen()
  */
 
 void
-mam_close()
+mam_close(void)
 {
     mam_close_generic();
     plot_view();
@@ -1030,8 +978,8 @@ mam_close()
 
 /************************************************************/
 static void
-transform(from_origin, from_corner, to_origin, to_corner, scale, offset)
-    double from_origin, from_corner, to_origin, to_corner, *scale, *offset;
+transform(double from_origin, double from_corner, double to_origin,
+	  double to_corner, double *scale, double *offset)
 {
     *scale = (to_corner - to_origin) / (from_corner - from_origin);
     *offset = (to_corner * from_origin - to_origin * from_corner) /
@@ -1051,11 +999,8 @@ transform(from_origin, from_corner, to_origin, to_corner, scale, offset)
  */
 
 static void
-maxmin(x, xlen, max, min, amax, amin, sorted)
-    double *x;
-    long xlen;
-    double *max, *min, *amax, *amin;
-    boolean *sorted;
+maxmin(double *x, long xlen, double *max, double *min, double *amax,
+       double *amin, boolean *sorted)
 {
     long i;
 
@@ -1096,8 +1041,7 @@ maxmin(x, xlen, max, min, amax, amin, sorted)
  */
 
 static long
-mag(x)
-    double x;
+mag(double x)
 {
     /*returns the power needed to normalize x*/
     double logval;
@@ -1122,9 +1066,7 @@ mag(x)
  */
 
 static double
-expon(x, power)
-    double x;
-    long power;
+expon(double x, long power)
 {
     /*return x times ten to the power power*/
     long i;
@@ -1156,9 +1098,7 @@ expon(x, power)
  */
 
 static double
-normal(x, power)
-    double x;
-    long power;
+normal(double x, long power)
 {
     /*yow!  normal(x,i) = expon(x,-i)*/
     long i;
@@ -1184,9 +1124,7 @@ normal(x, power)
 
 /*Scaling routines go here*/
 static void
-scale_data(x, y, ytype, len)
-    double **x, **y;
-    long ytype, len;
+scale_data(double **x, double **y, long ytype, long len)
 {
     double localmax, localmin, localamax, localamin;
     boolean sorted;
@@ -1229,10 +1167,7 @@ scale_data(x, y, ytype, len)
  */
 
 void
-mam_scale_generic(axis, x, len)
-    long axis;
-    double **x;
-    long len;
+mam_scale_generic(long axis, double **x, long len)
 {
     double localmax, localmin, localamax, localamin;
     boolean sorted;
@@ -1260,9 +1195,7 @@ mam_scale_generic(axis, x, len)
  */
 
 void
-mam_scale(x, y, len)
-    double **x, **y;
-    long len;
+mam_scale(double **x, double **y, long len)
 {
     scale_data(x, y, 2L, len);
 }
@@ -1275,10 +1208,7 @@ mam_scale(x, y, len)
  */
 
 void
-mam_scalenormal(x, y, len, normalx)
-    double **x, **y;
-    long len;
-    double **normalx;
+mam_scalenormal(double **x, double **y, long len, double **normalx)
 {
     scale_data(x, y, 2L, len);
 }
@@ -1293,9 +1223,7 @@ mam_scalenormal(x, y, len, normalx)
  */
 
 void
-mam_rscale(x, y, len)
-    double **x, **y;
-    long len;
+mam_rscale(double **x, double **y, long len)
 {
     /*scale data for right axis*/
     num_axes = 3;
@@ -1312,8 +1240,7 @@ mam_rscale(x, y, len)
  */
 
 static double
-rtran(x, xscale, xoffset)
-    double x, xscale, xoffset;
+rtran(double x, double xscale, double xoffset)
 {
     return (xscale * x + xoffset);
 }
@@ -1326,8 +1253,7 @@ rtran(x, xscale, xoffset)
  */
 
 static double
-rtranx(x)
-    double x;
+rtranx(double x)
 {
     return (rtran(x, DATALIMIT[0].scale, DATALIMIT[0].offset));
 }
@@ -1340,9 +1266,7 @@ rtranx(x)
  */
 
 static double
-rtrany(y, yaxis)
-    double y;
-    long yaxis;
+rtrany(double y, long yaxis)
 {
     return (rtran(y, DATALIMIT[yaxis - 1].scale, DATALIMIT[yaxis - 1].offset));
 }
@@ -1355,8 +1279,7 @@ rtrany(y, yaxis)
  */
 
 static long
-tranx(x)
-    double x;
+tranx(double x)
 {
     return ((long)rtranx(x));
 }
@@ -1369,9 +1292,7 @@ tranx(x)
  */
 
 static long
-trany(y, yaxis)
-    double y;
-    long yaxis;
+trany(double y, long yaxis)
 {
     return ((long)rtrany(y, yaxis));
 }
@@ -1386,10 +1307,7 @@ trany(y, yaxis)
  */
 
 void
-mam_transform(x, y, yaxis, tx, ty)
-    double x, y;
-    long yaxis;
-    double *tx, *ty;
+mam_transform(double x, double y, long yaxis, double *tx, double *ty)
 {
     if (DATALIMIT[0].dplotype == pt_log)
 	x = mam_log(x);
@@ -1407,10 +1325,7 @@ mam_transform(x, y, yaxis, tx, ty)
  */
 
 void
-mam_rtransform(dx, dy, yaxis, tdx, tdy)
-    double dx, dy;
-    long yaxis;
-    double *tdx, *tdy;
+mam_rtransform(double dx, double dy, long yaxis, double *tdx, double *tdy)
 {
     *tdx = dx * DATALIMIT[0].scale;
     *tdy = dy * DATALIMIT[yaxis - 1].scale;
@@ -1424,10 +1339,7 @@ mam_rtransform(dx, dy, yaxis, tdx, tdy)
  */
 
 void
-mam_untransform(tx, ty, yaxis, x, y)
-    double tx, ty;
-    long yaxis;
-    double *x, *y;
+mam_untransform(double tx, double ty, long yaxis, double *x, double *y)
 {
     *x = (tx - DATALIMIT[0].offset) / DATALIMIT[0].scale;
     *y = (ty - DATALIMIT[yaxis - 1].offset) / DATALIMIT[yaxis - 1].scale;
@@ -1445,10 +1357,7 @@ mam_untransform(tx, ty, yaxis, x, y)
  */
 
 void
-mam_runtransform(tdx, tdy, yaxis, dx, dy)
-    double tdx, tdy;
-    long yaxis;
-    double *dx, *dy;
+mam_runtransform(double tdx, double tdy, long yaxis, double *dx, double *dy)
 {
     *dx = tdx / DATALIMIT[0].scale;
     *dy = tdy / DATALIMIT[yaxis - 1].scale;
@@ -1464,8 +1373,7 @@ mam_runtransform(tdx, tdy, yaxis, dx, dy)
  */
 
 static void
-movabs(x, y)
-    long x, y;
+movabs(long x, long y)
 {
     plot_move(x, y);
 }
@@ -1478,8 +1386,7 @@ movabs(x, y)
  */
 
 static void
-drawabs(x, y)
-    long x, y;
+drawabs(long x, long y)
 {
     plot_draw(x, y);
 }
@@ -1492,8 +1399,7 @@ drawabs(x, y)
  */
 
 static void
-rmovabs(x, y)
-    double x, y;
+rmovabs(double x, double y)
 {
     plot_move((long)x, (long)y);
 }
@@ -1506,8 +1412,7 @@ rmovabs(x, y)
  */
 
 static void
-rdrawabs(x, y)
-    double x, y;
+rdrawabs(double x, double y)
 {
     plot_draw((long)x, (long)y);
 }
@@ -1521,9 +1426,7 @@ rdrawabs(x, y)
 
 /*Clipper from Dave G.'s CS274 project*/
 static void
-clippoint(x, y, pendn)
-    double x, y;
-    boolean pendn;
+clippoint(double x, double y, boolean pendn)
 {
     clip_bcarray bc;  /* Boundary conditions */
     long oc;          /* Out code */
@@ -1617,9 +1520,7 @@ clippoint(x, y, pendn)
  */
 
 void
-move_(xto, yto, yaxis)
-    double xto, yto;
-    long yaxis;
+move_(double xto, double yto, long yaxis)
 {
     clippoint(rtranx(xto), rtrany(yto, yaxis), false);
 }
@@ -1632,9 +1533,7 @@ move_(xto, yto, yaxis)
  */
 
 void
-draw(xto, yto, yaxis)
-    double xto, yto;
-    long yaxis;
+draw(double xto, double yto, long yaxis)
 {
     clippoint(rtranx(xto), rtrany(yto, yaxis), true);
 }
@@ -1647,9 +1546,7 @@ draw(xto, yto, yaxis)
  */
 
 void
-mam_move(xto, yto, yaxis)
-    double xto, yto;
-    long yaxis;
+mam_move(double xto, double yto, long yaxis)
 {
     move_(xto, yto, yaxis);
 }
@@ -1662,9 +1559,7 @@ mam_move(xto, yto, yaxis)
  */
 
 void
-mam_draw(xto, yto, yaxis)
-    double xto, yto;
-    long yaxis;
+mam_draw(double xto, double yto, long yaxis)
 {
     draw(xto, yto, yaxis);
 }
@@ -1677,8 +1572,7 @@ mam_draw(xto, yto, yaxis)
  */
 
 void
-mam_lower_title(s)
-    char *s;
+mam_lower_title(char *s)
 {
     long xmid;
 
@@ -1695,8 +1589,7 @@ mam_lower_title(s)
  */
 
 void
-mam_title(s)
-    char *s;
+mam_title(char *s)
 {
     long xmid;
 
@@ -1722,8 +1615,7 @@ const monlist months = {
  */
 
 static char *
-get_date_string(Result)
-    char *Result;
+get_date_string(char *Result)
 {
     long pos;
     char ampm[4];
@@ -1764,8 +1656,7 @@ get_date_string(Result)
  */
 
 static char *
-pwd(Result)
-    char *Result;
+pwd(char *Result)
 {
     getcwd(Result, 255);
     return Result;
@@ -1779,7 +1670,7 @@ pwd(Result)
  */
 
 void
-mam_date()
+mam_date(void)
 {
     char STR1[256], STR3[256];
     char STR4[256];
@@ -1801,9 +1692,7 @@ mam_date()
  */
 
 void
-mam_plotstring(s, x, y)
-    char *s;
-    double x, y;
+mam_plotstring(char *s, double x, double y)
 {
     /* plot a string, centered at x,y, where x and y are in the range (0,1) */
     long xmid, ymid;
@@ -1829,8 +1718,7 @@ static char *plottype_NAMES[] = { "PT_LOG", "PT_LINEAR" };
 
 /**************************************************/
 static void
-define_axis(axis_type)
-    long axis_type;
+define_axis(long axis_type)
 {
     char plot_range;
     double diff, rdiv;
@@ -1969,9 +1857,8 @@ define_axis(axis_type)
  */
 
 static void
-tick(tickpos, axis_type, tickstart, tickstart2, ticklength)
-    double tickpos;
-    long axis_type, tickstart, tickstart2, ticklength;
+tick(double tickpos, long axis_type, long tickstart, long tickstart2,
+     long ticklength)
 {
     long ty, tx;
     _REC_device_limits *dev;
@@ -2035,9 +1922,7 @@ tick(tickpos, axis_type, tickstart, tickstart2, ticklength)
  */
 
 static void
-subtick(labelpos, axis_type, labelstart, labelstart2)
-    double labelpos;
-    long axis_type, labelstart, labelstart2;
+subtick(double labelpos, long axis_type, long labelstart, long labelstart2)
 {
     long i, j;
     double lpos2;
@@ -2071,8 +1956,7 @@ subtick(labelpos, axis_type, labelstart, labelstart2)
  */
 
 static char *
-superscript(Result, base, sup)
-    char *Result, *base, *sup;
+superscript(char *Result, char *base, char *sup)
 {
     if (texmode)
     {
@@ -2102,12 +1986,8 @@ superscript(Result, base, sup)
  */
 
 static void
-plotter_label(label_pos, axis_type, labelstart, label_string, ndigs, plotype)
-    double label_pos;
-    long axis_type, labelstart;
-    char *label_string;
-    long ndigs;
-    plottype plotype;
+plotter_label(double label_pos, long axis_type, long labelstart,
+	      char *label_string, long ndigs, plottype plotype)
 {
     char STR1[256];
 
@@ -2184,8 +2064,7 @@ plotter_label(label_pos, axis_type, labelstart, label_string, ndigs, plotype)
 
 /************************************************************/
 static long
-needdigits(axis)
-    long axis;
+needdigits(long axis)
 {
     long ndigs;
     _REC_axis_limits *lim;
@@ -2206,9 +2085,7 @@ needdigits(axis)
 
 /************************************************************/
 static void
-label_axis(plotype, axis_type, labelstart, labelstart2)
-    plottype plotype;
-    long axis_type, labelstart, labelstart2;
+label_axis(plottype plotype, long axis_type, long labelstart, long labelstart2)
 {
     char labelstr[256];
     long ndigs, len, ilabel;
@@ -2260,7 +2137,7 @@ label_axis(plotype, axis_type, labelstart, labelstart2)
  */
 
 static void
-set_axis()
+set_axis(void)
 {
     long ndigs, i, j, FORLIM;
     _REC_axis_limits *lim;
@@ -2324,9 +2201,7 @@ set_axis()
  */
 
 static char *
-findstr(Result, i)
-    char *Result;
-    long i;
+findstr(char *Result, long i)
 {
     switch (i)
     {
@@ -2376,7 +2251,7 @@ findstr(Result, i)
  */
 
 void
-mam_drawaxes()
+mam_drawaxes(void)
 {
     long xmid, ymid, len;
     char out[256];
@@ -2525,7 +2400,7 @@ mam_drawaxes()
  */
 
 void
-mam_drawborder()
+mam_drawborder(void)
 {
     if (drewborder)
 	return;
@@ -2552,7 +2427,7 @@ mam_drawborder()
  */
 
 void
-mam_close_generic()
+mam_close_generic(void)
 {
     mam_drawaxes();
     mam_drawborder();
@@ -2566,8 +2441,7 @@ mam_close_generic()
  */
 
 static plottype
-readplottype(name)
-    char *name;
+readplottype(char *name)
 {
     char STR1[256];
 
@@ -2586,8 +2460,8 @@ readplottype(name)
 
 /**************************************************/
 void
-mam_axis(xtitle, xunits, xplottype, ytitle, yunits, yplottype)
-    char *xtitle, *xunits, *xplottype, *ytitle, *yunits, *yplottype;
+mam_axis(char *xtitle, char *xunits, char *xplottype, char *ytitle,
+	 char *yunits, char *yplottype)
 {
     num_axes = 2;
     strcpy(DATALIMIT[0].title, xtitle);
@@ -2610,10 +2484,10 @@ mam_axis(xtitle, xunits, xplottype, ytitle, yunits, yplottype)
  */
 
 /**************************************************/
-void mam_axis3(xtitle, xunits, xplottype, y1title, y1units, y1plottype, y2title,
-	       y2units, y2plottype) char *xtitle,
-	*xunits, *xplottype, *y1title, *y1units, *y1plottype, *y2title,
-	*y2units, *y2plottype;
+void
+mam_axis3(char *xtitle, char *xunits, char *xplottype, char *y1title,
+	  char *y1units, char *y1plottype, char *y2title, char *y2units,
+	  char *y2plottype)
 {
     num_axes = 3;
     strcpy(DATALIMIT[0].title, xtitle);
@@ -2638,10 +2512,7 @@ void mam_axis3(xtitle, xunits, xplottype, y1title, y1units, y1plottype, y2title,
  */
 
 void
-mam_plotnormal(x, y, len, normalx)
-    double **x, **y;
-    long len;
-    double **normalx;
+mam_plotnormal(double **x, double **y, long len, double **normalx)
 {
     long i;
     double xval, yval;
@@ -2688,9 +2559,7 @@ mam_plotnormal(x, y, len, normalx)
  */
 
 void
-mam_plot(x, y, len)
-    double **x, **y;
-    long len;
+mam_plot(double **x, double **y, long len)
 {
     long i;
     double xval, yval;
@@ -2735,9 +2604,7 @@ mam_plot(x, y, len)
 
 /*******************************************************************/
 void
-mam_plot3(x, y, len)
-    double **x, **y;
-    long len;
+mam_plot3(double **x, double **y, long len)
 {
     long i;
     double xval, yval;
@@ -2781,10 +2648,7 @@ mam_plot3(x, y, len)
  */
 
 void
-mam_splot(x, y, len, symbol)
-    double **x, **y;
-    long len;
-    char symbol;
+mam_splot(double **x, double **y, long len, char symbol)
 {
     long i, fudgex, fudgey;
     double xval, yval;
@@ -2826,10 +2690,7 @@ mam_splot(x, y, len, symbol)
  */
 
 void
-mam_splot3(x, y, len, symbol)
-    double **x, **y;
-    long len;
-    char symbol;
+mam_splot3(double **x, double **y, long len, char symbol)
 {
     long i, fudgex, fudgey;
     double xval, yval;
@@ -2873,9 +2734,7 @@ mam_splot3(x, y, len, symbol)
  */
 
 void
-mam_drawlabel(x, y, lbl)
-    double x, y;
-    char *lbl;
+mam_drawlabel(double x, double y, char *lbl)
 {
     setupcharlimits(&axischar);
     plot_string(tranx(x), trany(y, 2L), lbl);

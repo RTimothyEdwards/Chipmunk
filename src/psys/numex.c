@@ -98,11 +98,7 @@ static const opersymtab opers = {
  */
 
 static boolean
-readreal(s, i, r, desc)
-    char *s;
-    long *i;
-    double *r;
-    ne_desc *desc;
+readreal(char *s, long *i, double *r, ne_desc *desc)
 {
     boolean Result;
     long j;
@@ -213,10 +209,7 @@ readreal(s, i, r, desc)
  */
 
 boolean
-ne_readreal(s_, r, desc)
-    char *s_;
-    double *r;
-    ne_desc *desc;
+ne_readreal(char *s_, double *r, ne_desc *desc)
 {
     char s[256];
     long i;
@@ -238,10 +231,7 @@ ne_readreal(s_, r, desc)
  */
 
 static char *
-realunit(Result, r, u)
-    char *Result;
-    double r;
-    char *u;
+realunit(char *Result, double r, char *u)
 {
     char s[256];
     char STR2[256];
@@ -308,10 +298,7 @@ realunit(Result, r, u)
  */
 
 static void
-dummysymproc(name, desc, symptr)
-    char *name;
-    ne_desc *desc;
-    na_strlist **symptr;
+dummysymproc(char *name, ne_desc *desc, na_strlist **symptr)
 {
     *symptr = strlist_find(desc->symtab, name);
 }
@@ -324,8 +311,7 @@ dummysymproc(name, desc, symptr)
  */
 
 void
-ne_init(desc)
-    ne_desc *desc;
+ne_init(ne_desc *desc)
 {
     strcpy(builtins[0].name, "ROUND");
     builtins[0].kind = 'A';
@@ -387,10 +373,7 @@ ne_init(desc)
  */
 
 static void
-newnexrec(nex, nargs, op)
-    ne_nexrec **nex;
-    long nargs;
-    ne_opkind op;
+newnexrec(ne_nexrec **nex, long nargs, ne_opkind op)
 {
     /* p2c: Note: No SpecialSizeOf form known for NE_NEXREC.1 */
     /* p2c: Note: Suspicious mixture of sizes in NA_NEW */
@@ -407,8 +390,7 @@ newnexrec(nex, nargs, op)
  */
 
 static void
-disposenexrec(nex)
-    ne_nexrec **nex;
+disposenexrec(ne_nexrec **nex)
 {
     /* p2c: Note: No SpecialSizeOf form known for NE_NEXREC.1 */
     Free(*nex);
@@ -422,8 +404,7 @@ disposenexrec(nex)
  */
 
 void
-ne_copy(nex, newnex)
-    ne_nexrec *nex, **newnex;
+ne_copy(ne_nexrec *nex, ne_nexrec **newnex)
 {
     ne_opkind op;
     long i, FORLIM;
@@ -451,8 +432,7 @@ ne_copy(nex, newnex)
  */
 
 void
-ne_dispose(nex)
-    ne_nexrec **nex;
+ne_dispose(ne_nexrec **nex)
 {
     long i, FORLIM;
 
@@ -497,8 +477,7 @@ static char *ne_opkind_NAMES[] = {
  */
 
 void
-ne_dump(nex)
-    ne_nexrec *nex;
+ne_dump(ne_nexrec *nex)
 {
     char buf[256];
     long i;
@@ -595,8 +574,7 @@ ne_dump(nex)
  */
 
 static boolean
-integerp(nex)
-    ne_nexrec *nex;
+integerp(ne_nexrec *nex)
 {
     return (nex != NULL && types[nex->op] == ne_integer);
 }
@@ -609,8 +587,7 @@ integerp(nex)
  */
 
 static boolean
-realp(nex)
-    ne_nexrec *nex;
+realp(ne_nexrec *nex)
 {
     return (nex != NULL && types[nex->op] == ne_real);
 }
@@ -623,8 +600,7 @@ realp(nex)
  */
 
 static boolean
-stringp(nex)
-    ne_nexrec *nex;
+stringp(ne_nexrec *nex)
 {
     return (nex != NULL && types[nex->op] == ne_string);
 }
@@ -637,8 +613,7 @@ stringp(nex)
  */
 
 ne_nexrec *
-ne_makeerror(err)
-    ne_errorkind err;
+ne_makeerror(ne_errorkind err)
 {
     ne_nexrec *nex;
 
@@ -677,9 +652,7 @@ struct LOC_opt
  */
 
 static boolean
-makeconstant(name, LINK)
-    char *name;
-    struct LOC_opt *LINK;
+makeconstant(char *name, struct LOC_opt *LINK)
 {
     if (LINK->LINK->mode == 1 || LINK->LINK->mode == 2)
 	return ((strlist_find(LINK->LINK->which, name) != NULL) ==
@@ -695,9 +668,7 @@ makeconstant(name, LINK)
  */
 
 static void
-error(errk, LINK)
-    ne_errorkind errk;
-    struct LOC_opt *LINK;
+error(ne_errorkind errk, struct LOC_opt *LINK)
 {
     LINK->LINK->err = errk;
     _Escape(2345);
@@ -710,9 +681,7 @@ error(errk, LINK)
  */
 
 static void
-collapsehalf(px, py, LINK)
-    ne_nexrec *px, *py;
-    struct LOC_opt *LINK;
+collapsehalf(ne_nexrec *px, ne_nexrec *py, struct LOC_opt *LINK)
 {
     /*keep px, dispose py*/
     disposenexrec(LINK->nex);
@@ -727,9 +696,7 @@ collapsehalf(px, py, LINK)
  */
 
 static void
-collapsecond(px, py, pz, LINK)
-    ne_nexrec *px, *py, *pz;
-    struct LOC_opt *LINK;
+collapsecond(ne_nexrec *px, ne_nexrec *py, ne_nexrec *pz, struct LOC_opt *LINK)
 {
     /*keep py, dispose px/pz*/
     disposenexrec(LINK->nex);
@@ -745,9 +712,7 @@ collapsecond(px, py, pz, LINK)
  */
 
 static void
-collapseint(res, LINK)
-    long res;
-    struct LOC_opt *LINK;
+collapseint(long res, struct LOC_opt *LINK)
 {
     ne_dispose(LINK->nex);
     newnexrec(LINK->nex, 0L, ne_ic);
@@ -761,9 +726,7 @@ collapseint(res, LINK)
  */
 
 static void
-collapsereal(res, LINK)
-    double res;
-    struct LOC_opt *LINK;
+collapsereal(double res, struct LOC_opt *LINK)
 {
     ne_dispose(LINK->nex);
     newnexrec(LINK->nex, 0L, ne_rc);
@@ -777,9 +740,7 @@ collapsereal(res, LINK)
  */
 
 static void
-collapsestr(res, LINK)
-    char *res;
-    struct LOC_opt *LINK;
+collapsestr(char *res, struct LOC_opt *LINK)
 {
     ne_dispose(LINK->nex);
     newnexrec(LINK->nex, 0L, ne_sc);
@@ -793,9 +754,7 @@ collapsestr(res, LINK)
  */
 
 static boolean
-istrue(nex, LINK)
-    ne_nexrec *nex;
-    struct LOC_opt *LINK;
+istrue(ne_nexrec *nex, struct LOC_opt *LINK)
 {
     boolean Result;
 
@@ -827,9 +786,7 @@ istrue(nex, LINK)
  */
 
 static boolean
-isfalse(nex, LINK)
-    ne_nexrec *nex;
-    struct LOC_opt *LINK;
+isfalse(ne_nexrec *nex, struct LOC_opt *LINK)
 {
     boolean Result;
 
@@ -865,8 +822,7 @@ isfalse(nex, LINK)
  */
 
 static boolean
-foldfunction(LINK)
-    struct LOC_opt *LINK;
+foldfunction(struct LOC_opt *LINK)
 {
     boolean Result;
     long i1;
@@ -896,9 +852,7 @@ foldfunction(LINK)
  */
 
 static ne_nexrec *
-opt(nex_, LINK)
-    ne_nexrec **nex_;
-    struct LOC_optimize *LINK;
+opt(ne_nexrec **nex_, struct LOC_optimize *LINK)
 {
     struct LOC_opt V;
     long i1;
@@ -1467,11 +1421,7 @@ opt(nex_, LINK)
  */
 
 static void
-optimize(nex, desc_, which_, mode_)
-    ne_nexrec **nex;
-    ne_desc *desc_;
-    na_strlist *which_;
-    long mode_;
+optimize(ne_nexrec **nex, ne_desc *desc_, na_strlist *which_, long mode_)
 {
     struct LOC_optimize V;
 
@@ -1518,10 +1468,7 @@ optimize(nex, desc_, which_, mode_)
  */
 
 void
-ne_constant(nex, desc, which_)
-    ne_nexrec **nex;
-    ne_desc *desc;
-    char *which_;
+ne_constant(ne_nexrec **nex, ne_desc *desc, char *which_)
 {
     char which[256];
     na_strlist *l1, *l2;
@@ -1549,10 +1496,7 @@ ne_constant(nex, desc, which_)
  */
 
 void
-ne_notconstant(nex, desc, which_)
-    ne_nexrec **nex;
-    ne_desc *desc;
-    char *which_;
+ne_notconstant(ne_nexrec **nex, ne_desc *desc, char *which_)
 {
     char which[256];
     na_strlist *l1, *l2;
@@ -1580,10 +1524,7 @@ ne_notconstant(nex, desc, which_)
  */
 
 void
-ne_constantlist(nex, desc, which)
-    ne_nexrec **nex;
-    ne_desc *desc;
-    na_strlist *which;
+ne_constantlist(ne_nexrec **nex, ne_desc *desc, na_strlist *which)
 {
     optimize(nex, desc, which, 1L);
 }
@@ -1596,10 +1537,7 @@ ne_constantlist(nex, desc, which)
  */
 
 void
-ne_notconstantlist(nex, desc, which)
-    ne_nexrec **nex;
-    ne_desc *desc;
-    na_strlist *which;
+ne_notconstantlist(ne_nexrec **nex, ne_desc *desc, na_strlist *which)
 {
     optimize(nex, desc, which, 2L);
 }
@@ -1612,9 +1550,7 @@ ne_notconstantlist(nex, desc, which)
  */
 
 static ne_nexrec *
-make2(op, nex, nex2)
-    ne_opkind op;
-    ne_nexrec *nex, *nex2;
+make2(ne_opkind op, ne_nexrec *nex, ne_nexrec *nex2)
 {
     ne_nexrec *n;
 
@@ -1634,9 +1570,7 @@ make2(op, nex, nex2)
  */
 
 static ne_nexrec *
-make3(op, nex, nex2, nex3)
-    ne_opkind op;
-    ne_nexrec *nex, *nex2, *nex3;
+make3(ne_opkind op, ne_nexrec *nex, ne_nexrec *nex2, ne_nexrec *nex3)
 {
     ne_nexrec *n;
 
@@ -1655,9 +1589,7 @@ make3(op, nex, nex2, nex3)
  */
 
 ne_nexrec *
-ne_typecast(nex, typ)
-    ne_nexrec *nex;
-    ne_datatype typ;
+ne_typecast(ne_nexrec *nex, ne_datatype typ)
 {
     switch (typ)
     {
@@ -1722,9 +1654,7 @@ static ne_nexrec *expr(long prec, struct LOC_ne_intcompile *LINK);
  */
 
 static void
-seterror(errk, LINK)
-    ne_errorkind errk;
-    struct LOC_ne_intcompile *LINK;
+seterror(ne_errorkind errk, struct LOC_ne_intcompile *LINK)
 {
     if ((ne_errorkind)LINK->desc->error == ne_noerror)
 	LINK->desc->error = (unsigned)errk;
@@ -1740,10 +1670,8 @@ seterror(errk, LINK)
  */
 
 static void
-error_(errk, nex1, nex2, LINK)
-    ne_errorkind errk;
-    ne_nexrec **nex1, *nex2;
-    struct LOC_ne_intcompile *LINK;
+error_(ne_errorkind errk, ne_nexrec **nex1, ne_nexrec *nex2,
+       struct LOC_ne_intcompile *LINK)
 {
     ne_dispose(nex1);
     ne_dispose(&nex2);
@@ -1757,8 +1685,7 @@ error_(errk, nex1, nex2, LINK)
  */
 
 static char
-skipspc(LINK)
-    struct LOC_ne_intcompile *LINK;
+skipspc(struct LOC_ne_intcompile *LINK)
 {
     while (LINK->ex[LINK->p - 1] == ' ')
 	LINK->p++;
@@ -1778,8 +1705,7 @@ struct LOC_expr
  */
 
 static ne_nexrec *
-parexp(LINK)
-    struct LOC_expr *LINK;
+parexp(struct LOC_expr *LINK)
 {
     ne_nexrec *nex;
     char ch, ch2;
@@ -1808,8 +1734,7 @@ parexp(LINK)
  */
 
 static ne_nexrec *
-factor(LINK)
-    struct LOC_expr *LINK;
+factor(struct LOC_expr *LINK)
 {
     char ch, ch2, kind;
     char name[256];
@@ -2246,9 +2171,7 @@ factor(LINK)
  */
 
 static ne_nexrec *
-expr(prec, LINK)
-    long prec;
-    struct LOC_ne_intcompile *LINK;
+expr(long prec, struct LOC_ne_intcompile *LINK)
 {
     struct LOC_expr V;
     ne_nexrec *nex, *nex2, *nex3;
@@ -2390,11 +2313,7 @@ expr(prec, LINK)
  */
 
 void
-ne_intcompile(ex_, endp, nex, desc_)
-    char *ex_;
-    long *endp;
-    ne_nexrec **nex;
-    ne_desc *desc_;
+ne_intcompile(char *ex_, long *endp, ne_nexrec **nex, ne_desc *desc_)
 {
     struct LOC_ne_intcompile V;
     long startp;
@@ -2424,10 +2343,7 @@ ne_intcompile(ex_, endp, nex, desc_)
  */
 
 void
-ne_compile(ex_, nex, desc)
-    char *ex_;
-    ne_nexrec **nex;
-    ne_desc *desc;
+ne_compile(char *ex_, ne_nexrec **nex, ne_desc *desc)
 {
     char ex[256];
     long len, endp;
@@ -2468,7 +2384,8 @@ struct LOC_ne_uncompile
     boolean flag;
 };
 
-static void uncompile(ne_nexrec *nex, int prec, struct LOC_ne_uncompile *LINK);
+static void uncompile(ne_nexrec *nex_, short prec,
+		      struct LOC_ne_uncompile *LINK);
 
 /*
  *---------------------------------------------------------------------
@@ -2477,9 +2394,7 @@ static void uncompile(ne_nexrec *nex, int prec, struct LOC_ne_uncompile *LINK);
  */
 
 static void
-append(s, LINK)
-    char *s;
-    struct LOC_ne_uncompile *LINK;
+append(char *s, struct LOC_ne_uncompile *LINK)
 {
     long i;
 
@@ -2502,9 +2417,7 @@ append(s, LINK)
  */
 
 static void
-appendc(ch, LINK)
-    char ch;
-    struct LOC_ne_uncompile *LINK;
+appendc(char ch, struct LOC_ne_uncompile *LINK)
 {
     if (strlen(LINK->ex) < 255)
 	sprintf(LINK->ex + strlen(LINK->ex), "%c", ch);
@@ -2520,9 +2433,7 @@ appendc(ch, LINK)
  */
 
 static void
-appenderrname(nex, LINK)
-    ne_nexrec *nex;
-    struct LOC_ne_uncompile *LINK;
+appenderrname(ne_nexrec *nex, struct LOC_ne_uncompile *LINK)
 {
     char buf[256];
     long i;
@@ -2550,8 +2461,7 @@ struct LOC_uncompile
  */
 
 static void
-args(LINK)
-    struct LOC_uncompile *LINK;
+args(struct LOC_uncompile *LINK)
 {
     long i1;
     ne_nexrec *nex;
@@ -2578,9 +2488,7 @@ args(LINK)
  */
 
 static void
-func(name, LINK)
-    char *name;
-    struct LOC_uncompile *LINK;
+func(char *name, struct LOC_uncompile *LINK)
 {
     append(name, LINK->LINK);
     args(LINK);
@@ -2593,10 +2501,7 @@ func(name, LINK)
  */
 
 static void
-uncompile(nex_, prec, LINK)
-    ne_nexrec *nex_;
-    short prec;
-    struct LOC_ne_uncompile *LINK;
+uncompile(ne_nexrec *nex_, short prec, struct LOC_ne_uncompile *LINK)
 {
     struct LOC_uncompile V;
     ne_nexrec *nex2;
@@ -2863,10 +2768,7 @@ uncompile(nex_, prec, LINK)
  */
 
 void
-ne_uncompile(nex, ex_, desc_)
-    ne_nexrec *nex;
-    char *ex_;
-    ne_desc *desc_;
+ne_uncompile(ne_nexrec *nex, char *ex_, ne_desc *desc_)
 {
     struct LOC_ne_uncompile V;
 
@@ -2897,8 +2799,7 @@ ne_uncompile(nex, ex_, desc_)
  */
 
 static void
-evalargs(nex)
-    ne_nexrec *nex;
+evalargs(ne_nexrec *nex)
 {
     long i;
     char buf[256];
@@ -2946,8 +2847,7 @@ evalargs(nex)
  */
 
 boolean
-ne_condeval(nex)
-    ne_nexrec *nex;
+ne_condeval(ne_nexrec *nex)
 {
     boolean Result;
 
@@ -2970,8 +2870,7 @@ ne_condeval(nex)
  */
 
 long
-ne_ieval(nex)
-    ne_nexrec *nex;
+ne_ieval(ne_nexrec *nex)
 {
     long Result, i1;
     na_quadword *saveargarr;
@@ -3243,8 +3142,7 @@ ne_ieval(nex)
  */
 
 double
-ne_reval(nex)
-    ne_nexrec *nex;
+ne_reval(ne_nexrec *nex)
 {
     double Result, r1;
     na_quadword *saveargarr;
@@ -3431,9 +3329,7 @@ ne_reval(nex)
  */
 
 char *
-ne_seval(Result, nex)
-    char *Result;
-    ne_nexrec *nex;
+ne_seval(char *Result, ne_nexrec *nex)
 {
     char s1[256];
     na_quadword *saveargarr;
@@ -3536,8 +3432,7 @@ ne_seval(Result, nex)
  */
 
 ne_datatype
-ne_exprtype(nex)
-    ne_nexrec *nex;
+ne_exprtype(ne_nexrec *nex)
 {
     if (nex == NULL)
 	return ne_notype;
@@ -3553,8 +3448,7 @@ ne_exprtype(nex)
  */
 
 void
-ne_evaluate(nex, res)
-    ne_nexrec *nex, *res;
+ne_evaluate(ne_nexrec *nex, ne_nexrec *res)
 {
     char STR1[256];
 
@@ -3617,10 +3511,7 @@ ne_evaluate(nex, res)
  */
 
 static void
-faileval(nex, desc, esc)
-    ne_nexrec *nex;
-    ne_desc *desc;
-    long esc;
+faileval(ne_nexrec *nex, ne_desc *desc, long esc)
 {
     desc->error = (unsigned)ne_noerror;
     if (nex == NULL || (ne_opkind)nex->op != ne_error)
@@ -3654,9 +3545,7 @@ faileval(nex, desc, esc)
  */
 
 long
-ne_ievaluate(nex, desc)
-    ne_nexrec *nex;
-    ne_desc *desc;
+ne_ievaluate(ne_nexrec *nex, ne_desc *desc)
 {
     if (integerp(nex))
 	return (ne_ieval(nex));
@@ -3673,9 +3562,7 @@ ne_ievaluate(nex, desc)
  */
 
 double
-ne_revaluate(nex, desc)
-    ne_nexrec *nex;
-    ne_desc *desc;
+ne_revaluate(ne_nexrec *nex, ne_desc *desc)
 {
     if (realp(nex))
 	return (ne_reval(nex));
@@ -3692,10 +3579,7 @@ ne_revaluate(nex, desc)
  */
 
 char *
-ne_sevaluate(Result, nex, desc)
-    char *Result;
-    ne_nexrec *nex;
-    ne_desc *desc;
+ne_sevaluate(char *Result, ne_nexrec *nex, ne_desc *desc)
 {
     if (stringp(nex))
 	return (ne_seval(Result, nex));
@@ -3711,9 +3595,7 @@ ne_sevaluate(Result, nex, desc)
  */
 
 long
-ne_ievalexpr(ex, desc)
-    char *ex;
-    ne_desc *desc;
+ne_ievalexpr(char *ex, ne_desc *desc)
 {
     long Result;
     ne_nexrec *nex;
@@ -3739,9 +3621,7 @@ ne_ievalexpr(ex, desc)
  */
 
 double
-ne_revalexpr(ex, desc)
-    char *ex;
-    ne_desc *desc;
+ne_revalexpr(char *ex, ne_desc *desc)
 {
     double Result;
     ne_nexrec *nex;
@@ -3767,9 +3647,7 @@ ne_revalexpr(ex, desc)
  */
 
 char *
-ne_sevalexpr(Result, ex, desc)
-    char *Result, *ex;
-    ne_desc *desc;
+ne_sevalexpr(char *Result, char *ex, ne_desc *desc)
 {
     ne_nexrec *nex;
     long esc;
@@ -3794,9 +3672,7 @@ ne_sevalexpr(Result, ex, desc)
  */
 
 void
-ne_makeintconst(sym, i)
-    na_strlist *sym;
-    long i;
+ne_makeintconst(na_strlist *sym, long i)
 {
     sym->kind = ne_kind_intconst;
     sym->value = (na_long)i;
@@ -3810,9 +3686,7 @@ ne_makeintconst(sym, i)
  */
 
 void
-ne_makesrealconst(sym, r)
-    na_strlist *sym;
-    double r;
+ne_makesrealconst(na_strlist *sym, double r)
 {
     sym->kind = ne_kind_srealconst;
     sym->value = na_rtosr(r);
@@ -3826,9 +3700,7 @@ ne_makesrealconst(sym, r)
  */
 
 void
-ne_makerealconst(sym, r)
-    na_strlist *sym;
-    double r;
+ne_makerealconst(na_strlist *sym, double r)
 {
     double *rp;
 
@@ -3846,9 +3718,7 @@ ne_makerealconst(sym, r)
  */
 
 void
-ne_makestrconst(sym, s)
-    na_strlist *sym;
-    char *s;
+ne_makestrconst(na_strlist *sym, char *s)
 {
     sym->kind = ne_kind_strconst;
     *(char **)((char **)(&sym->value)) = (char *)strdup(s);
@@ -3862,9 +3732,7 @@ ne_makestrconst(sym, s)
  */
 
 void
-ne_makeintvar(sym, i)
-    na_strlist *sym;
-    long *i;
+ne_makeintvar(na_strlist *sym, long *i)
 {
     sym->kind = ne_kind_intptr;
     sym->value = (void *)i;
@@ -3878,9 +3746,7 @@ ne_makeintvar(sym, i)
  */
 
 void
-ne_makerealvar(sym, r)
-    na_strlist *sym;
-    double *r;
+ne_makerealvar(na_strlist *sym, double *r)
 {
     sym->kind = ne_kind_realptr;
     sym->value = (void *)r;
@@ -3894,9 +3760,7 @@ ne_makerealvar(sym, r)
  */
 
 void
-ne_makerealxvar(sym, r)
-    na_strlist *sym;
-    double *r;
+ne_makerealxvar(na_strlist *sym, double *r)
 {
     sym->kind = ne_kind_realxptr;
     sym->value = (void *)r;
@@ -3910,9 +3774,7 @@ ne_makerealxvar(sym, r)
  */
 
 void
-ne_makestrvar(sym, s)
-    na_strlist *sym;
-    char *s;
+ne_makestrvar(na_strlist *sym, char *s)
 {
     sym->kind = ne_kind_strvalue;
     sym->value = (void *)s;
@@ -3926,9 +3788,7 @@ ne_makestrvar(sym, s)
  */
 
 void
-ne_makestrptrvar(sym, sp)
-    na_strlist *sym;
-    char **sp;
+ne_makestrptrvar(na_strlist *sym, char **sp)
 {
     sym->kind = ne_kind_strptr;
     sym->value = (void *)sp;
@@ -3942,11 +3802,7 @@ ne_makestrptrvar(sym, sp)
  */
 
 static void
-setupfunc(sym, fp, nargs, args)
-    na_strlist *sym;
-    ne_functionrec **fp;
-    long nargs;
-    ne_datatype *args;
+setupfunc(na_strlist *sym, ne_functionrec **fp, long nargs, ne_datatype *args)
 {
     long i;
 
@@ -3970,11 +3826,7 @@ setupfunc(sym, fp, nargs, args)
  */
 
 void
-ne_makeintmfunc(sym, nargs, args, pr)
-    na_strlist *sym;
-    long nargs;
-    ne_datatype *args;
-    _PROCEDURE pr;
+ne_makeintmfunc(na_strlist *sym, long nargs, ne_datatype *args, _PROCEDURE pr)
 {
     ne_functionrec *fp;
 
@@ -3992,11 +3844,7 @@ ne_makeintmfunc(sym, nargs, args, pr)
  */
 
 void
-ne_makerealmfunc(sym, nargs, args, pr)
-    na_strlist *sym;
-    long nargs;
-    ne_datatype *args;
-    _PROCEDURE pr;
+ne_makerealmfunc(na_strlist *sym, long nargs, ne_datatype *args, _PROCEDURE pr)
 {
     ne_functionrec *fp;
 
@@ -4014,11 +3862,7 @@ ne_makerealmfunc(sym, nargs, args, pr)
  */
 
 void
-ne_makestrmfunc(sym, nargs, args, pr)
-    na_strlist *sym;
-    long nargs;
-    ne_datatype *args;
-    _PROCEDURE pr;
+ne_makestrmfunc(na_strlist *sym, long nargs, ne_datatype *args, _PROCEDURE pr)
 {
     ne_functionrec *fp;
 
@@ -4036,10 +3880,8 @@ ne_makestrmfunc(sym, nargs, args, pr)
  */
 
 void
-ne_makeintfunc(sym, t1, t2, t3, pr)
-    na_strlist *sym;
-    ne_datatype t1, t2, t3;
-    _PROCEDURE pr;
+ne_makeintfunc(na_strlist *sym, ne_datatype t1, ne_datatype t2, ne_datatype t3,
+	       _PROCEDURE pr)
 {
     ne_datatype args[3];
 
@@ -4060,10 +3902,8 @@ ne_makeintfunc(sym, t1, t2, t3, pr)
  */
 
 void
-ne_makerealfunc(sym, t1, t2, t3, pr)
-    na_strlist *sym;
-    ne_datatype t1, t2, t3;
-    _PROCEDURE pr;
+ne_makerealfunc(na_strlist *sym, ne_datatype t1, ne_datatype t2, ne_datatype t3,
+		_PROCEDURE pr)
 {
     ne_datatype args[3];
 
@@ -4084,10 +3924,8 @@ ne_makerealfunc(sym, t1, t2, t3, pr)
  */
 
 void
-ne_makestrfunc(sym, t1, t2, t3, pr)
-    na_strlist *sym;
-    ne_datatype t1, t2, t3;
-    _PROCEDURE pr;
+ne_makestrfunc(na_strlist *sym, ne_datatype t1, ne_datatype t2, ne_datatype t3,
+	       _PROCEDURE pr)
 {
     ne_datatype args[3];
 
@@ -4108,11 +3946,7 @@ ne_makestrfunc(sym, t1, t2, t3, pr)
  */
 
 void
-ne_makeintsfunc(sym, nargs, args, nex)
-    na_strlist *sym;
-    long nargs;
-    ne_datatype *args;
-    ne_nexrec **nex;
+ne_makeintsfunc(na_strlist *sym, long nargs, ne_datatype *args, ne_nexrec **nex)
 {
     ne_functionrec *fp;
 
@@ -4130,11 +3964,8 @@ ne_makeintsfunc(sym, nargs, args, nex)
  */
 
 void
-ne_makerealsfunc(sym, nargs, args, nex)
-    na_strlist *sym;
-    long nargs;
-    ne_datatype *args;
-    ne_nexrec **nex;
+ne_makerealsfunc(na_strlist *sym, long nargs, ne_datatype *args,
+		 ne_nexrec **nex)
 {
     ne_functionrec *fp;
 
@@ -4152,11 +3983,7 @@ ne_makerealsfunc(sym, nargs, args, nex)
  */
 
 void
-ne_makestrsfunc(sym, nargs, args, nex)
-    na_strlist *sym;
-    long nargs;
-    ne_datatype *args;
-    ne_nexrec **nex;
+ne_makestrsfunc(na_strlist *sym, long nargs, ne_datatype *args, ne_nexrec **nex)
 {
     ne_functionrec *fp;
 
@@ -4174,9 +4001,7 @@ ne_makestrsfunc(sym, nargs, args, nex)
  */
 
 void
-ne_makeintarg(sym, i)
-    na_strlist *sym;
-    long i;
+ne_makeintarg(na_strlist *sym, long i)
 {
     sym->kind = ne_kind_intarg;
     sym->value = (na_long)i;
@@ -4190,9 +4015,7 @@ ne_makeintarg(sym, i)
  */
 
 void
-ne_makerealarg(sym, i)
-    na_strlist *sym;
-    long i;
+ne_makerealarg(na_strlist *sym, long i)
 {
     sym->kind = ne_kind_realarg;
     sym->value = (na_long)i;
@@ -4206,9 +4029,7 @@ ne_makerealarg(sym, i)
  */
 
 void
-ne_makestrarg(sym, i)
-    na_strlist *sym;
-    long i;
+ne_makestrarg(na_strlist *sym, long i)
 {
     sym->kind = ne_kind_strarg;
     sym->value = (na_long)i;
@@ -4222,9 +4043,7 @@ ne_makestrarg(sym, i)
  */
 
 void
-ne_setminargs(sym, minargs)
-    na_strlist *sym;
-    long minargs;
+ne_setminargs(na_strlist *sym, long minargs)
 {
     ne_functionrec *fp;
 
@@ -4240,9 +4059,7 @@ ne_setminargs(sym, minargs)
  */
 
 void
-ne_setmaxargs(sym, maxargs)
-    na_strlist *sym;
-    long maxargs;
+ne_setmaxargs(na_strlist *sym, long maxargs)
 {
     ne_functionrec *fp;
 
@@ -4258,8 +4075,7 @@ ne_setmaxargs(sym, maxargs)
  */
 
 void
-ne_makestaticfunc(sym)
-    na_strlist *sym;
+ne_makestaticfunc(na_strlist *sym)
 {
     ne_functionrec *fp;
 
@@ -4275,8 +4091,7 @@ ne_makestaticfunc(sym)
  */
 
 void
-ne_disposesym(sym)
-    na_strlist *sym;
+ne_disposesym(na_strlist *sym)
 {
     double *rp;
     ne_functionrec *fp;
@@ -4308,8 +4123,7 @@ ne_disposesym(sym)
  */
 
 void
-ne_disposesymtab(symtab)
-    na_strlist **symtab;
+ne_disposesymtab(na_strlist **symtab)
 {
     na_strlist *l1;
 

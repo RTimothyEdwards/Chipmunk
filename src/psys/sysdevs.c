@@ -23,7 +23,7 @@
  */
 
 long
-sysclock()
+sysclock(void)
 {
     struct timeval time;
     struct timezone tz;
@@ -41,8 +41,7 @@ sysclock()
  */
 
 void
-sysdate(thedate)
-    daterec *thedate;
+sysdate(daterec *thedate)
 {
     struct tm *t;
     time_t temp;
@@ -62,8 +61,7 @@ sysdate(thedate)
  */
 
 void
-systime(thetime)
-    timerec *thetime;
+systime(timerec *thetime)
 {
     struct timeval time;
     struct timezone tz;
@@ -86,8 +84,7 @@ systime(thetime)
  */
 
 void
-SETRUNLIGHT(c)
-    char c;
+SETRUNLIGHT(char c)
 {
 }
 
@@ -98,6 +95,6 @@ SETRUNLIGHT(c)
  */
 
 void
-BEEP()
+BEEP(void)
 {
 }

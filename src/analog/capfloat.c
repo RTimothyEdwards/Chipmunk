@@ -58,8 +58,7 @@ typedef struct ICCapfloat
  */
 
 static void
-Ex_Capfloat(act)
-    Analog_32_action *act;
+Ex_Capfloat(Analog_32_action *act)
 {
     double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
     AnaExt_rec *Pin1Ptr;
@@ -120,8 +119,7 @@ Ex_Capfloat(act)
  */
 
 static void
-Iin_Capfloat(act)
-    Analog_32_action *act;
+Iin_Capfloat(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -171,8 +169,7 @@ Iin_Capfloat(act)
  */
 
 static void
-GetCnf_Capfloat(NewIC)
-    ICCapfloat *NewIC;
+GetCnf_Capfloat(ICCapfloat *NewIC)
 {
     boolean Found;
     char Arg[256], Keyword[256];
@@ -208,8 +205,7 @@ GetCnf_Capfloat(NewIC)
  */
 
 static void
-initlib_Capfloat(act)
-    Analog_32_action *act;
+initlib_Capfloat(Analog_32_action *act)
 {
     AnaCell_rec *NewCell;
     ICCapfloat *NewIC;
@@ -240,9 +236,7 @@ initlib_Capfloat(act)
  */
 
 static boolean
-Capfloatcheck(Inst, Attrnum)
-    log_grec *Inst;
-    long Attrnum;
+Capfloatcheck(log_grec *Inst, long Attrnum)
 {
     boolean Result;
     CapfloatConst *CapfloatVar;
@@ -272,8 +266,7 @@ Capfloatcheck(Inst, Attrnum)
  */
 
 static void
-Attr_Capfloat(act)
-    Analog_32_action *act;
+Attr_Capfloat(Analog_32_action *act)
 {
     long Attrnum;
 
@@ -292,8 +285,7 @@ Attr_Capfloat(act)
  */
 
 static void
-Newgate_Capfloat(act)
-    Analog_32_action *act;
+Newgate_Capfloat(Analog_32_action *act)
 {
     CapfloatConst *CapfloatVar;
     Anainstlist *A_Gate;
@@ -321,8 +313,7 @@ Newgate_Capfloat(act)
  */
 
 static void
-Copygate_Capfloat(act)
-    Analog_32_action *act;
+Copygate_Capfloat(Analog_32_action *act)
 {
     CapfloatConst *CapfloatVar, *Old_Capfloatvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -345,8 +336,7 @@ Copygate_Capfloat(act)
  */
 
 static void
-Dispose_Capfloat(act)
-    Analog_32_action *act;
+Dispose_Capfloat(Analog_32_action *act)
 {
     CapfloatConst *CapfloatVar;
     Anainstlist *A_Gate;
@@ -364,8 +354,7 @@ Dispose_Capfloat(act)
  */
 
 static void
-Readgate_Capfloat(act)
-    Analog_32_action *act;
+Readgate_Capfloat(Analog_32_action *act)
 {
     CapfloatConst *CapfloatVar;
     Anainstlist *A_Gate;
@@ -385,8 +374,7 @@ Readgate_Capfloat(act)
  */
 
 static void
-Probe_Capfloat(act)
-    Analog_32_action *act;
+Probe_Capfloat(Analog_32_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr;
@@ -458,8 +446,7 @@ Probe_Capfloat(act)
  */
 
 void
-Log_capfloat_initlib_32(act)
-    Analog_32_action *act;
+Log_capfloat_initlib_32(Analog_32_action *act)
 {
     /*Main Procedure*/
 

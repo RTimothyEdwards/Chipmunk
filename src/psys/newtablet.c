@@ -15,8 +15,7 @@
  */
 
 boolean
-nt_init(device)
-    long device;
+nt_init(long device)
 {
     return (1);
 }
@@ -28,9 +27,7 @@ nt_init(device)
  */
 
 void
-nt_info(s, xl, yl, xh, yh)
-    char *s;
-    long *xl, *yl, *xh, *yh;
+nt_info(char *s, long *xl, long *yl, long *xh, long *yh)
 {
     if (!m_initialized)
 	m_init_graphics();
@@ -49,8 +46,7 @@ nt_info(s, xl, yl, xh, yh)
  */
 
 boolean
-nt_read(x, y, status)
-    long *x, *y, *status;
+nt_read(long *x, long *y, long *status)
 {
     m_tablet_info pen;
 

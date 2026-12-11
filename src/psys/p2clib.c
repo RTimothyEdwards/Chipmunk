@@ -41,7 +41,7 @@ __p2c_jmp_buf *__top_jb;
  */
 
 static int
-isbigendian()
+isbigendian(void)
 {
     short d = 0x1234;
     char *p = (char *)&d;
@@ -57,9 +57,7 @@ isbigendian()
  */
 
 void
-PASCAL_MAIN(argc, argv)
-    int argc;
-    char **argv;
+PASCAL_MAIN(int argc, char **argv)
 {
     P_argc = argc;
     P_argv = argv;
@@ -80,8 +78,7 @@ PASCAL_MAIN(argc, argv)
  */
 
 int
-my_toupper(c)
-    int c;
+my_toupper(int c)
 {
     if (islower(c))
 	return _toupper(c);
@@ -97,8 +94,7 @@ my_toupper(c)
  */
 
 int
-my_tolower(c)
-    int c;
+my_tolower(int c)
 {
     if (isupper(c))
 	return _tolower(c);
@@ -114,8 +110,7 @@ my_tolower(c)
  */
 
 long
-ipow(a, b)
-    long a, b;
+ipow(long a, long b)
 {
     long v;
 
@@ -150,9 +145,7 @@ ipow(a, b)
  */
 
 char *
-strsub(ret, s, pos, len)
-    register char *ret, *s;
-    register int pos, len;
+strsub(register char *ret, register char *s, register int pos, register int len)
 {
     register char *s2;
 
@@ -191,10 +184,7 @@ strsub(ret, s, pos, len)
  */
 
 int
-strpos2(s, pat, pos)
-    char *s;
-    register char *pat;
-    register int pos;
+strpos2(char *s, register char *pat, register int pos)
 {
     register char *cp, ch;
     register int slen;
@@ -225,8 +215,7 @@ strpos2(s, pat, pos)
  */
 
 int
-strcicmp(s1, s2)
-    register char *s1, *s2;
+strcicmp(register char *s1, register char *s2)
 {
     register unsigned char c1, c2;
 
@@ -259,8 +248,7 @@ strcicmp(s1, s2)
  */
 
 char *
-strltrim(s)
-    register char *s;
+strltrim(register char *s)
 {
     while (Isspace(*s++))
 	;
@@ -277,8 +265,7 @@ strltrim(s)
  */
 
 char *
-strrtrim(s)
-    register char *s;
+strrtrim(register char *s)
 {
     register char *s2 = s;
 
@@ -301,10 +288,7 @@ strrtrim(s)
  */
 
 char *
-strrpt(ret, s, num)
-    char *ret;
-    register char *s;
-    register int num;
+strrpt(char *ret, register char *s, register int num)
 {
     register char *s2 = ret;
     register char *s1;
@@ -329,10 +313,7 @@ strrpt(ret, s, num)
  */
 
 char *
-strpad(ret, s, padchar, num)
-    char *ret;
-    register char *s;
-    register int padchar, num;
+strpad(char *ret, register char *s, register int padchar, register int num)
 {
     register char *d = ret;
 
@@ -365,9 +346,8 @@ strpad(ret, s, padchar, num)
  */
 
 void
-strmove(len, s, spos, d, dpos)
-    register char *s, *d;
-    register int len, spos, dpos;
+strmove(register int len, register char *s, register int spos, register char *d,
+	register int dpos)
 {
     s += spos - 1;
     d += dpos - 1;
@@ -392,9 +372,7 @@ strmove(len, s, spos, d, dpos)
  */
 
 void
-strdelete(s, pos, len)
-    register char *s;
-    register int pos, len;
+strdelete(register char *s, register int pos, register int len)
 {
     register int slen;
 
@@ -423,9 +401,7 @@ strdelete(s, pos, len)
  */
 
 void
-strinsert(src, dst, pos)
-    register char *src, *dst;
-    register int pos;
+strinsert(register char *src, register char *dst, register int pos)
 {
     register int slen, dlen;
 
@@ -462,8 +438,7 @@ strinsert(src, dst, pos)
  */
 
 int
-P_peek(f)
-    FILE *f;
+P_peek(FILE *f)
 {
     int ch;
 
@@ -486,8 +461,7 @@ P_peek(f)
  */
 
 int
-P_eof(f)
-    FILE *f;
+P_eof(FILE *f)
 {
     register int ch;
 
@@ -512,8 +486,7 @@ P_eof(f)
  */
 
 int
-P_eoln(f)
-    FILE *f;
+P_eoln(FILE *f)
 {
     register int ch;
 
@@ -534,10 +507,7 @@ P_eoln(f)
  */
 
 void
-P_readpaoc(f, s, len)
-    FILE *f;
-    char *s;
-    int len;
+P_readpaoc(FILE *f, char *s, int len)
 {
     int ch;
 
@@ -564,10 +534,7 @@ P_readpaoc(f, s, len)
  */
 
 void
-P_readlnpaoc(f, s, len)
-    FILE *f;
-    char *s;
-    int len;
+P_readlnpaoc(FILE *f, char *s, int len)
 {
     int ch;
 
@@ -596,8 +563,7 @@ P_readlnpaoc(f, s, len)
  */
 
 long
-P_maxpos(f)
-    FILE *f;
+P_maxpos(FILE *f)
 {
     long savepos = ftell(f);
     long val;
@@ -620,9 +586,7 @@ P_maxpos(f)
  */
 
 char *
-P_trimname(fn, len)
-    register char *fn;
-    register int len;
+P_trimname(register char *fn, register int len)
 {
     static char fnbuf[256];
     register char *cp = fnbuf;
@@ -644,7 +608,7 @@ P_trimname(fn, len)
  */
 
 long
-memavail()
+memavail(void)
 {
     return 10000000; /* worry about this later! */
 }
@@ -656,7 +620,7 @@ memavail()
  */
 
 long
-maxavail()
+maxavail(void)
 {
     return memavail();
 }
@@ -678,8 +642,8 @@ maxavail()
  */
 
 long *
-P_setunion(d, s1, s2) /* d := s1 + s2 */
-register long *d, *s1, *s2;
+P_setunion(register long *d, register long *s1,
+	   register long *s2) /* d := s1 + s2 */
 {
     long *dbase = d++;
     register int sz1 = *s1++, sz2 = *s2++;
@@ -704,8 +668,8 @@ register long *d, *s1, *s2;
  */
 
 long *
-P_setint(d, s1, s2) /* d := s1 * s2 */
-register long *d, *s1, *s2;
+P_setint(register long *d, register long *s1,
+	 register long *s2) /* d := s1 * s2 */
 {
     long *dbase = d++;
     register int sz1 = *s1++, sz2 = *s2++;
@@ -725,8 +689,8 @@ register long *d, *s1, *s2;
  */
 
 long *
-P_setdiff(d, s1, s2) /* d := s1 - s2 */
-register long *d, *s1, *s2;
+P_setdiff(register long *d, register long *s1,
+	  register long *s2) /* d := s1 - s2 */
 {
     long *dbase = d++;
     register int sz1 = *s1++, sz2 = *s2++;
@@ -751,8 +715,8 @@ register long *d, *s1, *s2;
  */
 
 long *
-P_setxor(d, s1, s2) /* d := s1 / s2 */
-register long *d, *s1, *s2;
+P_setxor(register long *d, register long *s1,
+	 register long *s2) /* d := s1 / s2 */
 {
     long *dbase = d++;
     register int sz1 = *s1++, sz2 = *s2++;
@@ -779,9 +743,7 @@ register long *d, *s1, *s2;
  */
 
 int
-P_inset(val, s) /* val IN s */
-register unsigned val;
-register long *s;
+P_inset(register unsigned val, register long *s) /* val IN s */
 {
     register int bit;
     bit = val % SETBITS;
@@ -799,9 +761,7 @@ register long *s;
  */
 
 long *
-P_addset(s, val) /* s := s + [val] */
-register long *s;
-register unsigned val;
+P_addset(register long *s, register unsigned val) /* s := s + [val] */
 {
     register long *sbase = s;
     register int bit, size;
@@ -829,9 +789,8 @@ register unsigned val;
  */
 
 long *
-P_addsetr(s, v1, v2) /* s := s + [v1..v2] */
-register long *s;
-register unsigned v1, v2;
+P_addsetr(register long *s, register unsigned v1,
+	  register unsigned v2) /* s := s + [v1..v2] */
 {
     register long *sbase = s;
     register int b1, b2, size;
@@ -873,9 +832,7 @@ register unsigned v1, v2;
  */
 
 long *
-P_remset(s, val) /* s := s - [val] */
-register long *s;
-register unsigned val;
+P_remset(register long *s, register unsigned val) /* s := s - [val] */
 {
     register int bit;
     bit = val % SETBITS;
@@ -897,8 +854,7 @@ register unsigned val;
  */
 
 int
-P_setequal(s1, s2) /* s1 = s2 */
-register long *s1, *s2;
+P_setequal(register long *s1, register long *s2) /* s1 = s2 */
 {
     register int size = *s1++;
     if (*s2++ != size)
@@ -919,8 +875,7 @@ register long *s1, *s2;
  */
 
 int
-P_subset(s1, s2) /* s1 <= s2 */
-register long *s1, *s2;
+P_subset(register long *s1, register long *s2) /* s1 <= s2 */
 {
     register int sz1 = *s1++, sz2 = *s2++;
     if (sz1 > sz2)
@@ -941,8 +896,7 @@ register long *s1, *s2;
  */
 
 long *
-P_setcpy(d, s) /* d := s */
-register long *d, *s;
+P_setcpy(register long *d, register long *s) /* d := s */
 {
     register long *save_d = d;
 
@@ -967,9 +921,7 @@ register long *d, *s;
  */
 
 long *
-P_expset(d, s) /* d := s */
-register long *d;
-register long s;
+P_expset(register long *d, register long s) /* d := s */
 {
     if (s)
     {
@@ -989,8 +941,7 @@ register long s;
  */
 
 long
-P_packset(s) /* convert s to a small-set */
-register long *s;
+P_packset(register long *s) /* convert s to a small-set */
 {
     if (*s++)
 	return *s;
@@ -1008,9 +959,7 @@ register long *s;
  */
 
 int
-P_getcmdline(l, h, line)
-    int l, h;
-    char *line;
+P_getcmdline(int l, int h, char *line)
 {
     int i, len;
     char *s;
@@ -1040,8 +989,7 @@ P_getcmdline(l, h, line)
  */
 
 void
-TimeStamp(Day, Month, Year, Hour, Min, Sec)
-    int *Day, *Month, *Year, *Hour, *Min, *Sec;
+TimeStamp(int *Day, int *Month, int *Year, int *Hour, int *Min, int *Sec)
 {
 #ifndef NO_TIME
     struct tm *tm;
@@ -1070,9 +1018,7 @@ TimeStamp(Day, Month, Year, Hour, Min, Sec)
  */
 
 void
-P_sun_argv(s, len, n)
-    register char *s;
-    register int len, n;
+P_sun_argv(register char *s, register int len, register int n)
 {
     register char *cp;
 
@@ -1094,7 +1040,7 @@ P_sun_argv(s, len, n)
  */
 
 int
-_OutMem()
+_OutMem(void)
 {
     return _Escape(-2);
 }
@@ -1106,7 +1052,7 @@ _OutMem()
  */
 
 int
-_CaseCheck()
+_CaseCheck(void)
 {
     return _Escape(-9);
 }
@@ -1118,7 +1064,7 @@ _CaseCheck()
  */
 
 int
-_NilCheck()
+_NilCheck(void)
 {
     return _Escape(-3);
 }
@@ -1134,9 +1080,7 @@ _NilCheck()
  */
 
 char *
-_ShowEscape(buf, code, ior, prefix)
-    char *buf, *prefix;
-    int code, ior;
+_ShowEscape(char *buf, int code, int ior, char *prefix)
 {
     char *bufp;
 
@@ -1235,8 +1179,7 @@ _ShowEscape(buf, code, ior, prefix)
  */
 
 int
-_Escape(code)
-    int code;
+_Escape(int code)
 {
     char buf[100];
 
@@ -1262,8 +1205,7 @@ _Escape(code)
  */
 
 int
-_EscIO(code)
-    int code;
+_EscIO(int code)
 {
     P_ioresult = code;
     return _Escape(-10);
@@ -1284,8 +1226,7 @@ _EscIO(code)
  */
 
 char *
-GetChipmunkPath(ev, deft)
-    char *ev, *deft;
+GetChipmunkPath(char *ev, char *deft)
 {
     char *s;
 
@@ -1303,8 +1244,7 @@ GetChipmunkPath(ev, deft)
 
 /* Sleep for the given number of microseconds.  Returns 0 if ok, else -1. */
 int
-microsleep(usec)
-    long usec;
+microsleep(long usec)
 {
     struct timeval delay;
 

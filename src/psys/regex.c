@@ -65,7 +65,7 @@ struct LOC_compile
     long i, parcnt;
 };
 
-static void expr(int parenflag, struct LOC_compile *link);
+static void expr(boolean parenflag, struct LOC_compile *link);
 
 /*
  *---------------------------------------------------------------------
@@ -74,9 +74,7 @@ static void expr(int parenflag, struct LOC_compile *link);
  */
 
 static char *
-parsebunch(rval, link)
-    char *rval;
-    struct LOC_compile *link;
+parsebunch(char *rval, struct LOC_compile *link)
 {
     uchar a[32];
     long j;
@@ -155,9 +153,7 @@ parsebunch(rval, link)
  */
 
 static char *
-parsecount(rval, link)
-    char *rval;
-    struct LOC_compile *link;
+parsecount(char *rval, struct LOC_compile *link)
 {
     long min, max;
     char STR1[2];
@@ -215,9 +211,7 @@ struct LOC_term
  */
 
 static void
-factor(parenflag, link)
-    boolean parenflag;
-    struct LOC_term *link;
+factor(boolean parenflag, struct LOC_term *link)
 {
     long save;
     char ch;
@@ -335,9 +329,7 @@ factor(parenflag, link)
  */
 
 static void
-term(parenflag, link)
-    boolean parenflag;
-    struct LOC_expr *link;
+term(boolean parenflag, struct LOC_expr *link)
 {
     struct LOC_term V;
     long save;
@@ -423,9 +415,7 @@ term(parenflag, link)
  */
 
 static void
-expr(parenflag, link)
-    boolean parenflag;
-    struct LOC_compile *link;
+expr(boolean parenflag, struct LOC_compile *link)
 {
     struct LOC_expr V;
     long save;
@@ -459,10 +449,7 @@ expr(parenflag, link)
  */
 
 static void
-compile(ex_, rex_, chars_, cimode_)
-    char *ex_, *rex_;
-    char *chars_;
-    boolean cimode_;
+compile(char *ex_, char *rex_, char *chars_, boolean cimode_)
 {
     struct LOC_compile V;
 
@@ -492,10 +479,7 @@ compile(ex_, rex_, chars_, cimode_)
  */
 
 void
-re_compile(ex_, rex, chars)
-    char *ex_;
-    char *rex;
-    char *chars;
+re_compile(char *ex_, char *rex, char *chars)
 {
     char ex[256];
 
@@ -511,10 +495,7 @@ re_compile(ex_, rex, chars)
  */
 
 void
-re_cicompile(ex_, rex, chars)
-    char *ex_;
-    char *rex;
-    char *chars;
+re_cicompile(char *ex_, char *rex, char *chars)
 {
     char ex[256];
 
@@ -530,9 +511,7 @@ re_cicompile(ex_, rex, chars)
  */
 
 static char *
-charconv(rval, ch)
-    char *rval;
-    char ch;
+charconv(char *rval, char ch)
 {
     if (ch > ' ' && (ch & (~127)) == 0)
     {
@@ -556,8 +535,7 @@ charconv(rval, ch)
  */
 
 void
-re_dump(rex)
-    char *rex;
+re_dump(char *rex)
 {
     long i, n;
     char STR2[256], STR3[256];
@@ -697,9 +675,7 @@ static boolean comp(struct LOC_compare *link);
  */
 
 static void
-skiprex(rex, link)
-    char *rex;
-    struct LOC_compare *link;
+skiprex(char *rex, struct LOC_compare *link)
 {
     char STR1[256];
 
@@ -763,9 +739,7 @@ struct LOC_count__
  */
 
 static boolean
-subcount(num, link)
-    long num;
-    struct LOC_count__ *link;
+subcount(long num, struct LOC_count__ *link)
 {
     long savep, savei;
 
@@ -800,9 +774,7 @@ subcount(num, link)
  */
 
 static void
-count__(min_, max_, link)
-    long min_, max_;
-    struct LOC_comp *link;
+count__(long min_, long max_, struct LOC_comp *link)
 {
     struct LOC_count__ V;
 
@@ -830,8 +802,7 @@ count__(min_, max_, link)
  */
 
 static boolean
-comp(link)
-    struct LOC_compare *link;
+comp(struct LOC_compare *link)
 {
     struct LOC_comp V;
     boolean flag;
@@ -1054,8 +1025,7 @@ struct LOC_replace
  */
 
 static void
-getrepl(link)
-    struct LOC_replace *link;
+getrepl(struct LOC_replace *link)
 {
     char ch;
     long j, n;
@@ -1172,8 +1142,7 @@ getrepl(link)
  */
 
 static void
-replace(link)
-    struct LOC_compare *link;
+replace(struct LOC_compare *link)
 {
     struct LOC_replace V;
     char STR1[256];
@@ -1207,10 +1176,7 @@ replace(link)
  */
 
 static void
-compare(s_, rex_, rpl_, p_, found)
-    char *s_, *rex_, *rpl_;
-    long *p_;
-    boolean *found;
+compare(char *s_, char *rex_, char *rpl_, long *p_, boolean *found)
 {
     struct LOC_compare V;
 
@@ -1247,9 +1213,7 @@ compare(s_, rex_, rpl_, p_, found)
  */
 
 void
-re_search(s, rex, pos, last, dir)
-    char *s, *rex;
-    long *pos, *last, dir;
+re_search(char *s, char *rex, long *pos, long *last, long dir)
 {
     boolean found, fast, vfast;
     char rpl[2];
@@ -1291,8 +1255,7 @@ re_search(s, rex, pos, last, dir)
  */
 
 boolean
-re_compare(s, rex)
-    char *s, *rex;
+re_compare(char *s, char *rex)
 {
     long p;
     boolean found;
@@ -1312,9 +1275,7 @@ re_compare(s, rex)
  */
 
 void
-re_replace(s, rex, rpl, pos, last)
-    char *s, *rex, *rpl;
-    long *pos, *last;
+re_replace(char *s, char *rex, char *rpl, long *pos, long *last)
 {
     boolean found;
 
@@ -1337,8 +1298,7 @@ re_replace(s, rex, rpl, pos, last)
  */
 
 boolean
-re_matchstr(s_, pat)
-    char *s_, *pat;
+re_matchstr(char *s_, char *pat)
 {
     char s[256], rex[256];
 
@@ -1355,9 +1315,7 @@ re_matchstr(s_, pat)
  */
 
 boolean
-re_matchsubstr(s_, pat, start, last)
-    char *s_, *pat;
-    long start, *last;
+re_matchsubstr(char *s_, char *pat, long start, long *last)
 {
     char s[256], rex[256], rpl[256];
 
@@ -1376,9 +1334,7 @@ re_matchsubstr(s_, pat, start, last)
  */
 
 void
-re_grepl(s, pat, rpl)
-    char *s;
-    char *pat, *rpl;
+re_grepl(char *s, char *pat, char *rpl)
 {
     char srex[256], rrex[256];
     long pos, last;

@@ -122,8 +122,8 @@ extern void mam_runtransform(double tdx, double tdy, long yaxis, double *dx,
 extern void mam_plot(double **x, double **y, long len);
 extern void mam_plotnormal(double **x, double **y, long len, double **normalx);
 extern void mam_plot3(double **x, double **y, long len);
-extern void mam_splot(double **x, double **y, long len, int symbol);
-extern void mam_splot3(double **x, double **y, long len, int symbol);
+extern void mam_splot(double **x, double **y, long len, char symbol);
+extern void mam_splot3(double **x, double **y, long len, char symbol);
 
 /*Plotting other stuff*/
 extern void mam_title(char *s);

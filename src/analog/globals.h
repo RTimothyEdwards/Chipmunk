@@ -651,10 +651,10 @@ vextern long AnaLastJ;
 
 
 extern void AnaAddcommand(char *Keyword, char *Arg);
-extern void AnaAnalog_ChangeReset(int Erase);
+extern void AnaAnalog_ChangeReset(boolean Erase);
 extern void AnaCapattrinsert(long base, long attrnum, log_grec *inst,
 			     boolean *Ok);
-extern void AnaCapattrload(long base, log_grec *inst, int first);
+extern void AnaCapattrload(long base, log_grec *inst, boolean first);
 extern void AnaCapattrread(long base, log_grec *inst);
 extern void AnaCapattrwrite(long base, log_grec *inst);
 extern void AnaCapCopy(log_grec *inst);
@@ -678,7 +678,7 @@ extern void AnaTimeReset(void);
 extern void AnaParamUpdate(void);
 
 extern void AnaScoreboard(char *Newmessage, long purpose);
-extern boolean AnaCrange(log_grec *Inst, long Attrnum, int OkZero);
+extern boolean AnaCrange(log_grec *Inst, long Attrnum, boolean OkZero);
 extern boolean AnaDisplayrange(log_grec *Inst, long Attrnum);
 extern double AnaExpo(double V);
 extern double AnaSqrt(double V);

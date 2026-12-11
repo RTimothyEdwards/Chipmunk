@@ -65,8 +65,7 @@ static double lnfactcache[lnfactcachesize - 1];
  */
 
 boolean
-ma_trapuf(flag)
-    boolean flag;
+ma_trapuf(boolean flag)
 {
     boolean ma_Result;
 
@@ -84,8 +83,7 @@ ma_trapuf(flag)
  */
 
 double
-ma_rround(r)
-    double r;
+ma_rround(double r)
 {
     boolean minus;
     double r2;
@@ -134,8 +132,7 @@ ma_rround(r)
  */
 
 double
-ma_rrounde(r)
-    double r;
+ma_rrounde(double r)
 {
     boolean minus;
     double r2;
@@ -194,8 +191,7 @@ ma_rrounde(r)
  */
 
 double
-ma_rtrunc(r)
-    double r;
+ma_rtrunc(double r)
 {
     boolean minus;
     double r2;
@@ -244,8 +240,7 @@ ma_rtrunc(r)
  */
 
 double
-ma_rfloor(r)
-    double r;
+ma_rfloor(double r)
 {
     double a;
 
@@ -269,8 +264,7 @@ ma_rfloor(r)
  */
 
 double
-ma_rceil(r)
-    double r;
+ma_rceil(double r)
 {
     double a;
 
@@ -294,8 +288,7 @@ ma_rceil(r)
  */
 
 double
-ma_rfrac(r)
-    double r;
+ma_rfrac(double r)
 {
     return (r - ma_rtrunc(r));
 }
@@ -310,8 +303,7 @@ ma_rfrac(r)
  */
 
 boolean
-ma_isinteger(r)
-    double r;
+ma_isinteger(double r)
 {
     return (r >= LONG_MIN && r <= LONG_MAX && (long)floor(r + 0.5) == r);
 }
@@ -324,8 +316,7 @@ ma_isinteger(r)
  */
 
 boolean
-ma_isint(r)
-    double r;
+ma_isint(double r)
 {
     if (r >= LONG_MIN && r <= LONG_MAX)
 	return ((long)floor(r + 0.5) == r);
@@ -341,8 +332,7 @@ ma_isint(r)
  */
 
 boolean
-ma_rnequal(a, b, eps)
-    double a, b, eps;
+ma_rnequal(double a, double b, double eps)
 {
     if (a == b)
 	return true;
@@ -360,8 +350,7 @@ ma_rnequal(a, b, eps)
  */
 
 long
-ma_igcd(a, b)
-    long a, b;
+ma_igcd(long a, long b)
 {
     long t;
     short sa, sb, st;
@@ -423,8 +412,7 @@ ma_igcd(a, b)
  */
 
 double
-ma_rmod(a, b)
-    double a, b;
+ma_rmod(double a, double b)
 {
     double r;
 
@@ -443,9 +431,7 @@ ma_rmod(a, b)
  */
 
 double
-ma_rmod2(a, b, q)
-    double a, b;
-    long *q;
+ma_rmod2(double a, double b, long *q)
 {
     double ma_Result, r;
 
@@ -479,8 +465,7 @@ ma_rmod2(a, b, q)
  */
 
 double
-ma_rrem(a, b)
-    double a, b;
+ma_rrem(double a, double b)
 {
     double r;
 
@@ -499,8 +484,7 @@ ma_rrem(a, b)
  */
 
 double
-rrem_ieee(a, b)
-    double a, b;
+rrem_ieee(double a, double b)
 {
     double r;
 
@@ -519,8 +503,7 @@ rrem_ieee(a, b)
  */
 
 long
-ma_sgn(r)
-    double r;
+ma_sgn(double r)
 {
     if (r > 0)
 	return 1;
@@ -541,8 +524,7 @@ ma_sgn(r)
  */
 
 double
-ma_sgn2(r, s)
-    double r, s;
+ma_sgn2(double r, double s)
 {
     if (s > 0)
 	return fabs(r);
@@ -563,8 +545,7 @@ ma_sgn2(r, s)
  */
 
 double
-ma_min2(a, b)
-    double a, b;
+ma_min2(double a, double b)
 {
     if (a < b)
 	return a;
@@ -580,8 +561,7 @@ ma_min2(a, b)
  */
 
 double
-ma_min3(a, b, c)
-    double a, b, c;
+ma_min3(double a, double b, double c)
 {
     if (a < b)
     {
@@ -607,8 +587,7 @@ ma_min3(a, b, c)
  */
 
 double
-ma_min4(a, b, c, d)
-    double a, b, c, d;
+ma_min4(double a, double b, double c, double d)
 {
     if (a < b)
     {
@@ -654,8 +633,7 @@ ma_min4(a, b, c, d)
  */
 
 double
-ma_max2(a, b)
-    double a, b;
+ma_max2(double a, double b)
 {
     if (a > b)
 	return a;
@@ -671,8 +649,7 @@ ma_max2(a, b)
  */
 
 double
-ma_max3(a, b, c)
-    double a, b, c;
+ma_max3(double a, double b, double c)
 {
     if (a > b)
     {
@@ -698,8 +675,7 @@ ma_max3(a, b, c)
  */
 
 double
-ma_max4(a, b, c, d)
-    double a, b, c, d;
+ma_max4(double a, double b, double c, double d)
 {
     if (a > b)
     {
@@ -745,8 +721,7 @@ ma_max4(a, b, c, d)
  */
 
 double
-ma_mean2(a, b)
-    double a, b;
+ma_mean2(double a, double b)
 {
     return ((a + b) * 0.5);
 }
@@ -759,8 +734,7 @@ ma_mean2(a, b)
  */
 
 double
-ma_mean3(a, b, c)
-    double a, b, c;
+ma_mean3(double a, double b, double c)
 {
     return ((a + b + c) / 3);
 }
@@ -773,8 +747,7 @@ ma_mean3(a, b, c)
  */
 
 double
-ma_mean4(a, b, c, d)
-    double a, b, c, d;
+ma_mean4(double a, double b, double c, double d)
 {
     return ((a + b + c + d) * 0.25);
 }
@@ -787,8 +760,7 @@ ma_mean4(a, b, c, d)
  */
 
 void
-ma_rswap2(a, b)
-    double *a, *b;
+ma_rswap2(double *a, double *b)
 {
     double t;
 
@@ -805,8 +777,7 @@ ma_rswap2(a, b)
  */
 
 void
-ma_rsort2(a, b)
-    double *a, *b;
+ma_rsort2(double *a, double *b)
 {
     double t;
 
@@ -825,8 +796,7 @@ ma_rsort2(a, b)
  */
 
 void
-ma_rsort3(a, b, c)
-    double *a, *b, *c;
+ma_rsort3(double *a, double *b, double *c)
 {
     double t;
 
@@ -857,8 +827,7 @@ ma_rsort3(a, b, c)
  */
 
 void
-ma_rsort4(a, b, c, d)
-    double *a, *b, *c, *d;
+ma_rsort4(double *a, double *b, double *c, double *d)
 {
     double t;
 
@@ -890,8 +859,7 @@ ma_rsort4(a, b, c, d)
  */
 
 double
-ma_rbound(min, r, max)
-    double min, r, max;
+ma_rbound(double min, double r, double max)
 {
     if (min <= max)
     {
@@ -924,8 +892,7 @@ ma_rbound(min, r, max)
  */
 
 boolean
-ma_between(min, r, max)
-    double min, r, max;
+ma_between(double min, double r, double max)
 {
     return (min <= r && r <= max || max <= r && r <= min);
 }
@@ -938,8 +905,7 @@ ma_between(min, r, max)
  */
 
 boolean
-ma_betweenm(min, r, max, margin)
-    double min, r, max, margin;
+ma_betweenm(double min, double r, double max, double margin)
 {
     if (min < max)
 	return (min - margin <= r && r <= max + margin);
@@ -955,8 +921,7 @@ ma_betweenm(min, r, max, margin)
  */
 
 void
-ma_amin(min, r)
-    double *min, r;
+ma_amin(double *min, double r)
 {
     if (r < *min)
 	*min = r;
@@ -970,8 +935,7 @@ ma_amin(min, r)
  */
 
 void
-ma_amax(max, r)
-    double *max, r;
+ma_amax(double *max, double r)
 {
     if (r > *max)
 	*max = r;
@@ -985,8 +949,7 @@ ma_amax(max, r)
  */
 
 void
-ma_aminmax(min, max, r)
-    double *min, *max, r;
+ma_aminmax(double *min, double *max, double r)
 {
     if (r < *min)
 	*min = r;
@@ -1004,8 +967,7 @@ ma_aminmax(min, max, r)
  */
 
 double
-ma_rsucc(r)
-    double r;
+ma_rsucc(double r)
 {
     na_quadword q;
 
@@ -1040,8 +1002,7 @@ ma_rsucc(r)
  */
 
 double
-ma_rpred(r)
-    double r;
+ma_rpred(double r)
 {
     na_quadword q;
 
@@ -1081,11 +1042,8 @@ ma_rpred(r)
  */
 
 static void
-formatreal(buf, r, wid, prec, flags, minv, maxv)
-    char *buf;
-    double r;
-    long wid, prec, flags;
-    double minv, maxv;
+formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
+	   double maxv)
 {
     long i, j, pwid, maxlen, expon;
     boolean nowid, carry, minus;
@@ -1305,10 +1263,7 @@ formatreal(buf, r, wid, prec, flags, minv, maxv)
  */
 
 char *
-ma_strfmtreal(ma_Result, r, wid, prec)
-    char *ma_Result;
-    double r;
-    long wid, prec;
+ma_strfmtreal(char *ma_Result, double r, long wid, long prec)
 {
     char s[256];
 
@@ -1324,11 +1279,8 @@ ma_strfmtreal(ma_Result, r, wid, prec)
  */
 
 char *
-ma_strfmtreal2(ma_Result, r, wid, prec, flags, min, max)
-    char *ma_Result;
-    double r;
-    long wid, prec, flags;
-    double min, max;
+ma_strfmtreal2(char *ma_Result, double r, long wid, long prec, long flags,
+	       double min, double max)
 {
     char s[256];
 
@@ -1346,8 +1298,7 @@ ma_strfmtreal2(ma_Result, r, wid, prec, flags, min, max)
  */
 
 double
-ma_log(r)
-    double r;
+ma_log(double r)
 {
     return (log(r) * ma_iln10);
 }
@@ -1360,9 +1311,7 @@ ma_log(r)
  */
 
 double
-ma_ytoi(y, i)
-    double y;
-    long i;
+ma_ytoi(double y, long i)
 {
     double yy;
 
@@ -1403,9 +1352,7 @@ ma_ytoi(y, i)
  */
 
 double
-ma_yrooti(y, i)
-    double y;
-    long i;
+ma_yrooti(double y, long i)
 {
     double ma_Result;
 
@@ -1454,8 +1401,7 @@ ma_yrooti(y, i)
  */
 
 double
-ma_ytox(y, x)
-    double y, x;
+ma_ytox(double y, double x)
 {
     long i;
 
@@ -1489,8 +1435,7 @@ ma_ytox(y, x)
  */
 
 double
-ma_mytox(y, x)
-    double y, x;
+ma_mytox(double y, double x)
 {
     if (y > 0)
 	return exp(x * log(y));
@@ -1507,8 +1452,7 @@ ma_mytox(y, x)
 
 /* Warning: this is almost, but not quite, monotonic*/
 double
-ma_tentox(x)
-    double x;
+ma_tentox(double x)
 {
     long i;
 
@@ -1532,8 +1476,7 @@ ma_tentox(x)
  */
 
 double
-ma_mtentox(x)
-    double x;
+ma_mtentox(double x)
 {
     return exp(x * ma_ln10);
 }
@@ -1546,8 +1489,7 @@ ma_mtentox(x)
  */
 
 double
-ma_hypot(a, b)
-    double a, b;
+ma_hypot(double a, double b)
 {
     double TEMP;
 
@@ -1590,8 +1532,7 @@ ma_hypot(a, b)
  */
 
 void
-ma_quadrsolve(a, b, c, x1, x2)
-    double a, b, c, *x1, *x2;
+ma_quadrsolve(double a, double b, double c, double *x1, double *x2)
 {
     double d, q;
 
@@ -1638,8 +1579,7 @@ ma_quadrsolve(a, b, c, x1, x2)
  */
 
 void
-ma_sincos(r, s, c)
-    double r, *s, *c;
+ma_sincos(double r, double *s, double *c)
 {
     *s = sin(r);
     *c = cos(r);
@@ -1653,8 +1593,7 @@ ma_sincos(r, s, c)
  */
 
 double
-ma_tan(r)
-    double r;
+ma_tan(double r)
 {
     return (sin(r) / cos(r));
 }
@@ -1667,8 +1606,7 @@ ma_tan(r)
  */
 
 double
-ma_arctan2(r1, r2)
-    double r1, r2;
+ma_arctan2(double r1, double r2)
 {
     /* = arctan(r1/r2) */
     if (r1 == 0)
@@ -1707,8 +1645,7 @@ ma_arctan2(r1, r2)
  */
 
 double
-ma_arcsin(r)
-    double r;
+ma_arcsin(double r)
 {
     return (ma_arctan2(r, sqrt(1 - r * r)));
 }
@@ -1721,8 +1658,7 @@ ma_arcsin(r)
  */
 
 double
-ma_arccos(r)
-    double r;
+ma_arccos(double r)
 {
     return (ma_arctan2(sqrt(1 - r * r), r));
 }
@@ -1738,8 +1674,7 @@ ma_arccos(r)
  */
 
 void
-ma_sincosd(r, s, c)
-    double r, *s, *c;
+ma_sincosd(double r, double *s, double *c)
 {
     long i;
 
@@ -1802,8 +1737,7 @@ ma_sincosd(r, s, c)
  */
 
 double
-ma_sind(r)
-    double r;
+ma_sind(double r)
 {
     long i;
 
@@ -1837,8 +1771,7 @@ ma_sind(r)
  */
 
 double
-ma_cosd(r)
-    double r;
+ma_cosd(double r)
 {
     long i;
 
@@ -1872,8 +1805,7 @@ ma_cosd(r)
  */
 
 double
-ma_tand(r)
-    double r;
+ma_tand(double r)
 {
     long i;
 
@@ -1909,8 +1841,7 @@ ma_tand(r)
  */
 
 double
-ma_arcsind(r)
-    double r;
+ma_arcsind(double r)
 {
     return (ma_arcsin(r) * ma_rd);
 }
@@ -1923,8 +1854,7 @@ ma_arcsind(r)
  */
 
 double
-ma_arccosd(r)
-    double r;
+ma_arccosd(double r)
 {
     return (ma_arccos(r) * ma_rd);
 }
@@ -1937,8 +1867,7 @@ ma_arccosd(r)
  */
 
 double
-ma_arctand(r)
-    double r;
+ma_arctand(double r)
 {
     return (atan(r) * ma_rd);
 }
@@ -1951,8 +1880,7 @@ ma_arctand(r)
  */
 
 double
-ma_arctand2(r1, r2)
-    double r1, r2;
+ma_arctand2(double r1, double r2)
 {
     /* = arctand(r1/r2) */
     if (r1 == 0)
@@ -2007,8 +1935,7 @@ ma_arctand2(r1, r2)
  */
 
 double
-ma_sinh(r)
-    double r;
+ma_sinh(double r)
 {
     double e;
 
@@ -2024,8 +1951,7 @@ ma_sinh(r)
  */
 
 double
-ma_cosh(r)
-    double r;
+ma_cosh(double r)
 {
     double e;
 
@@ -2041,8 +1967,7 @@ ma_cosh(r)
  */
 
 double
-ma_tanh(r)
-    double r;
+ma_tanh(double r)
 {
     double e;
 
@@ -2078,8 +2003,7 @@ ma_tanh(r)
  */
 
 double
-ma_arcsinh(r)
-    double r;
+ma_arcsinh(double r)
 {
     return log(r + sqrt(r * r + 1));
 }
@@ -2092,8 +2016,7 @@ ma_arcsinh(r)
  */
 
 double
-ma_arccosh(r)
-    double r;
+ma_arccosh(double r)
 {
     if (r < 1.0) /* bad argument to SQRT */
 	_Escape(-17);
@@ -2109,8 +2032,7 @@ ma_arccosh(r)
  */
 
 double
-ma_arctanh(r)
-    double r;
+ma_arctanh(double r)
 {
     return (log((1 + r) / (1 - r)) * 0.5);
 }
@@ -2134,9 +2056,7 @@ ma_arctanh(r)
  */
 
 double
-ma_lngamma(x, minus)
-    double x;
-    boolean *minus;
+ma_lngamma(double x, boolean *minus)
 {
     double ma_Result, xx, sinpix, val, val2;
     long ival, form;
@@ -2222,8 +2142,7 @@ ma_lngamma(x, minus)
  */
 
 double
-ma_rgamma(x)
-    double x;
+ma_rgamma(double x)
 {
     boolean minus;
     double val;
@@ -2260,8 +2179,7 @@ const tabletype table = { 1,        1,         2,         6,      24,
  */
 
 long
-ma_ifactorial(n)
-    long n;
+ma_ifactorial(long n)
 {
     if ((unsigned long)n > ifactmaxfast)
 	_Escape(-4);
@@ -2277,8 +2195,7 @@ ma_ifactorial(n)
  */
 
 double
-ma_lnfactorial(n)
-    long n;
+ma_lnfactorial(long n)
 {
     boolean minus;
     long i;
@@ -2328,8 +2245,7 @@ ma_lnfactorial(n)
  */
 
 long
-ma_ibincoef(a, b)
-    long a, b;
+ma_ibincoef(long a, long b)
 {
     long res, i;
 
@@ -2366,8 +2282,7 @@ ma_ibincoef(a, b)
  */
 
 double
-ma_rbincoef(a, b)
-    long a, b;
+ma_rbincoef(long a, long b)
 {
     if (a < b)
 	_Escape(-6);
@@ -2391,8 +2306,7 @@ ma_rbincoef(a, b)
  */
 
 ma_complex
-ma_cmake(r, i)
-    double r, i;
+ma_cmake(double r, double i)
 {
     ma_complex ma_Result;
 
@@ -2409,8 +2323,7 @@ ma_cmake(r, i)
  */
 
 ma_complex
-ma_creal(r)
-    double r;
+ma_creal(double r)
 {
     ma_complex ma_Result;
 
@@ -2427,8 +2340,7 @@ ma_creal(r)
  */
 
 ma_complex
-ma_cimag(i)
-    double i;
+ma_cimag(double i)
 {
     ma_complex ma_Result;
 
@@ -2445,8 +2357,7 @@ ma_cimag(i)
  */
 
 ma_complex
-ma_cadd(a, b)
-    ma_complex a, b;
+ma_cadd(ma_complex a, ma_complex b)
 {
     ma_complex ma_Result;
 
@@ -2463,8 +2374,7 @@ ma_cadd(a, b)
  */
 
 ma_complex
-ma_csub(a, b)
-    ma_complex a, b;
+ma_csub(ma_complex a, ma_complex b)
 {
     ma_complex ma_Result;
 
@@ -2481,8 +2391,7 @@ ma_csub(a, b)
  */
 
 ma_complex
-ma_cmul(a, b)
-    ma_complex a, b;
+ma_cmul(ma_complex a, ma_complex b)
 {
     ma_complex ma_Result;
 
@@ -2499,8 +2408,7 @@ ma_cmul(a, b)
  */
 
 ma_complex
-ma_cdiv(a, b)
-    ma_complex a, b;
+ma_cdiv(ma_complex a, ma_complex b)
 {
     ma_complex ma_Result;
     double d;
@@ -2519,8 +2427,7 @@ ma_cdiv(a, b)
  */
 
 ma_complex
-ma_csqr(a)
-    ma_complex a;
+ma_csqr(ma_complex a)
 {
     ma_complex ma_Result;
 
@@ -2537,8 +2444,7 @@ ma_csqr(a)
  */
 
 ma_complex
-ma_csqrt(a)
-    ma_complex a;
+ma_csqrt(ma_complex a)
 {
     ma_complex ma_Result;
     double d;
@@ -2574,8 +2480,7 @@ ma_csqrt(a)
  */
 
 boolean
-ma_cequal(a, b)
-    ma_complex a, b;
+ma_cequal(ma_complex a, ma_complex b)
 {
     return (a.re == b.re && a.im == b.im);
 }
@@ -2588,9 +2493,7 @@ ma_cequal(a, b)
  */
 
 boolean
-ma_cnequal(a, b, epssq)
-    ma_complex a, b;
-    double epssq;
+ma_cnequal(ma_complex a, ma_complex b, double epssq)
 {
     double TEMP, TEMP1;
 
@@ -2614,9 +2517,7 @@ ma_cnequal(a, b, epssq)
  */
 
 ma_complex
-ma_csmul(r, a)
-    double r;
-    ma_complex a;
+ma_csmul(double r, ma_complex a)
 {
     ma_complex ma_Result;
 
@@ -2633,8 +2534,7 @@ ma_csmul(r, a)
  */
 
 ma_complex
-ma_cconj(a)
-    ma_complex a;
+ma_cconj(ma_complex a)
 {
     ma_complex ma_Result;
 
@@ -2651,8 +2551,7 @@ ma_cconj(a)
  */
 
 ma_complex
-ma_cneg(a)
-    ma_complex a;
+ma_cneg(ma_complex a)
 {
     ma_complex ma_Result;
 
@@ -2669,8 +2568,7 @@ ma_cneg(a)
  */
 
 double
-ma_cangle(a)
-    ma_complex a;
+ma_cangle(ma_complex a)
 {
     return (ma_arctan2(a.im, a.re));
 }
@@ -2683,8 +2581,7 @@ ma_cangle(a)
  */
 
 double
-ma_cabs(a)
-    ma_complex a;
+ma_cabs(ma_complex a)
 {
     return (ma_hypot(a.im, a.re));
 }
@@ -2697,8 +2594,7 @@ ma_cabs(a)
  */
 
 double
-ma_cabssqr(a)
-    ma_complex a;
+ma_cabssqr(ma_complex a)
 {
     return (a.im * a.im + a.re * a.re);
 }
@@ -2711,8 +2607,7 @@ ma_cabssqr(a)
  */
 
 double
-ma_cdiff(a, b)
-    ma_complex a, b;
+ma_cdiff(ma_complex a, ma_complex b)
 {
     double TEMP, TEMP1;
 
@@ -2729,8 +2624,7 @@ ma_cdiff(a, b)
  */
 
 ma_complex
-ma_cnorm(a)
-    ma_complex a;
+ma_cnorm(ma_complex a)
 {
     double mag;
 
@@ -2751,8 +2645,7 @@ ma_cnorm(a)
  */
 
 ma_complex
-ma_cexp(a)
-    ma_complex a;
+ma_cexp(ma_complex a)
 {
     ma_complex ma_Result;
     double e;
@@ -2779,8 +2672,7 @@ ma_cexp(a)
  */
 
 ma_complex
-ma_cexpi(a)
-    ma_complex a;
+ma_cexpi(ma_complex a)
 {
     ma_complex ma_Result;
     double e;
@@ -2807,8 +2699,7 @@ ma_cexpi(a)
  */
 
 ma_complex
-ma_cln(a)
-    ma_complex a;
+ma_cln(ma_complex a)
 {
     ma_complex ma_Result;
 
@@ -2833,8 +2724,7 @@ ma_cln(a)
  */
 
 ma_complex
-ma_csin(a)
-    ma_complex a;
+ma_csin(ma_complex a)
 {
     ma_complex ma_Result;
 
@@ -2859,8 +2749,7 @@ ma_csin(a)
  */
 
 ma_complex
-ma_ccos(a)
-    ma_complex a;
+ma_ccos(ma_complex a)
 {
     ma_complex ma_Result;
 
@@ -2885,8 +2774,7 @@ ma_ccos(a)
  */
 
 ma_complex
-ma_ctan(a)
-    ma_complex a;
+ma_ctan(ma_complex a)
 {
     ma_complex ma_Result;
     double d;
@@ -2916,8 +2804,7 @@ ma_ctan(a)
  */
 
 ma_complex
-ma_carcsin(a)
-    ma_complex a;
+ma_carcsin(ma_complex a)
 {
     if (a.im == 0 && fabs(a.re) < 1)
 	return (ma_creal(ma_arcsin(a.re)));
@@ -2935,8 +2822,7 @@ ma_carcsin(a)
  */
 
 ma_complex
-ma_carccos(a)
-    ma_complex a;
+ma_carccos(ma_complex a)
 {
     if (a.im == 0 && fabs(a.re) < 1)
 	return (ma_creal(ma_arccos(a.re)));
@@ -2956,8 +2842,7 @@ ma_carccos(a)
  */
 
 ma_complex
-ma_carctan(a)
-    ma_complex a;
+ma_carctan(ma_complex a)
 {
     if (a.im == 0)
 	return (ma_creal(atan(a.re)));
@@ -2977,8 +2862,7 @@ ma_carctan(a)
  */
 
 ma_complex
-ma_csinh(a)
-    ma_complex a;
+ma_csinh(ma_complex a)
 {
     ma_complex ma_Result;
 
@@ -3003,8 +2887,7 @@ ma_csinh(a)
  */
 
 ma_complex
-ma_ccosh(a)
-    ma_complex a;
+ma_ccosh(ma_complex a)
 {
     ma_complex ma_Result;
 
@@ -3029,8 +2912,7 @@ ma_ccosh(a)
  */
 
 ma_complex
-ma_ctanh(a)
-    ma_complex a;
+ma_ctanh(ma_complex a)
 {
     ma_complex ma_Result;
     double d;
@@ -3057,8 +2939,7 @@ ma_ctanh(a)
  */
 
 ma_complex
-ma_carcsinh(a)
-    ma_complex a;
+ma_carcsinh(ma_complex a)
 {
     if (a.im == 0)
 	return (ma_creal(ma_arcsinh(a.re)));
@@ -3074,8 +2955,7 @@ ma_carcsinh(a)
  */
 
 ma_complex
-ma_carccosh(a)
-    ma_complex a;
+ma_carccosh(ma_complex a)
 {
     if (a.im == 0 && a.re >= 1)
 	return (ma_creal(ma_arccosh(a.re)));
@@ -3094,8 +2974,7 @@ ma_carccosh(a)
  */
 
 ma_complex
-ma_carctanh(a)
-    ma_complex a;
+ma_carctanh(ma_complex a)
 {
     ma_complex ma_Result;
 
@@ -3116,11 +2995,8 @@ ma_carctanh(a)
  */
 
 char *
-ma_strfmtcomplex2(ma_Result, a, wid, prec, flags, min, max)
-    char *ma_Result;
-    ma_complex a;
-    long wid, prec, flags;
-    double min, max;
+ma_strfmtcomplex2(char *ma_Result, ma_complex a, long wid, long prec,
+		  long flags, double min, double max)
 {
     char buf[256], buf2[256];
     long i;
@@ -3227,10 +3103,7 @@ ma_strfmtcomplex2(ma_Result, a, wid, prec, flags, min, max)
  */
 
 char *
-ma_strfmtcomplex(ma_Result, a, wid, prec)
-    char *ma_Result;
-    ma_complex a;
-    long wid, prec;
+ma_strfmtcomplex(char *ma_Result, ma_complex a, long wid, long prec)
 {
     return (ma_strfmtcomplex2(ma_Result, a, wid, prec, 0L, 1e-2, 0.0));
 }
@@ -3243,9 +3116,7 @@ ma_strfmtcomplex(ma_Result, a, wid, prec)
  */
 
 char *
-ma_strcomplex(ma_Result, a)
-    char *ma_Result;
-    ma_complex a;
+ma_strcomplex(char *ma_Result, ma_complex a)
 {
     return (ma_strfmtcomplex2(ma_Result, a, -1L, -1L, 0L, 1e-2, 0.0));
 }
@@ -3266,8 +3137,7 @@ struct LOC_ma_strsubreadcomplex
  */
 
 static void
-skipspc(LINK)
-    struct LOC_ma_strsubreadcomplex *LINK;
+skipspc(struct LOC_ma_strsubreadcomplex *LINK)
 {
     while (LINK->i <= strlen(LINK->buf) && LINK->buf[LINK->i - 1] == ' ')
 	LINK->i++;
@@ -3280,8 +3150,7 @@ skipspc(LINK)
  */
 
 static void
-getsign(LINK)
-    struct LOC_ma_strsubreadcomplex *LINK;
+getsign(struct LOC_ma_strsubreadcomplex *LINK)
 {
     LINK->sign = 1.0;
     skipspc(LINK);
@@ -3308,10 +3177,7 @@ getsign(LINK)
  */
 
 void
-ma_strsubreadcomplex(buf_, first, pos, a)
-    char *buf_;
-    long first, *pos;
-    ma_complex *a;
+ma_strsubreadcomplex(char *buf_, long first, long *pos, ma_complex *a)
 {
     struct LOC_ma_strsubreadcomplex V;
     double r;
@@ -3457,8 +3323,7 @@ _L2:;
  */
 
 ma_complex
-ma_strreadcomplex(buf_)
-    char *buf_;
+ma_strreadcomplex(char *buf_)
 {
     char buf[256];
     ma_complex c;
@@ -3488,9 +3353,7 @@ ma_strreadcomplex(buf_)
  */
 
 static void
-seedrand(st, seed)
-    rstaterec *st;
-    long seed;
+seedrand(rstaterec *st, long seed)
 {
     long i;
 
@@ -3516,9 +3379,7 @@ seedrand(st, seed)
  */
 
 void
-ma_seedrandom(s, seed)
-    void **s;
-    long seed;
+ma_seedrandom(void **s, long seed)
 {
     rstaterec *rs;
 
@@ -3540,8 +3401,7 @@ ma_seedrandom(s, seed)
  */
 
 void
-ma_initrandom(s)
-    void **s;
+ma_initrandom(void **s)
 {
     rstaterec *rs;
 
@@ -3558,8 +3418,7 @@ ma_initrandom(s)
  */
 
 void
-ma_duprandom(d, s)
-    void *d, *s;
+ma_duprandom(void *d, void *s)
 {
     rstaterec *rsd, *rss;
 
@@ -3576,8 +3435,7 @@ ma_duprandom(d, s)
  */
 
 double
-ma_urandom(s)
-    void *s;
+ma_urandom(void *s)
 {
     long i;
     double v;
@@ -3604,9 +3462,7 @@ ma_urandom(s)
  */
 
 double
-ma_rrandom(s, min, max)
-    void *s;
-    double min, max;
+ma_rrandom(void *s, double min, double max)
 {
     if (max <= min)
 	return min;
@@ -3622,9 +3478,7 @@ ma_rrandom(s, min, max)
  */
 
 long
-ma_irandom(s, min, max)
-    void *s;
-    long min, max;
+ma_irandom(void *s, long min, long max)
 {
     long i, diff;
     rstaterec *rstate;
@@ -3656,9 +3510,7 @@ ma_irandom(s, min, max)
  */
 
 double
-ma_nrandom(s, mean, sdev)
-    void *s;
-    double mean, sdev;
+ma_nrandom(void *s, double mean, double sdev)
 {
     double ma_Result, v1, v2, r, fac;
     rstaterec *rstate;
@@ -3694,7 +3546,7 @@ ma_nrandom(s, mean, sdev)
  */
 
 static void
-seedsysrand()
+seedsysrand(void)
 {
     seedrand(&sysrstaterec, 0L);
     sysrstate = &sysrstaterec;
@@ -3709,8 +3561,7 @@ seedsysrand()
  */
 
 long
-ma_rand2(min, max)
-    long min, max;
+ma_rand2(long min, long max)
 {
     if (!sysrstinit)
 	seedsysrand();
@@ -3725,7 +3576,7 @@ ma_rand2(min, max)
  */
 
 double
-ma_rrand()
+ma_rrand(void)
 {
     if (!sysrstinit)
 	seedsysrand();
@@ -3740,8 +3591,7 @@ ma_rrand()
  */
 
 double
-ma_rrand2(min, max)
-    double min, max;
+ma_rrand2(double min, double max)
 {
     if (!sysrstinit)
 	seedsysrand();
@@ -3756,8 +3606,7 @@ ma_rrand2(min, max)
  */
 
 double
-ma_nrand2(mean, sdev)
-    double mean, sdev;
+ma_nrand2(double mean, double sdev)
 {
     if (!sysrstinit)
 	seedsysrand();
