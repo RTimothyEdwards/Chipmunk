@@ -267,6 +267,7 @@ extern char *strupper(char *Result, char *s);
 extern char *strlower(char *Result, char *s);
 extern char charupper(int ch);
 extern char charlower(int ch);
+extern char *substring(char *dst, char *src, int first, int end);
 extern char *strpart(char *Result, char *s, long first, long last);
 extern char *strljust(char *Result, char *s, long wid);
 extern char *strrjust(char *Result, char *s, long wid);

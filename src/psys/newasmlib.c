@@ -499,6 +499,22 @@ strlower(register char *res, register char *s)
 
 /*
  *---------------------------------------------------------------------
+ * substring --
+ *
+ *	Copy src[first] up to, but not including, src[end].  The result is
+ *	empty if end <= first.  (Like strpart(), but counting from 0.)
+ *---------------------------------------------------------------------
+ */
+
+char *
+substring(char *dst, char *src, int first, int end)
+{
+    return strsub(dst, src, first + 1, end - first);
+}
+
+
+/*
+ *---------------------------------------------------------------------
  * strpart --
  *---------------------------------------------------------------------
  */

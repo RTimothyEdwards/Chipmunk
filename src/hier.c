@@ -60,59 +60,53 @@ hier_init(log_action *act)
 /*
  *---------------------------------------------------------------------
  * commandlabel --
+ *
+ *	Take apart a label of the form "name" or <command: args>.  Returns
+ *	false for any other label.
  *---------------------------------------------------------------------
  */
 
 boolean
 commandlabel(log_lrec *lp, char *cmd, char *args)
 {
-    boolean Result;
-    long i, j;
+    int first, last; /* first and last nonblank character */
+    char *separator;
 
-    Result = false;
-    i = 1;
-    j = strlen(lp->name);
-    while (i < j && lp->name[i - 1] == ' ')
-	i++;
-    if (i >= j)
-	return Result;
-    while (j > i && lp->name[j - 1] == ' ')
-	j--;
-    if (lp->name[i - 1] == '"')
+    first = 0;
+    last = strlen(lp->name) - 1;
+    while (first < last && lp->name[first] == ' ')
+	first++;
+    while (last > first && lp->name[last] == ' ')
+	last--;
+    if (last <= first)
+	return false;
+    if (lp->name[first] == '"' && lp->name[last] == '"')
     {
-	if (j <= i || lp->name[j - 1] != '"')
-	    return Result;
-	strpart(args, lp->name, (int)(i + 1), (int)(j - 1));
-	if (((char *)strpbrk(args, " \"")) == NULL)
-	{
-	    strcpy(cmd, "NAME");
-	    return true;
-	}
-	return Result;
+	substring(args, lp->name, first + 1, last);
+	if (strpbrk(args, " \"") != NULL)
+	    return false;
+	strcpy(cmd, "NAME");
+	return true;
     }
-    else
+    else if (lp->name[first] == '<' && lp->name[last] == '>')
     {
-	if (lp->name[i - 1] != '<' || lp->name[j - 1] != '>')
-	    return Result;
 	do
 	{
-	    i++;
-	} while (lp->name[i - 1] == ' ');
+	    first++;
+	} while (lp->name[first] == ' ');
 	do
 	{
-	    j--;
-	} while (lp->name[j - 1] == ' ');
-	strpart(args, lp->name, (int)i, (int)j);
-	i = 1;
-	while (i <= strlen(args) && args[i - 1] != ':' && args[i - 1] != ' ')
-	    i++;
-	if (i <= strlen(args))
-	    args[i - 1] = ' ';
+	    last--;
+	} while (lp->name[last] == ' ');
+	substring(args, lp->name, first, last + 1);
+	separator = strpbrk(args, ": ");
+	if (separator != NULL)
+	    *separator = ' ';
 	strword(args, cmd);
 	strupper(cmd, cmd);
 	return true;
     }
-    return Result;
+    return false;
 }
 
 
@@ -214,6 +208,41 @@ boxtouchbox(log_brec *bp, log_brec *bp2)
 
 /*
  *---------------------------------------------------------------------
+ * attrbynum --
+ *
+ *	The attribute with the given number, as found by findattrnum().
+ *	The first one is number 1; 0 means there is none, and gives NULL.
+ *---------------------------------------------------------------------
+ */
+
+static log_gattrrec *
+attrbynum(log_grec *g, int num)
+{
+    return (num > 0) ? &g->attr[num - 1] : NULL;
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * findinstattrs --
+ *
+ *	Set attrinstof and attrinstname for this kind of gate.
+ *---------------------------------------------------------------------
+ */
+
+static void
+findinstattrs(log_krec *kind)
+{
+    if (kind == attrkind)
+	return;
+    attrkind = kind;
+    (*lact->hook2->findattrnum)(kind, "inst-of", "CA", &attrinstof);
+    (*lact->hook2->findattrnum)(kind, "gate-name", "CA", &attrinstname);
+}
+
+
+/*
+ *---------------------------------------------------------------------
  * isinstgate --
  *---------------------------------------------------------------------
  */
@@ -221,12 +250,11 @@ boxtouchbox(log_brec *bp, log_brec *bp2)
 boolean
 isinstgate(log_grec *g)
 {
-    if (g->kind == attrkind)
-	return (attrinstof != 0 && *g->attr[attrinstof - 1].c != '\0');
-    attrkind = g->kind;
-    (*lact->hook2->findattrnum)(g->kind, "inst-of", "CA", &attrinstof);
-    (*lact->hook2->findattrnum)(g->kind, "gate-name", "CA", &attrinstname);
-    return (attrinstof != 0 && *g->attr[attrinstof - 1].c != '\0');
+    log_gattrrec *instof;
+
+    findinstattrs(g->kind);
+    instof = attrbynum(g, attrinstof);
+    return (instof != NULL && *instof->c != '\0');
 }
 
 
@@ -240,13 +268,11 @@ boolean
 isgenericinstgate(log_grec *g)
 {
     short num;
-    if (isinstgate(g))
-    {
-	(*lact->hook2->findattrnum)(g->kind, "is-generic", "V", &num);
-	if (num == 0 || g->attr[num - 1].nv != 0)
-	    return true;
-    }
-    return false;
+
+    if (!isinstgate(g))
+	return false;
+    (*lact->hook2->findattrnum)(g->kind, "is-generic", "V", &num);
+    return (num == 0 || attrbynum(g, num)->nv != 0);
 }
 
 
@@ -263,9 +289,9 @@ gateinstof(char *Result, log_grec *g)
 
     if (isinstgate(g))
     {
-	gattr = &g->attr[attrinstof - 1];
+	gattr = attrbynum(g, attrinstof);
 	if (strlen(gattr->c) > 2 && *gattr->c == '"' && strends(gattr->c, "\""))
-	    return (strpart(Result, gattr->c, 2, (int)(strlen(gattr->c) - 1L)));
+	    return substring(Result, gattr->c, 1, strlen(gattr->c) - 1);
 	else
 	    return strcpy(Result, gattr->c);
     }
@@ -283,14 +309,9 @@ gateinstof(char *Result, log_grec *g)
 char *
 gateinstname(char *Result, log_grec *g)
 {
-    if (g->kind != attrkind)
-    {
-	attrkind = g->kind;
-	(*lact->hook2->findattrnum)(g->kind, "inst-of", "CA", &attrinstof);
-	(*lact->hook2->findattrnum)(g->kind, "gate-name", "CA", &attrinstname);
-    }
+    findinstattrs(g->kind);
     if (attrinstname > 0)
-	return strcpy(Result, g->attr[attrinstname - 1].c);
+	return strcpy(Result, attrbynum(g, attrinstname)->c);
     else
 	return strcpy(Result, "");
 }
@@ -395,9 +416,86 @@ defndirectory(short pg)
 }
 
 
+/* Sides of an instance gate, in the order in which its pins are numbered */
+typedef enum
+{
+    side_north,
+    side_east,
+    side_south,
+    side_west
+} side;
+
+/*
+ *---------------------------------------------------------------------
+ * pinside --
+ *
+ *	The side of the gate that a pin is on.
+ *---------------------------------------------------------------------
+ */
+
+static side
+pinside(log_krec *kind, int pin)
+{
+    int left, right, x, y;
+
+    left = (kind->x1 + 1) / log_scale0;
+    right = (kind->x2 - 1) / log_scale0;
+    if (right < left)
+	right = left;
+    x = kind->pin[pin].x;
+    y = kind->pin[pin].y;
+    if (x > right)
+	return side_east;
+    else if (x < left)
+	return side_west;
+    else
+	return (y <= 0) ? side_north : side_south;
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * pinorder --
+ *
+ *	Position of a pin along its side.  Pins are numbered from left to
+ *	right at the north side, and so on clockwise around the gate.
+ *---------------------------------------------------------------------
+ */
+
+static int
+pinorder(log_krec *kind, int pin, side s)
+{
+    switch (s)
+    {
+	case side_north:
+	    return kind->pin[pin].x;
+
+	case side_east:
+	    return kind->pin[pin].y;
+
+	case side_south:
+	    return -kind->pin[pin].x;
+
+	default:
+	    return -kind->pin[pin].y;
+    }
+}
+
+
 /*
  *---------------------------------------------------------------------
  * examinetemplate --
+ *
+ *	Find the pins of an instance gate that count as its ports, in the
+ *	order of the ports.  Pins that are connected to each other inside
+ *	the gate count as one.
+ *
+ *	pnum[i] is set to the index in g->pin[] of port i, and pp[i] to its
+ *	node, for at most ppsize ports.  *pnum is allocated if it is NULL;
+ *	pp may be NULL.  For a generic gate only pins that have a wire
+ *	count, and *lastnorth, *lasteast, *lastsouth and *lastwest are set to
+ *	the number of ports up to and including that side.  For others the
+ *	ports are in the order of the pins, and all are counted as west.
  *---------------------------------------------------------------------
  */
 
@@ -406,128 +504,79 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
 		short **pnum, long *lastnorth, long *lasteast, long *lastsouth,
 		long *lastwest)
 {
-    long i, j;
-    short xx1, xx2;
-    short *numrefs;
-    log_krec *kind;
-    long numpins;
+    int i, j, count, start;
+    side s;
+    short *numrefs; /* references to the pin's node from this gate itself */
+    log_krec *kind = g->kind;
+    int numpins = kind->numpins;
+    const int notfirst = 32767; /* numrefs of a pin connected to another */
+    long *last[4];
 
-    kind = g->kind;
-    xx1 = (kind->x1 + 1) / log_scale0;
-    xx2 = P_imax2((kind->x2 - 1L) / log_scale0, (long)xx1);
     if (*pnum == NULL)
-	*pnum = Malloc(kind->numpins * sizeof(short));
-    numrefs = (short *)Malloc(kind->numpins * sizeof(short));
-    for (i = 0; i < kind->numpins; i++)
+	*pnum = (short *)Malloc(numpins * sizeof(short));
+    numrefs = (short *)Malloc(numpins * sizeof(short));
+    for (i = 0; i < numpins; i++)
 	numrefs[i] = 1;
-    for (i = 0; i < kind->numpins; i++)
+    for (i = 0; i < numpins; i++)
     {
 	if (numrefs[i] == 1)
 	{
-	    j = kind->pin[i].c;
-	    while (j != 0 && j != i + 1)
+	    /* c is the number of the next connected pin, or 0 */
+	    for (j = kind->pin[i].c - 1; j >= 0 && j != i;
+		 j = kind->pin[j].c - 1)
 	    {
 		numrefs[i]++;
-		numrefs[j - 1] = 32767;
-		j = kind->pin[j - 1].c;
+		numrefs[j] = notfirst;
 	    }
 	}
     }
+    count = 0;
     if (isgeneric)
     {
-	*lastnorth = 0;
-	numpins = kind->numpins;
-	for (i = 1; i <= numpins; i++)
+	last[side_north] = lastnorth;
+	last[side_east] = lasteast;
+	last[side_south] = lastsouth;
+	last[side_west] = lastwest;
+	for (s = side_north; s <= side_west; s++)
 	{
-	    if (g->pin[i - 1]->ref > numrefs[i - 1] &&
-		P_ibetween((long)xx1, (long)kind->pin[i - 1].x, (long)xx2) &&
-		kind->pin[i - 1].y <= 0)
+	    start = count;
+	    for (i = 0; i < numpins; i++)
 	    {
-		(*lastnorth)++;
-		j = *lastnorth;
-		while (j > 1 &&
-		       kind->pin[(*pnum)[j - 2] - 1].x > kind->pin[i - 1].x)
+		if (g->pin[i]->ref <= numrefs[i] || pinside(kind, i) != s)
+		    continue;
+		/* insert it in order among the pins of this side */
+		for (j = count; j > start; j--)
 		{
-		    (*pnum)[j - 1] = (*pnum)[j - 2];
-		    j--;
+		    if (pinorder(kind, (*pnum)[j - 1], s) <=
+			pinorder(kind, i, s))
+			break;
+		    (*pnum)[j] = (*pnum)[j - 1];
 		}
-		(*pnum)[j - 1] = i;
+		(*pnum)[j] = i;
+		count++;
 	    }
-	}
-	*lasteast = *lastnorth;
-	numpins = kind->numpins;
-	for (i = 1; i <= numpins; i++)
-	{
-	    if (g->pin[i - 1]->ref > numrefs[i - 1] && kind->pin[i - 1].x > xx2)
-	    {
-		(*lasteast)++;
-		j = *lasteast;
-		while (j > *lastnorth + 1 &&
-		       kind->pin[(*pnum)[j - 2] - 1].y > kind->pin[i - 1].y)
-		{
-		    (*pnum)[j - 1] = (*pnum)[j - 2];
-		    j--;
-		}
-		(*pnum)[j - 1] = i;
-	    }
-	}
-	*lastsouth = *lasteast;
-	numpins = kind->numpins;
-	for (i = 1; i <= numpins; i++)
-	{
-	    if (g->pin[i - 1]->ref > numrefs[i - 1] &&
-		P_ibetween((long)xx1, (long)kind->pin[i - 1].x, (long)xx2) &&
-		kind->pin[i - 1].y > 0)
-	    {
-		(*lastsouth)++;
-		j = *lastsouth;
-		while (j > *lasteast + 1 &&
-		       kind->pin[(*pnum)[j - 2] - 1].x < kind->pin[i - 1].x)
-		{
-		    (*pnum)[j - 1] = (*pnum)[j - 2];
-		    j--;
-		}
-		(*pnum)[j - 1] = i;
-	    }
-	}
-	*lastwest = *lastsouth;
-	numpins = kind->numpins;
-	for (i = 1; i <= numpins; i++)
-	{
-	    if (g->pin[i - 1]->ref > numrefs[i - 1] && kind->pin[i - 1].x < xx1)
-	    {
-		(*lastwest)++;
-		j = *lastwest;
-		while (j > *lastsouth + 1 &&
-		       kind->pin[(*pnum)[j - 2] - 1].y < kind->pin[i - 1].y)
-		{
-		    (*pnum)[j - 1] = (*pnum)[j - 2];
-		    j--;
-		}
-		(*pnum)[j - 1] = i;
-	    }
+	    *last[s] = count;
 	}
     }
     else
     {
-	j = 0;
-	for (i = 1; i <= ppsize; i++)
+	for (i = 0; i < numpins && i < ppsize; i++)
 	{
-	    if (numrefs[i - 1] < 32767)
+	    if (numrefs[i] != notfirst)
 	    {
-		j++;
-		(*pnum)[j - 1] = i;
+		(*pnum)[count] = i;
+		count++;
 	    }
 	}
 	*lastnorth = 0;
 	*lasteast = 0;
 	*lastsouth = 0;
-	*lastwest = j;
+	*lastwest = count;
     }
     if (pp != NULL)
     {
-	for (i = 0; i < P_imin2(*lastwest, ppsize); i++)
-	    pp[i] = g->pin[(*pnum)[i] - 1];
+	for (i = 0; i < count && i < ppsize; i++)
+	    pp[i] = g->pin[(*pnum)[i]];
     }
     Free(numrefs);
 }
@@ -535,7 +584,7 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
 
 typedef struct ginstinfo
 {
-    short instattr, nameattr, dispattr;
+    short instattr, nameattr, dispattr; /* attribute numbers, or 0 */
     long oldgattrstamp;
     char *wasdrawn;
 } ginstinfo;
@@ -583,7 +632,7 @@ Log_7_ginst(log_action *act)
 	    break;
 
 	case act_configchgate:
-	    gattr = &act->actgate->attr[act->actx - 1];
+	    gattr = attrbynum(act->actgate, act->actx);
 	    ii = (ginstinfo *)act->actgate->info;
 	    if (act->actx == ii->instattr)
 	    {
@@ -605,21 +654,23 @@ Log_7_ginst(log_action *act)
 		if (act->gattrstamp != info->oldgattrstamp)
 		{
 		    info->oldgattrstamp = act->gattrstamp;
-		    if (info->nameattr > 0 &&
-			*actgate->attr[info->nameattr - 1].c != '\0')
-			strcpy(newname, actgate->attr[info->nameattr - 1].c);
-		    else if (info->instattr > 0 &&
-			     *actgate->attr[info->instattr - 1].c != '\0')
-			strpart(newname, actgate->attr[info->instattr - 1].c, 2,
-				(int)(strlen(actgate->attr[info->instattr - 1]
-						     .c) -
-				      1L));
+		    gattr = attrbynum(actgate, info->nameattr);
+		    if (gattr != NULL && *gattr->c != '\0')
+			strcpy(newname, gattr->c);
 		    else
-			*newname = '\0';
+		    {
+			/* the name without its quotes */
+			gattr = attrbynum(actgate, info->instattr);
+			if (gattr != NULL && *gattr->c != '\0')
+			    substring(newname, gattr->c, 1,
+				      strlen(gattr->c) - 1);
+			else
+			    *newname = '\0';
+		    }
 		    if (*newname != '\0')
 		    {
-			if (info->dispattr == 0 ||
-			    actgate->attr[info->dispattr - 1].blnk)
+			gattr = attrbynum(actgate, info->dispattr);
+			if (gattr == NULL || gattr->blnk)
 			{
 			    if (actgate->rot & 1)
 			    {
@@ -634,7 +685,7 @@ Log_7_ginst(log_action *act)
 				    *newname = '\0';
 			    }
 			}
-			else if (!actgate->attr[info->dispattr - 1].b)
+			else if (!gattr->b)
 			    *newname = '\0';
 		    }
 		    if (*newname == '\0')

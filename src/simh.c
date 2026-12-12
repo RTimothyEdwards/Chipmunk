@@ -5634,17 +5634,17 @@ showinstpins(log_grec *g)
     pnum = (short *)Malloc(k->numpins * sizeof(short));
     examinetemplate(g, NULL, (long)k->numpins, isgenericinstgate(g), &pnum,
 		    &lastnorth, &lasteast, &lastsouth, &numports);
-    for (i = 1; i <= numports; i++)
+    for (i = 0; i < numports; i++)
     {
-	sprintf(text, "%d", i);
+	sprintf(text, "%d", i + 1);
 	(*logsima_action.lact->hook2->showpinname)(
-		g, pnum[i - 1], logsima_action.lact->color.backgr, text);
+		g, pnum[i] + 1, logsima_action.lact->color.backgr, text);
     }
-    for (i = 1; i <= numports; i++)
+    for (i = 0; i < numports; i++)
     {
-	sprintf(text, "%d", i);
+	sprintf(text, "%d", i + 1);
 	(*logsima_action.lact->hook2->showpinname)(
-		g, pnum[i - 1], logsima_action.lact->color.pinnum, text);
+		g, pnum[i] + 1, logsima_action.lact->color.pinnum, text);
     }
     Free(pnum);
 }
