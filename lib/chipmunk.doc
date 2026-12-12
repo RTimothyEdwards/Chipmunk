@@ -18,7 +18,6 @@ _______________________________________________________________________________
    Analog simulator
    Other simulation features
    Plotting circuits and data
-   LOG-to-NTK conversion
    LOG-to-SPICE conversion
    Creating your own gates
    Reference material
@@ -39,7 +38,7 @@ GETTING STARTED
 
    1.  LOG is a large circuit editing and simulation system.  It has
        facilities for digital simulation (the original LOG), analog
-       simulation (AnaLOG), network generation (LOGNTK), and plotting
+       simulation (AnaLOG), netlist generation (LOGSPC), and plotting
        (LPLOT).  You probably won't need to use all of these, so large
        parts of this document may not be relevant to you.  This
        document was originally written to describe AnaLOG, so it is
@@ -323,7 +322,7 @@ MORE ABOUT EDITING
        and drag it, as usual, into place.  You can edit a label by tapping
        it, then using the keyboard.  Labels generally have no effect on the
        simulation, but they make plots look much nicer.  Also, certain
-       tools such as LOGNTK and the Digital LOG hierarchical simulation
+       tools such as LOGSPC and the Digital LOG hierarchical simulation
        gates can read the labels for additional information about the
        circuit.
 
@@ -634,11 +633,11 @@ A TOUR OF THE DIGITAL GATES
        All of these gates begin with "V_" and are described below.
 
    8.  The gates whose names begin with "A_" are for use with the ACTEL
-       design system.  This is a special box which takes network files
-       produced by LOGNTK from circuits consisting of "A_" gates, and
-       programs gate array chips while-U-wait to produce fast, custom
-       digital chips for prototyping.  Use of the ACTEL system is beyond
-       the scope of this document.
+       design system.  This is a special box which took network files
+       (in a format that LOG no longer writes) from circuits consisting
+       of "A_" gates, and programmed gate array chips while-U-wait to
+       produce fast, custom digital chips for prototyping.  Use of the
+       ACTEL system is beyond the scope of this document.
 
    9.  The gates DIGH, FORCEDRV, and INST1 through INST5 are intended
        for use with hierarchical definitions, described in the next
@@ -662,7 +661,7 @@ HIERARCHICAL DIGITAL SIMULATION
        page, then include any number of "instances" of that circuit
        on other pages in the form of single LOG gates.  While this
        feature is specific to the digital simulator (AnaLOG has no
-       hierarchy, for example), the LOGNTK network file generator also
+       hierarchy, for example), the LOGSPC netlist generator also
        understands hierarchy using the same notation and conventions.
 
    2.  The simplest way to build hierarchically is by using the
@@ -673,7 +672,7 @@ HIERARCHICAL DIGITAL SIMULATION
        also "general-purpose" instance gates GINST1 through GINST5
        in the library.  They are not digital gates and the digital
        simulator will not understand them!  These gates are for use
-       only with the LOGNTK program.)
+       only with the LOGSPC program.)
 
    3.  To create a new gate from a circuit diagram, simply put your
        diagram into one of LOG's nine editing pages.  Now, take an
@@ -1927,30 +1926,32 @@ CUSTOMIZING YOUR PLOT
        WIRE       Color of wires.
 _______________________________________________________________________________
 
-                            LOG-TO-NTK CONVERSION
+                            LOG-TO-SPICE CONVERSION
 
    Overview
-   LOGNTK commands
+   LOGSPC commands
    Identifying things
-   LOGNTK messages
+   LOGSPC messages
    Notes
+   More commands
+   File conversions
 
 
 
-OVERVIEW OF LOGNTK
+OVERVIEW OF LOGSPC
 
-   1.  LOGNTK is a program to convert diagrams in AnaLOG (.LGF files)
-       into network descriptions of circuits (.NTK files).  When you give
-       the ":LOGNTK" command in AnaLOG, it reads the diagram on the
-       screen, treating the AnaLOG or Digital LOG transistors as NTK
-       transistors, other Analog gates as NTK cells, and certain labels as
-       LOGNTK commands.  Only labels surrounded by < and > or in quotation
-       marks are significant to LOGNTK.
+   1.  LOGSPC is a program to convert diagrams in AnaLOG (.LGF files)
+       into network descriptions of circuits (.SPC files).  When you give
+       the ":LOGSPC" command in AnaLOG, it reads the diagram on the
+       screen, treating the AnaLOG or Digital LOG transistors as SPICE
+       transistors, other Analog gates as subcircuits, and certain labels as
+       LOGSPC commands.  Only labels surrounded by < and > or in quotation
+       marks are significant to LOGSPC.
 
-   2.  LOGNTK manages hierarchical definitions.  The notation used for
+   2.  LOGSPC manages hierarchical definitions.  The notation used for
        hierarchy is the same as that used by the Digital LOG simulator.
-       LOGNTK sees the world as cells; each cell turns into one NTK
-       file.  To define a cell, draw a circuit diagram, add a label which
+       LOGSPC sees the world as cells; each cell turns into one
+       SPICE file.  To define a cell, draw a circuit diagram, add a label which
        consists of the cell name enclosed in quotes (as in "Fred"), then
        define the cell's connectivity either with a template gate or with
        a port list label.  To put several definitions on a page, enclose
@@ -1958,12 +1959,12 @@ OVERVIEW OF LOGNTK
        is described in the documentation for the digital simulator.
 
    3.  One difference is that while in Digital LOG you normally use INST
-       gates (like INST3), in LOGNTK you normally use "generic instance"
-       GINST gates (like GINST3) instead.  LOGNTK recognizes both families
+       gates (like INST3), in LOGSPC you normally use "generic instance"
+       GINST gates (like GINST3) instead.  LOGSPC recognizes both families
        of instance gates, but the INST gates can connect only to digital
        components, whereas the GINST gates can connect to anything.
 
-   4.  A complete project in LOGNTK may include any number of cells.  The
+   4.  A complete project in LOGSPC may include any number of cells.  The
        top-level cell describes the whole circuit and includes instances
        of the other cells, which may themselves contain instances, etc.
        Anything goes, as long as no circular references exist among the
@@ -1973,66 +1974,64 @@ OVERVIEW OF LOGNTK
        Examples of primitive gates are all the A_ gates from the ACTEL
        gate library.
 
-   5.  Each NTK file produced by LOGNTK is completely self-contained.
-       When you LOGNTK a cell that has instances of another cell, the
+   5.  Each SPICE file produced by LOGSPC is completely self-contained.
+       When you LOGSPC a cell that has instances of another cell, the
        program copies the definition of that cell into the output file.
-       An NTK file consists of any number of cell definitions, followed
+       A SPICE file consists of any number of cell definitions, followed
        by a "main program" which calls the outermost cells.  If your
-       top-level LOGNTK page does not include a cell name, that page
+       top-level LOGSPC page does not include a cell name, that page
        defines the "main program" for the project.  If you do name your
-       top-level page, LOGNTK puts that page in a cell as usual, and
+       top-level page, LOGSPC puts that page in a cell as usual, and
        then creates a dummy main program which "calls" that cell once.
-       Most simple programs like NETCMP, the NTK file comparator, do
-       not care about this distinction.
 
-   6.  When you give the ":LOGNTK" command, LOG converts the definition
-       on the current page into an NTK file.  The file name is usually
-       derived from the cell name, with ".ntk" appended.  (The name of
+   6.  When you give the ":LOGSPC" command, LOG converts the definition
+       on the current page into a SPICE file.  The file name is usually
+       derived from the cell name, with ".spc" appended.  (The name of
        the LGF file that contains the circuit diagram is irrelevant.)
-       If there are several cell definitions on the page, LOGNTK does
+       If there are several cell definitions on the page, LOGSPC does
        each of them in turn.  You can also pick a specific definition
-       by typing ":LOGNTK cell-name", where "cell-name" is one of the
+       by typing ":LOGSPC cell-name", where "cell-name" is one of the
        definitions on the current page.  (You can give a list of cell
        names, and the names may include "*" and "?" wildcards.)
 
 
 
-LOGNTK COMMANDS
+LOGSPC COMMANDS
 
-   1.  LOGNTK diagrams often contain additional commands in the form of
+   1.  LOGSPC diagrams often contain additional commands in the form of
        labels.  These labels are always surrounded by "<" and ">" brackets.
-       Any labels of this form, but with commands that LOGNTK cannot
-       recognize, are simply ignored.  LOGNTK assumes these commands belong
+       Any labels of this form, but with commands that LOGSPC cannot
+       recognize, are simply ignored.  LOGSPC assumes these commands belong
        to some other program, such as Digital LOG's hierarchy compiler.
 
    2.  You can also include these commands in your "log.cnf" file,
-       preceded by "logntk:".  For example, the label <global clock*>
+       preceded by "logspc:".  For example, the label <global clock*>
        defines global signals just for one cell; the CNF command
-       "logntk: global clock*" defines global signals permanently.
+       "logspc: global clock*" defines global signals permanently.
        Finally, you could also press the ":" and type the
-       "logntk: global clock*" command during your LOG session.
+       "logspc: global clock*" command during your LOG session.
 
-   3.  Certain arguments may include wildcard characters.  LOGNTK uses the
+   3.  Certain arguments may include wildcard characters.  LOGSPC uses the
        same kinds of wildcards as Unix: "?" matches any character, "*"
        matches any zero or more characters, and "[ABC]" matches either
-       A, B, or C.  Also, most names in LOGNTK are case-insensitive, but
-       LOGNTK still strives to duplicate the upper/lower-casing that you
+       A, B, or C.  Also, most names in LOGSPC are case-insensitive, but
+       LOGSPC still strives to duplicate the upper/lower-casing that you
        use into the output file, and always capitalizes all the uses of a
        name consistently.
 
-   4.  Every LOGNTK definition needs at least some commands.  To create a
+   4.  Every LOGSPC definition needs at least some commands.  To create a
        named cell, you need a NAME command (or a quoted label; see below),
        and either a PORT command or a template gate.  For an unnamed
        top-level cell, you need at least a FILE command.
 
-   5.  Here is the list of LOGNTK commands.  The ":" following the command
+   5.  Here is the list of LOGSPC commands.  The ":" following the command
        names are optional.
 
 
        GLOBAL: signal-names
                   This command lists names which should be "global" to
                   the entire project.  For example, VDD and GND are made
-                  global by the standard "logntk.cnf" file.
+                  global by the standard "spc.cnf" file.
                   This means that if you create a cell which includes
                   VDD and GND gates, those nodes will automatically be
                   made into "hidden" ports on the cell.  Instances of
@@ -2066,17 +2065,17 @@ LOGNTK COMMANDS
                   The positioning and ordering of global names in the list
                   is irrelevant, but any global signal that is used by the
                   cell or by its sub-cells must be present.  (When you use
-                  a template gate instead of a port list, LOGNTK manages
-                  all this for you.)  If you give a ":LOGNTK" command and
+                  a template gate instead of a port list, LOGSPC manages
+                  all this for you.)  If you give a ":LOGSPC" command and
                   their is neither a port label nor a template gate in the
-                  definition, LOGNTK will sort the signal names into
+                  definition, LOGSPC will sort the signal names into
                   alphabetic order and create a PORT label.  You will
                   probably need to edit this command to put the ports in
                   the proper order.
 
                   If several PORT labels appear in the cell definition,
                   they are appended together in an undefined order.  If
-                  you don't mind this uncertainty, LOGNTK can handle an
+                  you don't mind this uncertainty, LOGSPC can handle an
                   unlimited number of ports.
 
 
@@ -2086,21 +2085,21 @@ LOGNTK COMMANDS
                   connected to any transistors or subcells.  By default,
                   the built-in gate CIRC1 is considered an orphan gate, so
                   that a circuit with five CIRC1's will have five orphan
-                  nodes in its NTK file.  The gate-names may use wildcards.
+                  nodes in its SPICE file.  The gate-names may use wildcards.
 
 
        IGNORE: gate-names
                   This command gives a list of gates to be ignored.  This
-                  is rarely necessary, because if LOGNTK sees a gate which
+                  is rarely necessary, because if LOGSPC sees a gate which
                   has not been defined as a transistor or cell, and for
-                  which no "gatename.NTK" file exists, then it will
+                  which no "gatename.SPC" file exists, then it will
                   automatically ignore that gate with a warning message.
                   This command suppresses the warning.  The gate-names
                   may include wildcards.
 
 
        NAME: cell-name
-                  This specifies the name of the cell in the NTK file.
+                  This specifies the name of the cell in the SPICE file.
                   This is an alternate form for the quoted "cell-name"
                   label.  There must be exactly one such label for each
                   cell.
@@ -2108,19 +2107,19 @@ LOGNTK COMMANDS
 
        FILE: file-name
                   This specifies the name of the output file.  The suffix
-                  ".NTK" will be added if necessary.  If you omit the FILE
+                  ".SPC" will be added if necessary.  If you omit the FILE
                   command, the file name will be taken from the cell name.
-                  (Every LOGNTK page must specify either a cell name or
+                  (Every LOGSPC page must specify either a cell name or
                   a file name, or both.)
 
 
        CELL: gate-name  cell-name  file-name
                   This command links gates in the circuit diagram
-                  to the NTK files they represent.  A good idea is
+                  to the SPICE files they represent.  A good idea is
                   to use the same name for the gate, cell, and file;
                   if you give only one name in the command, that
                   name will be used for all three.  One time you
-                  might need to give the long form is if the NTK
+                  might need to give the long form is if the SPICE
                   file is not in the standard directories, so you
                   need to give a full path for it:
 
@@ -2128,45 +2127,29 @@ LOGNTK COMMANDS
 
                   In this example, OPAMP gates, or generic instance
                   gates programmed as OPAMP's, will convert to calls
-                  to the cell TC_AMP, which may be found in the .NTK
+                  to the cell TC_AMP, which may be found in the .SPC
                   file specified.  CELL commands describing cells that
                   are never instantiated in a file are ignored.
 
 
        LIB: directories
-                  This command names directories in which .NTK files
-                  for sub-cells may be found.  LOGNTK looks first in
+                  This command names directories in which .SPC files
+                  for sub-cells may be found.  LOGSPC looks first in
                   the current directory, then in each of these
                   directories in turn.
 
 
-       SIZE: number
-                  This specifies the sizes of nodes.  Currently,
-                  there is no way to override this for particular
-                  nodes.  The default size of 1 should be sufficient
-                  for CMOS users.  Most NTK-reading programs ignore
-                  node sizes, anyway.
-
-
-       STRENGTH: number
-                  This specifies the strengths for transistors.
-                  This can be overridden as described for TRANS.
-                  The default strength is 2.  Most NTK-reading
-                  programs ignore transistor strengths.
-
-
-       TRANS: gate-name  type  strength
-                  This command declares transistor symbols.  If you
-                  need to make your own transistor gates, you will
-                  need to use this command.  The "type" is one of
-                  N, P, or D.  The strength is optional; if it is
-                  a positive number N, then the strength of the
-                  transistor is N; if it is missing, the strength
-                  is the default value; if it is -N, the strength
-                  is found in attribute number N of the transistor
-                  gate, which must be an integer-valued attribute.
-                  The file logntk.cnf contains TRANS commands
-                  for all the standard LOG transistors.
+       TRANS: gate-name  type  letter
+                  This command tells LOGSPC how to write a gate as a
+                  SPICE element.  If you make your own transistor gates,
+                  you will need to use this command.  The "type" is one
+                  letter that selects one of the kinds LOGSPC knows, for
+                  example N and P for transistors, R for a resistor, or
+                  C for a capacitor.  Type S is for adding new kinds; the
+                  "letter" is then the first letter of the SPICE element
+                  name.  (See the example file spctest.lgf.)  The file
+                  spc.cnf contains TRANS commands for all the standard
+                  LOG transistors and other analog gates.
 
 
        PRIMITIVE: gate-name  cell-name
@@ -2180,10 +2163,10 @@ LOGNTK COMMANDS
 
                   Causes the ACTEL gate A_AND2 to convert to a call
                   to cell AND2.  Both names may contain wildcards;
-                  the actual commands in logntk.cnf are:
+                  the actual commands in spc.cnf are:
 
-                        logntk:  primitive  a_*  *
-                        logntk:  primitive  a_tribuf  tribuff
+                        logspc:  primitive  a_*  *
+                        logspc:  primitive  a_tribuf  tribuff
 
                   which maps A_AND2 to AND2, A_DFC to DFC, etc.,
                   and A_TRIBUF to TRIBUFF (a special case).  Note
@@ -2192,33 +2175,30 @@ LOGNTK COMMANDS
                   as PRIM.
 
 
-       TOP        Force this to be a top-level NTK file, that is,
+       TOP        Force this to be a top-level SPICE file, that is,
                   after the main cell has been defined, one "call"
-                  to the cell is also written into the file.  The
-                  NETCMP program can only read top-level NTK files.
+                  to the cell is also written into the file.
                   This mode is the default; you only need the TOP
                   command to override an earlier LEAF command.
 
 
-       LEAF       Force this to be a leaf-level NTK file, that is,
+       LEAF       Force this to be a leaf-level SPICE file, that is,
                   only the cell's definition is included (plus
-                  definitions for any subcells used).  There is
-                  usually no reason to use LEAF, since most programs
-                  can read top-level NTK files and ignore the top part.
+                  definitions for any subcells used).
 
 
-       NOTOP      Set a compatibility mode in which a LOGNTK command
+       NOTOP      Set a compatibility mode in which a LOGSPC command
                   on a page with no NAME command (or quoted name label)
                   will produce an error instead of creating a top-
-                  level NTK file.  If you are a stick-in-the-mud like
+                  level SPICE file.  If you are a stick-in-the-mud like
                   John Lazzaro, you can put this in your log.cnf file.
 
 
 
 IDENTIFYING THINGS
 
-   1.  Cells and nodes in the NTK file are assigned names automatically by
-       LOGNTK.  The one exception is that if a node has a signal name
+   1.  Cells and nodes in the SPICE file are assigned names automatically by
+       LOGSPC.  The one exception is that if a node has a signal name
        associated with it, that name is used.  The :IDENTIFY command in
        AnaLOG lets you find out what names correspond to what circuit
        objects.  Type:
@@ -2230,7 +2210,7 @@ IDENTIFYING THINGS
        finished when you press the mouse left button down, or hit the
        <CNTRL>-C or SELECT key.
 
-   2.  NOTE:  If you change anything in the circuit between :LOGNTK and
+   2.  NOTE:  If you change anything in the circuit between :LOGSPC and
        :IDENTIFY, the names chosen may not be the same for the two
        commands.  This is true even if you changed it and then put it
        back the way it was.
@@ -2244,48 +2224,48 @@ IDENTIFYING THINGS
 
 
 
-LOGNTK MESSAGES
+LOGSPC MESSAGES
 
-   1.  LOGNTK displays the following messages at the top of the screen
-       during operation.  If there is a "fatal" message, the output NTK
+   1.  LOGSPC displays the following messages at the top of the screen
+       during operation.  If there is a "fatal" message, the output SPICE
        file will not be complete.
 
 
        Can't understand command: FOO
-                  This command appeared in a LOGNTK: line in the LOG.CNF
+                  This command appeared in a LOGSPC: line in the LOG.CNF
                   file, and it is not one of the command words listed
                   above.  Unrecognized commands in < > labels are
                   ignored, since it is assumed that they belong to some
-                  other LOGNTK-like program.
+                  other LOGSPC-like program.
 
 
        Syntax error in TRANS command
                   The transistor-type argument is missing or wrong.
 
 
-       Cell file FOO.NTK not found     (fatal, unless next message
+       Cell file FOO.SPC not found     (fatal, unless next message
                                         is shown too)
                   The file named in a CELL command does not exist.
 
 
-       Using file FOO.NTK instead of file BAR.NTK
+       Using file FOO.SPC instead of file BAR.SPC
                   The CELL command listed a file which does not exist,
-                  but the "gatename.NTK" algorithm found the file.  You
+                  but the "gatename.SPC" algorithm found the file.  You
                   should edit the label accordingly.  (The above example
                   corresponds to a command of <cell:  foo xxx bar>.)
 
 
        <cell: FOO>
-                  This is a label added if the "gatename.NTK" algorithm
+                  This is a label added if the "gatename.SPC" algorithm
                   worked and there was no CELL command for this gate.
-                  This just serves as a reminder that LOGNTK made this
+                  This just serves as a reminder that LOGSPC made this
                   assumption for you.
 
 
        No cell or file name!                             (fatal)
        <file: (place file name here)>
                   There were no <name: xxx>, <file: xxx> or "xxx" labels
-                  on the page.  LOGNTK assumes you are making a top-level
+                  on the page.  LOGSPC assumes you are making a top-level
                   file, and creates a <file> label which you can edit.
                   If you are making a cell instead, throw away the <file>
                   label and make a cell-name label.
@@ -2304,7 +2284,7 @@ LOGNTK MESSAGES
 
 
        Cell FOO is recursively defined!                  (fatal)
-                  LOGNTK detects some, but not all, such errors.
+                  LOGSPC detects some, but not all, such errors.
 
 
        Warning: Port FOO does not appear in the circuit
@@ -2326,9 +2306,9 @@ LOGNTK MESSAGES
 
        Warning: FOO appears more than once on port list
                   You included the same name more than once in a PORT
-                  command.  The NTK file format has no way to express
+                  command.  The SPICE file format has no way to express
                   that two ports of a cell are shorted together, so
-                  LOGNTK can not write an NTK file for such a cell.
+                  LOGSPC can not write a SPICE file for such a cell.
                   The later occurrence of the name on the port list
                   is ignored.
 
@@ -2339,7 +2319,7 @@ LOGNTK MESSAGES
 
 
        Warning: Template gate has no connections
-                  This is not strictly an error, but in NTK a cell
+                  This is not strictly an error, but in SPICE a cell
                   with no ports is usually a sign of trouble.
 
 
@@ -2349,7 +2329,7 @@ LOGNTK MESSAGES
                   assigned as ports, just for your information.
 
 
-       Port list ignored for top-level NTK file
+       Port list ignored for top-level SPC file
                   This is a top-level file (not a cell), but there
                   was a PORT command present.  The PORT command is
                   ignored.
@@ -2357,7 +2337,7 @@ LOGNTK MESSAGES
 
        More ports than pins in cell FOO                  (fatal)
        Too few connections in cell FOO                   (fatal)
-                  The NTK file for subcell FOO listed more non-global
+                  The SPICE file for subcell FOO listed more non-global
                   ports than there are pins (on an instance gate
                   created in LOGED) or connections (on a generic
                   instance gate).  This could be because the .GATE
@@ -2368,7 +2348,7 @@ LOGNTK MESSAGES
 
        More pins than ports in cell FOO                  (fatal)
        Too many connections in cell FOO
-                  The NTK file for subcell FOO listed too few non-global
+                  The SPICE file for subcell FOO listed too few non-global
                   ports.
 
 
@@ -2405,7 +2385,7 @@ NOTES
        automatically.)
 
 
-   3.  LOGNTK is case-insensitive, but case-preserving.  That is, if you
+   3.  LOGSPC is case-insensitive, but case-preserving.  That is, if you
        call something FOO in some places, and Foo in others, the names
        will be considered the same, and one of the names will be chosen
        for use everywhere in the output file.  Which name is chosen is
@@ -2413,7 +2393,7 @@ NOTES
        command.  Note that LOG itself is case-sensitive in some ways,
        for example, TO/FROM signal names "Vdd" and "VDD" are considered
        to be different by LOG but this difference is not acknowledged by
-       LOGNTK.  This sort of disagreement can cause LOGNTK to produce
+       LOGSPC.  This sort of disagreement can cause LOGSPC to produce
        strange or erroneous output files.
 
 
@@ -2424,42 +2404,28 @@ NOTES
    5.  In LOGED, you can use the CONNECT command to cause two pins to be
        connected internally.  (For example, the crossing-wires gate
        CROSS2 and the toggle switch SW2 work this way.) If you use such
-       a gate as an instance in LOGNTK, only the lowest-numbered of the
+       a gate as an instance in LOGSPC, only the lowest-numbered of the
        connected pins corresponds to a port in the PORT list; the other
        pins in the connection group are skipped when being matched to
        ports, in the same way as global ports are skipped when being
        matched to pins.  Once again, using a template gate to describe
        your ports handles this automatically.
 
-_______________________________________________________________________________
-
-                            LOG-TO-SPICE CONVERSION
-
-   Description
-   Logspc Additions
 
 
-  DESCRIPTION
+MORE COMMANDS
 
-        Harold Levy of Caltech modified the LOGNTK program to create a
-  new program, LOGSPC, that creates SPICE decks instead of .ntk files.
-  The tool is used identically to LOGNTK, so the manual section above
-  describes LOGSPC also. The command to invoke the tool is :logspc, and
-  configuration information is in the file lib/logspc.cnf. The FET
-  models NSPC1 and PSPC1, contributed by Bhusan Gupta at Caltech, are
-  perfect for use with LOGSPC.  These gates also simulate in analog;
-  however, these models are considered "experimental" as opposed to
-  "standard" models in analog, and are not supported by the chipmunk
-  maintainers.
+        LOGSPC was made by Harold Levy of Caltech from the older LOGNTK
+  tool, which wrote network files in the NTK format and is no longer
+  part of this package.  The LOGNTK commands SIZE and STRENGTH are
+  ignored.  The FET models NSPC1 and PSPC1, contributed by Bhusan Gupta
+  at Caltech, are perfect for use with LOGSPC.  These gates also simulate
+  in analog; however, these models are considered "experimental" as
+  opposed to "standard" models in analog.
 
-  LOGSPC ADDITIONS
- 
-        A few additional commands have been built into LOGSPC to better
-  support SPICE capabilities.  Note that the SIZE and STRENGTH commands
-  of LOGNTK are ignored in LOGSPC, and that the following commands are
-  used instead:
- 
- 
+        These commands support SPICE capabilities:
+
+
           NBULK: signal-name
           PBULK: signal-name
                     These commands assign explicit names to the implicit
@@ -2492,15 +2458,15 @@ _______________________________________________________________________________
   Finally, the TRANS command has been extended, to supporting adding new
   gate types to logspc, as shown in the example below.
 
-  EXAMPLE 
+EXAMPLE
 
-  Copy the files chipmunk/log/lib/{spctest.lgf,pre.spc,post.spc} to your
-  directory, and examine and run logspc on spctest.lgf, to see the features
-  described above in action.
+  Copy the files spctest.lgf, pre.spc and post.spc from the library
+  directory to your own directory, and examine and run logspc on
+  spctest.lgf, to see the features described above in action.
 
-  FILE CONVERSIONS
+FILE CONVERSIONS
 
-        The supplementary toolkit includes companion programs to LOGSCP,
+        The supplementary toolkit includes companion programs to LOGSPC,
   that simplify using LOGSPC output with other tools. These tools are located
   in the spc-tools subdirectory of the toolkit. Three scripts are included:
 
@@ -3509,7 +3475,7 @@ LIST OF COMMANDS
                   default position on the page.
 
 
-       IDENTIFY   Used by the LOG-to-NTK conversion tool.
+       IDENTIFY   Used by the LOG-to-SPICE conversion tool.
 
 
        INVISIBLE ON/OFF
@@ -3549,13 +3515,13 @@ LIST OF COMMANDS
                   shift-L key is bound to "LOAD *".
 
 
-       LOGNTK     Start the LOG-to-NTK conversion tool.
+       LOGSPC     Start the LOG-to-SPICE conversion tool.
 
 
-       LOGNTK: parameter value
-                  Set up a configuration parameter for the LOGNTK tool.
+       LOGSPC: parameter value
+                  Set up a configuration parameter for the LOGSPC tool.
                   Commands of this form usually appear in the file
-                  "/lib/log/logntk.cnf".
+                  "spc.cnf" in the library directory.
 
 
        LPLOT: parameter value
@@ -3785,7 +3751,7 @@ LIST OF COMMANDS
                         16       Digital simulator
                         32       Analog simulator
                         LPLOT    Plotting tool
-                        LOGNTK   LOG-to-NTK tool
+                        LOGSPC   LOG-to-SPICE tool
 
 
        STEP n     Turn simulation OFF, if necessary, then step the
@@ -4009,7 +3975,7 @@ CONFIGURATION FILES
                         16       Digital simulator
                         32       Analog simulator
                         LPLOT    Plotting tool
-                        LOGNTK   LOG-to-NTK tool
+                        LOGSPC   LOG-to-SPICE tool
 
 
 
@@ -4205,7 +4171,7 @@ COLOR NAMES
        GLOW4      Red               AnaLOG glow color for 50-85
        GLOW5      Pink              AnaLOG glow color for 85-100
        GLOW6      White             AnaLOG glow color for >= Vdd.
-       IDENTIFY   Red               Color of identified things in LOGNTK.
+       IDENTIFY   Red               Color of identified things in LOGSPC.
        IMETER     Orange            AnaLOG current meter readout.
        INSTANCE   Dim yellow        Name shown in Digital instance gates.
        KINDGATE   Green             Color of gates in menu area.

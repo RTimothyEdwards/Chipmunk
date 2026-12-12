@@ -106,8 +106,7 @@ sim_sources = src/com.c $(dig_sources) $(analog_sources)
 # Tools in diglog (simulators, plotter, netlisters)
 tool_sources = $(sim_sources) \
 	src/lplot.c \
-	src/spc.c \
-	src/ntk.c
+	src/spc.c
 
 bin_PROGRAMS = diglog loged
 
@@ -208,7 +207,6 @@ noinst_HEADERS = \
 	src/hier.h \
 	src/lplot.h \
 	src/mygates.h \
-	src/ntk.h \
 	src/psys/p2c/citinfomod.h \
 	src/psys/p2c/filepack.h \
 	src/psys/p2c/general_1.h \
@@ -274,7 +272,6 @@ pkgdata_DATA = \
 	lib/mos_example.cnf \
 	lib/mosscn12.cnf \
 	lib/news.text \
-	lib/ntk.cnf \
 	lib/pens.cnf \
 	lib/plot.font \
 	lib/post.spc \

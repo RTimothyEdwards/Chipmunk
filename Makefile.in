@@ -165,8 +165,7 @@ am__objects_2 = src/analog/globals.$(OBJEXT) \
 	src/analog/diode1.$(OBJEXT) src/analog/pwl.$(OBJEXT) \
 	src/analog/rtd.$(OBJEXT)
 am__objects_3 = src/com.$(OBJEXT) $(am__objects_1) $(am__objects_2)
-am__objects_4 = $(am__objects_3) src/lplot.$(OBJEXT) src/spc.$(OBJEXT) \
-	src/ntk.$(OBJEXT)
+am__objects_4 = $(am__objects_3) src/lplot.$(OBJEXT) src/spc.$(OBJEXT)
 am_diglog_OBJECTS = src/diglog.$(OBJEXT) $(am__objects_4) \
 	src/stuff.$(OBJEXT) src/def.$(OBJEXT)
 nodist_diglog_OBJECTS = src/tooldir.$(OBJEXT)
@@ -227,12 +226,11 @@ am__depfiles_remade = src/$(DEPDIR)/com.Po src/$(DEPDIR)/def.Po \
 	src/$(DEPDIR)/dig.Po src/$(DEPDIR)/diggates.Po \
 	src/$(DEPDIR)/diglog.Po src/$(DEPDIR)/hier.Po \
 	src/$(DEPDIR)/loged.Po src/$(DEPDIR)/lplot.Po \
-	src/$(DEPDIR)/ntk.Po src/$(DEPDIR)/sim.Po \
-	src/$(DEPDIR)/simasm.Po src/$(DEPDIR)/simdir.Po \
-	src/$(DEPDIR)/simed.Po src/$(DEPDIR)/simh.Po \
-	src/$(DEPDIR)/spc.Po src/$(DEPDIR)/stuff.Po \
-	src/$(DEPDIR)/swap.Po src/$(DEPDIR)/tooldir.Po \
-	src/analog/$(DEPDIR)/capfloat.Po \
+	src/$(DEPDIR)/sim.Po src/$(DEPDIR)/simasm.Po \
+	src/$(DEPDIR)/simdir.Po src/$(DEPDIR)/simed.Po \
+	src/$(DEPDIR)/simh.Po src/$(DEPDIR)/spc.Po \
+	src/$(DEPDIR)/stuff.Po src/$(DEPDIR)/swap.Po \
+	src/$(DEPDIR)/tooldir.Po src/analog/$(DEPDIR)/capfloat.Po \
 	src/analog/$(DEPDIR)/devtechn.Po \
 	src/analog/$(DEPDIR)/devtechp.Po \
 	src/analog/$(DEPDIR)/diode1.Po \
@@ -531,8 +529,7 @@ sim_sources = src/com.c $(dig_sources) $(analog_sources)
 # Tools in diglog (simulators, plotter, netlisters)
 tool_sources = $(sim_sources) \
 	src/lplot.c \
-	src/spc.c \
-	src/ntk.c
+	src/spc.c
 
 diglog_SOURCES = \
 	src/diglog.c \
@@ -611,7 +608,6 @@ noinst_HEADERS = \
 	src/hier.h \
 	src/lplot.h \
 	src/mygates.h \
-	src/ntk.h \
 	src/psys/p2c/citinfomod.h \
 	src/psys/p2c/filepack.h \
 	src/psys/p2c/general_1.h \
@@ -677,7 +673,6 @@ pkgdata_DATA = \
 	lib/mos_example.cnf \
 	lib/mosscn12.cnf \
 	lib/news.text \
-	lib/ntk.cnf \
 	lib/pens.cnf \
 	lib/plot.font \
 	lib/post.spc \
@@ -953,7 +948,6 @@ src/analog/rtd.$(OBJEXT): src/analog/$(am__dirstamp) \
 	src/analog/$(DEPDIR)/$(am__dirstamp)
 src/lplot.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
 src/spc.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
-src/ntk.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
 src/stuff.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
 src/def.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
 src/tooldir.$(OBJEXT): src/$(am__dirstamp) \
@@ -1022,7 +1016,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/hier.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/loged.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/lplot.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/ntk.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/sim.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simasm.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simdir.Po@am__quote@ # am--include-marker
@@ -1427,7 +1420,6 @@ distclean: distclean-am
 	-rm -f src/$(DEPDIR)/hier.Po
 	-rm -f src/$(DEPDIR)/loged.Po
 	-rm -f src/$(DEPDIR)/lplot.Po
-	-rm -f src/$(DEPDIR)/ntk.Po
 	-rm -f src/$(DEPDIR)/sim.Po
 	-rm -f src/$(DEPDIR)/simasm.Po
 	-rm -f src/$(DEPDIR)/simdir.Po
@@ -1554,7 +1546,6 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/$(DEPDIR)/hier.Po
 	-rm -f src/$(DEPDIR)/loged.Po
 	-rm -f src/$(DEPDIR)/lplot.Po
-	-rm -f src/$(DEPDIR)/ntk.Po
 	-rm -f src/$(DEPDIR)/sim.Po
 	-rm -f src/$(DEPDIR)/simasm.Po
 	-rm -f src/$(DEPDIR)/simdir.Po

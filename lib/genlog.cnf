@@ -28,7 +28,6 @@ include groups.cnf
 include models.cnf
 include mos.cnf
 include lplot.cnf
-include ntk.cnf
 include spc.cnf
 
 
