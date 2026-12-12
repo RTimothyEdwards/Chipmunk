@@ -33,7 +33,14 @@ LOGLIB=$libdir; export LOGLIB
 sleep 2
 
 win() { xwininfo -root -tree | awk -v n="\"$1\":" '$2 == n {print $1}'; }
-shot() { import -window `win $1` "$out/$2.png"; }
+shot() {    # shot WINDOW NAME: the window is, rarely, not found at first
+    for i in 1 2 3 4 5; do
+	w=`win $1`; [ -n "$w" ] && break; sleep 1
+    done
+    if [ -n "$w" ]; then import -window $w "$out/$2.png"
+    elif kill -0 $pid 2>/dev/null; then echo "$2: NO WINDOW (program is running)"
+    else echo "$2: PROGRAM HAS EXITED"; fi
+}
 keys() { "$tmp/sendkeys" `win $1` "$2"; sleep ${3:-2}; }
 start() {   # start PROGRAM ARGS...: run in $tmp, wait for its windows
     ( cd "$tmp" && exec "$@" >"$out/$(basename $1).log" 2>&1 ) &
@@ -62,7 +69,7 @@ stop
 # drawn flat; both rows of LEDs must show off, off, on
 start "$bindir/diglog" "$here/hier-def.lgf" "$here/hier-use.lgf"
 sleep 5
-[ -n "`win mylib`" ] && shot mylib diglog-hier || echo "diglog: CRASHED on a hierarchical circuit"
+shot mylib diglog-hier
 stop
 
 # loged: load the default library, list it, draw some gates

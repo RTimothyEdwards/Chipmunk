@@ -3,7 +3,8 @@
  *
  * Send synthetic key presses for STRING to one X window (by id), using
  * XSendEvent, so that nothing else on the display receives them.  A
- * newline in STRING is sent as Return.  Used by smoke-test.sh.
+ * newline in STRING is sent as Return, and other control characters as
+ * Ctrl plus a letter.  Used by smoke-test.sh.
  *
  * Build: cc -o sendkeys sendkeys.c -lX11
  */
@@ -28,6 +29,7 @@ int main(int argc, char **argv) {
   Window w = strtoul(argv[1], NULL, 0);
   for (char *p = argv[2]; *p; p++) {
     if (*p == '\n') { send(d, w, XK_Return, 0); continue; }
+    if (*p > 0 && *p < 27) { send(d, w, (KeySym)(*p + 'a' - 1), ControlMask); continue; }
     /* for printable ASCII, the keysym value is the character code */
     KeySym ks = (KeySym)(unsigned char)*p;
     KeyCode kc = XKeysymToKeycode(d, ks);

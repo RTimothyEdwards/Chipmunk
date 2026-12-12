@@ -1047,9 +1047,8 @@ static void
 formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 	   double maxv)
 {
-    long i, j, pwid, maxlen, expon;
+    long i, pwid, maxlen, expon;
     boolean nowid, carry, minus;
-    char *end;
     char text[256];
 
     buf[0] = '\0';
@@ -1131,12 +1130,10 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 	if (nowid)
 	{
 	    sprintf(buf, "%.5E", r);
-	    i = strlen(buf) + 1;
 	}
 	else
 	{
 	    sprintf(buf, "%50.43E", r);
-	    i = strlen(buf) + 1;
 	}
     }
     else
@@ -1144,19 +1141,16 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 	if (prec >= 0)
 	{
 	    sprintf(buf, "%50.*f", (int)prec, r);
-	    i = strlen(buf) + 1;
 	    if (prec == 0)
 		strcat(buf, ".");
 	}
 	else if (nowid)
 	{
 	    sprintf(buf, "%50.9f", r);
-	    i = strlen(buf) + 1;
 	}
 	else
 	{
 	    sprintf(buf, "%50.18f", r);
-	    i = strlen(buf) + 1;
 	}
     }
     i = strposc(buf, 'E', 1L);
@@ -1164,10 +1158,8 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 	expon = LONG_MAX;
     else
     {
-	expon = strtol(buf + i, &end, 10);
-	j = end - buf + 1;
+	expon = strtol(buf + i, NULL, 10);
 	buf[i - 1] = '\0';
-	/* p2c: Note: Modification of string length may translate incorrectly */
 	if (expon < 0)
 	    wid--;
 	if (labs(expon) >= 10)
@@ -1201,7 +1193,6 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 	maxlen = P_imax2(pwid, i);
 	carry = (buf[maxlen] >= '5');
 	buf[maxlen] = '\0';
-	/* p2c: Note: Modification of string length may translate incorrectly */
 	while (carry && maxlen >= 1)
 	{
 	    if (buf[maxlen - 1] == '.')

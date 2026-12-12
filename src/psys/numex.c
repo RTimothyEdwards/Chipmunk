@@ -136,7 +136,6 @@ readreal(char *s, long *i, double *r, ne_desc *desc)
     if (*i <= j)
 	return false;
     buf[*i - j] = '\0';
-    /* p2c: Note: Modification of string length may translate incorrectly */
     memmove((void *)buf, (void *)(&s[j - 1]), *i - j);
     *r = strtod(buf, &end);
     j = end - buf + 1;
@@ -154,7 +153,6 @@ readreal(char *s, long *i, double *r, ne_desc *desc)
     if (strends(buf, strupper(text, desc->units)))
     {
 	buf[strlen(buf) - strlen(desc->units)] = '\0';
-	/* p2c: Note: Modification of string length may translate incorrectly */
     }
     if (*buf == '\0')
 	return Result;
@@ -543,12 +541,7 @@ ne_dump(ne_nexrec *nex)
 	    break;
 
 	default:
-	    strcpy(buf, ne_opkind_NAMES[(long)op]);
-	    i = strlen(buf) + 1;
-	    buf[i - 1] = '\0';
-	    /* p2c: Note: Modification of string length may translate incorrectly */
-	    strcpy(buf, buf + 3);
-	    fputs(strlower(text, buf), stdout);
+	    fputs(strlower(text, ne_opkind_NAMES[(long)op] + 3), stdout);
 	    break;
     }
     if (nex->nargs <= 0)
@@ -2433,16 +2426,9 @@ appendc(char ch, struct ne_uncompile_ctx *ctx)
 static void
 appenderrname(ne_nexrec *nex, struct ne_uncompile_ctx *ctx)
 {
-    char buf[256];
-    long i;
     char text[256];
 
-    strcpy(buf, ne_errorkind_NAMES[nex->err]);
-    i = strlen(buf) + 1;
-    buf[i - 1] = '\0';
-    /* p2c: Note: Modification of string length may translate incorrectly */
-    strcpy(buf, buf + 3);
-    append(strlower(text, buf), ctx);
+    append(strlower(text, ne_errorkind_NAMES[nex->err] + 3), ctx);
 }
 
 /* Context shared by uncompile() and its nested helper functions */

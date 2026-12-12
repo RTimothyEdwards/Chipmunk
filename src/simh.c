@@ -1114,11 +1114,10 @@ checkcomment(struct parseterm_ctx *ctx)
     long i, len;
     char text[256], text2[256];
 
-    s[ctx->outer->proc[ctx->outer->pc - 1] - 32] = '\0';
-    len = strlen(s);
-    /* p2c: Note: Modification of string length may translate incorrectly */
+    len = ctx->outer->proc[ctx->outer->pc - 1] - 32;
     for (i = 0; i < len; i++)
 	s[i] = ctx->outer->proc[ctx->outer->pc + i];
+    s[len] = '\0';
     ctx->done = false;
     if (strncmp(s, "FORCE_DRIVEN ", 13L) || strlen(s) <= 13 ||
 	!strsubset(strcpy(text, s + 13), "0123456789"))

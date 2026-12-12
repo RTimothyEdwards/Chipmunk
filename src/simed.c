@@ -1171,7 +1171,7 @@ factor(struct assem_ctx *ctx)
 	len = strlen(ctx->outer->s) - 1;
 	for (i = 0; i <= len; i++)
 	    store(ctx->outer->s[i], ctx->outer);
-	strcpy(ctx->outer->s, "\0");
+	*ctx->outer->s = '\0';
 	return;
     }
     if (strcheck(ctx->outer->s, "INST", ctx->outer))
@@ -1728,13 +1728,12 @@ void
 edit_16(uchar **proc_, long *proclen_, char *name_)
 {
     struct edit_16_ctx ctx;
-    long x1, y1, sx, sy;
+    long y1, sx, sy;
     long pc0, pc1;
     char *sbuf = NULL;
-    char *recallbuf = NULL;
+    char *recallbuf = NULL; /* deleted lines, each ending in a newline */
     boolean editing;
     char *text;
-    char *text2;
 
     ctx.proc = proc_;
     ctx.proclen = proclen_;
@@ -1795,14 +1794,11 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 	{ /* changed to 25 for recall buffer == ^Y */
 	    if (recallbuf && *recallbuf != '\0')
 	    {
-		text2 = (char *)Malloc(strlen(recallbuf));
-		x1 = strposb(recallbuf, "\0", strlen(recallbuf) - 1L);
-		y1 = doassem(strpart(text2, recallbuf, (int)(x1 + 1),
-				     (int)(strlen(recallbuf) - 1L)),
-			     false, &ctx);
-		recallbuf[x1] = '\0';
-		/* p2c: Note: Modification of string length may translate incorrectly */
-		Free(text2);
+		recallbuf[strlen(recallbuf) - 1] = '\0';
+		text = strrchr(recallbuf, '\n');
+		text = (text == NULL) ? recallbuf : text + 1;
+		doassem(text, false, &ctx);
+		*text = '\0';
 		showdef(&ctx);
 	    }
 	}
@@ -1960,20 +1956,12 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		if (sbuf)
 		    Free(sbuf);
 		sbuf = dasm_16(*ctx.proc, &pc0);
-		if (recallbuf == NULL)
-		{
-		    recallbuf = strdup(sbuf);
-		}
-		else
-		{
-		    text2 = strdup(recallbuf);
+		text = (char *)Malloc((recallbuf ? strlen(recallbuf) : 0) +
+				      strlen(sbuf) + 2);
+		sprintf(text, "%s%s\n", recallbuf ? recallbuf : "", sbuf);
+		if (recallbuf)
 		    Free(recallbuf);
-		    recallbuf =
-			    (char *)Malloc(strlen(text2) + strlen(sbuf) + 1);
-		    strcpy(recallbuf, text2);
-		    strcat(recallbuf, sbuf);
-		    Free(text2);
-		}
+		recallbuf = text;
 		deleteinst(ctx.pc, length_16(*ctx.proc, ctx.pc), &ctx);
 		showdef(&ctx);
 	    }

@@ -3614,14 +3614,7 @@ init_lplot(struct Log_lplot_proc_ctx *ctx)
 static char *
 actionname(char *Result, log_actionkinds action, struct Log_lplot_proc_ctx *ctx)
 {
-    long i;
-    char s[33];
-
-    strcpy(s, log_actionkinds_NAMES[(long)action]);
-    i = strlen(s) + 1;
-    s[i - 1] = '\0';
-    /* p2c: Note: Modification of string length may translate incorrectly */
-    return strcpy(Result, s);
+    return strcpy(Result, log_actionkinds_NAMES[(long)action]);
 }
 
 

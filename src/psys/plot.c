@@ -1582,7 +1582,6 @@ plot_figtitle(char *title_)
     if (i > 0)
     {
 	title[i - 1] = '\0';
-	/* p2c: Note: Modification of string length may translate incorrectly */
     }
     if (*title != '\0')
 	strcpy(ff_title, title);
@@ -2112,7 +2111,6 @@ void
 plot_velocity(double vel)
 {
     char s[21];
-    long i;
     char text[256];
 
     if (outmode != out_hpgl)
@@ -2123,10 +2121,7 @@ plot_velocity(double vel)
 	return;
     }
     sprintf(s, "%20.2f", vel);
-    i = strlen(s) + 1;
-    s[i - 1] = '\0';
     sprintf(text, "VS%s;", strltrim(s));
-    /* p2c: Note: Modification of string length may translate incorrectly */
     plot_out(text);
 }
 

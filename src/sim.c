@@ -1648,14 +1648,7 @@ static char *log_actionkinds_NAMES[] = {
 static char *
 actionname(char *Result, log_actionkinds action)
 {
-    long i;
-    char s[33];
-
-    strcpy(s, log_actionkinds_NAMES[(long)action]);
-    i = strlen(s) + 1;
-    s[i - 1] = '\0';
-    /* p2c: Note: Modification of string length may translate incorrectly */
-    return strcpy(Result, s);
+    return strcpy(Result, log_actionkinds_NAMES[(long)action]);
 }
 
 
@@ -1790,7 +1783,6 @@ setupkindproc(kindinfo *ki)
     pc += 2;
     len = krec->proc[pc - 1] - 128;
     procname[len] = '\0';
-    /* p2c: Note: Modification of string length may translate incorrectly */
     for (i = 0; i < len; i++)
 	procname[i] = krec->proc[pc + i];
     ki->hasproc =

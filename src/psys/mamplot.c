@@ -2090,7 +2090,7 @@ static void
 label_axis(plottype plotype, long axis_type, long labelstart, long labelstart2)
 {
     char labelstr[256];
-    long ndigs, len, ilabel;
+    long ndigs, ilabel;
     double labelpos, labelval;
     _REC_axis_limits *lim;
     long limit;
@@ -2116,10 +2116,7 @@ label_axis(plottype plotype, long axis_type, long labelstart, long labelstart2)
 	{
 	    labelval = normal(labelpos, lim->dpower);
 	    sprintf(labelstr, "%*.*f", (int)(ndigs + 3), (int)ndigs, labelval);
-	    len = strlen(labelstr) + 1;
-	    labelstr[len - 1] = '\0';
 	    strtriml(labelstr);
-	    /* p2c: Note: Modification of string length may translate incorrectly */
 	    /*DAVE 5/22/86*/
 	    if (wallpaper)
 		printf("ndigs=%12ld\n", ndigs);
@@ -2251,7 +2248,7 @@ findstr(char *Result, long i)
 void
 mam_drawaxes(void)
 {
-    long xmid, ymid, len;
+    long xmid, ymid;
     char out[256];
     _REC_device_limits *dev;
     _REC_axis_limits *lim;
@@ -2283,11 +2280,8 @@ mam_drawaxes(void)
 	     !lim->integerlabel)
     {
 	sprintf(out, "%ld", lim->dpower);
-	len = strlen(out) + 1;
-	out[len - 1] = '\0';
 	sprintf(text2, "%s  (%s %s)", lim->title, superscript(text3, "10", out),
 		lim->units);
-	/* p2c: Note: Modification of string length may translate incorrectly */
 	plot_genstring(xmid,
 		       dev->titlemin + axischar.height * 2 +
 			       lowerfudge * (axischar.height * 3 / 2),
@@ -2326,11 +2320,8 @@ mam_drawaxes(void)
 	     !lim->integerlabel)
     {
 	sprintf(out, "%ld", lim->dpower);
-	len = strlen(out) + 1;
-	out[len - 1] = '\0';
 	sprintf(text2, "%s  (%s %s)", lim->title, superscript(text, "10", out),
 		lim->units);
-	/* p2c: Note: Modification of string length may translate incorrectly */
 	plot_centerstring(dev->titlemin + axischar.height * 2, ymid, text2);
     }
     else if (*lim->units != '\0')
@@ -2359,11 +2350,8 @@ mam_drawaxes(void)
     if (lim->dplotype == pt_linear && lim->dpower != 0 && !lim->integerlabel)
     {
 	sprintf(out, "%ld", lim->dpower);
-	len = strlen(out) + 1;
-	out[len - 1] = '\0';
 	sprintf(text2, "%s (%s %s)", lim->title, superscript(text3, "10", out),
 		lim->units);
-	/* p2c: Note: Modification of string length may translate incorrectly */
 	plot_centerstring(dev->titlemax - axischar.height, ymid, text2);
     }
     else if (*lim->units != '\0')

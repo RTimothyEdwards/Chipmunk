@@ -932,7 +932,6 @@ wildcards(char *s, char *g, boolean *verify)
     if (gi != 0)
     {
 	s[gi - 1] = '\0';
-	/* p2c: Note: Modification of string length may translate incorrectly */
     }
     if (!strcmp(s, "=") || *s == '\0')
 	*s = '\0';
@@ -2698,7 +2697,6 @@ rshapes(char *s_, char *gname_)
 				    vec->y1 = readcoord(&ctx);
 				    j1 = readnum(&ctx);
 				    tbuf[j1] = '\0';
-				    /* p2c: Note: Modification of string length may translate incorrectly */
 				    for (j0 = 0; j0 < j1; j0++)
 					tbuf[j0] = (char)readnum(&ctx);
 				    vec->sp = strdup(tbuf);
@@ -7661,7 +7659,6 @@ parse(char *s1, char *s2)
 	strcpy(s2, strltrim(text2));
 	s1[i - 1] = '\0';
 	Free(text2);
-	/* p2c: Note: Modification of string length may translate incorrectly */
     }
     Free(text);
 }

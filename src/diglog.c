@@ -2565,7 +2565,6 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 		if (strlen(buf) > kattr->prec)
 		{
 		    buf[kattr->prec] = '\0';
-		    /* p2c: Note: Modification of string length may translate incorrectly */
 		}
 		kattr->c = (char *)Malloc(kattr->prec + 1L);
 		strcpy(kattr->c, buf);
@@ -3916,7 +3915,6 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 	    return;
 	buf[strlen(v->sp)] = '\0';
 	len = strlen(v->sp);
-	/* p2c: Note: Modification of string length may translate incorrectly */
 	for (i = 0; i < len; i++)
 	{
 	    j = strposc(big1, v->sp[i], 1L);
@@ -3953,7 +3951,6 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 	return;
     buf[strlen(v->sp)] = '\0';
     len = strlen(v->sp);
-    /* p2c: Note: Modification of string length may translate incorrectly */
     for (i = 0; i < len; i++)
     {
 	j = strposc(big2, v->sp[i], 1L);
@@ -14732,7 +14729,6 @@ readlibrary_at(char *n_, short where, boolean loadit)
 					  (long)vec->y1, &ctx);
 				    j000 = readnum(&ctx);
 				    buf[j000] = '\0';
-				    /* p2c: Note: Modification of string length may translate incorrectly */
 				    for (j00 = 0; j00 < j000; j00++)
 					buf[j00] = (char)readnum(&ctx);
 				    vec->sp = strdup(buf);
@@ -15920,9 +15916,6 @@ realstr(char *Result, double r, short p)
     if ((fabs(r) < 1e-2 || fabs(r) >= 1e6) && r != 0)
     {
 	sprintf(s, "% .13E", r);
-	i = strlen(s) + 1;
-	s[i - 1] = '\0';
-	/* p2c: Note: Modification of string length may translate incorrectly */
 	i = strposc(s, 'E', 1L) - 1;
 	j = strposc(s, '.', 1L);
 	while (s[i - 1] == '0' || p != 0 && i > j + p)
@@ -15952,14 +15945,10 @@ realstr(char *Result, double r, short p)
 	if (s[i - 1] == '.')
 	    i--;
 	s[i] = '\0';
-	/* p2c: Note: Modification of string length may translate incorrectly */
 	return strcpy(Result, strltrim(s));
     }
     sprintf(s, "%25.*f", p, r);
-    i = strlen(s) + 1;
-    s[i - 1] = '\0';
     /* zfprintf(stdout, "realstr:%lf p: %d s:  %s\n", r, p, s); **MDG** */
-    /* p2c: Note: Modification of string length may translate incorrectly */
     return strcpy(Result, strltrim(s));
 }
 
@@ -16263,21 +16252,14 @@ maskvalues(struct editattrs_ctx *ctx)
 static double
 cleanup(double r, double r1, struct editattrs_ctx *ctx)
 {
-    long i;
     char s[81];
-    char *end;
 
     if (fabs(r) * 2 < r1)
 	return 0.0;
     else if (fabs(r) < 1e9 && r >= 1e-5)
     {
 	sprintf(s, "%20.0f", r / r1);
-	i = strlen(s) + 1;
-	s[i - 1] = '\0';
-	/* p2c: Note: Modification of string length may translate incorrectly */
-	r = strtod(s, &end);
-	i = end - s + 1;
-	return (r * r1);
+	return (strtod(s, NULL) * r1);
     }
     else
 	return r;
@@ -16851,7 +16833,6 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			else if (strlen(buf) > ctx.kattr[ctx.p - 1].prec)
 			{
 			    buf[ctx.kattr[ctx.p - 1].prec] = '\0';
-			    /* p2c: Note: Modification of string length may translate incorrectly */
 			}
 			strcpy(gattr->c, buf);
 			if (tryconfig(&ctx))
@@ -17285,7 +17266,6 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	    else if (strlen(buf) > ctx.kattr[ctx.p - 1].prec)
 	    {
 		buf[ctx.kattr[ctx.p - 1].prec] = '\0';
-		/* p2c: Note: Modification of string length may translate incorrectly */
 	    }
 	    strcpy(gattr->c, buf);
 	    if (tryconfig_(&ctx))
