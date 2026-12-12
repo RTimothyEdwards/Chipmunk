@@ -269,6 +269,8 @@ pkgdata_DATA = \
 	lib/analog-man.ps \
 	lib/analog-tr.ps \
 	lib/analog.cnf \
+	lib/chargepump-hv.lgf \
+	lib/chargepump.lgf \
 	lib/cheat.text \
 	lib/chipmunk.cnf \
 	lib/chipmunk.doc \
@@ -302,6 +304,8 @@ pkgdata_DATA = \
 	lib/preamble.ps \
 	lib/pwl-test.iv \
 	lib/pwl-test.lgf \
+	lib/sar-adc.lgf \
+	lib/sar-control.lgf \
 	lib/spc.cnf \
 	lib/spc.tim \
 	lib/spcfet5.lgf \

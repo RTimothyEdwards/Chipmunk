@@ -60,6 +60,13 @@ To try it out, run `analog` on one of the lesson circuits:
 
     analog /usr/local/share/chipmunk/lesson1.lgf
 
+Larger examples are installed next to the lessons (real designs from
+2001-2003 by Tim Edwards): `chargepump.lgf` (a 20-stage charge pump) and
+`chargepump-hv.lgf` (a high-voltage charge pump with regulation) for
+`analog`, and `sar-adc.lgf` (logic of a 10-bit successive-approximation
+A/D converter) and `sar-control.lgf` (its pulse-generating state machine)
+for `diglog`.
+
 Two windows appear, "mylib" (the editor) and "newcrt" (a text window).
 To leave analog or diglog, select Exit from the Misc menu (or type
 `:exit`); type `exit` in the newcrt window to leave loged.
