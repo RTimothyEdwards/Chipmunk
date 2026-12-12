@@ -534,7 +534,7 @@ P_setdiff(register long *d, register long *s1,
  */
 
 int
-P_inset(register unsigned val, register long *s) /* val IN s */
+P_inset(register unsigned int val, register long *s) /* val IN s */
 {
     register int bit;
     bit = val % SETBITS;
@@ -552,7 +552,7 @@ P_inset(register unsigned val, register long *s) /* val IN s */
  */
 
 long *
-P_addset(register long *s, register unsigned val) /* s := s + [val] */
+P_addset(register long *s, register unsigned int val) /* s := s + [val] */
 {
     register long *sbase = s;
     register int bit, size;
@@ -580,8 +580,8 @@ P_addset(register long *s, register unsigned val) /* s := s + [val] */
  */
 
 long *
-P_addsetr(register long *s, register unsigned v1,
-	  register unsigned v2) /* s := s + [v1..v2] */
+P_addsetr(register long *s, register unsigned int v1,
+	  register unsigned int v2) /* s := s + [v1..v2] */
 {
     register long *sbase = s;
     register int b1, b2, size;
@@ -623,7 +623,7 @@ P_addsetr(register long *s, register unsigned v1,
  */
 
 long *
-P_remset(register long *s, register unsigned val) /* s := s - [val] */
+P_remset(register long *s, register unsigned int val) /* s := s - [val] */
 {
     register int bit;
     bit = val % SETBITS;

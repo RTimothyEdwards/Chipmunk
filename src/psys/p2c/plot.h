@@ -11,7 +11,6 @@
 
 /*unused*/
 
-typedef long plot_coordarray[100000L];
 
 typedef struct plot_namerec
 {

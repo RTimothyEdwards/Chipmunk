@@ -10,8 +10,6 @@
 
 /*32 bits*/
 
-typedef char na_chararray[];
-
 
 typedef union na_word
 {
@@ -35,7 +33,6 @@ typedef union na_word
     char str[2];
 } na_word;
 
-typedef na_word na_wordarray[];
 
 typedef void *na_long;
 #define na_long na_longword
@@ -63,7 +60,7 @@ typedef union na_long
     struct
     {
 	uchar fill2;
-	unsigned u3 : 24;
+	unsigned int u3 : 24;
     };
     char c[4];
     uchar ub[4];
@@ -86,7 +83,8 @@ typedef union na_long
     union na_quadword *qap;
     struct
     {
-	unsigned sign : 1, mag : 31;
+	unsigned int sign : 1;
+	unsigned int mag : 31;
     };
     long *setp;
     struct
@@ -96,7 +94,6 @@ typedef union na_long
 } na_long;
 
 #undef na_long
-typedef na_long na_longwordarray[];
 
 typedef union na_quadword
 {
@@ -165,7 +162,9 @@ typedef union na_quadword
     _PROCEDURE pr;
     struct
     {
-	unsigned rsign : 1, rexp : 11, rmant1 : 20;
+	unsigned int rsign : 1;
+	unsigned int rexp : 11;
+	unsigned int rmant1 : 20;
 	long rmant2;
     };
     na_word w[4];
@@ -175,7 +174,6 @@ typedef union na_quadword
     };
 } na_quadword;
 
-typedef na_quadword na_quadwordarray[];
 
 typedef struct na_strlistrec
 {

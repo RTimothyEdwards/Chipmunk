@@ -56,7 +56,9 @@ typedef struct opersymrec
 {
     char name;
     uchar lprec, rprec;
-    unsigned iop : 7, rop : 7, sop : 7;
+    unsigned int iop : 7;
+    unsigned int rop : 7;
+    unsigned int sop : 7;
 } opersymrec;
 
 typedef opersymrec opersymtab[numopersyms];
@@ -361,7 +363,7 @@ ne_init(ne_desc *desc)
     *desc->units = '\0';
     desc->scaled = false;
     desc->doubleeq = false;
-    desc->error = (unsigned)ne_noerror;
+    desc->error = (unsigned int)ne_noerror;
     P_addsetr(P_expset(desc->startident, 0L), 'A', 'Z');
     P_addsetr(desc->startident, 'a', 'z');
     P_addset(desc->startident, '_');
@@ -386,7 +388,7 @@ newnexrec(ne_nexrec **nex, long nargs, ne_opkind op)
 {
     *nex = (ne_nexrec *)Malloc(sizeof(ne_nexrec));
     (*nex)->nargs = nargs;
-    (*nex)->op = (unsigned)op;
+    (*nex)->op = (unsigned int)op;
 }
 
 
@@ -510,7 +512,7 @@ ne_makeerror(ne_errorkind err)
     ne_nexrec *nex;
 
     newnexrec(&nex, 0L, ne_error);
-    nex->err = (unsigned)err;
+    nex->err = (unsigned int)err;
     return nex;
 }
 
@@ -774,7 +776,7 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 	case ne_ip:
 	    if (nex2->ips != NULL && makeconstant(nex2->ips->s, outer))
 	    {
-		nex2->op = (unsigned)ne_ic;
+		nex2->op = (unsigned int)ne_ic;
 		nex2->i = *nex2->ip;
 	    }
 	    break;
@@ -783,7 +785,7 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 	case ne_rxp:
 	    if (nex2->rps != NULL && makeconstant(nex2->rps->s, outer))
 	    {
-		nex2->op = (unsigned)ne_rc;
+		nex2->op = (unsigned int)ne_rc;
 		nex2->r = *nex2->rp;
 		if ((ne_opkind)nex2->op == ne_rxp && nex2->r == ne_badvalue)
 		    error(ne_badval, outer);
@@ -793,7 +795,7 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 	case ne_sp:
 	    if (nex2->sps != NULL && makeconstant(nex2->sps->s, outer))
 	    {
-		nex2->op = (unsigned)ne_sc;
+		nex2->op = (unsigned int)ne_sc;
 		nex2->s = (char *)strdup(*nex2->sp);
 	    }
 	    break;
@@ -1336,9 +1338,9 @@ optimize(ne_nexrec **nex, ne_desc *desc_, na_strlist *which_, long mode_)
 	*nex = ne_makeerror(ctx.err);
     ENDTRY(try1);
     if ((ne_opkind)(*nex)->op == ne_error)
-	ctx.desc->error = (unsigned)((ne_errorkind)(*nex)->err);
+	ctx.desc->error = (unsigned int)((ne_errorkind)(*nex)->err);
     else
-	ctx.desc->error = (unsigned)ne_noerror;
+	ctx.desc->error = (unsigned int)ne_noerror;
 }
 
 
@@ -1469,7 +1471,7 @@ static void
 seterror(ne_errorkind errk, struct ne_intcompile_ctx *ctx)
 {
     if ((ne_errorkind)ctx->desc->error == ne_noerror)
-	ctx->desc->error = (unsigned)errk;
+	ctx->desc->error = (unsigned int)errk;
     ctx->p = 0;
     while (ctx->ex[ctx->p - 1] != '\0')
 	ctx->p++;
@@ -2114,7 +2116,7 @@ ne_intcompile(char *ex_, long *endp, ne_nexrec **nex, ne_desc *desc_)
     ctx.ex = ex_;
     ctx.desc = desc_;
     *nex = NULL;
-    ctx.desc->error = (unsigned)ne_noerror;
+    ctx.desc->error = (unsigned int)ne_noerror;
     ctx.p = *endp;
     startp = *endp;
     *nex = expr(0L, &ctx);
@@ -2144,7 +2146,7 @@ ne_compile(char *ex_, ne_nexrec **nex, ne_desc *desc)
     strcpy(ex, ex_);
     if (strlen(ex) == 255)
     {
-	desc->error = (unsigned)ne_strlong;
+	desc->error = (unsigned int)ne_strlong;
 	*nex = ne_makeerror(ne_strlong);
 	return;
     }
@@ -2157,7 +2159,7 @@ ne_compile(char *ex_, ne_nexrec **nex, ne_desc *desc)
 	    optimize(nex, desc, NULL, 0L);
 	return;
     }
-    desc->error = (unsigned)ne_syntax;
+    desc->error = (unsigned int)ne_syntax;
     ne_dispose(nex);
     *nex = ne_makeerror(ne_syntax);
 }
@@ -2194,7 +2196,7 @@ append(char *s, struct ne_uncompile_ctx *ctx)
 	return;
     }
     sprintf(ctx->ex + strlen(ctx->ex), "%.*s", (int)room, s);
-    ctx->desc->error = (unsigned)ne_strlong;
+    ctx->desc->error = (unsigned int)ne_strlong;
 }
 
 /*
@@ -2209,7 +2211,7 @@ appendc(char ch, struct ne_uncompile_ctx *ctx)
     if (strlen(ctx->ex) < 255)
 	sprintf(ctx->ex + strlen(ctx->ex), "%c", ch);
     else
-	ctx->desc->error = (unsigned)ne_strlong;
+	ctx->desc->error = (unsigned int)ne_strlong;
 }
 
 /*
@@ -2542,7 +2544,7 @@ ne_uncompile(ne_nexrec *nex, char *ex_, ne_desc *desc_)
 
     ctx.ex = ex_;
     ctx.desc = desc_;
-    ctx.desc->error = (unsigned)ne_noerror;
+    ctx.desc->error = (unsigned int)ne_noerror;
     *ctx.ex = '\0';
     if (nex == NULL)
     {
@@ -3206,10 +3208,10 @@ ne_seval(char *Result, ne_nexrec *nex)
 static void
 faileval(ne_nexrec *nex, ne_desc *desc, long esc)
 {
-    desc->error = (unsigned)ne_noerror;
+    desc->error = (unsigned int)ne_noerror;
     if (nex == NULL || (ne_opkind)nex->op != ne_error)
 	_Escape((int)esc);
-    desc->error = (unsigned)((ne_errorkind)nex->err);
+    desc->error = (unsigned int)((ne_errorkind)nex->err);
     switch ((ne_errorkind)nex->err)
     {
 	case ne_underflow:

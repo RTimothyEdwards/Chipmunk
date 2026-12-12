@@ -10,15 +10,11 @@
 #include <p2c/misc.h>
 
 
-typedef char fp_volumearray[50][26];
-
 typedef enum
 {
     fp_keepit,
     fp_purgeit
 } fp_closecode;
-
-typedef misc_passentry fp_passarray[201];
 
 
 extern void fp_volumes(char **v);

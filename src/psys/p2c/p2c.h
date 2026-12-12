@@ -167,11 +167,11 @@ extern int P_eof(FILE *);
 extern int P_eoln(FILE *);
 extern long *P_setunion(long *, long *, long *);
 extern long *P_setdiff(long *, long *, long *);
-extern int P_inset(unsigned, long *);
+extern int P_inset(unsigned int, long *);
 extern int P_subset(long *, long *);
-extern long *P_addset(long *, unsigned);
-extern long *P_addsetr(long *, unsigned, unsigned);
-extern long *P_remset(long *, unsigned);
+extern long *P_addset(long *, unsigned int);
+extern long *P_addsetr(long *, unsigned int, unsigned int);
+extern long *P_remset(long *, unsigned int);
 extern long *P_setcpy(long *, long *);
 extern long *P_expset(long *, long);
 extern int strcicmp(char *, char *);
@@ -230,12 +230,6 @@ extern void strmove(int, char *, int, char *, int);
 #define BUFEOF(f) (__CAT__(f, _BFLAGS) != 2 && P_eof(f))
 #define BUFFPOS(f) (ftell(f) - (__CAT__(f, _BFLAGS) == 2))
 
-typedef struct
-{
-    FILE *f;
-    FILEBUFNC(f, char);
-    char name[_FNSIZE];
-} _TEXT;
 
 /* Memory allocation */
 // extern Anyptr __MallocTemp__;

@@ -271,8 +271,6 @@ typedef struct Anapinrec
     boolean standalone, active;
 } Anapinrec;
 
-typedef Anapinrec Anaparray[AnaLarge];
-
 
 /******************************************************************************/
 /* After a successful simulation, all cells that store energy must be allowed
@@ -378,8 +376,6 @@ typedef struct AnaInstpinrec
     double Vmem;   /*The voltage memory of a pin*/
     double Vreset; /*The new voltage for a reset*/
 } AnaInstpinrec;
-
-typedef AnaInstpinrec Anapininstarray[AnaLarge];
 
 
 /*Pointer to list of cells instances*/

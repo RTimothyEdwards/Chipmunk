@@ -988,19 +988,19 @@ Log_16_7seg(log_16_action *act)
 		     ((((unsigned long)actgate->vars) & (1L << 7)) != 0) * 4 +
 		     ((((unsigned long)actgate->vars) & (1L << 8)) != 0) * 2 +
 		     ((((unsigned long)actgate->vars) & (1L << 9)) != 0);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x2812) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x2812) == 0)
 		    m_drawline(tx - 5L, ty - 10L, tx + 5L, ty - 10L);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x1083) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x1083) == 0)
 		    m_drawline(tx - 5L, (long)ty, tx + 5L, (long)ty);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x8492L) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x8492L) == 0)
 		    m_drawline(tx - 5L, ty + 10L, tx + 5L, ty + 10L);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x208e) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x208e) == 0)
 		    m_drawline(tx - 5L, ty - 10L, tx - 5L, (long)ty);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x2ba) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x2ba) == 0)
 		    m_drawline(tx - 5L, (long)ty, tx - 5L, ty + 10L);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0xd860L) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0xd860L) == 0)
 		    m_drawline(tx + 5L, ty - 10L, tx + 5L, (long)ty);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0xd004L) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0xd004L) == 0)
 		    m_drawline(tx + 5L, (long)ty, tx + 5L, ty + 10L);
 		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
 					  (~(1L << 0)));
@@ -1033,19 +1033,19 @@ Log_16_7seg(log_16_action *act)
 		     ((((unsigned long)actgate->vars) & (1L << 7)) != 0) * 4 +
 		     ((((unsigned long)actgate->vars) & (1L << 8)) != 0) * 2 +
 		     ((((unsigned long)actgate->vars) & (1L << 9)) != 0);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x2812) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x2812) == 0)
 		    plotline(tx - 5, ty - 10, tx + 5, ty - 10, act);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x1083) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x1083) == 0)
 		    plotline(tx - 5, ty, tx + 5, ty, act);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x8492L) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x8492L) == 0)
 		    plotline(tx - 5, ty + 10, tx + 5, ty + 10, act);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x208e) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x208e) == 0)
 		    plotline(tx - 5, ty - 10, tx - 5, ty, act);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x2ba) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x2ba) == 0)
 		    plotline(tx - 5, ty, tx - 5, ty + 10, act);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0xd860L) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0xd860L) == 0)
 		    plotline(tx + 5, ty - 10, tx + 5, ty, act);
-		if ((unsigned)t1 >= 32 || ((1L << t1) & 0xd004L) == 0)
+		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0xd004L) == 0)
 		    plotline(tx + 5, ty, tx + 5, ty + 10, act);
 	    }
 	    break;

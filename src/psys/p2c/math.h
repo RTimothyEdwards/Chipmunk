@@ -6,12 +6,6 @@
 #include <p2c/newasm.h>
 
 
-typedef struct ma_complex
-{
-    double re, im;
-} ma_complex;
-
-
 #define ma_maxreal 1.797073134862315e308
 #define ma_eps 1.110765125711e-16
 #define ma_maxreal_ ma_maxreal

@@ -35,8 +35,6 @@ typedef struct nc_windowRec
 /* newCrt-20 */
 /* Character re-mapping stuff */
 
-typedef short nc_maparray[256];
-
 
 /* newCrt-22  NOT USED ANY MORE */
 /* newCrt-26  NOT USED ANY MORE */
@@ -44,12 +42,6 @@ typedef short nc_maparray[256];
 /* newCrt-30 */
 /* Font information */
 #define nc_maxFonts 4
-
-
-typedef struct nc_fontRec
-{
-    short foffset, fwidth, fheight;
-} nc_fontRec;
 
 
 /*nc_windows : array[0..nc_maxWindows] of nc_windowRec;*/
@@ -82,8 +74,6 @@ typedef struct nc_fontRec
 
 /* Command translation */
 
-typedef char nc_commandArray[256];
-
 
 /* Things to deal with graphics junk left on screen */
 /* Information about graphics VS alpha screen stuff */
@@ -105,13 +95,9 @@ typedef union nc_crtword
     short i;
 } nc_crtword;
 
-typedef nc_crtword nc_scrtype[];
-
 
 /* call nc_refreshXY, etc after changing! */
 /* New, improved Colors to eliminate Mylib conflicts. */
-
-typedef uchar nc_colorarray[3][256];
 
 
 extern nc_windowRec *nc_curWindow;

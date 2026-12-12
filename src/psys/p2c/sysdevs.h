@@ -18,14 +18,6 @@
 /* CRT CONTROL CHARS */
 /* CRT INFO & INPUT CHARS */
 
-typedef union CRTWORD
-{
-    struct
-    {
-	char HIGHLIGHTBYTE, CHARACTER;
-    };
-    short WHOLEWORD;
-} CRTWORD;
 
 typedef enum
 {
@@ -53,55 +45,6 @@ typedef enum
     DBHIGHL
 } DBCRTOPS;
 
-typedef struct DBCINFO
-{
-    char *SAVEAREA;
-    long SAVESIZE, DCURSORADDR;
-    short XMIN, XMAX, YMIN, YMAX, CURSX, CURSY;
-    char C;
-    boolean AREAISDBCRT, CHARISMAPPED;
-    short DEBUGHIGHLIGHT;
-} DBCINFO;
-
-typedef uchar crtconsttype[12];
-
-typedef struct crtfrec
-{
-    unsigned nobreak : 1, stupid : 1, slowterm : 1, hasxycrt : 1, haslccrt : 1,
-	    hasclock : 1, canupscroll : 1, candownscroll : 1;
-} crtfrec;
-
-typedef unsigned short b9;
-
-typedef unsigned short b14;
-
-typedef struct crtcrec
-{
-    char rlf, ndfs, eraseeol, eraseeos, home, escape, backspace;
-    uchar fillcount;
-    char clearscreen, clearline;
-    unsigned short prefixed;
-} crtcrec;
-
-typedef struct crtirec
-{
-    short width, height;
-    long crtmemaddr, crtcontroladdr, keybufferaddr, progstateinfoaddr;
-    short keybuffersize;
-    crtconsttype crtcon;
-    char right, left, down, up, badch, chardel, stop, break_, flush, eof,
-	    altmode, linedel, backspace, etx, prefix;
-    unsigned short prefixed;
-    long cursormask, spare;
-} crtirec;
-
-typedef struct psysenviron
-{
-    crtfrec miscinfo;
-    long crttype;
-    crtcrec crtctrl;
-    crtirec crtinfo;
-} psysenviron;
 
 typedef enum
 {
@@ -210,10 +153,6 @@ typedef enum
 /** CLOCK ************************************************/
 /*CUPDATE ADDED FOR BOBCAT 4/11/85 SFB*/
 
-typedef struct RTCTIME
-{
-    long PACKEDTIME, PACKEDDATE;
-} RTCTIME;
 
 typedef enum
 {
@@ -229,12 +168,6 @@ typedef enum
     CSET,
     CUPDATE
 } CLOCKOP;
-
-typedef union CLOCKDATA
-{
-    timerec TIMETYPE;
-    daterec DATETYPE;
-} CLOCKDATA;
 
 
 /* CLOCK MODULE INTERFACE */
@@ -257,16 +190,6 @@ typedef enum
     GETTINFO
 } TIMEROPTYPE;
 
-typedef union TIMERDATA
-{
-    long COUNT;
-    timerec MATCH;
-    struct
-    {
-	long RESOLUTION, RANGE;
-    };
-} TIMERDATA;
-
 
 /** KEYBUFFER ********************************************/
 #define KMAXBUFSIZE 255
@@ -282,16 +205,6 @@ typedef enum
     KGETLAST,
     KPUTFIRST
 } KOPTYPE;
-
-typedef char KBUFTYPE[KMAXBUFSIZE + 1];
-
-typedef struct KBUFREC
-{
-    boolean ECHO;
-    char NON_CHAR;
-    long MAXSIZE, SIZE, INP, OUTP;
-    char *BUFFER;
-} KBUFREC;
 
 
 /*0  s or f = STEP/FLASH IN PROGRESS (WAITING FOR TRAP #0)*/
@@ -317,29 +230,6 @@ typedef enum
     IGNORED_KEY,
     NONA_ALPHA_KEY
 } KEYTYPE;
-
-typedef struct LANGCOMREC
-{
-    uchar STATUS, DATA;
-    char KEY;
-    KEYTYPE RESULT;
-    boolean SHIFT, CONTROL, EXTENSION;
-} LANGCOMREC;
-
-typedef struct LANGKEYREC
-{
-    boolean NO_CAPSLOCK, NO_SHIFT, NO_CONTROL, NO_EXTENSION;
-    KEYTYPE KEYCLASS;
-    char KEYS[2];
-} LANGKEYREC;
-
-typedef struct LANGRECORD
-{
-    boolean CAN_NONADV;
-    LANGTYPE LANGCODE;
-    _PROCEDURE SEMANTICS;
-    LANGKEYREC KEYTABLE[128];
-} LANGRECORD;
 
 
 /** HPHIL ************************************************/
@@ -387,44 +277,6 @@ typedef enum
     LCOMMANDOP
 } HPHILOP;
 
-typedef union descriprec
-{
-    struct
-    {
-	uchar id;
-	unsigned twosets : 1, abscoords : 1, size16 : 1, hasprompts : 1,
-		ext_desc : 1, security : 1, numaxes : 2;
-	signed int counts : 16, maxcountx : 16, maxcounty : 16, maxcountz : 16;
-	unsigned promptack : 1, nprompts : 3, proximity : 1, nbuttons : 3;
-    };
-    char darray[11];
-} descriprec;
-
-typedef struct devicerec
-{
-    long devstate;
-    descriprec descrip;
-    _PROCEDURE opsproc;
-    _PROCEDURE dataproc;
-} devicerec;
-
-typedef struct loopdriverrec
-{
-    uchar lowid, highid, daddr;
-    _PROCEDURE opsproc;
-    _PROCEDURE dataproc;
-    struct loopdriverrec *next;
-} loopdriverrec;
-
-typedef struct LOOPCONTROLREC
-{
-    boolean rawmode;
-    devicerec loopdevices[lmaxdevices];
-    char loopdevice;
-    uchar loopcmd, loopdata;
-    boolean looperror, loopinconfig, loopcmddone, loopisok, loopdevreading;
-} LOOPCONTROLREC;
-
 
 /*NEW TO END OF HPHIL_COMM_REC TYPE 3/26/85 SFB*/
 /*DRIVER TYPES*/
@@ -453,23 +305,6 @@ typedef struct LOOPCONTROLREC
 /*HPHIL intrinsic data types from poll/command*/
 /*describes content of codes*/
 /*extensible for variant*/
-
-typedef union HPHIL_COMM_REC_TYPE
-{
-    struct
-    {
-	short dvr_type;
-	char dev_addr;
-	boolean latch, active, reading;
-	uchar devices;
-	_PROCEDURE update;
-	union HPHIL_COMM_REC_TYPE *link;
-	long extend;
-	short xloc, yloc, zloc, codetype, ncodes;
-	char codes[16];
-    };
-    char barray[54];
-} HPHIL_COMM_REC_TYPE;
 
 
 extern short XPOS, YPOS;

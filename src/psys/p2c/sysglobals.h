@@ -3,9 +3,6 @@
 #define SYSGLOBALS_H
 
 
-typedef char fsidctype[20];
-
-
 #define fsidc "Rev.  3.1  18-Jul-85"
 
 /*20 CHARS: VERSION,DATE,TIME OF FILE SYS*/
@@ -190,9 +187,19 @@ typedef struct fib
     struct fib *flistptr;
     long frecsize;
     short feft;
-    unsigned fkind : 4, fistextvar : 1, fbuffered : 1, fanonymous : 1,
-	    fisnew : 1, freadable : 1, fwriteable : 1, freadmode : 1,
-	    fbufvalid : 1, feoln : 1, feof_ : 1, fmodified : 1, fbufchanged : 1;
+    unsigned int fkind : 4;
+    unsigned int fistextvar : 1;
+    unsigned int fbuffered : 1;
+    unsigned int fanonymous : 1;
+    unsigned int fisnew : 1;
+    unsigned int freadable : 1;
+    unsigned int fwriteable : 1;
+    unsigned int freadmode : 1;
+    unsigned int fbufvalid : 1;
+    unsigned int feoln : 1;
+    unsigned int feof_ : 1;
+    unsigned int fmodified : 1;
+    unsigned int fbufchanged : 1;
     long fpos, fleof, fpeof, flastpos;
     short freptcnt;
     _PROCEDURE am;
@@ -204,9 +211,17 @@ typedef struct fib
     short fanonctr;
     char *foptstring;
     long fileid;
-    unsigned fb0 : 1, fb1 : 1, fnosrmtemp : 1, fwaitonlock : 1,
-	    fpurgeoldlink : 1, foverwritten : 1, fsavepathid : 1, flockable : 1,
-	    flocked : 1, fbusy : 1, funit : 6;
+    unsigned int fb0 : 1;
+    unsigned int fb1 : 1;
+    unsigned int fnosrmtemp : 1;
+    unsigned int fwaitonlock : 1;
+    unsigned int fpurgeoldlink : 1;
+    unsigned int foverwritten : 1;
+    unsigned int fsavepathid : 1;
+    unsigned int flockable : 1;
+    unsigned int flocked : 1;
+    unsigned int fbusy : 1;
+    unsigned int funit : 6;
     _PROCEDURE feot;
     long fxpos, fypos, foldfileid;
     long fextra[3];
@@ -259,21 +274,20 @@ typedef struct unitentry
     long dvrtemp;
     short dvrtemp2;
     char letter;
-    unsigned offline : 1, uisinteractive : 1, umediavalid : 1, uuppercase : 1,
-	    uisfixed : 1, ureportchange : 1, pad : 1, uisblkd : 1;
+    unsigned int offline : 1;
+    unsigned int uisinteractive : 1;
+    unsigned int umediavalid : 1;
+    unsigned int uuppercase : 1;
+    unsigned int uisfixed : 1;
+    unsigned int ureportchange : 1;
+    unsigned int pad : 1;
+    unsigned int uisblkd : 1;
     union
     {
 	long umaxbytes;
     };
 } unitentry;
 
-typedef unitentry unitabletype[maxunit + 1];
-
-typedef _PROCEDURE amtabletype[16];
-
-typedef char suftabletype[16][6];
-
-typedef short efttabletype[16];
 
 typedef enum
 {
@@ -336,7 +350,7 @@ typedef struct isrib
 {
     char *intregaddr;
     uchar intregmask, intregvalue;
-    unsigned chainflag : 1;
+    unsigned int chainflag : 1;
     _PROCEDURE proc;
     struct isrib *link;
 } isrib;
@@ -346,12 +360,15 @@ typedef isrib *inttabletype[7];
 typedef struct daterec
 {
     char year;
-    unsigned day : 5, month : 4;
+    unsigned int day : 5;
+    unsigned int month : 4;
 } daterec;
 
 typedef struct timerec
 {
-    unsigned hour : 5, minute : 6, centisecond : 13;
+    unsigned int hour : 5;
+    unsigned int minute : 6;
+    unsigned int centisecond : 13;
 } timerec;
 
 typedef struct datetimerec
@@ -382,14 +399,19 @@ extern _PROCEDURE serialtextamhook;
 extern char sysname[10];
 extern struct sysflag_rec
 {
-    unsigned reserved1 : 1, reserved2 : 1, nointhpib : 1, crtconfigreg : 1,
-	    nokeyboard : 1, highlightsxorbiggraphics : 1, biggraphics : 1,
-	    alpha50 : 1;
+    unsigned int reserved1 : 1;
+    unsigned int reserved2 : 1;
+    unsigned int nointhpib : 1;
+    unsigned int crtconfigreg : 1;
+    unsigned int nokeyboard : 1;
+    unsigned int highlightsxorbiggraphics : 1;
+    unsigned int biggraphics : 1;
+    unsigned int alpha50 : 1;
 } sysflag;
 extern struct sysflag2_rec
 {
     char pad7to1;
-    unsigned prompresent : 1;
+    unsigned int prompresent : 1;
 } sysflag2;
 extern short endsysvars;
 

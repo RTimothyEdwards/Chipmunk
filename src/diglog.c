@@ -4815,7 +4815,7 @@ drawnodec(log_nrec *n, short c)
 	return;
 
     hidecursor();
-    if ((unsigned)c > 15)
+    if ((unsigned int)c > 15)
     {
 	if (gg.glowmode && gg.showpage > 0)
 	    c = glowcol(n, (long)gg.color.wire[0]);
@@ -7559,7 +7559,7 @@ purgesignaltab(void)
     log_sigrec *sig;
 
     for (i = 0; i < gg.maxsignal; i++)
-	gg.signaltab[i].f = gg.signaltab[i].keep;
+	gg.signaltab[i].inuse = gg.signaltab[i].keep;
 
     for (pg = 0; pg < gg.numpages; pg++)
     {
@@ -7567,7 +7567,7 @@ purgesignaltab(void)
 	while (g != NULL)
 	{
 	    if (g->sig != 0)
-		gg.signaltab[g->sig - 1].f = true;
+		gg.signaltab[g->sig - 1].inuse = true;
 	    g = g->next;
 	}
     }
@@ -7578,36 +7578,36 @@ purgesignaltab(void)
 	while (g != NULL)
 	{
 	    if (g->sig != 0)
-		gg.signaltab[g->sig - 1].f = true;
+		gg.signaltab[g->sig - 1].inuse = true;
 	    g = g->next;
 	}
     }
 
     if (histtrig != 0)
-	gg.signaltab[histtrig - 1].f = true;
+	gg.signaltab[histtrig - 1].inuse = true;
 
     hn = gg.hnbase;
     while (hn != NULL)
     {
-	gg.signaltab[hn->sig - 1].f = true;
+	gg.signaltab[hn->sig - 1].inuse = true;
 	hn = hn->next;
     }
 
     for (i = 0; i < kindgroupsize; i++)
     {
 	if (kindsig[i] != 0)
-	    gg.signaltab[kindsig[i] - 1].f = true;
+	    gg.signaltab[kindsig[i] - 1].inuse = true;
     }
 
     g = gg.neargate;
     if (g != NULL && g->sig != 0)
-	gg.signaltab[g->sig - 1].f = true;
+	gg.signaltab[g->sig - 1].inuse = true;
 
     gg.lastsignal = 0;
     maxsignal = gg.maxsignal;
     for (i = 1; i <= maxsignal; i++)
     {
-	if (!gg.signaltab[i - 1].f)
+	if (!gg.signaltab[i - 1].inuse)
 	{
 	    if (gg.signaltab[i - 1].name && gg.signaltab[i - 1].np)
 	    {
@@ -8230,7 +8230,7 @@ readlnpass(char *s, short mode)
 	    i++;
 	    redraw = true;
 	}
-	if ((unsigned)mode < 32 && ((1L << mode) & 0xc) != 0 && ch < 32 &&
+	if ((unsigned int)mode < 32 && ((1L << mode) & 0xc) != 0 && ch < 32 &&
 	    ((1L << ch) & 0x80000400L) != 0)
 	{
 	    ungetkey2(ch);
@@ -15105,7 +15105,7 @@ kfunc(short *i, short *j, short maxi, short maxj,
     *j = gg.t.ay - 1;
     if (!gg.t.near_)
 	return -1;
-    else if (*j <= 0 || (unsigned)(*i) > maxi)
+    else if (*j <= 0 || (unsigned int)(*i) > maxi)
 	return -2;
     else if (*j > maxj)
     {
@@ -15398,7 +15398,7 @@ gatecatalog(boolean librmode)
 		*bot2 = '\0';
 		*bot3 = '\0';
 		botflag = false;
-		if ((unsigned)x0 < catwidth && y0 >= 0 &&
+		if ((unsigned int)x0 < catwidth && y0 >= 0 &&
 		    y0 * catwidth + x0 < maxkinds && gg.t.near_ &&
 		    kind[y0 * catwidth + x0] != NULL)
 		{
@@ -15507,7 +15507,7 @@ gatecatalog(boolean librmode)
 		    librmode = true;
 		else if (ch == 'D' || ch == 'd')
 		{
-		    if ((unsigned)x0 < catwidth && y0 >= 0 &&
+		    if ((unsigned int)x0 < catwidth && y0 >= 0 &&
 			y0 * catwidth + x0 < maxkinds && gg.t.near_ &&
 			kind[y0 * catwidth + x0] != NULL)
 			showgatedef(kind[y0 * catwidth + x0], NULL);
@@ -20236,7 +20236,7 @@ savepage(short pgnum, char *filename_)
 
 	/* ensure that each signal has a named gate on this page. */
 	for (i = 0; i < gg.lastsignal; i++)
-	    gg.signaltab[i].f = false;
+	    gg.signaltab[i].inuse = false;
 
 	g = gg.gbase[pgnum - 1];
 	while (g != NULL)
@@ -20244,21 +20244,21 @@ savepage(short pgnum, char *filename_)
 	    if (g->sig > 0 && g->sig <= gg.lastsignal &&
 		gg.signaltab[g->sig - 1].np != NULL &&
 		gg.signaltab[g->sig - 1].np->flag)
-		gg.signaltab[g->sig - 1].f = true;
+		gg.signaltab[g->sig - 1].inuse = true;
 	    g = g->next;
 	}
 
 	count = 0;
 	for (i = 0; i < gg.lastsignal; i++)
 	{
-	    if (gg.signaltab[i].f)
+	    if (gg.signaltab[i].inuse)
 		count++;
 	}
 
 	fprintf(f, "s %d\n", count);
 	for (i = 0; i < gg.lastsignal; i++)
 	{
-	    if (gg.signaltab[i].f)
+	    if (gg.signaltab[i].inuse)
 		fprintf(f, "%d %s\n", countnode(gg.signaltab[i].np, &ctx),
 			gg.signaltab[i].name);
 	}
@@ -20376,7 +20376,7 @@ savepage(short pgnum, char *filename_)
 	    {
 		for (j = 0; j < g->sig; j++)
 		{
-		    if (gg.signaltab[j].f)
+		    if (gg.signaltab[j].inuse)
 			i++;
 		}
 	    }
@@ -20771,7 +20771,7 @@ loadlog30(FILE **f, short ver)
 	*TEMP = 0;
     while (i != -9999)
     {
-	if ((unsigned)(i & 127) < 32 && ((1L << (i & 127)) & 0x1800) != 0)
+	if ((unsigned int)(i & 127) < 32 && ((1L << (i & 127)) & 0x1800) != 0)
 	{
 	    if (i == 11)
 		j = readlibrary("TO");
@@ -21605,7 +21605,7 @@ loadcommand(void)
 	  y := (gg.t.y-46) div 15;
 	  if gg.t.x < 22 then x := 0;
 	  if gg.t.y < 46 then y := 0; */
-		if (x < 0 || (unsigned)y > dirmax || x > dircol ||
+		if (x < 0 || (unsigned int)y > dirmax || x > dircol ||
 		    dirs[x] == NULL || *dirs[x][y] == '\0')
 		    x = -1;
 		else
@@ -21699,7 +21699,7 @@ loadcommand(void)
 	    beginerror();
 	    if (Debugging || debugprint || gg.traceflag)
 		printf("%d/%d/%ld  ", i, j, EXCP_LINE);
-	    if (i == -10 && (unsigned)j < 32 && ((1L << j) & 0x600) != 0)
+	    if (i == -10 && (unsigned int)j < 32 && ((1L << j) & 0x600) != 0)
 		printf("Can't find file \"%s\"\n", filename);
 	    else if (i == -20)
 		printf("STOP key pressed while loading file.\n");
@@ -23359,7 +23359,7 @@ getcolorname(char *w_)
 	return i;
     TRY(try29);
 	i = getint(w, -1L);
-	if ((unsigned)i > 15)
+	if ((unsigned int)i > 15)
 	    Result = -1;
 	else
 	    Result = i;

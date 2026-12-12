@@ -94,9 +94,9 @@ typedef enum
 
 typedef struct point
 {
-    unsigned circ : 1;
+    unsigned int circ : 1;
     signed int px : 7;
-    unsigned drw : 1;
+    unsigned int drw : 1;
     signed int py : 7;
 } point;
 

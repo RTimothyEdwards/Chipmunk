@@ -8,9 +8,6 @@
 #include <p2c/mylib.h>
 
 
-typedef short log_shintarray[log_million];
-
-
 extern void hier_init(log_action *act);
 extern boolean commandlabel(log_lrec *lp, char *cmd, char *args);
 extern log_brec *labelbox(log_lrec *lp, short pg);

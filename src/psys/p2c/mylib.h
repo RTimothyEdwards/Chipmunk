@@ -9,55 +9,38 @@ typedef uchar m_colorarray[17];
 
 typedef uchar m_vcolorarray[1000001L];
 
-typedef long m_pointarray[10];
-
-typedef uchar m_screenvararr[199680L];
-
-typedef uchar m_packedscreenvararr[99840L];
-
-typedef uchar m_picturevararr[];
 
 typedef long m_chpicarr[32];
 
 typedef struct m_chpicrec
 {
-    signed int xsize : 8, ysize : 8, xoff : 8, yoff : 8;
-    unsigned xdim : 8, ydim : 8, width : 8, height : 8;
+    signed int xsize : 8;
+    signed int ysize : 8;
+    signed int xoff : 8;
+    signed int yoff : 8;
+    unsigned int xdim : 8;
+    unsigned int ydim : 8;
+    unsigned int width : 8;
+    unsigned int height : 8;
     m_chpicarr pic;
 } m_chpicrec;
 
-typedef struct m_fchpic
-{
-    uchar ch, junk;
-    m_chpicrec pic;
-} m_fchpic;
-
-typedef m_chpicrec *m_chfontarr[256];
-
-typedef uchar m_cchpicarr[32][32];
-
-typedef struct m_cchpicrec
-{
-    signed int xsize : 8, ysize : 8, xoff : 8, yoff : 8;
-    unsigned xdim : 8, ydim : 8, width : 8, height : 8;
-    m_cchpicarr pic;
-} m_cchpicrec;
-
-typedef struct m_fcchpic
-{
-    uchar ch, junk;
-    m_cchpicrec pic;
-} m_fcchpic;
-
-typedef m_cchpicrec *m_cchfontarr[256];
 
 typedef struct m_tablet_info
 {
     long x, y;
     short phx, phy, fill1;
-    signed int ax : 8, ay : 8;
-    unsigned menu : 8, depressed : 1, near_ : 1, dn : 1, up : 1, off : 1,
-	    clip : 1, moving : 1, inalpha : 1;
+    signed int ax : 8;
+    signed int ay : 8;
+    unsigned int menu : 8;
+    unsigned int depressed : 1;
+    unsigned int near_ : 1;
+    unsigned int dn : 1;
+    unsigned int up : 1;
+    unsigned int off : 1;
+    unsigned int clip : 1;
+    unsigned int moving : 1;
+    unsigned int inalpha : 1;
 } m_tablet_info;
 
 

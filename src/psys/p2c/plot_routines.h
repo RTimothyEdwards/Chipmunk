@@ -28,10 +28,6 @@
 /*For lazy users to pass in*/
 /*Initialization & exit*/
 
-typedef double mam_longvectorarray[1000000L];
-
-typedef double mam_vectorarray[3000];
-
 
 /*obsolete*/
 extern void mam_init_generic(void);

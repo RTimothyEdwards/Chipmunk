@@ -72,33 +72,32 @@ extern const log_rottab log_irotyx;
 extern const log_rottab log_irotyy;
 extern const log_zoomtab zoomscales;
 
-typedef void *log_long;
 
 typedef char log_pac4[4];
 typedef char log_pac8[8];
 
-typedef uchar log_procarray[log_million];
-typedef uchar log_uchararray[log_million + 1];
 
-
-typedef na_long log_longword;
-
+/*
+ * Properties of a kind of gate.  The same 16 bits are also used as a
+ * number (the "flags" line of a .gate file, and masks in the code), so
+ * the order of the members matters: the first one is bit 0.
+ */
 typedef union log_kflags
 {
     short i;
     unsigned short a;
     struct
     {
-	unsigned noflip : 1;   /* gate can't be flipped/rotated */
-	unsigned toggle : 1;   /* gate is a toggle switch */
-	unsigned visible : 1;  /* visible even in invisible mode */
-	unsigned named : 1;    /* has a to/from signal name */
-	unsigned nright : 1;   /* to/from name is right-justified */
-	unsigned nosolder : 1; /* don't add solder in LPLOT */
-	unsigned f6 : 1, f7 : 1, f8 : 1, f9 : 1, f10 : 1, f11 : 1, f12 : 1,
-		expanded : 1;
-	/* gate uses expanded format in GATES file */
-	unsigned user1 : 1, user2 : 1; /* simtype-defined flags */
+	unsigned int noflip : 1;   /* gate can't be flipped/rotated */
+	unsigned int toggle : 1;   /* gate is a toggle switch */
+	unsigned int visible : 1;  /* visible even in invisible mode */
+	unsigned int named : 1;    /* has a to/from signal name */
+	unsigned int nright : 1;   /* to/from name is right-justified */
+	unsigned int nosolder : 1; /* don't add solder in LPLOT */
+	unsigned int : 7;          /* bits 6 to 12 are not used */
+	unsigned int expanded : 1; /* expanded format in GATES file */
+	unsigned int user1 : 1;    /* simtype-defined flag */
+	unsigned int user2 : 1;    /* simtype-defined flag */
     };
 } log_kflags;
 
@@ -124,7 +123,6 @@ typedef struct log_vectorrec
     };
 } log_vectorrec;
 
-typedef log_vectorrec log_vectorrecs[log_million];
 
 typedef struct log_pinrec
 {
@@ -132,8 +130,6 @@ typedef struct log_pinrec
     uchar c;
 } log_pinrec;
 
-typedef log_pinrec log_pinrecs[log_million];
-typedef na_strlistrec *log_pinnames[log_million];
 
 typedef struct log_pnumrec
 {
@@ -141,14 +137,15 @@ typedef struct log_pnumrec
     short num;
 } log_pnumrec;
 
-typedef log_pnumrec log_pnumrecs[log_million];
 
 typedef struct log_kattrrec
 {
-    unsigned blnk : 1, opt : 1; /*default is blank, value is optional*/
-    uchar prec;                 /*display precision (# digits)*/
-    uchar vr, vra;              /*variant number, variant attribute*/
-    uchar x, y;                 /*alpha coords*/
+    /*default is blank, value is optional*/
+    unsigned int blnk : 1;
+    unsigned int opt : 1;
+    uchar prec;    /*display precision (# digits)*/
+    uchar vr, vra; /*variant number, variant attribute*/
+    uchar x, y;    /*alpha coords*/
     uchar dtype;
     union
     {
@@ -163,7 +160,7 @@ typedef struct log_kattrrec
 	};
 	char *c;
 	char *sp;
-	unsigned b : 1;
+	unsigned int b : 1;
 	struct
 	{
 	    na_strlistrec *v;
@@ -172,14 +169,14 @@ typedef struct log_kattrrec
     };
 } log_kattrrec;
 
-typedef log_kattrrec log_kattrrecs[log_million];
 
 typedef struct log_gattrrec
 {
     uchar x2;
-    unsigned blnk : 1, supr : 1;
+    unsigned int blnk : 1;
+    unsigned int supr : 1;
     /*, touched*/
-    unsigned changed : 1;
+    unsigned int changed : 1;
     union
     {
 	double r;
@@ -189,12 +186,11 @@ typedef struct log_gattrrec
 	};
 	char *c;
 	char *sp;
-	unsigned b : 1;
+	unsigned int b : 1;
 	short nv;
     };
 } log_gattrrec; /* Gate attribute entry */
 
-typedef log_gattrrec log_gattrrecs[log_million];
 
 /* Pointer to globals */
 /* Pointer to gate-kind */
@@ -239,7 +235,6 @@ typedef struct log_pinposrec
     short x, y;
 } log_pinposrec;
 
-typedef log_pinposrec log_pinposarray[log_maxpins];
 
 typedef struct log_nrec *log_pinarray[log_maxpins];
 
@@ -252,20 +247,24 @@ typedef struct log_nrec
     short ref;
     log_gattrrec *attr;
     na_long temp;
-    unsigned changed : 1, conflict : 1, oconflict : 1, flag : 1, keep : 1,
-	    conflict1 : 1, conflict2 : 1, f8 : 1, f7 : 1, f6 : 1, f5 : 1,
-	    f4 : 1, f3 : 1, f2 : 1, f1 : 1, f0 : 1;
+    unsigned int changed : 1;
+    unsigned int conflict : 1;
+    unsigned int oconflict : 1;
+    unsigned int flag : 1;
+    unsigned int keep : 1;
+    unsigned int conflict1 : 1;
+    unsigned int conflict2 : 1;
 } log_nrec; /* Node */
 
 typedef struct log_sigrec
 {
     char *name;
-    unsigned f : 1, keep : 1, f5 : 1, f4 : 1, f3 : 1, f2 : 1, f1 : 1, f0 : 1;
+    unsigned int inuse : 1; /* temporary mark: some gate or trace uses it */
+    unsigned int keep : 1;  /* never discard this name */
     na_long temp;
     log_nrec *np; /* Node value */
 } log_sigrec;     /* Signal name */
 
-typedef log_sigrec log_sigrecs[log_million];
 
 typedef struct log_htrec
 {
@@ -288,8 +287,7 @@ typedef struct log_hwrec
     struct log_hwrec *next; /* Next wire in list */
     na_long temp;
     uchar wcolr; /* Color of wire */
-    unsigned f7 : 1, f6 : 1, f5 : 1, f4 : 1, f3 : 1, f2 : 1, f1 : 1, f0 : 1;
-} log_hwrec; /* Horizontal wire */
+} log_hwrec;     /* Horizontal wire */
 
 typedef struct log_vwrec
 {
@@ -298,8 +296,7 @@ typedef struct log_vwrec
     struct log_vwrec *next; /* Next wire in list */
     na_long temp;
     uchar wcolr; /* Color of wire */
-    unsigned f7 : 1, f6 : 1, f5 : 1, f4 : 1, f3 : 1, f2 : 1, f1 : 1, f0 : 1;
-} log_vwrec; /* Vertical wire */
+} log_vwrec;     /* Vertical wire */
 
 typedef struct log_srec
 {
@@ -308,7 +305,6 @@ typedef struct log_srec
     log_vwrec *vwire, *vwire2; /* Vertical wire(s) being soldered */
     struct log_srec *next;     /* Next solder point in list */
     na_long temp;
-    unsigned f7 : 1, f6 : 1, f5 : 1, f4 : 1, f3 : 1, f2 : 1, f1 : 1, f0 : 1;
 } log_srec; /* Solder point */
 
 typedef struct log_grec
@@ -323,15 +319,17 @@ typedef struct log_grec
     short g, x, y, gc, sig;
     na_long temp;
     uchar rot;
-    unsigned conflict : 1, oconflict : 1, dimcolor : 1, conflict1 : 1,
-	    conflict2 : 1, f2 : 1, f1 : 1, f0 : 1;
+    unsigned int conflict : 1;
+    unsigned int oconflict : 1;
+    unsigned int dimcolor : 1;
+    unsigned int conflict1 : 1;
+    unsigned int conflict2 : 1;
 } log_grec; /* Gate */
 
 typedef struct log_lrec
 {
     short x, y, w;
     char name[log_lablen + 1];
-    unsigned f7 : 1, f6 : 1, f5 : 1, f4 : 1, f3 : 1, f2 : 1, f1 : 1, f0 : 1;
     struct log_lrec *next;
     na_long temp;
 } log_lrec; /* Label */
@@ -341,7 +339,6 @@ typedef struct log_brec
     short x1, y1, x2, y2;
     struct log_brec *next;
     na_long temp;
-    unsigned f7 : 1, f6 : 1, f5 : 1, f4 : 1, f3 : 1, f2 : 1, f1 : 1, f0 : 1;
 } log_brec; /* Dashed box */
 
 typedef struct log_regrec
@@ -350,7 +347,6 @@ typedef struct log_regrec
     long regstamp;
     na_long info;
     struct log_regrec *next;
-    boolean f7, f6, f5, f4, f3, f2, f1, f0;
 } log_regrec; /* Sensitive region */
 
 
@@ -701,7 +697,11 @@ typedef struct log_tool
     void (*proc)(log_action *act);
     char *fname, *comment;
     char *shortname;
-    unsigned ready : 1, simulator : 1, keep : 1, nostatus : 1, tstepflag : 1;
+    unsigned int ready : 1;
+    unsigned int simulator : 1;
+    unsigned int keep : 1;
+    unsigned int nostatus : 1;
+    unsigned int tstepflag : 1;
     uchar simtype;
     double nexttstep;
     na_strlistrec *nlbl, *hlbl;

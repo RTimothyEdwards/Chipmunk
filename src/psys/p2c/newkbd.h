@@ -11,12 +11,7 @@
 #define nk_newkbddatestamp "Version of Jan 15, 1985 6:12 pm"
 
 
-typedef CRTWORD nk_scrtype[];
-
-
 /*caged stuff has been removed*/
-
-typedef char nk_progkeys[20][72];
 
 
 #define nk_keylow (-2)
@@ -57,22 +52,11 @@ typedef struct nk_keytransinfo
 } nk_keytransinfo;
 
 
-typedef struct nk_userkeyrec
-{
-    struct nk_userkeyrec *next;
-    _PROCEDURE proc;
-    uchar kn, km;
-    short special;
-} nk_userkeyrec;
-
-
 typedef struct nk_remap_info
 {
     short rnum, rmod;
     nk_keyinforec rinfo;
 } nk_remap_info;
-
-typedef nk_remap_info nk_remap_array[];
 
 
 #define nk_screenhigh nc_highlight

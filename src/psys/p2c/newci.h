@@ -13,7 +13,6 @@
 
 /*user defined*/
 
-typedef char *newci_argarr[100001L];
 
 typedef struct newci_parserec
 {

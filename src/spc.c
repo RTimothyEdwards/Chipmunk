@@ -165,7 +165,8 @@ typedef struct cellrec
     char fname[256];
     na_strlist *port;
     long ccount;
-    unsigned loaded : 1, complain1 : 1;
+    unsigned int loaded : 1;
+    unsigned int complain1 : 1;
     struct cellrec *next;
 } cellrec;
 

@@ -22,7 +22,6 @@ typedef enum
     ne_string,
     ne_boolean
 } ne_datatype;
-typedef ne_datatype ne_datatypearray[ne_maxargs];
 
 typedef enum
 {
@@ -122,7 +121,8 @@ typedef enum
 typedef struct ne_functionrec
 {
     uchar nargs, minargs, maxargs;
-    unsigned static_ : 1, subnex : 1, dummy_2 : 6;
+    unsigned int static_ : 1;
+    unsigned int subnex : 1;
     union
     {
 	na_quadword qw;
@@ -130,7 +130,10 @@ typedef struct ne_functionrec
 	struct
 	{
 	    _PROCEDURE ipr;
-	    unsigned arg1 : 3, arg2 : 3, arg3 : 3, arg4 : 3;
+	    unsigned int arg1 : 3;
+	    unsigned int arg2 : 3;
+	    unsigned int arg3 : 3;
+	    unsigned int arg4 : 3;
 	};
 	_PROCEDURE rpr;
 	_PROCEDURE spr;
@@ -144,16 +147,15 @@ typedef struct ne_functionrec
 
 typedef struct ne_nexrec *ne_nexptrarray[ne_maxargs];
 
-typedef na_quadword ne_argvalarray[ne_maxargs];
 
 typedef struct ne_nexrec
 {
     uchar nargs;
-    unsigned op : 7;
+    unsigned int op : 7;
     union
     {
 	na_quadword qw;
-	unsigned err : 4;
+	unsigned int err : 4;
 	long i;
 	double r;
 	char *s;
@@ -196,8 +198,12 @@ typedef struct ne_nexrec
 typedef struct ne_desc
 {
     na_strlist *symtab;
-    unsigned casesens : 1, builtin : 1, scaled : 1, doubleeq : 1, isfunc : 1,
-	    dummy0 : 7, error : 4;
+    unsigned int casesens : 1;
+    unsigned int builtin : 1;
+    unsigned int scaled : 1;
+    unsigned int doubleeq : 1;
+    unsigned int isfunc : 1;
+    unsigned int error : 4;
     char units[6];
     long startident[9], ident[9]; /*must not contain #0*/
     _PROCEDURE symproc;
