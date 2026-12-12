@@ -324,37 +324,37 @@ ne_init(ne_desc *desc)
 {
     strcpy(builtins[0].name, "ROUND");
     builtins[0].kind = 'A';
-    builtins[0].op = ne_error;
+    builtins[0].op = ne_round;
     strcpy(builtins[1].name, "TRUNC");
     builtins[1].kind = 'A';
-    builtins[1].op = ne_error;
+    builtins[1].op = ne_trunc;
     strcpy(builtins[2].name, "LN");
     builtins[2].kind = 'B';
-    builtins[2].op = ne_error;
+    builtins[2].op = ne_ln;
     strcpy(builtins[3].name, "EXP");
     builtins[3].kind = 'B';
-    builtins[3].op = ne_error;
+    builtins[3].op = ne_exp;
     strcpy(builtins[4].name, "ABS");
     builtins[4].kind = 'C';
-    builtins[4].op = ne_error;
+    builtins[4].op = ne_iabs; /* ne_rabs for a real */
     strcpy(builtins[5].name, "SQRT");
     builtins[5].kind = 'B';
-    builtins[5].op = ne_error;
+    builtins[5].op = ne_sqrt;
     strcpy(builtins[6].name, "SIN");
     builtins[6].kind = 'B';
-    builtins[6].op = ne_error;
+    builtins[6].op = ne_sin;
     strcpy(builtins[7].name, "COS");
     builtins[7].kind = 'B';
-    builtins[7].op = ne_error;
+    builtins[7].op = ne_cos;
     strcpy(builtins[8].name, "TAN");
     builtins[8].kind = 'B';
-    builtins[8].op = ne_error;
+    builtins[8].op = ne_tan;
     strcpy(builtins[9].name, "ARCTAN");
     builtins[9].kind = 'B';
-    builtins[9].op = ne_error;
+    builtins[9].op = ne_arctan;
     strcpy(builtins[10].name, "PI");
     builtins[10].kind = 'P';
-    builtins[10].op = ne_error;
+    builtins[10].op = ne_error; /* not used */
     desc->symtab = NULL;
     desc->casesens = false;
     desc->builtin = true;
@@ -612,6 +612,8 @@ collapseint(long res, ne_nexrec **nexp)
 static void
 collapsereal(double res, ne_nexrec **nexp)
 {
+    if (!isfinite(res))
+	_Escape(-6);
     ne_dispose(nexp);
     newnexrec(nexp, 0L, ne_rc);
     (*nexp)->r = res;
@@ -921,15 +923,15 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 	    break;
 
 	case ne_rdiv:
-	    if ((ne_opkind)nex2->p1->op == ne_rc &&
-		(ne_opkind)nex2->p2->op == ne_rc)
+	    if ((ne_opkind)nex2->p2->op == ne_rc && nex2->p2->r == 0)
+		error(ne_divzero, outer);
+	    else if ((ne_opkind)nex2->p1->op == ne_rc &&
+		     (ne_opkind)nex2->p2->op == ne_rc)
 		collapsereal(nex2->p1->r / nex2->p2->r, nexp);
 	    else if ((ne_opkind)nex2->p1->op == ne_rc && nex2->p1->r == 0)
 		collapsehalf(nex2->p1, nex2->p2, nexp);
 	    else if ((ne_opkind)nex2->p2->op == ne_rc && nex2->p2->r == 1)
 		collapsehalf(nex2->p1, nex2->p2, nexp);
-	    else if ((ne_opkind)nex2->p2->op == ne_rc && nex2->p2->r == 0)
-		error(ne_divzero, outer);
 	    break;
 
 	case ne_rpow:
@@ -2899,6 +2901,9 @@ ne_ieval(ne_nexrec *nex)
 /*
  *---------------------------------------------------------------------
  * ne_reval --
+ *
+ *	Evaluate an expression.  Escapes with -5 for a division by zero
+ *	and -6 for any other result that is not a finite number.
  *---------------------------------------------------------------------
  */
 
@@ -2983,7 +2988,10 @@ ne_reval(ne_nexrec *nex)
 	    break;
 
 	case ne_rdiv:
-	    Result = ne_reval(nex->p1) / ne_reval(nex->p2);
+	    r1 = ne_reval(nex->p2);
+	    if (r1 == 0)
+		_Escape(-5);
+	    Result = ne_reval(nex->p1) / r1;
 	    break;
 
 	case ne_rneg:
@@ -3079,6 +3087,9 @@ ne_reval(ne_nexrec *nex)
 	    _Escape(-9);
 	    break;
     }
+    /* C gives an infinity or NaN where Pascal stopped with an error */
+    if (!isfinite(Result))
+	_Escape(-6);
     return Result;
 }
 

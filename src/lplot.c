@@ -2680,7 +2680,7 @@ computedata(struct doplotdata_ctx *ctx)
 	    if ((ne_opkind)ynex->op == ne_error)
 	    {
 		sprintf(msg2, "%s in Y-axis function",
-			neerror(msg, (ne_errorkind)xnex->err));
+			neerror(msg, (ne_errorkind)ynex->err));
 		(*lp_gg->hook.message)(msg2);
 		nogood = true;
 	    }
