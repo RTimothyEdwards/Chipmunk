@@ -3,21 +3,10 @@
 #define GLOBALS_H
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
 
 
 /*T*/

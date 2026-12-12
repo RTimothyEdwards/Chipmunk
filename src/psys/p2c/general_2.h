@@ -3,9 +3,7 @@
 #define GENERAL_2_H
 
 
-#ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
-#endif
 
 
 extern void P_readnumber(long device, double *num);

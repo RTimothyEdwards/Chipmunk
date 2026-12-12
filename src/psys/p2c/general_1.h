@@ -3,9 +3,7 @@
 #define GENERAL_1_H
 
 
-#ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
-#endif
 
 
 extern void P_ioinitialize(void);

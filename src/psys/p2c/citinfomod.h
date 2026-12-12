@@ -3,9 +3,7 @@
 #define CITINFOMOD_H
 
 
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
 
 
 #define P_citStandAlone 0

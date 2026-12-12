@@ -3,21 +3,10 @@
 #define NEWKBD_H
 
 
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
-
-#ifndef SYSDEVS_H
 #include <p2c/sysdevs.h>
-#endif
-
-#ifndef ASM_H
 #include <p2c/asm.h>
-#endif
-
-#ifndef MISC_H
 #include <p2c/misc.h>
-#endif
 
 
 #define nk_newkbddatestamp "Version of Jan 15, 1985 6:12 pm"

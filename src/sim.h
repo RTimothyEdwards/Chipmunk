@@ -3,47 +3,20 @@
 #define LOGSIM_H
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
 
 
-#ifndef LOGDIG_H
 #include "dig.h"
-#endif
-
-#ifndef LOGSIMA_H
 #include "sima.h"
-#endif
 
 
-#ifndef LOGSIMED_H
 #include "simed.h"
-#endif
-
-#ifndef RND_H
 #include <p2c/rnd.h>
-#endif
-
-#ifndef NEWKBD_H
 #include <p2c/newkbd.h>
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef NEWCRT_H
 #include <p2c/newcrt.h>
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
 
 
 extern void Log_16_proc(log_action *lact);

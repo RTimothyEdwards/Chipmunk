@@ -49,33 +49,18 @@ long plot_lastchar, plot_bx1, plot_bx2, plot_by1, plot_by2;
 long plot_screenpen[plot_numscreenpens];
 
 
-#ifndef GENERAL_1_H
 #include <p2c/general_1.h>
-#endif
-
-#ifndef GENERAL_2_H
 #include <p2c/general_2.h>
-#endif
-
-#ifndef HPIB_2_H
 #include <p2c/hpib_2.h>
-#endif
 
 /*file support*/
 
-#ifndef FS_H
 #include <p2c/fs.h>
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
 
 /*graphics,*/
 
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
 
 
 #define scale_ 200

@@ -3,9 +3,7 @@
 #define GENERAL_3_H
 
 
-#ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
-#endif
 
 
 extern char *ioerror_message(char *P_Result, long ioerror);

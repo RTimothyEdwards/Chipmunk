@@ -3,9 +3,7 @@
 #define IODECLARATIONS_H
 
 
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
 
 
 #define P_iominisc 0

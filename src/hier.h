@@ -3,17 +3,9 @@
 #define LOGHIER_H
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
 
 
 typedef short log_shintarray[log_million];

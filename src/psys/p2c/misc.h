@@ -4,13 +4,8 @@
 
 
 /*homeless orphans*/
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
-
-#ifndef ASM_H
 #include <p2c/asm.h>
-#endif
 
 
 #define misc_null 0

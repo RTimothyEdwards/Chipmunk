@@ -23,11 +23,7 @@
 #define VROL_L(v, n) ((v) = ROL_L(v, n))
 #define VROR_L(v, n) ((v) = ROR_L(v, n))
 
-#if 1
 #define ASR_L(v, n) ((v) >> (n)) /* assuming shifts are signed */
-#else
-#define ASR_L(v, n) (((v) >= 0) ? ((v) >> (n)) : ~((~(v)) >> (n)))
-#endif
 #define VASR_L(v, n) ((v) = ASR_L(v, n))
 
 
@@ -1970,21 +1966,6 @@ strciends(register char *s1, register char *s2)
 }
 
 
-#if 0 /* now in p2clib.c */
-int strcicmp(s1, s2)
-register char *s1, *s2;
-{
-    register char ch;
-
-    while (*s2)
-        if (isalpha(ch = *s1++) ? (toupper(ch) != toupper(*s2++))
-                         : (ch != *s2++))
-            return (toupper(ch) > toupper(*--s2)) ? 1 : -1;
-    return (*s1 == 0) ? 0 : 1;
-}
-#endif
-
-
 /*
  *---------------------------------------------------------------------
  * strsubcmp --
@@ -2551,28 +2532,6 @@ outmem(void)
     fprintf(stderr, "Memory full!\n");
     exit(1);
 }
-
-
-#ifdef LACKS_STRDUP
-/*
- *---------------------------------------------------------------------
- * strdup --
- *---------------------------------------------------------------------
- */
-
-char *
-strdup(char *s)
-{
-    char *sp;
-    int len = strlen(s);
-
-    sp = (char *)malloc(len + 1);
-    if (!sp)
-	outmem();
-    strcpy(sp, s);
-    return sp;
-}
-#endif
 
 
 /*

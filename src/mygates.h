@@ -3,26 +3,13 @@
 #define MYGATES_H
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
 
 
-#ifndef LOGDIG_H
 #include "dig.h"
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
 
 
 extern void Log_mygates_sram8k(log_16_action *act);

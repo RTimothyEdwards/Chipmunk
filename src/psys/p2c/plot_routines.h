@@ -3,17 +3,9 @@
 #define PLOT_ROUTINES_H
 
 
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
-
-#ifndef PLOT_H
 #include <p2c/plot.h>
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
 
 
 #define mam_x 1

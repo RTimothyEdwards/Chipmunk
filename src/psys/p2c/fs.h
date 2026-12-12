@@ -4,17 +4,9 @@
 
 
 /*file support*/
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
-
-#ifndef ASM_H
 #include <p2c/asm.h>
-#endif
-
-#ifndef MISC_H
 #include <p2c/misc.h>
-#endif
 
 
 typedef enum

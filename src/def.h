@@ -6,13 +6,8 @@
 #define LOGDEF_H
 
 
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
 
 
 #define log_maxpages 9  /* Maximum page number */

@@ -3,9 +3,7 @@
 #define ASM_H
 
 
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
 
 
 extern void asm_moveleft(long *s, long *d, long z);

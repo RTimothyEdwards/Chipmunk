@@ -3,9 +3,7 @@
 #define GENERAL_0_H
 
 
-#ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
-#endif
 
 
 extern drv_table_type kbd_crt_drivers, dummy_drivers;

@@ -47,8 +47,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <unistd.h>
 #include <time.h>
 
-#define LOAD_SEARCH /* Use the search path in load command. */
-
 
 #include <stdint.h>
 #include <p2c/p2c.h>
@@ -56,79 +54,30 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "stuff.h"
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
-
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
-
-#ifndef SYSDEVS_H
 #include <p2c/sysdevs.h>
-#endif
-
-#ifndef RND_H
 #include <p2c/rnd.h>
-#endif
 
 /*homeless orphans*/
 
-#ifndef MISC_H
 #include <p2c/misc.h>
-#endif
-
 #include "help.h"
 
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef FILEPACK_H
 #include <p2c/filepack.h>
-#endif
-
-#ifndef CITINFOMOD_H
 #include <p2c/citinfomod.h>
-#endif
-
-#ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
-#endif
-
-#ifndef GENERAL_1_H
 #include <p2c/general_1.h>
-#endif
-
-#ifndef GENERAL_2_H
 #include <p2c/general_2.h>
-#endif
-
-#ifndef GENERAL_3_H
 #include <p2c/general_3.h>
-#endif
-
-#ifndef FS_H
 #include <p2c/fs.h>
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
-
 #include "font.h"
 
-#ifndef NEWKBD_H
 #include <p2c/newkbd.h>
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef NEWCRT_H
 #include <p2c/newcrt.h>
-#endif
 
 
 extern char *GetChipmunkPath(char *ev, char *deft);
@@ -21442,9 +21391,7 @@ loadpage(char *filename_, char *reason_)
     if (*filename != '\0')
     {
 	newci_fixfname(filename, "lgf", "");
-#ifdef LOAD_SEARCH
 	locatefile(filename, NULL);
-#endif
 	if (ctx.f != NULL)
 	    ctx.f = freopen(filename, "r", ctx.f);
 	else
@@ -25575,10 +25522,7 @@ main(int argc, char *argv[])
 	libf1[temp1 - 1] = NULL;
     TRY(try40);
 	initialize();
-#define HCL_KLUDGE
-#ifdef HCL_KLUDGE
 	printf("\210\f Starting\201\210 LOG\f\200");
-#endif /* HCL_KLUDGE */
 	do
 	{
 	    gg.initdone = true;

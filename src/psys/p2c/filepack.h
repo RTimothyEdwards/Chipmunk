@@ -3,15 +3,11 @@
 #define FILEPACK_H
 
 
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
 
 /*homeless orphans*/
 
-#ifndef MISC_H
 #include <p2c/misc.h>
-#endif
 
 
 typedef char fp_volumearray[50][26];

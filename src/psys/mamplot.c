@@ -69,25 +69,11 @@ long lowerfudge;
 
 /*file support*/
 
-#ifndef FS_H
 #include <p2c/fs.h>
-#endif
-
-#ifndef PASSWORDMOD_H
 #include <p2c/passmod.h>
-#endif
-
-#ifndef CITINFOMOD_H
 #include <p2c/citinfomod.h>
-#endif
-
-#ifndef SYSDEVS_H
 #include <p2c/sysdevs.h>
-#endif
-
-#ifndef MATH_H
 #include <p2c/math.h>
-#endif
 
 
 typedef enum

@@ -3,33 +3,13 @@
 #define MAIN_H
 
 
-#ifndef NSOLVER_H
 #include "nsolver.h"
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef NEWCRT_H
 #include <p2c/newcrt.h>
-#endif
-
-#ifndef GLOBALS_H
 #include "globals.h"
-#endif
-
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
 
 
 /*$If Float$

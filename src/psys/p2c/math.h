@@ -3,9 +3,7 @@
 #define MATH_H
 
 
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
 
 
 typedef struct ma_complex

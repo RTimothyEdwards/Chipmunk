@@ -3,13 +3,8 @@
 #define PASSWORDMOD_H
 
 
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
-
-#ifndef STRINGS_H
 #include <p2c/strings.h>
-#endif
 
 
 /*but see later Import*/

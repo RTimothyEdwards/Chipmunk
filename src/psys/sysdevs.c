@@ -6,11 +6,7 @@
 
 #include <p2c/p2c.h>
 
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
-
-#ifndef SYSDEVS_H
 #include <p2c/sysdevs.h>
 
 /* Global variables declared in sysdevs.h */
@@ -63,7 +59,6 @@ loopdriverrec *loopdriverlist;
 LOOPCONTROLREC *LOOPCONTROL;
 _PROCEDURE HPHILCMDHOOK;
 HPHIL_COMM_REC_TYPE *HPHIL_DATA_LINK;
-#endif
 
 
 /*

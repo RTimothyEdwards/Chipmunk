@@ -3,9 +3,7 @@
 #define REGEX_H
 
 
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
 
 
 #define re_defchars "\\[]^-*?+$.|~(){}:=<>"

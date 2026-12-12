@@ -3,47 +3,20 @@
 #define LOGSIMH_H
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
-
-#ifndef LOGHIER_H
 #include "hier.h"
-#endif
 
 
-#ifndef LOGDIG_H
 #include "dig.h"
-#endif
-
-#ifndef LOGSIMA_H
 #include "sima.h"
-#endif
 
 
-#ifndef LOGSIMED_H
 #include "simed.h"
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
-
-#ifndef MATH_H
 #include <p2c/math.h>
-#endif
-
-#ifndef CITINFOMOD_H
 #include <p2c/citinfomod.h>
-#endif
 
 
 extern void Log_16_inst(log_16_action *act);

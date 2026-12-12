@@ -10,9 +10,7 @@ boolean nt_IsCursor[(long)nt_maxDev - (long)nt_minDev + 1];
 nt_mkeytype nt_MButtonKey;
 nt_dev nt_PreferredTablet;
 
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
 
 /*
  *---------------------------------------------------------------------

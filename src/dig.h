@@ -3,13 +3,8 @@
 #define LOGDIG_H
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
-
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
 
 
 #define log_16_simtype 16

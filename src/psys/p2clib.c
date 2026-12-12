@@ -7,9 +7,7 @@
  */
 
 
-#ifndef NO_TIME
 #include <time.h>
-#endif
 
 #include <errno.h>
 #include <sys/select.h>
@@ -65,10 +63,8 @@ PASCAL_MAIN(int argc, char **argv)
     __top_jb = NULL;
     bigendian = isbigendian();
 
-#ifdef LOCAL_INIT
-    extern void LOCAL_INIT(void);
-    LOCAL_INIT();
-#endif
+    extern void _local_p2c_init(void);
+    _local_p2c_init();
 }
 
 
@@ -1059,13 +1055,9 @@ P_setcpy(register long *d, register long *s) /* d := s */
 {
     register long *save_d = d;
 
-#ifdef SETCPY_MEMCPY
-    memcpy(d, s, (*s + 1) * sizeof(long));
-#else
     register int i = *s + 1;
     while (--i >= 0)
 	*d++ = *s++;
-#endif
     return save_d;
 }
 
@@ -1150,7 +1142,6 @@ P_getcmdline(int l, int h, char *line)
 void
 TimeStamp(int *Day, int *Month, int *Year, int *Hour, int *Min, int *Sec)
 {
-#ifndef NO_TIME
     struct tm *tm;
     time_t clock;
 
@@ -1164,7 +1155,6 @@ TimeStamp(int *Day, int *Month, int *Year, int *Hour, int *Min, int *Sec)
     *Hour = tm->tm_hour;
     *Min = tm->tm_min;
     *Sec = tm->tm_sec;
-#endif
 }
 
 

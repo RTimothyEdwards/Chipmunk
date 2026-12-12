@@ -3,37 +3,14 @@
 #define LOGNTK_H
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
-
-#ifndef LOGHIER_H
 #include "hier.h"
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef NEWKBD_H
 #include <p2c/newkbd.h>
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef NEWCRT_H
 #include <p2c/newcrt.h>
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
-
-#ifndef REGEX_H
 #include <p2c/regex.h>
-#endif
 
 
 extern void Log_logntk_proc(log_action *act);

@@ -3,9 +3,7 @@
 #define SYSDEVS_H
 
 
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
 
 
 /** DUMMY DECLARATIONS ***********************************/

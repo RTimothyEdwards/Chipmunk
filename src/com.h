@@ -3,29 +3,12 @@
 #define LOGCOM_H
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef NEWKBD_H
 #include <p2c/newkbd.h>
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef SYSDEVS_H
 #include <p2c/sysdevs.h>
-#endif
 
 
 extern void Log_0_proc(log_action *act);

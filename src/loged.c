@@ -54,47 +54,18 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "swap.h"
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef NEWKBD_H
 #include <p2c/newkbd.h>
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef NEWCRT_H
 #include <p2c/newcrt.h>
-#endif
-
-#ifndef MATH_H
 #include <p2c/math.h>
-#endif
-
 #include "help.h"
 
-#ifndef FILEPACK_H
 #include <p2c/filepack.h>
-#endif
-
-#ifndef FS_H
 #include <p2c/fs.h>
-#endif
-
-#ifndef REGEX_H
 #include <p2c/regex.h>
-#endif
 
 
 char *my_strdup(char *);
@@ -703,24 +674,6 @@ docolors(long lo, long hi)
 
 /*
  *---------------------------------------------------------------------
- * dim --
- *---------------------------------------------------------------------
- */
-
-static void
-dim(void)
-{
-#if 0
-  if (onescreen)
-    m_choosecolors(0L);
-  else
-    docolors(7L, 7L);
-#endif
-}
-
-
-/*
- *---------------------------------------------------------------------
  * bright --
  *---------------------------------------------------------------------
  */
@@ -831,7 +784,6 @@ initscreen(void)
 	colortrans[4] = red2;
 	colortrans[5] = purple2;
     }
-    dim();
     chx = -10;
     chy = -10;
     scrwidth = nc_curWindow->width;
@@ -4005,7 +3957,6 @@ cpyfunc(void)
 
     m_nocursor();
     clearalpha();
-    dim();
     printf("Enter name of gate to copy:  ");
     fgets(n, 9, stdin);
     TEMP = (char *)strchr(n, '\n');
@@ -4067,7 +4018,6 @@ shadowfunc(void)
 
     m_nocursor();
     clearalpha();
-    dim();
     printf("Enter name of gate to shadow:  ");
     fgets(n, 9, stdin);
     TEMP = (char *)strchr(n, '\n');
@@ -4938,7 +4888,6 @@ addobject(struct drawcmd_ctx *ctx)
 	    {
 		m_nocursor();
 		clearalpha();
-		dim();
 		printf("Enter number of marker: ");
 		gets(buf);
 		bright();
@@ -4970,7 +4919,6 @@ addobject(struct drawcmd_ctx *ctx)
 	case 't':
 	    m_nocursor();
 	    clearalpha();
-	    dim();
 	    printf("Enter text to display: ");
 	    gets(buf);
 	    bright();
@@ -5022,7 +4970,6 @@ static void
 instructions(struct drawcmd_ctx *ctx)
 {
     clearalpha();
-    dim();
     printf("Hit space bar to refresh and rescale.\n\n");
     printf("Press [ or ] to advance pin number menu.\n");
     printf("Press < or > to change scale.\n");
@@ -5364,7 +5311,6 @@ drawcmd(void)
 		break;
 
 	    case '!':
-		dim();
 		printf("\f");
 		m_alpha_on();
 		newci_shellescape("");
@@ -5375,7 +5321,6 @@ drawcmd(void)
 		break;
 
 	    case 'E':
-		dim();
 		printf("\f");
 		m_alpha_on();
 		editcmd("");
@@ -7839,7 +7784,6 @@ editcmd(char *argument_)
 	newci_nullrecover();
     ENDTRY(try15);
     unlink(fn);
-    dim();
     menuflag = true;
     needrefr = true;
 }
@@ -8221,7 +8165,6 @@ main(int argc, char *argv[])
 		menuflag = false;
 		do
 		{
-		    dim();
 		    if (needrefr)
 		    {
 			needrefr = false;

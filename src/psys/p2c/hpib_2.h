@@ -12,9 +12,7 @@
 /*                  */
 /*         */
 
-#ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
-#endif
 
 
 extern void abort_hpib(int select_code);

@@ -1,4 +1,3 @@
-#define HIRES
 
 #include <stdio.h>
 #include <stdarg.h>
@@ -21,14 +20,8 @@ struct nc_g_rec nc_g;
 nc_crtword *nc_screen;
 uchar (*nc_colors)[256];
 
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
-
-#ifndef SYSDEVS_H
 #include <p2c/sysdevs.h>
-#endif
-
 #include <X11/X.h>
 #include <X11/Xutil.h>
 #include <X11/cursorfont.h>
@@ -45,17 +38,7 @@ uchar (*nc_colors)[256];
 #define colormask (4096 * 7)
 #define attrmask 0x0f00
 
-#if 0
-#define NC_SCREEN(i)                       \
-    (*({                                   \
-	int _i = (i);                      \
-	if (_i < 0 || _i >= TextW * TextH) \
-	    _i = 0, _i /= _i;              \
-	nc_screen + _i;                    \
-    }))
-#else
 #define NC_SCREEN(i) (nc_screen[i])
-#endif
 
 static long WindowEventMask = ExposureMask | KeyPressMask | ButtonPressMask |
 			      ButtonReleaseMask | PointerMotionMask |
@@ -168,10 +151,6 @@ WindowInitialize(void)
 	WinAttr.background_pixel = m_colors[0][m_black].pixel;
 	WinAttr.border_pixel = m_colors[0][m_black].pixel;
     }
-#if 0 /* simple cleanup ***mdg*** */
-  WinAttr.background_pixel = m_colors[0][m_black].pixel;
-  WinAttr.border_pixel = m_colors[m_black]->pixel;
-#endif
     WinAttr.event_mask = WindowEventMask;
     WinAttr.cursor = XCreateFontCursor(m_display, XC_tcross);
     XRecolorCursor(m_display, WinAttr.cursor, &m_colors[0][15],
@@ -485,39 +464,12 @@ void
 nc_refreshScreen(void)
 {
     XEvent event;
-#if 0
-  nc_crtword *p;
-  int i, done = 1;
-  short savehighlight = nc_highlight;
-#endif
 
     if (nc_initialized)
     {
 	while (XCheckTypedWindowEvent(m_display, nc_window, Expose, &event))
 	    ;
 	refresh_area(0, 0, TextW - 1, TextH - 1);
-#if 0
-    for (i = 0, p = nc_screen; i < TextW * TextH; i++, p++)
-      if (bigendian)
-	{
-	  if (p->c != ' ') {
-	    nc_setHighlight(p->i & ~0377);
-	    XDrawImageString(m_display, nc_window, nc_gc,
-			     i%TextW * nc_fontwidth,
-			     i/TextW * nc_fontheight + ascent, &p->c, 1);
-	  }
-	}
-      else
-	{
-	  if (p->h != ' ') {
-	    nc_setHighlight(p->i & ~0377);
-	    XDrawImageString(m_display, nc_window, nc_gc,
-			     i%TextW * nc_fontwidth,
-			     i/TextW * nc_fontheight + ascent, &p->h, 1);
-	  }
-	}
-    nc_setHighlight(savehighlight);
-#endif
     }
 }
 
@@ -1329,12 +1281,6 @@ nc_gets(char *buf)
 		pos--;
 		nc_writeStr(XPOS, YPOS, "\b \b");
 	    }
-#if 0
-      XDrawImageString(m_display, nc_window, nc_gc,
-		       nc_curWindow->gleft+nc_fontwidth*XPOS,
-		       nc_curWindow->gtop+nc_fontheight*YPOS + ascent,
-		       space, 1);
-#endif
 	}
 	else if (c == 'U' - '@')
 	{
@@ -1353,29 +1299,12 @@ nc_gets(char *buf)
 		nc_scrollUp();
 	    }
 	    buf[pos] = '\0';
-#if 0
-      XDrawImageString(m_display, nc_window, nc_gc,
-		       nc_curWindow->gleft+nc_fontwidth*XPOS,
-		       nc_curWindow->gtop+nc_fontheight*YPOS + ascent,
-		       space, 1);
-#endif
 	    return (buf);
-#if 0
-    } else if (c == 'C' - '@') {
-      kill(getpid(), SIGINT);
-#endif
 	}
 	else if (c >= ' ' && c < 127)
 	{
 	    buf[pos++] = c;
 	    nc_putChar(XPOS, YPOS, c);
-#if 0
-      NC_SCREEN(YPOS*TextW+XPOS).i = nc_highlight + c;
-      XDrawImageString(m_display, nc_window, nc_gc,
-		       nc_curWindow->gleft+nc_fontwidth*XPOS,
-		       nc_curWindow->gtop+nc_fontheight*YPOS + ascent,
-		       &c, 1);
-#endif
 	    if (++XPOS == nc_curWindow->width)
 	    {
 		XPOS = 0;
@@ -1385,12 +1314,6 @@ nc_gets(char *buf)
 		    YPOS--;
 		}
 	    }
-#if 0
-      XDrawImageString(m_display, nc_window, nc_gc,
-		       nc_curWindow->gleft+nc_fontwidth*XPOS,
-		       nc_curWindow->gtop+nc_fontheight*YPOS + ascent,
-		       cursor, 1);
-#endif
 	}
     }
 }

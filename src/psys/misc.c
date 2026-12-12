@@ -6,9 +6,7 @@
 /* Global variables declared in misc.h */
 uchar misc_idle;
 
-#ifndef LACK_GETPWNAM
 #include <pwd.h>
-#endif
 
 /*
  *---------------------------------------------------------------------
@@ -48,8 +46,6 @@ misc_printerror(long esc, long ior)
 {
 }
 
-
-#ifndef LACK_GETPWNAM
 
 /* tilde-expansion for platforms with passwd mechanisms.
  * this replaces a leading ~/ with the user's home directory,
@@ -98,36 +94,3 @@ tilde_expand(char *s)
 	ret = strdup(s);
     return ret;
 }
-
-#else
-
-/*
- *---------------------------------------------------------------------
- * tilde_expand --
- *---------------------------------------------------------------------
- */
-
-/* simple tilde expansion for platforms without usernames/password mechanisms.
- * replace a leading '~' with the value of the $HOME environment variable.
- */
-char *
-tilde_expand(char *s)
-{
-    char *hp;
-    char *ret = NULL;
-
-    if (*s == '~' && (hp = getenv("HOME")) != NULL)
-    {
-	if ((ret = (char *)Malloc(strlen(hp) + strlen(s))) != NULL)
-	{
-	    strcpy(ret, hp);
-	    if (strlen(s) > 1)
-		strcat(ret, s + 1);
-	}
-    }
-    if (ret == NULL)
-	ret = strdup(s);
-    return ret;
-}
-
-#endif

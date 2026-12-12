@@ -123,9 +123,7 @@ AnaChannelParameters AnaPFab;
 AnaChannelParameters AnaMaxPFab;
 AnaChannelParameters AnaMinPFab;
 
-#ifndef NEWCRT_H
 #include <p2c/newcrt.h>
-#endif
 
 
 /*

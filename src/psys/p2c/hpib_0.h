@@ -11,9 +11,7 @@
 /*                  */
 /*         */
 
-#ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
-#endif
 
 
 extern void set_hpib(int select_code, int line);

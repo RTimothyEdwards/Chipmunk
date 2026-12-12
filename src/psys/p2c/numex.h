@@ -3,13 +3,8 @@
 #define NUMEX_H
 
 
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef MATH_H
 #include <p2c/math.h>
-#endif
 
 
 #define ne_maxargs 255

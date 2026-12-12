@@ -4,13 +4,8 @@
 #include <p2c/p2c.h>
 #include <p2c/filepack.h>
 
-#ifndef SYSDEVS_H
 #include <p2c/sysdevs.h>
-#endif
-
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
 
 /*
  *---------------------------------------------------------------------

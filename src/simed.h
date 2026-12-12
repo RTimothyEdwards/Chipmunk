@@ -3,30 +3,14 @@
 #define LOGSIMED_H
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
 
 
-#ifndef LOGDIG_H
 #include "dig.h"
-#endif
-
-#ifndef NEWKBD_H
 #include <p2c/newkbd.h>
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef NEWCRT_H
 #include <p2c/newcrt.h>
-#endif
 
 
 extern void edit_16(uchar **proc, long *proclen, char *name);

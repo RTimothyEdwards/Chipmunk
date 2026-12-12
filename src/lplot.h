@@ -3,47 +3,19 @@
 #define LPLOT_H
 
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
-
-#ifndef PLOT_H
 #include <p2c/plot.h>
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef NEWCRT_H
 #include <p2c/newcrt.h>
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
 
 /*homeless orphans*/
 
-#ifndef FILEPACK_H
 #include <p2c/filepack.h>
-#endif
-
-#ifndef NUMEX_H
 #include <p2c/numex.h>
-#endif
-
-#ifndef PLOT_ROUTINES_H
 #include <p2c/plot_routines.h>
-#endif
-
-#ifndef CITINFOMOD_H
 #include <p2c/citinfomod.h>
-#endif
 
 
 extern void Log_lplot_proc(log_action *lact);

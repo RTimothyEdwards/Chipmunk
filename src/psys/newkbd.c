@@ -1,11 +1,7 @@
 
 #include <p2c/p2c.h>
 
-#ifndef NEWCRT_H
 #include <p2c/newcrt.h>
-#endif
-
-#ifndef NEWKBD_H
 #include <p2c/newkbd.h>
 
 /* Global variables declared in newkbd.h */
@@ -13,12 +9,8 @@ char nk_error_fid[fidleng + 1];
 CRTWORD *nk_screen;
 char (*nk_k0k9)[72];
 boolean nk_capslock;
-#endif
 
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
-
 #include <X11/Xlib.h>
 #include <X11/XKBlib.h>
 #include <X11/keysym.h>

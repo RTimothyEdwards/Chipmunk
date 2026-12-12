@@ -21,7 +21,6 @@
 #include <setjmp.h>
 #include <assert.h>
 
-#define HAS_STDLIB
 #define __CAT__(a, b) a##b
 
 typedef struct __p2c_jmp_buf
@@ -35,7 +34,6 @@ typedef struct __p2c_jmp_buf
    This also violates the ANSI restriction about using vars after longjmp,
    but a typical implementation of longjmp will get it right anyway. */
 
-#ifndef FAKE_TRY
 #define TRY(x)                                     \
     do                                             \
     {                                              \
@@ -62,23 +60,6 @@ typedef struct __p2c_jmp_buf
     }             \
     }             \
     while (0)
-#else
-#define TRY(x) \
-    if (1)     \
-    {
-#define RECOVER(x) \
-    }              \
-    else do        \
-    {
-#define RECOVER2(x, L) \
-    }                  \
-    else do            \
-    {                  \
-    L:;
-#define ENDTRY(x) \
-    }             \
-    while (0)
-#endif
 
 
 /* The following definitions work only on twos-complement machines */
@@ -140,31 +121,6 @@ extern int P_ioresult;
 extern __p2c_jmp_buf *__top_jb;
 extern int bigendian;
 
-#ifdef P2C_H_PROTO /* if you have Ansi C but non-prototyped header files */
-extern char *strcat(char *, const char *);
-extern char *strchr(const char *, int);
-extern int strcmp(const char *, const char *);
-extern char *strcpy(char *, const char *);
-extern size_t strlen(const char *);
-extern char *strncat(char *, const char *, size_t);
-extern int strncmp(const char *, const char *, size_t);
-extern char *strncpy(char *, const char *, size_t);
-extern char *strrchr(const char *, int);
-
-extern void *memchr(const void *, int, size_t);
-extern void *memmove(void *, const void *, size_t);
-extern void *memset(void *, int, size_t);
-#ifndef memcpy
-extern void *memcpy(void *, const void *, size_t);
-extern int memcmp(const void *, const void *, size_t);
-#endif
-
-extern int atoi(const char *);
-extern double atof(const char *);
-extern long atol(const char *);
-extern double strtod(const char *, char **);
-extern long strtol(const char *, char **, int);
-#endif /*P2C_H_PROTO*/
 
 /* p2c-generated code relies heavily on overlapping string copies such as
    strcpy(s, s + 1) to delete leading characters.  That is undefined
@@ -188,10 +144,6 @@ p2c_strcat_ovl(char *d, const char *s)
 #define strcpy(d, s) p2c_strcpy_ovl((d), (s))
 #define strcat(d, s) p2c_strcat_ovl((d), (s))
 
-#ifndef HAS_STDLIB
-extern void *malloc(size_t);
-extern void free(void *);
-#endif
 
 extern int _OutMem(void);
 extern int _CaseCheck(void);

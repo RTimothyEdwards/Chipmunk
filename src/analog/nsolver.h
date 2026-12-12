@@ -3,13 +3,8 @@
 #define NSOLVER_H
 
 
-#ifndef GLOBALS_H
 #include "globals.h"
-#endif
-
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
 
 
 /*$If Float$

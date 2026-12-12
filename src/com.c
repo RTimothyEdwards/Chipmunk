@@ -36,76 +36,27 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #include <p2c/p2c.h>
 
-#ifndef LOGDEF_H
 #include "def.h"
-#endif
-
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
-
-#ifndef SYSDEVS_H
 #include <p2c/sysdevs.h>
-#endif
-
-#ifndef RND_H
 #include <p2c/rnd.h>
-#endif
-
-#ifndef MISC_H
 #include <p2c/misc.h>
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef FILEPACK_H
 #include <p2c/filepack.h>
-#endif
-
-#ifndef CITINFOMOD_H
 #include <p2c/citinfomod.h>
-#endif
-
-#ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
-#endif
-
-#ifndef GENERAL_1_H
 #include <p2c/general_1.h>
-#endif
-
-#ifndef GENERAL_2_H
 #include <p2c/general_2.h>
-#endif
-
-#ifndef GENERAL_3_H
 #include <p2c/general_3.h>
-#endif
-
-#ifndef FS_H
 #include <p2c/fs.h>
-#endif
-
-#ifndef MYLIB_H
 #include <p2c/mylib.h>
-#endif
 
 
 #include "font.h"
 
-#ifndef NEWKBD_H
 #include <p2c/newkbd.h>
-#endif
-
-#ifndef NEWASM_H
 #include <p2c/newasm.h>
-#endif
-
-#ifndef NEWCRT_H
 #include <p2c/newcrt.h>
-#endif
 
 
 #include "com.h"

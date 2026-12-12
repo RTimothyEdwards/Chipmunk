@@ -11,9 +11,7 @@
 /*                  */
 /*         */
 
-#ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
-#endif
 
 
 extern void send_command(int select_code, int command);

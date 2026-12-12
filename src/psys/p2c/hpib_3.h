@@ -12,9 +12,7 @@
 /*                  */
 /*         */
 
-#ifndef IODECLARATIONS_H
 #include <p2c/iodecl.h>
-#endif
 
 
 extern boolean P_requested(int select_code);

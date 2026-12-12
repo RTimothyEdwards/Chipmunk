@@ -3,13 +3,8 @@
 #define LUNIX_PAS_H
 
 
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
-
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
 
 
 /* CAGED_date="r      lunix_date0='lunix of $X'; { $u $]" */

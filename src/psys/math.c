@@ -24,17 +24,9 @@ const ma_complex ma_cmI = { 0.0, -1.0 };
 const ma_complex ma_cpi = { ma_pi, 0.0 };
 
 
-#ifndef NEWCI_H
 #include <p2c/newci.h>
-#endif
-
-#ifndef RND_H
 #include <p2c/rnd.h>
-#endif
-
-#ifndef SYSGLOBALS_H
 #include <p2c/sysglobals.h>
-#endif
 
 
 #define rshufsize 17
