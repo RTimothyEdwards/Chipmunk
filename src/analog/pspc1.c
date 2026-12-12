@@ -48,18 +48,18 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "pspc1.h"
 
 
-#define Cstart 1
-#define N_Cb 12
-#define N_Cgd 13
-#define N_Cgs 14
-#define N_W 15
-#define N_L 16
-#define N_Vt 17
-#define N_Beta 18
-#define N_Kappa 19
-#define N_Ktq 20
-#define N_Early 21
-#define N_Number 22
+#define Cstart 0
+#define N_Cb 11
+#define N_Cgd 12
+#define N_Cgs 13
+#define N_W 14
+#define N_L 15
+#define N_Vt 16
+#define N_Beta 17
+#define N_Kappa 18
+#define N_Ktq 19
+#define N_Early 20
+#define N_Number 21
 
 #define Gatename "PSPC1"
 
@@ -108,8 +108,8 @@ Show_W_L(log_grec *Inst, boolean erase)
 
     (*AnaLogglobals->hook.hidecursor)();
     /*
-  W = Inst->attr[N_W - 1].r;
-  L = Inst->attr[N_L - 1].r;
+  W = Inst->attr[N_W].r;
+  L = Inst->attr[N_L].r;
 */
     A_Gate = (Anainstlist *)Inst->info;
     PfetVar = (PfetConst *)A_Gate->InstVar;
@@ -331,10 +331,10 @@ Ex_PSPC1(Analog_32_action *act)
     dI4dV3 = 0.0;
     dI4dV4 = 0.0;
 
-    if (inst->attr[N_Cgd - 1].r != 0)
+    if (inst->attr[N_Cgd].r != 0)
     { /*C gate-drain*/
 	if (AnaChangedDt)
-	    PfetVar->TauCgd = inst->attr[N_Cgd - 1].r / AnaDt;
+	    PfetVar->TauCgd = inst->attr[N_Cgd].r / AnaDt;
 	ICap = PfetVar->TauCgd * (VMem1 - VMem2 - Vgd); /*4*/
 	MinI2 -= ICap;
 	dI2dV1 -= PfetVar->TauCgd;
@@ -344,10 +344,10 @@ Ex_PSPC1(Analog_32_action *act)
 	dI1dV2 -= PfetVar->TauCgd;
     }
     /*3*/
-    if (inst->attr[N_Cgs - 1].r != 0)
+    if (inst->attr[N_Cgs].r != 0)
     { /*C gate-source*/
 	if (AnaChangedDt)
-	    PfetVar->TauCgs = inst->attr[N_Cgs - 1].r / AnaDt;
+	    PfetVar->TauCgs = inst->attr[N_Cgs].r / AnaDt;
 	ICap = PfetVar->TauCgs * (VMem1 - VMem3 - Vgs);
 	MinI3 -= ICap;
 	dI3dV1 -= PfetVar->TauCgs;
@@ -435,7 +435,7 @@ Iin_PSPC1(Analog_32_action *act)
 
     switch (act->pin)
     {
-	case 1:
+	case 0:
 	    gate = act->inst;
 	    Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
 	    Pin2Ptr = (AnaExt_rec *)gate->pin[1]->info;
@@ -451,21 +451,21 @@ Iin_PSPC1(Analog_32_action *act)
 	    VPin2 = Pin2Ptr->now;
 	    VPin3 = Pin3Ptr->now;
 	    VPin4 = Pin4Ptr->now;
-	    if (gate->attr[N_Cgd - 1].r != 0) /*C gate-drain*/
+	    if (gate->attr[N_Cgd].r != 0) /*C gate-drain*/
 		act->Iin = PfetVar->TauCgd * (VPin1 - VPin2 - VMem1 + VMem2) +
 			   act->Iin;
-	    if (gate->attr[N_Cgs - 1].r != 0) /*C gate-source*/
+	    if (gate->attr[N_Cgs].r != 0) /*C gate-source*/
 		act->Iin = PfetVar->TauCgs * (VPin1 - VPin3 - VMem1 + VMem3) +
 			   act->Iin;
 	    AnaCapIin(act);
 	    break;
 	    /* bulk current = 0 */
-	case 4:
+	case 3:
 	    AnaCapIin(act);
 	    break;
 
+	case 1:
 	case 2:
-	case 3:
 	    gate = act->inst;
 
 	    Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
@@ -481,8 +481,8 @@ Iin_PSPC1(Analog_32_action *act)
 	    VPin4 = Pin4Ptr->now;
 	    switch (act->pin)
 	    {
-		case 2:
-		    if (gate->attr[N_Cgd - 1].r != 0)
+		case 1:
+		    if (gate->attr[N_Cgd].r != 0)
 		    {
 			VMem2 = A_Gate->Pininfo[1].Vmem;
 			act->Iin = PfetVar->TauCgd *
@@ -491,8 +491,8 @@ Iin_PSPC1(Analog_32_action *act)
 		    }
 		    break;
 
-		case 3:
-		    if (gate->attr[N_Cgs - 1].r != 0)
+		case 2:
+		    if (gate->attr[N_Cgs].r != 0)
 		    {
 			VMem3 = A_Gate->Pininfo[2].Vmem;
 			act->Iin = PfetVar->TauCgs *
@@ -541,11 +541,11 @@ Iin_PSPC1(Analog_32_action *act)
 
 	    switch (act->pin)
 	    {
-		case 2:
+		case 1:
 		    act->Iin += Itotal;
 		    break;
 
-		case 3:
+		case 2:
 		    act->Iin -= Itotal;
 		    break;
 	    }
@@ -711,141 +711,122 @@ Pfetcheck(log_grec *Inst, long Attrnum)
     switch (Attrnum)
     {
 	case N_W:
-	    if (Inst->attr[N_W - 1].r < 0 || Inst->attr[N_W - 1].blnk ||
-		Inst->attr[N_W - 1].r > 1e20)
+	    if (Inst->attr[N_W].r < 0 || Inst->attr[N_W].blnk ||
+		Inst->attr[N_W].r > 1e20)
 		Result = false;
 	    else
 	    {
 		Show_W_L(Inst, true);
-		PfetVar->k1 =
-			2 * Inst->attr[N_W - 1].r / Inst->attr[N_L - 1].r *
-			Inst->attr[N_Beta - 1].r * Inst->attr[N_Ktq - 1].r *
-			Inst->attr[N_Ktq - 1].r / Inst->attr[N_Kappa - 1].r;
-		PfetVar->k4 = 2 * Inst->attr[N_W - 1].r /
-			      Inst->attr[N_L - 1].r * Inst->attr[N_Beta - 1].r *
-			      Inst->attr[N_Ktq - 1].r;
-		PfetVar->k8 = 2 * Inst->attr[N_W - 1].r /
-			      Inst->attr[N_L - 1].r * Inst->attr[N_Beta - 1].r *
-			      Inst->attr[N_Ktq - 1].r *
-			      ((1 / Inst->attr[N_Kappa - 1].r) - 1);
-		PfetVar->W = Inst->attr[N_W - 1].r;
+		PfetVar->k1 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r *
+			      Inst->attr[N_Ktq].r / Inst->attr[N_Kappa].r;
+		PfetVar->k4 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r;
+		PfetVar->k8 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r *
+			      ((1 / Inst->attr[N_Kappa].r) - 1);
+		PfetVar->W = Inst->attr[N_W].r;
 		Show_W_L(Inst, false);
 	    }
 	    break;
 
 	case N_L:
-	    if (Inst->attr[N_L - 1].r <= 0.0 || Inst->attr[N_L - 1].blnk ||
-		Inst->attr[N_L - 1].r > 1e20)
+	    if (Inst->attr[N_L].r <= 0.0 || Inst->attr[N_L].blnk ||
+		Inst->attr[N_L].r > 1e20)
 		Result = false;
 	    else
 	    {
 		Show_W_L(Inst, true);
-		PfetVar->k1 =
-			2 * Inst->attr[N_W - 1].r / Inst->attr[N_L - 1].r *
-			Inst->attr[N_Beta - 1].r * Inst->attr[N_Ktq - 1].r *
-			Inst->attr[N_Ktq - 1].r / Inst->attr[N_Kappa - 1].r;
-		PfetVar->k4 = 2 * Inst->attr[N_W - 1].r /
-			      Inst->attr[N_L - 1].r * Inst->attr[N_Beta - 1].r *
-			      Inst->attr[N_Ktq - 1].r;
-		PfetVar->L = Inst->attr[N_L - 1].r;
+		PfetVar->k1 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r *
+			      Inst->attr[N_Ktq].r / Inst->attr[N_Kappa].r;
+		PfetVar->k4 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r;
+		PfetVar->L = Inst->attr[N_L].r;
 		Show_W_L(Inst, false);
 	    }
 	    break;
 
 	case N_Vt:
-	    if (Inst->attr[N_Vt - 1].r < -AnaVdd ||
-		Inst->attr[N_Vt - 1].r > AnaVdd || Inst->attr[N_Vt - 1].blnk ||
-		Inst->attr[N_Vt - 1].r == 0)
+	    if (Inst->attr[N_Vt].r < -AnaVdd || Inst->attr[N_Vt].r > AnaVdd ||
+		Inst->attr[N_Vt].blnk || Inst->attr[N_Vt].r == 0)
 		Result = false;
 	    else
-		PfetVar->k5 = Inst->attr[N_Kappa - 1].r *
-			      Inst->attr[N_Vt - 1].r /
-			      (2 * Inst->attr[N_Ktq - 1].r);
+		PfetVar->k5 = Inst->attr[N_Kappa].r * Inst->attr[N_Vt].r /
+			      (2 * Inst->attr[N_Ktq].r);
 	    break;
 
 	case N_Beta:
-	    if (Inst->attr[N_Beta - 1].r < 0 || Inst->attr[N_Beta - 1].r > 1 ||
-		Inst->attr[N_Beta - 1].blnk)
+	    if (Inst->attr[N_Beta].r < 0 || Inst->attr[N_Beta].r > 1 ||
+		Inst->attr[N_Beta].blnk)
 		Result = false;
 	    else
 	    {
-		PfetVar->k1 =
-			2 * Inst->attr[N_W - 1].r / Inst->attr[N_L - 1].r *
-			Inst->attr[N_Beta - 1].r * Inst->attr[N_Ktq - 1].r *
-			Inst->attr[N_Ktq - 1].r / Inst->attr[N_Kappa - 1].r;
-		PfetVar->k4 = 2 * Inst->attr[N_W - 1].r /
-			      Inst->attr[N_L - 1].r * Inst->attr[N_Beta - 1].r *
-			      Inst->attr[N_Ktq - 1].r;
-		PfetVar->k8 = 2 * Inst->attr[N_W - 1].r /
-			      Inst->attr[N_L - 1].r * Inst->attr[N_Beta - 1].r *
-			      Inst->attr[N_Ktq - 1].r *
-			      ((1 / Inst->attr[N_Kappa - 1].r) - 1);
+		PfetVar->k1 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r *
+			      Inst->attr[N_Ktq].r / Inst->attr[N_Kappa].r;
+		PfetVar->k4 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r;
+		PfetVar->k8 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r *
+			      ((1 / Inst->attr[N_Kappa].r) - 1);
 	    }
 	    break;
 
 	case N_Kappa:
-	    if (Inst->attr[N_Kappa - 1].r <= 0 ||
-		Inst->attr[N_Kappa - 1].r > 1 || Inst->attr[N_Kappa - 1].blnk)
+	    if (Inst->attr[N_Kappa].r <= 0 || Inst->attr[N_Kappa].r > 1 ||
+		Inst->attr[N_Kappa].blnk)
 		Result = false;
 	    else
 	    {
-		PfetVar->k1 =
-			2 * Inst->attr[N_W - 1].r / Inst->attr[N_L - 1].r *
-			Inst->attr[N_Beta - 1].r * Inst->attr[N_Ktq - 1].r *
-			Inst->attr[N_Ktq - 1].r / Inst->attr[N_Kappa - 1].r;
-		PfetVar->k2 = Inst->attr[N_Kappa - 1].r /
-			      (2 * Inst->attr[N_Ktq - 1].r);
-		PfetVar->k3 = 1 / Inst->attr[N_Kappa - 1].r;
-		PfetVar->k5 = Inst->attr[N_Kappa - 1].r *
-			      Inst->attr[N_Vt - 1].r /
-			      (2 * Inst->attr[N_Ktq - 1].r);
-		PfetVar->k7 = (1 - Inst->attr[N_Kappa - 1].r) /
-			      (2 * Inst->attr[N_Ktq - 1].r);
-		PfetVar->k8 = 2 * Inst->attr[N_W - 1].r /
-			      Inst->attr[N_L - 1].r * Inst->attr[N_Beta - 1].r *
-			      Inst->attr[N_Ktq - 1].r *
-			      ((1 / Inst->attr[N_Kappa - 1].r) - 1);
+		PfetVar->k1 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r *
+			      Inst->attr[N_Ktq].r / Inst->attr[N_Kappa].r;
+		PfetVar->k2 = Inst->attr[N_Kappa].r / (2 * Inst->attr[N_Ktq].r);
+		PfetVar->k3 = 1 / Inst->attr[N_Kappa].r;
+		PfetVar->k5 = Inst->attr[N_Kappa].r * Inst->attr[N_Vt].r /
+			      (2 * Inst->attr[N_Ktq].r);
+		PfetVar->k7 =
+			(1 - Inst->attr[N_Kappa].r) / (2 * Inst->attr[N_Ktq].r);
+		PfetVar->k8 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r *
+			      ((1 / Inst->attr[N_Kappa].r) - 1);
 	    }
 	    break;
 
 	case N_Ktq:
-	    if (Inst->attr[N_Ktq - 1].r <= 0 || Inst->attr[N_Ktq - 1].r > 1 ||
-		Inst->attr[N_Ktq - 1].blnk)
+	    if (Inst->attr[N_Ktq].r <= 0 || Inst->attr[N_Ktq].r > 1 ||
+		Inst->attr[N_Ktq].blnk)
 		Result = false;
 	    else
 	    {
-		PfetVar->k1 =
-			2 * Inst->attr[N_W - 1].r / Inst->attr[N_L - 1].r *
-			Inst->attr[N_Beta - 1].r * Inst->attr[N_Ktq - 1].r *
-			Inst->attr[N_Ktq - 1].r / Inst->attr[N_Kappa - 1].r;
-		PfetVar->k2 = Inst->attr[N_Kappa - 1].r /
-			      (2 * Inst->attr[N_Ktq - 1].r);
-		PfetVar->k4 = 2 * Inst->attr[N_W - 1].r /
-			      Inst->attr[N_L - 1].r * Inst->attr[N_Beta - 1].r *
-			      Inst->attr[N_Ktq - 1].r;
-		PfetVar->k5 = Inst->attr[N_Kappa - 1].r *
-			      Inst->attr[N_Vt - 1].r /
-			      (2 * Inst->attr[N_Ktq - 1].r);
-		PfetVar->k6 = 1 / (2 * Inst->attr[N_Ktq - 1].r);
-		PfetVar->k7 = (1 - Inst->attr[N_Kappa - 1].r) /
-			      (2 * Inst->attr[N_Ktq - 1].r);
-		PfetVar->k8 = 2 * Inst->attr[N_W - 1].r /
-			      Inst->attr[N_L - 1].r * Inst->attr[N_Beta - 1].r *
-			      Inst->attr[N_Ktq - 1].r *
-			      ((1 / Inst->attr[N_Kappa - 1].r) - 1);
+		PfetVar->k1 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r *
+			      Inst->attr[N_Ktq].r / Inst->attr[N_Kappa].r;
+		PfetVar->k2 = Inst->attr[N_Kappa].r / (2 * Inst->attr[N_Ktq].r);
+		PfetVar->k4 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r;
+		PfetVar->k5 = Inst->attr[N_Kappa].r * Inst->attr[N_Vt].r /
+			      (2 * Inst->attr[N_Ktq].r);
+		PfetVar->k6 = 1 / (2 * Inst->attr[N_Ktq].r);
+		PfetVar->k7 =
+			(1 - Inst->attr[N_Kappa].r) / (2 * Inst->attr[N_Ktq].r);
+		PfetVar->k8 = 2 * Inst->attr[N_W].r / Inst->attr[N_L].r *
+			      Inst->attr[N_Beta].r * Inst->attr[N_Ktq].r *
+			      ((1 / Inst->attr[N_Kappa].r) - 1);
 	    }
 	    break;
 
 	case N_Early:
-	    if (Inst->attr[N_Early - 1].r <= 0 ||
-		Inst->attr[N_Early - 1].r > AnaVTooBig)
+	    if (Inst->attr[N_Early].r <= 0 ||
+		Inst->attr[N_Early].r > AnaVTooBig)
 		Result = false;
 	    else
 	    {
-		if (Inst->attr[N_Early - 1].blnk)
+		if (Inst->attr[N_Early].blnk)
 		    PfetVar->InvVcross = 0.0;
 		else
-		    PfetVar->InvVcross = 1 / Inst->attr[N_Early - 1].r;
+		    PfetVar->InvVcross = 1 / Inst->attr[N_Early].r;
 	    }
 	    break;
 	case N_Number:
@@ -866,7 +847,7 @@ Attr_Pspc1(Analog_32_action *act)
 {
     long Attrnum;
 
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 11)
     {
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
@@ -935,39 +916,39 @@ Newgate_Pspc1(Analog_32_action *act)
     A_Gate->Pininfo[2].Cap = ICptr->InitCsb;
     A_Gate->Pininfo[3].Cap = ICptr->InitCb;
     inst = act->inst;
-    inst->attr[N_Cb - 1].r = ICptr->InitCb; /*Cb*/
-    inst->attr[N_Cb - 1].blnk = false;
-    inst->attr[N_Cb - 1].changed = true;
-    inst->attr[N_Cgd - 1].r = ICptr->InitCgd; /*Cgd*/
-    inst->attr[N_Cgd - 1].blnk = false;
-    inst->attr[N_Cgd - 1].changed = true;
-    inst->attr[N_Cgs - 1].r = ICptr->InitCgs; /*Cgs*/
-    inst->attr[N_Cgs - 1].blnk = false;
-    inst->attr[N_Cgs - 1].changed = true;
-    inst->attr[N_Vt - 1].r = ICptr->InitVt; /*Vt*/
-    inst->attr[N_Vt - 1].blnk = false;
-    inst->attr[N_Vt - 1].changed = true;
-    inst->attr[N_Beta - 1].r = ICptr->InitBeta; /*Beta*/
-    inst->attr[N_Beta - 1].blnk = false;
-    inst->attr[N_Beta - 1].changed = true;
-    inst->attr[N_Kappa - 1].r = ICptr->InitKappa; /*Kappa*/
-    inst->attr[N_Kappa - 1].blnk = false;
-    inst->attr[N_Kappa - 1].changed = true;
-    inst->attr[N_Ktq - 1].r = ICptr->InitKtq; /*Kt/q*/
-    inst->attr[N_Ktq - 1].blnk = false;
-    inst->attr[N_Ktq - 1].changed = true;
-    inst->attr[N_Early - 1].r = ICptr->InitEarly;
-    inst->attr[N_Early - 1].blnk = false;
-    inst->attr[N_Early - 1].changed = true;
-    inst->attr[N_W - 1].r = ICptr->InitW;
-    inst->attr[N_W - 1].blnk = false;
-    inst->attr[N_W - 1].changed = true;
-    inst->attr[N_L - 1].r = ICptr->InitL;
-    inst->attr[N_L - 1].blnk = false;
-    inst->attr[N_L - 1].changed = true;
-    inst->attr[N_Number - 1].r = ICptr->InitNumber;
-    inst->attr[N_Number - 1].blnk = false;
-    inst->attr[N_Number - 1].changed = true;
+    inst->attr[N_Cb].r = ICptr->InitCb; /*Cb*/
+    inst->attr[N_Cb].blnk = false;
+    inst->attr[N_Cb].changed = true;
+    inst->attr[N_Cgd].r = ICptr->InitCgd; /*Cgd*/
+    inst->attr[N_Cgd].blnk = false;
+    inst->attr[N_Cgd].changed = true;
+    inst->attr[N_Cgs].r = ICptr->InitCgs; /*Cgs*/
+    inst->attr[N_Cgs].blnk = false;
+    inst->attr[N_Cgs].changed = true;
+    inst->attr[N_Vt].r = ICptr->InitVt; /*Vt*/
+    inst->attr[N_Vt].blnk = false;
+    inst->attr[N_Vt].changed = true;
+    inst->attr[N_Beta].r = ICptr->InitBeta; /*Beta*/
+    inst->attr[N_Beta].blnk = false;
+    inst->attr[N_Beta].changed = true;
+    inst->attr[N_Kappa].r = ICptr->InitKappa; /*Kappa*/
+    inst->attr[N_Kappa].blnk = false;
+    inst->attr[N_Kappa].changed = true;
+    inst->attr[N_Ktq].r = ICptr->InitKtq; /*Kt/q*/
+    inst->attr[N_Ktq].blnk = false;
+    inst->attr[N_Ktq].changed = true;
+    inst->attr[N_Early].r = ICptr->InitEarly;
+    inst->attr[N_Early].blnk = false;
+    inst->attr[N_Early].changed = true;
+    inst->attr[N_W].r = ICptr->InitW;
+    inst->attr[N_W].blnk = false;
+    inst->attr[N_W].changed = true;
+    inst->attr[N_L].r = ICptr->InitL;
+    inst->attr[N_L].blnk = false;
+    inst->attr[N_L].changed = true;
+    inst->attr[N_Number].r = ICptr->InitNumber;
+    inst->attr[N_Number].blnk = false;
+    inst->attr[N_Number].changed = true;
 }
 
 /*
@@ -1024,7 +1005,7 @@ Readgate_Pspc1(Analog_32_action *act)
     ICPfet *ICptr;
     log_grec *gate;
 
-    AnaCapattrread(1L, act->inst);
+    AnaCapattrread(act->inst);
     A_Gate = (Anainstlist *)act->inst->info;
     PfetVar = (PfetConst *)A_Gate->InstVar;
     if (!AnaOldmodel)
@@ -1036,64 +1017,63 @@ Readgate_Pspc1(Analog_32_action *act)
 	A_Gate->Pininfo[2].Cap = ICptr->InitCsb;
 	A_Gate->Pininfo[3].Cap = ICptr->InitCb;
 	gate = act->inst;
-	gate->attr[N_Cb - 1].r = ICptr->InitCb; /*Cgd*/
-	gate->attr[N_Cb - 1].blnk = false;
-	gate->attr[N_Cb - 1].changed = true;
-	gate->attr[N_Cgd - 1].r = ICptr->InitCgd; /*Cgd*/
-	gate->attr[N_Cgd - 1].blnk = false;
-	gate->attr[N_Cgd - 1].changed = true;
-	gate->attr[N_Cgs - 1].r = ICptr->InitCgs; /*Cgs*/
-	gate->attr[N_Cgs - 1].blnk = false;
-	gate->attr[N_Cgs - 1].changed = true;
-	gate->attr[N_Vt - 1].r = ICptr->InitVt; /*Vt*/
-	gate->attr[N_Vt - 1].blnk = false;
-	gate->attr[N_Vt - 1].changed = true;
-	gate->attr[N_Beta - 1].r = ICptr->InitBeta; /*Beta*/
-	gate->attr[N_Beta - 1].blnk = false;
-	gate->attr[N_Beta - 1].changed = true;
-	gate->attr[N_Kappa - 1].r = ICptr->InitKappa; /*Kappa*/
-	gate->attr[N_Kappa - 1].blnk = false;
-	gate->attr[N_Kappa - 1].changed = true;
-	gate->attr[N_Ktq - 1].r = ICptr->InitKtq; /*Kt/q*/
-	gate->attr[N_Ktq - 1].blnk = false;
-	gate->attr[N_Ktq - 1].changed = true;
-	gate->attr[N_Early - 1].r = ICptr->InitEarly; /*Early*/
-	gate->attr[N_Early - 1].blnk = false;
-	gate->attr[N_Early - 1].changed = true;
+	gate->attr[N_Cb].r = ICptr->InitCb; /*Cgd*/
+	gate->attr[N_Cb].blnk = false;
+	gate->attr[N_Cb].changed = true;
+	gate->attr[N_Cgd].r = ICptr->InitCgd; /*Cgd*/
+	gate->attr[N_Cgd].blnk = false;
+	gate->attr[N_Cgd].changed = true;
+	gate->attr[N_Cgs].r = ICptr->InitCgs; /*Cgs*/
+	gate->attr[N_Cgs].blnk = false;
+	gate->attr[N_Cgs].changed = true;
+	gate->attr[N_Vt].r = ICptr->InitVt; /*Vt*/
+	gate->attr[N_Vt].blnk = false;
+	gate->attr[N_Vt].changed = true;
+	gate->attr[N_Beta].r = ICptr->InitBeta; /*Beta*/
+	gate->attr[N_Beta].blnk = false;
+	gate->attr[N_Beta].changed = true;
+	gate->attr[N_Kappa].r = ICptr->InitKappa; /*Kappa*/
+	gate->attr[N_Kappa].blnk = false;
+	gate->attr[N_Kappa].changed = true;
+	gate->attr[N_Ktq].r = ICptr->InitKtq; /*Kt/q*/
+	gate->attr[N_Ktq].blnk = false;
+	gate->attr[N_Ktq].changed = true;
+	gate->attr[N_Early].r = ICptr->InitEarly; /*Early*/
+	gate->attr[N_Early].blnk = false;
+	gate->attr[N_Early].changed = true;
 
-	gate->attr[N_W - 1].r = ICptr->InitW; /*W*/
-	gate->attr[N_W - 1].blnk = false;
-	gate->attr[N_W - 1].changed = true;
-	gate->attr[N_L - 1].r = ICptr->InitL; /*L*/
-	gate->attr[N_L - 1].blnk = false;
-	gate->attr[N_L - 1].changed = true;
-	gate->attr[N_Number - 1].r = ICptr->InitNumber; /*Number*/
-	gate->attr[N_Number - 1].blnk = false;
-	gate->attr[N_Number - 1].changed = true;
+	gate->attr[N_W].r = ICptr->InitW; /*W*/
+	gate->attr[N_W].blnk = false;
+	gate->attr[N_W].changed = true;
+	gate->attr[N_L].r = ICptr->InitL; /*L*/
+	gate->attr[N_L].blnk = false;
+	gate->attr[N_L].changed = true;
+	gate->attr[N_Number].r = ICptr->InitNumber; /*Number*/
+	gate->attr[N_Number].blnk = false;
+	gate->attr[N_Number].changed = true;
     }
     gate = act->inst;
-    PfetVar->k1 = 2 * gate->attr[N_W - 1].r / gate->attr[N_L - 1].r *
-		  gate->attr[N_Beta - 1].r * gate->attr[N_Ktq - 1].r *
-		  gate->attr[N_Ktq - 1].r / gate->attr[N_Kappa - 1].r;
-    PfetVar->k2 = gate->attr[N_Kappa - 1].r / (2 * gate->attr[N_Ktq - 1].r);
-    PfetVar->k3 = 1 / gate->attr[N_Kappa - 1].r;
-    PfetVar->k4 = 2 * gate->attr[N_W - 1].r / gate->attr[N_L - 1].r *
-		  gate->attr[N_Beta - 1].r * gate->attr[N_Ktq - 1].r;
-    PfetVar->k5 = gate->attr[N_Kappa - 1].r * gate->attr[N_Vt - 1].r /
-		  (2 * gate->attr[N_Ktq - 1].r);
-    PfetVar->k6 = 1 / (2 * gate->attr[N_Ktq - 1].r);
-    PfetVar->k7 =
-	    (1 - gate->attr[N_Kappa - 1].r) / (2 * gate->attr[N_Ktq - 1].r);
-    PfetVar->k8 = 2 * gate->attr[N_W - 1].r / gate->attr[N_L - 1].r *
-		  gate->attr[N_Beta - 1].r * gate->attr[N_Ktq - 1].r *
-		  ((1 / gate->attr[N_Kappa - 1].r) - 1);
-    PfetVar->W = gate->attr[N_W - 1].r;
-    PfetVar->L = gate->attr[N_L - 1].r;
+    PfetVar->k1 = 2 * gate->attr[N_W].r / gate->attr[N_L].r *
+		  gate->attr[N_Beta].r * gate->attr[N_Ktq].r *
+		  gate->attr[N_Ktq].r / gate->attr[N_Kappa].r;
+    PfetVar->k2 = gate->attr[N_Kappa].r / (2 * gate->attr[N_Ktq].r);
+    PfetVar->k3 = 1 / gate->attr[N_Kappa].r;
+    PfetVar->k4 = 2 * gate->attr[N_W].r / gate->attr[N_L].r *
+		  gate->attr[N_Beta].r * gate->attr[N_Ktq].r;
+    PfetVar->k5 = gate->attr[N_Kappa].r * gate->attr[N_Vt].r /
+		  (2 * gate->attr[N_Ktq].r);
+    PfetVar->k6 = 1 / (2 * gate->attr[N_Ktq].r);
+    PfetVar->k7 = (1 - gate->attr[N_Kappa].r) / (2 * gate->attr[N_Ktq].r);
+    PfetVar->k8 = 2 * gate->attr[N_W].r / gate->attr[N_L].r *
+		  gate->attr[N_Beta].r * gate->attr[N_Ktq].r *
+		  ((1 / gate->attr[N_Kappa].r) - 1);
+    PfetVar->W = gate->attr[N_W].r;
+    PfetVar->L = gate->attr[N_L].r;
 
-    if (gate->attr[N_Early - 1].blnk)
+    if (gate->attr[N_Early].blnk)
 	PfetVar->InvVcross = 0.0;
     else
-	PfetVar->InvVcross = 1 / gate->attr[N_Early - 1].r;
+	PfetVar->InvVcross = 1 / gate->attr[N_Early].r;
     PfetVar->TauCgd = 0.0;
     PfetVar->TauCgs = 0.0;
 }
@@ -1261,7 +1241,7 @@ Log_PSPC1_INITLIB_32(Analog_32_action *act)
 	    break;
 
 	case Analog_act_writegate:
-	    AnaCapattrwrite((long)Cstart, act->inst);
+	    AnaCapattrwrite(act->inst);
 	    break;
 
 	case Analog_act_Iin:

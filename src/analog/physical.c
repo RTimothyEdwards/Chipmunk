@@ -29,16 +29,16 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #include "physical.h"
 
-#define N_k 1
-#define N_q 2
-#define N_e_v 3
-#define N_e_s 4
-#define N_e_ox 5
-#define N_ktq 6
+#define N_k 0
+#define N_q 1
+#define N_e_v 2
+#define N_e_s 3
+#define N_e_ox 4
+#define N_ktq 5
 
-#define N_phi_ms 7
-#define N_Eg 8
-#define N_ni 9
+#define N_phi_ms 6
+#define N_Eg 7
+#define N_ni 8
 
 #define GateName "Physical Parameters"
 
@@ -80,41 +80,41 @@ Reload_Physical(Analog_32_action *act)
 
     inst = act->inst;
 
-    inst->attr[N_k - 1].r = AnaPhysical.k;
-    inst->attr[N_k - 1].blnk = false;
-    inst->attr[N_k - 1].changed = true;
+    inst->attr[N_k].r = AnaPhysical.k;
+    inst->attr[N_k].blnk = false;
+    inst->attr[N_k].changed = true;
 
-    inst->attr[N_q - 1].r = AnaPhysical.q;
-    inst->attr[N_q - 1].blnk = false;
-    inst->attr[N_q - 1].changed = true;
+    inst->attr[N_q].r = AnaPhysical.q;
+    inst->attr[N_q].blnk = false;
+    inst->attr[N_q].changed = true;
 
-    inst->attr[N_e_v - 1].r = AnaPhysical.e_v;
-    inst->attr[N_e_v - 1].blnk = false;
-    inst->attr[N_e_v - 1].changed = true;
+    inst->attr[N_e_v].r = AnaPhysical.e_v;
+    inst->attr[N_e_v].blnk = false;
+    inst->attr[N_e_v].changed = true;
 
-    inst->attr[N_e_s - 1].r = AnaPhysical.e_s;
-    inst->attr[N_e_s - 1].blnk = false;
-    inst->attr[N_e_s - 1].changed = true;
+    inst->attr[N_e_s].r = AnaPhysical.e_s;
+    inst->attr[N_e_s].blnk = false;
+    inst->attr[N_e_s].changed = true;
 
-    inst->attr[N_e_ox - 1].r = AnaPhysical.e_ox;
-    inst->attr[N_e_ox - 1].blnk = false;
-    inst->attr[N_e_ox - 1].changed = true;
+    inst->attr[N_e_ox].r = AnaPhysical.e_ox;
+    inst->attr[N_e_ox].blnk = false;
+    inst->attr[N_e_ox].changed = true;
 
-    inst->attr[N_ktq - 1].r = AnaPhysical.Ut;
-    inst->attr[N_ktq - 1].blnk = false;
-    inst->attr[N_ktq - 1].changed = true;
+    inst->attr[N_ktq].r = AnaPhysical.Ut;
+    inst->attr[N_ktq].blnk = false;
+    inst->attr[N_ktq].changed = true;
 
-    inst->attr[N_phi_ms - 1].r = AnaGenFab.phi_ms;
-    inst->attr[N_phi_ms - 1].blnk = false;
-    inst->attr[N_phi_ms - 1].changed = true;
+    inst->attr[N_phi_ms].r = AnaGenFab.phi_ms;
+    inst->attr[N_phi_ms].blnk = false;
+    inst->attr[N_phi_ms].changed = true;
 
-    inst->attr[N_Eg - 1].r = AnaGenFab.Eg;
-    inst->attr[N_Eg - 1].blnk = false;
-    inst->attr[N_Eg - 1].changed = true;
+    inst->attr[N_Eg].r = AnaGenFab.Eg;
+    inst->attr[N_Eg].blnk = false;
+    inst->attr[N_Eg].changed = true;
 
-    inst->attr[N_ni - 1].r = AnaGenFab.ni;
-    inst->attr[N_ni - 1].blnk = false;
-    inst->attr[N_ni - 1].changed = true;
+    inst->attr[N_ni].r = AnaGenFab.ni;
+    inst->attr[N_ni].blnk = false;
+    inst->attr[N_ni].changed = true;
 }
 
 /*
@@ -130,7 +130,7 @@ Attr_Physical(Analog_32_action *act)
     log_grec *inst;
 
     inst = act->inst;
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     act->ok = true;
 
     switch (Attrnum)
@@ -142,84 +142,84 @@ Attr_Physical(Analog_32_action *act)
 	    break;
 
 	case N_k:
-	    if (inst->attr[Attrnum - 1].r > AnaMaxPhysical.k ||
-		inst->attr[Attrnum - 1].r < AnaMinPhysical.k ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaMaxPhysical.k ||
+		inst->attr[Attrnum].r < AnaMinPhysical.k ||
+		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
 		AnaChangedP = true;
-		AnaPhysical.k = inst->attr[Attrnum - 1].r;
+		AnaPhysical.k = inst->attr[Attrnum].r;
 		AnaParamUpdate();
 		Reload_Physical(act);
 	    }
 	    break;
 
 	case N_q:
-	    if (inst->attr[Attrnum - 1].r > AnaMaxPhysical.q ||
-		inst->attr[Attrnum - 1].r < AnaMinPhysical.q ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaMaxPhysical.q ||
+		inst->attr[Attrnum].r < AnaMinPhysical.q ||
+		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
 		AnaChangedP = true;
-		AnaPhysical.q = inst->attr[Attrnum - 1].r;
+		AnaPhysical.q = inst->attr[Attrnum].r;
 		AnaParamUpdate();
 		Reload_Physical(act);
 	    }
 	    break;
 
 	case N_e_v:
-	    if (inst->attr[Attrnum - 1].r > AnaMaxPhysical.e_v ||
-		inst->attr[Attrnum - 1].r < AnaMinPhysical.e_v ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaMaxPhysical.e_v ||
+		inst->attr[Attrnum].r < AnaMinPhysical.e_v ||
+		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
 		AnaChangedP = true;
-		AnaPhysical.e_v = inst->attr[Attrnum - 1].r;
+		AnaPhysical.e_v = inst->attr[Attrnum].r;
 		AnaParamUpdate();
 		Reload_Physical(act);
 	    }
 	    break;
 
 	case N_e_s:
-	    if (inst->attr[Attrnum - 1].r > AnaMaxPhysical.e_s ||
-		inst->attr[Attrnum - 1].r < AnaMinPhysical.e_s ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaMaxPhysical.e_s ||
+		inst->attr[Attrnum].r < AnaMinPhysical.e_s ||
+		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
 		AnaChangedP = true;
-		AnaPhysical.e_s = inst->attr[Attrnum - 1].r;
+		AnaPhysical.e_s = inst->attr[Attrnum].r;
 		AnaParamUpdate();
 		Reload_Physical(act);
 	    }
 	    break;
 
 	case N_e_ox:
-	    if (inst->attr[Attrnum - 1].r > AnaMaxPhysical.e_ox ||
-		inst->attr[Attrnum - 1].r < AnaMinPhysical.e_ox ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaMaxPhysical.e_ox ||
+		inst->attr[Attrnum].r < AnaMinPhysical.e_ox ||
+		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
 		AnaChangedP = true;
-		AnaPhysical.e_ox = inst->attr[Attrnum - 1].r;
+		AnaPhysical.e_ox = inst->attr[Attrnum].r;
 		AnaParamUpdate();
 		Reload_Physical(act);
 	    }
 	    break;
 
 	case N_phi_ms:
-	    if (inst->attr[Attrnum - 1].r > AnaMaxGenFab.phi_ms ||
-		inst->attr[Attrnum - 1].r < AnaMinGenFab.phi_ms ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaMaxGenFab.phi_ms ||
+		inst->attr[Attrnum].r < AnaMinGenFab.phi_ms ||
+		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
 		AnaChangedP = true;
-		AnaGenFab.phi_ms = inst->attr[Attrnum - 1].r;
+		AnaGenFab.phi_ms = inst->attr[Attrnum].r;
 		AnaParamUpdate();
 		Reload_Physical(act);
 	    }
@@ -256,12 +256,12 @@ Readgate_Physical(Analog_32_action *act)
     if (AnaOldmodel && !inst->attr[0].blnk)
     {
 	AnaChangedP = true;
-	AnaPhysical.k = inst->attr[N_k - 1].r;
-	AnaPhysical.q = inst->attr[N_q - 1].r;
-	AnaPhysical.e_v = inst->attr[N_e_v - 1].r;
-	AnaPhysical.e_s = inst->attr[N_e_s - 1].r;
-	AnaPhysical.e_ox = inst->attr[N_e_ox - 1].r;
-	AnaGenFab.phi_ms = inst->attr[N_phi_ms - 1].r;
+	AnaPhysical.k = inst->attr[N_k].r;
+	AnaPhysical.q = inst->attr[N_q].r;
+	AnaPhysical.e_v = inst->attr[N_e_v].r;
+	AnaPhysical.e_s = inst->attr[N_e_s].r;
+	AnaPhysical.e_ox = inst->attr[N_e_ox].r;
+	AnaGenFab.phi_ms = inst->attr[N_phi_ms].r;
 	AnaParamUpdate();
     }
 }

@@ -537,7 +537,7 @@ log_configchgate_32(void)
     Analog_32_action Act;
     AnaCell_rec *A_Kind;
 
-    Act.pin = AnaLogglobals->actx;
+    Act.attrnum = AnaLogglobals->actx - 1; /* actx counts from 1 */
     Act.ok = AnaLogglobals->actflag;
     Act.inst = AnaLogglobals->actgate;
     Act.action = Analog_act_attrchange;
@@ -743,27 +743,27 @@ log_history_32(log_action *Globals, boolean Voltage)
 	if (Histnode->refcnt > 0)
 	{
 	    Globals->actval = Histnode->ltimestep;
-	    Globals->actgattr[AnaH_Present - 1].r = Histnode->ltimestep;
-	    Globals->actgattr[AnaH_Present - 1].blnk = false;
-	    Globals->actgattr[AnaH_Present - 1].changed = true;
+	    Globals->actgattr[AnaH_Present].r = Histnode->ltimestep;
+	    Globals->actgattr[AnaH_Present].blnk = false;
+	    Globals->actgattr[AnaH_Present].changed = true;
 	    return;
 	}
 	Globals->actflag = false;
-	Globals->actgattr[AnaH_Present - 1].blnk = true;
-	Globals->actgattr[AnaH_Present - 1].changed = true;
+	Globals->actgattr[AnaH_Present].blnk = true;
+	Globals->actgattr[AnaH_Present].changed = true;
 	return;
     }
     if (Histnode->ltimestep != AnaNotyet)
     {
 	Globals->actval = Histnode->ltimestep;
-	Globals->actgattr[AnaH_Present - 1].r = Histnode->ltimestep;
-	Globals->actgattr[AnaH_Present - 1].blnk = false;
-	Globals->actgattr[AnaH_Present - 1].changed = true;
+	Globals->actgattr[AnaH_Present].r = Histnode->ltimestep;
+	Globals->actgattr[AnaH_Present].blnk = false;
+	Globals->actgattr[AnaH_Present].changed = true;
 	return;
     }
     Globals->actflag = false;
-    Globals->actgattr[AnaH_Present - 1].blnk = true;
-    Globals->actgattr[AnaH_Present - 1].changed = true;
+    Globals->actgattr[AnaH_Present].blnk = true;
+    Globals->actgattr[AnaH_Present].changed = true;
 }
 
 
@@ -776,26 +776,26 @@ log_history_32(log_action *Globals, boolean Voltage)
 static void
 log_histval_32(log_action *Globals, boolean Voltage)
 {
-    switch (Globals->actgattr[AnaH_Method - 1].nv)
+    switch (Globals->actgattr[AnaH_Method].nv)
     {
 	case AnaLinear:
-	    Globals->actval = (Globals->actval -
-			       Globals->actgattr[AnaH_LinOffset - 1].r) /
-			      Globals->actgattr[AnaH_Scale - 1].r;
+	    Globals->actval =
+		    (Globals->actval - Globals->actgattr[AnaH_LinOffset].r) /
+		    Globals->actgattr[AnaH_Scale].r;
 	    break;
 
 	case AnaLog:
-	    if (fabs(Globals->actval) < Globals->actgattr[AnaH_Vzero - 1].r)
-		Globals->actval = -Globals->actgattr[AnaH_LogOffset - 1].r;
+	    if (fabs(Globals->actval) < Globals->actgattr[AnaH_Vzero].r)
+		Globals->actval = -Globals->actgattr[AnaH_LogOffset].r;
 	    else
 		Globals->actval =
 			AnaInvLn10 * log(fabs(Globals->actval) /
-					 Globals->actgattr[AnaH_Vzero - 1].r) -
-			Globals->actgattr[AnaH_LogOffset - 1].r;
+					 Globals->actgattr[AnaH_Vzero].r) -
+			Globals->actgattr[AnaH_LogOffset].r;
 	    break;
     }
-    if (Globals->actgattr[AnaH_PhosVis - 1].b)
-	Globals->acty = Variantmap((long)Globals->actgattr[AnaH_Color - 1].nv);
+    if (Globals->actgattr[AnaH_PhosVis].b)
+	Globals->acty = Variantmap((long)Globals->actgattr[AnaH_Color].nv);
     else
 	Globals->acty = -1;
 }
@@ -819,33 +819,31 @@ log_histstr_32(log_action *Globals, boolean Voltage)
     double Temp;
     char Unit[4];
 
-    if (!Globals->actgattr[AnaH_PhosVis - 1].b)
+    if (!Globals->actgattr[AnaH_PhosVis].b)
 	return;
     if (Voltage)
 	strcpy(Unit, "V");
     else
 	strcpy(Unit, "A");
-    switch (Globals->actgattr[AnaH_Method - 1].nv)
+    switch (Globals->actgattr[AnaH_Method].nv)
     {
 	case AnaLinear:
 	    switch (Globals->acty)
 	    {
 		case Delta:
 		case Slope:
-		    Temp = Globals->actval *
-			   Globals->actgattr[AnaH_Scale - 1].r;
+		    Temp = Globals->actval * Globals->actgattr[AnaH_Scale].r;
 		    break;
 
 		case Absolute:
 		case Value:
-		    Temp = Globals->actval *
-				   Globals->actgattr[AnaH_Scale - 1].r +
-			   Globals->actgattr[AnaH_LinOffset - 1].r;
+		    Temp = Globals->actval * Globals->actgattr[AnaH_Scale].r +
+			   Globals->actgattr[AnaH_LinOffset].r;
 		    break;
 	    }
-	    (*Globals->hook.realunit)(
-		    Temp, (int)Globals->actgattr[AnaH_Sigdig - 1].i1, Unit,
-		    Globals->actstr);
+	    (*Globals->hook.realunit)(Temp,
+				      (int)Globals->actgattr[AnaH_Sigdig].i1,
+				      Unit, Globals->actstr);
 	    break;
 
 	case AnaLog:
@@ -854,25 +852,23 @@ log_histstr_32(log_action *Globals, boolean Voltage)
 		case Delta:
 		    Temp = AnaExpo(AnaLn10 * Globals->actval);
 		    (*Globals->hook.realunit)(
-			    Temp, (int)Globals->actgattr[AnaH_Sigdig - 1].i1,
-			    "", Globals->actstr);
+			    Temp, (int)Globals->actgattr[AnaH_Sigdig].i1, "",
+			    Globals->actstr);
 		    strcat(Globals->actstr, " Ratio");
 		    break;
 
 		case Absolute:
 		case Value:
-		    if (Globals->actval <=
-			-Globals->actgattr[AnaH_LogOffset - 1].r)
-			Temp = Globals->actgattr[AnaH_Vzero - 1].r;
+		    if (Globals->actval <= -Globals->actgattr[AnaH_LogOffset].r)
+			Temp = Globals->actgattr[AnaH_Vzero].r;
 		    else
-			Temp = Globals->actgattr[AnaH_Vzero - 1].r *
+			Temp = Globals->actgattr[AnaH_Vzero].r *
 			       AnaExpo(AnaLn10 *
 				       (Globals->actval +
-					Globals->actgattr[AnaH_LogOffset - 1]
-						.r));
+					Globals->actgattr[AnaH_LogOffset].r));
 		    (*Globals->hook.realunit)(
-			    Temp, (int)Globals->actgattr[AnaH_Sigdig - 1].i1,
-			    Unit, Globals->actstr);
+			    Temp, (int)Globals->actgattr[AnaH_Sigdig].i1, Unit,
+			    Globals->actstr);
 		    break;
 
 		case Slope:
@@ -880,8 +876,8 @@ log_histstr_32(log_action *Globals, boolean Voltage)
 				   Globals->actval2) /
 			   Globals->actval2;
 		    (*Globals->hook.realunit)(
-			    Temp, (int)Globals->actgattr[AnaH_Sigdig - 1].i1,
-			    "", Globals->actstr);
+			    Temp, (int)Globals->actgattr[AnaH_Sigdig].i1, "",
+			    Globals->actstr);
 		    strcat(Globals->actstr, " Ratio");
 		    break;
 	    }
@@ -904,38 +900,41 @@ log_histstr_32(log_action *Globals, boolean Voltage)
 static void
 log_configchhist_32(log_action *Globals, boolean voltage)
 {
+    long attrnum;
+
+    attrnum = Globals->actx - 1; /* actx counts from 1 */
     Globals->actflag = true;
-    switch (Globals->actx)
+    switch (attrnum)
     {
 	case AnaH_Sigdig:
-	    if (Globals->actgattr[Globals->actx - 1].i1 <= 0 ||
-		Globals->actgattr[Globals->actx - 1].blnk)
+	    if (Globals->actgattr[attrnum].i1 <= 0 ||
+		Globals->actgattr[attrnum].blnk)
 		Globals->actflag = false;
 	    break;
 
 	case AnaH_Scale:
-	    if (Globals->actgattr[Globals->actx - 1].r == 0 ||
-		Globals->actgattr[Globals->actx - 1].blnk ||
-		fabs(Globals->actgattr[AnaH_LinOffset - 1].r) >
-			fabs(Globals->actgattr[AnaH_Scale - 1].r * 1e5))
+	    if (Globals->actgattr[attrnum].r == 0 ||
+		Globals->actgattr[attrnum].blnk ||
+		fabs(Globals->actgattr[AnaH_LinOffset].r) >
+			fabs(Globals->actgattr[AnaH_Scale].r * 1e5))
 		Globals->actflag = false;
 	    break;
 
 	case AnaH_LinOffset:
-	    if (Globals->actgattr[Globals->actx - 1].blnk ||
-		fabs(Globals->actgattr[AnaH_LinOffset - 1].r) >
-			fabs(Globals->actgattr[AnaH_Scale - 1].r * 1e5))
+	    if (Globals->actgattr[attrnum].blnk ||
+		fabs(Globals->actgattr[AnaH_LinOffset].r) >
+			fabs(Globals->actgattr[AnaH_Scale].r * 1e5))
 		Globals->actflag = false;
 	    break;
 
 	case AnaH_Vzero:
-	    if (Globals->actgattr[Globals->actx - 1].r <= 0 ||
-		Globals->actgattr[Globals->actx - 1].blnk)
+	    if (Globals->actgattr[attrnum].r <= 0 ||
+		Globals->actgattr[attrnum].blnk)
 		Globals->actflag = false;
 	    break;
 
 	case AnaH_LogOffset:
-	    if (Globals->actgattr[Globals->actx - 1].blnk)
+	    if (Globals->actgattr[attrnum].blnk)
 		Globals->actflag = false;
 	    break;
     }
@@ -951,10 +950,10 @@ log_configchhist_32(log_action *Globals, boolean voltage)
 static void
 log_confighist_32(log_action *Globals, boolean voltage)
 {
-    if (!Globals->histactive && !Globals->actgattr[AnaH_Present - 1].blnk)
+    if (!Globals->histactive && !Globals->actgattr[AnaH_Present].blnk)
     {
-	Globals->actgattr[AnaH_Present - 1].blnk = true;
-	Globals->actgattr[AnaH_Present - 1].changed = true;
+	Globals->actgattr[AnaH_Present].blnk = true;
+	Globals->actgattr[AnaH_Present].changed = true;
     }
 }
 

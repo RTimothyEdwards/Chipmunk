@@ -91,11 +91,11 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 #define MAX_PWL 32
 
 /* Parameter Indices */
-#define N_DataFile 1
-#define N_Radius 2
+#define N_DataFile 0
+#define N_Radius 1
 
 /* "Cstart" = last parameter index + 1 */
-#define Cstart 3
+#define Cstart 2
 
 /* "Gatename" = device name when probed */
 #define Gatename "PWL I-V"
@@ -364,7 +364,7 @@ Iin_PWL(Analog_32_action *act)
     VMem2 = A_Gate->Pininfo[1].Vmem;
     switch (act->pin)
     {
-	case 1:
+	case 0:
 	    gate = act->inst;
 	    deltaV = VPin1 - VPin2;
 	    if (PWLVar->badFile)
@@ -381,7 +381,7 @@ Iin_PWL(Analog_32_action *act)
 	    AnaCapIin(act);
 	    break;
 
-	case 2:
+	case 1:
 	    gate = act->inst;
 	    deltaV = VPin2 - VPin1;
 	    if (PWLVar->badFile)
@@ -705,15 +705,15 @@ PWLcheck(log_grec *Inst, long Attrnum)
     switch (Attrnum)
     {
 	case N_DataFile:
-	    if (strcmp(Inst->attr[N_DataFile - 1].c, D_NoDataFile))
+	    if (strcmp(Inst->attr[N_DataFile].c, D_NoDataFile))
 	    {
-		datafile = fopen(Inst->attr[N_DataFile - 1].c, "r");
+		datafile = fopen(Inst->attr[N_DataFile].c, "r");
 		if (!datafile || !CheckPWLFile(datafile) ||
-		    Inst->attr[Attrnum - 1].blnk)
+		    Inst->attr[Attrnum].blnk)
 		    Result = false;
 		else
-		    LoadPWLVar(PWLVar, Inst->attr[N_DataFile - 1].c,
-			       Inst->attr[N_Radius - 1].r);
+		    LoadPWLVar(PWLVar, Inst->attr[N_DataFile].c,
+			       Inst->attr[N_Radius].r);
 		if (datafile)
 		    fclose(datafile);
 	    }
@@ -723,12 +723,11 @@ PWLcheck(log_grec *Inst, long Attrnum)
 	    break;
 
 	case N_Radius:
-	    if (Inst->attr[N_Radius - 1].r <= 0 ||
-		Inst->attr[N_Radius - 1].blnk)
+	    if (Inst->attr[N_Radius].r <= 0 || Inst->attr[N_Radius].blnk)
 		Result = false;
 	    else
-		LoadPWLVar(PWLVar, Inst->attr[N_DataFile - 1].c,
-			   Inst->attr[N_Radius - 1].r);
+		LoadPWLVar(PWLVar, Inst->attr[N_DataFile].c,
+			   Inst->attr[N_Radius].r);
 	    break;
     }
 
@@ -747,7 +746,7 @@ Attr_PWL(Analog_32_action *act)
 {
     long Attrnum;
 
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
     else
@@ -791,10 +790,10 @@ Newgate_PWL(Analog_32_action *act)
     AnaCapInit(act->inst);
     inst = act->inst;
 
-    strcpy(inst->attr[N_DataFile - 1].c, ICptr->ICDataFile);
-    inst->attr[N_Radius - 1].r = ICptr->ICRadius;
+    strcpy(inst->attr[N_DataFile].c, ICptr->ICDataFile);
+    inst->attr[N_Radius].r = ICptr->ICRadius;
 
-    for (Index = 0; Index <= Cstart - 2; Index++)
+    for (Index = 0; Index < Cstart; Index++)
     {
 	inst->attr[Index].blnk = false;
 	inst->attr[Index].changed = true;
@@ -855,13 +854,12 @@ Readgate_PWL(Analog_32_action *act)
     Anainstlist *A_Gate;
     log_grec *inst;
 
-    AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
+    AnaCapattrread(act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
     PWLVar = (PWLConst *)A_Gate->InstVar;
     inst = act->inst;
 
-    LoadPWLVar(PWLVar, inst->attr[N_DataFile - 1].c,
-	       inst->attr[N_Radius - 1].r);
+    LoadPWLVar(PWLVar, inst->attr[N_DataFile].c, inst->attr[N_Radius].r);
 }
 
 
@@ -1140,7 +1138,7 @@ Log_PWL_INITLIB_32(Analog_32_action *act)
 	    break;
 
 	case Analog_act_writegate:
-	    AnaCapattrwrite((long)Cstart, act->inst);
+	    AnaCapattrwrite(act->inst);
 	    break;
 
 	case Analog_act_Iin:

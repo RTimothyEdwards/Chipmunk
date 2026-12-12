@@ -30,10 +30,10 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "diode1.h"
 
 
-#define N_Is 1
-#define N_Ktqn 2
-#define N_Vcrow 3
-#define Cstart 4
+#define N_Is 0
+#define N_Ktqn 1
+#define N_Vcrow 2
+#define Cstart 3
 
 #define Gatename "DIODE1"
 
@@ -199,7 +199,7 @@ Iin_Diode1(Analog_32_action *act)
     VMem2 = A_Gate->Pininfo[1].Vmem;
     switch (act->pin)
     {
-	case 1:
+	case 0:
 	    gate = act->inst;
 	    Vgs = VPin1 - VPin2;
 	    ExpVgs = AnaExpo(Diode1Var->lam * Vgs);
@@ -210,7 +210,7 @@ Iin_Diode1(Analog_32_action *act)
 	    AnaCapIin(act);
 	    break;
 
-	case 2:
+	case 1:
 	    gate = act->inst;
 	    Vgs = VPin1 - VPin2;
 	    ExpVgs = AnaExpo(Diode1Var->lam * Vgs);
@@ -327,50 +327,47 @@ Diode1check(log_grec *Inst, long Attrnum)
     switch (Attrnum)
     {
 	case N_Is:
-	    if (Inst->attr[Attrnum - 1].r < AnaITooSmall ||
-		Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r < AnaITooSmall ||
+		Inst->attr[Attrnum].blnk)
 		Result = false;
 	    else
 	    {
-		Diode1Var->Is = Inst->attr[N_Is - 1].r;
+		Diode1Var->Is = Inst->attr[N_Is].r;
 		Diode1Var->K1 =
 			Diode1Var->Is *
-			(AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow - 1].r) -
-			 1) /
-			Inst->attr[N_Vcrow - 1].r;
+			(AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow].r) - 1) /
+			Inst->attr[N_Vcrow].r;
 	    }
 	    break;
 
 	case N_Ktqn:
-	    if (Inst->attr[Attrnum - 1].r <= 0 ||
-		Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].r > 1)
+	    if (Inst->attr[Attrnum].r <= 0 || Inst->attr[Attrnum].blnk ||
+		Inst->attr[Attrnum].r > 1)
 		Result = false;
 	    else
 	    {
-		Diode1Var->lam = 1 / Inst->attr[N_Ktqn - 1].r;
+		Diode1Var->lam = 1 / Inst->attr[N_Ktqn].r;
 		Diode1Var->K1 =
 			Diode1Var->Is *
-			(AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow - 1].r) -
-			 1) /
-			Inst->attr[N_Vcrow - 1].r;
+			(AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow].r) - 1) /
+			Inst->attr[N_Vcrow].r;
 		Diode1Var->K2 =
-			AnaExpo(-Diode1Var->lam * Inst->attr[N_Vcrow - 1].r);
+			AnaExpo(-Diode1Var->lam * Inst->attr[N_Vcrow].r);
 	    }
 	    break;
 
 	case N_Vcrow:
-	    if (Inst->attr[Attrnum - 1].r <= 0 ||
-		Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].r > 1.5)
+	    if (Inst->attr[Attrnum].r <= 0 || Inst->attr[Attrnum].blnk ||
+		Inst->attr[Attrnum].r > 1.5)
 		Result = false;
 	    else
 	    {
 		Diode1Var->K1 =
 			Diode1Var->Is *
-			(AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow - 1].r) -
-			 1) /
-			Inst->attr[N_Vcrow - 1].r;
+			(AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow].r) - 1) /
+			Inst->attr[N_Vcrow].r;
 		Diode1Var->K2 =
-			AnaExpo(-Diode1Var->lam * Inst->attr[N_Vcrow - 1].r);
+			AnaExpo(-Diode1Var->lam * Inst->attr[N_Vcrow].r);
 	    }
 	    break;
     }
@@ -389,7 +386,7 @@ Attr_Diode1(Analog_32_action *act)
 {
     long Attrnum;
 
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
     else
@@ -430,15 +427,15 @@ Newgate_Diode1(Analog_32_action *act)
     A_Gate->Pininfo[0].Cap = ICptr->InitCcb;
     A_Gate->Pininfo[1].Cap = ICptr->InitCab;
     inst = act->inst;
-    inst->attr[N_Is - 1].r = ICptr->ICIs;
-    inst->attr[N_Is - 1].blnk = false;
-    inst->attr[N_Is - 1].changed = true;
-    inst->attr[N_Ktqn - 1].r = ICptr->ICKtqn;
-    inst->attr[N_Ktqn - 1].blnk = false;
-    inst->attr[N_Ktqn - 1].changed = true;
-    inst->attr[N_Vcrow - 1].r = ICptr->ICVcrow;
-    inst->attr[N_Vcrow - 1].blnk = false;
-    inst->attr[N_Vcrow - 1].changed = true;
+    inst->attr[N_Is].r = ICptr->ICIs;
+    inst->attr[N_Is].blnk = false;
+    inst->attr[N_Is].changed = true;
+    inst->attr[N_Ktqn].r = ICptr->ICKtqn;
+    inst->attr[N_Ktqn].blnk = false;
+    inst->attr[N_Ktqn].changed = true;
+    inst->attr[N_Vcrow].r = ICptr->ICVcrow;
+    inst->attr[N_Vcrow].blnk = false;
+    inst->attr[N_Vcrow].changed = true;
 }
 
 /*
@@ -497,7 +494,7 @@ Readgate_Diode1(Analog_32_action *act)
     ICDiode1 *ICptr;
     log_grec *gate;
 
-    AnaCapattrread(1L, act->inst);
+    AnaCapattrread(act->inst);
     A_Gate = (Anainstlist *)act->inst->info;
     Diode1Var = (Diode1Const *)A_Gate->InstVar;
     if (!AnaOldmodel)
@@ -507,23 +504,23 @@ Readgate_Diode1(Analog_32_action *act)
 	A_Gate->Pininfo[0].Cap = ICptr->InitCcb;
 	A_Gate->Pininfo[1].Cap = ICptr->InitCab;
 	gate = act->inst;
-	gate->attr[N_Is - 1].r = ICptr->ICIs;
-	gate->attr[N_Is - 1].blnk = false;
-	gate->attr[N_Is - 1].changed = true;
-	gate->attr[N_Ktqn - 1].r = ICptr->ICKtqn;
-	gate->attr[N_Ktqn - 1].blnk = false;
-	gate->attr[N_Ktqn - 1].changed = true;
-	gate->attr[N_Vcrow - 1].r = ICptr->ICVcrow;
-	gate->attr[N_Vcrow - 1].blnk = false;
-	gate->attr[N_Vcrow - 1].changed = true;
+	gate->attr[N_Is].r = ICptr->ICIs;
+	gate->attr[N_Is].blnk = false;
+	gate->attr[N_Is].changed = true;
+	gate->attr[N_Ktqn].r = ICptr->ICKtqn;
+	gate->attr[N_Ktqn].blnk = false;
+	gate->attr[N_Ktqn].changed = true;
+	gate->attr[N_Vcrow].r = ICptr->ICVcrow;
+	gate->attr[N_Vcrow].blnk = false;
+	gate->attr[N_Vcrow].changed = true;
     }
     gate = act->inst;
-    Diode1Var->Is = gate->attr[N_Is - 1].r;
-    Diode1Var->lam = 1 / gate->attr[N_Ktqn - 1].r;
+    Diode1Var->Is = gate->attr[N_Is].r;
+    Diode1Var->lam = 1 / gate->attr[N_Ktqn].r;
     Diode1Var->K1 = Diode1Var->Is *
-		    (AnaExpo(Diode1Var->lam * gate->attr[N_Vcrow - 1].r) - 1) /
-		    gate->attr[N_Vcrow - 1].r;
-    Diode1Var->K2 = AnaExpo(-Diode1Var->lam * gate->attr[N_Vcrow - 1].r);
+		    (AnaExpo(Diode1Var->lam * gate->attr[N_Vcrow].r) - 1) /
+		    gate->attr[N_Vcrow].r;
+    Diode1Var->K2 = AnaExpo(-Diode1Var->lam * gate->attr[N_Vcrow].r);
 }
 
 /*
@@ -582,7 +579,7 @@ Probe_Diode1(Analog_32_action *act)
     }
     sprintf(msg2, "dV = %s", AnaProbeVoltStr(text, d));
     AnaScoreboard(msg2, (long)AnaMessGate2);
-    if (d >= inst->attr[N_Vcrow - 1].r)
+    if (d >= inst->attr[N_Vcrow].r)
 	AnaScoreboard("Diode in Ohmic Region", (long)AnaMessGate3);
     else
 	AnaScoreboard("$", (long)AnaMessGate3);
@@ -632,7 +629,7 @@ PreUpdate_Diode1(Analog_32_action *act)
     Pin2Ptr = (AnaExt_rec *)inst->pin[1]->info;
     VPin1 = Pin1Ptr->last;
     Vpin2 = Pin2Ptr->last;
-    Diode1Var->NewLimit = (VPin1 - Vpin2 >= inst->attr[N_Vcrow - 1].r);
+    Diode1Var->NewLimit = (VPin1 - Vpin2 >= inst->attr[N_Vcrow].r);
 }
 
 /*
@@ -787,7 +784,7 @@ Log_Diode1_INITLIB_32(Analog_32_action *act)
 	    break;
 
 	case Analog_act_writegate:
-	    AnaCapattrwrite((long)Cstart, act->inst);
+	    AnaCapattrwrite(act->inst);
 	    break;
 
 	case Analog_act_Iin:

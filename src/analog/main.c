@@ -441,66 +441,66 @@ Analog_InitVar(void)
     /*===========================================================================*/
 
     AnaVdd = 5.0; /*System Power*/
-    AnaLimits[AnaN_Vdd - 1][(long)AnaMin].r = AnaVddmin;
-    AnaLimits[AnaN_Vdd - 1][(long)AnaMax].r = AnaVddmax;
+    AnaLimits[AnaN_Vdd][(long)AnaMin].r = AnaVddmin;
+    AnaLimits[AnaN_Vdd][(long)AnaMax].r = AnaVddmax;
     AnaDtmax = 1e-4; /*largest allowable timestep*/
-    AnaLimits[AnaN_Dtmax - 1][(long)AnaMin].r = AnaDtmaxmin;
-    AnaLimits[AnaN_Dtmax - 1][(long)AnaMax].r = AnaDtmaxmax;
+    AnaLimits[AnaN_Dtmax][(long)AnaMin].r = AnaDtmaxmin;
+    AnaLimits[AnaN_Dtmax][(long)AnaMax].r = AnaDtmaxmax;
     AnaVstep = 0.1;
-    AnaLimits[AnaN_Vstep - 1][(long)AnaMin].r = AnaVstepmin;
-    AnaLimits[AnaN_Vstep - 1][(long)AnaMax].r = AnaVstepmax;
+    AnaLimits[AnaN_Vstep][(long)AnaMin].r = AnaVstepmin;
+    AnaLimits[AnaN_Vstep][(long)AnaMax].r = AnaVstepmax;
 
     AnaSrange = 10.0;
-    AnaLimits[AnaN_Srange - 1][(long)AnaMin].r = AnaSrangemin;
-    AnaLimits[AnaN_Srange - 1][(long)AnaMax].r = AnaSrangemax;
+    AnaLimits[AnaN_Srange][(long)AnaMin].r = AnaSrangemin;
+    AnaLimits[AnaN_Srange][(long)AnaMax].r = AnaSrangemax;
     AnaVshift = AnaVstep / AnaSrange;
 
     AnaHighest = AnaVdd + 2; /*Highest voltage allowed in simulation*/
-    AnaLimits[AnaN_Highest - 1][(long)AnaMin].r = AnaVdd;
-    AnaLimits[AnaN_Highest - 1][(long)AnaMax].r = AnaHighestmax;
+    AnaLimits[AnaN_Highest][(long)AnaMin].r = AnaVdd;
+    AnaLimits[AnaN_Highest][(long)AnaMax].r = AnaHighestmax;
     AnaLowest = -2.0; /*Lowest voltage allowed in simulation*/
-    AnaLimits[AnaN_Lowest - 1][(long)AnaMin].r = AnaLowestmin;
-    AnaLimits[AnaN_Lowest - 1][(long)AnaMax].r = 0.0;
+    AnaLimits[AnaN_Lowest][(long)AnaMin].r = AnaLowestmin;
+    AnaLimits[AnaN_Lowest][(long)AnaMax].r = 0.0;
     AnaSmall = 0.1; /*Guess on a capacitor when Vc=0*/
-    AnaLimits[AnaN_Small - 1][(long)AnaMin].r = AnaSmallmin;
-    AnaLimits[AnaN_Small - 1][(long)AnaMax].r = AnaSmallmax;
+    AnaLimits[AnaN_Small][(long)AnaMin].r = AnaSmallmin;
+    AnaLimits[AnaN_Small][(long)AnaMax].r = AnaSmallmax;
 
 
     AnaTol = 0.000001; /*Maximum percentage difference for convergance*/
-    AnaLimits[AnaN_Tol - 1][(long)AnaMin].r = AnaTolmin;
-    AnaLimits[AnaN_Tol - 1][(long)AnaMax].r = AnaTolmax;
+    AnaLimits[AnaN_Tol][(long)AnaMin].r = AnaTolmin;
+    AnaLimits[AnaN_Tol][(long)AnaMax].r = AnaTolmax;
     AnaEqn_Epsilon = 1e-40; /*epsilon for equation solver*/
-    AnaLimits[AnaN_Eqn_Epsilon - 1][(long)AnaMin].r = AnaEqn_epsilonmin;
-    AnaLimits[AnaN_Eqn_Epsilon - 1][(long)AnaMax].r = AnaEqn_epsilonmax;
+    AnaLimits[AnaN_Eqn_Epsilon][(long)AnaMin].r = AnaEqn_epsilonmin;
+    AnaLimits[AnaN_Eqn_Epsilon][(long)AnaMax].r = AnaEqn_epsilonmax;
     AnaVardone_Epsilon = 1e-9; /*epsilon for eqn zero test*/
-    AnaLimits[AnaN_Vardone_Epsilon - 1][(long)AnaMin].r = AnaVardone_epsilonmin;
-    AnaLimits[AnaN_Vardone_Epsilon - 1][(long)AnaMax].r = AnaVardone_epsilonmax;
+    AnaLimits[AnaN_Vardone_Epsilon][(long)AnaMin].r = AnaVardone_epsilonmin;
+    AnaLimits[AnaN_Vardone_Epsilon][(long)AnaMax].r = AnaVardone_epsilonmax;
 
 
     AnaTimefactor = 2.0; /*How much to scale timestep */
-    AnaLimits[AnaN_Timefactor - 1][(long)AnaMin].r = AnaTimefactormin;
-    AnaLimits[AnaN_Timefactor - 1][(long)AnaMax].r = AnaTimefactormax;
+    AnaLimits[AnaN_Timefactor][(long)AnaMin].r = AnaTimefactormin;
+    AnaLimits[AnaN_Timefactor][(long)AnaMax].r = AnaTimefactormax;
 
     AnaTimemin = 1e-40; /*lowest allowable timestep */
-    AnaLimits[AnaN_Timemin - 1][(long)AnaMin].r = AnaTimeminmin;
-    AnaLimits[AnaN_Timemin - 1][(long)AnaMax].r = AnaTimeminmax;
+    AnaLimits[AnaN_Timemin][(long)AnaMin].r = AnaTimeminmin;
+    AnaLimits[AnaN_Timemin][(long)AnaMax].r = AnaTimeminmax;
 
     AnaIterfirstmax = 30; /*Number of iterations for first try*/
-    AnaLimits[AnaN_Iterfirstmax - 1][(long)AnaMin].i = AnaIterfirstmaxmin;
-    AnaLimits[AnaN_Iterfirstmax - 1][(long)AnaMax].i = AnaIterfirstmaxmax;
+    AnaLimits[AnaN_Iterfirstmax][(long)AnaMin].i = AnaIterfirstmaxmin;
+    AnaLimits[AnaN_Iterfirstmax][(long)AnaMax].i = AnaIterfirstmaxmax;
 
     AnaTimeincrease = 2; /*Factor to increase maximum interation by*/
-    AnaLimits[AnaN_Timeincrease - 1][(long)AnaMin].i = AnaTimeincreasemin;
-    AnaLimits[AnaN_Timeincrease - 1][(long)AnaMax].i = AnaTimeincreasemax;
+    AnaLimits[AnaN_Timeincrease][(long)AnaMin].i = AnaTimeincreasemin;
+    AnaLimits[AnaN_Timeincrease][(long)AnaMax].i = AnaTimeincreasemax;
 
 
     AnaTimerelax = 1e-20; /*Minimum time to relax accuracy checking*/
-    AnaLimits[AnaN_Timerelax - 1][(long)AnaMin].r = AnaTimerelaxmin;
-    AnaLimits[AnaN_Timerelax - 1][(long)AnaMax].r = AnaTimerelaxmax;
+    AnaLimits[AnaN_Timerelax][(long)AnaMin].r = AnaTimerelaxmin;
+    AnaLimits[AnaN_Timerelax][(long)AnaMax].r = AnaTimerelaxmax;
 
     AnaNodecap = 10e-15; /*Capacitance on each node default*/
-    AnaLimits[AnaN_Nodecap - 1][(long)AnaMin].r = AnaNodecapmin;
-    AnaLimits[AnaN_Nodecap - 1][(long)AnaMax].r = AnaNodecapmax;
+    AnaLimits[AnaN_Nodecap][(long)AnaMin].r = AnaNodecapmin;
+    AnaLimits[AnaN_Nodecap][(long)AnaMax].r = AnaNodecapmax;
 
     /*Glow mode levels*/
 
@@ -1236,10 +1236,10 @@ Analog_Newkind(log_krec *newkindptr)
     AnaKlistnode *NewKlist;
 
     *Procname = '\0';
-    Index = 1;
-    while (Index <= 255 && newkindptr->proc[Index - 1] != '\0')
+    Index = 0;
+    while (Index < 255 && newkindptr->proc[Index] != '\0')
     {
-	sprintf(Procname + strlen(Procname), "%c", newkindptr->proc[Index - 1]);
+	sprintf(Procname + strlen(Procname), "%c", newkindptr->proc[Index]);
 	Index++;
     }
     if (!newci_findprocedure(Procname, (void (**)(void))(&Initproc)))
@@ -1396,16 +1396,16 @@ Single_Find(boolean display)
 	    if (gate->kind->simtype->simtype == 32)
 	    {
 		A_Kind = (AnaCell_rec *)Count->kind->info;
-		Index = 1;
+		Index = 0;
 		Found = false;
-		while (Index <= gate->kind->numpins && !Found &&
-		       A_Kind->plist_cell[Index - 1].active)
+		while (Index < gate->kind->numpins && !Found &&
+		       A_Kind->plist_cell[Index].active)
 		{
-		    if (gate->pin[Index - 1]->simtype->simtype == 32 &&
-			gate->pin[Index - 1] != Anagndnode &&
-			gate->pin[Index - 1] != AnaVddnode)
+		    if (gate->pin[Index]->simtype->simtype == 32 &&
+			gate->pin[Index] != Anagndnode &&
+			gate->pin[Index] != AnaVddnode)
 		    {
-			A_Node = (AnaExt_rec *)gate->pin[Index - 1]->info;
+			A_Node = (AnaExt_rec *)gate->pin[Index]->info;
 			if (A_Node->refcnt == 1 && !A_Node->Ok_Alone)
 			{
 			    Found = true;

@@ -29,10 +29,10 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #include "thermal.h"
 
-#define N_Kelvin 1
-#define N_Celsius 2
-#define N_Fahrenheit 3
-#define N_Selection 4
+#define N_Kelvin 0
+#define N_Celsius 1
+#define N_Fahrenheit 2
+#define N_Selection 3
 
 #define Kdisplay 0
 #define Cdisplay 1
@@ -155,7 +155,7 @@ Refresh_Thermal(Analog_32_action *act)
 	ThermalVar->Changed = false;
 	m_color((long)AnaLogglobals->color.backgr);
 	m_centerstr((long)Tx, (long)Ty, NULL, ThermalVar->OldDisplay);
-	switch (act->inst->attr[N_Selection - 1].nv)
+	switch (act->inst->attr[N_Selection].nv)
 	{
 	    case Kdisplay:
 	    {
@@ -229,7 +229,7 @@ Attr_Thermal(Analog_32_action *act)
     Anainstlist *A_Gate;
 
     inst = act->inst;
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     act->ok = true;
     A_Gate = (Anainstlist *)inst->info;
     ThermalVar = (ThermalConst *)A_Gate->InstVar;
@@ -237,49 +237,48 @@ Attr_Thermal(Analog_32_action *act)
     switch (Attrnum)
     {
 	case N_Kelvin:
-	    if (inst->attr[Attrnum - 1].r > 10000 ||
-		inst->attr[Attrnum - 1].r <= 0 || inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > 10000 || inst->attr[Attrnum].r <= 0 ||
+		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
 		AnaChangedP = true;
-		AnaPhysical.T = inst->attr[Attrnum - 1].r;
+		AnaPhysical.T = inst->attr[Attrnum].r;
 		AnaParamUpdate();
-		inst->attr[N_Kelvin - 1].r = AnaPhysical.T;
-		inst->attr[N_Celsius - 1].r = AnaPhysical.T - 273;
-		inst->attr[N_Fahrenheit - 1].r =
+		inst->attr[N_Kelvin].r = AnaPhysical.T;
+		inst->attr[N_Celsius].r = AnaPhysical.T - 273;
+		inst->attr[N_Fahrenheit].r =
 			(AnaPhysical.T - 273) * (9.0 / 5.0) + 32;
-		inst->attr[N_Kelvin - 1].blnk = false;
-		inst->attr[N_Fahrenheit - 1].blnk = false;
-		inst->attr[N_Celsius - 1].blnk = false;
-		inst->attr[N_Kelvin - 1].changed = true;
-		inst->attr[N_Fahrenheit - 1].changed = true;
-		inst->attr[N_Celsius - 1].changed = true;
+		inst->attr[N_Kelvin].blnk = false;
+		inst->attr[N_Fahrenheit].blnk = false;
+		inst->attr[N_Celsius].blnk = false;
+		inst->attr[N_Kelvin].changed = true;
+		inst->attr[N_Fahrenheit].changed = true;
+		inst->attr[N_Celsius].changed = true;
 		ThermalVar->Changed = true;
 		Refresh_Thermal(act);
 	    }
 	    break;
 
 	case N_Celsius:
-	    if (inst->attr[Attrnum - 1].r > 10000 ||
-		inst->attr[Attrnum - 1].r <= -273 ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > 10000 ||
+		inst->attr[Attrnum].r <= -273 || inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
 		AnaChangedP = true;
-		AnaPhysical.T = inst->attr[Attrnum - 1].r + 273;
+		AnaPhysical.T = inst->attr[Attrnum].r + 273;
 		AnaParamUpdate();
-		inst->attr[N_Kelvin - 1].r = AnaPhysical.T;
-		inst->attr[N_Celsius - 1].r = AnaPhysical.T - 273;
-		inst->attr[N_Fahrenheit - 1].r =
+		inst->attr[N_Kelvin].r = AnaPhysical.T;
+		inst->attr[N_Celsius].r = AnaPhysical.T - 273;
+		inst->attr[N_Fahrenheit].r =
 			(AnaPhysical.T - 273) * (9.0 / 5.0) + 32;
-		inst->attr[N_Kelvin - 1].blnk = false;
-		inst->attr[N_Fahrenheit - 1].blnk = false;
-		inst->attr[N_Celsius - 1].blnk = false;
-		inst->attr[N_Kelvin - 1].changed = true;
-		inst->attr[N_Fahrenheit - 1].changed = true;
-		inst->attr[N_Celsius - 1].changed = true;
+		inst->attr[N_Kelvin].blnk = false;
+		inst->attr[N_Fahrenheit].blnk = false;
+		inst->attr[N_Celsius].blnk = false;
+		inst->attr[N_Kelvin].changed = true;
+		inst->attr[N_Fahrenheit].changed = true;
+		inst->attr[N_Celsius].changed = true;
 		ThermalVar->Changed = true;
 		Refresh_Thermal(act);
 	    }
@@ -287,26 +286,25 @@ Attr_Thermal(Analog_32_action *act)
 
 
 	case N_Fahrenheit:
-	    if (inst->attr[Attrnum - 1].r > 10000 ||
-		inst->attr[Attrnum - 1].r <= -459.4 ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > 10000 ||
+		inst->attr[Attrnum].r <= -459.4 || inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
 		AnaChangedP = true;
 		AnaPhysical.T =
-			(inst->attr[Attrnum - 1].r - 32) * (5.0 / 9.0) + 273;
+			(inst->attr[Attrnum].r - 32) * (5.0 / 9.0) + 273;
 		AnaParamUpdate();
-		inst->attr[N_Kelvin - 1].r = AnaPhysical.T;
-		inst->attr[N_Celsius - 1].r = AnaPhysical.T - 273;
-		inst->attr[N_Fahrenheit - 1].r =
+		inst->attr[N_Kelvin].r = AnaPhysical.T;
+		inst->attr[N_Celsius].r = AnaPhysical.T - 273;
+		inst->attr[N_Fahrenheit].r =
 			(AnaPhysical.T - 273) * (9.0 / 5.0) + 32;
-		inst->attr[N_Kelvin - 1].blnk = false;
-		inst->attr[N_Fahrenheit - 1].blnk = false;
-		inst->attr[N_Celsius - 1].blnk = false;
-		inst->attr[N_Kelvin - 1].changed = true;
-		inst->attr[N_Fahrenheit - 1].changed = true;
-		inst->attr[N_Celsius - 1].changed = true;
+		inst->attr[N_Kelvin].blnk = false;
+		inst->attr[N_Fahrenheit].blnk = false;
+		inst->attr[N_Celsius].blnk = false;
+		inst->attr[N_Kelvin].changed = true;
+		inst->attr[N_Fahrenheit].changed = true;
+		inst->attr[N_Celsius].changed = true;
 		ThermalVar->Changed = true;
 		Refresh_Thermal(act);
 	    }
@@ -335,15 +333,15 @@ Openconfig_Thermal(Analog_32_action *act)
     if (!act->ok)
 	return;
     inst = act->inst;
-    inst->attr[N_Kelvin - 1].r = AnaPhysical.T;
-    inst->attr[N_Celsius - 1].r = AnaPhysical.T - 273;
-    inst->attr[N_Fahrenheit - 1].r = (AnaPhysical.T - 273) * (9.0 / 5.0) + 32;
-    inst->attr[N_Kelvin - 1].blnk = false;
-    inst->attr[N_Fahrenheit - 1].blnk = false;
-    inst->attr[N_Celsius - 1].blnk = false;
-    inst->attr[N_Kelvin - 1].changed = true;
-    inst->attr[N_Fahrenheit - 1].changed = true;
-    inst->attr[N_Celsius - 1].changed = true;
+    inst->attr[N_Kelvin].r = AnaPhysical.T;
+    inst->attr[N_Celsius].r = AnaPhysical.T - 273;
+    inst->attr[N_Fahrenheit].r = (AnaPhysical.T - 273) * (9.0 / 5.0) + 32;
+    inst->attr[N_Kelvin].blnk = false;
+    inst->attr[N_Fahrenheit].blnk = false;
+    inst->attr[N_Celsius].blnk = false;
+    inst->attr[N_Kelvin].changed = true;
+    inst->attr[N_Fahrenheit].changed = true;
+    inst->attr[N_Celsius].changed = true;
 }
 
 /*
@@ -361,7 +359,7 @@ Readgate_Thermal(Analog_32_action *act)
     if (AnaOldmodel && !inst->attr[0].blnk)
     {
 	AnaChangedP = true;
-	AnaPhysical.T = inst->attr[N_Kelvin - 1].r;
+	AnaPhysical.T = inst->attr[N_Kelvin].r;
 	AnaParamUpdate();
     }
 }
@@ -386,9 +384,9 @@ Newgate_Thermal(Analog_32_action *act)
     ThermalVar = (ThermalConst *)Malloc(sizeof(ThermalConst));
     Cellptr = (AnaCell_rec *)act->inst->kind->info;
     ICptr = (ICThermal *)Cellptr->Ainfo;
-    act->inst->attr[N_Selection - 1].nv = ICptr->InitUnits;
-    act->inst->attr[N_Selection - 1].blnk = false;
-    act->inst->attr[N_Selection - 1].changed = true;
+    act->inst->attr[N_Selection].nv = ICptr->InitUnits;
+    act->inst->attr[N_Selection].blnk = false;
+    act->inst->attr[N_Selection].changed = true;
 
     /* strcpy(ThermalVar->OldMessScoreboard, ICptr->InitMessScoreboard); */
     /*ThermalVar->OldErase = AnaErase;*/
@@ -400,7 +398,7 @@ Newgate_Thermal(Analog_32_action *act)
     Openconfig_Thermal(&Newact);
     ThermalVar->Changed = false;
 
-    switch (act->inst->attr[N_Selection - 1].nv)
+    switch (act->inst->attr[N_Selection].nv)
     {
 	case Kdisplay:
 	{

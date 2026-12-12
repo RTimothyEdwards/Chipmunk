@@ -75,19 +75,19 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 
 
 /* Parameter Indices */
-#define N_Sharpness 1
-#define N_NDRSV 2
-#define N_NDREV 3
-#define N_VllyC 4
-#define N_TailC 5
-#define N_TailV 6
+#define N_Sharpness 0
+#define N_NDRSV 1
+#define N_NDREV 2
+#define N_VllyC 3
+#define N_TailC 4
+#define N_TailV 5
 
-#define N_Mode 7
-#define N_eOnsRes 8
-#define N_aOnsC 9
-#define N_aOnsV 10
+#define N_Mode 6
+#define N_eOnsRes 7
+#define N_aOnsC 8
+#define N_aOnsV 9
 
-#define Cstart 11
+#define Cstart 10
 
 /* Device name when probed: */
 #define Gatename "RTD"
@@ -192,15 +192,15 @@ Ex_RTD(Analog_32_action *act)
     b = y1 - (g1 * x1);
 */
 
-    s = inst->attr[N_Sharpness - 1].r;
-    x0 = inst->attr[N_NDRSV - 1].r;
-    x1 = inst->attr[N_NDREV - 1].r;
-    y1 = inst->attr[N_VllyC - 1].r;
-    tailC = inst->attr[N_TailC - 1].r;
-    tailV = inst->attr[N_TailV - 1].r;
+    s = inst->attr[N_Sharpness].r;
+    x0 = inst->attr[N_NDRSV].r;
+    x1 = inst->attr[N_NDREV].r;
+    y1 = inst->attr[N_VllyC].r;
+    tailC = inst->attr[N_TailC].r;
+    tailV = inst->attr[N_TailV].r;
 
-    aOnsC = inst->attr[N_aOnsC - 1].r;
-    aOnsV = inst->attr[N_aOnsV - 1].r;
+    aOnsC = inst->attr[N_aOnsC].r;
+    aOnsV = inst->attr[N_aOnsV].r;
 
     g0 = RTDVar->g0;
     y0 = RTDVar->y0;
@@ -226,7 +226,7 @@ Ex_RTD(Analog_32_action *act)
     tail = y1 + tailC * (SafeExp((x - x1) / tailV) - 1);
     dtail = (tailC / tailV) * SafeExp((x - x1) / tailV);
 
-    switch (inst->attr[N_Mode - 1].nv)
+    switch (inst->attr[N_Mode].nv)
     {
 	case 0:
 
@@ -324,7 +324,7 @@ Iin_RTD(Analog_32_action *act)
     VMem2 = A_Gate->Pininfo[1].Vmem;
     switch (act->pin)
     {
-	case 1:
+	case 0:
 	    gate = act->inst;
 	    deltaV = VPin1 - VPin2;
 
@@ -336,18 +336,18 @@ Iin_RTD(Analog_32_action *act)
 		signDV = -1.0;
 	    x = fabs(deltaV);
 
-	    x0 = gate->attr[N_NDRSV - 1].r;
-	    x1 = gate->attr[N_NDREV - 1].r;
-	    y1 = gate->attr[N_VllyC - 1].r;
-	    tailC = gate->attr[N_TailC - 1].r;
-	    tailV = gate->attr[N_TailV - 1].r;
-	    aOnsC = gate->attr[N_aOnsC - 1].r;
-	    aOnsV = gate->attr[N_aOnsV - 1].r;
+	    x0 = gate->attr[N_NDRSV].r;
+	    x1 = gate->attr[N_NDREV].r;
+	    y1 = gate->attr[N_VllyC].r;
+	    tailC = gate->attr[N_TailC].r;
+	    tailV = gate->attr[N_TailV].r;
+	    aOnsC = gate->attr[N_aOnsC].r;
+	    aOnsV = gate->attr[N_aOnsV].r;
 	    g0 = RTDVar->g0;
 	    y0 = RTDVar->y0;
 	    g1 = RTDVar->g1;
 	    b = RTDVar->b;
-	    s = gate->attr[N_Sharpness - 1].r;
+	    s = gate->attr[N_Sharpness].r;
 	    m = 0.01;
 	    ex0 = SafeExp(s * (x - x0));
 	    ex1 = SafeExp(s * (x - x1));
@@ -362,7 +362,7 @@ Iin_RTD(Analog_32_action *act)
 	    d2x1 = (exm / m) * (1 - b1x1) - d1x1 * (1 - exm);
 	    tail = y1 + tailC * (SafeExp((x - x1) / tailV) - 1);
 	    dtail = (tailC / tailV) * SafeExp((x - x1) / tailV);
-	    switch (gate->attr[N_Mode - 1].nv)
+	    switch (gate->attr[N_Mode].nv)
 	    {
 		case 0:
 		    t1 = (g0 * x) * b1x0 + (g1 * x + b) * b2x0;
@@ -389,7 +389,7 @@ Iin_RTD(Analog_32_action *act)
 	    AnaCapIin(act);
 	    break;
 
-	case 2:
+	case 1:
 	    gate = act->inst;
 	    deltaV = VPin2 - VPin1;
 
@@ -401,18 +401,18 @@ Iin_RTD(Analog_32_action *act)
 		signDV = -1.0;
 	    x = fabs(deltaV);
 
-	    x0 = gate->attr[N_NDRSV - 1].r;
-	    x1 = gate->attr[N_NDREV - 1].r;
-	    y1 = gate->attr[N_VllyC - 1].r;
-	    tailC = gate->attr[N_TailC - 1].r;
-	    tailV = gate->attr[N_TailV - 1].r;
-	    aOnsC = gate->attr[N_aOnsC - 1].r;
-	    aOnsV = gate->attr[N_aOnsV - 1].r;
+	    x0 = gate->attr[N_NDRSV].r;
+	    x1 = gate->attr[N_NDREV].r;
+	    y1 = gate->attr[N_VllyC].r;
+	    tailC = gate->attr[N_TailC].r;
+	    tailV = gate->attr[N_TailV].r;
+	    aOnsC = gate->attr[N_aOnsC].r;
+	    aOnsV = gate->attr[N_aOnsV].r;
 	    g0 = RTDVar->g0;
 	    y0 = RTDVar->y0;
 	    g1 = RTDVar->g1;
 	    b = RTDVar->b;
-	    s = gate->attr[N_Sharpness - 1].r;
+	    s = gate->attr[N_Sharpness].r;
 	    m = 0.01;
 	    ex0 = SafeExp(s * (x - x0));
 	    ex1 = SafeExp(s * (x - x1));
@@ -427,7 +427,7 @@ Iin_RTD(Analog_32_action *act)
 	    d2x1 = (exm / m) * (1 - b1x1) - d1x1 * (1 - exm);
 	    tail = y1 + tailC * (SafeExp((x - x1) / tailV) - 1);
 	    dtail = (tailC / tailV) * SafeExp((x - x1) / tailV);
-	    switch (gate->attr[N_Mode - 1].nv)
+	    switch (gate->attr[N_Mode].nv)
 	    {
 		case 0:
 		    t1 = (g0 * x) * b1x0 + (g1 * x + b) * b2x0;
@@ -615,11 +615,11 @@ RTDcheck(log_grec *Inst, long Attrnum)
     switch (Attrnum)
     {
 	case N_Mode:
-	    if (Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].blnk)
 		Result = false;
 	    else
 	    {
-		if (Inst->attr[N_Mode - 1].nv == 0)
+		if (Inst->attr[N_Mode].nv == 0)
 		{
 		}
 		else
@@ -629,32 +629,31 @@ RTDcheck(log_grec *Inst, long Attrnum)
 	    break;
 
 	case N_Sharpness:
-	    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r <= 0 || Inst->attr[Attrnum].blnk)
 		Result = false;
 	    break;
 
 	    /* Here's how to do time variables:
   case N_TTime:
-    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk ||
-        Inst->attr[Attrnum - 1].r > AnaTimeTooBig)
+    if (Inst->attr[Attrnum].r <= 0 || Inst->attr[Attrnum].blnk ||
+        Inst->attr[Attrnum].r > AnaTimeTooBig)
       Result = false;
     break;
 */
 
 	case N_eOnsRes:
-	    if (Inst->attr[Attrnum - 1].r <= 0 ||
-		Inst->attr[Attrnum - 1].blnk ||
-		Inst->attr[Attrnum - 1].r > AnaResTooBig)
+	    if (Inst->attr[Attrnum].r <= 0 || Inst->attr[Attrnum].blnk ||
+		Inst->attr[Attrnum].r > AnaResTooBig)
 		Result = false;
 	    else
 	    {
-		x0 = Inst->attr[N_NDRSV - 1].r;
-		x1 = Inst->attr[N_NDREV - 1].r;
-		y1 = Inst->attr[N_VllyC - 1].r;
-		aOnsC = Inst->attr[N_aOnsC - 1].r;
-		aOnsV = Inst->attr[N_aOnsV - 1].r;
-		RTDVar->g0 = 1 / Inst->attr[N_eOnsRes - 1].r;
-		switch (Inst->attr[N_Mode - 1].nv)
+		x0 = Inst->attr[N_NDRSV].r;
+		x1 = Inst->attr[N_NDREV].r;
+		y1 = Inst->attr[N_VllyC].r;
+		aOnsC = Inst->attr[N_aOnsC].r;
+		aOnsV = Inst->attr[N_aOnsV].r;
+		RTDVar->g0 = 1 / Inst->attr[N_eOnsRes].r;
+		switch (Inst->attr[N_Mode].nv)
 		{
 		    case 0:
 			RTDVar->y0 = RTDVar->g0 * x0;
@@ -672,19 +671,18 @@ RTDcheck(log_grec *Inst, long Attrnum)
 	case N_NDREV:
 	case N_TailV:
 	case N_aOnsV:
-	    if (Inst->attr[Attrnum - 1].r < AnaLowest ||
-		Inst->attr[Attrnum - 1].blnk ||
-		Inst->attr[Attrnum - 1].r > AnaHighest)
+	    if (Inst->attr[Attrnum].r < AnaLowest || Inst->attr[Attrnum].blnk ||
+		Inst->attr[Attrnum].r > AnaHighest)
 		Result = false;
 	    else
 	    {
-		x0 = Inst->attr[N_NDRSV - 1].r;
-		x1 = Inst->attr[N_NDREV - 1].r;
-		y1 = Inst->attr[N_VllyC - 1].r;
-		aOnsC = Inst->attr[N_aOnsC - 1].r;
-		aOnsV = Inst->attr[N_aOnsV - 1].r;
-		RTDVar->g0 = 1 / Inst->attr[N_eOnsRes - 1].r;
-		switch (Inst->attr[N_Mode - 1].nv)
+		x0 = Inst->attr[N_NDRSV].r;
+		x1 = Inst->attr[N_NDREV].r;
+		y1 = Inst->attr[N_VllyC].r;
+		aOnsC = Inst->attr[N_aOnsC].r;
+		aOnsV = Inst->attr[N_aOnsV].r;
+		RTDVar->g0 = 1 / Inst->attr[N_eOnsRes].r;
+		switch (Inst->attr[N_Mode].nv)
 		{
 		    case 0:
 			RTDVar->y0 = RTDVar->g0 * x0;
@@ -701,18 +699,18 @@ RTDcheck(log_grec *Inst, long Attrnum)
 	case N_VllyC:
 	case N_TailC:
 	case N_aOnsC:
-	    if (Inst->attr[Attrnum - 1].r < 0 || Inst->attr[Attrnum - 1].blnk ||
-		Inst->attr[Attrnum - 1].r > AnaITooBig)
+	    if (Inst->attr[Attrnum].r < 0 || Inst->attr[Attrnum].blnk ||
+		Inst->attr[Attrnum].r > AnaITooBig)
 		Result = false;
 	    else
 	    {
-		x0 = Inst->attr[N_NDRSV - 1].r;
-		x1 = Inst->attr[N_NDREV - 1].r;
-		y1 = Inst->attr[N_VllyC - 1].r;
-		aOnsC = Inst->attr[N_aOnsC - 1].r;
-		aOnsV = Inst->attr[N_aOnsV - 1].r;
-		RTDVar->g0 = 1 / Inst->attr[N_eOnsRes - 1].r;
-		switch (Inst->attr[N_Mode - 1].nv)
+		x0 = Inst->attr[N_NDRSV].r;
+		x1 = Inst->attr[N_NDREV].r;
+		y1 = Inst->attr[N_VllyC].r;
+		aOnsC = Inst->attr[N_aOnsC].r;
+		aOnsV = Inst->attr[N_aOnsV].r;
+		RTDVar->g0 = 1 / Inst->attr[N_eOnsRes].r;
+		switch (Inst->attr[N_Mode].nv)
 		{
 		    case 0:
 			RTDVar->y0 = RTDVar->g0 * x0;
@@ -742,7 +740,7 @@ Attr_RTD(Analog_32_action *act)
 {
     long Attrnum;
 
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
     else
@@ -796,18 +794,18 @@ Newgate_RTD(Analog_32_action *act)
     AnaCapInit(act->inst);
     inst = act->inst;
 
-    inst->attr[N_Mode - 1].nv = ICptr->ICMode;
-    inst->attr[N_Sharpness - 1].r = ICptr->ICSharpness;
-    inst->attr[N_NDRSV - 1].r = ICptr->ICNDRSV;
-    inst->attr[N_NDREV - 1].r = ICptr->ICNDREV;
-    inst->attr[N_VllyC - 1].r = ICptr->ICVllyC;
-    inst->attr[N_TailC - 1].r = ICptr->ICTailC;
-    inst->attr[N_TailV - 1].r = ICptr->ICTailV;
-    inst->attr[N_eOnsRes - 1].r = ICptr->ICeOnsRes;
-    inst->attr[N_aOnsC - 1].r = ICptr->ICaOnsC;
-    inst->attr[N_aOnsV - 1].r = ICptr->ICaOnsV;
+    inst->attr[N_Mode].nv = ICptr->ICMode;
+    inst->attr[N_Sharpness].r = ICptr->ICSharpness;
+    inst->attr[N_NDRSV].r = ICptr->ICNDRSV;
+    inst->attr[N_NDREV].r = ICptr->ICNDREV;
+    inst->attr[N_VllyC].r = ICptr->ICVllyC;
+    inst->attr[N_TailC].r = ICptr->ICTailC;
+    inst->attr[N_TailV].r = ICptr->ICTailV;
+    inst->attr[N_eOnsRes].r = ICptr->ICeOnsRes;
+    inst->attr[N_aOnsC].r = ICptr->ICaOnsC;
+    inst->attr[N_aOnsV].r = ICptr->ICaOnsV;
 
-    for (Index = 0; Index <= Cstart - 2; Index++)
+    for (Index = 0; Index < Cstart; Index++)
     {
 	inst->attr[Index].blnk = false;
 	inst->attr[Index].changed = true;
@@ -871,18 +869,18 @@ Readgate_RTD(Analog_32_action *act)
     double x0, x1, y1;
     double aOnsC, aOnsV;
 
-    AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
+    AnaCapattrread(act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
     RTDVar = (RTDConst *)A_Gate->InstVar;
     inst = act->inst;
 
-    x0 = inst->attr[N_NDRSV - 1].r;
-    x1 = inst->attr[N_NDREV - 1].r;
-    y1 = inst->attr[N_VllyC - 1].r;
-    aOnsC = inst->attr[N_aOnsC - 1].r;
-    aOnsV = inst->attr[N_aOnsV - 1].r;
-    RTDVar->g0 = 1.0 / inst->attr[N_eOnsRes - 1].r;
-    switch (inst->attr[N_Mode - 1].nv)
+    x0 = inst->attr[N_NDRSV].r;
+    x1 = inst->attr[N_NDREV].r;
+    y1 = inst->attr[N_VllyC].r;
+    aOnsC = inst->attr[N_aOnsC].r;
+    aOnsV = inst->attr[N_aOnsV].r;
+    RTDVar->g0 = 1.0 / inst->attr[N_eOnsRes].r;
+    switch (inst->attr[N_Mode].nv)
     {
 	case 0:
 	    RTDVar->y0 = RTDVar->g0 * x0;
@@ -1034,7 +1032,7 @@ Log_rtd_initlib_32(Analog_32_action *act)
 	    break;
 
 	case Analog_act_writegate:
-	    AnaCapattrwrite((long)Cstart, act->inst);
+	    AnaCapattrwrite(act->inst);
 	    break;
 
 	case Analog_act_Iin:

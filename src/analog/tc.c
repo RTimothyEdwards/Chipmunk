@@ -39,32 +39,32 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #define Hwr 2
 #define Fwr 3
 
-#define N_Voffset 1
-#define N_Ipos 2
-#define N_Ineg 3
-#define N_IKtqn 4
+#define N_Voffset 0
+#define N_Ipos 1
+#define N_Ineg 2
+#define N_IKtqn 3
 
-#define N_Leakage 5
-#define N_Vt 6
-#define N_Early 7
-#define N_Ktqn 8
-#define N_CapVset 9
-#define N_CapVout 10
-#define N_CapVdiff 11
+#define N_Leakage 4
+#define N_Vt 5
+#define N_Early 6
+#define N_Ktqn 7
+#define N_CapVset 8
+#define N_CapVout 9
+#define N_CapVdiff 10
 
-#define Cstart 12
+#define Cstart 11
 
 /*Actual pin coordinates*/
 
-#define R_Vplus 2  /*Virtual pin 1 for TC family*/
-#define R_Vminus 1 /*Virtual pin 2 for TC family*/
-#define R_Vout 4   /*Virtual pin 3 for TC family*/
-#define R_Vset 3   /*Virtual pin 4 for TC family*/
+#define R_Vplus 1  /*Virtual pin 1 for TC family*/
+#define R_Vminus 0 /*Virtual pin 2 for TC family*/
+#define R_Vout 3   /*Virtual pin 3 for TC family*/
+#define R_Vset 2   /*Virtual pin 4 for TC family*/
 
-#define A_Vplus 1  /*Virtual pin 1 for ABS family*/
-#define A_Vminus 2 /*Virtual pin 2 for ABS family*/
-#define A_Vout 4   /*Virtual pin 3 for ABS family*/
-#define A_Vset 3   /*Virtual pin 4 for ABS family*/
+#define A_Vplus 0  /*Virtual pin 1 for ABS family*/
+#define A_Vminus 1 /*Virtual pin 2 for ABS family*/
+#define A_Vout 3   /*Virtual pin 3 for ABS family*/
+#define A_Vset 2   /*Virtual pin 4 for ABS family*/
 
 #define NormalName "Transconductance Amp"
 #define WideName "Wide Range Amp"
@@ -289,26 +289,26 @@ INITLIB_TCAMP(Analog_32_action *act)
     {
 	case Normal:
 	case Wide:
-	    NewCell->plist_cell[R_Vplus - 1].standalone = false;
-	    NewCell->plist_cell[R_Vplus - 1].active = true;
-	    NewCell->plist_cell[R_Vminus - 1].standalone = false;
-	    NewCell->plist_cell[R_Vminus - 1].active = true;
-	    NewCell->plist_cell[R_Vout - 1].standalone = false;
-	    NewCell->plist_cell[R_Vout - 1].active = true;
-	    NewCell->plist_cell[R_Vset - 1].standalone = false;
-	    NewCell->plist_cell[R_Vset - 1].active = true;
+	    NewCell->plist_cell[R_Vplus].standalone = false;
+	    NewCell->plist_cell[R_Vplus].active = true;
+	    NewCell->plist_cell[R_Vminus].standalone = false;
+	    NewCell->plist_cell[R_Vminus].active = true;
+	    NewCell->plist_cell[R_Vout].standalone = false;
+	    NewCell->plist_cell[R_Vout].active = true;
+	    NewCell->plist_cell[R_Vset].standalone = false;
+	    NewCell->plist_cell[R_Vset].active = true;
 	    break;
 
 	case Hwr:
 	case Fwr:
-	    NewCell->plist_cell[A_Vplus - 1].standalone = false;
-	    NewCell->plist_cell[A_Vplus - 1].active = true;
-	    NewCell->plist_cell[A_Vminus - 1].standalone = false;
-	    NewCell->plist_cell[A_Vminus - 1].active = true;
-	    NewCell->plist_cell[A_Vout - 1].standalone = false;
-	    NewCell->plist_cell[A_Vout - 1].active = true;
-	    NewCell->plist_cell[A_Vset - 1].standalone = false;
-	    NewCell->plist_cell[A_Vset - 1].active = true;
+	    NewCell->plist_cell[A_Vplus].standalone = false;
+	    NewCell->plist_cell[A_Vplus].active = true;
+	    NewCell->plist_cell[A_Vminus].standalone = false;
+	    NewCell->plist_cell[A_Vminus].active = true;
+	    NewCell->plist_cell[A_Vout].standalone = false;
+	    NewCell->plist_cell[A_Vout].active = true;
+	    NewCell->plist_cell[A_Vset].standalone = false;
+	    NewCell->plist_cell[A_Vset].active = true;
 	    break;
     }
     NewIC = (ICTCAmp *)Malloc(sizeof(ICTCAmp));
@@ -367,68 +367,63 @@ TCAmpcheck(log_grec *Inst, long Attrnum)
     switch (Attrnum)
     {
 	case N_Voffset:
-	    if (fabs(Inst->attr[Attrnum - 1].r) > AnaVdd ||
-		Inst->attr[Attrnum - 1].blnk)
+	    if (fabs(Inst->attr[Attrnum].r) > AnaVdd ||
+		Inst->attr[Attrnum].blnk)
 		Result = false;
 	    else
-		TCAmpVar->HalfOffset = Inst->attr[Attrnum - 1].r / 2;
+		TCAmpVar->HalfOffset = Inst->attr[Attrnum].r / 2;
 	    break;
 
 	case N_Ipos:
-	    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r <= 0 || Inst->attr[Attrnum].blnk)
 		Result = false;
 	    break;
 
 	case N_Ineg:
-	    if (Inst->attr[Attrnum - 1].r <= 0 || AmpRange == Hwr ||
-		Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r <= 0 || AmpRange == Hwr ||
+		Inst->attr[Attrnum].blnk)
 		Result = false;
 	    break;
 
 	case N_IKtqn:
-	    if (Inst->attr[N_IKtqn - 1].r < 0 ||
-		Inst->attr[N_IKtqn - 1].r > 1 || Inst->attr[N_IKtqn - 1].blnk)
+	    if (Inst->attr[N_IKtqn].r < 0 || Inst->attr[N_IKtqn].r > 1 ||
+		Inst->attr[N_IKtqn].blnk)
 		Result = false;
 	    else
 	    {
-		TCAmpVar->IV0 = Inst->attr[N_IKtqn - 1].r;
+		TCAmpVar->IV0 = Inst->attr[N_IKtqn].r;
 		TCAmpVar->IKn2 = 1 / TCAmpVar->IV0;
 		TCAmpVar->HalfIKn2 = TCAmpVar->IKn2 / 2;
 	    }
 	    break;
 
 	case N_Vt:
-	    if (Inst->attr[N_Vt - 1].r < -AnaVdd ||
-		Inst->attr[N_Vt - 1].r > AnaVdd || Inst->attr[N_Vt - 1].blnk ||
-		Inst->attr[N_Vt - 1].r == 0)
+	    if (Inst->attr[N_Vt].r < -AnaVdd || Inst->attr[N_Vt].r > AnaVdd ||
+		Inst->attr[N_Vt].blnk || Inst->attr[N_Vt].r == 0)
 		Result = false;
 	    else
 	    {
-		TCAmpVar->Kn4 =
-			TCAmpVar->Kn1 *
-			AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].r) /
-			(Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
+		TCAmpVar->Kn4 = TCAmpVar->Kn1 *
+				AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt].r) /
+				(Inst->attr[N_Vt].r * Inst->attr[N_Vt].r);
 		TCAmpVar->Kp4 = TCAmpVar->Kn4 / 3;
 		TCAmpVar->TwoKn4 = 2 * TCAmpVar->Kn4;
 		TCAmpVar->TwoKp4 = 2 * TCAmpVar->Kp4;
-		TCAmpVar->Kn5 =
-			AnaExpo(-TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].r);
+		TCAmpVar->Kn5 = AnaExpo(-TCAmpVar->Kn2 * Inst->attr[N_Vt].r);
 	    }
 	    break;
 
 	case N_Leakage:
-	    if (Inst->attr[N_Leakage - 1].r < 0 ||
-		Inst->attr[N_Leakage - 1].r > 1 ||
-		Inst->attr[N_Leakage - 1].blnk)
+	    if (Inst->attr[N_Leakage].r < 0 || Inst->attr[N_Leakage].r > 1 ||
+		Inst->attr[N_Leakage].blnk)
 		Result = false;
 	    else
 	    {
-		TCAmpVar->Kn1 = Inst->attr[N_Leakage - 1].r;
+		TCAmpVar->Kn1 = Inst->attr[N_Leakage].r;
 		TCAmpVar->Kp1 = TCAmpVar->Kn1 / 3;
-		TCAmpVar->Kn4 =
-			TCAmpVar->Kn1 *
-			AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].r) /
-			(Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
+		TCAmpVar->Kn4 = TCAmpVar->Kn1 *
+				AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt].r) /
+				(Inst->attr[N_Vt].r * Inst->attr[N_Vt].r);
 		TCAmpVar->Kp4 = TCAmpVar->Kn4 / 3;
 		TCAmpVar->TwoKn4 = 2 * TCAmpVar->Kn4;
 		TCAmpVar->TwoKp4 = 2 * TCAmpVar->Kp4;
@@ -436,35 +431,33 @@ TCAmpcheck(log_grec *Inst, long Attrnum)
 	    break;
 
 	case N_Early:
-	    if (Inst->attr[N_Early - 1].r <= 0 ||
-		Inst->attr[N_Early - 1].r > AnaVTooBig)
+	    if (Inst->attr[N_Early].r <= 0 ||
+		Inst->attr[N_Early].r > AnaVTooBig)
 		Result = false;
 	    else
 	    {
-		if (Inst->attr[N_Early - 1].blnk)
+		if (Inst->attr[N_Early].blnk)
 		    TCAmpVar->InvVcross = 0.0;
 		else
-		    TCAmpVar->InvVcross = 1 / Inst->attr[N_Early - 1].r;
+		    TCAmpVar->InvVcross = 1 / Inst->attr[N_Early].r;
 	    }
 	    break;
 
 	case N_Ktqn:
-	    if (Inst->attr[N_Ktqn - 1].r < 0 || Inst->attr[N_Ktqn - 1].r > 1 ||
-		Inst->attr[N_Ktqn - 1].blnk)
+	    if (Inst->attr[N_Ktqn].r < 0 || Inst->attr[N_Ktqn].r > 1 ||
+		Inst->attr[N_Ktqn].blnk)
 		Result = false;
 	    else
 	    {
-		TCAmpVar->V0 = Inst->attr[N_Ktqn - 1].r;
+		TCAmpVar->V0 = Inst->attr[N_Ktqn].r;
 		TCAmpVar->Kn2 = 1 / TCAmpVar->V0;
-		TCAmpVar->Kn4 =
-			TCAmpVar->Kn1 *
-			AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].r) /
-			(Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
+		TCAmpVar->Kn4 = TCAmpVar->Kn1 *
+				AnaExpo(TCAmpVar->Kn2 * Inst->attr[N_Vt].r) /
+				(Inst->attr[N_Vt].r * Inst->attr[N_Vt].r);
 		TCAmpVar->Kp4 = TCAmpVar->Kn4 / 3;
 		TCAmpVar->TwoKn4 = 2 * TCAmpVar->Kn4;
 		TCAmpVar->TwoKp4 = 2 * TCAmpVar->Kp4;
-		TCAmpVar->Kn5 =
-			AnaExpo(-TCAmpVar->Kn2 * Inst->attr[N_Vt - 1].r);
+		TCAmpVar->Kn5 = AnaExpo(-TCAmpVar->Kn2 * Inst->attr[N_Vt].r);
 	    }
 	    break;
     }
@@ -486,7 +479,7 @@ Attr_TCAmp(Analog_32_action *act)
 {
     long Attrnum;
 
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 11)
     {
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
@@ -548,57 +541,57 @@ Newgate_TCAmp(Analog_32_action *act)
     {
 	case Normal:
 	case Wide:
-	    A_Gate->Pininfo[R_Vplus - 1].Cap = ICptr->InitCgbVplus;
-	    A_Gate->Pininfo[R_Vminus - 1].Cap = ICptr->InitCgbVminus;
-	    A_Gate->Pininfo[R_Vout - 1].Cap = ICptr->InitCdbVout;
-	    A_Gate->Pininfo[R_Vset - 1].Cap = ICptr->InitCgbVset;
+	    A_Gate->Pininfo[R_Vplus].Cap = ICptr->InitCgbVplus;
+	    A_Gate->Pininfo[R_Vminus].Cap = ICptr->InitCgbVminus;
+	    A_Gate->Pininfo[R_Vout].Cap = ICptr->InitCdbVout;
+	    A_Gate->Pininfo[R_Vset].Cap = ICptr->InitCgbVset;
 	    break;
 
 	case Hwr:
 	case Fwr:
-	    A_Gate->Pininfo[A_Vplus - 1].Cap = ICptr->InitCgbVplus;
-	    A_Gate->Pininfo[A_Vminus - 1].Cap = ICptr->InitCgbVminus;
-	    A_Gate->Pininfo[A_Vout - 1].Cap = ICptr->InitCdbVout;
-	    A_Gate->Pininfo[A_Vset - 1].Cap = ICptr->InitCgbVset;
+	    A_Gate->Pininfo[A_Vplus].Cap = ICptr->InitCgbVplus;
+	    A_Gate->Pininfo[A_Vminus].Cap = ICptr->InitCgbVminus;
+	    A_Gate->Pininfo[A_Vout].Cap = ICptr->InitCdbVout;
+	    A_Gate->Pininfo[A_Vset].Cap = ICptr->InitCgbVset;
 	    break;
     }
     inst = act->inst;
-    inst->attr[N_Voffset - 1].r = ICptr->InitVoffset;
-    inst->attr[N_Voffset - 1].blnk = false;
-    inst->attr[N_Voffset - 1].changed = true;
-    inst->attr[N_Ipos - 1].r = ICptr->InitIpos;
-    inst->attr[N_Ipos - 1].blnk = false;
-    inst->attr[N_Ipos - 1].changed = true;
-    inst->attr[N_Ineg - 1].r = ICptr->InitIneg;
+    inst->attr[N_Voffset].r = ICptr->InitVoffset;
+    inst->attr[N_Voffset].blnk = false;
+    inst->attr[N_Voffset].changed = true;
+    inst->attr[N_Ipos].r = ICptr->InitIpos;
+    inst->attr[N_Ipos].blnk = false;
+    inst->attr[N_Ipos].changed = true;
+    inst->attr[N_Ineg].r = ICptr->InitIneg;
     if (AmpRange == Hwr)
-	inst->attr[N_Ineg - 1].blnk = true;
+	inst->attr[N_Ineg].blnk = true;
     else
-	inst->attr[N_Ineg - 1].blnk = false;
-    inst->attr[N_Ineg - 1].changed = true;
-    inst->attr[N_IKtqn - 1].r = ICptr->InitIKtqn;
-    inst->attr[N_IKtqn - 1].blnk = false;
-    inst->attr[N_IKtqn - 1].changed = true;
-    inst->attr[N_Leakage - 1].r = ICptr->InitLeakage;
-    inst->attr[N_Leakage - 1].blnk = false;
-    inst->attr[N_Leakage - 1].changed = true;
-    inst->attr[N_Vt - 1].r = ICptr->InitVt;
-    inst->attr[N_Vt - 1].blnk = false;
-    inst->attr[N_Vt - 1].changed = true;
-    inst->attr[N_Early - 1].r = ICptr->InitEarly;
-    inst->attr[N_Early - 1].blnk = false;
-    inst->attr[N_Early - 1].changed = true;
-    inst->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
-    inst->attr[N_Ktqn - 1].blnk = false;
-    inst->attr[N_Ktqn - 1].changed = true;
-    inst->attr[N_CapVset - 1].r = ICptr->InitCapVset;
-    inst->attr[N_CapVset - 1].blnk = false;
-    inst->attr[N_CapVset - 1].changed = true;
-    inst->attr[N_CapVout - 1].r = ICptr->InitCapVout;
-    inst->attr[N_CapVout - 1].blnk = false;
-    inst->attr[N_CapVout - 1].changed = true;
-    inst->attr[N_CapVdiff - 1].r = ICptr->InitCapVdiff;
-    inst->attr[N_CapVdiff - 1].blnk = false;
-    inst->attr[N_CapVdiff - 1].changed = true;
+	inst->attr[N_Ineg].blnk = false;
+    inst->attr[N_Ineg].changed = true;
+    inst->attr[N_IKtqn].r = ICptr->InitIKtqn;
+    inst->attr[N_IKtqn].blnk = false;
+    inst->attr[N_IKtqn].changed = true;
+    inst->attr[N_Leakage].r = ICptr->InitLeakage;
+    inst->attr[N_Leakage].blnk = false;
+    inst->attr[N_Leakage].changed = true;
+    inst->attr[N_Vt].r = ICptr->InitVt;
+    inst->attr[N_Vt].blnk = false;
+    inst->attr[N_Vt].changed = true;
+    inst->attr[N_Early].r = ICptr->InitEarly;
+    inst->attr[N_Early].blnk = false;
+    inst->attr[N_Early].changed = true;
+    inst->attr[N_Ktqn].r = ICptr->InitKtqn;
+    inst->attr[N_Ktqn].blnk = false;
+    inst->attr[N_Ktqn].changed = true;
+    inst->attr[N_CapVset].r = ICptr->InitCapVset;
+    inst->attr[N_CapVset].blnk = false;
+    inst->attr[N_CapVset].changed = true;
+    inst->attr[N_CapVout].r = ICptr->InitCapVout;
+    inst->attr[N_CapVout].blnk = false;
+    inst->attr[N_CapVout].changed = true;
+    inst->attr[N_CapVdiff].r = ICptr->InitCapVdiff;
+    inst->attr[N_CapVdiff].blnk = false;
+    inst->attr[N_CapVdiff].changed = true;
 }
 
 
@@ -658,7 +651,7 @@ Readgate_TCAmp(Analog_32_action *act)
     ICTCAmp *ICptr;
     log_grec *gate;
 
-    AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
+    AnaCapattrread(act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
     TCAmpVar = (TCAmpConst *)A_Gate->InstVar;
     if (!AnaOldmodel)
@@ -669,81 +662,81 @@ Readgate_TCAmp(Analog_32_action *act)
 	{
 	    case Normal:
 	    case Wide:
-		A_Gate->Pininfo[R_Vplus - 1].Cap = ICptr->InitCgbVplus;
-		A_Gate->Pininfo[R_Vminus - 1].Cap = ICptr->InitCgbVminus;
-		A_Gate->Pininfo[R_Vout - 1].Cap = ICptr->InitCdbVout;
-		A_Gate->Pininfo[R_Vset - 1].Cap = ICptr->InitCgbVset;
+		A_Gate->Pininfo[R_Vplus].Cap = ICptr->InitCgbVplus;
+		A_Gate->Pininfo[R_Vminus].Cap = ICptr->InitCgbVminus;
+		A_Gate->Pininfo[R_Vout].Cap = ICptr->InitCdbVout;
+		A_Gate->Pininfo[R_Vset].Cap = ICptr->InitCgbVset;
 		break;
 
 	    case Hwr:
 	    case Fwr:
-		A_Gate->Pininfo[A_Vplus - 1].Cap = ICptr->InitCgbVplus;
-		A_Gate->Pininfo[A_Vminus - 1].Cap = ICptr->InitCgbVminus;
-		A_Gate->Pininfo[A_Vout - 1].Cap = ICptr->InitCdbVout;
-		A_Gate->Pininfo[A_Vset - 1].Cap = ICptr->InitCgbVset;
+		A_Gate->Pininfo[A_Vplus].Cap = ICptr->InitCgbVplus;
+		A_Gate->Pininfo[A_Vminus].Cap = ICptr->InitCgbVminus;
+		A_Gate->Pininfo[A_Vout].Cap = ICptr->InitCdbVout;
+		A_Gate->Pininfo[A_Vset].Cap = ICptr->InitCgbVset;
 		break;
 	}
 	gate = act->inst;
-	gate->attr[N_Voffset - 1].r = ICptr->InitVoffset;
-	gate->attr[N_Voffset - 1].blnk = false;
-	gate->attr[N_Voffset - 1].changed = true;
-	gate->attr[N_Ipos - 1].r = ICptr->InitIpos;
-	gate->attr[N_Ipos - 1].blnk = false;
-	gate->attr[N_Ipos - 1].changed = true;
-	gate->attr[N_Ineg - 1].r = ICptr->InitIneg;
+	gate->attr[N_Voffset].r = ICptr->InitVoffset;
+	gate->attr[N_Voffset].blnk = false;
+	gate->attr[N_Voffset].changed = true;
+	gate->attr[N_Ipos].r = ICptr->InitIpos;
+	gate->attr[N_Ipos].blnk = false;
+	gate->attr[N_Ipos].changed = true;
+	gate->attr[N_Ineg].r = ICptr->InitIneg;
 	if (AmpRange == Hwr)
-	    gate->attr[N_Ineg - 1].blnk = true;
+	    gate->attr[N_Ineg].blnk = true;
 	else
-	    gate->attr[N_Ineg - 1].blnk = false;
-	gate->attr[N_Ineg - 1].changed = true;
-	gate->attr[N_IKtqn - 1].r = ICptr->InitIKtqn;
-	gate->attr[N_IKtqn - 1].blnk = false;
-	gate->attr[N_IKtqn - 1].changed = true;
-	gate->attr[N_Leakage - 1].r = ICptr->InitLeakage;
-	gate->attr[N_Leakage - 1].blnk = false;
-	gate->attr[N_Leakage - 1].changed = true;
-	gate->attr[N_Vt - 1].r = ICptr->InitVt;
-	gate->attr[N_Vt - 1].blnk = false;
-	gate->attr[N_Vt - 1].changed = true;
-	gate->attr[N_Early - 1].r = ICptr->InitEarly;
-	gate->attr[N_Early - 1].blnk = false;
-	gate->attr[N_Early - 1].changed = true;
-	gate->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
-	gate->attr[N_Ktqn - 1].blnk = false;
-	gate->attr[N_Ktqn - 1].changed = true;
-	gate->attr[N_CapVset - 1].r = ICptr->InitCapVset;
-	gate->attr[N_CapVset - 1].blnk = false;
-	gate->attr[N_CapVset - 1].changed = true;
-	gate->attr[N_CapVout - 1].r = ICptr->InitCapVout;
-	gate->attr[N_CapVout - 1].blnk = false;
-	gate->attr[N_CapVout - 1].changed = true;
-	gate->attr[N_CapVdiff - 1].r = ICptr->InitCapVdiff;
-	gate->attr[N_CapVdiff - 1].blnk = false;
-	gate->attr[N_CapVdiff - 1].changed = true;
+	    gate->attr[N_Ineg].blnk = false;
+	gate->attr[N_Ineg].changed = true;
+	gate->attr[N_IKtqn].r = ICptr->InitIKtqn;
+	gate->attr[N_IKtqn].blnk = false;
+	gate->attr[N_IKtqn].changed = true;
+	gate->attr[N_Leakage].r = ICptr->InitLeakage;
+	gate->attr[N_Leakage].blnk = false;
+	gate->attr[N_Leakage].changed = true;
+	gate->attr[N_Vt].r = ICptr->InitVt;
+	gate->attr[N_Vt].blnk = false;
+	gate->attr[N_Vt].changed = true;
+	gate->attr[N_Early].r = ICptr->InitEarly;
+	gate->attr[N_Early].blnk = false;
+	gate->attr[N_Early].changed = true;
+	gate->attr[N_Ktqn].r = ICptr->InitKtqn;
+	gate->attr[N_Ktqn].blnk = false;
+	gate->attr[N_Ktqn].changed = true;
+	gate->attr[N_CapVset].r = ICptr->InitCapVset;
+	gate->attr[N_CapVset].blnk = false;
+	gate->attr[N_CapVset].changed = true;
+	gate->attr[N_CapVout].r = ICptr->InitCapVout;
+	gate->attr[N_CapVout].blnk = false;
+	gate->attr[N_CapVout].changed = true;
+	gate->attr[N_CapVdiff].r = ICptr->InitCapVdiff;
+	gate->attr[N_CapVdiff].blnk = false;
+	gate->attr[N_CapVdiff].changed = true;
     }
     gate = act->inst;
-    TCAmpVar->HalfOffset = gate->attr[N_Voffset - 1].r / 2;
-    TCAmpVar->IV0 = gate->attr[N_IKtqn - 1].r; /*kt/qn for tanh*/
-    TCAmpVar->IKn2 = 1 / TCAmpVar->IV0;        /*qn/kt for tanh*/
+    TCAmpVar->HalfOffset = gate->attr[N_Voffset].r / 2;
+    TCAmpVar->IV0 = gate->attr[N_IKtqn].r; /*kt/qn for tanh*/
+    TCAmpVar->IKn2 = 1 / TCAmpVar->IV0;    /*qn/kt for tanh*/
     TCAmpVar->HalfIKn2 = TCAmpVar->IKn2 / 2;
-    TCAmpVar->V0 = gate->attr[N_Ktqn - 1].r; /*kt/qn*/
-    TCAmpVar->Kn1 = gate->attr[N_Leakage - 1].r;
+    TCAmpVar->V0 = gate->attr[N_Ktqn].r; /*kt/qn*/
+    TCAmpVar->Kn1 = gate->attr[N_Leakage].r;
     /*n diode leakage current*(W/L)*/
     TCAmpVar->Kp1 = TCAmpVar->Kn1 / 3; /*p diode leakage current*(W/L)*/
     TCAmpVar->Kn2 = 1 / TCAmpVar->V0;  /*qn/kt*/
     TCAmpVar->Kn4 = TCAmpVar->Kn1 *
-		    AnaExpo(TCAmpVar->Kn2 * gate->attr[N_Vt - 1].r) /
-		    (gate->attr[N_Vt - 1].r * gate->attr[N_Vt - 1].r);
+		    AnaExpo(TCAmpVar->Kn2 * gate->attr[N_Vt].r) /
+		    (gate->attr[N_Vt].r * gate->attr[N_Vt].r);
     /*Kn1*Expo(Kn2*Vtn)/(Vtn*Vtn)*/
     TCAmpVar->Kp4 = TCAmpVar->Kn4 / 3;    /*p equivalent*/
     TCAmpVar->TwoKn4 = 2 * TCAmpVar->Kn4; /*2*Kn4*/
     TCAmpVar->TwoKp4 = 2 * TCAmpVar->Kp4; /*2*Kp4*/
-    TCAmpVar->Kn5 = AnaExpo(-TCAmpVar->Kn2 * gate->attr[N_Vt - 1].r);
+    TCAmpVar->Kn5 = AnaExpo(-TCAmpVar->Kn2 * gate->attr[N_Vt].r);
     /*Expo(-Kn2*Vtn)*/
-    if (gate->attr[N_Early - 1].blnk)
+    if (gate->attr[N_Early].blnk)
 	TCAmpVar->InvVcross = 0.0;
     else
-	TCAmpVar->InvVcross = 1 / gate->attr[N_Early - 1].r;
+	TCAmpVar->InvVcross = 1 / gate->attr[N_Early].r;
 }
 
 
@@ -798,29 +791,29 @@ PreUpdate_TCAmp(Analog_32_action *act)
     {
 	case Normal:
 	case Wide:
-	    PinPlusPtr = (AnaExt_rec *)inst->pin[R_Vplus - 1]->info;
+	    PinPlusPtr = (AnaExt_rec *)inst->pin[R_Vplus]->info;
 	    VPinplus = PinPlusPtr->last;
-	    PinMinusPtr = (AnaExt_rec *)inst->pin[R_Vminus - 1]->info;
+	    PinMinusPtr = (AnaExt_rec *)inst->pin[R_Vminus]->info;
 	    VPinMinus = PinMinusPtr->last;
-	    PinOutPtr = (AnaExt_rec *)inst->pin[R_Vout - 1]->info;
+	    PinOutPtr = (AnaExt_rec *)inst->pin[R_Vout]->info;
 	    VPinOut = PinOutPtr->last;
-	    PinSetPtr = (AnaExt_rec *)inst->pin[R_Vset - 1]->info;
+	    PinSetPtr = (AnaExt_rec *)inst->pin[R_Vset]->info;
 	    VPinSet = PinSetPtr->last;
 	    break;
 
 	case Hwr:
 	case Fwr:
-	    PinPlusPtr = (AnaExt_rec *)inst->pin[A_Vplus - 1]->info;
+	    PinPlusPtr = (AnaExt_rec *)inst->pin[A_Vplus]->info;
 	    VPinplus = PinPlusPtr->last;
-	    PinMinusPtr = (AnaExt_rec *)inst->pin[A_Vminus - 1]->info;
+	    PinMinusPtr = (AnaExt_rec *)inst->pin[A_Vminus]->info;
 	    VPinMinus = PinMinusPtr->last;
-	    PinOutPtr = (AnaExt_rec *)inst->pin[A_Vout - 1]->info;
+	    PinOutPtr = (AnaExt_rec *)inst->pin[A_Vout]->info;
 	    VPinOut = PinOutPtr->last;
-	    PinSetPtr = (AnaExt_rec *)inst->pin[A_Vset - 1]->info;
+	    PinSetPtr = (AnaExt_rec *)inst->pin[A_Vset]->info;
 	    VPinSet = PinSetPtr->last;
 	    break;
     }
-    TCAmpVar->NewLimit = (VPinSet >= inst->attr[N_Vt - 1].r ||
+    TCAmpVar->NewLimit = (VPinSet >= inst->attr[N_Vt].r ||
 			  VPinplus >= AnaVdd && VPinMinus >= AnaVdd);
 }
 
@@ -930,26 +923,26 @@ Probe_TCAmp(Analog_32_action *act)
     {
 	case Normal:
 	case Wide:
-	    Pin1 = A_Gate->Pininfo[R_Vplus - 1].Vmem;
-	    Pin2 = A_Gate->Pininfo[R_Vminus - 1].Vmem;
-	    Pin3 = A_Gate->Pininfo[R_Vout - 1].Vmem;
-	    Pin4 = A_Gate->Pininfo[R_Vset - 1].Vmem;
-	    Node1Ptr = (AnaExt_rec *)inst->pin[R_Vplus - 1]->info;
-	    Node2Ptr = (AnaExt_rec *)inst->pin[R_Vminus - 1]->info;
-	    Node3Ptr = (AnaExt_rec *)inst->pin[R_Vout - 1]->info;
-	    Node4Ptr = (AnaExt_rec *)inst->pin[R_Vset - 1]->info;
+	    Pin1 = A_Gate->Pininfo[R_Vplus].Vmem;
+	    Pin2 = A_Gate->Pininfo[R_Vminus].Vmem;
+	    Pin3 = A_Gate->Pininfo[R_Vout].Vmem;
+	    Pin4 = A_Gate->Pininfo[R_Vset].Vmem;
+	    Node1Ptr = (AnaExt_rec *)inst->pin[R_Vplus]->info;
+	    Node2Ptr = (AnaExt_rec *)inst->pin[R_Vminus]->info;
+	    Node3Ptr = (AnaExt_rec *)inst->pin[R_Vout]->info;
+	    Node4Ptr = (AnaExt_rec *)inst->pin[R_Vset]->info;
 	    break;
 
 	case Hwr:
 	case Fwr:
-	    Pin1 = A_Gate->Pininfo[A_Vplus - 1].Vmem;
-	    Pin2 = A_Gate->Pininfo[A_Vminus - 1].Vmem;
-	    Pin3 = A_Gate->Pininfo[A_Vout - 1].Vmem;
-	    Pin4 = A_Gate->Pininfo[A_Vset - 1].Vmem;
-	    Node1Ptr = (AnaExt_rec *)inst->pin[A_Vplus - 1]->info;
-	    Node2Ptr = (AnaExt_rec *)inst->pin[A_Vminus - 1]->info;
-	    Node3Ptr = (AnaExt_rec *)inst->pin[A_Vout - 1]->info;
-	    Node4Ptr = (AnaExt_rec *)inst->pin[A_Vset - 1]->info;
+	    Pin1 = A_Gate->Pininfo[A_Vplus].Vmem;
+	    Pin2 = A_Gate->Pininfo[A_Vminus].Vmem;
+	    Pin3 = A_Gate->Pininfo[A_Vout].Vmem;
+	    Pin4 = A_Gate->Pininfo[A_Vset].Vmem;
+	    Node1Ptr = (AnaExt_rec *)inst->pin[A_Vplus]->info;
+	    Node2Ptr = (AnaExt_rec *)inst->pin[A_Vminus]->info;
+	    Node3Ptr = (AnaExt_rec *)inst->pin[A_Vout]->info;
+	    Node4Ptr = (AnaExt_rec *)inst->pin[A_Vset]->info;
 	    break;
     }
     Node1 = Node1Ptr->ltimestep;
@@ -984,7 +977,7 @@ Probe_TCAmp(Analog_32_action *act)
 	AnaScoreboard("$", (long)AnaMessGate4);
 	return;
     }
-    if (Pin4 > inst->attr[N_Vt - 1].r)
+    if (Pin4 > inst->attr[N_Vt].r)
 	AnaScoreboard("Iset out of subthreshold", (long)AnaMessGate2);
     else
     {
@@ -1000,7 +993,7 @@ Probe_TCAmp(Analog_32_action *act)
 	    AnaScoreboard(msg, (long)AnaMessGate2);
 	}
     }
-    if (fabs(Pin1 - Pin2) < 2 * inst->attr[N_Ktqn - 1].r)
+    if (fabs(Pin1 - Pin2) < 2 * inst->attr[N_Ktqn].r)
 	AnaScoreboard("Tanh linear", (long)AnaMessGate3);
     else
 	AnaScoreboard("Tanh saturated", (long)AnaMessGate3);
@@ -1123,22 +1116,22 @@ Ex_TCAmp(Analog_32_action *act)
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
     TCAmpVar = (TCAmpConst *)A_Gate->InstVar;
-    Pin1Ptr = (AnaExt_rec *)inst->pin[R_Vplus - 1]->info;
+    Pin1Ptr = (AnaExt_rec *)inst->pin[R_Vplus]->info;
     Pin1 = Pin1Ptr->nodenum;
     VPin1 = Pin1Ptr->last;
-    VMem1 = A_Gate->Pininfo[R_Vplus - 1].Vmem;
-    Pin2Ptr = (AnaExt_rec *)inst->pin[R_Vminus - 1]->info;
+    VMem1 = A_Gate->Pininfo[R_Vplus].Vmem;
+    Pin2Ptr = (AnaExt_rec *)inst->pin[R_Vminus]->info;
     Pin2 = Pin2Ptr->nodenum;
     VPin2 = Pin2Ptr->last;
-    VMem2 = A_Gate->Pininfo[R_Vminus - 1].Vmem;
-    Pin3Ptr = (AnaExt_rec *)inst->pin[R_Vout - 1]->info;
+    VMem2 = A_Gate->Pininfo[R_Vminus].Vmem;
+    Pin3Ptr = (AnaExt_rec *)inst->pin[R_Vout]->info;
     Pin3 = Pin3Ptr->nodenum;
     VPin3 = Pin3Ptr->last;
-    VMem3 = A_Gate->Pininfo[R_Vout - 1].Vmem;
-    Pin4Ptr = (AnaExt_rec *)inst->pin[R_Vset - 1]->info;
+    VMem3 = A_Gate->Pininfo[R_Vout].Vmem;
+    Pin4Ptr = (AnaExt_rec *)inst->pin[R_Vset]->info;
     Pin4 = Pin4Ptr->nodenum;
     VPin4 = Pin4Ptr->last;
-    VMem4 = A_Gate->Pininfo[R_Vset - 1].Vmem;
+    VMem4 = A_Gate->Pininfo[R_Vset].Vmem;
     /*Use with statement to get to internal variables*/
 
     /*Implementation notes*/
@@ -1542,15 +1535,15 @@ Ex_TCAmp(Analog_32_action *act)
     dResPositivedVout = -TCAmpVar->InvVcross;
     dResNegativedVout = TCAmpVar->InvVcross;
 
-    IresTempPos = ResPositive * inst->attr[N_Ipos - 1].r;
-    IresTempNeg = ResNegative * inst->attr[N_Ineg - 1].r;
+    IresTempPos = ResPositive * inst->attr[N_Ipos].r;
+    IresTempNeg = ResNegative * inst->attr[N_Ineg].r;
     Ires = BlendDel * IresTempNeg + InvBlendDel * IresTempPos;
 
     dIresTemp = IresTempPos - IresTempNeg;
     dIresdV1 = dBlendDeldV2 * dIresTemp;
     dIresdV2 = -dIresdV1;
-    dIresdVout = BlendDel * TCAmpVar->InvVcross * inst->attr[N_Ineg - 1].r -
-		 InvBlendDel * TCAmpVar->InvVcross * inst->attr[N_Ipos - 1].r;
+    dIresdVout = BlendDel * TCAmpVar->InvVcross * inst->attr[N_Ineg].r -
+		 InvBlendDel * TCAmpVar->InvVcross * inst->attr[N_Ipos].r;
 
 
     TCRes = Ires * TCtanch;
@@ -1573,7 +1566,7 @@ Ex_TCAmp(Analog_32_action *act)
     Delta4 = VPin4 - VMem4;
 
     if (AnaChangedDt)
-	TCAmpVar->TauVset = inst->attr[N_CapVset - 1].r / AnaDt;
+	TCAmpVar->TauVset = inst->attr[N_CapVset].r / AnaDt;
     Icap = TCAmpVar->TauVset * (Delta4 - Delta1); /*CapVset - Vplus*/
     MinI4 = -Icap;
     dI4dV1 = -TCAmpVar->TauVset;
@@ -1597,7 +1590,7 @@ Ex_TCAmp(Analog_32_action *act)
     dI3dV4 -= TCAmpVar->TauVset;
 
     if (AnaChangedDt)
-	TCAmpVar->TauVout = inst->attr[N_CapVout - 1].r / AnaDt;
+	TCAmpVar->TauVout = inst->attr[N_CapVout].r / AnaDt;
     Icap = TCAmpVar->TauVout * (Delta3 - Delta2); /*CapVout Minus*/
     MinI3 -= Icap;
     dI3dV2 -= TCAmpVar->TauVout;
@@ -1614,7 +1607,7 @@ Ex_TCAmp(Analog_32_action *act)
     dI1dV3 = -TCAmpVar->TauVout;
 
     if (AnaChangedDt)
-	TCAmpVar->TauVdiff = inst->attr[N_CapVdiff - 1].r / AnaDt;
+	TCAmpVar->TauVdiff = inst->attr[N_CapVdiff].r / AnaDt;
     Icap = TCAmpVar->TauVdiff * (Delta2 - Delta1); /*CapVdiff*/
     MinI2 -= Icap;
     dI2dV1 = -TCAmpVar->TauVdiff;
@@ -1714,18 +1707,18 @@ Iin_TCAmp(Analog_32_action *act)
 
     A_Gate = (Anainstlist *)gate->info;
     TCAmpVar = (TCAmpConst *)A_Gate->InstVar;
-    Pin1Ptr = (AnaExt_rec *)gate->pin[R_Vplus - 1]->info;
+    Pin1Ptr = (AnaExt_rec *)gate->pin[R_Vplus]->info;
     VPin1 = Pin1Ptr->now;
-    VMem1 = A_Gate->Pininfo[R_Vplus - 1].Vmem;
-    Pin2Ptr = (AnaExt_rec *)gate->pin[R_Vminus - 1]->info;
+    VMem1 = A_Gate->Pininfo[R_Vplus].Vmem;
+    Pin2Ptr = (AnaExt_rec *)gate->pin[R_Vminus]->info;
     VPin2 = Pin2Ptr->now;
-    VMem2 = A_Gate->Pininfo[R_Vminus - 1].Vmem;
-    Pin3Ptr = (AnaExt_rec *)gate->pin[R_Vout - 1]->info;
+    VMem2 = A_Gate->Pininfo[R_Vminus].Vmem;
+    Pin3Ptr = (AnaExt_rec *)gate->pin[R_Vout]->info;
     VPin3 = Pin3Ptr->now;
-    VMem3 = A_Gate->Pininfo[R_Vout - 1].Vmem;
-    Pin4Ptr = (AnaExt_rec *)gate->pin[R_Vset - 1]->info;
+    VMem3 = A_Gate->Pininfo[R_Vout].Vmem;
+    Pin4Ptr = (AnaExt_rec *)gate->pin[R_Vset]->info;
     VPin4 = Pin4Ptr->now;
-    VMem4 = A_Gate->Pininfo[R_Vset - 1].Vmem;
+    VMem4 = A_Gate->Pininfo[R_Vset].Vmem;
     switch (act->pin)
     {
 	case R_Vplus: /*Allows attr^[]. access*/
@@ -1900,10 +1893,10 @@ Iin_TCAmp(Analog_32_action *act)
 	    }
 
 	    TCRes = (BlendDel * (1 + VPin3 * TCAmpVar->InvVcross) *
-			     gate->attr[N_Ineg - 1].r +
+			     gate->attr[N_Ineg].r +
 		     InvBlendDel *
 			     (1 + (AnaVdd - VPin3) * TCAmpVar->InvVcross) *
-			     gate->attr[N_Ipos - 1].r) *
+			     gate->attr[N_Ipos].r) *
 		    TCtanch;
 
 	    Delta3 = VPin3 - VMem3;
@@ -2012,7 +2005,7 @@ TC_System(Analog_32_action *act)
 	    break;
 
 	case Analog_act_writegate:
-	    AnaCapattrwrite((long)Cstart, act->inst);
+	    AnaCapattrwrite(act->inst);
 	    break;
 
 	case Analog_act_Iin:
@@ -2085,22 +2078,22 @@ Ex_Abs(Analog_32_action *act)
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
     TCAmpVar = (TCAmpConst *)A_Gate->InstVar;
-    Pin1Ptr = (AnaExt_rec *)inst->pin[A_Vplus - 1]->info;
+    Pin1Ptr = (AnaExt_rec *)inst->pin[A_Vplus]->info;
     Pin1 = Pin1Ptr->nodenum;
     VPin1 = Pin1Ptr->last;
-    VMem1 = A_Gate->Pininfo[A_Vplus - 1].Vmem;
-    Pin2Ptr = (AnaExt_rec *)inst->pin[A_Vminus - 1]->info;
+    VMem1 = A_Gate->Pininfo[A_Vplus].Vmem;
+    Pin2Ptr = (AnaExt_rec *)inst->pin[A_Vminus]->info;
     Pin2 = Pin2Ptr->nodenum;
     VPin2 = Pin2Ptr->last;
-    VMem2 = A_Gate->Pininfo[A_Vminus - 1].Vmem;
-    Pin3Ptr = (AnaExt_rec *)inst->pin[A_Vout - 1]->info;
+    VMem2 = A_Gate->Pininfo[A_Vminus].Vmem;
+    Pin3Ptr = (AnaExt_rec *)inst->pin[A_Vout]->info;
     Pin3 = Pin3Ptr->nodenum;
     VPin3 = Pin3Ptr->last;
-    VMem3 = A_Gate->Pininfo[A_Vout - 1].Vmem;
-    Pin4Ptr = (AnaExt_rec *)inst->pin[A_Vset - 1]->info;
+    VMem3 = A_Gate->Pininfo[A_Vout].Vmem;
+    Pin4Ptr = (AnaExt_rec *)inst->pin[A_Vset]->info;
     Pin4 = Pin4Ptr->nodenum;
     VPin4 = Pin4Ptr->last;
-    VMem4 = A_Gate->Pininfo[A_Vset - 1].Vmem;
+    VMem4 = A_Gate->Pininfo[A_Vset].Vmem;
     /*Use with statement to get to internal variables*/
 
     /*Implementation notes*/
@@ -2218,15 +2211,15 @@ Ex_Abs(Analog_32_action *act)
 
     TCtanch = AnaTanch(Del * TCAmpVar->HalfIKn2);
     dTCTanchdV1 = (1 - TCtanch * TCtanch) * TCAmpVar->HalfIKn2;
-    Absv = -TCtanch * BlendDel * inst->attr[N_Ipos - 1].r;
+    Absv = -TCtanch * BlendDel * inst->attr[N_Ipos].r;
     dAbsvdV1 = (TCtanch * dBlendDeldV2 - dTCTanchdV1 * BlendDel) *
-	       inst->attr[N_Ipos - 1].r;
+	       inst->attr[N_Ipos].r;
 
     if (AmpRange == Fwr)
     {
-	Absv = TCtanch * InvBlendDel * inst->attr[N_Ineg - 1].r + Absv;
+	Absv = TCtanch * InvBlendDel * inst->attr[N_Ineg].r + Absv;
 	dAbsvdV1 = (dTCTanchdV1 * InvBlendDel + TCtanch * dBlendDeldV2) *
-			   inst->attr[N_Ineg - 1].r +
+			   inst->attr[N_Ineg].r +
 		   dAbsvdV1;
     }
 
@@ -2356,7 +2349,7 @@ Ex_Abs(Analog_32_action *act)
     Delta4 = VPin4 - VMem4;
 
     if (AnaChangedDt)
-	TCAmpVar->TauVset = inst->attr[N_CapVset - 1].r / AnaDt;
+	TCAmpVar->TauVset = inst->attr[N_CapVset].r / AnaDt;
     Icap = TCAmpVar->TauVset * (Delta4 - Delta1); /*CapVset - Vplus*/
     MinI4 = -Icap;
     dI4dV1 = -TCAmpVar->TauVset;
@@ -2380,7 +2373,7 @@ Ex_Abs(Analog_32_action *act)
     dI3dV4 -= TCAmpVar->TauVset;
 
     if (AnaChangedDt)
-	TCAmpVar->TauVout = inst->attr[N_CapVout - 1].r / AnaDt;
+	TCAmpVar->TauVout = inst->attr[N_CapVout].r / AnaDt;
     Icap = TCAmpVar->TauVout * (Delta3 - Delta2); /*CapVout Minus*/
     MinI3 -= Icap;
     dI3dV2 -= TCAmpVar->TauVout;
@@ -2397,7 +2390,7 @@ Ex_Abs(Analog_32_action *act)
     dI1dV3 = -TCAmpVar->TauVout;
 
     if (AnaChangedDt)
-	TCAmpVar->TauVdiff = inst->attr[N_CapVdiff - 1].r / AnaDt;
+	TCAmpVar->TauVdiff = inst->attr[N_CapVdiff].r / AnaDt;
     Icap = TCAmpVar->TauVdiff * (Delta2 - Delta1); /*CapVdiff*/
     MinI2 -= Icap;
     dI2dV1 = -TCAmpVar->TauVdiff;
@@ -2493,18 +2486,18 @@ Iin_Abs(Analog_32_action *act)
 
     A_Gate = (Anainstlist *)gate->info;
     TCAmpVar = (TCAmpConst *)A_Gate->InstVar;
-    Pin1Ptr = (AnaExt_rec *)gate->pin[A_Vplus - 1]->info;
+    Pin1Ptr = (AnaExt_rec *)gate->pin[A_Vplus]->info;
     VPin1 = Pin1Ptr->now;
-    VMem1 = A_Gate->Pininfo[A_Vplus - 1].Vmem;
-    Pin2Ptr = (AnaExt_rec *)gate->pin[A_Vminus - 1]->info;
+    VMem1 = A_Gate->Pininfo[A_Vplus].Vmem;
+    Pin2Ptr = (AnaExt_rec *)gate->pin[A_Vminus]->info;
     VPin2 = Pin2Ptr->now;
-    VMem2 = A_Gate->Pininfo[A_Vminus - 1].Vmem;
-    Pin3Ptr = (AnaExt_rec *)gate->pin[A_Vout - 1]->info;
+    VMem2 = A_Gate->Pininfo[A_Vminus].Vmem;
+    Pin3Ptr = (AnaExt_rec *)gate->pin[A_Vout]->info;
     VPin3 = Pin3Ptr->now;
-    VMem3 = A_Gate->Pininfo[A_Vout - 1].Vmem;
-    Pin4Ptr = (AnaExt_rec *)gate->pin[A_Vset - 1]->info;
+    VMem3 = A_Gate->Pininfo[A_Vout].Vmem;
+    Pin4Ptr = (AnaExt_rec *)gate->pin[A_Vset]->info;
     VPin4 = Pin4Ptr->now;
-    VMem4 = A_Gate->Pininfo[A_Vset - 1].Vmem;
+    VMem4 = A_Gate->Pininfo[A_Vset].Vmem;
     switch (act->pin)
     {
 	case A_Vplus: /*Allows attr^[]. access*/
@@ -2578,9 +2571,9 @@ Iin_Abs(Analog_32_action *act)
 		   TCAmpVar->Kn4 * Vstr * Vstr * (1 - BlendVstr);
 
 	    TCtanch = AnaTanch(Del * TCAmpVar->HalfIKn2);
-	    Absv = -TCtanch * BlendDel * gate->attr[N_Ipos - 1].r;
+	    Absv = -TCtanch * BlendDel * gate->attr[N_Ipos].r;
 	    if (AmpRange == Fwr)
-		Absv = TCtanch * InvBlendDel * gate->attr[N_Ineg - 1].r + Absv;
+		Absv = TCtanch * InvBlendDel * gate->attr[N_Ineg].r + Absv;
 
 	    if (Sign == Zero && AmpRange == Hwr)
 	    {
@@ -2726,7 +2719,7 @@ Abs_System(Analog_32_action *act)
 	    break;
 
 	case Analog_act_writegate:
-	    AnaCapattrwrite((long)Cstart, act->inst);
+	    AnaCapattrwrite(act->inst);
 	    break;
 
 	case Analog_act_Iin:

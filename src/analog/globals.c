@@ -678,15 +678,15 @@ AnaCrange(log_grec *Inst, long Attrnum, boolean OkZero)
     AnaResult = true;
     if (OkZero)
     {
-	if (Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].r < 0 ||
-	    Inst->attr[Attrnum - 1].r > AnaCapTooBig)
+	if (Inst->attr[Attrnum].blnk || Inst->attr[Attrnum].r < 0 ||
+	    Inst->attr[Attrnum].r > AnaCapTooBig)
 	    return false;
     }
     else
     {
-	if (Inst->attr[Attrnum - 1].blnk ||
-	    Inst->attr[Attrnum - 1].r < AnaCapTooSmall ||
-	    Inst->attr[Attrnum - 1].r > AnaCapTooBig)
+	if (Inst->attr[Attrnum].blnk ||
+	    Inst->attr[Attrnum].r < AnaCapTooSmall ||
+	    Inst->attr[Attrnum].r > AnaCapTooBig)
 	    return false;
     }
     return AnaResult;
@@ -705,8 +705,8 @@ AnaDisplayrange(log_grec *Inst, long Attrnum)
     boolean AnaResult;
 
     AnaResult = true;
-    if (!Inst->attr[Attrnum - 1].blnk &&
-	(Inst->attr[Attrnum - 1].i1 < 1 || Inst->attr[Attrnum - 1].i1 > 3))
+    if (!Inst->attr[Attrnum].blnk &&
+	(Inst->attr[Attrnum].i1 < 1 || Inst->attr[Attrnum].i1 > 3))
 	return false;
     return AnaResult;
 }
@@ -990,8 +990,8 @@ AnaCapIin(Analog_32_action *act)
     AnaInstpinrec *ipin;
 
     A_Gate = (Anainstlist *)act->inst->info;
-    Extnodeptr = (AnaExt_rec *)act->inst->pin[act->pin - 1]->info;
-    ipin = &A_Gate->Pininfo[act->pin - 1];
+    Extnodeptr = (AnaExt_rec *)act->inst->pin[act->pin]->info;
+    ipin = &A_Gate->Pininfo[act->pin];
     act->Iin += ipin->Tau * (Extnodeptr->now - ipin->Vmem);
 }
 
@@ -1015,20 +1015,20 @@ AnaCapattrload(long base, log_grec *inst, boolean first)
     {
 	ipin = &A_Gate->Pininfo[Index];
 	Address = base + Index * 3;
-	if (inst->attr[Address - 1].r != ipin->Vmem)
+	if (inst->attr[Address].r != ipin->Vmem)
 	{
-	    inst->attr[Address - 1].r = ipin->Vmem;
-	    inst->attr[Address - 1].changed = true;
+	    inst->attr[Address].r = ipin->Vmem;
+	    inst->attr[Address].changed = true;
 	}
 	if (first)
 	{
-	    inst->attr[Address].r = ipin->Vreset;
-	    inst->attr[Address + 1].r = ipin->Cap;
-	    inst->attr[Address].changed = true;
+	    inst->attr[Address + 1].r = ipin->Vreset;
+	    inst->attr[Address + 2].r = ipin->Cap;
 	    inst->attr[Address + 1].changed = true;
+	    inst->attr[Address + 2].changed = true;
 	}
     }
-    for (Index = -1; Index <= Numpins * 3 - 2; Index++)
+    for (Index = 0; Index < Numpins * 3; Index++)
     {
 	if (inst->attr[base + Index].r == AnaNotyet)
 	    inst->attr[base + Index].blnk = true;
@@ -1045,7 +1045,7 @@ AnaCapattrload(long base, log_grec *inst, boolean first)
  */
 
 void
-AnaCapattrwrite(long base, log_grec *inst)
+AnaCapattrwrite(log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Index, Numpins;
@@ -1112,7 +1112,7 @@ AnaCheckstate(void)
  */
 
 void
-AnaCapattrread(long base, log_grec *inst)
+AnaCapattrread(log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Index, Numpins;
@@ -1207,47 +1207,45 @@ AnaCapattrinsert(long base, long attrnum, log_grec *inst, boolean *Ok)
 
     *Ok = true;
     A_Gate = (Anainstlist *)inst->info;
-    Nodenum = (attrnum - base) / 3 + 1;
+    Nodenum = (attrnum - base) / 3;
     Param = (attrnum - base) % 3;
     switch (Param)
     {
 	case 0:
-	    if (!inst->attr[attrnum - 1].blnk &&
-		(inst->attr[attrnum - 1].r < AnaLowest ||
-		 inst->attr[attrnum - 1].r > AnaHighest))
+	    if (!inst->attr[attrnum].blnk &&
+		(inst->attr[attrnum].r < AnaLowest ||
+		 inst->attr[attrnum].r > AnaHighest))
 		*Ok = false;
 	    else
 	    {
-		CapNodeptr = (AnaExt_rec *)inst->pin[Nodenum - 1]->info;
-		if (inst->attr[attrnum - 1].blnk)
+		CapNodeptr = (AnaExt_rec *)inst->pin[Nodenum]->info;
+		if (inst->attr[attrnum].blnk)
 		{
-		    NodevalSet(inst->pin[Nodenum - 1], (double)AnaNotyet,
-			       false);
+		    NodevalSet(inst->pin[Nodenum], (double)AnaNotyet, false);
 		    CapNodeptr->ltimestep = AnaNotyet;
 		}
 		else
 		{
-		    NodevalSet(inst->pin[Nodenum - 1],
-			       inst->attr[attrnum - 1].r, false);
-		    CapNodeptr->ltimestep = inst->attr[attrnum - 1].r;
+		    NodevalSet(inst->pin[Nodenum], inst->attr[attrnum].r,
+			       false);
+		    CapNodeptr->ltimestep = inst->attr[attrnum].r;
 		}
 		AnaCapattrload(base, inst, true);
 	    }
 	    break;
 
 	case 1:
-	    if (!inst->attr[attrnum - 1].blnk &&
-		(inst->attr[attrnum - 1].r < AnaLowest ||
-		 inst->attr[attrnum - 1].r > AnaHighest))
+	    if (!inst->attr[attrnum].blnk &&
+		(inst->attr[attrnum].r < AnaLowest ||
+		 inst->attr[attrnum].r > AnaHighest))
 		*Ok = false;
 	    else
 	    {
-		if (inst->attr[attrnum - 1].blnk)
-		    NodevalSet(inst->pin[Nodenum - 1], (double)AnaNotyet, true);
+		if (inst->attr[attrnum].blnk)
+		    NodevalSet(inst->pin[Nodenum], (double)AnaNotyet, true);
 		else
 		{
-		    NodevalSet(inst->pin[Nodenum - 1],
-			       inst->attr[attrnum - 1].r, true);
+		    NodevalSet(inst->pin[Nodenum], inst->attr[attrnum].r, true);
 		    AnaErase = false;
 		    AnaScoreboard("#", (long)AnaMessFlags);
 		}
@@ -1256,14 +1254,14 @@ AnaCapattrinsert(long base, long attrnum, log_grec *inst, boolean *Ok)
 	    break;
 
 	case 2:
-	    if (inst->attr[attrnum - 1].blnk ||
-		inst->attr[attrnum - 1].r < AnaCapTooSmall ||
-		inst->attr[attrnum - 1].r > AnaCapTooBig)
+	    if (inst->attr[attrnum].blnk ||
+		inst->attr[attrnum].r < AnaCapTooSmall ||
+		inst->attr[attrnum].r > AnaCapTooBig)
 		*Ok = false;
 	    else
 	    {
-		inst->attr[attrnum - 1].changed = true;
-		A_Gate->Pininfo[Nodenum - 1].Cap = inst->attr[attrnum - 1].r;
+		inst->attr[attrnum].changed = true;
+		A_Gate->Pininfo[Nodenum].Cap = inst->attr[attrnum].r;
 	    }
 	    break;
     }

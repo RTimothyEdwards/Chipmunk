@@ -30,17 +30,17 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "nfet7t.h"
 
 
-#define Cstart 1
-#define N_Wdrawn 10
-#define N_Ldrawn 11
-#define N_SArea 12
-#define N_DArea 13
-#define N_NaOffset 14
-#define N_MuOffset 15
-#define N_QssOffset 16
-#define N_Vt 17
-#define N_Kappa 18
-#define N_Early 19
+#define Cstart 0
+#define N_Wdrawn 9
+#define N_Ldrawn 10
+#define N_SArea 11
+#define N_DArea 12
+#define N_NaOffset 13
+#define N_MuOffset 14
+#define N_QssOffset 15
+#define N_Vt 16
+#define N_Kappa 17
+#define N_Early 18
 
 #define Gatename "NFET7T"
 
@@ -104,18 +104,18 @@ Nfetconsts(log_grec *Inst)
     A_Gate = (Anainstlist *)Inst->info;
     NfetVar = (NfetConst *)A_Gate->InstVar;
 
-    Wdrawn = (Inst->attr[N_Wdrawn - 1].r * AnaGenFab.lambda) * 1e6;
-    Ldrawn = (Inst->attr[N_Ldrawn - 1].r * AnaGenFab.lambda) * 1e6;
+    Wdrawn = (Inst->attr[N_Wdrawn].r * AnaGenFab.lambda) * 1e6;
+    Ldrawn = (Inst->attr[N_Ldrawn].r * AnaGenFab.lambda) * 1e6;
     Leff = (Ldrawn - (AnaNFab.deltaL * 1e6));
     Weff = (Wdrawn - (AnaNFab.deltaW * 1e6));
-    del_Na = Inst->attr[N_NaOffset - 1].r * AnaNFab.del_Na0 *
+    del_Na = Inst->attr[N_NaOffset].r * AnaNFab.del_Na0 *
 	     (1 - Leff * AnaNFab.del_NaS);
     rho = AnaPhysical.q * AnaNFab.Na * del_Na;
     phi_f = AnaPhysical.Ut * log((AnaNFab.Na * del_Na) / AnaGenFab.ni);
     phi_b = 2 * phi_f;
     Vfb = AnaGenFab.phi_ms -
-	  (AnaNFab.Qss + Inst->attr[N_QssOffset - 1].r) / AnaNFab.Cox;
-    beta = AnaNFab.mu * 1e-4 * (Inst->attr[N_MuOffset - 1].r) * AnaNFab.Cox *
+	  (AnaNFab.Qss + Inst->attr[N_QssOffset].r) / AnaNFab.Cox;
+    beta = AnaNFab.mu * 1e-4 * (Inst->attr[N_MuOffset].r) * AnaNFab.Cox *
 	   (Weff / Leff);
 
     NfetVar->Cgs = Wdrawn * AnaNFab.linCgs;
@@ -124,15 +124,15 @@ Nfetconsts(log_grec *Inst)
     A_Gate->Pininfo[0].Cap = Inst->attr[2].r;
     Inst->attr[2].blnk = false;
     Inst->attr[2].changed = true;
-    Inst->attr[5].r = (Inst->attr[N_DArea - 1].r * 1e6) * AnaNFab.aCactive;
+    Inst->attr[5].r = (Inst->attr[N_DArea].r * 1e6) * AnaNFab.aCactive;
     A_Gate->Pininfo[1].Cap = Inst->attr[5].r;
     Inst->attr[5].blnk = false;
     Inst->attr[5].changed = true;
-    Inst->attr[8].r = (Inst->attr[N_SArea - 1].r * 1e6) * AnaNFab.aCactive;
+    Inst->attr[8].r = (Inst->attr[N_SArea].r * 1e6) * AnaNFab.aCactive;
     A_Gate->Pininfo[2].Cap = Inst->attr[8].r;
     Inst->attr[8].blnk = false;
     Inst->attr[8].changed = true;
-    /* Inst->attr[11].r = (Inst->attr[N_WArea - 1].r*1e6)*AnaNFab.aCwell; */
+    /* Inst->attr[11].r = (Inst->attr[N_WArea].r*1e6)*AnaNFab.aCwell; */
 
     NfetVar->k1 = Vfb + phi_b;
     NfetVar->k2 = 1 / AnaNFab.Cox;
@@ -157,12 +157,12 @@ Nfetconsts(log_grec *Inst)
     NfetVar->NewVt = 0;
     NfetVar->Newkappa = 0;
     NfetVar->NewV0 = 0;
-    Inst->attr[N_Vt - 1].blnk = true;
-    Inst->attr[N_Vt - 1].changed = true;
-    Inst->attr[N_Kappa - 1].blnk = true;
-    Inst->attr[N_Kappa - 1].changed = true;
-    Inst->attr[N_Early - 1].blnk = true;
-    Inst->attr[N_Early - 1].changed = true;
+    Inst->attr[N_Vt].blnk = true;
+    Inst->attr[N_Vt].changed = true;
+    Inst->attr[N_Kappa].blnk = true;
+    Inst->attr[N_Kappa].changed = true;
+    Inst->attr[N_Early].blnk = true;
+    Inst->attr[N_Early].changed = true;
 }
 
 
@@ -440,7 +440,7 @@ Iin_NFET7T(Analog_32_action *act)
 
     switch (act->pin)
     {
-	case 1:
+	case 0:
 	    gate = act->inst;
 	    Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
 	    Pin2Ptr = (AnaExt_rec *)gate->pin[1]->info;
@@ -460,8 +460,8 @@ Iin_NFET7T(Analog_32_action *act)
 	    AnaCapIin(act);
 	    break;
 
+	case 1:
 	case 2:
-	case 3:
 	    gate = act->inst;
 
 	    Pin1Ptr = (AnaExt_rec *)gate->pin[0]->info;
@@ -475,7 +475,7 @@ Iin_NFET7T(Analog_32_action *act)
 	    VPin3 = Pin3Ptr->now;
 	    switch (act->pin)
 	    {
-		case 2:
+		case 1:
 		{
 		    VMem2 = A_Gate->Pininfo[1].Vmem;
 		    act->Iin =
@@ -484,7 +484,7 @@ Iin_NFET7T(Analog_32_action *act)
 		}
 		break;
 
-		case 3:
+		case 2:
 		{
 		    VMem3 = A_Gate->Pininfo[2].Vmem;
 		    act->Iin =
@@ -558,11 +558,11 @@ Iin_NFET7T(Analog_32_action *act)
 
 	    switch (act->pin)
 	    {
-		case 2:
+		case 1:
 		    act->Iin += Ids;
 		    break;
 
-		case 3:
+		case 2:
 		    act->Iin -= Ids;
 		    break;
 	    }
@@ -687,61 +687,57 @@ Nfetcheck(log_grec *Inst, long Attrnum)
     switch (Attrnum)
     {
 	case N_Wdrawn:
-	    if (Inst->attr[N_Wdrawn - 1].r < 0.01 ||
-		Inst->attr[N_Wdrawn - 1].blnk ||
-		Inst->attr[N_Wdrawn - 1].r > 1e6)
+	    if (Inst->attr[N_Wdrawn].r < 0.01 || Inst->attr[N_Wdrawn].blnk ||
+		Inst->attr[N_Wdrawn].r > 1e6)
 		Result = false;
 	    else
 		Nfetconsts(Inst);
 	    break;
 
 	case N_Ldrawn:
-	    if (Inst->attr[N_Ldrawn - 1].r < 0.01 ||
-		Inst->attr[N_Ldrawn - 1].blnk ||
-		Inst->attr[N_Ldrawn - 1].r > 1e6)
+	    if (Inst->attr[N_Ldrawn].r < 0.01 || Inst->attr[N_Ldrawn].blnk ||
+		Inst->attr[N_Ldrawn].r > 1e6)
 		Result = false;
 	    else
 		Nfetconsts(Inst);
 	    break;
 
 	case N_SArea:
-	    if (Inst->attr[N_SArea - 1].r < 1e-12 ||
-		Inst->attr[N_SArea - 1].blnk || Inst->attr[N_SArea - 1].r > 1e6)
+	    if (Inst->attr[N_SArea].r < 1e-12 || Inst->attr[N_SArea].blnk ||
+		Inst->attr[N_SArea].r > 1e6)
 		Result = false;
 	    else
 		Nfetconsts(Inst);
 	    break;
 
 	case N_DArea:
-	    if (Inst->attr[N_DArea - 1].r < 1e-12 ||
-		Inst->attr[N_DArea - 1].blnk || Inst->attr[N_DArea - 1].r > 1e6)
+	    if (Inst->attr[N_DArea].r < 1e-12 || Inst->attr[N_DArea].blnk ||
+		Inst->attr[N_DArea].r > 1e6)
 		Result = false;
 	    else
 		Nfetconsts(Inst);
 	    break;
 
 	case N_NaOffset:
-	    if (Inst->attr[N_NaOffset - 1].r < 1e-10 ||
-		Inst->attr[N_NaOffset - 1].blnk ||
-		Inst->attr[N_NaOffset - 1].r > 1e6)
+	    if (Inst->attr[N_NaOffset].r < 1e-10 ||
+		Inst->attr[N_NaOffset].blnk || Inst->attr[N_NaOffset].r > 1e6)
 		Result = false;
 	    else
 		Nfetconsts(Inst);
 	    break;
 
 	case N_MuOffset:
-	    if (Inst->attr[N_MuOffset - 1].r < 1e-10 ||
-		Inst->attr[N_MuOffset - 1].blnk ||
-		Inst->attr[N_MuOffset - 1].r > 1e6)
+	    if (Inst->attr[N_MuOffset].r < 1e-10 ||
+		Inst->attr[N_MuOffset].blnk || Inst->attr[N_MuOffset].r > 1e6)
 		Result = false;
 	    else
 		Nfetconsts(Inst);
 	    break;
 
 	case N_QssOffset:
-	    if (Inst->attr[N_QssOffset - 1].r < -1000 ||
-		Inst->attr[N_QssOffset - 1].blnk ||
-		Inst->attr[N_QssOffset - 1].r > 1000)
+	    if (Inst->attr[N_QssOffset].r < -1000 ||
+		Inst->attr[N_QssOffset].blnk ||
+		Inst->attr[N_QssOffset].r > 1000)
 		Result = false;
 	    else
 		Nfetconsts(Inst);
@@ -775,11 +771,11 @@ Attr_Nfet7T(Analog_32_action *act)
 {
     long Attrnum;
 
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
 
     if (Attrnum >= Cstart && Attrnum <= Cstart + 8)
     {
-	if ((Attrnum == 3) || (Attrnum == 6) || (Attrnum == 9))
+	if ((Attrnum == 2) || (Attrnum == 5) || (Attrnum == 8))
 	{
 	    /* capacitances computed for this gate */
 	    act->ok = false;
@@ -818,36 +814,36 @@ Newgate_Nfet7T(Analog_32_action *act)
     A_Gate->InstVar = (void *)NfetVar;
     AnaCapInit(act->inst); /*6*/
     inst = act->inst;
-    inst->attr[N_Wdrawn - 1].r = ICptr->InitWdrawn; /**/
-    inst->attr[N_Wdrawn - 1].blnk = false;
-    inst->attr[N_Wdrawn - 1].changed = true;
-    inst->attr[N_Ldrawn - 1].r = ICptr->InitLdrawn; /**/
-    inst->attr[N_Ldrawn - 1].blnk = false;
-    inst->attr[N_Ldrawn - 1].changed = true;
-    inst->attr[N_SArea - 1].r = ICptr->InitSArea; /**/
-    inst->attr[N_SArea - 1].blnk = false;
-    inst->attr[N_SArea - 1].changed = true;
-    inst->attr[N_DArea - 1].r = ICptr->InitDArea; /**/
-    inst->attr[N_DArea - 1].blnk = false;
-    inst->attr[N_DArea - 1].changed = true;
-    inst->attr[N_NaOffset - 1].r = ICptr->InitNaOffset; /**/
-    inst->attr[N_NaOffset - 1].blnk = false;
-    inst->attr[N_NaOffset - 1].changed = true;
-    inst->attr[N_MuOffset - 1].r = ICptr->InitMuOffset; /**/
-    inst->attr[N_MuOffset - 1].blnk = false;
-    inst->attr[N_MuOffset - 1].changed = true;
-    inst->attr[N_QssOffset - 1].r = ICptr->InitQssOffset; /**/
-    inst->attr[N_QssOffset - 1].blnk = false;
-    inst->attr[N_QssOffset - 1].changed = true;
-    inst->attr[N_Vt - 1].r = 0; /**/
-    inst->attr[N_Vt - 1].blnk = true;
-    inst->attr[N_Vt - 1].changed = true;
-    inst->attr[N_Kappa - 1].r = 0; /**/
-    inst->attr[N_Kappa - 1].blnk = true;
-    inst->attr[N_Kappa - 1].changed = true;
-    inst->attr[N_Early - 1].r = 0; /**/
-    inst->attr[N_Early - 1].blnk = true;
-    inst->attr[N_Early - 1].changed = true;
+    inst->attr[N_Wdrawn].r = ICptr->InitWdrawn; /**/
+    inst->attr[N_Wdrawn].blnk = false;
+    inst->attr[N_Wdrawn].changed = true;
+    inst->attr[N_Ldrawn].r = ICptr->InitLdrawn; /**/
+    inst->attr[N_Ldrawn].blnk = false;
+    inst->attr[N_Ldrawn].changed = true;
+    inst->attr[N_SArea].r = ICptr->InitSArea; /**/
+    inst->attr[N_SArea].blnk = false;
+    inst->attr[N_SArea].changed = true;
+    inst->attr[N_DArea].r = ICptr->InitDArea; /**/
+    inst->attr[N_DArea].blnk = false;
+    inst->attr[N_DArea].changed = true;
+    inst->attr[N_NaOffset].r = ICptr->InitNaOffset; /**/
+    inst->attr[N_NaOffset].blnk = false;
+    inst->attr[N_NaOffset].changed = true;
+    inst->attr[N_MuOffset].r = ICptr->InitMuOffset; /**/
+    inst->attr[N_MuOffset].blnk = false;
+    inst->attr[N_MuOffset].changed = true;
+    inst->attr[N_QssOffset].r = ICptr->InitQssOffset; /**/
+    inst->attr[N_QssOffset].blnk = false;
+    inst->attr[N_QssOffset].changed = true;
+    inst->attr[N_Vt].r = 0; /**/
+    inst->attr[N_Vt].blnk = true;
+    inst->attr[N_Vt].changed = true;
+    inst->attr[N_Kappa].r = 0; /**/
+    inst->attr[N_Kappa].blnk = true;
+    inst->attr[N_Kappa].changed = true;
+    inst->attr[N_Early].r = 0; /**/
+    inst->attr[N_Early].blnk = true;
+    inst->attr[N_Early].changed = true;
     Nfetconsts(inst);
 }
 
@@ -905,7 +901,7 @@ Readgate_Nfet7T(Analog_32_action *act)
     ICNfet *ICptr;
     log_grec *gate;
 
-    AnaCapattrread(1L, act->inst);
+    AnaCapattrread(act->inst);
     A_Gate = (Anainstlist *)act->inst->info;
     NfetVar = (NfetConst *)A_Gate->InstVar;
     if (!AnaOldmodel)
@@ -913,36 +909,36 @@ Readgate_Nfet7T(Analog_32_action *act)
 	Cellptr = (AnaCell_rec *)act->inst->kind->info;
 	ICptr = (ICNfet *)Cellptr->Ainfo;
 	gate = act->inst;
-	gate->attr[N_Wdrawn - 1].r = ICptr->InitWdrawn; /**/
-	gate->attr[N_Wdrawn - 1].blnk = false;
-	gate->attr[N_Wdrawn - 1].changed = true;
-	gate->attr[N_Ldrawn - 1].r = ICptr->InitLdrawn; /**/
-	gate->attr[N_Ldrawn - 1].blnk = false;
-	gate->attr[N_Ldrawn - 1].changed = true;
-	gate->attr[N_SArea - 1].r = ICptr->InitSArea; /**/
-	gate->attr[N_SArea - 1].blnk = false;
-	gate->attr[N_SArea - 1].changed = true;
-	gate->attr[N_DArea - 1].r = ICptr->InitDArea; /**/
-	gate->attr[N_DArea - 1].blnk = false;
-	gate->attr[N_DArea - 1].changed = true;
-	gate->attr[N_NaOffset - 1].r = ICptr->InitNaOffset; /**/
-	gate->attr[N_NaOffset - 1].blnk = false;
-	gate->attr[N_NaOffset - 1].changed = true;
-	gate->attr[N_MuOffset - 1].r = ICptr->InitMuOffset; /**/
-	gate->attr[N_MuOffset - 1].blnk = false;
-	gate->attr[N_MuOffset - 1].changed = true;
-	gate->attr[N_QssOffset - 1].r = ICptr->InitQssOffset; /**/
-	gate->attr[N_QssOffset - 1].blnk = false;
-	gate->attr[N_QssOffset - 1].changed = true;
-	gate->attr[N_Vt - 1].r = 0; /**/
-	gate->attr[N_Vt - 1].blnk = true;
-	gate->attr[N_Vt - 1].changed = true;
-	gate->attr[N_Kappa - 1].r = 0; /**/
-	gate->attr[N_Kappa - 1].blnk = true;
-	gate->attr[N_Kappa - 1].changed = true;
-	gate->attr[N_Early - 1].r = 0; /**/
-	gate->attr[N_Early - 1].blnk = true;
-	gate->attr[N_Early - 1].changed = true;
+	gate->attr[N_Wdrawn].r = ICptr->InitWdrawn; /**/
+	gate->attr[N_Wdrawn].blnk = false;
+	gate->attr[N_Wdrawn].changed = true;
+	gate->attr[N_Ldrawn].r = ICptr->InitLdrawn; /**/
+	gate->attr[N_Ldrawn].blnk = false;
+	gate->attr[N_Ldrawn].changed = true;
+	gate->attr[N_SArea].r = ICptr->InitSArea; /**/
+	gate->attr[N_SArea].blnk = false;
+	gate->attr[N_SArea].changed = true;
+	gate->attr[N_DArea].r = ICptr->InitDArea; /**/
+	gate->attr[N_DArea].blnk = false;
+	gate->attr[N_DArea].changed = true;
+	gate->attr[N_NaOffset].r = ICptr->InitNaOffset; /**/
+	gate->attr[N_NaOffset].blnk = false;
+	gate->attr[N_NaOffset].changed = true;
+	gate->attr[N_MuOffset].r = ICptr->InitMuOffset; /**/
+	gate->attr[N_MuOffset].blnk = false;
+	gate->attr[N_MuOffset].changed = true;
+	gate->attr[N_QssOffset].r = ICptr->InitQssOffset; /**/
+	gate->attr[N_QssOffset].blnk = false;
+	gate->attr[N_QssOffset].changed = true;
+	gate->attr[N_Vt].r = 0; /**/
+	gate->attr[N_Vt].blnk = true;
+	gate->attr[N_Vt].changed = true;
+	gate->attr[N_Kappa].r = 0; /**/
+	gate->attr[N_Kappa].blnk = true;
+	gate->attr[N_Kappa].changed = true;
+	gate->attr[N_Early].r = 0; /**/
+	gate->attr[N_Early].blnk = true;
+	gate->attr[N_Early].changed = true;
     }
     gate = act->inst;
     Nfetconsts(gate);
@@ -1046,15 +1042,15 @@ Update_Nfet7T(Analog_32_action *act)
     AnaCapUpdate(act->inst);
     A_Gate = (Anainstlist *)act->inst->info;
     NfetVar = (NfetConst *)A_Gate->InstVar;
-    act->inst->attr[N_Vt - 1].blnk = false;
-    act->inst->attr[N_Vt - 1].changed = true;
-    act->inst->attr[N_Vt - 1].r = NfetVar->NewVt;
-    act->inst->attr[N_Kappa - 1].blnk = false;
-    act->inst->attr[N_Kappa - 1].changed = true;
-    act->inst->attr[N_Kappa - 1].r = NfetVar->Newkappa;
-    act->inst->attr[N_Early - 1].blnk = false;
-    act->inst->attr[N_Early - 1].changed = true;
-    act->inst->attr[N_Early - 1].r = NfetVar->NewV0;
+    act->inst->attr[N_Vt].blnk = false;
+    act->inst->attr[N_Vt].changed = true;
+    act->inst->attr[N_Vt].r = NfetVar->NewVt;
+    act->inst->attr[N_Kappa].blnk = false;
+    act->inst->attr[N_Kappa].changed = true;
+    act->inst->attr[N_Kappa].r = NfetVar->Newkappa;
+    act->inst->attr[N_Early].blnk = false;
+    act->inst->attr[N_Early].changed = true;
+    act->inst->attr[N_Early].r = NfetVar->NewV0;
 }
 
 
@@ -1126,7 +1122,7 @@ Log_NFET7T_INITLIB_32(Analog_32_action *act)
 	    break;
 
 	case Analog_act_writegate:
-	    AnaCapattrwrite((long)Cstart, act->inst);
+	    AnaCapattrwrite(act->inst);
 	    break;
 
 	case Analog_act_Iin:

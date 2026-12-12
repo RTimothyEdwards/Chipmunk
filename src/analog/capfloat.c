@@ -30,8 +30,8 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "capfloat.h"
 
 
-#define N_Cap 1
-#define Cstart 2
+#define N_Cap 0
+#define Cstart 1
 
 #define GateName "Capacitor"
 
@@ -85,7 +85,7 @@ Ex_Capfloat(Analog_32_action *act)
     VMem2 = A_Gate->Pininfo[1].Vmem;
     /*Use with statement to get to internal variables*/
     if (AnaChangedDt)
-	CapfloatVar->Tau = inst->attr[N_Cap - 1].r / AnaDt;
+	CapfloatVar->Tau = inst->attr[N_Cap].r / AnaDt;
     MinI1 = CapfloatVar->Tau * (VPin2 - VPin1 + VMem1 - VMem2);
     MinI2 = -MinI1;
     dI1dV1 = CapfloatVar->Tau;
@@ -139,14 +139,14 @@ Iin_Capfloat(Analog_32_action *act)
     VMem2 = A_Gate->Pininfo[1].Vmem;
     switch (act->pin)
     {
-	case 1:
+	case 0:
 	    gate = act->inst;
 	    act->Iin = CapfloatVar->Tau * (VPin1 - VPin2 - VMem1 + VMem2) +
 		       act->Iin;
 	    AnaCapIin(act);
 	    break;
 
-	case 2:
+	case 1:
 	    gate = act->inst;
 	    act->Iin = CapfloatVar->Tau * (VPin2 - VPin1 + VMem1 - VMem2) +
 		       act->Iin;
@@ -240,8 +240,8 @@ Capfloatcheck(log_grec *Inst, long Attrnum)
     switch (Attrnum)
     {
 	case N_Cap:
-	    if (Inst->attr[Attrnum - 1].r < 0 || Inst->attr[Attrnum - 1].blnk ||
-		Inst->attr[Attrnum - 1].r > AnaCapTooBig)
+	    if (Inst->attr[Attrnum].r < 0 || Inst->attr[Attrnum].blnk ||
+		Inst->attr[Attrnum].r > AnaCapTooBig)
 		Result = false;
 	    break;
     }
@@ -262,7 +262,7 @@ Attr_Capfloat(Analog_32_action *act)
 {
     long Attrnum;
 
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
     else
@@ -293,9 +293,9 @@ Newgate_Capfloat(Analog_32_action *act)
     A_Gate->InstVar = (void *)CapfloatVar;
     AnaCapInit(act->inst);
     inst = act->inst;
-    inst->attr[N_Cap - 1].r = ICptr->ICCap;
-    inst->attr[N_Cap - 1].blnk = false;
-    inst->attr[N_Cap - 1].changed = true;
+    inst->attr[N_Cap].r = ICptr->ICCap;
+    inst->attr[N_Cap].blnk = false;
+    inst->attr[N_Cap].changed = true;
 }
 
 /*
@@ -351,7 +351,7 @@ Readgate_Capfloat(Analog_32_action *act)
     CapfloatConst *CapfloatVar;
     Anainstlist *A_Gate;
 
-    AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
+    AnaCapattrread(act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
     CapfloatVar = (CapfloatConst *)A_Gate->InstVar;
     /*Set any internals variables to */
@@ -492,7 +492,7 @@ Log_capfloat_initlib_32(Analog_32_action *act)
 	    break;
 
 	case Analog_act_writegate:
-	    AnaCapattrwrite((long)Cstart, act->inst);
+	    AnaCapattrwrite(act->inst);
 	    break;
 
 	case Analog_act_Iin:

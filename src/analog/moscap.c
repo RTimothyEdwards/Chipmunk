@@ -34,14 +34,14 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "moscap.h"
 
 
-#define N_Model 1
-#define N_LinCap 2
-#define N_NonCap 3
-#define N_Vtn 4
-#define N_Vtp 5
-#define N_Ktqn 6
+#define N_Model 0
+#define N_LinCap 1
+#define N_NonCap 2
+#define N_Vtn 3
+#define N_Vtp 4
+#define N_Ktqn 5
 
-#define Cstart 7
+#define Cstart 6
 
 #define Linear 0
 #define NonLinear 1
@@ -97,21 +97,21 @@ Ex_Moscap(Analog_32_action *act)
     /*attributes may be referred to directly by attr^[]. syntax*/
 
     /*Use with statement to get to internal variables*/
-    if (inst->attr[N_Model - 1].nv == Linear)
+    if (inst->attr[N_Model].nv == Linear)
     {
 	if (AnaChangedDt)
-	    MoscapVar->Tau = inst->attr[N_LinCap - 1].r / AnaDt;
+	    MoscapVar->Tau = inst->attr[N_LinCap].r / AnaDt;
 	MinI1 = MoscapVar->Tau * (VMem1 - VPin1);
 	dI1dV1 = MoscapVar->Tau;
     }
     else
     {
-	ExpoBot = AnaExpo(MoscapVar->Kn2 * (inst->attr[N_Vtn - 1].r - VPin1));
+	ExpoBot = AnaExpo(MoscapVar->Kn2 * (inst->attr[N_Vtn].r - VPin1));
 	BlendBot = 1 / (1 + ExpoBot);
 	dBlendBotdVpin1 = MoscapVar->Kn2 * BlendBot * BlendBot * ExpoBot;
 
 	ExpoTop = AnaExpo(MoscapVar->Kn2 *
-			  (VPin1 - AnaVdd + inst->attr[N_Vtp - 1].r));
+			  (VPin1 - AnaVdd + inst->attr[N_Vtp].r));
 	BlendTop = 1 / (1 + ExpoTop);
 	dBlendTopdVpin1 = -MoscapVar->Kn2 * BlendTop * BlendTop * ExpoTop;
 
@@ -157,19 +157,19 @@ Iin_Moscap(Analog_32_action *act)
     /*use this memory value*/
     switch (act->pin)
     {
-	case 1: /*Allows attr^[]. access*/
+	case 0: /*Allows attr^[]. access*/
 	    gate = act->inst;
-	    if (gate->attr[N_Model - 1].nv == Linear)
+	    if (gate->attr[N_Model].nv == Linear)
 		act->Iin = MoscapVar->Tau * (VPin1 - VMem1) + act->Iin;
 	    else
 		act->Iin =
 			MoscapVar->HalfCap * (VPin1 - VMem1) *
-				(1 / (1 + AnaExpo(MoscapVar->Kn2 *
-						  (gate->attr[N_Vtn - 1].r -
-						   VPin1))) +
+				(1 / (1 +
+				      AnaExpo(MoscapVar->Kn2 *
+					      (gate->attr[N_Vtn].r - VPin1))) +
 				 1 / (1 + AnaExpo(MoscapVar->Kn2 *
 						  (VPin1 - AnaVdd +
-						   gate->attr[N_Vtp - 1].r)))) /
+						   gate->attr[N_Vtp].r)))) /
 				AnaDtlast +
 			act->Iin;
 	    AnaCapIin(act);
@@ -301,47 +301,44 @@ Moscapcheck(log_grec *Inst, long Attrnum)
     switch (Attrnum)
     {
 	case N_Model:
-	    if (Inst->attr[Attrnum - 1]
-			.blnk) /*Or (Attr^[attrnum].nv=Nonlinear)*/
+	    if (Inst->attr[Attrnum].blnk) /*Or (Attr^[attrnum].nv=Nonlinear)*/
 		Result = false;
 	    break;
 
 	case N_LinCap:
-	    if (Inst->attr[Attrnum - 1].r <= 0 ||
-		Inst->attr[Attrnum - 1].r > AnaCapTooBig ||
-		Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r <= 0 ||
+		Inst->attr[Attrnum].r > AnaCapTooBig ||
+		Inst->attr[Attrnum].blnk)
 		Result = false;
 	    break;
 
 	case N_NonCap:
-	    if (Inst->attr[Attrnum - 1].r <= 0 ||
-		Inst->attr[Attrnum - 1].r > AnaCapTooBig ||
-		Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r <= 0 ||
+		Inst->attr[Attrnum].r > AnaCapTooBig ||
+		Inst->attr[Attrnum].blnk)
 		Result = false;
 	    else
-		MoscapVar->HalfCap = Inst->attr[N_NonCap - 1].r / 2;
+		MoscapVar->HalfCap = Inst->attr[N_NonCap].r / 2;
 	    break;
 
 	case N_Vtn:
-	    if (Inst->attr[Attrnum - 1].r < 0 ||
-		Inst->attr[Attrnum - 1].r > AnaVdd ||
-		Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r < 0 || Inst->attr[Attrnum].r > AnaVdd ||
+		Inst->attr[Attrnum].blnk)
 		Result = false;
 	    break;
 
 	case N_Vtp:
-	    if (Inst->attr[Attrnum - 1].r < 0 ||
-		Inst->attr[Attrnum - 1].r > AnaVdd ||
-		Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r < 0 || Inst->attr[Attrnum].r > AnaVdd ||
+		Inst->attr[Attrnum].blnk)
 		Result = false;
 	    break;
 
 	case N_Ktqn:
-	    if (Inst->attr[Attrnum - 1].r < 0 ||
-		Inst->attr[Attrnum - 1].r > 1 || Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r < 0 || Inst->attr[Attrnum].r > 1 ||
+		Inst->attr[Attrnum].blnk)
 		Result = false;
 	    else
-		MoscapVar->Kn2 = 1 / Inst->attr[N_Ktqn - 1].r;
+		MoscapVar->Kn2 = 1 / Inst->attr[N_Ktqn].r;
 	    break;
     }
     return Result;
@@ -363,7 +360,7 @@ Attr_Moscap(Analog_32_action *act)
 {
     long Attrnum;
 
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 2)
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
     else
@@ -395,24 +392,24 @@ Newgate_Moscap(Analog_32_action *act)
     A_Gate->InstVar = (void *)MoscapVar;
     AnaCapInit(act->inst); /*Initialize attributes of Cstart*/
     inst = act->inst;
-    inst->attr[N_Model - 1].nv = ICptr->InitModel;
-    inst->attr[N_Model - 1].blnk = false;
-    inst->attr[N_Model - 1].changed = true;
-    inst->attr[N_LinCap - 1].r = ICptr->InitLinCap;
-    inst->attr[N_LinCap - 1].blnk = false;
-    inst->attr[N_LinCap - 1].changed = true;
-    inst->attr[N_NonCap - 1].r = ICptr->InitNonCap;
-    inst->attr[N_NonCap - 1].blnk = false;
-    inst->attr[N_NonCap - 1].changed = true;
-    inst->attr[N_Vtn - 1].r = ICptr->InitVtn;
-    inst->attr[N_Vtn - 1].blnk = false;
-    inst->attr[N_Vtn - 1].changed = true;
-    inst->attr[N_Vtp - 1].r = ICptr->InitVtp;
-    inst->attr[N_Vtp - 1].blnk = false;
-    inst->attr[N_Vtp - 1].changed = true;
-    inst->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
-    inst->attr[N_Ktqn - 1].blnk = false;
-    inst->attr[N_Ktqn - 1].changed = true;
+    inst->attr[N_Model].nv = ICptr->InitModel;
+    inst->attr[N_Model].blnk = false;
+    inst->attr[N_Model].changed = true;
+    inst->attr[N_LinCap].r = ICptr->InitLinCap;
+    inst->attr[N_LinCap].blnk = false;
+    inst->attr[N_LinCap].changed = true;
+    inst->attr[N_NonCap].r = ICptr->InitNonCap;
+    inst->attr[N_NonCap].blnk = false;
+    inst->attr[N_NonCap].changed = true;
+    inst->attr[N_Vtn].r = ICptr->InitVtn;
+    inst->attr[N_Vtn].blnk = false;
+    inst->attr[N_Vtn].changed = true;
+    inst->attr[N_Vtp].r = ICptr->InitVtp;
+    inst->attr[N_Vtp].blnk = false;
+    inst->attr[N_Vtp].changed = true;
+    inst->attr[N_Ktqn].r = ICptr->InitKtqn;
+    inst->attr[N_Ktqn].blnk = false;
+    inst->attr[N_Ktqn].changed = true;
 }
 
 /*
@@ -469,7 +466,7 @@ Readgate_Moscap(Analog_32_action *act)
     ICMoscap *ICptr;
     log_grec *gate;
 
-    AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
+    AnaCapattrread(act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
     MoscapVar = (MoscapConst *)A_Gate->InstVar;
     if (!AnaOldmodel)
@@ -477,28 +474,28 @@ Readgate_Moscap(Analog_32_action *act)
 	Cellptr = (AnaCell_rec *)act->inst->kind->info;
 	ICptr = (ICMoscap *)Cellptr->Ainfo;
 	gate = act->inst;
-	gate->attr[N_Model - 1].nv = ICptr->InitModel;
-	gate->attr[N_Model - 1].blnk = false;
-	gate->attr[N_Model - 1].changed = true;
-	gate->attr[N_LinCap - 1].r = ICptr->InitLinCap;
-	gate->attr[N_LinCap - 1].blnk = false;
-	gate->attr[N_LinCap - 1].changed = true;
-	gate->attr[N_NonCap - 1].r = ICptr->InitNonCap;
-	gate->attr[N_NonCap - 1].blnk = false;
-	gate->attr[N_NonCap - 1].changed = true;
-	gate->attr[N_Vtn - 1].r = ICptr->InitVtn;
-	gate->attr[N_Vtn - 1].blnk = false;
-	gate->attr[N_Vtn - 1].changed = true;
-	gate->attr[N_Vtp - 1].r = ICptr->InitVtp;
-	gate->attr[N_Vtp - 1].blnk = false;
-	gate->attr[N_Vtp - 1].changed = true;
-	gate->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
-	gate->attr[N_Ktqn - 1].blnk = false;
-	gate->attr[N_Ktqn - 1].changed = true;
+	gate->attr[N_Model].nv = ICptr->InitModel;
+	gate->attr[N_Model].blnk = false;
+	gate->attr[N_Model].changed = true;
+	gate->attr[N_LinCap].r = ICptr->InitLinCap;
+	gate->attr[N_LinCap].blnk = false;
+	gate->attr[N_LinCap].changed = true;
+	gate->attr[N_NonCap].r = ICptr->InitNonCap;
+	gate->attr[N_NonCap].blnk = false;
+	gate->attr[N_NonCap].changed = true;
+	gate->attr[N_Vtn].r = ICptr->InitVtn;
+	gate->attr[N_Vtn].blnk = false;
+	gate->attr[N_Vtn].changed = true;
+	gate->attr[N_Vtp].r = ICptr->InitVtp;
+	gate->attr[N_Vtp].blnk = false;
+	gate->attr[N_Vtp].changed = true;
+	gate->attr[N_Ktqn].r = ICptr->InitKtqn;
+	gate->attr[N_Ktqn].blnk = false;
+	gate->attr[N_Ktqn].changed = true;
     }
     gate = act->inst;
-    MoscapVar->HalfCap = gate->attr[N_NonCap - 1].r / 2;
-    MoscapVar->Kn2 = 1 / gate->attr[N_Ktqn - 1].r;
+    MoscapVar->HalfCap = gate->attr[N_NonCap].r / 2;
+    MoscapVar->Kn2 = 1 / gate->attr[N_Ktqn].r;
 }
 
 
@@ -525,7 +522,7 @@ Probe_MosCap(Analog_32_action *act)
     Pin1 = A_Gate->Pininfo[0].Vmem;
     Node1Ptr = (AnaExt_rec *)inst->pin[0]->info;
     Node1 = Node1Ptr->ltimestep;
-    switch (inst->attr[N_Model - 1].nv)
+    switch (inst->attr[N_Model].nv)
     {
 	case NonLinear:
 	    sprintf(msg, "MOS %s", Gatename);
@@ -545,13 +542,12 @@ Probe_MosCap(Analog_32_action *act)
     }
     sprintf(msg3, "dV = %s", AnaProbeVoltStr(text, Pin1));
     AnaScoreboard(msg3, (long)AnaMessGate2);
-    if (inst->attr[N_Model - 1].nv != NonLinear)
+    if (inst->attr[N_Model].nv != NonLinear)
     {
 	AnaScoreboard("$", (long)AnaMessGate3);
 	return;
     }
-    if (Pin1 < inst->attr[N_Vtn - 1].r ||
-	Pin1 > AnaVdd - inst->attr[N_Vtp - 1].r)
+    if (Pin1 < inst->attr[N_Vtn].r || Pin1 > AnaVdd - inst->attr[N_Vtp].r)
 	AnaScoreboard("Half Capacitance", (long)AnaMessGate3);
     else
 	AnaScoreboard("Full Capacitance", (long)AnaMessGate3);
@@ -626,7 +622,7 @@ Log_moscap_initlib_32(Analog_32_action *act)
 	    break;
 
 	case Analog_act_writegate:
-	    AnaCapattrwrite((long)Cstart, act->inst);
+	    AnaCapattrwrite(act->inst);
 	    break;
 
 	case Analog_act_Iin:

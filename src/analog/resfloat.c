@@ -30,8 +30,8 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "resfloat.h"
 
 
-#define N_Res 1
-#define Cstart 2
+#define N_Res 0
+#define Cstart 1
 
 #define Gatename "Resistor"
 
@@ -134,13 +134,13 @@ Iin_Resfloat(Analog_32_action *act)
     VMem2 = A_Gate->Pininfo[1].Vmem;
     switch (act->pin)
     {
-	case 1:
+	case 0:
 	    gate = act->inst;
 	    act->Iin = ResfloatVar->Conductance * (VPin1 - VPin2) + act->Iin;
 	    AnaCapIin(act);
 	    break;
 
-	case 2:
+	case 1:
 	    gate = act->inst;
 	    act->Iin = ResfloatVar->Conductance * (VPin2 - VPin1) + act->Iin;
 	    AnaCapIin(act);
@@ -233,12 +233,11 @@ Resfloatcheck(log_grec *Inst, long Attrnum)
     switch (Attrnum)
     {
 	case N_Res:
-	    if (Inst->attr[Attrnum - 1].r <= 0 ||
-		Inst->attr[Attrnum - 1].blnk ||
-		Inst->attr[Attrnum - 1].r > AnaResTooBig)
+	    if (Inst->attr[Attrnum].r <= 0 || Inst->attr[Attrnum].blnk ||
+		Inst->attr[Attrnum].r > AnaResTooBig)
 		Result = false;
 	    else
-		ResfloatVar->Conductance = 1 / Inst->attr[N_Res - 1].r;
+		ResfloatVar->Conductance = 1 / Inst->attr[N_Res].r;
 	    break;
     }
     return Result;
@@ -256,7 +255,7 @@ Attr_Resfloat(Analog_32_action *act)
 {
     long Attrnum;
 
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
     else
@@ -287,9 +286,9 @@ Newgate_Resfloat(Analog_32_action *act)
     A_Gate->InstVar = (void *)ResfloatVar;
     AnaCapInit(act->inst);
     inst = act->inst;
-    inst->attr[N_Res - 1].r = ICptr->ICRes;
-    inst->attr[N_Res - 1].blnk = false;
-    inst->attr[N_Res - 1].changed = true;
+    inst->attr[N_Res].r = ICptr->ICRes;
+    inst->attr[N_Res].blnk = false;
+    inst->attr[N_Res].changed = true;
 }
 
 /*
@@ -346,11 +345,11 @@ Readgate_Resfloat(Analog_32_action *act)
     Anainstlist *A_Gate;
     log_grec *inst;
 
-    AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
+    AnaCapattrread(act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
     ResfloatVar = (ResfloatConst *)A_Gate->InstVar;
     inst = act->inst;
-    ResfloatVar->Conductance = 1 / inst->attr[N_Res - 1].r;
+    ResfloatVar->Conductance = 1 / inst->attr[N_Res].r;
 }
 
 
@@ -489,7 +488,7 @@ Log_resfloat_initlib_32(Analog_32_action *act)
 	    break;
 
 	case Analog_act_writegate:
-	    AnaCapattrwrite((long)Cstart, act->inst);
+	    AnaCapattrwrite(act->inst);
 	    break;
 
 	case Analog_act_Iin:

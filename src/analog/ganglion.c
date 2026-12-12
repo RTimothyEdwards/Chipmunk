@@ -34,23 +34,23 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "ganglion.h"
 
 
-#define N_CapVinGnd 1
-#define N_CapVinVout 2
-#define N_Threshold 3
-#define N_OutRes 4
-#define N_CapVleak 5
-#define N_Steepness 6
-#define N_Leakage 7
-#define N_Vt 8
-#define N_Ktqn 9
-#define N_Early 10
-#define Cstart 11
+#define N_CapVinGnd 0
+#define N_CapVinVout 1
+#define N_Threshold 2
+#define N_OutRes 3
+#define N_CapVleak 4
+#define N_Steepness 5
+#define N_Leakage 6
+#define N_Vt 7
+#define N_Ktqn 8
+#define N_Early 9
+#define Cstart 10
 
 /*Actual pin coordinates*/
 
-#define G_Vin 1
-#define G_Vout 2
-#define G_Vleak 3
+#define G_Vin 0
+#define G_Vout 1
+#define G_Vleak 2
 
 #define MaxExpo 709
 
@@ -234,12 +234,12 @@ INITLIB_GANGLION(Analog_32_action *act)
     NewCell->phase = Anacomplex;
     NewCell->plist_cell =
 	    (Anapinrec *)Malloc(sizeof(Anapinrec) * act->kind->numpins);
-    NewCell->plist_cell[G_Vin - 1].standalone = false;
-    NewCell->plist_cell[G_Vin - 1].active = true;
-    NewCell->plist_cell[G_Vout - 1].standalone = false;
-    NewCell->plist_cell[G_Vout - 1].active = true;
-    NewCell->plist_cell[G_Vleak - 1].standalone = false;
-    NewCell->plist_cell[G_Vleak - 1].active = true;
+    NewCell->plist_cell[G_Vin].standalone = false;
+    NewCell->plist_cell[G_Vin].active = true;
+    NewCell->plist_cell[G_Vout].standalone = false;
+    NewCell->plist_cell[G_Vout].active = true;
+    NewCell->plist_cell[G_Vleak].standalone = false;
+    NewCell->plist_cell[G_Vleak].active = true;
     NewIC = (ICGanglion *)Malloc(sizeof(ICGanglion));
     NewIC->InitCapVinGnd = 4e-12;
     NewIC->InitCapVinVout = 1e-12;
@@ -294,57 +294,55 @@ Ganglioncheck(log_grec *Inst, long Attrnum)
     switch (Attrnum)
     {
 	case N_Threshold:
-	    if (Inst->attr[Attrnum - 1].r >= AnaVdd ||
-		Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r >= AnaVdd || Inst->attr[Attrnum].r <= 0 ||
+		Inst->attr[Attrnum].blnk)
 		Result = false;
 	    break;
 
 	case N_OutRes:
-	    if (Inst->attr[Attrnum - 1].r <= 0 ||
-		Inst->attr[Attrnum - 1].r >= AnaResTooBig ||
-		Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r <= 0 ||
+		Inst->attr[Attrnum].r >= AnaResTooBig ||
+		Inst->attr[Attrnum].blnk)
 		Result = false;
 	    else
-		GanglionVar->Conductance = 1 / Inst->attr[Attrnum - 1].r;
+		GanglionVar->Conductance = 1 / Inst->attr[Attrnum].r;
 	    break;
 
 	case N_Steepness:
-	    if (Inst->attr[Attrnum - 1].r <= 0 || Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum].r <= 0 || Inst->attr[Attrnum].blnk)
 		Result = false;
 	    break;
 
 	case N_Vt:
-	    if (Inst->attr[N_Vt - 1].r < -AnaVdd ||
-		Inst->attr[N_Vt - 1].r > AnaVdd || Inst->attr[N_Vt - 1].blnk ||
-		Inst->attr[N_Vt - 1].r == 0)
+	    if (Inst->attr[N_Vt].r < -AnaVdd || Inst->attr[N_Vt].r > AnaVdd ||
+		Inst->attr[N_Vt].blnk || Inst->attr[N_Vt].r == 0)
 		Result = false;
 	    else
 	    {
 		GanglionVar->Kn4 =
 			GanglionVar->Kn1 *
-			AnaExpo(GanglionVar->Kn2 * Inst->attr[N_Vt - 1].r) /
-			(Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
+			AnaExpo(GanglionVar->Kn2 * Inst->attr[N_Vt].r) /
+			(Inst->attr[N_Vt].r * Inst->attr[N_Vt].r);
 		GanglionVar->Kp4 = GanglionVar->Kn4 / 3;
 		GanglionVar->TwoKn4 = 2 * GanglionVar->Kn4;
 		GanglionVar->TwoKp4 = 2 * GanglionVar->Kp4;
 		GanglionVar->Kn5 =
-			AnaExpo(-GanglionVar->Kn2 * Inst->attr[N_Vt - 1].r);
+			AnaExpo(-GanglionVar->Kn2 * Inst->attr[N_Vt].r);
 	    }
 	    break;
 
 	case N_Leakage:
-	    if (Inst->attr[N_Leakage - 1].r < 0 ||
-		Inst->attr[N_Leakage - 1].r > 1 ||
-		Inst->attr[N_Leakage - 1].blnk)
+	    if (Inst->attr[N_Leakage].r < 0 || Inst->attr[N_Leakage].r > 1 ||
+		Inst->attr[N_Leakage].blnk)
 		Result = false;
 	    else
 	    {
-		GanglionVar->Kn1 = Inst->attr[N_Leakage - 1].r;
+		GanglionVar->Kn1 = Inst->attr[N_Leakage].r;
 		GanglionVar->Kp1 = GanglionVar->Kn1 / 3;
 		GanglionVar->Kn4 =
 			GanglionVar->Kn1 *
-			AnaExpo(GanglionVar->Kn2 * Inst->attr[N_Vt - 1].r) /
-			(Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
+			AnaExpo(GanglionVar->Kn2 * Inst->attr[N_Vt].r) /
+			(Inst->attr[N_Vt].r * Inst->attr[N_Vt].r);
 		GanglionVar->Kp4 = GanglionVar->Kn4 / 3;
 		GanglionVar->TwoKn4 = 2 * GanglionVar->Kn4;
 		GanglionVar->TwoKp4 = 2 * GanglionVar->Kp4;
@@ -352,35 +350,35 @@ Ganglioncheck(log_grec *Inst, long Attrnum)
 	    break;
 
 	case N_Ktqn:
-	    if (Inst->attr[N_Ktqn - 1].r < 0 || Inst->attr[N_Ktqn - 1].r > 1 ||
-		Inst->attr[N_Ktqn - 1].blnk)
+	    if (Inst->attr[N_Ktqn].r < 0 || Inst->attr[N_Ktqn].r > 1 ||
+		Inst->attr[N_Ktqn].blnk)
 		Result = false;
 	    else
 	    {
-		GanglionVar->V0 = Inst->attr[N_Ktqn - 1].r;
+		GanglionVar->V0 = Inst->attr[N_Ktqn].r;
 		GanglionVar->Kn2 = 1 / GanglionVar->V0;
 		GanglionVar->Kn4 =
 			GanglionVar->Kn1 *
-			AnaExpo(GanglionVar->Kn2 * Inst->attr[N_Vt - 1].r) /
-			(Inst->attr[N_Vt - 1].r * Inst->attr[N_Vt - 1].r);
+			AnaExpo(GanglionVar->Kn2 * Inst->attr[N_Vt].r) /
+			(Inst->attr[N_Vt].r * Inst->attr[N_Vt].r);
 		GanglionVar->Kp4 = GanglionVar->Kn4 / 3;
 		GanglionVar->TwoKn4 = 2 * GanglionVar->Kn4;
 		GanglionVar->TwoKp4 = 2 * GanglionVar->Kp4;
 		GanglionVar->Kn5 =
-			AnaExpo(-GanglionVar->Kn2 * Inst->attr[N_Vt - 1].r);
+			AnaExpo(-GanglionVar->Kn2 * Inst->attr[N_Vt].r);
 	    }
 	    break;
 
 	case N_Early:
-	    if (Inst->attr[N_Early - 1].r <= 0 ||
-		Inst->attr[N_Early - 1].r > AnaVTooBig)
+	    if (Inst->attr[N_Early].r <= 0 ||
+		Inst->attr[N_Early].r > AnaVTooBig)
 		Result = false;
 	    else
 	    {
-		if (Inst->attr[N_Early - 1].blnk)
+		if (Inst->attr[N_Early].blnk)
 		    GanglionVar->InvVcross = 0.0;
 		else
-		    GanglionVar->InvVcross = 1 / Inst->attr[N_Early - 1].r;
+		    GanglionVar->InvVcross = 1 / Inst->attr[N_Early].r;
 	    }
 	    break;
     }
@@ -401,7 +399,7 @@ Attr_Ganglion(Analog_32_action *act)
 {
     long Attrnum;
 
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 8)
     {
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
@@ -458,40 +456,40 @@ Newgate_Ganglion(Analog_32_action *act)
     A_Gate = (Anainstlist *)act->inst->info;
     A_Gate->InstVar = (void *)GanglionVar;
     AnaCapInit(act->inst); /*Initialize attributes of Cstart*/
-    A_Gate->Pininfo[G_Vin - 1].Cap = ICptr->InitCbVin;
-    A_Gate->Pininfo[G_Vout - 1].Cap = ICptr->InitCbVout;
-    A_Gate->Pininfo[G_Vleak - 1].Cap = ICptr->InitCbVleak;
+    A_Gate->Pininfo[G_Vin].Cap = ICptr->InitCbVin;
+    A_Gate->Pininfo[G_Vout].Cap = ICptr->InitCbVout;
+    A_Gate->Pininfo[G_Vleak].Cap = ICptr->InitCbVleak;
     inst = act->inst;
-    inst->attr[N_CapVinGnd - 1].r = ICptr->InitCapVinGnd;
-    inst->attr[N_CapVinGnd - 1].blnk = false;
-    inst->attr[N_CapVinGnd - 1].changed = true;
-    inst->attr[N_CapVinVout - 1].r = ICptr->InitCapVinVout;
-    inst->attr[N_CapVinVout - 1].blnk = false;
-    inst->attr[N_CapVinVout - 1].changed = true;
-    inst->attr[N_Threshold - 1].r = ICptr->InitThreshold;
-    inst->attr[N_Threshold - 1].blnk = false;
-    inst->attr[N_Threshold - 1].changed = true;
-    inst->attr[N_OutRes - 1].r = ICptr->InitOutRes;
-    inst->attr[N_OutRes - 1].blnk = false;
-    inst->attr[N_OutRes - 1].changed = true;
-    inst->attr[N_CapVleak - 1].r = ICptr->InitCapVleak;
-    inst->attr[N_CapVleak - 1].blnk = false;
-    inst->attr[N_CapVleak - 1].changed = true;
-    inst->attr[N_Steepness - 1].r = ICptr->InitSteepness;
-    inst->attr[N_Steepness - 1].blnk = false;
-    inst->attr[N_Steepness - 1].changed = true;
-    inst->attr[N_Leakage - 1].r = ICptr->InitLeakage;
-    inst->attr[N_Leakage - 1].blnk = false;
-    inst->attr[N_Leakage - 1].changed = true;
-    inst->attr[N_Vt - 1].r = ICptr->InitVt;
-    inst->attr[N_Vt - 1].blnk = false;
-    inst->attr[N_Vt - 1].changed = true;
-    inst->attr[N_Early - 1].r = ICptr->InitEarly;
-    inst->attr[N_Early - 1].blnk = false;
-    inst->attr[N_Early - 1].changed = true;
-    inst->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
-    inst->attr[N_Ktqn - 1].blnk = false;
-    inst->attr[N_Ktqn - 1].changed = true;
+    inst->attr[N_CapVinGnd].r = ICptr->InitCapVinGnd;
+    inst->attr[N_CapVinGnd].blnk = false;
+    inst->attr[N_CapVinGnd].changed = true;
+    inst->attr[N_CapVinVout].r = ICptr->InitCapVinVout;
+    inst->attr[N_CapVinVout].blnk = false;
+    inst->attr[N_CapVinVout].changed = true;
+    inst->attr[N_Threshold].r = ICptr->InitThreshold;
+    inst->attr[N_Threshold].blnk = false;
+    inst->attr[N_Threshold].changed = true;
+    inst->attr[N_OutRes].r = ICptr->InitOutRes;
+    inst->attr[N_OutRes].blnk = false;
+    inst->attr[N_OutRes].changed = true;
+    inst->attr[N_CapVleak].r = ICptr->InitCapVleak;
+    inst->attr[N_CapVleak].blnk = false;
+    inst->attr[N_CapVleak].changed = true;
+    inst->attr[N_Steepness].r = ICptr->InitSteepness;
+    inst->attr[N_Steepness].blnk = false;
+    inst->attr[N_Steepness].changed = true;
+    inst->attr[N_Leakage].r = ICptr->InitLeakage;
+    inst->attr[N_Leakage].blnk = false;
+    inst->attr[N_Leakage].changed = true;
+    inst->attr[N_Vt].r = ICptr->InitVt;
+    inst->attr[N_Vt].blnk = false;
+    inst->attr[N_Vt].changed = true;
+    inst->attr[N_Early].r = ICptr->InitEarly;
+    inst->attr[N_Early].blnk = false;
+    inst->attr[N_Early].changed = true;
+    inst->attr[N_Ktqn].r = ICptr->InitKtqn;
+    inst->attr[N_Ktqn].blnk = false;
+    inst->attr[N_Ktqn].changed = true;
 }
 
 /*
@@ -550,68 +548,68 @@ Readgate_Ganglion(Analog_32_action *act)
     ICGanglion *ICptr;
     log_grec *gate;
 
-    AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
+    AnaCapattrread(act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
     GanglionVar = (GanglionConst *)A_Gate->InstVar;
     if (!AnaOldmodel)
     {
 	Cellptr = (AnaCell_rec *)act->inst->kind->info;
 	ICptr = (ICGanglion *)Cellptr->Ainfo;
-	A_Gate->Pininfo[G_Vin - 1].Cap = ICptr->InitCbVin;
-	A_Gate->Pininfo[G_Vout - 1].Cap = ICptr->InitCbVout;
-	A_Gate->Pininfo[G_Vleak - 1].Cap = ICptr->InitCbVleak;
+	A_Gate->Pininfo[G_Vin].Cap = ICptr->InitCbVin;
+	A_Gate->Pininfo[G_Vout].Cap = ICptr->InitCbVout;
+	A_Gate->Pininfo[G_Vleak].Cap = ICptr->InitCbVleak;
 	gate = act->inst;
-	gate->attr[N_CapVinGnd - 1].r = ICptr->InitCapVinGnd;
-	gate->attr[N_CapVinGnd - 1].blnk = false;
-	gate->attr[N_CapVinGnd - 1].changed = true;
-	gate->attr[N_CapVinVout - 1].r = ICptr->InitCapVinVout;
-	gate->attr[N_CapVinVout - 1].blnk = false;
-	gate->attr[N_CapVinVout - 1].changed = true;
-	gate->attr[N_Threshold - 1].r = ICptr->InitThreshold;
-	gate->attr[N_Threshold - 1].blnk = false;
-	gate->attr[N_Threshold - 1].changed = true;
-	gate->attr[N_OutRes - 1].r = ICptr->InitOutRes;
-	gate->attr[N_OutRes - 1].blnk = false;
-	gate->attr[N_OutRes - 1].changed = true;
-	gate->attr[N_CapVleak - 1].r = ICptr->InitCapVleak;
-	gate->attr[N_CapVleak - 1].blnk = false;
-	gate->attr[N_CapVleak - 1].changed = true;
-	gate->attr[N_Steepness - 1].r = ICptr->InitSteepness;
-	gate->attr[N_Steepness - 1].blnk = false;
-	gate->attr[N_Steepness - 1].changed = true;
-	gate->attr[N_Leakage - 1].r = ICptr->InitLeakage;
-	gate->attr[N_Leakage - 1].blnk = false;
-	gate->attr[N_Leakage - 1].changed = true;
-	gate->attr[N_Vt - 1].r = ICptr->InitVt;
-	gate->attr[N_Vt - 1].blnk = false;
-	gate->attr[N_Vt - 1].changed = true;
-	gate->attr[N_Early - 1].r = ICptr->InitEarly;
-	gate->attr[N_Early - 1].blnk = false;
-	gate->attr[N_Early - 1].changed = true;
-	gate->attr[N_Ktqn - 1].r = ICptr->InitKtqn;
-	gate->attr[N_Ktqn - 1].blnk = false;
-	gate->attr[N_Ktqn - 1].changed = true;
+	gate->attr[N_CapVinGnd].r = ICptr->InitCapVinGnd;
+	gate->attr[N_CapVinGnd].blnk = false;
+	gate->attr[N_CapVinGnd].changed = true;
+	gate->attr[N_CapVinVout].r = ICptr->InitCapVinVout;
+	gate->attr[N_CapVinVout].blnk = false;
+	gate->attr[N_CapVinVout].changed = true;
+	gate->attr[N_Threshold].r = ICptr->InitThreshold;
+	gate->attr[N_Threshold].blnk = false;
+	gate->attr[N_Threshold].changed = true;
+	gate->attr[N_OutRes].r = ICptr->InitOutRes;
+	gate->attr[N_OutRes].blnk = false;
+	gate->attr[N_OutRes].changed = true;
+	gate->attr[N_CapVleak].r = ICptr->InitCapVleak;
+	gate->attr[N_CapVleak].blnk = false;
+	gate->attr[N_CapVleak].changed = true;
+	gate->attr[N_Steepness].r = ICptr->InitSteepness;
+	gate->attr[N_Steepness].blnk = false;
+	gate->attr[N_Steepness].changed = true;
+	gate->attr[N_Leakage].r = ICptr->InitLeakage;
+	gate->attr[N_Leakage].blnk = false;
+	gate->attr[N_Leakage].changed = true;
+	gate->attr[N_Vt].r = ICptr->InitVt;
+	gate->attr[N_Vt].blnk = false;
+	gate->attr[N_Vt].changed = true;
+	gate->attr[N_Early].r = ICptr->InitEarly;
+	gate->attr[N_Early].blnk = false;
+	gate->attr[N_Early].changed = true;
+	gate->attr[N_Ktqn].r = ICptr->InitKtqn;
+	gate->attr[N_Ktqn].blnk = false;
+	gate->attr[N_Ktqn].changed = true;
     }
     gate = act->inst;
-    GanglionVar->V0 = gate->attr[N_Ktqn - 1].r; /*kt/qn*/
-    GanglionVar->Kn1 = gate->attr[N_Leakage - 1].r;
+    GanglionVar->V0 = gate->attr[N_Ktqn].r; /*kt/qn*/
+    GanglionVar->Kn1 = gate->attr[N_Leakage].r;
     /*n diode leakage current*(W/L)*/
     GanglionVar->Kp1 = GanglionVar->Kn1 / 3; /*p diode leakage current*(W/L)*/
     GanglionVar->Kn2 = 1 / GanglionVar->V0;  /*qn/kt*/
     GanglionVar->Kn4 = GanglionVar->Kn1 *
-		       AnaExpo(GanglionVar->Kn2 * gate->attr[N_Vt - 1].r) /
-		       (gate->attr[N_Vt - 1].r * gate->attr[N_Vt - 1].r);
+		       AnaExpo(GanglionVar->Kn2 * gate->attr[N_Vt].r) /
+		       (gate->attr[N_Vt].r * gate->attr[N_Vt].r);
     /*Kn1*Expo(Kn2*Vtn)/(Vtn*Vtn)*/
     GanglionVar->Kp4 = GanglionVar->Kn4 / 3;    /*p equivalent*/
     GanglionVar->TwoKn4 = 2 * GanglionVar->Kn4; /*2*Kn4*/
     GanglionVar->TwoKp4 = 2 * GanglionVar->Kp4; /*2*Kp4*/
-    GanglionVar->Kn5 = AnaExpo(-GanglionVar->Kn2 * gate->attr[N_Vt - 1].r);
+    GanglionVar->Kn5 = AnaExpo(-GanglionVar->Kn2 * gate->attr[N_Vt].r);
     /*Expo(-Kn2*Vtn)*/
-    if (gate->attr[N_Early - 1].blnk)
+    if (gate->attr[N_Early].blnk)
 	GanglionVar->InvVcross = 0.0;
     else
-	GanglionVar->InvVcross = 1 / gate->attr[N_Early - 1].r;
-    GanglionVar->Conductance = 1 / gate->attr[N_OutRes - 1].r;
+	GanglionVar->InvVcross = 1 / gate->attr[N_Early].r;
+    GanglionVar->Conductance = 1 / gate->attr[N_OutRes].r;
 }
 
 
@@ -659,13 +657,13 @@ PreUpdate_Ganglion(Analog_32_action *act)
     A_Gate = (Anainstlist *)act->inst->info;
     GanglionVar = (GanglionConst *)A_Gate->InstVar;
     inst = act->inst;
-    PinInPtr = (AnaExt_rec *)inst->pin[G_Vin - 1]->info;
+    PinInPtr = (AnaExt_rec *)inst->pin[G_Vin]->info;
     VPinIn = PinInPtr->last;
-    PinOutPtr = (AnaExt_rec *)inst->pin[G_Vout - 1]->info;
+    PinOutPtr = (AnaExt_rec *)inst->pin[G_Vout]->info;
     VPinOut = PinOutPtr->last;
-    PinLeakPtr = (AnaExt_rec *)inst->pin[G_Vleak - 1]->info;
+    PinLeakPtr = (AnaExt_rec *)inst->pin[G_Vleak]->info;
     VPinLeak = PinLeakPtr->last;
-    GanglionVar->NewLimit = (VPinLeak >= inst->attr[N_Vt - 1].r);
+    GanglionVar->NewLimit = (VPinLeak >= inst->attr[N_Vt].r);
 }
 
 
@@ -785,28 +783,27 @@ Ex_Ganglion(Analog_32_action *act)
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
     GanglionVar = (GanglionConst *)A_Gate->InstVar;
-    PinInPtr = (AnaExt_rec *)inst->pin[G_Vin - 1]->info;
+    PinInPtr = (AnaExt_rec *)inst->pin[G_Vin]->info;
     PinIn = PinInPtr->nodenum;
     VPinIn = PinInPtr->last;
-    VMemIn = A_Gate->Pininfo[G_Vin - 1].Vmem;
-    PinOutPtr = (AnaExt_rec *)inst->pin[G_Vout - 1]->info;
+    VMemIn = A_Gate->Pininfo[G_Vin].Vmem;
+    PinOutPtr = (AnaExt_rec *)inst->pin[G_Vout]->info;
     PinOut = PinOutPtr->nodenum;
     VPinOut = PinOutPtr->last;
-    VMemOut = A_Gate->Pininfo[G_Vout - 1].Vmem;
-    PinLeakPtr = (AnaExt_rec *)inst->pin[G_Vleak - 1]->info;
+    VMemOut = A_Gate->Pininfo[G_Vout].Vmem;
+    PinLeakPtr = (AnaExt_rec *)inst->pin[G_Vleak]->info;
     PinLeak = PinLeakPtr->nodenum;
     VPinLeak = PinLeakPtr->last;
-    VMemLeak = A_Gate->Pininfo[G_Vleak - 1].Vmem;
+    VMemLeak = A_Gate->Pininfo[G_Vleak].Vmem;
     /*Use with statement to get to internal variables*/
 
-    ExpoArg = inst->attr[N_Steepness - 1].r *
-	      (inst->attr[N_Threshold - 1].r - VPinIn);
+    ExpoArg = inst->attr[N_Steepness].r * (inst->attr[N_Threshold].r - VPinIn);
     if (fabs(ExpoArg) < MaxExpo)
     {
 	ExpoThreshold = AnaExpo(ExpoArg);
 	BlendVin = 1 / (1 + ExpoThreshold);
-	dBlendVindVin = inst->attr[N_Steepness - 1].r * BlendVin * BlendVin *
-			ExpoThreshold;
+	dBlendVindVin =
+		inst->attr[N_Steepness].r * BlendVin * BlendVin * ExpoThreshold;
 	Sign = Switch;
     }
     else
@@ -875,13 +872,13 @@ Ex_Ganglion(Analog_32_action *act)
 
 
     if (AnaChangedDt)
-	GanglionVar->TauVin = inst->attr[N_CapVinGnd - 1].r / AnaDt;
+	GanglionVar->TauVin = inst->attr[N_CapVinGnd].r / AnaDt;
     Icap = GanglionVar->TauVin * DeltaVin;
     MinIin -= Icap;
     dIindVin += GanglionVar->TauVin;
 
     if (AnaChangedDt)
-	GanglionVar->TauVinVout = inst->attr[N_CapVinVout - 1].r / AnaDt;
+	GanglionVar->TauVinVout = inst->attr[N_CapVinVout].r / AnaDt;
     Icap = GanglionVar->TauVinVout * (DeltaVin - DeltaVout);
     MinIin -= Icap;
     dIindVout = -GanglionVar->TauVinVout;
@@ -891,7 +888,7 @@ Ex_Ganglion(Analog_32_action *act)
     dIoutdVin -= GanglionVar->TauVinVout;
 
     if (AnaChangedDt)
-	GanglionVar->TauVleak = inst->attr[N_CapVleak - 1].r / AnaDt;
+	GanglionVar->TauVleak = inst->attr[N_CapVleak].r / AnaDt;
     Icap = GanglionVar->TauVleak * (DeltaVleak - DeltaVin);
     MinIleak = -Icap;
     dIleakdVin = -GanglionVar->TauVleak;
@@ -963,15 +960,15 @@ Iin_Ganglion(Analog_32_action *act)
     gate = act->inst; /*Use Dtlast, Dtlast+Accum for time values*/
     A_Gate = (Anainstlist *)gate->info;
     GanglionVar = (GanglionConst *)A_Gate->InstVar;
-    PinInPtr = (AnaExt_rec *)gate->pin[G_Vin - 1]->info;
+    PinInPtr = (AnaExt_rec *)gate->pin[G_Vin]->info;
     VPinIn = PinInPtr->now;
-    VMemIn = A_Gate->Pininfo[G_Vin - 1].Vmem;
-    PinOutPtr = (AnaExt_rec *)gate->pin[G_Vout - 1]->info;
+    VMemIn = A_Gate->Pininfo[G_Vin].Vmem;
+    PinOutPtr = (AnaExt_rec *)gate->pin[G_Vout]->info;
     VPinOut = PinOutPtr->now;
-    VMemOut = A_Gate->Pininfo[G_Vout - 1].Vmem;
-    PinLeakPtr = (AnaExt_rec *)gate->pin[G_Vleak - 1]->info;
+    VMemOut = A_Gate->Pininfo[G_Vout].Vmem;
+    PinLeakPtr = (AnaExt_rec *)gate->pin[G_Vleak]->info;
     VPinLeak = PinLeakPtr->now;
-    VMemLeak = A_Gate->Pininfo[G_Vleak - 1].Vmem;
+    VMemLeak = A_Gate->Pininfo[G_Vleak].Vmem;
     switch (act->pin)
     {
 	case G_Vin: /*Allows attr^[]. access*/
@@ -985,8 +982,8 @@ Iin_Ganglion(Analog_32_action *act)
 		    act->Iin;
 	    act->Iin = GanglionVar->TauVin * DeltaVin + act->Iin;
 
-	    ExpoArg = gate->attr[N_Steepness - 1].r *
-		      (gate->attr[N_Threshold - 1].r - VPinIn);
+	    ExpoArg = gate->attr[N_Steepness].r *
+		      (gate->attr[N_Threshold].r - VPinIn);
 	    if (fabs(ExpoArg) < MaxExpo)
 	    {
 		ExpoVleak = AnaExpo(GanglionVar->Kn2 * VPinLeak);
@@ -1025,8 +1022,8 @@ Iin_Ganglion(Analog_32_action *act)
 		    GanglionVar->TauVleak * (DeltaVout - VPinLeak + VMemLeak) +
 		    act->Iin;
 
-	    ExpoArg = gate->attr[N_Steepness - 1].r *
-		      (gate->attr[N_Threshold - 1].r - VPinIn);
+	    ExpoArg = gate->attr[N_Steepness].r *
+		      (gate->attr[N_Threshold].r - VPinIn);
 	    if (fabs(ExpoArg) < MaxExpo)
 		act->Iin = GanglionVar->Conductance *
 				   (VPinOut -
@@ -1086,12 +1083,12 @@ Probe_Ganglion(Analog_32_action *act)
 
     inst = act->inst;
     A_Gate = (Anainstlist *)inst->info;
-    VPinIn = A_Gate->Pininfo[G_Vin - 1].Vmem;
-    VPinOut = A_Gate->Pininfo[G_Vout - 1].Vmem;
-    VPinLeak = A_Gate->Pininfo[G_Vleak - 1].Vmem;
-    NodeInPtr = (AnaExt_rec *)inst->pin[G_Vin - 1]->info;
-    NodeOutPtr = (AnaExt_rec *)inst->pin[G_Vout - 1]->info;
-    NodeLeakPtr = (AnaExt_rec *)inst->pin[G_Vleak - 1]->info;
+    VPinIn = A_Gate->Pininfo[G_Vin].Vmem;
+    VPinOut = A_Gate->Pininfo[G_Vout].Vmem;
+    VPinLeak = A_Gate->Pininfo[G_Vleak].Vmem;
+    NodeInPtr = (AnaExt_rec *)inst->pin[G_Vin]->info;
+    NodeOutPtr = (AnaExt_rec *)inst->pin[G_Vout]->info;
+    NodeLeakPtr = (AnaExt_rec *)inst->pin[G_Vleak]->info;
     NodeIn = NodeInPtr->ltimestep;
     NodeOut = NodeOutPtr->ltimestep;
     NodeLeak = NodeLeakPtr->ltimestep;
@@ -1190,7 +1187,7 @@ Log_ganglion_initlib_32(Analog_32_action *act)
 	    break;
 
 	case Analog_act_writegate:
-	    AnaCapattrwrite((long)Cstart, act->inst);
+	    AnaCapattrwrite(act->inst);
 	    break;
 
 	case Analog_act_Iin:

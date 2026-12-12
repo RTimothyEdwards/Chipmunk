@@ -42,76 +42,76 @@ $End$*/
 
 #define AnaParamnum 16
 
-#define AnaN_Vdd 1
+#define AnaN_Vdd 0
 #define AnaVddmax 20
 #define AnaVddmin 0.1
 
-#define AnaN_Vstep 2
+#define AnaN_Vstep 1
 #define AnaVstepmax AnaVddmax
 #define AnaVstepmin 0
 
-#define AnaN_Highest 3
+#define AnaN_Highest 2
 #define AnaHighestmax 50
 
-#define AnaN_Lowest 4
+#define AnaN_Lowest 3
 #define AnaLowestmin (-50)
 
-#define AnaN_Dtmax 5
+#define AnaN_Dtmax 4
 
 #define AnaDtmaxmax 1e20
 #define AnaDtmaxmin 1e-300
 
-#define AnaN_Timerelax 6
+#define AnaN_Timerelax 5
 
 #define AnaTimerelaxmax 1e20
 #define AnaTimerelaxmin 1e-300
 
-#define AnaN_Timemin 7
+#define AnaN_Timemin 6
 
 #define AnaTimeminmin 1e-300
 #define AnaTimeminmax 1e-10
 
-#define AnaN_Tol 8
+#define AnaN_Tol 7
 #define AnaTolmax 10
 
 #define AnaTolmin 1e-30
 
-#define AnaN_Eqn_Epsilon 9
+#define AnaN_Eqn_Epsilon 8
 
 #define AnaEqn_epsilonmax 1e-8
 #define AnaEqn_epsilonmin 1e-300
 
-#define AnaN_Vardone_Epsilon 10
+#define AnaN_Vardone_Epsilon 9
 
 #define AnaVardone_epsilonmax 1e-8
 #define AnaVardone_epsilonmin 1e-300
 
-#define AnaN_Timefactor 11
+#define AnaN_Timefactor 10
 #define AnaTimefactormax 1000
 #define AnaTimefactormin 2
 
-#define AnaN_Timeincrease 12
+#define AnaN_Timeincrease 11
 #define AnaTimeincreasemax 10
 #define AnaTimeincreasemin 1
 
-#define AnaN_Iterfirstmax 13
+#define AnaN_Iterfirstmax 12
 
 #define AnaIterfirstmaxmax 100000L
 
 #define AnaIterfirstmaxmin 2
 
-#define AnaN_Srange 14
+#define AnaN_Srange 13
 
 #define AnaSrangemax 1e8
 
 #define AnaSrangemin 1
 
-#define AnaN_Small 15
+#define AnaN_Small 14
 
 #define AnaSmallmax 0.5
 #define AnaSmallmin (-0.5)
 
-#define AnaN_Nodecap 16
+#define AnaN_Nodecap 15
 
 #define AnaNodecapmin 1e-100
 #define AnaNodecapmax 1e-10
@@ -124,15 +124,15 @@ $End$*/
 
 /*constants for history mode attributes*/
 
-#define AnaH_Color 1
-#define AnaH_PhosVis 2
-#define AnaH_Sigdig 3
-#define AnaH_Method 4
-#define AnaH_Scale 5
-#define AnaH_LinOffset 6
-#define AnaH_Vzero 7
-#define AnaH_LogOffset 8
-#define AnaH_Present 9
+#define AnaH_Color 0
+#define AnaH_PhosVis 1
+#define AnaH_Sigdig 2
+#define AnaH_Method 3
+#define AnaH_Scale 4
+#define AnaH_LinOffset 5
+#define AnaH_Vzero 6
+#define AnaH_LogOffset 7
+#define AnaH_Present 8
 
 /*constants for log plotting*/
 
@@ -235,13 +235,14 @@ typedef struct Analog_32_action
     Analog_32_actionkinds action; /*Desired Action*/
     log_krec *kind;               /*Kind of interest*/
     log_grec *inst;               /*Gate of interest*/
-    long pin;                     /*Pin of interest*/
+    long pin;                     /*Pin of interest: index in pin[]*/
     long page;                    /*Page of interest*/
     double Iin;                   /*Current of pin of interest*/
     boolean ok;                   /*An error flag*/
     boolean accepted;             /*Another error flag*/
     char message[256];            /*A scoreboard message*/
     long messagenum;              /*purpose of message*/
+    long attrnum;                 /*Attribute that changed: index in attr[]*/
 } Analog_32_action;
 
 
@@ -632,8 +633,8 @@ extern void AnaAnalog_ChangeReset(boolean Erase);
 extern void AnaCapattrinsert(long base, long attrnum, log_grec *inst,
 			     boolean *Ok);
 extern void AnaCapattrload(long base, log_grec *inst, boolean first);
-extern void AnaCapattrread(long base, log_grec *inst);
-extern void AnaCapattrwrite(long base, log_grec *inst);
+extern void AnaCapattrread(log_grec *inst);
+extern void AnaCapattrwrite(log_grec *inst);
 extern void AnaCapCopy(log_grec *inst);
 extern void AnaCapDispose(log_grec *inst);
 extern void AnaCapex(log_grec *inst);

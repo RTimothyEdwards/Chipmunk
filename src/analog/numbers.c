@@ -141,7 +141,7 @@ Attr_Numbers(Analog_32_action *act)
     log_gattrrec *gattr;
 
     inst = act->inst;
-    Attrnum = act->pin;
+    Attrnum = act->attrnum;
     act->ok = true;
     switch (Attrnum)
     {
@@ -153,157 +153,138 @@ Attr_Numbers(Analog_32_action *act)
 	case AnaN_Vardone_Epsilon:
 	case AnaN_Timefactor:
 	case AnaN_Nodecap:
-	    if (inst->attr[Attrnum - 1].r >
-			AnaLimits[Attrnum - 1][(long)AnaMax].r ||
-		inst->attr[Attrnum - 1].r <
-			AnaLimits[Attrnum - 1][(long)AnaMin].r ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
+		inst->attr[Attrnum].r < AnaLimits[Attrnum][(long)AnaMin].r ||
+		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
 		switch (Attrnum)
 		{
 		    case AnaN_Vdd:
-			gattr = &inst->attr[AnaN_Highest - 1];
+			gattr = &inst->attr[AnaN_Highest];
 			gattr->changed = true;
-			gattr->r += inst->attr[Attrnum - 1].r - AnaVdd;
+			gattr->r += inst->attr[Attrnum].r - AnaVdd;
 			AnaHighest = gattr->r;
-			AnaVdd = inst->attr[Attrnum - 1].r;
+			AnaVdd = inst->attr[Attrnum].r;
 			break;
 
 		    case AnaN_Lowest:
-			AnaLowest = inst->attr[Attrnum - 1].r;
+			AnaLowest = inst->attr[Attrnum].r;
 			break;
 
 		    case AnaN_Small:
-			AnaSmall = inst->attr[Attrnum - 1].r;
+			AnaSmall = inst->attr[Attrnum].r;
 			break;
 
 		    case AnaN_Tol:
-			AnaTol = inst->attr[Attrnum - 1].r;
+			AnaTol = inst->attr[Attrnum].r;
 			break;
 
 		    case AnaN_Eqn_Epsilon:
-			AnaEqn_Epsilon = inst->attr[Attrnum - 1].r;
+			AnaEqn_Epsilon = inst->attr[Attrnum].r;
 			break;
 
 		    case AnaN_Vardone_Epsilon:
-			AnaVardone_Epsilon = inst->attr[Attrnum - 1].r;
+			AnaVardone_Epsilon = inst->attr[Attrnum].r;
 			break;
 
 		    case AnaN_Timefactor:
-			AnaTimefactor = inst->attr[Attrnum - 1].r;
+			AnaTimefactor = inst->attr[Attrnum].r;
 			AnaTimeReset();
 			break;
 
 		    case AnaN_Nodecap:
-			AnaNodecap = inst->attr[Attrnum - 1].r;
+			AnaNodecap = inst->attr[Attrnum].r;
 			break;
 		}
 	    }
 	    break;
 
 	case AnaN_Highest:
-	    if (inst->attr[Attrnum - 1].r >
-			AnaLimits[Attrnum - 1][(long)AnaMax].r ||
-		inst->attr[Attrnum - 1].r < AnaVdd ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
+		inst->attr[Attrnum].r < AnaVdd || inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
-		AnaHighest = inst->attr[Attrnum - 1].r;
+		AnaHighest = inst->attr[Attrnum].r;
 	    break;
 
 	case AnaN_Vstep:
-	    if (inst->attr[Attrnum - 1].r >
-			AnaLimits[Attrnum - 1][(long)AnaMax].r ||
-		inst->attr[Attrnum - 1].r <=
-			AnaLimits[Attrnum - 1][(long)AnaMin].r ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
+		inst->attr[Attrnum].r <= AnaLimits[Attrnum][(long)AnaMin].r ||
+		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
-		AnaVstep = inst->attr[Attrnum - 1].r;
+		AnaVstep = inst->attr[Attrnum].r;
 		AnaVshift = AnaVstep / AnaSrange;
 	    }
 	    break;
 
 	case AnaN_Srange:
-	    if (inst->attr[Attrnum - 1].r >
-			AnaLimits[Attrnum - 1][(long)AnaMax].r ||
-		inst->attr[Attrnum - 1].r <
-			AnaLimits[Attrnum - 1][(long)AnaMin].r ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
+		inst->attr[Attrnum].r < AnaLimits[Attrnum][(long)AnaMin].r ||
+		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
-		AnaSrange = inst->attr[Attrnum - 1].r;
+		AnaSrange = inst->attr[Attrnum].r;
 		AnaVshift = AnaVstep / AnaSrange;
 	    }
 	    break;
 
 	case AnaN_Timerelax:
-	    if (inst->attr[Attrnum - 1].r >
-			AnaLimits[Attrnum - 1][(long)AnaMax].r ||
-		inst->attr[Attrnum - 1].r <
-			AnaLimits[Attrnum - 1][(long)AnaMin].r ||
-		inst->attr[Attrnum - 1].r >= AnaDtmax ||
-		inst->attr[Attrnum - 1].r <= AnaTimemin ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
+		inst->attr[Attrnum].r < AnaLimits[Attrnum][(long)AnaMin].r ||
+		inst->attr[Attrnum].r >= AnaDtmax ||
+		inst->attr[Attrnum].r <= AnaTimemin || inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
-		AnaTimerelax = inst->attr[Attrnum - 1].r;
+		AnaTimerelax = inst->attr[Attrnum].r;
 		AnaTimeReset();
 	    }
 	    break;
 
 	case AnaN_Dtmax:
-	    if (inst->attr[Attrnum - 1].r >
-			AnaLimits[Attrnum - 1][(long)AnaMax].r ||
-		inst->attr[Attrnum - 1].r <
-			AnaLimits[Attrnum - 1][(long)AnaMin].r ||
-		inst->attr[Attrnum - 1].r <= AnaTimerelax ||
-		inst->attr[Attrnum - 1].r <= AnaTimemin ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
+		inst->attr[Attrnum].r < AnaLimits[Attrnum][(long)AnaMin].r ||
+		inst->attr[Attrnum].r <= AnaTimerelax ||
+		inst->attr[Attrnum].r <= AnaTimemin || inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
-		AnaDtmax = inst->attr[Attrnum - 1].r;
+		AnaDtmax = inst->attr[Attrnum].r;
 		AnaTimeReset();
 	    }
 	    break;
 
 	case AnaN_Timemin:
-	    if (inst->attr[Attrnum - 1].r >
-			AnaLimits[Attrnum - 1][(long)AnaMax].r ||
-		inst->attr[Attrnum - 1].r <
-			AnaLimits[Attrnum - 1][(long)AnaMin].r ||
-		inst->attr[Attrnum - 1].r >= AnaTimerelax ||
-		inst->attr[Attrnum - 1].r >= AnaDtmax ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
+		inst->attr[Attrnum].r < AnaLimits[Attrnum][(long)AnaMin].r ||
+		inst->attr[Attrnum].r >= AnaTimerelax ||
+		inst->attr[Attrnum].r >= AnaDtmax || inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
-		AnaTimemin = inst->attr[Attrnum - 1].r;
+		AnaTimemin = inst->attr[Attrnum].r;
 	    break;
 
 	case AnaN_Iterfirstmax:
 	case AnaN_Timeincrease:
-	    if (inst->attr[Attrnum - 1].i1 >
-			AnaLimits[Attrnum - 1][(long)AnaMax].i ||
-		inst->attr[Attrnum - 1].i1 <
-			AnaLimits[Attrnum - 1][(long)AnaMin].i ||
-		inst->attr[Attrnum - 1].blnk)
+	    if (inst->attr[Attrnum].i1 > AnaLimits[Attrnum][(long)AnaMax].i ||
+		inst->attr[Attrnum].i1 < AnaLimits[Attrnum][(long)AnaMin].i ||
+		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
 	    {
 		switch (Attrnum)
 		{
 		    case AnaN_Iterfirstmax:
-			AnaIterfirstmax = inst->attr[Attrnum - 1].i1;
+			AnaIterfirstmax = inst->attr[Attrnum].i1;
 			break;
 
 		    case AnaN_Timeincrease:
-			AnaTimeincrease = inst->attr[Attrnum - 1].i1;
+			AnaTimeincrease = inst->attr[Attrnum].i1;
 			break;
 		}
 	    }
@@ -326,22 +307,22 @@ Openconfig_Numbers(Analog_32_action *act)
     if (!act->ok)
 	return;
     inst = act->inst;
-    inst->attr[AnaN_Vdd - 1].r = AnaVdd;
-    inst->attr[AnaN_Dtmax - 1].r = AnaDtmax;
-    inst->attr[AnaN_Vstep - 1].r = AnaVstep;
-    inst->attr[AnaN_Srange - 1].r = AnaSrange;
-    inst->attr[AnaN_Highest - 1].r = AnaHighest;
-    inst->attr[AnaN_Lowest - 1].r = AnaLowest;
-    inst->attr[AnaN_Small - 1].r = AnaSmall;
-    inst->attr[AnaN_Tol - 1].r = AnaTol;
-    inst->attr[AnaN_Eqn_Epsilon - 1].r = AnaEqn_Epsilon;
-    inst->attr[AnaN_Vardone_Epsilon - 1].r = AnaVardone_Epsilon;
-    inst->attr[AnaN_Timefactor - 1].r = AnaTimefactor;
-    inst->attr[AnaN_Timemin - 1].r = AnaTimemin;
-    inst->attr[AnaN_Iterfirstmax - 1].i1 = AnaIterfirstmax;
-    inst->attr[AnaN_Timeincrease - 1].i1 = AnaTimeincrease;
-    inst->attr[AnaN_Timerelax - 1].r = AnaTimerelax;
-    inst->attr[AnaN_Nodecap - 1].r = AnaNodecap;
+    inst->attr[AnaN_Vdd].r = AnaVdd;
+    inst->attr[AnaN_Dtmax].r = AnaDtmax;
+    inst->attr[AnaN_Vstep].r = AnaVstep;
+    inst->attr[AnaN_Srange].r = AnaSrange;
+    inst->attr[AnaN_Highest].r = AnaHighest;
+    inst->attr[AnaN_Lowest].r = AnaLowest;
+    inst->attr[AnaN_Small].r = AnaSmall;
+    inst->attr[AnaN_Tol].r = AnaTol;
+    inst->attr[AnaN_Eqn_Epsilon].r = AnaEqn_Epsilon;
+    inst->attr[AnaN_Vardone_Epsilon].r = AnaVardone_Epsilon;
+    inst->attr[AnaN_Timefactor].r = AnaTimefactor;
+    inst->attr[AnaN_Timemin].r = AnaTimemin;
+    inst->attr[AnaN_Iterfirstmax].i1 = AnaIterfirstmax;
+    inst->attr[AnaN_Timeincrease].i1 = AnaTimeincrease;
+    inst->attr[AnaN_Timerelax].r = AnaTimerelax;
+    inst->attr[AnaN_Nodecap].r = AnaNodecap;
     for (Index = 0; Index < AnaParamnum; Index++)
     {
 	inst->attr[Index].blnk = false;
@@ -364,22 +345,22 @@ Readgate_Numbers(Analog_32_action *act)
     inst = act->inst;
     if (AnaOldmodel && !inst->attr[0].blnk)
     {
-	AnaVdd = inst->attr[AnaN_Vdd - 1].r;
-	AnaDtmax = inst->attr[AnaN_Dtmax - 1].r;
-	AnaVstep = inst->attr[AnaN_Vstep - 1].r;
-	AnaSrange = inst->attr[AnaN_Srange - 1].r;
-	AnaHighest = inst->attr[AnaN_Highest - 1].r;
-	AnaLowest = inst->attr[AnaN_Lowest - 1].r;
-	AnaSmall = inst->attr[AnaN_Small - 1].r;
-	AnaTol = inst->attr[AnaN_Tol - 1].r;
-	AnaEqn_Epsilon = inst->attr[AnaN_Eqn_Epsilon - 1].r;
-	AnaVardone_Epsilon = inst->attr[AnaN_Vardone_Epsilon - 1].r;
-	AnaTimefactor = inst->attr[AnaN_Timefactor - 1].r;
-	AnaTimemin = inst->attr[AnaN_Timemin - 1].r;
-	AnaIterfirstmax = inst->attr[AnaN_Iterfirstmax - 1].i1;
-	AnaTimeincrease = inst->attr[AnaN_Timeincrease - 1].i1;
-	AnaTimerelax = inst->attr[AnaN_Timerelax - 1].r;
-	AnaNodecap = inst->attr[AnaN_Nodecap - 1].r;
+	AnaVdd = inst->attr[AnaN_Vdd].r;
+	AnaDtmax = inst->attr[AnaN_Dtmax].r;
+	AnaVstep = inst->attr[AnaN_Vstep].r;
+	AnaSrange = inst->attr[AnaN_Srange].r;
+	AnaHighest = inst->attr[AnaN_Highest].r;
+	AnaLowest = inst->attr[AnaN_Lowest].r;
+	AnaSmall = inst->attr[AnaN_Small].r;
+	AnaTol = inst->attr[AnaN_Tol].r;
+	AnaEqn_Epsilon = inst->attr[AnaN_Eqn_Epsilon].r;
+	AnaVardone_Epsilon = inst->attr[AnaN_Vardone_Epsilon].r;
+	AnaTimefactor = inst->attr[AnaN_Timefactor].r;
+	AnaTimemin = inst->attr[AnaN_Timemin].r;
+	AnaIterfirstmax = inst->attr[AnaN_Iterfirstmax].i1;
+	AnaTimeincrease = inst->attr[AnaN_Timeincrease].i1;
+	AnaTimerelax = inst->attr[AnaN_Timerelax].r;
+	AnaNodecap = inst->attr[AnaN_Nodecap].r;
 	AnaTimeReset();
 	AnaVshift = AnaVstep / AnaSrange;
     }
