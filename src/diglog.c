@@ -15426,7 +15426,7 @@ setvlsimode(boolean flag)
     if (flag)
     {
 	beginerror();
-	printf("VLSI mode not supported in version %s\n", log_version);
+	printf("VLSI mode not supported in version %s\n", CHIPMUNK_VERSION);
 	enderror();
 	flag = false;
     }
@@ -22623,7 +22623,7 @@ statusdisplay(char *name_)
     {
 	clearshowalpha();
 	printf("                           LOG V%s    Status Display\n\n",
-	       log_version);
+	       CHIPMUNK_VERSION);
 	printf("Status:  ");
 	switch (which)
 	{

@@ -15,7 +15,11 @@ AM_CPPFLAGS = \
 	-I$(srcdir)/src \
 	-DCHIPLIB=\"$(pkgdatadir)\" \
 	-DLOGLIB=\"$(pkgdatadir)\" \
+	-DCHIPMUNK_VERSION=\"`cat $(srcdir)/VERSION`\" \
 	$(X11_CFLAGS)
+
+# The program shows the version number; compile it again when that changes
+src/diglog.$(OBJEXT): $(srcdir)/VERSION
 
 # ---------------------------------------------------------------------
 # psys: the Pascal run-time and system emulation library
