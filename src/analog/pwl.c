@@ -572,9 +572,8 @@ static void
 LoadPWLVar(PWLConst *PWLVar, char *datafileName, double radius)
 {
     double x[MAX_PWL], y[MAX_PWL];
-    int n, i;
+    int n;
     FILE *datafile;
-    char badPWLFile = 0;
     char str[256];
 
     datafile = fopen(datafileName, "r");
@@ -610,7 +609,6 @@ GetCnf_PWL(ICPWL *NewIC)
     char Arg[256], Keyword[256];
 
     FILE *datafile;
-    char badPWLFile = 0;
 
     /* Read in defaults from models.cnf */
 
@@ -772,9 +770,6 @@ Newgate_PWL(Analog_32_action *act)
     ICPWL *ICptr;
     log_grec *inst;
 
-    double x[MAX_PWL], y[MAX_PWL];
-    int n, i;
-    FILE *datafile;
     long Index;
 
     Cellptr = (AnaCell_rec *)act->inst->kind->info;
@@ -1023,11 +1018,9 @@ Display_PWL(Analog_32_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
-    log_grec *inst;
 
     A_Gate = (Anainstlist *)act->inst->info;
     PWLVar = (PWLConst *)A_Gate->InstVar;
-    inst = act->inst;
     if (AnaLogglobals->showpage == act->page)
     {
 	if (PWLVar->OldLimit != PWLVar->Limit)

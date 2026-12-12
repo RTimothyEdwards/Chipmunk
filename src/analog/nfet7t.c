@@ -98,7 +98,7 @@ Nfetconsts(log_grec *Inst)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
-    double rho, phi_f, phi_b, Leff, Weff, Vfb, beta, lambda, del_Na;
+    double rho, phi_f, phi_b, Leff, Weff, Vfb, beta, del_Na;
     double Wdrawn, Ldrawn;
 
     A_Gate = (Anainstlist *)Inst->info;
@@ -195,7 +195,7 @@ Ex_NFET7T(Analog_32_action *act)
     double lambda, dlambdadVg, dlambdadVs, dlambdadVd;
     double dIfordVg, dIfordVs, dIfordVd, dIrevdVg, dIrevdVs, dIrevdVd;
     double dIdsidVg, dIdsidVs, dIdsidVd, dIdsdVg, dIdsdVs, dIdsdVd;
-    double tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7, tmp8, tmp9;
+    double tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7, tmp9;
     double tmp10, tmp11, tmp12, tmp13, tmp14, tmp15, tmp16, tmp17, tmp18, tmp19;
     double tmp20, tmp21, tmp22, tmp23, tmp24, tmp25;
 
@@ -434,9 +434,8 @@ Iin_NFET7T(Analog_32_action *act)
     double Vt;
     double phi_s, kappa, lambda;
     double Ifor, Irev, Idsi, Ids;
-    double tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7, tmp8, tmp9;
-    double tmp10, tmp11, tmp12, tmp13, tmp14, tmp15, tmp16, tmp17, tmp18, tmp19;
-    double tmp20, tmp21, tmp22, tmp23, tmp24, tmp25;
+    double tmp0, tmp2, tmp3, tmp6, tmp7, tmp9;
+    double tmp10, tmp11, tmp12, tmp13, tmp14;
     log_grec *gate;
 
     switch (act->pin)

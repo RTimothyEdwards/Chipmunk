@@ -12,8 +12,6 @@
 /*                  */
 /*         */
 
-#include <p2c/iodecl.h>
-
 
 extern void abort_hpib(int select_code);
 extern void P_clear(long device);

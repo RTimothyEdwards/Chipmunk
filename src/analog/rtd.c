@@ -158,7 +158,7 @@ Ex_RTD(Analog_32_action *act)
     AnaMatRec *mat;
 
     double deltaV, signDV, x;
-    double g0, g1, x0, x1, y0, y1, b, u, s, m;
+    double g0, g1, x0, x1, y0, y1, b, s, m;
     double b1x0, b2x0, b1x1, b2x1, d1x0, d2x0, d1x1, d2x1;
     double ex0, ex1, exm, tail, dtail, t1, t2;
     double tailC, tailV, aOnsC, aOnsV, onset, dOnset;
@@ -307,7 +307,7 @@ Iin_RTD(Analog_32_action *act)
     log_grec *gate;
 
     double deltaV, signDV, x;
-    double g0, g1, x0, x1, y0, y1, b, u, s, m;
+    double g0, g1, x0, x1, y0, y1, b, s, m;
     double b1x0, b2x0, b1x1, b2x1, d1x0, d2x0, d1x1, d2x1;
     double ex0, ex1, exm, tail, dtail, t1, t2;
     double tailC, tailV, aOnsC, aOnsV, onset, dOnset;

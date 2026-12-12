@@ -5,7 +5,6 @@
 
 #include <p2c/sysglobals.h>
 #include <p2c/sysdevs.h>
-#include <p2c/asm.h>
 #include <p2c/misc.h>
 
 
@@ -76,12 +75,9 @@ typedef struct nk_remap_info
 typedef nk_remap_info nk_remap_array[];
 
 
-extern char nk_error_fid[fidleng + 1];
-extern CRTWORD *nk_screen;
 #define nk_screenhigh nc_highlight
 #define nk_screenwidth (80)
 /*  extern short nk_screenwidth, nk_screenhigh;  */
-extern char (*nk_k0k9)[72];
 extern boolean nk_capslock;
 
 
@@ -101,13 +97,11 @@ extern void nk_addkey(int c);
 /*  extern Char nk_testkey (int whichkey);  */
 extern void nk_getstr(char *s);
 extern void nk_getstruntil(int c, char *s);
-extern void nk_ungetstr(char *s);
 extern void nk_addstr(char *s);
 #define nk_gotoxy(x, y) nc_gotoXY(x, y)
 #define nk_getxy(x, y) nc_getXY(x, y)
 /*  extern Void nk_gotoxy (int x, int y);  */
 /*  extern Void nk_getxy (long *x, long *y);  */
-extern void nk_crtwritestr(short x, short y, char *str, short field);
 extern void nk_crtreadstr(int x, int y, char *s);
 extern void nk_getcomperr(long errnum, char *errstr);
 #define nk_setrpgbufsize(x) 0
@@ -115,9 +109,6 @@ extern void nk_getcomperr(long errnum, char *errstr);
 extern boolean nk_setcapslock(int newcaps);
 extern void nk_settransarray(int opcode, nk_keytransinfo **table);
 extern void nk_set_trans_array(int opcode, int rpgbuf, nk_keytransinfo **table);
-extern void nk_adduserkey(int perm, int keynum, int keymod, _PROCEDURE proc,
-			  nk_userkeyrec *ukr);
-extern void nk_deluserkey(nk_userkeyrec *ukr);
 extern void nk_restoreuserkeys(void);
 extern void nk_remap(int numkeys, nk_remap_info *newdefs);
 extern void nk_unmap(int numkeys, nk_remap_info *newdefs);

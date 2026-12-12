@@ -468,10 +468,8 @@ static void
 findorg(long *xorg, long *yorg, struct Log_mygates_ascdisp_ctx *ctx)
 {
     short tx, ty;
-    dispinfo *dip;
     log_action *act;
 
-    dip = ctx->dip;
     act = ctx->act->lact;
     tx = 0;
     ty = 0;
@@ -491,10 +489,8 @@ xorcursor(struct Log_mygates_ascdisp_ctx *ctx)
 {
     long xorg, yorg;
     dispinfo *dip;
-    log_action *act;
 
     dip = ctx->dip;
-    act = ctx->act->lact;
     findorg(&xorg, &yorg, ctx);
     m_color((long)crtcolor);
     m_colormode((long)m_xor);
@@ -514,10 +510,8 @@ static void
 erasedisp(struct Log_mygates_ascdisp_ctx *ctx)
 {
     long xorg, yorg;
-    dispinfo *dip;
     log_action *act;
 
-    dip = ctx->dip;
     act = ctx->act->lact;
     (*act->hook.hidecursor)();
     findorg(&xorg, &yorg, ctx);
@@ -576,10 +570,8 @@ refrdisp(struct Log_mygates_ascdisp_ctx *ctx)
 static void
 cleardisp(struct Log_mygates_ascdisp_ctx *ctx)
 {
-    log_action *act;
     dispinfo *dip;
 
-    act = ctx->act->lact;
     dip = ctx->dip;
     memset((void *)dip->scrn, ' ', (long)(width_ * height_));
     dip->xpos = 0;
@@ -596,10 +588,8 @@ cleardisp(struct Log_mygates_ascdisp_ctx *ctx)
 static void
 scrollup(struct Log_mygates_ascdisp_ctx *ctx)
 {
-    log_action *act;
     dispinfo *dip;
 
-    act = ctx->act->lact;
     dip = ctx->dip;
     memmove((void *)dip->scrn[0], (void *)dip->scrn[1],
 	    width_ * (height_ - 1L));

@@ -115,23 +115,16 @@ typedef uchar nc_colorarray[3][256];
 
 
 extern nc_windowRec *nc_curWindow;
-extern nc_windowRec *nc_mainWindow, *nc_lastLineWindow, *nc_statusWindow,
-	*nc_defaultWindow;
 extern int nc_text_in_window;
 extern Window nc_window;
 extern int nc_initialized;
 extern GC nc_gc;
-extern short nc_highlight, nc_defaultHighlight;
-extern nc_windowRec *nc_tempWindow;
-extern nc_fontRec nc_fonts[nc_maxFonts + 1];
-extern char *nc_commands;
-extern _PROCEDURE nc_startAlphaHook, nc_endAlphaHook;
+extern short nc_highlight;
 extern struct nc_g_rec
 {
     short left, top, xincr, yincr, width, height, colors, gColors;
 } nc_g;
 extern nc_crtword *nc_screen;
-extern uchar (*nc_colors)[256];
 
 
 /* Simulation routines.  Should GO AWAY. */
@@ -148,7 +141,6 @@ extern void nc_setGraphicsPlanes(int num);
 extern boolean nc_alphashared(void);
 extern void nc_sharealpha(int b);
 extern void nc_setAlpha(int on);
-extern void nc_setGraphics(int on);
 extern short nc_getPlanes(void);
 extern void nc_setPlanes(int mask);
 extern void nc_putChar(int x, int y, uchar c);
@@ -167,9 +159,6 @@ extern void nc_putWord(int x, int y, int w);
 extern void nc_putWords(int x, int y, int len, short *w);
 extern short nc_getWord(int x, int y);
 extern void nc_getWords(int x, int y, int len, short *w);
-extern void nc_makeWindow(nc_windowRec *w, int ptop, int pheight, int pleft,
-			  int pwidth);
-extern void nc_setWindow_(nc_windowRec *w);
 extern void nc_saveWindow(void);
 extern void nc_restoreWindow(void);
 extern void nc_exchangeWindow(void);

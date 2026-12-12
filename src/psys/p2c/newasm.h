@@ -193,8 +193,6 @@ extern void **P_nil2;
 typedef na_strlistrec na_strlist;
 
 extern void na_fillbyte(long *d, long w, long n);
-extern void na_fillword(long *d, long w, long n);
-extern void na_fill(long *d, long w, long n);
 extern void na_fillp(void *d, long w, long n);
 extern void na_move(long *s, long *d, long size);
 extern void na_movep(void *s, void *d, long size);
@@ -202,9 +200,7 @@ extern void na_exch(long *s, long *d, long size);
 extern void na_exchp(void *s, void *d, long size);
 extern long na_comp(long *a, long *b, long size);
 extern long na_compp(void *a, void *b, long size);
-extern long na_scaneq(long *s, long what, long size);
 extern long na_scaneqp(void *s, long what, long size);
-extern long na_scanne(long *s, long what, long size);
 
 extern long na_scannep(void *s, long what, long size);
 extern void na_new(void **p, long s);
@@ -220,71 +216,25 @@ extern long na_or(long x, long y);
 extern long na_xor(long x, long y);
 extern long na_not(long x);
 extern boolean na_mask(long x, long y);
-extern boolean na_test(long n, long x);
-extern void na_set(long n, long *x);
-extern void na_clear(long n, long *x);
 extern long na_log2(long n);
 extern long na_po2(long n);
-extern long na_lobits(long n);
-extern long na_hibits(long n);
-extern long na_asl(long n, long x);
-extern long na_lsl(long n, long x);
 
-extern long na_rol(long n, long x);
-extern void na_bfclr(long *v, long offset, long size);
-extern void na_bfset(long *v, long offset, long size);
-extern void na_bfchg(long *v, long offset, long size);
-extern boolean na_bftst(long *v, long offset, long size);
-extern void na_bffill(long *v, long offset, long size, boolean b);
-extern void na_bfmove(long *s, long soff, long *d, long doff, long size);
-extern void na_bfrev(long *v, long offset, long size);
-extern void na_bfins(long *v, long offset, long size, long val);
-extern long na_bfextu(long *v, long offset, long size);
-extern long na_bfexts(long *v, long offset, long size);
-extern long na_bfffo(long *v, long offset, long size);
-extern long na_bfffz(long *v, long offset, long size);
 
-extern long na_bfcount(long *v, long offset, long size);
 extern long na_setcard(long *s);
-extern long na_setlast(long *s);
-extern long na_setnext(long *s, long offset);
 
-extern long na_setnextnot(long *s, long offset);
 extern long P_imax(long a, long b);
 extern long P_imin(long a, long b);
-extern long P_isgn(long a);
-extern double P_rmax(double a, double b);
-extern double P_rmin(double a, double b);
 
-extern long P_rsgn(double a);
 extern long P_imax2(long a, long b);
 extern long P_imin2(long a, long b);
-extern long P_imax3(long a, long b, long c);
-extern long P_imin3(long a, long b, long c);
-extern long P_imax4(long a, long b, long c, long d);
-extern long P_imin4(long a, long b, long c, long d);
 extern void P_iswap2(long *a, long *b);
-extern void P_isort2(long *a, long *b);
-extern void P_isort3(long *a, long *b, long *c);
-extern void P_isort4(long *a, long *b, long *c, long *d);
 extern long P_ibound(long min, long i, long max);
 extern boolean P_ibetween(long min, long i, long max);
 extern boolean P_ibetweenm(long min, long i, long max, long margin);
-extern void P_iamin(long *min, long i);
-extern void P_iamax(long *max, long i);
 
-extern void P_iaminmax(long *min, long *max, long i);
-extern long P_isqrt(long n);
 
-extern long P_ipow(long y, long x);
 extern long na_add(long a, long b);
 extern long na_sub(long a, long b);
-extern void na_addc(long *a, long b, boolean *c);
-extern void na_subc(long *a, long b, boolean *c);
-extern long na_smul(long a, long b);
-extern long na_umul(long a, long b);
-extern na_quadword na_smul64(long a, long b);
-extern na_quadword na_umul64(long a, long b);
 extern void na_udiv64(na_quadword *q, long *r, na_quadword a, long b);
 
 extern void na_sdiv64(na_quadword *q, long *r, na_quadword a, long b);
@@ -313,7 +263,6 @@ extern void na_compint(na_long a, na_long b, long *res);
 extern void na_compstr(na_long a, na_long b, long *res);
 
 
-extern void na_qsort(na_long *a, long n, _PROCEDURE comp);
 extern void strsafeappend(char *s, char *s2);
 extern void strappendc(char *s, int ch);
 extern char *strupper(char *Result, char *s);
@@ -321,36 +270,24 @@ extern char *strlower(char *Result, char *s);
 extern char charupper(int ch);
 extern char charlower(int ch);
 extern char *strpart(char *Result, char *s, long first, long last);
-extern char *strlast(char *Result, char *s, long num);
 extern char *strljust(char *Result, char *s, long wid);
 extern char *strrjust(char *Result, char *s, long wid);
 extern char *strcjust(char *Result, char *s, long wid);
 extern boolean strbegins(char *s1, char *s2);
 extern boolean strends(char *s1, char *s2);
-extern boolean strcibegins(char *s1, char *s2);
 extern boolean strciends(char *s1, char *s2);
 extern boolean strequal(char *s1, char *s2);
-extern long strsubcmp(long n, char *s1, long i1, char *s2, long i2);
-extern boolean strcisubcmp(long n, char *s1, long i1, char *s2, long i2);
-extern void strsubst(char *repl, char *s, long index, long size);
 extern char *strint(char *Result, long i);
-extern char *strint2(char *Result, long i, long w);
 extern char *strreal(char *Result, double r);
 extern char *strchar(char *Result, int ch);
 extern long strreadint(char *s);
 extern double strreadreal(char *s);
 extern long strposb(char *s1, char *s2, long i);
 extern long strposc(register char *s1, register char ch, register long i);
-extern long strposcset(char *s1, char *s2, long i);
-extern long strposbcset(char *s1, char *s2, long i);
 extern long strcipos2(char *s1, char *s2, long i);
-extern long strciposb(char *s1, char *s2, long i);
 extern boolean strcontains(char *s1, char *s2);
 extern boolean strsubset(char *s1, char *s2);
-extern boolean strcommon(char *s1, char *s2);
-extern long strlenv(char *s);
 extern char *strhex(char *Result, long i, long w);
-extern char *strbinary(char *Result, long i, long w);
 extern char *strdate(char *Result, char *opts);
 extern void strword(char *s, char *word);
 extern void strword2(char *s, char *word);
@@ -362,23 +299,15 @@ extern void strchange(char **sp, char *s);
 extern void strlist_init(na_strlistrec **base);
 extern na_strlistrec *strlist_find(na_strlistrec *base, char *s);
 extern na_strlistrec *strlist_cifind(na_strlistrec *base, char *s);
-extern void strlist_change(na_strlistrec **base, na_strlistrec **ptr, char *s);
 extern void strlist_remove(na_strlistrec **base, char *s);
 extern void strlist_delete(na_strlistrec **base, na_strlistrec *ptr);
-extern void strlist_dispose(na_strlistrec **ptr);
 extern void strlist_empty(na_strlistrec **base);
 extern void strlist_copy(na_strlistrec **dest, na_strlistrec *src);
 
-extern void na_bfand(long *s, long soff, long *d, long doff, long size);
-extern void na_bfbic(long *s, long soff, long *d, long doff, long size);
-extern void na_bfor(long *s, long soff, long *d, long doff, long size);
-extern void na_bfxor(long *s, long soff, long *d, long doff, long size);
 extern char *strnew(char *s);
 extern na_strlist *strlist_add(na_strlist **base, char *s);
 extern na_strlist *strlist_append(na_strlist **base, char *s);
 extern na_strlist *strlist_insert(na_strlist **base, char *s);
-
-extern void strlist_dump(FILE *f, na_strlistrec *base);
 
 
 #endif /*NEWASM_H*/

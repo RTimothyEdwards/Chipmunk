@@ -25,7 +25,6 @@ typedef struct P_citinforec
 
 extern P_citinforec *P_citinfo;
 extern _PROCEDURE P_changeCitInfoHook;
-extern long P_citSystem;
 
 
 #endif /*CITINFOMOD_H*/

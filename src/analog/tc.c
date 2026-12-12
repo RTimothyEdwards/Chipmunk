@@ -857,11 +857,9 @@ Display_TCAmp(Analog_32_action *act)
 {
     TCAmpConst *TCAmpVar;
     Anainstlist *A_Gate;
-    log_grec *inst;
 
     A_Gate = (Anainstlist *)act->inst->info;
     TCAmpVar = (TCAmpConst *)A_Gate->InstVar;
-    inst = act->inst;
     if (AnaLogglobals->showpage == act->page)
     {
 	if (TCAmpVar->OldLimit != TCAmpVar->Limit)

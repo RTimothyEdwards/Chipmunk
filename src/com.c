@@ -44,11 +44,8 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/newci.h>
 #include <p2c/filepack.h>
 #include <p2c/citinfomod.h>
-#include <p2c/iodecl.h>
 #include <p2c/general_1.h>
 #include <p2c/general_2.h>
-#include <p2c/general_3.h>
-#include <p2c/fs.h>
 #include <p2c/mylib.h>
 
 
@@ -147,7 +144,6 @@ static void
 edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
 {
     long i;
-    na_strlist *l1;
     char buf[9];
     char ch;
     char text[22];
@@ -174,7 +170,7 @@ edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
 	if (mode == 1 && *buf == '\0')
 	    strcpy(buf, "(none)");
 	sprintf(text, "Signal name: %s", buf);
-	l1 = strlist_insert(sl, text);
+	strlist_insert(sl, text);
 	return;
     }
     if (mode == 0)
@@ -682,7 +678,6 @@ static void
 edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
 {
     long i;
-    na_strlist *l1;
     char buf[101];
     char ch;
     char text[118];
@@ -700,7 +695,7 @@ edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
 	if (mode == 1 && *buf == '\0')
 	    strcpy(buf, "(none)");
 	sprintf(text, "Procedure name: %s", buf);
-	l1 = strlist_insert(sl, text);
+	strlist_insert(sl, text);
 	return;
     }
     if (mode == 0)

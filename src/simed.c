@@ -1984,7 +1984,6 @@ void
 dump_16(uchar **proc, na_strlist **sl, boolean indenting)
 {
     long pc, indent, oindent, proclen;
-    na_strlist *l1;
     char *buf;
     char *text;
     char text2[256];
@@ -2006,19 +2005,19 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
 	buf = dasm_16(*proc, &pc);
 	text = (char *)Malloc(strlen(buf) + oindent + 1);
 	sprintf(text, "%*s%s", (int)oindent, "", buf);
-	l1 = strlist_append(sl, text);
+	strlist_append(sl, text);
 	Free(text);
 	Free(buf);
     }
     if (!indenting)
 	return;
     if (pc != proclen)
-	l1 = strlist_append(sl, "# Warning: terminator is not #0");
+	strlist_append(sl, "# Warning: terminator is not #0");
     if (indent != 0)
     {
 	sprintf(text2, "# Warning: final indentation level was %ld",
 		indent / 3);
-	l1 = strlist_append(sl, text2);
+	strlist_append(sl, text2);
     }
 }
 
@@ -2032,7 +2031,7 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
 void
 read_16(uchar **proc, long *proclen, na_strlist *sl)
 {
-    long pc, instrptr, i, newlen;
+    long pc, instrptr, newlen;
     uchar instr[1023];
     na_strlist *l1;
     char *text;
@@ -2042,7 +2041,7 @@ read_16(uchar **proc, long *proclen, na_strlist *sl)
     while (l1 != NULL)
     {
 	instrptr = 1;
-	i = assem_16(l1->s, instr, &instrptr);
+	assem_16(l1->s, instr, &instrptr);
 	if (instrptr != 0)
 	    pc += instrptr;
 	else
@@ -2050,7 +2049,7 @@ read_16(uchar **proc, long *proclen, na_strlist *sl)
 	    instrptr = 1;
 	    text = (char *)Malloc(strlen(l1->s) + strlen("# ") + 1);
 	    sprintf(text, "# %s", l1->s);
-	    i = assem_16(text, instr, &instrptr);
+	    assem_16(text, instr, &instrptr);
 	    pc += instrptr;
 	    Free(text);
 	}
@@ -2071,13 +2070,13 @@ read_16(uchar **proc, long *proclen, na_strlist *sl)
     while (l1 != NULL)
     {
 	instrptr = pc;
-	i = assem_16(l1->s, *proc, &instrptr);
+	assem_16(l1->s, *proc, &instrptr);
 	if (instrptr < pc)
 	{
 	    instrptr = pc;
 	    text = (char *)Malloc(strlen(l1->s) + 2 + 1);
 	    sprintf(text, "# %s", l1->s);
-	    i = assem_16(text, *proc, &instrptr);
+	    assem_16(text, *proc, &instrptr);
 	    Free(text);
 	}
 	pc = instrptr + 1;

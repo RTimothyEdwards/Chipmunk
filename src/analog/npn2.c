@@ -1039,11 +1039,9 @@ Display_NPN2(Analog_32_action *act)
 {
     NPN2Const *NPN2Var;
     Anainstlist *A_Gate;
-    log_grec *inst;
 
     A_Gate = (Anainstlist *)act->inst->info;
     NPN2Var = (NPN2Const *)A_Gate->InstVar;
-    inst = act->inst;
     if (AnaLogglobals->showpage == act->page)
     {
 	if (NPN2Var->OldLimit != NPN2Var->Limit)

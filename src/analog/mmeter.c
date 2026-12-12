@@ -422,9 +422,6 @@ Refresh_Mmeter(Analog_32_action *act)
 static void
 Iin_Mmeter(Analog_32_action *act)
 {
-    log_grec *inst;
-
-    inst = act->inst;
 }
 
 /*

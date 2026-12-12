@@ -31,7 +31,6 @@ extern void fp_makefile(char *filename);
 extern void fp_makedir(char *filename);
 extern void fp_remove(char *filename);
 extern void fp_prefix(char *filename, int unitonly, int sysvol);
-extern boolean fp_getwd(char *path, char *rootname);
 extern boolean fp_f_readable(char *filename);
 extern boolean fp_f_exists(char *filename);
 extern void fp_f_flush(fib *outfib);
@@ -43,10 +42,7 @@ extern void fp_fSetFileTimes(fib *f, int set_access, int set_create,
 			     misc_catentry *cat);
 extern void fp_open_parentdir(fib *dirfib, char *dirname,
 			      misc_catentry *dirinfo);
-extern void fp_open_dir(fib *dirfib, char *dirname, misc_catentry *dirinfo);
 extern void fp_open_dir0(fib *dirfib, char *dirname, misc_catentry *dirinfo);
-extern void fp_close_dir(fib *dfib);
-extern void fp_cat_dir(fib *dfib, short *numfiles, void **where);
 extern void fp_close_pass(fib *pfib);
 extern void fp_open_pass(fib *pfib, char *fname, misc_passentry **owords);
 extern void fp_cat_pass(fib *pfib, short *numpass, misc_passentry *pwords);

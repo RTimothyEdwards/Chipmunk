@@ -330,7 +330,6 @@ Attr_Thermal(Analog_32_action *act)
 static void
 Openconfig_Thermal(Analog_32_action *act)
 {
-    long Index;
     log_grec *inst;
 
     if (!act->ok)

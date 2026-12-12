@@ -3,9 +3,6 @@
 #define GENERAL_1_H
 
 
-#include <p2c/iodecl.h>
-
-
 extern void P_ioinitialize(void);
 extern void P_iouninitialize(void);
 extern void P_ioreset(int select_code);

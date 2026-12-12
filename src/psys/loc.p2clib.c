@@ -14,7 +14,6 @@
 
 
 P_citinforec *P_citinfo;
-long P_citSystem;
 static P_citinforec citinfo;
 
 

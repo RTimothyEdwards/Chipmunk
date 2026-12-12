@@ -64,28 +64,17 @@ extern long plot_screenpen[plot_numscreenpens];
 
 extern void plot_p1p2(long x1, long y1, long x2, long y2);
 extern void plot_init(long addr, char sizecode);
-extern void plot_initscreen(long x1, long y1, long x2, long y2);
 extern void plot_warminitscreen(long x1, long y1, long x2, long y2);
-extern void plot_initgen(char *fn);
 extern void plot_initfile(FILE **f, char sizecode, boolean hascircles);
 extern void plot_initps(FILE **f);
 extern void plot_initff(FILE **f);
-extern void plot_init_fast(void);
-extern void plot_initscreen_fast(void);
-extern void plot_initgen_fast(char *fn);
-extern void plot_initfile_fast(char *fn);
-extern void plot_initps_fast(char *fn);
-extern void plot_inituser(_PROCEDURE devproc);
 extern void plot_window(long x1, long y1, long x2, long y2);
-extern void plot_nrwindow(long x1, long y1, long x2, long y2);
 extern void plot_pwindow(long x1, long y1, long x2, long y2);
 extern void plot_lwindow(long x1, long y1, long x2, long y2);
 extern void plot_getwindow(long *x1, long *y1, long *x2, long *y2);
-extern void plot_figtitle(char *title);
 extern void plot_out(char *s);
 
 /*no longer supported*/
-extern void plot_in(char *s);
 
 /*no longer supported*/
 extern void plot_lift(void);
@@ -95,27 +84,19 @@ extern void plot_quality(void);
 extern void plot_fast(void);
 extern void plot_velocity(double vel);
 extern void plot_color(long c);
-extern void plot_prepare(void);
 extern void plot_clip(void);
-extern void plot_noclip(void);
-extern long plot_cm(double cm);
 extern void plot_xform(long x, long y, long *xx, long *yy);
 extern void plot_rxform(double x, double y, long *xx, long *yy);
 extern void plot_unxform(long xx, long yy, long *x, long *y);
 extern void plot_relxform(long x, long y, long *xx, long *yy);
 extern void plot_rrelxform(double x, double y, long *xx, long *yy);
-extern void plot_relunxform(long xx, long yy, long *x, long *y);
 extern void plot_linestyle(long num);
 extern void plot_linewidth(double num);
 extern void plot_move(long x, long y);
 extern void plot_draw(long x, long y);
 extern void plot_rmove(double x, double y);
 extern void plot_rdraw(double x, double y);
-extern void plot_moverel(long dx, long dy);
-extern void plot_drawrel(long dx, long dy);
-extern void plot_line(long x1, long y1, long x2, long y2);
 extern void plot_box(long x1, long y1, long x2, long y2, long pat);
-extern void plot_circle(long x1, long y1, long r, long pat);
 extern void plot_rellipse(long x1, long y1, double rx, double ry, long pat);
 extern void plot_rrellipse(double x1, double y1, double rx, double ry,
 			   long pat);
@@ -128,9 +109,6 @@ extern void plot_roundbox(long x1, long y1, long x2, long y2, long rx, long ry,
 			  long pat);
 extern void plot_rroundbox(double x1, double y1, double x2, double y2,
 			   double rx, double ry, long pat);
-extern void plot_readfont(char *fn);
-extern void plot_readfontset(char *fn, long *which);
-extern void plot_morefontset(char *fn, long *which);
 extern void plot_initfonts(void);
 extern void plot_fontfile(char *fn);
 extern void plot_loadfonts(long *which);
@@ -138,18 +116,14 @@ extern void plot_ctrlchars(char *pref, char *chrs);
 extern void plot_selfont(long num);
 extern long plot_height(void);
 extern void plot_charsize(long num, long den, long scale);
-extern void plot_charscale(long scale);
 extern void plot_charorient(double theta, boolean mirrorx);
-extern void plot_charaspect(long horiz, long vert, long den);
 extern long plot_charnum(char ch);
 extern long plot_charname(char *s);
-extern void plot_ssoffset(long sub, long sup, long den);
 extern void plot_char(long x, long y, long num);
 extern void plot_string(long x, long y, char *s);
 extern void plot_rightstring(long x, long y, char *s);
 extern void plot_centerstring(long x, long y, char *s);
 extern void plot_genstring(long x, long y, char *orient, char *s);
-extern void plot_stringrel(char *s);
 extern long plot_stringwidth(char *s);
 extern void plot_headerfile(char *fn, boolean incflag);
 

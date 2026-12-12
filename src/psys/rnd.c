@@ -12,8 +12,6 @@
 void
 P_random(long *seed)
 {
-    static short xsubi[3];
-
     srand48(*seed);
     *seed = lrand48();
 }
@@ -28,8 +26,6 @@ P_random(long *seed)
 long
 P_rand(long *seed, long limit)
 {
-    long ret;
-
     srand48(*seed);
     *seed = lrand48();
     if (limit != 0)

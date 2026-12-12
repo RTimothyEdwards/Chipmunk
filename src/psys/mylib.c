@@ -19,13 +19,8 @@
 #include <p2c/mylib.h>
 
 /* Global variables declared in mylib.h */
-_PROCEDURE m_usercolor[16];
-_PROCEDURE m_fastusercolor;
-uchar m_chgfrom, m_chgto;
-m_colorarray m_chgtable;
-boolean m_blackflag;
 long m_hitcount, m_across, m_down;
-long m_maxcolor, m_scanmask;
+long m_maxcolor;
 Display *m_display;
 Window m_window;
 int m_initialized;
@@ -59,7 +54,7 @@ GR_CURRENT grCurrent;
 /* daveg, 10/6/89:  Just to improve readability of the rest of the code! */
 
 static int show_all_mylib_calls, show_all_X_calls, show_flushes, show_pen_calls,
-	show_key_calls, sync_all_calls;
+	show_key_calls;
 
 /*
  *---------------------------------------------------------------------
@@ -75,11 +70,8 @@ init_debug_flags(void)
     show_flushes = (getenv("SHOW_FLUSHES") != NULL);
     show_pen_calls = (getenv("SHOW_PEN_CALLS") != NULL);
     show_key_calls = (getenv("SHOW_KEY_CALLS") != NULL);
-    sync_all_calls = (getenv("SYNC_ALL_CALLS") != NULL);
 }
 
-#define zfprintf fprintf /* MDG */
-extern int zfprintf(FILE *, const char *, ...);
 
 #ifdef ENABLE_DEBUGGING
 #define Mfprintf show_all_mylib_calls &&fprintf
@@ -95,8 +87,6 @@ extern int zfprintf(FILE *, const char *, ...);
 #define Kfprintf 0 && fprintf
 #endif
 
-/* #define XFlush(d)  if (sync_all_calls) XSync(d,False); else XFlush(d) */
-
 
 /*  newcrt stuff  */
 #define nc_fontwidth 8
@@ -108,73 +98,24 @@ extern int nc_initialized;
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-#define TRNSFRM(x, y)     \
-    if (flip)             \
-	y = m_down - (y); \
-    else if (trans)       \
-	GeneralTransform(&(x), &(y));
+#define TRNSFRM(x, y) \
+    if (flip)         \
+	y = m_down - (y);
 #define DTRNSFRM(x, y) \
     if (flip)          \
-	y = -y;        \
-    else if (trans)    \
-	DeltaTransform(&(x), &(y));
-#define LTRNSFRM(x, y)    \
-    if (flip)             \
-	y = m_down - (y); \
-    else if (trans)       \
-	LimitedTransform(&(x), &(y));
-#define UNTRNSFRM(x, y)   \
-    if (flip)             \
-	y = m_down - (y); \
-    else if (trans)       \
-	GeneralUnTransform(&(x), &(y));
+	y = -y;
+#define LTRNSFRM(x, y) \
+    if (flip)          \
+	y = m_down - (y);
+#define UNTRNSFRM(x, y) \
+    if (flip)           \
+	y = m_down - (y);
 #define pi 3.1415926535897932384626433833
 #define dr 0.0174532925199433
 #define WinBorder 1
 #define WinDepth 4
 #define DefaultFont "6x10"
 
-static struct timeval first, second, lapsed;
-static struct timezone tzp;
-
-static char *timername;
-
-/*
- *---------------------------------------------------------------------
- * starttimer --
- *---------------------------------------------------------------------
- */
-
-void
-starttimer(char *name)
-{
-    timername = name;
-
-    gettimeofday(&first, &tzp);
-}
-
-/*
- *---------------------------------------------------------------------
- * stoptimer --
- *---------------------------------------------------------------------
- */
-
-void
-stoptimer(void)
-{
-    gettimeofday(&second, &tzp);
-
-    if (first.tv_usec > second.tv_usec)
-    {
-	second.tv_usec += 1000000;
-	second.tv_sec--;
-    }
-    lapsed.tv_usec = second.tv_usec - first.tv_usec;
-    lapsed.tv_sec = second.tv_sec - first.tv_sec;
-
-    printf("%s:  %f seconds\n", timername,
-	   lapsed.tv_sec + lapsed.tv_usec / 1000000.0);
-}
 
 /* Added for command line display specification. - stafford 7/17/91 */
 
@@ -189,10 +130,7 @@ int m_events_received;
 
 /*int m_across, m_down, m_maxcolor;*/
 
-static int nocache;
-static int flip, trans;
-static int trans_XtoX, trans_XtoY, trans_YtoY, trans_YtoX, trans_denom,
-	trans_addx, trans_addy;
+static int flip;
 static GC gc[ColorsInSet];
 static GC CursorGC, CursorGC2, CursorGC3;
 static Pixmap UnderCursor;
@@ -377,98 +315,6 @@ static XSizeHints WinSizeHints = {
 
 static char *progname = "mylib";
 
-/*
- *---------------------------------------------------------------------
- * GeneralTransform --
- *---------------------------------------------------------------------
- */
-
-void
-GeneralTransform(int *x, int *y)
-{
-    int newx, newy;
-
-    newx = (*x * trans_XtoX + *y * trans_YtoX) / trans_denom + trans_addx;
-    newy = (*x * trans_XtoY + *y * trans_YtoY) / trans_denom + trans_addy;
-
-    *x = newx;
-    *y = newy;
-}
-
-/*
- *---------------------------------------------------------------------
- * DeltaTransform --
- *---------------------------------------------------------------------
- */
-
-void
-DeltaTransform(int *x, int *y)
-{
-    int newx, newy;
-
-    newx = (*x * trans_XtoX + *y * trans_YtoX) / trans_denom;
-    newy = (*x * trans_XtoY + *y * trans_YtoY) / trans_denom;
-
-    *x = newx;
-    *y = newy;
-}
-
-/*
- *---------------------------------------------------------------------
- * LimitedTransform --
- *---------------------------------------------------------------------
- */
-
-void
-LimitedTransform(int *x, int *y)
-{
-    int newx, newy;
-
-    newx = *x * trans_XtoX / trans_denom + trans_addx;
-    newy = *y * trans_YtoY / trans_denom + trans_addy;
-
-    *x = newx;
-    *y = newy;
-}
-
-/*
- *---------------------------------------------------------------------
- * GeneralUnTransform --
- *---------------------------------------------------------------------
- */
-
-void
-GeneralUnTransform(int *x, int *y)
-{
-    int x1, y1, newx, newy, det;
-
-    x1 = *x * trans_denom - trans_addx;
-    y1 = *y * trans_denom - trans_addy;
-
-    det = (trans_XtoX * trans_YtoY - trans_YtoX * trans_XtoY);
-    newx = (x1 * trans_YtoY - y1 * trans_YtoX) / det;
-    newy = (y1 * trans_XtoX - x1 * trans_XtoY) / det;
-
-    *x = newx;
-    *y = newy;
-}
-
-/*
- *---------------------------------------------------------------------
- * m_cache --
- *---------------------------------------------------------------------
- */
-
-void
-m_cache(int newstate)
-{
-    if (!newstate && !nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
-    nocache = !newstate;
-}
 
 /*
  *---------------------------------------------------------------------
@@ -517,17 +363,11 @@ DisplayInitialize(void)
 {
     int i, j, numcolors;
     char *bwdef; /* mike godfrey */
-    static int firstcall = 1;
-    int colorCount, realColors, usableColors, status;
+    int colorCount, realColors, usableColors;
     unsigned long basepixel, pixelvalue;
-    int grNumBitPlanes;
-    long grCompleteMask;
     XColor colors[256 * 3]; /* for TrueColor */
-    char *pmap, *p;
-    Visual *grvisual;
-    XVisualInfo grvisual_info, *grvisual_get, grtemplate;
-    int gritems, gritems_list, grcolorCount, grclass;
-    char *visual_type[6];
+    XVisualInfo *grvisual_get, grtemplate;
+    int gritems, gritems_list, grcolorCount;
 #define visual_table_len 7
     int visual_table[visual_table_len];
     char *log_color;
@@ -574,14 +414,7 @@ DisplayInitialize(void)
     WinSizeHints.max_height = XDisplayHeight(m_display, screennum);
 
     /* Discover properties of Server.  */
-    visual_type[0] = (char *)&"StaticGrey";
-    visual_type[1] = (char *)&"GreyScale";
-    visual_type[2] = (char *)&"StaticColor";
-    visual_type[3] = (char *)&"PseudoColor";
-    visual_type[4] = (char *)&"TrueColor";
-    visual_type[5] = (char *)&"DirectColor";
 
-    grvisual = XDefaultVisual(m_display, screennum);
     grtemplate.screen = screennum;
     grtemplate.depth = 0;
     grvisual_get = XGetVisualInfo(m_display, (long)0x0, &grtemplate, &gritems);
@@ -681,8 +514,6 @@ DisplayInitialize(void)
 	    XFree(grvisual_get);
 	    exit(1);
 	}
-	grclass = grvisual_get[gritems].class;
-	grvisual = grvisual_get[gritems].visual;
 	grcolorCount = grvisual_get[gritems].colormap_size;
 	grCurrent.depth = grvisual_get[gritems].depth;
 	red_mask = grvisual_get[gritems].red_mask;
@@ -1240,12 +1071,8 @@ WindowInitialize(void)
 #define LINESTIPPLELENGTH 4
 
 
-static unsigned char dotted[LINESTIPPLELENGTH] = { 2, 1, 2, 1 };
-static unsigned char dot_dashed[LINESTIPPLELENGTH] = { 3, 4, 3, 1 };
 static unsigned char sh_dashed[LINESTIPPLELENGTH] = { 4, 3, 4, 3 };
 static unsigned char lo_dashed[LINESTIPPLELENGTH] = { 7, 1, 7, 1 };
-static unsigned char odd_dashed[LINESTIPPLELENGTH] = { 1, 2, 3, 4 };
-static unsigned char black_dashed[LINESTIPPLELENGTH] = { 1, 7, 1, 7 };
 
 static unsigned char *default_linestyle[ColorsInSet];
 
@@ -1446,9 +1273,7 @@ do_init_screen(int full)
     Ffprintf(stderr, "XFlush()\n");
     XFlush(m_display);
 
-    nocache = sync_all_calls;
     flip = 1;
-    trans = 0;
 
     m_initialized = 1;
 }
@@ -1504,51 +1329,8 @@ m_init_graphics(void)
 
 
 #ifndef ENABLE_DEBUGGING
-#define nocache 0
 #endif
 
-
-/*
- *---------------------------------------------------------------------
- * m_init_graphics_nopen --
- *---------------------------------------------------------------------
- */
-
-void
-m_init_graphics_nopen(void)
-{
-    Mfprintf(stderr, "m_init_graphics_nopen()\n");
-    do_init_screen(1);
-}
-
-/*
- *---------------------------------------------------------------------
- * m_init_dzg --
- *---------------------------------------------------------------------
- */
-
-void
-m_init_dzg(void)
-{
-    Mfprintf(stderr, "m_init_dzg()\n");
-
-    m_init_graphics();
-    flip = 0;
-}
-
-/*
- *---------------------------------------------------------------------
- * m_init_colors --
- *---------------------------------------------------------------------
- */
-
-void
-m_init_colors(void)
-{
-    Mfprintf(stderr, "m_init_colors()\n");
-
-    m_choosecolors(0);
-}
 
 /*
  *---------------------------------------------------------------------
@@ -1562,261 +1344,12 @@ m_init_pen(int hpib_address)
     Mfprintf(stderr, "m_init_pen(%d)\n", hpib_address);
 }
 
-/*
- *---------------------------------------------------------------------
- * m_version --
- *---------------------------------------------------------------------
- */
-
-void
-m_version(int version)
-{
-    Mfprintf(stderr, "m_version(%d)\n", version);
-
-    if (version != 0)
-	fprintf(stderr, "Mylib:  m_version(%d) not supported\n", version);
-}
-
-/*
- *---------------------------------------------------------------------
- * m_curversion --
- *---------------------------------------------------------------------
- */
-
-long
-m_curversion(void)
-{
-    Mfprintf(stderr, "m_curversion()\n");
-
-    return (0);
-}
-
-/*
- *---------------------------------------------------------------------
- * m_modern --
- *---------------------------------------------------------------------
- */
-
-void
-m_modern(int flag)
-{
-    Mfprintf(stderr, "m_modern(%d)\n", flag);
-
-    if (flag)
-	m_version(1);
-    else
-	m_version(0);
-}
 
 /*****************************************************************************/
 /*            These are internal routines to do better buffering             */
 
 
 #define BUF_SIZE 1024
-
-
-static XPoint pointbuf[16][BUF_SIZE];
-static int pointbuf_size[16];
-
-/*
- *---------------------------------------------------------------------
- * buffer_point --
- *---------------------------------------------------------------------
- */
-
-static void
-buffer_point(int color, int x, int y)
-{
-    pointbuf[color][pointbuf_size[color]].x = x;
-    pointbuf[color][pointbuf_size[color]].y = y;
-    if (++pointbuf_size[color] == BUF_SIZE)
-    {
-	XDrawPoints(m_display, m_window, gc[color], pointbuf[color], BUF_SIZE,
-		    CoordModeOrigin);
-	pointbuf_size[color] = 0;
-    }
-}
-
-
-/*
- *---------------------------------------------------------------------
- * flush_points --
- *---------------------------------------------------------------------
- */
-
-static void
-flush_points(void)
-{
-    int color;
-
-    for (color = 0; color < 16; color++)
-    {
-	if (pointbuf_size[color])
-	{
-	    XDrawPoints(m_display, m_window, gc[color], pointbuf[color],
-			pointbuf_size[color], CoordModeOrigin);
-	    pointbuf_size[color] = 0;
-	}
-    }
-}
-
-static XSegment linebuf[16][BUF_SIZE];
-static int linebuf_size[16];
-
-/*
- *---------------------------------------------------------------------
- * buffer_line --
- *---------------------------------------------------------------------
- */
-
-static void
-buffer_line(int color, int x1, int y1, int x2, int y2)
-{
-    linebuf[color][linebuf_size[color]].x1 = x1;
-    linebuf[color][linebuf_size[color]].y1 = y1;
-    linebuf[color][linebuf_size[color]].x2 = x2;
-    linebuf[color][linebuf_size[color]].y2 = y2;
-    if (++linebuf_size[color] == BUF_SIZE)
-    {
-	XDrawSegments(m_display, m_window, gc[color], linebuf[color], BUF_SIZE);
-	linebuf_size[color] = 0;
-    }
-}
-
-
-/*
- *---------------------------------------------------------------------
- * flush_lines --
- *---------------------------------------------------------------------
- */
-
-static void
-flush_lines(void)
-{
-    int color;
-
-    for (color = 0; color < 16; color++)
-    {
-	if (linebuf_size[color])
-	{
-	    XDrawSegments(m_display, m_window, gc[color], linebuf[color],
-			  linebuf_size[color]);
-	    linebuf_size[color] = 0;
-	}
-    }
-}
-
-
-static XRectangle rectbuf[16][BUF_SIZE];
-static int rectbuf_size[16];
-
-/*
- *---------------------------------------------------------------------
- * buffer_rect --
- *---------------------------------------------------------------------
- */
-
-static void
-buffer_rect(int color, int x, int y, int width, int height)
-{
-    rectbuf[color][rectbuf_size[color]].x = x;
-    rectbuf[color][rectbuf_size[color]].y = y;
-    rectbuf[color][rectbuf_size[color]].width = width;
-    rectbuf[color][rectbuf_size[color]].height = height;
-    if (++rectbuf_size[color] == BUF_SIZE)
-    {
-	XDrawRectangles(m_display, m_window, gc[color], rectbuf[color],
-			BUF_SIZE);
-	rectbuf_size[color] = 0;
-    }
-}
-
-
-/*
- *---------------------------------------------------------------------
- * flush_rects --
- *---------------------------------------------------------------------
- */
-
-static void
-flush_rects(void)
-{
-    int color;
-
-    for (color = 0; color < 16; color++)
-    {
-	if (rectbuf_size[color])
-	{
-	    XDrawRectangles(m_display, m_window, gc[color], rectbuf[color],
-			    rectbuf_size[color]);
-	    rectbuf_size[color] = 0;
-	}
-    }
-}
-
-
-static XRectangle fillrectbuf[16][BUF_SIZE];
-static int fillrectbuf_size[16];
-
-/*
- *---------------------------------------------------------------------
- * buffer_fillrect --
- *---------------------------------------------------------------------
- */
-
-static void
-buffer_fillrect(int color, int x, int y, int width, int height)
-{
-    fillrectbuf[color][fillrectbuf_size[color]].x = x;
-    fillrectbuf[color][fillrectbuf_size[color]].y = y;
-    fillrectbuf[color][fillrectbuf_size[color]].width = width;
-    fillrectbuf[color][fillrectbuf_size[color]].height = height;
-    if (++fillrectbuf_size[color] == BUF_SIZE)
-    {
-	XFillRectangles(m_display, m_window, gc[color], fillrectbuf[color],
-			BUF_SIZE);
-	fillrectbuf_size[color] = 0;
-    }
-}
-
-
-/*
- *---------------------------------------------------------------------
- * flush_fillrects --
- *---------------------------------------------------------------------
- */
-
-static void
-flush_fillrects(void)
-{
-    int color;
-
-    for (color = 0; color < 16; color++)
-    {
-	if (fillrectbuf_size[color])
-	{
-	    XFillRectangles(m_display, m_window, gc[color], fillrectbuf[color],
-			    fillrectbuf_size[color]);
-	    fillrectbuf_size[color] = 0;
-	}
-    }
-}
-
-
-/*
- *---------------------------------------------------------------------
- * flush_buffers --
- *---------------------------------------------------------------------
- */
-
-static void
-flush_buffers(void)
-{
-    flush_points();
-    flush_lines();
-    flush_rects();
-    flush_fillrects();
-}
 
 
 /*                                                                           */
@@ -1836,46 +1369,8 @@ m_clear(void)
 
     Xfprintf(stderr, "XClearWindow()\n");
     XClearWindow(m_display, m_window);
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
-/*
- *---------------------------------------------------------------------
- * m_clearwindow --
- *---------------------------------------------------------------------
- */
-
-void
-m_clearwindow(int from, int lines)
-{
-    Mfprintf(stderr, "m_clearwindow(%d, %d)\n", from, lines);
-
-    Xfprintf(stderr, "XClearArea()\n");
-    XClearArea(m_display, m_window, 0, from, 0, lines, False);
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
-}
-
-/*
- *---------------------------------------------------------------------
- * m_vsync --
- *---------------------------------------------------------------------
- */
-
-void
-m_vsync(void)
-{
-    Mfprintf(stderr, "m_vsync()\n");
-}
 
 int m_clip_x1, m_clip_y1, m_clip_x2, m_clip_y2;
 
@@ -1978,29 +1473,6 @@ m_noclip(void)
     }
 }
 
-/*
- *---------------------------------------------------------------------
- * m_transform --
- *---------------------------------------------------------------------
- */
-
-void
-m_transform(int xx, int yx, int xy, int yy, int d, int ax, int ay)
-{
-    flip = 0;
-    trans = 1;
-
-    Mfprintf(stderr, "m_transform(%d, %d, %d, %d, %d, %d, %d)\n", xx, yx, xy,
-	     yy, d, ax, ay);
-
-    trans_XtoX = xx;
-    trans_XtoY = xy;
-    trans_YtoY = yy;
-    trans_YtoX = yx;
-    trans_denom = d;
-    trans_addx = ax;
-    trans_addy = ay;
-}
 
 /*
  *---------------------------------------------------------------------
@@ -2014,7 +1486,6 @@ m_notransform(void)
     Mfprintf(stderr, "m_notransform()\n");
 
     flip = 1;
-    trans = 0;
 }
 
 /*
@@ -2029,41 +1500,8 @@ m_upside_down(void)
     Mfprintf(stderr, "m_upside_down()\n");
 
     flip = 0;
-    trans = 0;
 }
 
-/*
- *---------------------------------------------------------------------
- * m_rotscale --
- *---------------------------------------------------------------------
- */
-
-void
-m_rotscale(double rot, double scale, int ax, int ay)
-{
-    int s, c;
-
-    Mfprintf(stderr, "m_rotscale(%f, %f, %d, %d)\n", rot, scale, ax, ay);
-
-    s = (int)(sin(rot) * scale * 256);
-    c = (int)(cos(rot) * scale * 256);
-
-    m_transform(c, -s, -s, -c, 256, ax, m_down - ay);
-}
-
-/*
- *---------------------------------------------------------------------
- * m_rotscaled --
- *---------------------------------------------------------------------
- */
-
-void
-m_rotscaled(double rot, double scale, int ax, int ay)
-{
-    Mfprintf(stderr, "m_rotscaled(%f, %f, %d, %d)\n", rot, scale, ax, ay);
-
-    m_rotscale(rot * dr, scale, ax, ay);
-}
 
 static int cursor_is_on = 0;
 static int curcursor = 1000000;
@@ -2088,11 +1526,6 @@ turncursoroff(void)
 		  cursors[curcursor].w, cursors[curcursor].h,
 		  cursx - cursors[curcursor].xoff,
 		  cursy - cursors[curcursor].yoff);
-	if (nocache)
-	{
-	    Ffprintf(stderr, "XFlush()\n");
-	    XFlush(m_display);
-	}
     }
 }
 
@@ -2125,11 +1558,6 @@ turncursoron(void)
 		  cursors[curcursor].w, cursors[curcursor].h,
 		  cursx - cursors[curcursor].xoff,
 		  cursy - cursors[curcursor].yoff);
-	if (nocache)
-	{
-	    Ffprintf(stderr, "XFlush()\n");
-	    XFlush(m_display);
-	}
     }
 }
 
@@ -2190,11 +1618,6 @@ m_cursor(int x, int y)
 		  cursors[curcursor].w, cursors[curcursor].h,
 		  cursx - cursors[curcursor].xoff,
 		  cursy - cursors[curcursor].yoff);
-	if (nocache)
-	{
-	    Ffprintf(stderr, "XFlush()\n");
-	    XFlush(m_display);
-	}
 	if (!cursor_is_on)
 	{
 	    cursor_is_on = 1;
@@ -2205,17 +1628,6 @@ m_cursor(int x, int y)
     }
 }
 
-static struct
-{
-    unsigned int cursor;
-    unsigned long color;
-} xcursors[] = {
-    { XC_tcross, 15 },
-    { XC_left_ptr, m_white },
-    { XC_X_cursor, 15 },
-    { XC_gobbler, m_yellow },
-};
-
 /*
  *---------------------------------------------------------------------
  * m_choosecursor --
@@ -2225,8 +1637,6 @@ static struct
 void
 m_choosecursor(int n)
 {
-    Cursor newcursor;
-
     Mfprintf(stderr, "m_choosecursor(%d)\n", n);
 
     if ((n >= 0) && (n <= 3) && (n != curcursor))
@@ -2246,19 +1656,6 @@ m_choosecursor(int n)
 	    Xfprintf(stderr, "XDefineCursor()  (m_choosecursor)\n");
 	    XDefineCursor(m_display, m_window, cursors[n].sub);
 	}
-    }
-    /*
-    newcursor = XCreateFontCursor(m_display, xcursors[n].cursor);
-    XRecolorCursor(m_display, newcursor, &m_colors[0][xcursors[n].color],
-                                         &m_colors[0][m_black]);
-    
-    XDefineCursor(m_display, m_window, newcursor);
-  }
-*/
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
     }
 }
 
@@ -2549,140 +1946,6 @@ m_setcolor(int c, int r, int g, int b)
     }
 }
 
-
-/*
- *---------------------------------------------------------------------
- * m_seecolor --
- *---------------------------------------------------------------------
- */
-
-void
-m_seecolor(int c, int *r, int *g, int *b)
-{
-    Mfprintf(stderr, "m_seecolor(%d)\n", c);
-
-    if (c >= 0 && c <= m_maxcolor)
-    {
-	*r = m_colors[ColorSets][c].red / 4369;
-	*g = m_colors[ColorSets][c].green / 4369;
-	*b = m_colors[ColorSets][c].blue / 4369;
-    }
-    else
-	*r = *g = *b = 0;
-}
-
-/*
- *---------------------------------------------------------------------
- * m_setcolors --
- *---------------------------------------------------------------------
- */
-
-void
-m_setcolors(m_colorarray r, m_colorarray g, m_colorarray b)
-{
-    int i;
-    unsigned char *d;
-    unsigned long pixelvalue;
-
-    Mfprintf(stderr, "m_setcolors(r, g, b)\n");
-
-    for (i = 0; i <= m_maxcolor; i++)
-    {
-	if (BlackAndWhite)
-	{
-	    if ((i == 0) ||
-		((r[i + 1] < 2) && (g[i + 1] < 2) && (b[i + 1] < 2)))
-	    {
-		/* background */
-		XSetBackground(m_display, gc[i],
-			       WhitePixel(m_display, screennum));
-		XSetForeground(m_display, gc[i],
-			       BlackPixel(m_display, screennum));
-	    }
-	    else
-	    {
-		XSetBackground(m_display, gc[i],
-			       BlackPixel(m_display, screennum));
-		XSetForeground(m_display, gc[i],
-			       WhitePixel(m_display, screennum));
-	    }
-	    if ((d = FigureOutBWLine(r[i + 1], g[i + 1], b[i + 1])) != NULL)
-	    {
-		default_linestyle[i] = d;
-		XSetDashes(m_display, gc[i], 0, (char *)d, LINESTIPPLELENGTH);
-		XSetLineAttributes(m_display, gc[i], 1, LineDoubleDash, CapButt,
-				   JoinMiter);
-	    }
-	    else
-	    {
-		XSetLineAttributes(m_display, gc[i], 1, LineSolid, CapButt,
-				   JoinMiter);
-	    }
-	}
-	m_colors[ColorSets][i].red = r[i + 1] * 4369;
-	m_colors[ColorSets][i].green = g[i + 1] * 4369;
-	m_colors[ColorSets][i].blue = b[i + 1] * 4369;
-	if ((!BlackAndWhite) && (grCurrent.depth > 8))
-	{
-	    if ((grCurrent.depth == 24) & (red_mask == 0xff))
-	    {
-		/* this is SUN Solaris doing it backwards: BGR  */
-		pixelvalue = (m_colors[ColorSets][i].red >> (16 - red_size)) &
-			     red_mask;
-		pixelvalue |=
-			((m_colors[ColorSets][i].green >> (16 - green_size))
-			 << red_size) &
-			green_mask;
-		m_colors[ColorSets][i].pixel =
-			pixelvalue |
-			((m_colors[ColorSets][i].blue >> (16 - blue_size))
-			 << (red_size + green_size)) &
-				blue_mask;
-	    }
-	    else
-	    {
-		pixelvalue = ((m_colors[ColorSets][i].red >> (16 - red_size))
-			      << (green_size + blue_size)) &
-			     red_mask;
-		pixelvalue |=
-			((m_colors[ColorSets][i].green >> (16 - green_size))
-			 << blue_size) &
-			green_mask;
-		m_colors[ColorSets][i].pixel =
-			pixelvalue |
-			((m_colors[ColorSets][i].blue >> (16 - blue_size)) &
-			 blue_mask);
-	    }
-	    XSetForeground(m_display, gc[i], m_colors[ColorSets][i].pixel);
-	}
-    }
-    if ((!BlackAndWhite) && (grCurrent.depth <= 8))
-    {
-	Xfprintf(stderr, "XStoreColors()\n");
-	XStoreColors(m_display, colormap, m_colors[ColorSets], m_maxcolor + 1);
-    }
-}
-
-/*
- *---------------------------------------------------------------------
- * m_seecolors --
- *---------------------------------------------------------------------
- */
-
-void
-m_seecolors(m_colorarray r, m_colorarray g, m_colorarray b)
-{
-    int i;
-
-    Mfprintf(stderr, "m_seecolors(r, g, b)\n");
-
-    for (i = 0; i <= m_maxcolor; i++)
-    {
-	r[i + 1] = m_colors[ColorSets][i].red / 4369;
-	g[i + 1] = m_colors[ColorSets][i].green / 4369;
-	b[i + 1] = m_colors[ColorSets][i].blue / 4369;
-    }
-}
 
 /*
  *---------------------------------------------------------------------
@@ -2981,19 +2244,6 @@ m_nolinestyle(void)
     }
 }
 
-/*
- *---------------------------------------------------------------------
- * m_curlinestyle --
- *---------------------------------------------------------------------
- */
-
-long
-m_curlinestyle(void)
-{
-    Mfprintf(stderr, "m_curlinestyle()\n");
-
-    return (currentlinestyle);
-}
 
 /*
  *---------------------------------------------------------------------
@@ -3022,97 +2272,6 @@ m_setlinestyle(int s, int mask)
 		s);
 }
 
-/*
- *---------------------------------------------------------------------
- * m_seelinestyle --
- *---------------------------------------------------------------------
- */
-
-void
-m_seelinestyle(int s, int *mask)
-{
-    Mfprintf(stderr, "m_seelinestyle(%d, mask)\n", s);
-
-    *mask = linestyles[s];
-}
-
-/*
- *---------------------------------------------------------------------
- * m_linewidth --
- *---------------------------------------------------------------------
- */
-
-void
-m_linewidth(int w)
-{
-    int i;
-
-    Mfprintf(stderr, "m_linewidth(%d)\n", w);
-
-    if (w <= 1)
-	w = 0;
-    if (w != linewidth)
-    {
-	linewidth = w;
-	for (i = 0; i < ColorsInSet; i++)
-	    if (linestyles[currentlinestyle] == 65535)
-	    {
-		Xfprintf(stderr, "XSetLineAttributes(m_display, gc[%d])\n", i);
-		if (default_linestyle[i] == NULL)
-		    XSetLineAttributes(m_display, gc[i], linewidth, LineSolid,
-				       CapButt, JoinMiter);
-		else
-		{
-		    XSetDashes(m_display, gc[i], 0,
-			       (char *)default_linestyle[i], LINESTIPPLELENGTH);
-		    XSetLineAttributes(m_display, gc[i], linewidth,
-				       LineDoubleDash, CapButt, JoinMiter);
-		}
-	    }
-	    else
-	    {
-		Xfprintf(stderr, "XSetLineAttributes(m_display, gc[%d])\n", i);
-		XSetLineAttributes(m_display, gc[i], linewidth, LineOnOffDash,
-				   CapButt, JoinMiter);
-	    }
-	if (linestyles[currentlinestyle] == 65535)
-	{
-	    Xfprintf(stderr, "XSetLineAttributes(m_display, newgrid->gc1)\n");
-	    XSetLineAttributes(m_display, newgrid->gc1, linewidth, LineSolid,
-			       CapButt, JoinMiter);
-
-	    Xfprintf(stderr, "XSetLineAttributes(m_display, newgrid->gc2)\n");
-	    XSetLineAttributes(m_display, newgrid->gc2, linewidth, LineSolid,
-			       CapButt, JoinMiter);
-
-	    Xfprintf(stderr, "XSetLineAttributes(m_display, oldgrid->gc1)\n");
-	    XSetLineAttributes(m_display, oldgrid->gc1, linewidth, LineSolid,
-			       CapButt, JoinMiter);
-
-	    Xfprintf(stderr, "XSetLineAttributes(m_display, oldgrid->gc2)\n");
-	    XSetLineAttributes(m_display, oldgrid->gc2, linewidth, LineSolid,
-			       CapButt, JoinMiter);
-	}
-	else
-	{
-	    Xfprintf(stderr, "XSetLineAttributes(m_display, newgrid->gc1)\n");
-	    XSetLineAttributes(m_display, newgrid->gc1, linewidth,
-			       LineOnOffDash, CapButt, JoinMiter);
-
-	    Xfprintf(stderr, "XSetLineAttributes(m_display, newgrid->gc2)\n");
-	    XSetLineAttributes(m_display, newgrid->gc2, linewidth,
-			       LineOnOffDash, CapButt, JoinMiter);
-
-	    Xfprintf(stderr, "XSetLineAttributes(m_display, oldgrid->gc1)\n");
-	    XSetLineAttributes(m_display, oldgrid->gc1, linewidth,
-			       LineOnOffDash, CapButt, JoinMiter);
-
-	    Xfprintf(stderr, "XSetLineAttributes(m_display, oldgrid->gc2)\n");
-	    XSetLineAttributes(m_display, oldgrid->gc2, linewidth,
-			       LineOnOffDash, CapButt, JoinMiter);
-	}
-    }
-}
 
 /*
  *---------------------------------------------------------------------
@@ -3219,22 +2378,6 @@ m_move(int x, int y)
     cury = y;
 }
 
-/*
- *---------------------------------------------------------------------
- * m_moverel --
- *---------------------------------------------------------------------
- */
-
-void
-m_moverel(int dx, int dy)
-{
-    Mfprintf(stderr, "m_moverel(%d, %d)\n", dx, dy);
-
-    DTRNSFRM(dx, dy);
-
-    curx += dx;
-    cury += dy;
-}
 
 /*
  *---------------------------------------------------------------------
@@ -3338,12 +2481,6 @@ m_draw(int x, int y)
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 /*
@@ -3378,12 +2515,6 @@ m_drawrel(int dx, int dy)
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 /*
@@ -3403,44 +2534,6 @@ m_move2(int x, int y)
     cury = y;
 }
 
-/*
- *---------------------------------------------------------------------
- * m_moverel2 --
- *---------------------------------------------------------------------
- */
-
-void
-m_moverel2(int dx, int dy)
-{
-    Mfprintf(stderr, "m_moverel2(%d, %d)\n", dx, dy);
-
-    DTRNSFRM(dx, dy);
-
-    curx += dx;
-    cury += dy;
-}
-
-/*
- *---------------------------------------------------------------------
- * m_seeposn --
- *---------------------------------------------------------------------
- */
-
-void
-m_seeposn(int *x, int *y)
-{
-    int tx, ty;
-
-    Mfprintf(stderr, "m_seeposn(x, y)\n");
-
-    tx = curx;
-    ty = cury;
-
-    UNTRNSFRM(tx, ty);
-
-    *x = curx;
-    *y = cury;
-}
 
 /*
  *---------------------------------------------------------------------
@@ -3473,11 +2566,6 @@ m_drawline(int x1, int y1, int x2, int y2)
 
     if (cursor_is_on)
 	turncursoron();
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 /*
@@ -3544,12 +2632,6 @@ m_drawrect(int x1, int y1, int x2, int y2)
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 /*
@@ -3609,12 +2691,6 @@ m_fillrect(int x1, int y1, int x2, int y2)
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 
@@ -3658,11 +2734,6 @@ m_grid(int x1, int y1, int x2, int y2, int dx, int dy, int ax, int ay)
 	    Xfprintf(stderr, "XFillRectangle()\n");
 	    XFillRectangle(m_display, m_window, gc[currentcolor], x, y, wid,
 			   hei);
-	    if (nocache)
-	    {
-		Ffprintf(stderr, "XFlush()\n");
-		XFlush(m_display);
-	    }
 	    return;
 	}
 	if (dx == 1)
@@ -3676,11 +2747,6 @@ m_grid(int x1, int y1, int x2, int y2, int dx, int dy, int ax, int ay)
 		Xfprintf(stderr, "XDrawLine()\n");
 		XDrawLine(m_display, m_window, gc[currentcolor], x1, i, x2, i);
 	    }
-	    if (nocache)
-	    {
-		Ffprintf(stderr, "XFlush()\n");
-		XFlush(m_display);
-	    }
 	    return;
 	}
 	if (dy == 1)
@@ -3692,11 +2758,6 @@ m_grid(int x1, int y1, int x2, int y2, int dx, int dy, int ax, int ay)
 	    for (; i < x + wid; i += dx)
 		Xfprintf(stderr, "XDrawLine()\n");
 	    XDrawLine(m_display, m_window, gc[currentcolor], i, y1, i, y2);
-	    if (nocache)
-	    {
-		Ffprintf(stderr, "XFlush()\n");
-		XFlush(m_display);
-	    }
 	    return;
 	}
 
@@ -3817,12 +2878,6 @@ m_grid(int x1, int y1, int x2, int y2, int dx, int dy, int ax, int ay)
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 /*
@@ -3865,12 +2920,6 @@ m_drawpoint(int x, int y)
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 /*
@@ -4006,12 +3055,6 @@ m_circle(int x, int y, int r)
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 /*
@@ -4055,354 +3098,11 @@ m_ellipse(int x, int y, int rx, int ry, int c)
 
     if (cursor_is_on)
 	turncursoron();
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
-/*
- *---------------------------------------------------------------------
- * m_ellipse2 --
- *---------------------------------------------------------------------
- */
-
-void
-m_ellipse2(int x, int y, int rx, int ry, int c1, int c2)
-{
-    Mfprintf(stderr, "m_ellipse2(%d, %d, %d, %d, %d, %d)\n", x, y, rx, ry, c1,
-	     c2);
-
-    TRNSFRM(x, y);
-    DTRNSFRM(rx, ry);
-    rx = abs(rx);
-    ry = abs(ry);
-
-    if (currentmode == m_hitdet)
-    {
-	m_hitcount += hitdet_ellipse(x, y, rx, ry, (c2 != m_trans));
-	return;
-    }
-
-    if (cursor_is_on)
-	turncursoroff();
-
-    if (c2 != m_trans)
-    {
-	Xfprintf(stderr, "XFillArc()\n");
-	XFillArc(m_display, m_window, gc[c2], x - rx, y - ry, rx * 2, ry * 2, 0,
-		 360 * 64);
-    }
-
-    if (c1 != m_trans)
-    {
-	Xfprintf(stderr, "XDrawArc()\n");
-	XDrawArc(m_display, m_window, gc[c1], x - rx, y - ry, rx * 2, ry * 2, 0,
-		 360 * 64);
-    }
-
-    if (cursor_is_on)
-	turncursoron();
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
-}
-
-/*
- *---------------------------------------------------------------------
- * m_drawarc --
- *---------------------------------------------------------------------
- */
-
-void
-m_drawarc(long x, long y, long rx, long ry, double theta1, double theta2,
-	  double rotate, long chord)
-{
-    double a, c1, s1, c2, s2, c3, s3, rc, rs, d, th1, th2, start, stop, rcc1,
-	    rcs1, rsc1, rss1, rcc2, rcs2, rsc2, rss2, temp;
-    long q, quad1, quad2, chx, chy;
-    boolean rotflag;
-
-    Mfprintf(stderr, "m_drawarc(%ld, %ld, %ld, %ld, %f, %f, %f, %ld)\n", x, y,
-	     rx, ry, theta1, theta2, rotate, chord);
-
-    if (cursor_is_on)
-	turncursoroff();
-
-    if (rx < 0 && ry < 0)
-    {
-	temp = theta1;
-	theta1 = theta2;
-	theta2 = temp;
-    }
-
-    if (!(theta1 < theta2 && rx && ry))
-	return;
-    if (rx < 0)
-	rx = -rx;
-    if (ry < 0)
-	ry = -ry;
-
-    if (rotflag = (rotate != 0))
-    {
-	if (rx == ry)
-	{
-	    rotflag = 0;
-	    theta1 += rotate;
-	    theta2 += rotate;
-	}
-	else
-	{
-	    rs = sin(rotate * dr);
-	    rc = cos(rotate * dr);
-	}
-    }
-    if (theta2 - theta1 >= 360.0)
-    {
-	theta1 = 0.0;
-	theta2 = 360.0;
-	s1 = 0.0;
-	c1 = 1.0;
-	if (chord != m_extarc)
-	{
-	    if (rotflag)
-		m_move2(x + (long)floor(rx * rc + 0.5),
-			y + (long)floor(rx * rs + 0.5));
-	    else
-		m_move2(x + rx, y);
-	}
-	chord = 0;
-    }
-    else
-    {
-	s1 = sin(theta1 * dr);
-	c1 = cos(theta1 * dr);
-	if (rotflag)
-	{
-	    chx = x + (long)floor(rx * c1 * rc - ry * s1 * rs + 0.5);
-	    chy = y + (long)floor(ry * s1 * rc + rx * c1 * rs + 0.5);
-	}
-	else
-	{
-	    chx = x + (long)floor(rx * c1 + 0.5);
-	    chy = y + (long)floor(ry * s1 + 0.5);
-	}
-	switch (chord)
-	{
-	    case m_pie:
-		m_move2(x, y);
-		m_draw(chx, chy);
-		break;
-	    case m_extarc:
-		break;
-	    default:
-		m_move(chx, chy);
-	}
-    }
-    th1 = theta1 - floor(theta1 / 90.0) * 90.0;
-    quad1 = (int)(theta1 / 90.0) & 3;
-    th2 = theta2 - floor(theta2 / 90.0) * 90.0;
-    quad2 = (int)(theta2 / 90.0) & 3;
-    start = th1;
-    if (quad2 < quad1 || (quad2 == quad1 && th2 <= th1))
-	quad2 += 4;
-    if (quad2 == quad1 + 1 && th2 <= th1)
-    {
-	quad2 = quad1;
-	th2 += 90.0;
-    }
-    if (quad1 < quad2)
-    {
-	stop = 90.0;
-	d = (90.0 - start) / 2;
-    }
-    for (q = quad1; q <= quad2; q++)
-    {
-	if (q == quad2)
-	{
-	    stop = th2;
-	    s2 = sin(theta2 * dr);
-	    c2 = cos(theta2 * dr);
-	    d = (stop - start) / 2;
-	}
-	else
-	{
-	    s2 = sin((stop + q * 90) * dr);
-	    c2 = cos((stop + q * 90) * dr);
-	}
-	if (d > 1e-5)
-	{
-	    if (d == 45.0)
-		a = 0.5522847498;
-	    else
-	    {
-		s3 = sin(d * dr);
-		c3 = cos(d * dr);
-		a = 4 * (1 - c3) / (3 * s3);
-	    }
-	    if (rotflag)
-	    {
-		rcc1 = rc * c1;
-		rcs1 = rc * s1;
-		rsc1 = rs * c1;
-		rss1 = rs * s1;
-		rcc2 = rc * c2;
-		rcs2 = rc * s2;
-		rsc2 = rs * c2;
-		rss2 = rs * s2;
-		m_cbezier(x + (long)floor(rx * rcc1 - ry * rss1 + 0.5),
-			  y + (long)floor(ry * rcs1 + rx * rsc1 + 0.5),
-			  x + (long)floor(rx * (rcc1 - a * rcs1) -
-					  ry * (rss1 + a * rsc1) + 0.5),
-			  y + (long)floor(ry * (rcs1 + a * rcc1) +
-					  rx * (rsc1 - a * rss1) + 0.5),
-			  x + (long)floor(rx * (rcc2 + a * rcs2) +
-					  ry * (a * rsc2 - rss2) + 0.5),
-			  y + (long)floor(ry * (rcs2 - a * rcc2) +
-					  rx * (rsc2 + a * rss2) + 0.5),
-			  x + (long)floor(rx * rcc2 - ry * rss2 + 0.5),
-			  y + (long)floor(ry * rcs2 + rx * rsc2 + 0.5), 1000L);
-	    }
-	    else
-		m_cbezier(x + (long)floor(rx * c1 + 0.5),
-			  y + (long)floor(ry * s1 + 0.5),
-			  x + (long)floor(rx * (c1 - a * s1) + 0.5),
-			  y + (long)floor(ry * (s1 + a * c1) + 0.5),
-			  x + (long)floor(rx * (c2 + a * s2) + 0.5),
-			  y + (long)floor(ry * (s2 - a * c2) + 0.5),
-			  x + (long)floor(rx * c2 + 0.5),
-			  y + (long)floor(ry * s2 + 0.5), 1000L);
-	}
-	if (q < quad2)
-	{
-	    start = 0.0;
-	    d = 45.0;
-	    s1 = s2;
-	    c1 = c2;
-	}
-    }
-    switch (chord)
-    {
-	case m_pie:
-	    m_draw(x, y);
-	    break;
-	case m_chord:
-	    m_draw(chx, chy);
-	    break;
-    }
-
-    if (cursor_is_on)
-	turncursoron();
-}
 
 typedef long pts[506];
 
-/*
- *---------------------------------------------------------------------
- * m_fillarc --
- *---------------------------------------------------------------------
- */
-
-void
-m_fillarc(long x, long y, long rx, long ry, double theta1, double theta2,
-	  double rotate, long chord)
-{
-    pts xp, yp;
-    double ss, cc, rs, rc, rsx, rsy, rcx, rcy, th, temp;
-    long i, n;
-    boolean rotflag, fullflag;
-
-    Mfprintf(stderr, "m_fillarc(%ld, %ld, %ld, %ld, %f, %f, %f, %ld)\n", x, y,
-	     rx, ry, theta1, theta2, rotate, chord);
-
-    if (cursor_is_on)
-	turncursoroff();
-
-    if (rx < 0 && ry < 0)
-    {
-	temp = theta1;
-	theta1 = theta2;
-	theta2 = temp;
-    }
-    if (!(theta1 < theta2 && rx && ry))
-	return;
-    if (rx < 0)
-	rx = -rx;
-    if (ry < 0)
-	ry = -ry;
-    rotflag = (rotate != 0);
-    fullflag = (theta2 - theta1 >= 360.0);
-    if (fullflag && !rotflag)
-    {
-	m_ellipse(x, y, rx, ry, m_trans);
-	return;
-    }
-    if (fullflag)
-    {
-	theta1 = 0.0;
-	theta2 = 360.0;
-    }
-    if (rotflag)
-    {
-	if (rx == ry)
-	{
-	    rotflag = 0;
-	    theta1 += rotate;
-	    theta2 += rotate;
-	}
-	else
-	{
-	    rs = sin(rotate * dr);
-	    rc = cos(rotate * dr);
-	    rcx = rc * rx;
-	    rcy = rc * ry;
-	    rsx = rs * rx;
-	    rsy = rs * ry;
-	}
-    }
-    n = (long)floor((theta2 - theta1) * (rx + ry) / 2000 + 0.5) + 3;
-    if (n > 500)
-	n = 500;
-    th = (theta2 - theta1) / n;
-    if (fullflag)
-	--n;
-    for (i = 0; i <= n; i++)
-    {
-	if (i == n)
-	{
-	    ss = sin(theta2 * dr);
-	    cc = cos(theta2 * dr);
-	}
-	else
-	{
-	    ss = sin((theta1 + th * i) * dr);
-	    cc = cos((theta1 + th * i) * dr);
-	}
-	if (rotflag)
-	{
-	    xp[i] = x + (long)floor(rcx * cc - rsy * ss + 0.5);
-	    yp[i] = y + (long)floor(rcy * ss + rsx * cc + 0.5);
-	}
-	else
-	{
-	    xp[i] = x + (long)floor(rx * cc + 0.5);
-	    yp[i] = y + (long)floor(ry * ss + 0.5);
-	}
-    }
-    if (chord == m_pie && !fullflag)
-    {
-	++n;
-	xp[n] = x;
-	yp[n] = y;
-    }
-    m_fillpoly(n + 1, xp, yp);
-
-    if (cursor_is_on)
-	turncursoron();
-}
 
 /*
  *---------------------------------------------------------------------
@@ -4453,69 +3153,8 @@ m_roundrect(int x1, int y1, int x2, int y2, int rx, int ry, int c)
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
-/*
- *---------------------------------------------------------------------
- * m_roundrect2 --
- *---------------------------------------------------------------------
- */
-
-void
-m_roundrect2(int x1, int y1, int x2, int y2, int rx, int ry, int c1, int c2)
-{
-    int x, y, wid, hei;
-
-    Mfprintf(stderr, "m_roundrect2(%d, %d, %d, %d, %d, %d, %d, %d)\n", x1, y1,
-	     x2, y2, rx, ry, c1, c2);
-
-    LTRNSFRM(x1, y1);
-    LTRNSFRM(x2, y2);
-
-    if (currentmode == m_hitdet)
-    { /* cheat a bit... */
-	if (c2 == m_trans)
-	    m_hitcount += hitdet_drawrect(x1, y1, x2, y2);
-	else
-	    m_hitcount += hitdet_fillrect(x1, y1, x2, y2);
-	return;
-    }
-
-    if (cursor_is_on)
-	turncursoroff();
-
-    x = MIN(x1, x2);
-    y = MIN(y1, y2);
-    wid = x1 + x2 - x - x;
-    hei = y1 + y2 - y - y;
-
-    if (c2 != m_trans)
-    {
-	Xfprintf(stderr, "XFillRectangle()\n");
-	XFillRectangle(m_display, m_window, gc[c2], x, y, wid + 1, hei + 1);
-    }
-
-    if (c1 != m_trans)
-    {
-	Xfprintf(stderr, "XDrawRectangle()\n");
-	XDrawRectangle(m_display, m_window, gc[c1], x, y, wid, hei);
-    }
-
-    if (cursor_is_on)
-	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
-}
 
 static XPoint bezbuf[2048];
 static int bezbufp;
@@ -4649,110 +3288,8 @@ m_bezier(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4)
 
     if (cursor_is_on)
 	turncursoron();
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
-/*
- *---------------------------------------------------------------------
- * m_bezier2 --
- *---------------------------------------------------------------------
- */
-
-void
-m_bezier2(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4,
-	  int thresh)
-{
-    Mfprintf(stderr, "m_bezier2(%d, %d, %d, %d, %d, %d, %d, %d, %d)\n", x1, y1,
-	     x2, y2, x3, y3, x4, y4, thresh);
-
-    TRNSFRM(x1, y1);
-    TRNSFRM(x2, y2);
-    TRNSFRM(x3, y3);
-    TRNSFRM(x4, y4);
-
-    if (currentmode == m_hitdet)
-    {
-	m_hitcount += hitdet_bezier(x1, y1, x2, y2, x3, y3, x4, y4);
-	return;
-    }
-
-    if (cursor_is_on)
-	turncursoroff();
-
-    bezbuf[0].x = x1;
-    bezbuf[0].y = y1;
-    bezbufp = 1;
-    bezthresh = thresh;
-    dobezier((x1 << 4) + 8, (y1 << 4) + 8, (x2 << 4) + 8, (y2 << 4) + 8,
-	     (x3 << 4) + 8, (y3 << 4) + 8, (x4 << 4) + 8, (y4 << 4) + 8,
-	     (x4 << 4) + 8, (y4 << 4) + 8);
-
-    if (cursor_is_on)
-	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
-}
-
-/*
- *---------------------------------------------------------------------
- * m_cbezier --
- *---------------------------------------------------------------------
- */
-
-void
-m_cbezier(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4,
-	  int thresh)
-{
-    Mfprintf(stderr, "m_cbezier(%d, %d, %d, %d, %d, %d, %d, %d, %d)\n", x1, y1,
-	     x2, y2, x3, y3, x4, y4, thresh);
-
-    TRNSFRM(x1, y1);
-    TRNSFRM(x2, y2);
-    TRNSFRM(x3, y3);
-    TRNSFRM(x4, y4);
-
-    if (currentmode == m_hitdet)
-    {
-	m_hitcount += (hitdet_line(curx, cury, x1, y1) ||
-		       hitdet_bezier(x1, y1, x2, y2, x3, y3, x4, y4));
-	return;
-    }
-
-    if (cursor_is_on)
-	turncursoroff();
-
-    bezbuf[0].x = curx;
-    bezbuf[0].y = cury;
-    bezbuf[1].x = x1;
-    bezbuf[1].y = y1;
-
-    bezbufp = 2;
-    bezthresh = thresh;
-
-    dobezier((x1 << 4) + 8, (y1 << 4) + 8, (x2 << 4) + 8, (y2 << 4) + 8,
-	     (x3 << 4) + 8, (y3 << 4) + 8, (x4 << 4) + 8, (y4 << 4) + 8,
-	     (x4 << 4) + 8, (y4 << 4) + 8);
-
-    curx = x4;
-    cury = y4;
-
-    if (cursor_is_on)
-	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
-}
 
 /*
   Polycurve stuff added by Adam Greenblatt, 3 March 1990.  Sigh.
@@ -4766,71 +3303,6 @@ struct polycurve_ctx
     int meef;
 };
 
-/*
- *---------------------------------------------------------------------
- * polycurve_doit --
- *---------------------------------------------------------------------
- */
-
-static void
-polycurve_doit(long x0, long y0, long x1, long y1, long x2, long y2, long x3,
-	       long y3, long x4, long y4, long x5, long y5,
-	       struct polycurve_ctx *LINK_polycurve)
-{
-    if (((x4 < 0) ? -x4 : x4) + ((x5 < 0) ? -x5 : x5) + ((y4 < 0) ? -y4 : y4) +
-		((y5 < 0) ? -y5 : y5) <
-	SCALE)
-    {
-	m_cbezier(x0 / SCALE, y0 / SCALE, (x0 + x1 / 3) / SCALE,
-		  (y0 + y1 / 3) / SCALE, (x0 + (x1 * 2 + x2) / 3) / SCALE,
-		  (y0 + (y1 * 2 + y2) / 3) / SCALE,
-		  (x0 + x1 + x2 + x3 + x4 + x5) / SCALE,
-		  (y0 + y1 + y2 + y3 + y4 + y5) / SCALE, 2500L);
-	return;
-    }
-    polycurve_doit(x0, y0, x1 / 2, y1 / 2, x2 / 4, y2 / 4, x3 / 8, y3 / 8,
-		   x4 / 16, y4 / 16, x5 / 32, y5 / 32, LINK_polycurve);
-    x1 *= 16;
-    y1 *= 16;
-    x2 *= 8;
-    y2 *= 8;
-    x3 *= 4;
-    y3 *= 4;
-    x4 *= 2;
-    y4 *= 2;
-    polycurve_doit(x0 + (x1 + x2 + x3 + x4 + x5) / 32,
-		   y0 + (y1 + y2 + y3 + y4 + y5) / 32,
-		   (x1 + x2 * 2 + x3 * 3 + x4 * 4 + x5 * 5) / 32,
-		   (y1 + y2 * 2 + y3 * 3 + y4 * 4 + y5 * 5) / 32,
-		   (x2 + x3 * 3 + x4 * 6 + x5 * 10) / 32,
-		   (y2 + y3 * 3 + y4 * 6 + y5 * 10) / 32,
-		   (x3 + x4 * 4 + x5 * 10) / 32, (y3 + y4 * 4 + y5 * 10) / 32,
-		   (x4 + x5 * 5) / 32, (y4 + y5 * 5) / 32, x5 / 32, y5 / 32,
-		   LINK_polycurve);
-}
-
-/*
- *---------------------------------------------------------------------
- * m_polycurve --
- *---------------------------------------------------------------------
- */
-
-void
-m_polycurve(double x0, double y0, double x1, double y1, double x2, double y2,
-	    double x3, double y3, double x4, double y4, double x5, double y5)
-{
-    struct polycurve_ctx V_polycurve;
-
-    m_move((long)floor(SCALE * x0 + 0.5) / SCALE,
-	   (long)floor(SCALE * y0 + 0.5) / SCALE);
-    polycurve_doit((long)floor(SCALE * x0 + 0.5), (long)floor(SCALE * y0 + 0.5),
-		   (long)floor(SCALE * x1 + 0.5), (long)floor(SCALE * y1 + 0.5),
-		   (long)floor(SCALE * x2 + 0.5), (long)floor(SCALE * y2 + 0.5),
-		   (long)floor(SCALE * x3 + 0.5), (long)floor(SCALE * y3 + 0.5),
-		   (long)floor(SCALE * x4 + 0.5), (long)floor(SCALE * y4 + 0.5),
-		   (long)floor(SCALE * x5 + 0.5), (long)floor(SCALE * y5 + 0.5),
-		   &V_polycurve);
-}
 
 /*
  *---------------------------------------------------------------------
@@ -4905,12 +3377,6 @@ m_drawpoly(int n, long x[], long y[])
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 
@@ -4962,7 +3428,7 @@ void
 m_fillpoly(int n, long x[], long y[])
 {
     XPoint *pointlist;
-    int i, j, newx, newy;
+    int i, newx, newy;
 
     Mfprintf(stderr, "m_fillpoly(%d, x, y)\n", n);
 
@@ -4995,11 +3461,6 @@ m_fillpoly(int n, long x[], long y[])
 
     if (cursor_is_on)
 	turncursoron();
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 /*
@@ -5037,11 +3498,6 @@ m_displaytext(char *str)
     XDrawString(m_display, m_window, gc[currentcolor], curx, cury + fontasc - 1,
 		str, len);
 
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
     curx += size.width;
 
     if (cursor_is_on)
@@ -5082,12 +3538,6 @@ m_drawstr(int x, int y, char *f, char *str)
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 /*
@@ -5127,12 +3577,6 @@ m_centerstr(int x, int y, char *f, char *str)
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 /*
@@ -5171,12 +3615,6 @@ m_rightstr(int x, int y, char *f, char *str)
 
     if (cursor_is_on)
 	turncursoron();
-
-    if (nocache)
-    {
-	Ffprintf(stderr, "XFlush()\n");
-	XFlush(m_display);
-    }
 }
 
 /*
@@ -5266,7 +3704,7 @@ m_readpen(m_tablet_info *pen)
 {
     XEvent event;
     int newx, newy;
-    int gotevent, found = 0, giveup = 0;
+    int gotevent, found = 0;
 
     Pfprintf(stderr, "m_readpen(pen)\n");
 
@@ -5379,167 +3817,6 @@ m_trackpen(m_tablet_info *pen)
     m_readpen(pen);
 
     /*  fprintf(stderr, "m_cursor(%d, %d)   from m_trackpen\n", pen->x, pen->y);  */
-    m_cursor(pen->x, pen->y);
-}
-
-/*
- *---------------------------------------------------------------------
- * m_trackpen2 --
- *---------------------------------------------------------------------
- */
-
-void
-m_trackpen2(m_tablet_info *pen)
-{
-    XEvent event;
-    int found = 0, giveup = 0;
-
-    Window root = 0, parent, child, *childlist;
-    int rootx, rooty, x, y, mx, my, nx, ny, dx, dy;
-    unsigned int w, h, bw, d, nchild, mask;
-    int newx, newy;
-
-    Pfprintf(stderr, "m_trackpen2(pen)\n");
-
-    while (1)
-    {
-	Xfprintf(stderr, "XCheckMaskEvent()  (m_trackpen2())\n");
-	found = XCheckMaskEvent(m_display, ButtonPressMask | PointerMotionMask,
-				&event);
-	if (found)
-	{
-	    if (event.type == ButtonPress)
-		break;
-	}
-	else
-	    break;
-    }
-
-    if (found)
-    {
-	pen->dn = (event.xbutton.button == Button1);
-	pen->depressed = (event.xbutton.state & Button1Mask) || pen->dn;
-	pen->up = 0;
-	pen->near_ = !(event.xbutton.state & Button3Mask) &&
-		     !(event.xbutton.button == Button3);
-
-	if (nc_initialized)
-	{
-	    if (event.xany.window == m_window)
-	    {
-		parent = nc_window;
-		nx = ny = 0;
-		while (parent != root)
-		{
-		    Xfprintf(stderr, "XGetGeometry()\n");
-		    XGetGeometry(m_display, parent, &root, &dx, &dy, &w, &h,
-				 &bw, &d);
-		    nx += dx + bw;
-		    ny += dy + bw;
-		    Xfprintf(stderr, "XQueryTree()\n");
-		    XQueryTree(m_display, parent, &root, &parent, &childlist,
-			       &nchild);
-		}
-		pen->x = event.xbutton.x;
-		pen->y = event.xbutton.y;
-		pen->ax = (event.xbutton.x_root - nx) / nc_fontwidth;
-		pen->ay = (event.xbutton.y_root - ny) / nc_fontheight;
-	    }
-	    else
-	    {
-		parent = m_window;
-		mx = my = 0;
-		while (parent != root)
-		{
-		    Xfprintf(stderr, "XGetGeometry()\n");
-		    XGetGeometry(m_display, parent, &root, &dx, &dy, &w, &h,
-				 &bw, &d);
-		    mx += dx + bw;
-		    my += dy + bw;
-		    Xfprintf(stderr, "XQueryTree()\n");
-		    XQueryTree(m_display, parent, &root, &parent, &childlist,
-			       &nchild);
-		}
-		pen->x = event.xbutton.x_root - mx;
-		pen->y = event.xbutton.y_root - my;
-		pen->ax = event.xbutton.x / nc_fontwidth;
-		pen->ay = event.xbutton.y / nc_fontheight;
-	    }
-	}
-	newx = pen->x;
-	newy = pen->y;
-	UNTRNSFRM(newx, newy);
-	pen->x = newx;
-	pen->y = newy;
-    }
-    else
-    {
-	Xfprintf(stderr, "XQueryPointer()\n");
-	XQueryPointer(m_display, m_window, &root, &child, &rootx, &rooty, &x,
-		      &y, &mask);
-	if (nc_initialized)
-	{
-	    parent = m_window;
-	    mx = my = 0;
-	    while (parent != root)
-	    {
-		Xfprintf(stderr, "XGetGeometry()\n");
-		XGetGeometry(m_display, parent, &root, &dx, &dy, &w, &h, &bw,
-			     &d);
-		mx += dx + bw;
-		my += dy + bw;
-		Xfprintf(stderr, "XQueryTree()\n");
-		XQueryTree(m_display, parent, &root, &parent, &childlist,
-			   &nchild);
-	    }
-	    parent = nc_window;
-	    nx = ny = 0;
-	    while (parent != root)
-	    {
-		Xfprintf(stderr, "XGetGeometry()\n");
-		XGetGeometry(m_display, parent, &root, &dx, &dy, &w, &h, &bw,
-			     &d);
-		nx += dx + bw;
-		ny += dy + bw;
-		Xfprintf(stderr, "XQueryTree()\n");
-		XQueryTree(m_display, parent, &root, &parent, &childlist,
-			   &nchild);
-	    }
-	    pen->ax = (x + mx - nx) / nc_fontwidth;
-	    pen->ay = (y + my - ny) / nc_fontheight;
-	}
-	if ((x >= 0) && (x <= m_across) && (y >= 0) && (y <= m_down))
-	{
-	    pen->depressed = ((mask & Button1Mask) != 0);
-	    pen->near_ = !(mask & Button3Mask);
-	    pen->up = 0;
-	    pen->dn = 0;
-	}
-	else
-	{
-	    if (mouse.depressed)
-		pen->depressed = ((mask & Button1Mask) != 0);
-	    else
-		pen->depressed = 0;
-	    pen->near_ = mouse.near_ || !(mask & Button3Mask);
-	    pen->dn = 0;
-	    pen->up = (mouse.depressed && !pen->depressed);
-	}
-	UNTRNSFRM(x, y);
-	pen->x = x;
-	pen->y = y;
-    }
-
-    pen->moving = pen->x != mouse.x || pen->y != mouse.y ||
-		  pen->depressed != mouse.depressed ||
-		  pen->near_ != mouse.near_;
-
-    mouse.x = pen->x;
-    mouse.y = pen->y;
-    mouse.depressed = pen->depressed;
-    mouse.near_ = pen->near_;
-
-    /*  fprintf(stderr, "m_cursor(%d, %d)   from m_trackpen2\n", pen->x, pen->y);  */
     m_cursor(pen->x, pen->y);
 }
 
@@ -5838,235 +4115,6 @@ m_testkey(void)
 #define nobuttonx 60
 #define popupw 110
 #define popuph 70
-
-
-/*
- *---------------------------------------------------------------------
- * m_yes_or_no --
- *---------------------------------------------------------------------
- */
-
-boolean
-m_yes_or_no(char *prompt)
-{
-    Window root, popup, yesbutton, nobutton;
-    char buf[10];
-    KeySym sym;
-    XEvent event;
-    XSizeHints hints;
-    GC tempgc;
-    int done = 0, return_value = 0;
-    int inyes = 0, inno = 0, yesactive = 0, noactive = 0;
-
-    Mfprintf(stderr, "m_yes_or_no(%s)\n", prompt);
-
-
-    root = DefaultRootWindow(m_display);
-
-    Xfprintf(stderr, "XCreateSimpleWindow()\n");
-    popup = XCreateSimpleWindow(m_display, root, 0, 0, popupw, popuph, 2,
-				m_colors[0][m_red].pixel,
-				m_colors[0][m_black].pixel);
-    Xfprintf(stderr, "XCreateSimpleWindow()\n");
-    yesbutton = XCreateSimpleWindow(
-	    m_display, popup, yesbuttonx, buttony, buttonw, buttonh, 1,
-	    m_colors[0][m_white].pixel, m_colors[0][m_black].pixel);
-    Xfprintf(stderr, "XCreateSimpleWindow()\n");
-    nobutton = XCreateSimpleWindow(
-	    m_display, popup, nobuttonx, buttony, buttonw, buttonh, 1,
-	    m_colors[0][m_white].pixel, m_colors[0][m_black].pixel);
-
-    Xfprintf(stderr, "tempgc = XCreateGC()\n");
-    tempgc = XCreateGC(m_display, popup, 0, NULL);
-    Xfprintf(stderr, "XSetForeground(m_display, tempgc)\n");
-    XSetForeground(m_display, tempgc, m_colors[0][m_white].pixel);
-
-    hints.flags = PMinSize | PMaxSize;
-    hints.min_width = hints.max_width = popupw;
-    hints.min_height = hints.max_height = popuph;
-    Xfprintf(stderr, "XSetStandardProperties(m_display, popup)\n");
-    XSetStandardProperties(m_display, popup, "YesNo", "YesNo", None, NULL, 0,
-			   &hints);
-
-    Xfprintf(stderr, "XSelectInput(m_display, popup)\n");
-    XSelectInput(m_display, popup, KeyPressMask);
-    Xfprintf(stderr, "XSelectInput(m_display, yesbutton)\n");
-    XSelectInput(m_display, yesbutton,
-		 KeyPressMask | ButtonPressMask | ButtonReleaseMask |
-			 EnterWindowMask | LeaveWindowMask);
-    Xfprintf(stderr, "XSelectInput(m_display, nobutton)\n");
-    XSelectInput(m_display, nobutton,
-		 KeyPressMask | ButtonPressMask | ButtonReleaseMask |
-			 EnterWindowMask | LeaveWindowMask);
-
-    Xfprintf(stderr, "XMapWindow(m_display, yesbutton)\n");
-    XMapWindow(m_display, yesbutton);
-    Xfprintf(stderr, "XMapWindow(m_display, nobutton)\n");
-    XMapWindow(m_display, nobutton);
-    Xfprintf(stderr, "XMapWindow(m_display, popup)\n");
-    XMapWindow(m_display, popup);
-
-    do
-    {
-	Xfprintf(stderr, "XMaskEvent()\n");
-	XMaskEvent(m_display,
-		   KeyPressMask | ButtonPressMask | ButtonReleaseMask |
-			   EnterWindowMask | LeaveWindowMask,
-		   &event);
-	switch (event.type)
-	{
-	    case KeyPress:
-		/*      fprintf(stderr, "KeyPress event received");
-      if (event.xany.window == yesbutton)
-	fprintf(stderr, " in yes button window\n");
-      else if (event.xany.window == nobutton)
-	fprintf(stderr, " in no button window\n");
-      else if (event.xany.window == popup)
-        fprintf(stderr, " in popup window\n");
-      else
-	fprintf(stderr, " in window %d\n", event.xany.window);   */
-		if (XLookupString((XKeyEvent *)&event, buf, 10, &sym, NULL))
-		    if ((buf[0] == 'y') || (buf[0] == 'Y'))
-		    {
-			done = 1;
-			return_value = 1;
-		    }
-		    else if ((buf[0] == 'n') || (buf[0] == 'N'))
-		    {
-			done = 1;
-			return_value = 0;
-		    }
-		break;
-	    case ButtonPress:
-		/*      fprintf(stderr, "ButtonPress event received");
-      if (event.xany.window == yesbutton)
-	fprintf(stderr, " in yes button window\n");
-      else if (event.xany.window == nobutton)
-	fprintf(stderr, " in no button window\n");
-      else if (event.xany.window == popup)
-        fprintf(stderr, " in popup window\n");
-      else
-	fprintf(stderr, " in window %d\n", event.xany.window);   */
-		if (event.xany.window == yesbutton)
-		{
-		    Xfprintf(stderr, "XFillRectangle()\n");
-		    XFillRectangle(m_display, yesbutton, tempgc, 0, 0, buttonw,
-				   buttonh);
-		    yesactive = 1;
-		}
-		else if (event.xany.window == nobutton)
-		{
-		    Xfprintf(stderr, "XFillRectangle()\n");
-		    XFillRectangle(m_display, nobutton, tempgc, 0, 0, buttonw,
-				   buttonh);
-		    noactive = 1;
-		}
-		break;
-	    case ButtonRelease:
-		/*      fprintf(stderr, "ButtonRelease event received");
-      if (event.xany.window == yesbutton)
-	fprintf(stderr, " in yes button window\n");
-      else if (event.xany.window == nobutton)
-	fprintf(stderr, " in no button window\n");
-      else if (event.xany.window == popup)
-        fprintf(stderr, " in popup window\n");
-      else
-	fprintf(stderr, " in window %d\n", event.xany.window);   */
-		if (inyes && yesactive)
-		{
-		    done = 1;
-		    return_value = 1;
-		}
-		else if (inno && noactive)
-		{
-		    done = 1;
-		    return_value = 0;
-		}
-		break;
-	    case EnterNotify:
-		/*      fprintf(stderr, "EnterNotify event received");
-      if (event.xany.window == yesbutton)
-	fprintf(stderr, " in yes button window\n");
-      else if (event.xany.window == nobutton)
-	fprintf(stderr, " in no button window\n");
-      else if (event.xany.window == popup)
-        fprintf(stderr, " in popup window\n");
-      else
-	fprintf(stderr, " in window %d\n", event.xany.window);   */
-		if (event.xany.window == yesbutton)
-		{
-		    inyes = 1;
-		    if (yesactive &&
-			(event.xcrossing.state &
-			 (Button1Mask | Button2Mask | Button3Mask)))
-		    {
-			Xfprintf(stderr, "XFillRectangle()\n");
-			XFillRectangle(m_display, yesbutton, tempgc, 0, 0,
-				       buttonw, buttonh);
-		    }
-		    else
-			yesactive = 0;
-		}
-		else if (event.xany.window == nobutton)
-		{
-		    inno = 1;
-		    if (noactive && (event.xcrossing.state &
-				     (Button1Mask | Button2Mask | Button3Mask)))
-		    {
-			Xfprintf(stderr, "XFillRectangle()\n");
-			XFillRectangle(m_display, nobutton, tempgc, 0, 0,
-				       buttonw, buttonh);
-		    }
-		    else
-			noactive = 0;
-		}
-		break;
-	    case LeaveNotify:
-		/*      fprintf(stderr, "LeaveNotify event received");
-      if (event.xany.window == yesbutton)
-	fprintf(stderr, " in yes button window\n");
-      else if (event.xany.window == nobutton)
-	fprintf(stderr, " in no button window\n");
-      else if (event.xany.window == popup)
-        fprintf(stderr, " in popup window\n");
-      else
-	fprintf(stderr, " in window %d\n", event.xany.window);  */
-		if (event.xany.window == yesbutton)
-		{
-		    inyes = 0;
-		    if (yesactive)
-		    {
-			Xfprintf(stderr,
-				 "XClearWindow(m_display, yesbutton)\n");
-			XClearWindow(m_display, yesbutton);
-		    }
-		}
-		else if (event.xany.window == nobutton)
-		{
-		    inno = 0;
-		    if (noactive)
-		    {
-			Xfprintf(stderr, "XClearWindow(m_display, nobutton)\n");
-			XClearWindow(m_display, nobutton);
-		    }
-		}
-		break;
-		/*    default:
-      fprintf(stderr, "Other event received");
-      if (event.xany.window == yesbutton)
-	fprintf(stderr, " in yes button window\n");
-      else if (event.xany.window == nobutton)
-	fprintf(stderr, " in no button window\n");
-      else if (event.xany.window == popup)
-        fprintf(stderr, " in popup window\n");
-      else
-	fprintf(stderr, " in window %d\n", event.xany.window);  */
-	}
-    } while (!done);
-    Xfprintf(stderr, "XDestroyWindow(m_display, popup)\n");
-    XDestroyWindow(m_display, popup);
-    return (return_value);
-}
 
 
 /* The following added by daveg, 10/6/89 */

@@ -552,136 +552,6 @@ Analog_InitVar(void)
 
 /*
  *---------------------------------------------------------------------
- * NewAnalog_SystemInit --
- *---------------------------------------------------------------------
- */
-
-static void
-NewAnalog_SystemInit(void)
-{
-    boolean Found;
-    char Arg[256], Keyword[256];
-
-    do
-    {
-	AnaGetcommand("SYSTEM", Arg, &Found);
-	if (Found)
-	{
-	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
-	    if (!strcmp(Keyword, "VDD"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaVdd, 5.0);
-		if (AnaVdd <= AnaVddmin || AnaVdd > AnaVddmax)
-		    AnaVdd = 5.0;
-	    }
-	    if (!strcmp(Keyword, "DTMAX"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaDtmax, 1e-4);
-		if (AnaDtmax <= AnaDtmaxmin || AnaDtmax > AnaDtmaxmax)
-		    AnaDtmax = 1e-4;
-	    }
-	    if (!strcmp(Keyword, "VSTEP"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaVstep, 0.1);
-		if (AnaVstep <= AnaVstepmin || AnaVstep > AnaVstepmax)
-		    AnaVstep = 0.1;
-		AnaVshift = AnaVstep / AnaSrange;
-	    }
-	    if (!strcmp(Keyword, "SRANGE"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaSrange, 10.0);
-		if (AnaSrange <= AnaSrangemin || AnaSrange > AnaSrangemax)
-		    AnaSrange = 10.0;
-		AnaVshift = AnaVstep / AnaSrange;
-	    }
-	    if (!strcmp(Keyword, "HIGHEST"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaHighest, AnaVdd + 2);
-		if (AnaHighest > AnaHighestmax)
-		    AnaHighest = AnaVdd + 2;
-	    }
-	    if (!strcmp(Keyword, "LOWEST"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaLowest, -2.0);
-		if (AnaLowest < AnaLowestmin || AnaLowest > 0)
-		    AnaLowest = -2.0;
-	    }
-	    if (!strcmp(Keyword, "SMALL"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaSmall, 0.1);
-		if (AnaSmall < AnaSmallmin || AnaSmall > AnaSmallmax)
-		    AnaSmall = 0.1;
-	    }
-	    if (!strcmp(Keyword, "TOL"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaTol, 0.000001);
-		if (AnaTol < AnaTolmin || AnaTol > AnaTolmax)
-		    AnaTol = 0.000001;
-	    }
-	    if (!strcmp(Keyword, "EQN_EPSILON"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaEqn_Epsilon, 1e-40);
-		if (AnaEqn_Epsilon < AnaEqn_epsilonmin ||
-		    AnaEqn_Epsilon > AnaEqn_epsilonmax)
-		    AnaEqn_Epsilon = 1e-40;
-	    }
-	    if (!strcmp(Keyword, "VARDONE_EPSILON"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaVardone_Epsilon, 1e-9);
-		if (AnaVardone_Epsilon < AnaVardone_epsilonmin ||
-		    AnaVardone_Epsilon > AnaVardone_epsilonmax)
-		    AnaVardone_Epsilon = 1e-9;
-	    }
-	    if (!strcmp(Keyword, "TIMEFACTOR"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaTimefactor, 2.0);
-		if (AnaTimefactor < AnaTimefactormin ||
-		    AnaTimefactor > AnaTimefactormax)
-		    AnaTimefactor = 2.0;
-	    }
-	    if (!strcmp(Keyword, "TIMEMIN"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaTimemin, 1e-40);
-		if (AnaTimemin < AnaTimeminmin || AnaTimemin > AnaTimeminmax)
-		    AnaTimemin = 1e-40;
-	    }
-	    if (!strcmp(Keyword, "ITERFIRSTMAX"))
-	    {
-		(*AnaLogglobals->hook.getint)(Arg, &AnaIterfirstmax, 30L);
-		if (AnaIterfirstmax < AnaIterfirstmaxmin ||
-		    AnaIterfirstmax > AnaIterfirstmaxmax)
-		    AnaIterfirstmax = 30;
-	    }
-	    if (!strcmp(Keyword, "TIMEINCREASE"))
-	    {
-		(*AnaLogglobals->hook.getint)(Arg, &AnaTimeincrease, 2L);
-		if (AnaTimeincrease < AnaTimeincreasemin ||
-		    AnaTimeincrease > AnaTimeincreasemax)
-		    AnaTimeincrease = 2;
-	    }
-	    if (!strcmp(Keyword, "TIMERELAX"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaTimerelax, 1e-20);
-		if (AnaTimerelax < AnaTimerelaxmin ||
-		    AnaTimerelax > AnaTimerelaxmax)
-		    AnaTimerelax = 1e-20;
-	    }
-	    if (!strcmp(Keyword, "NODECAP"))
-	    {
-		(*AnaLogglobals->hook.getreal)(Arg, &AnaNodecap, 10e-15);
-		if (AnaNodecap < AnaNodecapmin || AnaNodecap > AnaNodecapmax)
-		    AnaNodecap = 10e-15;
-	    }
-	}
-    } while (Found);
-    if (AnaHighest < AnaVdd)
-	AnaHighest = AnaVdd + 2;
-    AnaTimeReset();
-}
-
-
-/*
- *---------------------------------------------------------------------
  * Analog_Systeminit --
  *---------------------------------------------------------------------
  */
@@ -1687,7 +1557,6 @@ UnDim(void)
     /******************************************************************************/
     log_grec *Count;
     long Pages, Numpages;
-    Anainstlist *A_Gate;
     log_grec *gate;
 
     Numpages = AnaLogglobals->numpages;
@@ -1699,7 +1568,6 @@ UnDim(void)
 	    gate = Count;
 	    if (gate->kind->simtype->simtype == 32)
 	    {
-		A_Gate = (Anainstlist *)Count->info;
 		(*AnaLogglobals->hook.setdimgate)(Count, false);
 	    }
 	    Count = Count->next;
@@ -1809,37 +1677,6 @@ Analog_Allocate(long Totnodes)
     AnaSysRow = Totnodes;
     AnaSysCol = Totnodes + 1;
     Clear_Array();
-}
-
-
-/*
- *---------------------------------------------------------------------
- * Ext_Anynil --
- *
- * Returns true if any guesses are still needed
- *---------------------------------------------------------------------
- */
-
-static boolean
-Ext_Anynil(void)
-{
-    boolean Result;
-    log_nrec *Count;
-    AnaExt_rec *A_Node;
-
-    Result = false;
-    Count = AnaLogglobals->nbase;
-    while (Count != NULL)
-    {
-	if (Count->simtype->simtype == 32)
-	{
-	    A_Node = (AnaExt_rec *)Count->info;
-	    if (A_Node->ltimestep == AnaNotyet && A_Node->refcnt != 0)
-		Result = true;
-	}
-	Count = Count->next;
-    }
-    return Result;
 }
 
 
@@ -2570,76 +2407,6 @@ Backtrack(void)
 	Int_Count->last = Int_Count->ltimestep;
 	Int_Count = Int_Count->next;
     }
-}
-
-
-/*Doneproc**/
-
-/*
- *---------------------------------------------------------------------
- * OldAdapt --
- *---------------------------------------------------------------------
- */
-
-static void
-OldAdapt(boolean Done)
-{
-    if (AnaEpoch != AnaE_Adapt || AnaQuit())
-	return;
-    if (Done && (!AnaToobig || AnaDtcount <= AnaRelaxcount || !AnaExact))
-    {
-	AnaSuccess = true;
-	AnaDtlast = AnaDt;
-	if (AnaDtcount < 0 && AnaToobig && AnaDtcount <= AnaRelaxcount &&
-	    AnaExact)
-	{
-	    while (AnaDtcount <= AnaRelaxcount)
-	    {
-		AnaDt *= AnaTimefactor;
-		AnaDtcount++;
-	    }
-	    AnaChangedDt = true;
-	    (*AnaLogglobals->hook.vmessage)(
-		    "Relaxing accuracy for one timestep");
-	}
-	else
-	{
-	    if (AnaDtcount < 0 && (AnaToosmall || !AnaExact))
-	    {
-		AnaDt *= AnaTimefactor;
-		AnaChangedDt = true;
-		AnaDtcount++;
-	    }
-	}
-	AnaItermax = AnaTimeincrease * AnaItercount;
-    }
-    else
-    {
-	AnaSuccess = false;
-	AnaDt /= AnaTimefactor;
-	AnaDtcount--;
-	AnaChangedDt = true;
-	if (AnaDtcount <= AnaRelaxcount)
-	    AnaItermax = AnaIterfirstmax;
-	if (AnaDt < AnaTimemin)
-	{
-	    (*AnaLogglobals->hook.vmessage)(
-		    "Numerics unable to continue - restarting");
-	    AnaScoreboard("Numerics unable to continue - restarting",
-			  (long)AnaMessScoreboard);
-	    AnaTimeReset();
-	    AnaChanged = true;
-	}
-	Backtrack();
-    }
-    if (!AnaSuccess)
-    {
-	AnaEpoch = AnaE_Update;
-	return;
-    }
-    AnaEpoch = AnaE_Memory1;
-    AnaLastgate = NULL;
-    AnaLastpage = 1;
 }
 
 

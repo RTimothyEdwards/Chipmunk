@@ -665,11 +665,9 @@ Display_Diode1(Analog_32_action *act)
 {
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
-    log_grec *inst;
 
     A_Gate = (Anainstlist *)act->inst->info;
     Diode1Var = (Diode1Const *)A_Gate->InstVar;
-    inst = act->inst;
     if (AnaLogglobals->showpage == act->page)
     {
 	if (Diode1Var->OldLimit != Diode1Var->Limit)

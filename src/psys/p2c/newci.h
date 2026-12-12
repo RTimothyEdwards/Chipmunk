@@ -60,23 +60,8 @@ typedef struct timers_desc
 #define newci_exitescapecode 18346
 
 
-extern _PROCEDURE newci_progentryhook;
-extern _PROCEDURE newci_progexithook;
 extern int P_argc;
 extern char **P_argv;
-extern char *newci_programname;
-extern char *newci_programargs;
-extern boolean newci_rediroutput, newci_redirinput;
-extern char newci_inputhighlight;
-extern boolean newci_markuserflag, newci_ucfilenames, newci_verbose;
-extern short newci_errorcode;
-extern char *newci_shellname;
-extern boolean newci_shellflag, respond_flag, respond_enable;
-extern long newci_exitcode;
-extern _PROCEDURE newci_checkrespondhook;
-extern short timers_phase, timers_permphase;
-extern long timers_clocks[16];
-extern FILE **newci_stdterm;
 
 
 extern FILE **newci_stdin(void);
@@ -123,8 +108,6 @@ extern void **newci_findsymbol(char *name);
 extern void newci_initfindsymbol2(newci_fshandle *handle);
 extern void **newci_findsymbol2(char *suffix, newci_fshandle *handle,
 				char *name);
-extern boolean newci_findprogram(char *name);
-extern boolean newci_findprocedure(char *name, _PROCEDURE *start);
 extern boolean newci_findprocedure2(char *name, _PROCEDURE *start);
 extern void **newci_findglobal(char *name, long offset);
 extern void newci_findabove(long *addr, char *name);
@@ -162,7 +145,6 @@ extern void timers_refreshclock(void);
 extern void timers_clockon(void);
 extern void timers_clockoff(void);
 extern void timers_setalarm(long hour, long min);
-extern long newci_fullseconds(void);
 extern void newci_fulltime(long *sec, long *csec);
 extern long newci_dayofweek(void);
 

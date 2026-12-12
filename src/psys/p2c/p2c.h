@@ -146,14 +146,11 @@ p2c_strcat_ovl(char *d, const char *s)
 
 
 extern int _OutMem(void);
-extern int _CaseCheck(void);
-extern int _NilCheck(void);
 extern char *_ShowEscape(char *, int, int, char *);
 extern int _Escape(int);
 extern int _EscIO(int);
 
 extern int microsleep(long);
-extern long ipow(long, long);
 extern char *strsub(char *, char *, int, int);
 extern char *strltrim(char *);
 extern char *strrtrim(char *);
@@ -164,34 +161,19 @@ extern double P_strtod(char *, char **);
 extern long P_strtol(char *, char **, int);
 extern long P_div(long, long);
 extern long P_mod(long, long);
-extern char *strrpt(char *, char *, int);
-extern char *strpad(char *, char *, int, int);
 extern int strpos2(char *, char *, int);
 extern long memavail(void);
-extern int P_peek(FILE *);
 extern int P_eof(FILE *);
 extern int P_eoln(FILE *);
-extern void P_readpaoc(FILE *, char *, int);
-extern void P_readlnpaoc(FILE *, char *, int);
-extern long P_maxpos(FILE *);
-extern char *P_trimname(char *, int);
 extern long *P_setunion(long *, long *, long *);
-extern long *P_setint(long *, long *, long *);
 extern long *P_setdiff(long *, long *, long *);
-extern long *P_setxor(long *, long *, long *);
 extern int P_inset(unsigned, long *);
-extern int P_setequal(long *, long *);
 extern int P_subset(long *, long *);
 extern long *P_addset(long *, unsigned);
 extern long *P_addsetr(long *, unsigned, unsigned);
 extern long *P_remset(long *, unsigned);
 extern long *P_setcpy(long *, long *);
 extern long *P_expset(long *, long);
-extern long P_packset(long *);
-extern int P_getcmdline(int l, int h, char *line);
-extern void TimeStamp(int *Day, int *Month, int *Year, int *Hour, int *Min,
-		      int *Sec);
-extern void P_sun_argv(char *, int, int);
 extern int strcicmp(char *, char *);
 extern void strmove(int, char *, int, char *, int);
 

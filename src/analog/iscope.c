@@ -398,9 +398,6 @@ Refresh_Iscope(Analog_32_action *act)
 static void
 Iin_Iscope(Analog_32_action *act)
 {
-    log_grec *inst;
-
-    inst = act->inst;
 }
 
 /*
@@ -546,7 +543,6 @@ Attr_Iscope(Analog_32_action *act)
     ICIscope *ICptr;
     Imeterrec *Intptr;
     Anainstlist *A_Gate;
-    ICIscope *ic;
     log_grec *inst;
     log_gattrrec *gattr;
 
@@ -554,7 +550,6 @@ Attr_Iscope(Analog_32_action *act)
     ICptr = (ICIscope *)Cellptr->Ainfo;
     A_Gate = (Anainstlist *)act->inst->info;
     Intptr = (Imeterrec *)A_Gate->InstVar;
-    ic = ICptr;
     Attrnum = act->pin;
     if ((unsigned long)Attrnum < 32 &&
 	((1L << Attrnum) & ((1L << N_Present) | (1L << N_Format))) != 0)

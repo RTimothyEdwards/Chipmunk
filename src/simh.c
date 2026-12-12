@@ -193,7 +193,7 @@ static const unarytype unarynot = { log_none, log_one, log_zero };
 static long currunstamp;
 
 static log_sigrec *vddsig, *gndsig;
-static long curstamp, currecstamp, viserrorstamp;
+static long currecstamp, viserrorstamp;
 static na_strlist *viserrors;
 static long oldcolorstamp, showstamp;
 
@@ -271,7 +271,6 @@ namegattr(char *Result, log_grec *g, short i)
 static void
 refrcontrol(log_grec *g, short force)
 {
-    hdefrec *hdef;
     short showx, showy;
     controlinfo *cip;
     dumpmodes newdumpmode;
@@ -283,7 +282,6 @@ refrcontrol(log_grec *g, short force)
     if (g == NULL)
 	return;
     cip = (controlinfo *)g->info;
-    hdef = cip->hdef;
     ctl = cip;
     if (ctl->pgnum != lact->showpage)
 	return;
@@ -395,9 +393,7 @@ showcontrol(hdefrec *hdef, char *msg)
 {
     controlinfo *cip;
     long i, j, limit;
-    log_action *lact;
 
-    lact = logsima_action.lact;
     if (hdef->gcontrol == NULL)
 	return;
     cip = (controlinfo *)hdef->gcontrol->info;
@@ -443,7 +439,6 @@ static void
 showerrormsg(hdefrec *hdef, char *msg_)
 {
     char msg[256];
-    na_strlist *l1;
 
     strcpy(msg, msg_);
     if (logsima_action.lact->msgstamp != viserrorstamp)
@@ -453,7 +448,7 @@ showerrormsg(hdefrec *hdef, char *msg_)
     }
     if (strlist_find(viserrors, msg) == NULL)
     {
-	l1 = strlist_append(&viserrors, msg);
+	strlist_append(&viserrors, msg);
 	(*logsima_action.lact->hook.message)(msg);
     }
     /* and (act.lact^.showpage > 0) */
@@ -973,20 +968,6 @@ dumptree(FILE *f_, instrrec *ip, instrrec *iphigh_,
     ctx.iphigh = iphigh_;
     dump(ip, 0L, &ctx);
     putc('\n', ctx.f);
-}
-
-/*
- *---------------------------------------------------------------------
- * debugtree --
- *---------------------------------------------------------------------
- */
-
-static void
-debugtree(instrrec *ip, instrrec *iphigh, struct compilepage_ctx *ctx)
-{
-    if (ip == NULL)
-	ip = ctx->ipbase;
-    dumptree(stdout, ip, iphigh, ctx);
 }
 
 
@@ -1740,12 +1721,7 @@ parsegates(struct compilepage_ctx *outer)
     gaterec *gate;
     char text[256];
     long numpins;
-    long SET[257];
-    long SET1[257];
-    long SET2[257];
     pdrec *pd;
-    long SET3[257];
-    long SET4[257];
 
 
     ctx.outer = outer;
@@ -2072,22 +2048,6 @@ cmptrees(instrrec *ip1, instrrec *ip2, struct compilepage_ctx *ctx)
 	return true;
 }
 
-/*
- *---------------------------------------------------------------------
- * treecontains --
- *---------------------------------------------------------------------
- */
-
-static boolean
-treecontains(instrrec *ip1, instrrec *ip2, struct compilepage_ctx *ctx)
-{
-    if (ip1 == NULL)
-	return false;
-    else
-	return (cmptrees(ip1, ip2, ctx) || treecontains(ip1->arg1, ip2, ctx) ||
-		treecontains(ip1->arg2, ip2, ctx) ||
-		treecontains(ip1->arg3, ip2, ctx));
-}
 
 /*
  *---------------------------------------------------------------------
@@ -2207,26 +2167,6 @@ swapinstrs(instrrec **ip1, instrrec **ip2, struct compilepage_ctx *ctx)
     ctx->changed = true;
 }
 
-/*
- *---------------------------------------------------------------------
- * makeinstr0 --
- *---------------------------------------------------------------------
- */
-
-static instrrec *
-makeinstr0(instrops code, struct compilepage_ctx *ctx)
-{
-    instrrec *ip;
-
-    ip = (instrrec *)Malloc(sizeof(instrrec));
-    ip->opcode = code;
-    ip->arg1 = NULL;
-    ip->arg2 = NULL;
-    ip->arg3 = NULL;
-    ip->next = NULL;
-    ctx->changed = true;
-    return ip;
-}
 
 /*
  *---------------------------------------------------------------------
@@ -2271,27 +2211,6 @@ makeinstr2(instrops code, instrrec *a1, instrrec *a2,
     return ip;
 }
 
-/*
- *---------------------------------------------------------------------
- * makeinstr3 --
- *---------------------------------------------------------------------
- */
-
-static instrrec *
-makeinstr3(instrops code, instrrec *a1, instrrec *a2, instrrec *a3,
-	   struct compilepage_ctx *ctx)
-{
-    instrrec *ip;
-
-    ip = (instrrec *)Malloc(sizeof(instrrec));
-    ip->opcode = code;
-    ip->arg1 = a1;
-    ip->arg2 = a2;
-    ip->arg3 = a3;
-    ip->next = NULL;
-    ctx->changed = true;
-    return ip;
-}
 
 /*
  *---------------------------------------------------------------------
@@ -3427,8 +3346,6 @@ builddefvusev(instrrec *ip, long *defv, long *usev, struct simplstmt_ctx *ctx)
 {
     instrrec *ip2;
     long i;
-    long SET[257];
-    long SET1[257];
 
     for (i = 0; i <= 2; i++)
     {
@@ -4865,7 +4782,6 @@ compilepage(hdefrec *hdef_)
     long i, extrarpt;
     log_nrec **templs;
     short *pnumlist;
-    na_strlist *l1;
     dependrec *dep;
     log_lrec *lp;
     char buf[256], wrd[256];
@@ -4954,7 +4870,7 @@ compilepage(hdefrec *hdef_)
 		while (*buf != '\0')
 		{
 		    strword(buf, wrd);
-		    l1 = strlist_add(&ctx.inertlist, strupper(text, wrd));
+		    strlist_add(&ctx.inertlist, strupper(text, wrd));
 		}
 	    }
 	    else if (!strcmp(wrd, "VERBOSE"))
@@ -5649,10 +5565,8 @@ reconnectgate(log_grec *g_)
     hdefrec *hdef;
     long lastnorth, lasteast, lastsouth;
     short *pnum;
-    log_action *lact;
 
     g = g_;
-    lact = logsima_action.lact;
     ii = (instinfo *)g->info;
     hdef = ii->hdef;
     if (hdef->gtempl == NULL)
@@ -5688,11 +5602,9 @@ updateinstance(log_grec *g)
     instinfo *ii;
     hdefrec *hdef;
     long i;
-    log_action *lact;
     char text[12];
     char text2[38];
 
-    lact = logsima_action.lact;
     ii = (instinfo *)g->info;
     if (ii->recstamp == currecstamp)
     {
@@ -5792,7 +5704,6 @@ initcolors_h(void)
 static void
 showinstpins(log_grec *g)
 {
-    instinfo *ii;
     short i;
     log_krec *k;
     short *pnum;
@@ -5800,7 +5711,6 @@ showinstpins(log_grec *g)
     char text[256];
 
     k = g->kind;
-    ii = (instinfo *)g->info;
     pnum = (short *)Malloc(k->numpins * sizeof(short));
     examinetemplate(g, NULL, (long)k->numpins, isgenericinstgate(g), &pnum,
 		    &lastnorth, &lasteast, &lastsouth, &numports);

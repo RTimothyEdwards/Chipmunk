@@ -365,7 +365,6 @@ static void
 spice_strword(register char *s, register char *word, FILE *filePtr)
 {
     register char *s1 = s;
-    register char *s2 = s;
     long curPos;
 
     while (isspace(*s1)) /* skip leading spaces */
@@ -414,27 +413,6 @@ getint(char *buf, long *i, long def, struct Log_logspc_proc_ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
- * readstrlist --
- *---------------------------------------------------------------------
- */
-
-static void
-readstrlist(char *buf, na_strlist **l1, struct Log_logspc_proc_ctx *ctx)
-{
-    na_strlist *l2;
-    char arg[256];
-
-    do
-    {
-	strword(buf, arg);
-	if (*arg != '\0')
-	    l2 = strlist_append(l1, arg);
-    } while (*buf != '\0');
-}
-
-
-/*
- *---------------------------------------------------------------------
  * readstrlista --
  *---------------------------------------------------------------------
  */
@@ -442,7 +420,6 @@ readstrlist(char *buf, na_strlist **l1, struct Log_logspc_proc_ctx *ctx)
 static void
 readstrlista(char *buf, na_strlist **l1, struct Log_logspc_proc_ctx *ctx)
 {
-    na_strlist *l2;
     char arg[256];
 
     do
@@ -451,7 +428,7 @@ readstrlista(char *buf, na_strlist **l1, struct Log_logspc_proc_ctx *ctx)
 	if (*arg != '\0')
 	{
 	    if (strlist_find(*l1, arg) == NULL)
-		l2 = strlist_append(l1, arg);
+		strlist_append(l1, arg);
 	}
     } while (*buf != '\0');
 }
@@ -524,8 +501,6 @@ docommand(char *buf1_, char *buf_, boolean complain,
     cellrec *c1;
     transrec *t1;
     primrec *p1;
-    na_strlist *l1;
-    long i;
     char text[256];
     char msg[256];
 
@@ -550,7 +525,7 @@ docommand(char *buf1_, char *buf_, boolean complain,
 		    message(msg, ctx);
 		}
 		else
-		    l1 = strlist_append(&ports, buf2);
+		    strlist_append(&ports, buf2);
 	    }
 	} while (*buf2 != '\0');
 	return;
@@ -693,7 +668,7 @@ docommand(char *buf1_, char *buf_, boolean complain,
 	t1->strength = buf3[0];
 	t1->next = transbase;
 	transbase = t1;
-	l1 = strlist_add(&trans, buf1);
+	strlist_add(&trans, buf1);
 	return;
     }
     if (!strcmp(buf1, "PRIM") || !strcmp(buf1, "PRIMITIVE"))
@@ -705,7 +680,7 @@ docommand(char *buf1_, char *buf_, boolean complain,
 	p1 = (primrec *)Malloc(sizeof(primrec));
 	re_cicompile(buf1, buf3, re_shellchars);
 	strcpy(p1->name, buf3);
-	l1 = strlist_add(&prims, buf3);
+	strlist_add(&prims, buf3);
 	if (*buf2 != '\0')
 	{
 	    re_cicompile(buf2, buf3, re_shellchars);
@@ -1282,14 +1257,13 @@ struct readcells_ctx
 static void
 readcellfile(char *fn, struct readcells_ctx *ctx)
 {
-    na_strlist *l1;
     boolean done, copying, prewarp;
     char *TEMP;
     char spcstring[256], spcword[256], endsubckt[256];
 
     if (strlist_find(filebase, fn) != NULL)
 	return;
-    l1 = strlist_add(&filebase, fn);
+    strlist_add(&filebase, fn);
     fprintf(ctx->outer->outf, "* LOGSPC copying from file %s\n\n", fn);
     if (ctx->f2 != NULL)
 	ctx->f2 = freopen(fn, "r", ctx->f2);
@@ -1348,7 +1322,7 @@ readcellfile(char *fn, struct readcells_ctx *ctx)
 	{
 	    copying = true;
 	    fprintf(ctx->outer->outf, "%s\n", ctx->s);
-	    l1 = strlist_add(&filecellbase, ctx->name);
+	    strlist_add(&filecellbase, ctx->name);
 	}
 	else
 	    copying = false;
@@ -1382,7 +1356,6 @@ readcells(struct dologspc_ctx *outer)
     struct readcells_ctx ctx;
     log_grec *g;
     cellrec *c;
-    na_strlist *p, *l1;
     boolean found;
     char text[256];
     char msg[256];
@@ -1498,7 +1471,7 @@ readcells(struct dologspc_ctx *outer)
 			if (strcmp(ctx.name, "\0") &&
 			    strncmp(ctx.s2, "LOGSPC end", 10))
 			{
-			    p = strlist_append(&c->port, ctx.name);
+			    strlist_append(&c->port, ctx.name);
 			    /*
 	      if (strlist_find_r(globals, V.name) == NULL &&
 		  strlist_cifind(ports, V.name) != NULL) {
@@ -2293,9 +2266,6 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
     char args[256];
     na_strlist *l1, *defndir, *argslist, *libpath;
     FILE *incfp;
-    log_nrec *n1; /*pointer to "node" record*/
-    log_grec *g1; /*pointer to "gate instance" record*/
-    log_krec *k1; /*pointer to "gate kind" record*/
     char msg[256], msg2[256];
     char text[256];
     int s_ctr_index;
@@ -2528,7 +2498,7 @@ static void
 probecommand(struct Log_logspc_proc_ctx *ctx)
 {
     na_strlist *defndir, *l1, *curdef;
-    boolean exitflag, boxed;
+    boolean boxed;
     char buf[256], obuf[256], temp[256];
     log_grec *probegate, *redgate, *g;
     log_nrec *probenode, *rednode;
@@ -2552,7 +2522,6 @@ probecommand(struct Log_logspc_proc_ctx *ctx)
 	printf("Move to a gate/node to see its name; press left button to "
 	       "finish.\n");
 	nc_getXY(&xpos, &ypos);
-	exitflag = true;
 	*buf = '\0';
 	redgate = NULL;
 	rednode = NULL;
@@ -2704,13 +2673,11 @@ identifycommand(char *args_, struct Log_logspc_proc_ctx *ctx)
     char buf[256];
     log_grec *g;
     log_nrec *n;
-    boolean first;
     char msg[256];
 
     strcpy(args, args_);
     (*ctx->act->hook.clearfunc)();
     defndir = mydefndirectory((int)ctx->act->curpage, ctx);
-    first = true;
     arglist = NULL;
     do
     {
@@ -2758,7 +2725,6 @@ identifycommand(char *args_, struct Log_logspc_proc_ctx *ctx)
 	    argl = argl->next;
 	}
 	epilog(ctx);
-	first = false;
 	strlist_delete(&defndir, defndir);
     }
     while (arglist != NULL)

@@ -310,7 +310,7 @@ static void
 Iin_PFET6(Analog_32_action *act)
 {
     AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr, *Pin4Ptr;
-    double VPin1, VPin2, VPin3, VPin4, VMem1, VMem2, VMem3, VMem4;
+    double VPin1, VPin2, VPin3, VPin4, VMem1, VMem2, VMem3;
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
     double Ids, Vg, Vd, Vs, Vw, Vds, K2Vg, K7Vw, ExpFor, OnePlusExpFor,

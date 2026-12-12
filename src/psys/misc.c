@@ -4,23 +4,8 @@
 #include <p2c/misc.h>
 
 /* Global variables declared in misc.h */
-uchar misc_idle;
 
 #include <pwd.h>
-
-/*
- *---------------------------------------------------------------------
- * misc_upc --
- *---------------------------------------------------------------------
- */
-
-void
-misc_upc(char *s)
-{
-    for (; *s; s++)
-	if (islower(*s))
-	    *s = toupper(*s);
-}
 
 
 /*

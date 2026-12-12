@@ -700,11 +700,9 @@ Display_Ganglion(Analog_32_action *act)
 {
     GanglionConst *GanglionVar;
     Anainstlist *A_Gate;
-    log_grec *inst;
 
     A_Gate = (Anainstlist *)act->inst->info;
     GanglionVar = (GanglionConst *)A_Gate->InstVar;
-    inst = act->inst;
     if (AnaLogglobals->showpage == act->page)
     {
 	if (GanglionVar->OldLimit != GanglionVar->Limit)

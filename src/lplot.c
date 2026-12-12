@@ -536,10 +536,8 @@ static void
 varsproc2(void)
 {
     log_action *act;
-    log_gattrrec *gattr;
 
     act = lp_gg;
-    gattr = &varsgattr[act->actx - 1];
     switch (act->actx)
     {
 	case 1:
@@ -1202,7 +1200,7 @@ addtempsolder(struct plotfile_ctx *ctx)
     log_srec *s;
     long vx1, vy1, vx2, vy2;
     short rxx, rxy, ryx, ryy;
-    long i, j, x0, y0, x3, y3;
+    long i, j, x0, y0;
     log_action *act;
     long numpins, numvects;
     log_vectorrec *vec;
@@ -1250,8 +1248,6 @@ addtempsolder(struct plotfile_ctx *ctx)
 			}
 			vw = vw->next;
 		    }
-		    x3 = x0 * 5;
-		    y3 = y0 * 5;
 		    g1 = g;
 		    while (g1 != NULL)
 		    {
@@ -2237,7 +2233,6 @@ static void
 zoomincommand(struct doplotfile_ctx *ctx)
 {
     long x1, y1, xx1, yy1, x2, y2, xx2, yy2;
-    char ch;
     log_action *act;
 
     m_colormode((long)m_xor);
@@ -2277,7 +2272,7 @@ zoomincommand(struct doplotfile_ctx *ctx)
 	}
     }
     if (m_inkeyn() == EXEC)
-	ch = m_inkey();
+	m_inkey();
     m_colormode((long)m_normal);
 }
 
@@ -2820,12 +2815,10 @@ plotdata(lplot_dev device, struct doplotdata_ctx *ctx)
 {
     double stupid;
     long x1, y1, x2, y2, i;
-    log_action *act;
     char text[17], text2[17];
     log_gattrrec *gattr;
     double mintmp, maxtmp, inttmp;
 
-    act = lp_gg;
     initplotter(device, ctx->outer);
     initsymtab(ctx);
     computedata(ctx);
@@ -3465,7 +3458,6 @@ status_lplot(struct Log_lplot_proc_ctx *ctx)
 static void
 init_lplot(struct Log_lplot_proc_ctx *ctx)
 {
-    na_strlist *l1;
     log_action *act;
     char text[26];
 
@@ -3475,88 +3467,84 @@ init_lplot(struct Log_lplot_proc_ctx *ctx)
     noplotgates = NULL;
     nosoldergates = NULL;
     strlist_init(&lplotlbl);
-    l1 = strlist_append(&lplotlbl, "LOG Plotting Tool");
-    l1 = strlist_append(&lplotlbl, "");
+    strlist_append(&lplotlbl, "LOG Plotting Tool");
+    strlist_append(&lplotlbl, "");
     sprintf(text, "C%s:Paper size:", autosize);
-    l1 = strlist_append(&lplotlbl, text);
-    l1 = strlist_append(&lplotlbl, "I:Font number for labels:");
-    l1 = strlist_append(&lplotlbl, "I:Font number for signal names:");
-    l1 = strlist_append(&lplotlbl, "1OC$:Prefix character for labels:");
-    l1 = strlist_append(&lplotlbl, "");
-    l1 = strlist_append(
-	    &lplotlbl,
-	    "2V(automatic),Portrait,Landscape:Orientation (screen):");
-    l1 = strlist_append(
-	    &lplotlbl,
-	    "V(automatic),Portrait,Landscape:Orientation (plotter):");
-    l1 = strlist_append(&lplotlbl, "2VLow,Normal,High:Plot quality:");
-    l1 = strlist_append(&lplotlbl,
-			"1VNo,Screen only,Yes:Display plotting border?");
-    l1 = strlist_append(&lplotlbl, "BY:Clip to plotting border?");
-    l1 = strlist_append(&lplotlbl, "");
-    l1 = strlist_append(&lplotlbl, "I:Plotter HP-IB address:");
-    l1 = strlist_append(&lplotlbl, "");
-    l1 = strlist_append(&lplotlbl, "VPostScript,HPGL,FF:Output file type:");
-    l1 = strlist_append(&lplotlbl,
-			"PostScript;C/tmp/*.ps | lpr  *:Output file name:");
-    l1 = strlist_append(&lplotlbl, "HPGL;Clplot.hpgl:Output file name:");
-    l1 = strlist_append(&lplotlbl, "FF;Clplot.ff:Output file name:");
+    strlist_append(&lplotlbl, text);
+    strlist_append(&lplotlbl, "I:Font number for labels:");
+    strlist_append(&lplotlbl, "I:Font number for signal names:");
+    strlist_append(&lplotlbl, "1OC$:Prefix character for labels:");
+    strlist_append(&lplotlbl, "");
+    strlist_append(&lplotlbl,
+		   "2V(automatic),Portrait,Landscape:Orientation (screen):");
+    strlist_append(&lplotlbl,
+		   "V(automatic),Portrait,Landscape:Orientation (plotter):");
+    strlist_append(&lplotlbl, "2VLow,Normal,High:Plot quality:");
+    strlist_append(&lplotlbl, "1VNo,Screen only,Yes:Display plotting border?");
+    strlist_append(&lplotlbl, "BY:Clip to plotting border?");
+    strlist_append(&lplotlbl, "");
+    strlist_append(&lplotlbl, "I:Plotter HP-IB address:");
+    strlist_append(&lplotlbl, "");
+    strlist_append(&lplotlbl, "VPostScript,HPGL,FF:Output file type:");
+    strlist_append(&lplotlbl,
+		   "PostScript;C/tmp/*.ps | lpr  *:Output file name:");
+    strlist_append(&lplotlbl, "HPGL;Clplot.hpgl:Output file name:");
+    strlist_append(&lplotlbl, "FF;Clplot.ff:Output file name:");
     (*act->hook.parselabel)(&lplotlbl, &lplotnumattrs, &lplotkattr);
     (*act->hook.newattrs)(&lplotgattr, lplotnumattrs, lplotkattr);
     strlist_init(&filelbl);
-    l1 = strlist_append(&filelbl, "LOG Circuit Plotting Options");
-    l1 = strlist_append(&filelbl, "");
-    l1 = strlist_append(&filelbl, "1OR1:Solder dot size:");
-    l1 = strlist_append(&filelbl, "");
-    l1 = strlist_append(&filelbl, "BN:Show node names?");
-    l1 = strlist_append(&filelbl, "");
-    l1 = strlist_append(&filelbl, "I16:Label font size");
-    l1 = strlist_append(&filelbl, "I18:Signal font size");
-    l1 = strlist_append(&filelbl, "I12:Gate font size");
-    l1 = strlist_append(&filelbl, "I8:Node font size");
-    l1 = strlist_append(&filelbl, "I1:Border line style");
-    l1 = strlist_append(&filelbl, "I2:Box line style");
-    l1 = strlist_append(&filelbl, "R7.0:Line width");
-    l1 = strlist_append(&filelbl, "I60:Gate text limit");
+    strlist_append(&filelbl, "LOG Circuit Plotting Options");
+    strlist_append(&filelbl, "");
+    strlist_append(&filelbl, "1OR1:Solder dot size:");
+    strlist_append(&filelbl, "");
+    strlist_append(&filelbl, "BN:Show node names?");
+    strlist_append(&filelbl, "");
+    strlist_append(&filelbl, "I16:Label font size");
+    strlist_append(&filelbl, "I18:Signal font size");
+    strlist_append(&filelbl, "I12:Gate font size");
+    strlist_append(&filelbl, "I8:Node font size");
+    strlist_append(&filelbl, "I1:Border line style");
+    strlist_append(&filelbl, "I2:Box line style");
+    strlist_append(&filelbl, "R7.0:Line width");
+    strlist_append(&filelbl, "I60:Gate text limit");
 
     (*act->hook.parselabel)(&filelbl, &filenumattrs, &filekattr);
     (*act->hook.newattrs)(&filegattr, filenumattrs, filekattr);
     strlist_init(&datalbl);
-    l1 = strlist_append(&datalbl, "LOG Data Plotting Options");
-    l1 = strlist_append(&datalbl, "");
-    l1 = strlist_append(&datalbl, "C:Y-axis function:");
-    l1 = strlist_append(&datalbl, "C:  Label:");
-    l1 = strlist_append(&datalbl, "C:  Units:");
-    l1 = strlist_append(&datalbl, "VLinear,Logarithmic:  Type of scale:");
-    l1 = strlist_append(&datalbl, "R:  Minimum value:");
-    l1 = strlist_append(&datalbl, "R:  Maximum value:");
-    l1 = strlist_append(&datalbl, "");
-    l1 = strlist_append(&datalbl, "C:X-axis function:");
-    l1 = strlist_append(&datalbl, "C:  Label:");
-    l1 = strlist_append(&datalbl, "C:  Units:");
-    l1 = strlist_append(&datalbl, "VLinear,Logarithmic:  Type of scale:");
-    l1 = strlist_append(&datalbl, "R:  Minimum value:");
-    l1 = strlist_append(&datalbl, "R:  Maximum value:");
-    l1 = strlist_append(&datalbl, "");
-    l1 = strlist_append(&datalbl, "C:Title string:");
-    l1 = strlist_append(&datalbl,
-			"1VNone,Solid,Dashes,Dot-Dash,Dots:Data line style:");
-    l1 = strlist_append(&datalbl,
-			"VNone,Stars,Squares,Solid squares,Circles,Solid "
-			"circles,Triangles:Data point symbol:");
-    l1 = strlist_append(&datalbl,
-			"1VNo,Screen only,Yes:Display extra-large labels?");
+    strlist_append(&datalbl, "LOG Data Plotting Options");
+    strlist_append(&datalbl, "");
+    strlist_append(&datalbl, "C:Y-axis function:");
+    strlist_append(&datalbl, "C:  Label:");
+    strlist_append(&datalbl, "C:  Units:");
+    strlist_append(&datalbl, "VLinear,Logarithmic:  Type of scale:");
+    strlist_append(&datalbl, "R:  Minimum value:");
+    strlist_append(&datalbl, "R:  Maximum value:");
+    strlist_append(&datalbl, "");
+    strlist_append(&datalbl, "C:X-axis function:");
+    strlist_append(&datalbl, "C:  Label:");
+    strlist_append(&datalbl, "C:  Units:");
+    strlist_append(&datalbl, "VLinear,Logarithmic:  Type of scale:");
+    strlist_append(&datalbl, "R:  Minimum value:");
+    strlist_append(&datalbl, "R:  Maximum value:");
+    strlist_append(&datalbl, "");
+    strlist_append(&datalbl, "C:Title string:");
+    strlist_append(&datalbl,
+		   "1VNone,Solid,Dashes,Dot-Dash,Dots:Data line style:");
+    strlist_append(&datalbl, "VNone,Stars,Squares,Solid squares,Circles,Solid "
+			     "circles,Triangles:Data point symbol:");
+    strlist_append(&datalbl,
+		   "1VNo,Screen only,Yes:Display extra-large labels?");
     (*act->hook.parselabel)(&datalbl, &datanumattrs, &datakattr);
     (*act->hook.newattrs)(&datagattr, datanumattrs, datakattr);
     strlist_init(&varslbl);
-    l1 = strlist_append(&varslbl, "LOG User Variables");
-    l1 = strlist_append(&varslbl, "");
-    l1 = strlist_append(&varslbl, "C0:Variable A:");
-    l1 = strlist_append(&varslbl, "C0:Variable B:");
-    l1 = strlist_append(&varslbl, "C0:Variable C:");
-    l1 = strlist_append(&varslbl, "C0:Variable D:");
-    l1 = strlist_append(&varslbl, "C0:Variable E:");
-    l1 = strlist_append(&varslbl, "C0:Variable F:");
+    strlist_append(&varslbl, "LOG User Variables");
+    strlist_append(&varslbl, "");
+    strlist_append(&varslbl, "C0:Variable A:");
+    strlist_append(&varslbl, "C0:Variable B:");
+    strlist_append(&varslbl, "C0:Variable C:");
+    strlist_append(&varslbl, "C0:Variable D:");
+    strlist_append(&varslbl, "C0:Variable E:");
+    strlist_append(&varslbl, "C0:Variable F:");
     (*act->hook.parselabel)(&varslbl, &varsnumattrs, &varskattr);
     (*act->hook.newattrs)(&varsgattr, varsnumattrs, varskattr);
 }

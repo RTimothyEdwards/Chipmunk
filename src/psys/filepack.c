@@ -7,42 +7,6 @@
 #include <p2c/sysdevs.h>
 #include <p2c/sysglobals.h>
 
-/*
- *---------------------------------------------------------------------
- * fp_open_dir --
- *---------------------------------------------------------------------
- */
-
-void
-fp_open_dir(fib *dirfib, char *dirname, misc_catentry *dirinfo)
-{
-    fprintf(stderr, "FILEPACK kluge: fp_open_dir not yet supported\n");
-}
-
-/*
- *---------------------------------------------------------------------
- * fp_close_dir --
- *---------------------------------------------------------------------
- */
-
-void
-fp_close_dir(fib *dfib)
-{
-    fprintf(stderr, "FILEPACK kluge: fp_close_dir not yet supported\n");
-}
-
-/*
- *---------------------------------------------------------------------
- * fp_cat_dir --
- *---------------------------------------------------------------------
- */
-
-void
-fp_cat_dir(fib *dfib, short *numfiles, void **where)
-{
-    fprintf(stderr, "FILEPACK kluge: fp_cat_dir not yet supported\n");
-    *numfiles = 0;
-}
 
 /*
  *---------------------------------------------------------------------
@@ -76,18 +40,6 @@ fp_change(char *filename1, char *filename2)
 	unlink(filename1);
 }
 
-/*
- *---------------------------------------------------------------------
- * fp_getwd --
- *---------------------------------------------------------------------
- */
-
-boolean
-fp_getwd(char *path, char *rootname)
-{
-    rootname[0] = '\0';
-    getcwd(path, fidleng + 1);
-}
 
 /*
  *---------------------------------------------------------------------

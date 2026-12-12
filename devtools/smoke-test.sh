@@ -22,6 +22,7 @@ mkdir -p "$out"; out=`cd "$out" && pwd`
 here=`dirname "$0"`; here=`cd "$here" && pwd`
 tmp=`mktemp -d "${TMPDIR:-/tmp}/smoke.XXXXXX"`
 cc -o "$tmp/sendkeys" "$here/sendkeys.c" -lX11 || exit 2
+cc -o "$tmp/sendmouse" "$here/sendmouse.c" -lX11 || exit 2
 ln -s "$bindir/diglog" "$tmp/analog"
 
 # a free display number
@@ -59,6 +60,16 @@ for n in 1 2 3 4 5; do
     stop
 done
 
+# analog: circuit plot, then zoom by dragging out a rectangle
+start "$tmp/analog" "$libdir/lesson1.lgf"
+keys mylib ':' 1
+keys mylib 'plot
+' 4
+shot mylib analog-plot
+"$tmp/sendmouse" `win mylib` 300 150 520 300; sleep 4
+shot mylib analog-plot-zoom
+stop
+
 # diglog: empty page and its gate menu
 start "$bindir/diglog"
 shot mylib diglog-empty
@@ -80,7 +91,7 @@ keys newcrt 'lib
 ' 3
 shot newcrt loged-lib
 keys newcrt 'q' 1
-for g in 7400 and inv; do
+for g in 7400 and v_or inv; do   # v_or has filled polygons
     keys newcrt "gate $g
 " 3
     shot mylib loged-gate-$g

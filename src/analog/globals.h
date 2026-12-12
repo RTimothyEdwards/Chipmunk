@@ -513,7 +513,6 @@ extern log_nrec *AnaVddnode, *Anagndnode;
 
 
 /*******************************************************************************/
-extern char AnaCh; /*Used for 'press any key' debugging*/
 /*******************************************************************************/
 
 
@@ -656,9 +655,7 @@ extern double AnaCnfReal(char *Keyword, char *Arg, double Default);
 extern long AnaCnfLong(char *Keyword, char *Arg, long Default);
 extern boolean AnaReadstate(double *Value);
 extern void AnaCheckstate(void);
-extern void AnaGetvar(char *Varname, double *Value);
 extern void AnaMatdump(void);
-extern void AnaPopcommand(void);
 extern void AnaTimeinit(void);
 extern void AnaTimeReset(void);
 extern void AnaParamUpdate(void);
@@ -675,8 +672,6 @@ extern char *AnaProbeAmpStr(char *AnaResult, double Val);
 extern char *AnaProbeVoltStr(char *AnaResult, double Val);
 extern double AnaTanch(double V);
 
-
-extern boolean AnaVrange(log_grec *Inst, long Attrnum);
 
 /*=========================================================================*/
 /* These structures, and variables, hold physical and fab constants for    */

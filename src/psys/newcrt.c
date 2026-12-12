@@ -11,14 +11,8 @@ int nc_text_in_window;
 Window nc_window;
 int nc_initialized;
 GC nc_gc;
-short nc_highlight, nc_defaultHighlight;
-nc_windowRec *nc_tempWindow;
-nc_fontRec nc_fonts[nc_maxFonts + 1];
-char *nc_commands;
-_PROCEDURE nc_startAlphaHook, nc_endAlphaHook;
-struct nc_g_rec nc_g;
+short nc_highlight;
 nc_crtword *nc_screen;
-uchar (*nc_colors)[256];
 
 #include <p2c/mylib.h>
 #include <p2c/sysdevs.h>
@@ -98,17 +92,8 @@ static nc_windowRec __nc_curWindow = {
     0,    NULL,
 };
 
-static nc_windowRec __nc_mainWindow = {
-    0,    TextH, 0,        TextW, TextH *TextW, 0, 0, 0, WinH, 0,
-    WinW, 0,     WinW - 1, 0,     WinH - 1,     0, 0, 0, 0,    0,
-    0,    NULL,
-};
 
 nc_windowRec *nc_curWindow = &__nc_curWindow;
-nc_windowRec *nc_mainWindow = &__nc_mainWindow;
-nc_windowRec *nc_lastLineWindow = &__nc_mainWindow;
-nc_windowRec *nc_statusWindow = &__nc_mainWindow;
-nc_windowRec *nc_defaultWindow = &__nc_mainWindow;
 
 extern XColor m_colors[ColorSets + 1][ColorsInSet]; /*   From mylib   */
 static int colortrans[8] = {
@@ -135,7 +120,6 @@ WindowInitialize(void)
     Window root;
     XEvent event;
     int screennum;
-    Cursor newcursor;
 
     screennum = DefaultScreen(m_display);
     root = DefaultRootWindow(m_display);
@@ -197,38 +181,6 @@ WindowInitialize(void)
     XWindowEvent(m_display, nc_window, ExposureMask, &event);
 }
 
-/*
- *---------------------------------------------------------------------
- * nc_makeWindow --
- *---------------------------------------------------------------------
- */
-
-void
-nc_makeWindow(nc_windowRec *w, int ptop, int pheight, int pleft, int pwidth)
-{
-    w->top = ptop;
-    w->height = pheight;
-    w->left = pleft;
-    w->width = pwidth;
-    w->area = pwidth * pheight;
-    w->font = 0;
-    w->gcolor = 0;
-    w->gtop = 0;
-    w->gheight = pheight * nc_fontheight;
-    w->gleft = 0;
-    w->gwidth = pwidth * nc_fontwidth;
-    w->gminx = 0;
-    w->gmaxx = w->gwidth - 1;
-    w->gminy = 0;
-    w->gmaxy = w->gheight - 1;
-    w->goffx = 0;
-    w->goffy = 0;
-    w->savex = 0;
-    w->savey = 0;
-    w->saveHigh = 0;
-    w->saveSize = 0;
-    w->saveArea = NULL;
-}
 
 /*
  *---------------------------------------------------------------------
@@ -288,18 +240,6 @@ nc_initialize(void)
 	NC_SCREEN(i).i = 32;
     XPOS = YPOS = 0;
     nc_initialized = 1;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * nc_setGraphics --
- *---------------------------------------------------------------------
- */
-
-void
-nc_setGraphics(int on_or_off)
-{
 }
 
 
@@ -488,24 +428,6 @@ CheckRefresh(void)
 	nc_refreshScreen();
 }
 
-/*
- *---------------------------------------------------------------------
- * nc_setWindow_ --
- *---------------------------------------------------------------------
- */
-
-void
-nc_setWindow_(nc_windowRec *w)
-{
-    if (!nc_text_in_window)
-    {
-	return;
-    }
-    if (!nc_initialized)
-	nc_initialize();
-    CheckRefresh();
-    nc_curWindow = w;
-}
 
 /*
  *---------------------------------------------------------------------
@@ -1033,26 +955,6 @@ nc_printf(char *fmt, ...)
 
 /*
  *---------------------------------------------------------------------
- * zfprintf --
- *---------------------------------------------------------------------
- */
-
-void
-zfprintf(FILE *outfile, char *fmt, ...)
-
-{
-    va_list args;
-    char fmt2[1024];
-    char printbuffer[2000], printbuffer2[2000];
-    char *p1, *p2;
-
-    va_start(args, fmt);
-    /* This leaves OS2 a no-op  */
-}
-
-
-/*
- *---------------------------------------------------------------------
  * nc_fprintf --
  *---------------------------------------------------------------------
  */
@@ -1182,8 +1084,6 @@ nc_putchar(uchar c)
 void
 nc_putc(uchar c, FILE *outfile)
 {
-    uchar buffer[2];
-
     if (nc_text_in_window && ((outfile == stdout) || (outfile == stderr)))
 	nc_putchar(c);
     else if (c <= 127)
@@ -1253,8 +1153,6 @@ nc_cursor_off(void)
 char *
 nc_gets(char *buf)
 {
-    static char *cursor = "\374";
-    static char *space = " ";
     int pos;
     uchar c;
 

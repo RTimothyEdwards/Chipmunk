@@ -24,20 +24,13 @@ noinst_LIBRARIES = src/psys/libp2c.a
 
 src_psys_libp2c_a_SOURCES = \
 	src/psys/sysdevs.c \
-	src/psys/markrelease.c \
 	src/psys/misc.c \
 	src/psys/newci.c \
 	src/psys/mamplot.c \
 	src/psys/plot.c \
 	src/psys/filepack.c \
-	src/psys/fs.c \
-	src/psys/iodecl.c \
-	src/psys/loader.c \
-	src/psys/newtablet.c \
-	src/psys/lunix_pas.c \
 	src/psys/general_1.c \
 	src/psys/general_2.c \
-	src/psys/general_3.c \
 	src/psys/hpib_2.c \
 	src/psys/mylib.c \
 	src/psys/newkbd.c \
@@ -216,22 +209,11 @@ noinst_HEADERS = \
 	src/lplot.h \
 	src/mygates.h \
 	src/ntk.h \
-	src/psys/p2c/asm.h \
 	src/psys/p2c/citinfomod.h \
 	src/psys/p2c/filepack.h \
-	src/psys/p2c/fs.h \
-	src/psys/p2c/general_0.h \
 	src/psys/p2c/general_1.h \
 	src/psys/p2c/general_2.h \
-	src/psys/p2c/general_3.h \
-	src/psys/p2c/hpib_0.h \
-	src/psys/p2c/hpib_1.h \
 	src/psys/p2c/hpib_2.h \
-	src/psys/p2c/hpib_3.h \
-	src/psys/p2c/iodecl.h \
-	src/psys/p2c/loader.h \
-	src/psys/p2c/lunix_pas.h \
-	src/psys/p2c/markrelease.h \
 	src/psys/p2c/math.h \
 	src/psys/p2c/misc.h \
 	src/psys/p2c/mylib.h \
@@ -239,15 +221,12 @@ noinst_HEADERS = \
 	src/psys/p2c/newci.h \
 	src/psys/p2c/newcrt.h \
 	src/psys/p2c/newkbd.h \
-	src/psys/p2c/newtablet.h \
 	src/psys/p2c/numex.h \
 	src/psys/p2c/p2c.h \
-	src/psys/p2c/passmod.h \
 	src/psys/p2c/plot.h \
 	src/psys/p2c/plot_routines.h \
 	src/psys/p2c/regex.h \
 	src/psys/p2c/rnd.h \
-	src/psys/p2c/strings.h \
 	src/psys/p2c/sysdevs.h \
 	src/psys/p2c/sysglobals.h \
 	src/sim.h \
@@ -327,5 +306,4 @@ EXTRA_DIST = \
 	src/chipmunk.cnf \
 	src/chipmunk.gate \
 	src/psys/README \
-	src/psys/COPYING \
-	src/psys/asm.c
+	src/psys/COPYING

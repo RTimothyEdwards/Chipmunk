@@ -55,7 +55,6 @@ long plot_screenpen[plot_numscreenpens];
 
 /*file support*/
 
-#include <p2c/fs.h>
 #include <p2c/newci.h>
 
 /*graphics,*/
@@ -187,7 +186,6 @@ static short w1x, w1y, w2x, w2y, pp1x, pp1y, pp2x, pp2y, p1x, p1y, p2x, p2y,
 static long csnum, csden, csn, csnxx, csnxy, csnyx, csnyy, sbo, spo, sod, csns,
 	csnc, csah, csav, csad, csd, csdsc, cssc, cscsc, orgx, orgy, pltx, plty,
 	xpos, ypos, sc;
-static long b1x, b1y, b2x, b2y;
 static double csth;
 static boolean quality, fast, rotate, fancy, pendn, spendn, hasellipse;
 static char prefchar[11], ctrlchars[11], ctrllchars[11];
@@ -205,8 +203,7 @@ static plot_fontrec *curft;
 static long loadft[9];
 static char fontfn[256], headerfn[256] = PSLIB "/texstuff.ps";
 static boolean headerincflag;
-static FILE **outf, **foutf;
-static boolean foutfopen;
+static FILE **outf;
 static double ps_linewidth = 7.0;
 
 
@@ -286,18 +283,6 @@ plot_out(char *s)
 	copyfile(strcpy(text, s + 12));
     else
 	fprintf(*outf, "%s\n", s);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_in --
- *---------------------------------------------------------------------
- */
-
-void
-plot_in(char *s)
-{
 }
 
 
@@ -1091,25 +1076,6 @@ writereal_(double x, struct ff_proc_ctx *ctx)
     writecoord_((long)floor(x + 0.5), ctx);
 }
 
-/*
- *---------------------------------------------------------------------
- * writestr --
- *---------------------------------------------------------------------
- */
-
-static void
-writestr(char *s1, struct ff_proc_ctx *ctx)
-{
-    char ch;
-
-    ch = '`';
-    while (strposc(s1, ch, 1L) != 0)
-	ch--;
-    sprintf(ctx->s + strlen(ctx->s), "%c", ch);
-    strcat(ctx->s, s1);
-    sprintf(ctx->s + strlen(ctx->s), "%c", ch);
-}
-
 
 /*
  *---------------------------------------------------------------------
@@ -1478,7 +1444,6 @@ init__(void)
     /* sprintf(STR1,"%s/%s",PSLIB,"texstuff.ps"); */
     /* strcpy(headerfn, STR1); */
     /* headerincflag = false; */
-    foutfopen = false;
     hasellipse = false;
     ff_title = NULL;
 }
@@ -1543,38 +1508,6 @@ plot_p1p2(long x1, long y1, long x2, long y2)
 
 /*
  *---------------------------------------------------------------------
- * plot_figtitle --
- *---------------------------------------------------------------------
- */
-
-void
-plot_figtitle(char *title_)
-{
-    char title[256];
-    long i;
-
-    strcpy(title, title_);
-    if (ff_title == NULL)
-	return;
-    i = strlen(title);
-    while (i > 0 && title[i - 1] != '/' && title[i - 1] != ':')
-	i--;
-    if (i > 0)
-	strcpy(title, title + i);
-    i = strlen(title);
-    while (i > 0 && title[i - 1] != '.')
-	i--;
-    if (i > 0)
-    {
-	title[i - 1] = '\0';
-    }
-    if (*title != '\0')
-	strcpy(ff_title, title);
-}
-
-
-/*
- *---------------------------------------------------------------------
  * plot_init --
  *---------------------------------------------------------------------
  */
@@ -1629,21 +1562,6 @@ plot_init(long addr, char sizecode)
 
 /*
  *---------------------------------------------------------------------
- * plot_init_fast --
- *---------------------------------------------------------------------
- */
-
-void
-plot_init_fast(void)
-{
-    plot_init(0L, 'X');
-    plot_initfonts();
-    plot_selfont(2L);
-}
-
-
-/*
- *---------------------------------------------------------------------
  * plot_warminitscreen --
  *---------------------------------------------------------------------
  */
@@ -1675,44 +1593,6 @@ $end$*/
     for (i = 1; i <= plot_numscreenpens; i++)
 	plot_screenpen[i - 1] = i;
     init__();
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_initscreen --
- *---------------------------------------------------------------------
- */
-
-void
-plot_initscreen(long x1, long y1, long x2, long y2)
-{
-    /*$if false$
-var k : short_int;
-      crt_setup(k);
-      crt_init;
-$end$*/
-    m_init_graphics_nopen();
-    if (x2 <= 0)
-	x2 += m_across;
-    if (y2 <= 0)
-	y2 += m_down;
-    plot_warminitscreen(x1, y1, x2, y2);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_initscreen_fast --
- *---------------------------------------------------------------------
- */
-
-void
-plot_initscreen_fast(void)
-{
-    plot_initscreen(0L, 0L, 0L, 0L);
-    plot_initfonts();
-    plot_selfont(2L);
 }
 
 
@@ -1802,121 +1682,6 @@ plot_initfile(FILE **f, char sizecode, boolean hascircles)
 
 /*
  *---------------------------------------------------------------------
- * plot_initgen --
- *---------------------------------------------------------------------
- */
-
-void
-plot_initgen(char *fn_)
-{
-    char fn[256];
-
-    strcpy(fn, fn_);
-    foutf = (FILE **)Malloc(sizeof(FILE *));
-    *foutf = NULL;
-    if (*foutf != NULL)
-	*foutf = freopen(fn, "w", *foutf);
-    else
-	*foutf = fopen(fn, "w");
-    if (*foutf == NULL)
-	_EscIO(FileNotFound);
-    strupper(fn, fn);
-    if (strends(fn, ".PS"))
-	plot_initps(foutf);
-    else if (strends(fn, ".FF"))
-	plot_initff(foutf);
-    else
-	plot_initfile(foutf, 'A', false);
-    plot_figtitle(fn);
-    foutfopen = true;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_initgen_fast --
- *---------------------------------------------------------------------
- */
-
-void
-plot_initgen_fast(char *fn)
-{
-    plot_initgen(fn);
-    plot_initfonts();
-    plot_selfont(2L);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_initfile_fast --
- *---------------------------------------------------------------------
- */
-
-void
-plot_initfile_fast(char *fn_)
-{
-    char fn[256];
-
-    strcpy(fn, fn_);
-    if (*fn == '\0')
-	strcpy(fn, "plot.hpgl");
-    newci_fixfname(fn, "hpgl", "");
-    plot_initgen_fast(fn);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_initps_fast --
- *---------------------------------------------------------------------
- */
-
-void
-plot_initps_fast(char *fn_)
-{
-    char fn[256];
-
-    strcpy(fn, fn_);
-    if (*fn == '\0')
-    {
-	sprintf(fn, "plot%ld.ps", timers_sysclock() % 1000);
-    }
-    newci_fixfname(fn, "ps", "");
-    plot_initgen_fast(fn);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_inituser --
- *---------------------------------------------------------------------
- */
-
-void
-plot_inituser(_PROCEDURE devproc)
-{
-    proc = devproc;
-    outmode = out_normal;
-    outf = NULL;
-    rec.q1.i1 = 0;
-    rec.q1.i2 = 0;
-    rec.act = plot_act_init;
-    if (proc.link != NULL)
-	(*(void (*)(plot_devrec *rec, void *_link))proc.proc)(&rec, proc.link);
-    else
-	(*(void (*)(plot_devrec *rec))proc.proc)(&rec);
-    pp1x = rec.x1;
-    pp1y = rec.y1;
-    pp2x = rec.x2;
-    pp2y = rec.y2;
-    init__();
-    hasellipse = P_getbits_UB(rec.q1.b, 0, 0, 3);
-}
-
-
-/*
- *---------------------------------------------------------------------
  * window_ --
  *---------------------------------------------------------------------
  */
@@ -1992,19 +1757,6 @@ void
 plot_window(long x1, long y1, long x2, long y2)
 {
     window_(x1, y1, x2, y2, labs(x2 - x1) < labs(y2 - y1));
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_nrwindow --
- *---------------------------------------------------------------------
- */
-
-void
-plot_nrwindow(long x1, long y1, long x2, long y2)
-{
-    window_(x1, y1, x2, y2, false);
 }
 
 
@@ -2205,12 +1957,6 @@ plot_finish(void)
 	(*(void (*)(plot_devrec *rec, void *_link))proc.proc)(&rec, proc.link);
     else
 	(*(void (*)(plot_devrec *rec))proc.proc)(&rec);
-    if (foutfopen)
-    {
-	if (*foutf != NULL)
-	    fclose(*foutf);
-	*foutf = NULL;
-    }
     pltc = -1;
 }
 
@@ -2413,19 +2159,6 @@ defpen(void)
 
 /*
  *---------------------------------------------------------------------
- * plot_prepare --
- *---------------------------------------------------------------------
- */
-
-void
-plot_prepare(void)
-{
-    defpen();
-}
-
-
-/*
- *---------------------------------------------------------------------
  * plot_clip --
  *---------------------------------------------------------------------
  */
@@ -2458,45 +2191,6 @@ plot_clip(void)
 	(*(void (*)(plot_devrec *rec, void *_link))proc.proc)(&rec, proc.link);
     else
 	(*(void (*)(plot_devrec *rec))proc.proc)(&rec);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_noclip --
- *---------------------------------------------------------------------
- */
-
-void
-plot_noclip(void)
-{
-    rec.x1 = pp1y;
-    rec.x2 = pp1y;
-    rec.y1 = pp1x;
-    rec.y2 = pp1x;
-    rec.act = plot_act_clip;
-    if (proc.link != NULL)
-	(*(void (*)(plot_devrec *rec, void *_link))proc.proc)(&rec, proc.link);
-    else
-	(*(void (*)(plot_devrec *rec))proc.proc)(&rec);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_cm --
- *---------------------------------------------------------------------
- */
-
-long
-plot_cm(double cm)
-{
-    long i;
-
-    i = (long)(cm * unitspcm * scale_ / sc);
-    if (i <= 0)
-	i = 1;
-    return i;
 }
 
 
@@ -2626,30 +2320,6 @@ plot_rrelxform(double x, double y, long *xx, long *yy)
 
 /*
  *---------------------------------------------------------------------
- * plot_relunxform --
- *---------------------------------------------------------------------
- */
-
-void
-plot_relunxform(long xx, long yy, long *x, long *y)
-{
-    if (rotate)
-    {
-	*y = xx;
-	*x = -yy;
-    }
-    else
-    {
-	*x = xx;
-	*y = yy;
-    }
-    *x = (*x * scale_ + sc / 2) / sc;
-    *y = (*y * scale_ + sc / 2) / sc;
-}
-
-
-/*
- *---------------------------------------------------------------------
  * plot_linestyle --
  *---------------------------------------------------------------------
  */
@@ -2745,47 +2415,6 @@ plot_rdraw(double x, double y)
 
 /*
  *---------------------------------------------------------------------
- * plot_moverel --
- *---------------------------------------------------------------------
- */
-
-void
-plot_moverel(long dx, long dy)
-{
-    plot_move(xpos + dx, ypos + dy);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_drawrel --
- *---------------------------------------------------------------------
- */
-
-void
-plot_drawrel(long dx, long dy)
-{
-    plot_draw(xpos + dx, ypos + dy);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_line --
- *---------------------------------------------------------------------
- */
-
-void
-plot_line(long x1, long y1, long x2, long y2)
-{
-    defpen();
-    plot_move(x1, y1);
-    plot_draw(x2, y2);
-}
-
-
-/*
- *---------------------------------------------------------------------
  * plot_roundbox --
  *---------------------------------------------------------------------
  */
@@ -2857,22 +2486,6 @@ void
 plot_box(long x1, long y1, long x2, long y2, long pat)
 {
     plot_roundbox(x1, y1, x2, y2, 0L, 0L, pat);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_circle --
- *---------------------------------------------------------------------
- */
-
-void
-plot_circle(long x1, long y1, long r, long pat)
-{
-    defpen();
-    plot_move(x1, y1);
-    r = r * sc / scale_;
-    pcircle(pat, (double)r, (double)r);
 }
 
 
@@ -2969,7 +2582,6 @@ plot_rbezier(double x1, double y1, double x2, double y2, double x3, double y3,
 {
     struct plot_rbezier_ctx ctx;
     long smalle, xx, yy, ix1, iy1, ix2, iy2, ix3, iy3, ix4, iy4;
-    double reps;
     char text[256], text2[256];
     char text3[256];
 
@@ -3010,7 +2622,6 @@ plot_rbezier(double x1, double y1, double x2, double y2, double x3, double y3,
 	ctx.epsilon = smalle * 3;
     else if (ctx.epsilon < smalle)
 	ctx.epsilon = smalle;
-    reps = ctx.epsilon;
     bezier(ix1, iy1, ix2, iy2, ix3, iy3, ix4, iy4, &ctx);
 }
 
@@ -3163,35 +2774,6 @@ typedef struct fname
 
 typedef fname fnamearr[1000000L];
 
-/*
- *---------------------------------------------------------------------
- * readchardesc --
- *---------------------------------------------------------------------
- */
-
-void
-readchardesc(int f, chardesc *fd, int siz)
-{
-    uchar d;
-    point p1, *pp1;
-    int i;
-    uchar x[2];
-    if (read(f, fd, 6) <= 0)
-	fprintf(stderr, "file read error (readchardesc)\n");
-    pp1 = fd->v;
-    siz -= 6;
-    for (i = 0; i < (siz / 2); i++)
-    {
-	if (read(f, x, 2) <= 0)
-	    fprintf(stderr, "file read error (readchardesc)\n");
-	pp1->drw = (x[1] >> 7) & 1;
-	pp1->py = (signed int)(x[1] & 0x7f);
-	pp1->circ = (x[0] >> 7) & 1;
-	pp1->px = (signed int)(x[0] & 0x7f);
-	pp1 += 1;
-    }
-}
-
 
 /*
  *---------------------------------------------------------------------
@@ -3218,9 +2800,7 @@ plot_loadfonts(long *which_)
     chardesc *loadme;
     char fn[256], fn2[256];
     boolean all, warned, failed;
-    long SET[257];
     char msg[256];
-    long SET1[257];
     short TEMP;
     point *pp1;
     chardesc *cd1;
@@ -3475,49 +3055,6 @@ plot_loadfonts(long *which_)
 
 /*
  *---------------------------------------------------------------------
- * plot_morefontset --
- *---------------------------------------------------------------------
- */
-
-void
-plot_morefontset(char *fn, long *which)
-{
-    plot_fontfile(fn);
-    plot_loadfonts(which);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_readfontset --
- *---------------------------------------------------------------------
- */
-
-void
-plot_readfontset(char *fn, long *which)
-{
-    plot_initfonts();
-    plot_morefontset(fn, which);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_readfont --
- *---------------------------------------------------------------------
- */
-
-void
-plot_readfont(char *fn)
-{
-    long SET[9];
-
-    plot_readfontset(fn, P_expset(SET, 0L));
-}
-
-
-/*
- *---------------------------------------------------------------------
  * plot_ctrlchars --
  *---------------------------------------------------------------------
  */
@@ -3620,20 +3157,6 @@ plot_charsize(long num, long den, long scale)
 
 /*
  *---------------------------------------------------------------------
- * plot_charscale --
- *---------------------------------------------------------------------
- */
-
-void
-plot_charscale(long scale)
-{
-    cscsc = scale;
-    plotsize();
-}
-
-
-/*
- *---------------------------------------------------------------------
  * plot_charorient --
  *---------------------------------------------------------------------
  */
@@ -3679,22 +3202,6 @@ plot_charorient(double theta, boolean mirrorx)
 
 /*
  *---------------------------------------------------------------------
- * plot_charaspect --
- *---------------------------------------------------------------------
- */
-
-void
-plot_charaspect(long horiz, long vert, long den)
-{
-    csah = horiz;
-    csav = vert;
-    csad = den;
-    plotsize();
-}
-
-
-/*
- *---------------------------------------------------------------------
  * plot_charnum --
  *---------------------------------------------------------------------
  */
@@ -3727,21 +3234,6 @@ plot_charname(char *s)
 	return -1;
     else
 	return (nm->num);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_ssoffset --
- *---------------------------------------------------------------------
- */
-
-void
-plot_ssoffset(long sub, long sup, long den)
-{
-    sbo = sub;
-    spo = sup;
-    sod = den;
 }
 
 
@@ -4052,27 +3544,6 @@ stringlen(long *x, long *y, char *s_)
     *x = 0;
     *y = 0;
     plotstring(x, y, s, false);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * plot_stringrel --
- *---------------------------------------------------------------------
- */
-
-void
-plot_stringrel(char *s_)
-{
-    char s[256];
-    long x, y;
-
-    strcpy(s, s_);
-    x = (xpos - orgx) * csd;
-    y = (ypos - orgy) * csd;
-    plotstring(&x, &y, s, true);
-    xpos = x / csd + orgx;
-    ypos = y / csd + orgy;
 }
 
 

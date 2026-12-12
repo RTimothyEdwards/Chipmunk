@@ -350,13 +350,11 @@ Readgate_Capfloat(Analog_32_action *act)
 {
     CapfloatConst *CapfloatVar;
     Anainstlist *A_Gate;
-    log_grec *inst;
 
     AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
     CapfloatVar = (CapfloatConst *)A_Gate->InstVar;
     /*Set any internals variables to */
-    inst = act->inst;
 }
 
 /*

@@ -79,7 +79,7 @@ static const histcolortabletype histcolortable = {
 };
 
 
-static long rndseed, newsystime, oldsystime, stabtime, resetcounter;
+static long newsystime, oldsystime, stabtime, resetcounter;
 static log_sigrec *vddsig, *gndsig, *resetsig;
 static boolean isstable, stabilizing, passready, maketimebid;
 static double nexttimebid;
@@ -231,7 +231,6 @@ log_16_eraled(log_action *lact, short x, short y)
 static void
 log_16_plotled(log_action *lact, short x, short y, log_16_value v)
 {
-    na_strlistrec *l1;
     char text[256];
 
     if (v == log_none)
@@ -239,16 +238,16 @@ log_16_plotled(log_action *lact, short x, short y, log_16_value v)
     switch (v)
     {
 	case log_zero:
-	    l1 = strlist_append(&lact->actstrlist, "color offled");
+	    strlist_append(&lact->actstrlist, "color offled");
 	    break;
 
 	case log_one:
-	    l1 = strlist_append(&lact->actstrlist, "color onled");
+	    strlist_append(&lact->actstrlist, "color onled");
 	    break;
     }
     (*lact->hook2->plainxform)(lact->actgate, &x, &y);
     sprintf(text, "fillbox %ld %ld %ld %ld", x - 3L, y - 3L, x + 3L, y + 3L);
-    l1 = strlist_append(&lact->actstrlist, text);
+    strlist_append(&lact->actstrlist, text);
 }
 
 
@@ -1463,19 +1462,6 @@ tstep_16(log_16_action *act)
 
 
 /* The following procedures are exported for the LOGSIMA module to use. */
-
-
-/*
- *---------------------------------------------------------------------
- * log_16_conf --
- *---------------------------------------------------------------------
- */
-
-void
-log_16_conf(log_16_action *act, log_nrec *n)
-{
-    (*act->lact->hook.nodeconflict)(n);
-}
 
 
 /*

@@ -847,13 +847,11 @@ Readgate_IDiff(Analog_32_action *act)
 {
     IDiffConst *IDiffVar;
     Anainstlist *A_Gate;
-    log_grec *inst;
     char text[256];
 
     AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
     IDiffVar = (IDiffConst *)A_Gate->InstVar;
-    inst = act->inst;
     AnaReadstate(&IDiffVar->Time);
     fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);

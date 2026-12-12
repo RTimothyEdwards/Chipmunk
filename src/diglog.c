@@ -67,11 +67,8 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/newci.h>
 #include <p2c/filepack.h>
 #include <p2c/citinfomod.h>
-#include <p2c/iodecl.h>
 #include <p2c/general_1.h>
 #include <p2c/general_2.h>
-#include <p2c/general_3.h>
-#include <p2c/fs.h>
 #include <p2c/mylib.h>
 #include "font.h"
 
@@ -405,7 +402,6 @@ static short txacross, txdown, across, down, baseline, line1, line2,
 	kindgroupsize, histdown;
 
 static boolean entrycapslock; /* Capslock status on entry */
-static boolean oldcapslock;   /* Previous capslock status */
 
 static boolean signalcaps; /* Capslock flag for signal-name entry */
 static boolean labelcaps;  /* Capslock flag for label entry */
@@ -427,7 +423,7 @@ static librstrrec *librstrs;
 static char *gatesname[maxgatesfiles];
 static char *loghelpname, *lognewsname; /* Names of system files */
 
-static long temp1, temp2, temp3, temp4; /* For use by main program */
+static long temp1, temp2, temp4; /* For use by main program */
 static char tempch;
 
 static short zoom;          /* Zooming level */
@@ -993,26 +989,6 @@ rect(short x1, short y1, short x2, short y2)
 }
 
 
-/*====================  BOX  =====================*/
-/*=                                              =*/
-/*=  Draw a filled rectangle in grid coords.     =*/
-/*=                                              =*/
-/*================================================*/
-
-/*
- *---------------------------------------------------------------------
- * box --
- *---------------------------------------------------------------------
- */
-
-static void
-box(short x1, short y1, short x2, short y2)
-{
-    m_fillrect(x1 * gg.scale - gg.xoff, y1 * gg.scale - gg.yoff,
-	       x2 * gg.scale - gg.xoff, y2 * gg.scale - gg.yoff);
-}
-
-
 /*=================  DRAWSTR2  ===================*/
 /*=                                              =*/
 /*=  Draw a text string.                         =*/
@@ -1086,31 +1062,6 @@ centerstr2(short x, short y, char *s)
 	m_color(save);
     }
     m_centerstr((long)x, (long)y, logfont_lfont, s);
-}
-
-
-/*=================  DRAWNUM1  ===================*/
-/*=                                              =*/
-/*=  Draw a single digit at the specified        =*/
-/*=     position (screen coordinates).           =*/
-/*=                                              =*/
-/*================================================*/
-
-/*
- *---------------------------------------------------------------------
- * drawnum1 --
- *---------------------------------------------------------------------
- */
-
-static void
-drawnum1(short x, short y, short n)
-{
-    char s[2];
-
-    m_move((long)x, (long)y);
-    strcpy(s, " ");
-    s[0] = n + '0';
-    m_displaytext(s);
 }
 
 
@@ -1246,27 +1197,6 @@ uerase(short x1, short y1, short x2, short y2)
 {
     m_color((long)gg.color.backgr);
     m_fillrect((long)x1, (long)y1, (long)x2, (long)y2);
-}
-
-
-/*===================  ERASE  ====================*/
-/*=                                              =*/
-/*=  Erase a rectangular area of the screen      =*/
-/*=     using grid coordinates.                  =*/
-/*=                                              =*/
-/*================================================*/
-
-/*
- *---------------------------------------------------------------------
- * erase --
- *---------------------------------------------------------------------
- */
-
-static void
-erase(short x1, short y1, short x2, short y2)
-{
-    m_color((long)gg.color.backgr);
-    box(x1, y1, x2, y2);
 }
 
 
@@ -3566,16 +3496,14 @@ ungetkey2(char ch)
 static void
 waitforkey(void)
 {
-    char ch;
-
     while (pollkbd2())
-	ch = inkey2();
+	inkey2();
     do
     {
 	pen();
     } while (!(pollkbd2() || gg.t.dn && gg.t.off));
     if (pollkbd2())
-	ch = inkey2();
+	inkey2();
 }
 
 
@@ -4496,7 +4424,7 @@ typedef enum
 static void
 drawpnums(log_grec *g, short c)
 {
-    short rxx, rxy, ryx, ryy, i, j, k;
+    short rxx, rxy, ryx, ryy, i;
     char s[7];
     log_krec *krec;
     int tx, ty, ex, ey;
@@ -4756,34 +4684,6 @@ drawsolderc(short x, short y, short c)
     m_drawline(x - 2L, (long)y, x + 2L, (long)y);
     m_drawline(x - 2L, y + 1L, x + 2L, y + 1L);
     m_drawline(x - 1L, y + 2L, x + 1L, y + 2L);
-}
-
-
-/*=================  DRAWTRANSC  =================*/
-/*=                                              =*/
-/*=  Draw a VLSI transistor at a certain         =*/
-/*=     position (grid coordinates).             =*/
-/*=                                              =*/
-/*================================================*/
-
-/*
- *---------------------------------------------------------------------
- * drawtransc --
- *---------------------------------------------------------------------
- */
-
-static void
-drawtransc(short x, short y, short c)
-{
-    if (!vlsi)
-	return;
-    if (c == gg.color.solder)
-	m_color((long)gg.color.vlsicut);
-    else
-	m_color((long)c);
-    x = x * gg.scale - gg.xoff;
-    y = y * gg.scale - gg.yoff;
-    m_circle((long)x, (long)y, 4L);
 }
 
 
@@ -8430,7 +8330,7 @@ zoomto(short z)
 static void
 scroll(void)
 {
-    char ch, TEMP;
+    char TEMP;
 
     if (strcmp(gg.func, "REFR"))
 	return;
@@ -8442,7 +8342,7 @@ scroll(void)
     yoff0 = 0;
     TEMP = nk_testkey(0);
     if ((uchar)TEMP < 32 && ((1L << TEMP) & 0x90000500L) != 0)
-	ch = inkey2();
+	inkey2();
     restorecursor();
     gg.startpoint = false;
     clearfunc();
@@ -9852,7 +9752,6 @@ disconnectgate(log_grec *g)
     log_nrec **oldnode;
     long done[log_maxpins / 32 + 2];
     short numpins;
-    long SET[9];
 
     if (gg.traceflag)
 	fprintf(tracefile, "Disconnect gate %ld\n", (long)g);
@@ -12478,143 +12377,6 @@ movecommand(boolean waitflag)
 
 /*
  *---------------------------------------------------------------------
- * OLDmovecommand --
- *---------------------------------------------------------------------
- */
-
-static void
-OLDmovecommand(void)
-{
-    short x1, y1, oldpg, stillhere;
-    baseptrs buf;
-    long max;
-
-    log_setmode("MOVE");
-    clearfunc();
-    cursortype = copy_;
-    waitnear();
-    do
-    {
-	gg.posx = gg.gridx;
-	gg.posy = gg.gridy;
-	pass();
-	trykbdscroll();
-	pen();
-    } while (!gg.t.dn && gg.stillnear && *gg.func == '\0');
-    while (gg.incircuit && gg.stillnear && *gg.func == '\0')
-    {
-	x1 = gg.posx;
-	y1 = gg.posy;
-	do
-	{
-	    pen();
-	    x1 = gg.gridx;
-	    y1 = gg.gridy;
-	    m_colormode((long)m_xor);
-	    m_color((long)gg.color.select);
-	    rect(gg.posx, gg.posy, x1, y1);
-	    m_colormode((long)m_normal);
-	    do
-	    {
-		pass();
-		trykbd();
-		pen();
-	    } while (gg.gridx == x1 && gg.gridy == y1 && gg.t.depressed &&
-		     *gg.func == '\0');
-	    m_colormode((long)m_xor);
-	    m_color((long)gg.color.select);
-	    rect(gg.posx, gg.posy, x1, y1);
-	    m_colormode((long)m_normal);
-	    scroll();
-	} while ((gg.t.depressed || abs(x1 - gg.posx) < 2 ||
-		  abs(y1 - gg.posy) < 2) &&
-		 *gg.func == '\0');
-	sortshints(&gg.posx, &x1);
-	sortshints(&gg.posy, &y1);
-	remcursor();
-	if (!(gg.incircuit && *gg.func == '\0'))
-	    continue;
-	buf.gcopy = NULL;
-	buf.scopy = NULL;
-	buf.hwcopy = NULL;
-	buf.vwcopy = NULL;
-	buf.lcopy = NULL;
-	buf.bcopy = NULL;
-	cutcopy(&buf, gg.posx, gg.posy, x1, y1, false, false);
-	oldpg = gg.curpage;
-	cursortype = paste;
-	clipon();
-	m_color((long)gg.color.dashbox);
-	m_linestyle(1L);
-	rect(buf.x1copy, buf.y1copy, buf.x2copy, buf.y2copy);
-	m_linestyle(0L);
-	clipoff();
-	do
-	{
-	    stillhere = 50;
-	    do
-	    {
-		gg.posx = gg.gridx;
-		gg.posy = gg.gridy;
-		pass();
-		trykbd();
-		if (!strcmp(gg.func, "REFR"))
-		{
-		    scroll();
-		    clipon();
-		    m_color((long)gg.color.dashbox);
-		    m_linestyle(1L);
-		    rect(buf.x1copy, buf.y1copy, buf.x2copy, buf.y2copy);
-		    m_linestyle(0L);
-		    clipoff();
-		}
-		pen();
-		stillhere--;
-	    } while (!(gg.posx != gg.gridx || gg.posy != gg.gridy ||
-		       stillhere < 0 || gg.t.dn) &&
-		     gg.stillnear && *gg.func == '\0');
-	    if (gg.posx == gg.gridx && gg.posy == gg.gridy && !gg.t.dn &&
-		gg.stillnear && *gg.func == '\0')
-	    {
-		remcursor();
-		max = LONG_MAX;
-		xorcopybuf(&buf, gg.posx, gg.posy, &max);
-		restorecursor();
-		while (gg.posx == gg.gridx && gg.posy == gg.gridy && !gg.t.dn &&
-		       gg.stillnear && *gg.func == '\0')
-		{
-		    pass();
-		    trykbd();
-		    pen();
-		}
-		remcursor();
-		xorcopybuf(&buf, gg.posx, gg.posy, &max);
-		restorecursor();
-	    }
-	} while (!gg.t.dn && gg.stillnear && *gg.func == '\0');
-	remcursor();
-	clipon();
-	m_color((long)gg.color.backgr);
-	rect(buf.x1copy, buf.y1copy, buf.x2copy, buf.y2copy);
-	clipoff();
-	if (gg.incircuit && gg.stillnear && *gg.func == '\0')
-	    pastebuf(&buf, gg.posx, gg.posy);
-	clearbuf(&buf);
-	refreshsoon();
-    }
-    gg.startpoint = false;
-    log_setmode("");
-    if (gg.t.dn && !gg.incircuit)
-    {
-	gg.t.dn = false;
-	gg.t.depressed = false;
-    }
-    cursortype = normal;
-}
-
-
-/*
- *---------------------------------------------------------------------
  * near_ --
  *---------------------------------------------------------------------
  */
@@ -14334,7 +14096,6 @@ uncompress(long i, struct readlibrary_at_ctx *ctx)
 static descrec *
 readdesc(char *rec)
 {
-    unsigned short i, j1, j2, s1, s2;
     static descrec d;
     d.ptr = getintsw(rec);
     d.numvects = rec[4];
@@ -15210,7 +14971,6 @@ showgateinfo(na_strlist *info, log_grec *g)
 static void
 showgatedef(log_krec *k, log_grec *g)
 {
-    na_strlist *l1;
     char text[42];
 
     gg.actstrlist = NULL;
@@ -15225,7 +14985,7 @@ showgatedef(log_krec *k, log_grec *g)
     if (gg.actstrlist == NULL)
     {
 	sprintf(text, "No definition available for gate %s", k->name);
-	l1 = strlist_append(&gg.actstrlist, text);
+	strlist_append(&gg.actstrlist, text);
     }
     showgateinfo(gg.actstrlist, g);
 }
@@ -15610,7 +15370,7 @@ listlibrary(void)
 static void
 gatecatalog(boolean librmode)
 {
-    short x, y, x0, y0, x00, y00, w, x1, y1;
+    short x, y, x0, y0, y00, x1, y1;
     char nm[9];
     /*  pic : m_picturevar;  */
     uchar ch;
@@ -15658,8 +15418,7 @@ gatecatalog(boolean librmode)
 		    nm[8] = '\0';
 		    k = kind[y0 * catwidth + x0];
 		    strrtrim(strcpy(nm, k->name));
-		    w = m_strwidth(logfont_lfont, nm);
-		    x00 = (x0 * 2 + 1) * gridcen - w / 2;
+		    m_strwidth(logfont_lfont, nm);
 		    y00 = (y0 + 1) * gridcen * 2 + 2;
 		    remcursor();
 		    /*  m_getcpicture(imax(x00-2,0), y00-2, x00+w+4, y00+10, pic);
@@ -16299,7 +16058,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 	  void (*chproc_)(void), void (*relproc)(void), long *attrstamp)
 {
     struct editattrs_ctx ctx;
-    short i, i1, p0, olday, ytotal;
+    short i, i1, p0, ytotal;
     na_strlist *l1;
     long j1, savei;
     double r1, saver;
@@ -16367,7 +16126,6 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
     else
     {
 	ctx.p = 1;
-	olday = -1;
 	exitflag = false;
 	do
 	{
@@ -17394,14 +17152,12 @@ static void
 flipgate(log_grec *g)
 {
     short i;
-    log_krec *krec;
 
     if (g->kind->flag.noflip)
     {
 	configgate(g);
 	return;
     }
-    krec = g->kind;
     if (g->kind->flag.toggle)
 	i = 0;
     else
@@ -19638,14 +19394,13 @@ historycommand(void)
     struct historycommand_ctx ctx;
     short y, i;
     long t;
-    log_hnrec *hn, *hn0, *hn1, *hn2, *hn1a, *hn2a, *movinghn;
+    log_hnrec *hn, *hn0, *hn1, *hn2, *hn1a, *hn2a;
     uchar ch;
     char name[256];
     log_tool *tool;
     boolean flag, rmflag, keyflag, savecaps;
     short scrollpos, scrollmin;
     double newhistfirsttime;
-    boolean gridflag;
     void (*TEMP)(void);
     void (*TEMP5)(void);
     void (*TEMP6)(void);
@@ -19657,7 +19412,6 @@ historycommand(void)
     clipoff();
     ctx.vmenu1 = histdown + 5;
     ctx.vmenu2 = ctx.vmenu1 + 11;
-    gridflag = false;
     *ctx.xexpr = '\0';
     *ctx.yexpr = '\0';
     ctx.xactive = false;
@@ -19677,7 +19431,6 @@ historycommand(void)
 	if (ctx.rflag)
 	{
 	    clearscreen();
-	    movinghn = NULL;
 	    pass();
 	    gg.showpage = log_page_history;
 	    rmflag = true;
@@ -19884,7 +19637,6 @@ historycommand(void)
 			    }
 			    else
 			    {
-				movinghn = hn;
 				drawsigname(hn, 2, &ctx);
 				do
 				{
@@ -20329,11 +20081,11 @@ static void
 writeattrs(FILE **f, log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
 	   na_strlist *lbl, struct savepage_ctx *ctx)
 {
-    short num, i; /*reads maxunat from last call to countattrs*/
+    short i; /*reads maxunat from last call to countattrs*/
     na_strlist *l1;
     char text[81];
 
-    num = countattrs(gattr, numattrs, kattr, lbl, ctx);
+    countattrs(gattr, numattrs, kattr, lbl, ctx);
     for (i = 1; i <= numattrs; i++)
     {
 	if (i <= ctx->maxunat || !eqattr(&kattr[i - 1], &gattr[i - 1], ctx))
@@ -22381,14 +22133,13 @@ singlestep(void)
 static void
 getgatecmd(void)
 {
-    short i;
     char name[9];
 
     do
     {
 	getword(gg.funcarg, name);
 	if (*name != '\0')
-	    i = readlibrary(name);
+	    readlibrary(name);
     } while (*name != '\0');
     clearfunc();
 }
@@ -24457,14 +24208,13 @@ static void
 addgatesfile(char *fn_, struct initialize_ctx *ctx)
 {
     char fn[256];
-    na_strlist *l1;
 
     strcpy(fn, fn_);
     newci_fixfname(fn, "gate", "");
     if (!locatefile(fn, ctx))
 	*fn = '\0';
     if (*fn != '\0' && strlist_find(gatefilenames, fn) == NULL)
-	l1 = strlist_append(&gatefilenames, fn);
+	strlist_append(&gatefilenames, fn);
 }
 
 /*
@@ -24522,7 +24272,7 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
     FILE *tx;
     char txbuf[256], txarg[256], txarg2[256];
     boolean erasegates, eraseload, erasemenu;
-    na_strlist *l1, *l2;
+    na_strlist *l1;
     log_tool *tp;
     cnfrec *cnfp;
     char *TEMP;
@@ -24728,8 +24478,7 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
 		    l1->value = (na_long)NULL;
 		    while (*txarg != '\0')
 		    {
-			l2 = strlist_append((na_strlistrec **)(&l1->value),
-					    txarg);
+			strlist_append((na_strlistrec **)(&l1->value), txarg);
 			getword(txbuf, txarg);
 		    }
 		    continue;
@@ -24781,7 +24530,7 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
 		}
 		if (!strcmp(ctx->cmdbuf, "DO"))
 		{
-		    l2 = strlist_append(&thingstodo, gg.funcarg);
+		    strlist_append(&thingstodo, gg.funcarg);
 		    continue;
 		}
 		if (!strcmp(ctx->cmdbuf, "UNDO"))
@@ -24842,7 +24591,7 @@ initialize(void)
     short i, k, curgate;
     short gptr[maxgatesfiles], ggroup[maxgatesfiles], gsize[maxgatesfiles];
     char gname[maxgatesfiles][9];
-    na_strlist *l1, *l2;
+    na_strlist *l1;
     char s[256];
     boolean flag;
     char cnfname[256];
@@ -24943,28 +24692,28 @@ initialize(void)
     freenode = NULL;
     freegate = NULL;
     strlist_init(&histlbl);
-    l2 = strlist_append(&histlbl, "Scope mode");
-    l2 = strlist_append(&histlbl, "");
-    l2 = strlist_append(
-	    &histlbl, "VContinuous,On Reset,Triggered,Manual:Type of trigger:");
-    l2 = strlist_append(&histlbl, "Triggered;C(none):Trigger signal:");
-    l2 = strlist_append(&histlbl, "On Reset;OUs:Time to start trigger:");
-    l2 = strlist_append(&histlbl, "On Reset;OUs:Time to stop trigger:");
-    l2 = strlist_append(&histlbl,
-			"VTrigger off,Simulation off:Action when memory full:");
-    l2 = strlist_append(&histlbl, "");
-    l2 = strlist_append(&histlbl, "Us:Minimum timestep:");
-    l2 = strlist_append(&histlbl, "Us:Maximum timestep:");
-    l2 = strlist_append(&histlbl, "I100000:Timestep memory limit:");
-    l2 = strlist_append(&histlbl, "I:Timestep memory size:");
-    l2 = strlist_append(&histlbl, "");
-    l2 = strlist_append(&histlbl, "BY:Align signal names?");
-    l2 = strlist_append(&histlbl, "");
-    l2 = strlist_append(&histlbl, "Us,0:Time at left edge:");
-    l2 = strlist_append(&histlbl, "Us:Current time:");
-    l2 = strlist_append(&histlbl, "");
-    l2 = strlist_append(&histlbl, "Us,100us:Seconds per division:");
-    l2 = strlist_append(&histlbl, "Us:Current timestep:");
+    strlist_append(&histlbl, "Scope mode");
+    strlist_append(&histlbl, "");
+    strlist_append(&histlbl,
+		   "VContinuous,On Reset,Triggered,Manual:Type of trigger:");
+    strlist_append(&histlbl, "Triggered;C(none):Trigger signal:");
+    strlist_append(&histlbl, "On Reset;OUs:Time to start trigger:");
+    strlist_append(&histlbl, "On Reset;OUs:Time to stop trigger:");
+    strlist_append(&histlbl,
+		   "VTrigger off,Simulation off:Action when memory full:");
+    strlist_append(&histlbl, "");
+    strlist_append(&histlbl, "Us:Minimum timestep:");
+    strlist_append(&histlbl, "Us:Maximum timestep:");
+    strlist_append(&histlbl, "I100000:Timestep memory limit:");
+    strlist_append(&histlbl, "I:Timestep memory size:");
+    strlist_append(&histlbl, "");
+    strlist_append(&histlbl, "BY:Align signal names?");
+    strlist_append(&histlbl, "");
+    strlist_append(&histlbl, "Us,0:Time at left edge:");
+    strlist_append(&histlbl, "Us:Current time:");
+    strlist_append(&histlbl, "");
+    strlist_append(&histlbl, "Us,100us:Seconds per division:");
+    strlist_append(&histlbl, "Us:Current timestep:");
 
     parselabel(&histlbl, &histnumattrs, &histkattr);
     newattrs(&histgattr, histnumattrs, histkattr);
@@ -25069,20 +24818,20 @@ initialize(void)
     if (P_argc > 1)
     {
 	sprintf(path, "LOAD %s", P_argv[1]);
-	l2 = strlist_append(&thingstodo, path);
+	strlist_append(&thingstodo, path);
 	for (i = 2; i < P_argc; i++)
 	{
 	    sprintf(text, "PAGE %d", i);
-	    l2 = strlist_append(&thingstodo, text);
+	    strlist_append(&thingstodo, text);
 	    sprintf(text, "LOAD %s", P_argv[i]);
-	    l2 = strlist_append(&thingstodo, text);
+	    strlist_append(&thingstodo, text);
 	}
 	displaynews = false;
     }
     if (swtab[6].used > 0 && *swtab[6].s != '\0')
     {
 	sprintf(text, "TOOL %s", swtab[6].s);
-	l2 = strlist_append(&thingstodo, text);
+	strlist_append(&thingstodo, text);
 	displaynews = false;
 	justonecommand = true;
     }

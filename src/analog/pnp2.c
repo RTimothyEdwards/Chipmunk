@@ -1040,11 +1040,9 @@ Display_PNP2(Analog_32_action *act)
 {
     PNP2Const *PNP2Var;
     Anainstlist *A_Gate;
-    log_grec *inst;
 
     A_Gate = (Anainstlist *)act->inst->info;
     PNP2Var = (PNP2Const *)A_Gate->InstVar;
-    inst = act->inst;
     if (AnaLogglobals->showpage == act->page)
     {
 	if (PNP2Var->OldLimit != PNP2Var->Limit)

@@ -802,11 +802,9 @@ Set_Vswitch(Analog_32_action *act)
 {
     VswitchConst *VswitchVar;
     Anainstlist *A_Gate;
-    log_grec *inst;
 
     A_Gate = (Anainstlist *)act->inst->info;
     VswitchVar = (VswitchConst *)A_Gate->InstVar;
-    inst = act->inst;
     VswitchVar->Reset_State = VswitchVar->State;
     VswitchVar->Reset_Videal = VswitchVar->OldVideal;
     VswitchVar->Reset_Time = VswitchVar->Time - AnaAccum;

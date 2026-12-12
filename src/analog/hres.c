@@ -745,11 +745,9 @@ Display_Hres(Analog_32_action *act)
 {
     HresConst *HresVar;
     Anainstlist *A_Gate;
-    log_grec *inst;
 
     A_Gate = (Anainstlist *)act->inst->info;
     HresVar = (HresConst *)A_Gate->InstVar;
-    inst = act->inst;
     if (AnaLogglobals->showpage == act->page)
     {
 	if (HresVar->OldLimit != HresVar->Limit)

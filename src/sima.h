@@ -33,7 +33,6 @@ typedef struct gateinfo
 
 extern log_tool *logsima_tool_16;
 extern log_16_action logsima_action;
-extern void (*logsima_dig_inst)(log_16_action *act);
 
 
 extern void logsima_init(void);

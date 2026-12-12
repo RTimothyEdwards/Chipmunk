@@ -5,7 +5,6 @@
 
 /*homeless orphans*/
 #include <p2c/sysglobals.h>
-#include <p2c/asm.h>
 
 
 #define misc_null 0
@@ -98,13 +97,9 @@ typedef struct misc_passentry
 } misc_passentry;
 
 
-extern uchar misc_idle;
-
-
 /* idle character -- 3.0 bug jws 3/20/84 */
 extern void misc_getioerrmsg(char *s, long lastior);
 extern void misc_printerror(long errorcode, long lastior);
-extern void misc_upc(char *s);
 extern long misc_ueovbytes(int unit);
 extern void misc_unblockeddam(fib *f, int unum, int request);
 extern void misc_initfilekinds(void);

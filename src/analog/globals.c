@@ -45,7 +45,6 @@ AnaCommand_rec *AnaClist;
 AnaKlistnode *AnaKlist;
 log_sigrec *AnaVddsig, *Anagndsig;
 log_nrec *AnaVddnode, *Anagndnode;
-char AnaCh;
 boolean AnaReady;
 boolean AnaChanged;
 boolean AnaStart;
@@ -557,49 +556,6 @@ AnaAddcommand(char *Keyword, char *Arg)
 }
 
 
-/*
- *---------------------------------------------------------------------
- * AnaPopcommand --
- *---------------------------------------------------------------------
- */
-
-void
-AnaPopcommand(void)
-{
-    AnaCommand_rec *Temp;
-
-    if (AnaClist == NULL)
-	return;
-    Temp = AnaClist;
-    AnaClist = AnaClist->Next;
-    Free(Temp);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * AnaGetvar --
- *
- * Utility procedure for data input
- *---------------------------------------------------------------------
- */
-
-void
-AnaGetvar(char *Varname, double *Value)
-{
-    char Name[256];
-    double Newval;
-
-    m_alpha_on();
-    m_graphics_on();
-    printf("\f");
-    printf("%s[% .5E]:", Varname, *Value);
-    gets(Name);
-    if (P_scanreal(Name, NULL, &Newval))
-	*Value = Newval; /* otherwise keep the old value */
-}
-
-
 /*==============================================================================*/
 /*       The following procedures handle the watchdog timer  (new)              */
 /*==============================================================================*/
@@ -706,27 +662,6 @@ AnaSqrt(double V)
 /*=============================================================================*/
 /*     General purpose procedures for attribute range checking                */
 /*=============================================================================*/
-
-/*
- *---------------------------------------------------------------------
- * AnaVrange --
- *---------------------------------------------------------------------
- */
-
-boolean
-AnaVrange(log_grec *Inst, long Attrnum)
-{
-    boolean AnaResult;
-
-    AnaResult = true;
-    if (!Inst->attr[Attrnum - 1].blnk)
-    {
-	if (Inst->attr[Attrnum - 1].r > AnaHighest ||
-	    Inst->attr[Attrnum - 1].r < AnaLowest)
-	    return false;
-    }
-    return AnaResult;
-}
 
 
 /*

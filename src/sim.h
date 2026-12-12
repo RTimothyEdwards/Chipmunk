@@ -30,7 +30,6 @@ extern void Log_16_pulse(log_16_action *act);
 extern void Log_16_scope(log_16_action *act);
 
 extern void Log_16_switch(log_16_action *act);
-extern void log_16_conf(log_16_action *act, log_nrec *n);
 
 
 extern void log_16_noprog(log_16_action *act);

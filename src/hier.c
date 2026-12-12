@@ -197,20 +197,6 @@ labelinbox(log_brec *bp, log_lrec *l)
 
 /*
  *---------------------------------------------------------------------
- * boxinbox --
- *---------------------------------------------------------------------
- */
-
-boolean
-boxinbox(log_brec *bp, log_brec *bp2)
-{
-    return (bp == NULL || (bp->x1 <= bp2->x1 && bp2->x2 <= bp->x2 &&
-			   bp->y1 <= bp2->y1 && bp2->y2 <= bp->y2));
-}
-
-
-/*
- *---------------------------------------------------------------------
  * boxtouchbox --
  *---------------------------------------------------------------------
  */
@@ -568,7 +554,6 @@ Log_7_ginst(log_action *act)
     char newname[256];
     boolean drawflag;
     short drawx, drawy;
-    na_strlist *sl1;
     log_gattrrec *gattr;
     char text[256];
     log_grec *actgate;
@@ -711,13 +696,13 @@ Log_7_ginst(log_action *act)
 		ii = (ginstinfo *)act->actgate->info;
 		if (ii->wasdrawn != NULL)
 		{
-		    sl1 = strlist_append(&act->actstrlist, "color gate");
+		    strlist_append(&act->actstrlist, "color gate");
 		    drawx = 0;
 		    drawy = 0;
 		    (*act->hook2->plainxform)(act->actgate, &drawx, &drawy);
 		    sprintf(text2, "text %d %d 60 CC \"%s\"", drawx, drawy,
 			    ii->wasdrawn);
-		    sl1 = strlist_append(&act->actstrlist, text2);
+		    strlist_append(&act->actstrlist, text2);
 		}
 	    }
 	    break;

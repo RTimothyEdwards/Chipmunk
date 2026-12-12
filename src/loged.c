@@ -64,7 +64,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "help.h"
 
 #include <p2c/filepack.h>
-#include <p2c/fs.h>
 #include <p2c/regex.h>
 
 
@@ -500,7 +499,6 @@ typedef union swap4
 #define nopin 255 /*value of pinsim if pin not defined*/
 
 
-static short msgwidth = 256;
 static short msgheight = 25;
 static short numspc = 12;
 static short defgridspc = 6;
@@ -522,7 +520,7 @@ static short smallx, smally, smallxmin, smallxmax, smallymin, smallymax;
 static short msgx, msgy;
 static long firstpin, scrpins;
 static short gridxmin, gridxmax, gridymin, gridymax, gridmax, gridscale;
-static short gridtop, gridlimit;
+static short gridtop;
 static long colortrans[7];
 
 static log_action gg;
@@ -604,7 +602,6 @@ writedesc(char *rec, descrec *d)
 static descrec *
 readdesc(char *rec)
 {
-    unsigned short i, j1, j2, s1, s2;
     static descrec d;
     d.ptr = getintsw(rec);
     d.numvects = rec[4];
@@ -960,22 +957,6 @@ drawnum(short x, short y, short n)
     char text[256];
 
     sprintf(text, "%d", n);
-    m_drawstr((long)x, (long)y, NULL, text);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * drawnum2 --
- *---------------------------------------------------------------------
- */
-
-static void
-drawnum2(short x, short y, short n)
-{
-    char text[256];
-
-    sprintf(text, "%2d", n);
     m_drawstr((long)x, (long)y, NULL, text);
 }
 
@@ -2786,19 +2767,6 @@ clearalpha(void)
 
 /*
  *---------------------------------------------------------------------
- * crosshairx --
- *---------------------------------------------------------------------
- */
-
-static void
-crosshairx(short x, short y)
-{
-    crosshair(gridx + x * gridspc, gridy + y * gridspc);
-}
-
-
-/*
- *---------------------------------------------------------------------
  * roundrect --
  *---------------------------------------------------------------------
  */
@@ -3247,53 +3215,6 @@ drpin(short x, short y, short n, boolean visible)
 	m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, text);
 }
 
-/*
- *---------------------------------------------------------------------
- * grpin --
- *---------------------------------------------------------------------
- */
-
-static void
-grpin(short x, short y, short n)
-{
-    char text[256];
-
-    x = gridx + x * gridspc;
-    y = gridy + y * gridspc;
-    m_color((long)red);
-    diamond(x, y);
-    m_color((long)white);
-    if (x < gridx)
-	m_rightstr(x - 8L, P_imax2(y - 3L, 1L), NULL,
-		   getpinname(text, (long)n));
-    else
-	m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, getpinname(text, (long)n));
-}
-
-
-/*
- *---------------------------------------------------------------------
- * erpin --
- *---------------------------------------------------------------------
- */
-
-static void
-erpin(short x, short y, short n)
-{
-    char text[256];
-
-    x = gridx + x * gridspc;
-    y = gridy + y * gridspc;
-    m_color((long)black);
-    diamond(x, y);
-    m_color((long)black);
-    if (x < gridx)
-	m_rightstr(x - 8L, P_imax2(y - 3L, 1L), NULL,
-		   getpinname(text, (long)n));
-    else
-	m_drawstr(x + 8L, P_imax2(y - 3L, 1L), NULL, getpinname(text, (long)n));
-}
-
 
 /*
  *---------------------------------------------------------------------
@@ -3307,21 +3228,6 @@ grpinnum(short x, short y, short n)
     m_color((long)yellow);
     drawnum(gridx + x * gridspc - 8, gridy + y * gridspc - 3, n);
     m_color((long)white);
-    m_drawpoint((long)(gridx + x * gridspc), (long)(gridy + y * gridspc));
-}
-
-
-/*
- *---------------------------------------------------------------------
- * erpinnum --
- *---------------------------------------------------------------------
- */
-
-static void
-erpinnum(short x, short y, short n)
-{
-    m_color((long)black);
-    drawnum(gridx + x * gridspc - 8, gridy + y * gridspc - 3, n);
     m_drawpoint((long)(gridx + x * gridspc), (long)(gridy + y * gridspc));
 }
 
@@ -3415,7 +3321,6 @@ refrtorgmenu(void)
 {
     long i, len;
     char text[256], text2[256];
-    long lx, ly;
 
     len = strlen(torgkindmenu);
     for (i = 1; i <= len; i += 2)
@@ -4029,60 +3934,6 @@ shadowfunc(void)
     bright();
     grid();
     refresh1();
-}
-
-
-/*
- *---------------------------------------------------------------------
- * delfunc --
- *---------------------------------------------------------------------
- */
-
-static void
-delfunc(short *x, short *y)
-{
-    short i, j;
-
-    if (*x != -1000)
-    {
-	i = 1;
-	while (i <= kind.numvects)
-	{
-	    if (kind.vector[i - 1].kind != 'v' ||
-		kind.vector[i - 1].x1 == *x && kind.vector[i - 1].y1 == *y ||
-		(kind.vector[i - 1].x2 == *x && kind.vector[i - 1].y2 == *y))
-	    {
-		for (j = i; j < kind.numvects; j++)
-		    kind.vector[j - 1] = kind.vector[j];
-		kind.numvects--;
-	    }
-	    else
-		i++;
-	}
-	i = 1;
-	while (i <= kind.numpins)
-	{
-	    if (kind.pinsim[i - 1] != nopin && kind.pin[i - 1].x == *x &&
-		kind.pin[i - 1].y == *y)
-		deletepin((long)i);
-	    i++;
-	}
-	i = 1;
-	j = 0;
-	while (i <= kind.numpnums)
-	{
-	    if (kind.pinnum[i - 1] != -1 && kind.pinoff[i - 1].x == *x &&
-		kind.pinoff[i - 1].y == *y)
-		kind.pinnum[i - 1] = -1;
-	    else
-		j = i;
-	    i++;
-	}
-	kind.numpnums = j;
-    }
-    grid();
-    refresh1();
-    *x = -1000;
 }
 
 
@@ -5545,7 +5396,6 @@ connectcmd(void)
     long i, j, k, n, n0;
     long st[log_maxpins / 32 + 2];
     char *end;
-    long SET[257];
 
     if (curkind == NULL)
     {
@@ -5918,7 +5768,7 @@ labelcmd(void)
 static void
 groupcmd(void)
 {
-    long i, j;
+    long i;
     char *end;
 
     if (curkind == NULL)
@@ -5930,7 +5780,6 @@ groupcmd(void)
 	if (*argument != '\0')
 	{
 	    i = P_strtol(argument, &end, 10);
-	    j = end - argument + 1;
 	    if (i > 8)
 		kind.group = 8;
 	    else if (i < 0)
@@ -6376,7 +6225,6 @@ dumpcmd(void)
     char name[256], text[256], text2[256];
     char text3[256];
     vectorrec *vec;
-    long SET[257];
     FILE *preamble;
     int predata;
     char prefile[1024];
@@ -6906,7 +6754,6 @@ readfile(char *filename_, char *gname_)
     FILE *f;
     char ggroup[256], *buf, wrd[256];
     boolean verify;
-    na_strlist *l1;
     long i, num, x, y, sim, lnum, savenumv;
     boolean okay, wasempty;
     char text[256];
@@ -7287,7 +7134,7 @@ readfile(char *filename_, char *gname_)
 			    if (*buf == '"' && strends(buf, "\""))
 				strcpy(buf, strpart(text3, buf, 2,
 						    (int)(strlen(buf) - 1L)));
-			    l1 = strlist_append(&ctx.def, buf);
+			    strlist_append(&ctx.def, buf);
 			    ctx.hasdef = true;
 			}
 			else if (!strcmp(wrd, "nodef"))
@@ -7297,7 +7144,7 @@ readfile(char *filename_, char *gname_)
 			    if (*buf == '"' && strends(buf, "\""))
 				strcpy(buf, strpart(text3, buf, 2,
 						    (int)(strlen(buf) - 1L)));
-			    l1 = strlist_append(&ctx.labels, buf);
+			    strlist_append(&ctx.labels, buf);
 			    ctx.haslabels = true;
 			}
 			else if (!strcmp(wrd, "nolabels"))
@@ -7353,7 +7200,6 @@ writeit(krec *k, FILE *f)
     char text[256];
     short numvects, numpins;
     vectorrec *vec;
-    long SET[257];
 
     fprintf(f, "kind %s\n", k->name);
     if (k->simtype != 0)

@@ -233,12 +233,8 @@ Attr_Runspec(Analog_32_action *act)
 static void
 Openconfig_Runspec(Analog_32_action *act)
 {
-    long Index;
-    log_grec *inst;
-
     if (!act->ok)
 	return;
-    inst = act->inst;
     Reload_Runspec(act);
 }
 
@@ -279,7 +275,6 @@ static void
 Newgate_Runspec(Analog_32_action *act)
 {
     Analog_32_action Newact;
-    char Newout[256];
 
     Newact.inst = act->inst;
     Newact.ok = true;

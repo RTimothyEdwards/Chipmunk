@@ -726,13 +726,11 @@ Readgate_Iswitch1(Analog_32_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
-    log_grec *inst;
     char text[256];
 
     AnaCapattrread((long)Cstart, act->inst); /*Read capacitors*/
     A_Gate = (Anainstlist *)act->inst->info;
     Iswitch1Var = (Iswitch1Const *)A_Gate->InstVar;
-    inst = act->inst;
     AnaReadstate(&Iswitch1Var->Time);
     fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
@@ -819,11 +817,9 @@ Set_Iswitch1(Analog_32_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
-    log_grec *inst;
 
     A_Gate = (Anainstlist *)act->inst->info;
     Iswitch1Var = (Iswitch1Const *)A_Gate->InstVar;
-    inst = act->inst;
     Iswitch1Var->Reset_State = Iswitch1Var->State;
     Iswitch1Var->Reset_Iideal = Iswitch1Var->OldIideal;
     Iswitch1Var->Reset_Time = Iswitch1Var->Time - AnaAccum;

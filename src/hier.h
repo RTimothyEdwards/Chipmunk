@@ -17,7 +17,6 @@ extern log_brec *labelbox(log_lrec *lp, short pg);
 extern boolean pointinbox(log_brec *bp, short x, short y);
 extern boolean gateinbox(log_brec *bp, log_grec *g);
 extern boolean labelinbox(log_brec *bp, log_lrec *l);
-extern boolean boxinbox(log_brec *bp, log_brec *bp2);
 extern boolean boxtouchbox(log_brec *bp, log_brec *bp2);
 extern boolean isinstgate(log_grec *g);
 extern boolean isgenericinstgate(log_grec *g);

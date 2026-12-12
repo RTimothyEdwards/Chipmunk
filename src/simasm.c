@@ -32,22 +32,10 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 /* Global variables declared in sima.h */
 log_tool *logsima_tool_16;
 log_16_action logsima_action;
-void (*logsima_dig_inst)(log_16_action *act);
 
 /* from logsim.c / logsimed.c (their headers pull in newcrt.h) */
 extern void log_16_noprog(log_16_action *act);
 extern char *dasm_16(uchar *proc, long *pc);
-
-
-static int trace_16 = 0;
-#define trace_16 (logsima_action.lact->quiet ? -1 : 0)
-
-#define TRACE_ENBL 0
-
-#define TRACE_GATES (TRACE_ENBL && (trace_16 & 0x1))
-#define TRACE_OPS (TRACE_ENBL && (trace_16 & 0x2))
-#define TRACE_VAL (TRACE_ENBL && (trace_16 & 0x4))
-#define TRACE_COPY (TRACE_ENBL && (trace_16 & 0x8))
 
 
 extern boolean findprocedure(char *name, void (**start)());
@@ -129,8 +117,6 @@ copynodes(register log_nrec *n, boolean *stable)
 	    nip = (nodeinfo *)n->info;
 	    if ((nip->truev = newv = nip->v0) == log_none)
 		newv = nip->defv;
-	    if (TRACE_COPY)
-		printf("Setting node %x to %d\n", nip, newv);
 	    if (newv != (nip->v00 = nip->v))
 	    {
 		nip->v = newv;
@@ -286,54 +272,6 @@ static int fix_table[3] = { log_zero, log_zero, log_one };
 
 /*
  *---------------------------------------------------------------------
- * debug_dasm --
- *---------------------------------------------------------------------
- */
-
-static char *
-debug_dasm(void)
-{
-#define SAFETY_MARGIN 256
-    long pc = 1;
-    static char *buf;
-    char *tmp = NULL;
-    int pc2 = 0;
-
-    if (buf)
-    {
-	Free(buf);
-	buf = NULL;
-    }
-    if (*g_proc)
-    {
-	tmp = (char *)dasm_16(g_proc, &pc);
-	buf = (char *)Malloc(strlen(tmp) + SAFETY_MARGIN);
-	strcpy(buf, "\"");
-	strcat(buf, tmp);
-	strcat(buf, "\"  <");
-	Free(tmp);
-	pc--;
-    }
-    else
-    {
-	buf = (char *)Malloc(SAFETY_MARGIN);
-	strcpy(buf, "\"<");
-    }
-
-    while (pc2 < pc && pc2 < 8)
-    {
-	sprintf(buf + strlen(buf), "%s%.2x", (pc2 > 0) ? " " : "", g_proc[pc2]);
-	pc2++;
-    }
-    if (pc2 < pc)
-	strcat(buf, "...");
-    strcat(buf, ">");
-    return buf;
-}
-
-
-/*
- *---------------------------------------------------------------------
  * g_pinnum --
  *---------------------------------------------------------------------
  */
@@ -343,8 +281,6 @@ g_pinnum(void)
 {
     register uchar ch;
 
-    if (TRACE_OPS)
-	printf("g_pinnum: %s\n", debug_dasm());
     switch ((ch = *g_proc++))
     {
 	case 0xab: /* internal node */
@@ -379,8 +315,6 @@ g_expr(void)
     register uchar ch;
     register nodeinfo *nip;
 
-    if (TRACE_OPS)
-	printf("g_expr: %s\n", debug_dasm());
     switch ((ch = *g_proc++))
     {
 	case 0xa0: /* AND */
@@ -449,8 +383,6 @@ g_expr(void)
 
 	case 0xb0: /* high pin */
 	    nip = g_pins[*g_proc++]->info;
-	    if (TRACE_VAL)
-		printf(" Value of %x is %d\n", nip, (int)nip->v - 1);
 	    return nip->v;
 
 	case 0xb1: /* STRONG */
@@ -460,23 +392,15 @@ g_expr(void)
 	    case16(0xc0)
 		: /* pin */
 		  case16(0xd0) : nip = g_pins[ch & 0x1f]->info;
-	    if (TRACE_VAL)
-		printf(" Value of %x is %d\n", nip, (int)nip->v - 1);
 	    return nip->v;
 
 	    case16(0xe0)
 		: /* var */
-		  if (TRACE_VAL)
-			  printf(" Value of %c is %d\n", 'A' + (ch % 0x0f),
-				 (g_vars & REGMASK(ch & 0x0f)) != 0);
-	    return (g_vars & REGMASK(ch & 0x0f)) ? log_one : log_zero;
+		  return (g_vars & REGMASK(ch & 0x0f)) ? log_one : log_zero;
 
 	    case16(0xf0)
 		: /* NOT var */
-		  if (TRACE_VAL)
-			  printf(" Value of %c is %d\n", 'A' + (ch % 0x0f),
-				 (g_vars & REGMASK(ch & 0x0f)) != 0);
-	    return (g_vars & REGMASK(ch & 0x0f)) ? log_zero : log_one;
+		  return (g_vars & REGMASK(ch & 0x0f)) ? log_zero : log_one;
 
 	default: /* Undefined op codes */
 	    return log_none;
@@ -500,8 +424,6 @@ g_stmts(void)
 
     for (;;)
     {
-	if (TRACE_OPS)
-	    printf("g_stmts: %s\n", debug_dasm());
 	switch ((ch = *g_proc++))
 	{
 	    case 0x00: /* end-of-procedure */
@@ -526,8 +448,6 @@ g_stmts(void)
 	    case 0x0e:
 	    case 0x0f: /* ELSE */
 	    if_skip:
-		if (TRACE_OPS)
-		    printf("Skipping...\n");
 		temp = 0;
 		for (;;)
 		{
@@ -687,8 +607,6 @@ g_stmts(void)
 		{
 		    case log_zero:
 			nip = np->info;
-			if (TRACE_VAL)
-			    printf(" Output 0 to %x (was %d)\n", nip, nip->v0);
 			if (nip->v0 == log_one)
 			    record_conflict(np);
 			else
@@ -697,8 +615,6 @@ g_stmts(void)
 
 		    case log_one:
 			nip = np->info;
-			if (TRACE_VAL)
-			    printf(" Output 1 to %x (was %d)\n", nip, nip->v0);
 			if (nip->v0 == log_zero)
 			    record_conflict(np);
 			else
@@ -715,8 +631,6 @@ g_stmts(void)
 		if (g_expr() == log_zero)
 		{
 		    nip = np->info;
-		    if (TRACE_VAL)
-			printf(" Output 0 to %x (was %d)\n", nip, nip->v0);
 		    if (nip->v0 == log_one)
 			record_conflict(np);
 		    else
@@ -729,14 +643,10 @@ g_stmts(void)
 		    : /* var = x */
 		      if (g_expr() != log_zero)
 		{
-		    if (TRACE_VAL)
-			printf(" Store 1 in %c\n", 'A' + (ch % 0x0f));
 		    g_vars |= REGMASK(ch & 0x0f);
 		}
 		else
 		{
-		    if (TRACE_VAL)
-			printf(" Store 0 in %c\n", 'A' + (ch % 0x0f));
 		    g_vars &= ~REGMASK(ch & 0x0f);
 		}
 		break;
@@ -744,24 +654,16 @@ g_stmts(void)
 		case16(0x70)
 		    : /* var = NOT var */
 		      g_vars ^= REGMASK(ch & 0x0f);
-		if (TRACE_VAL)
-		    printf(" Store %d in %c\n",
-			   ((g_vars & REGMASK(ch & 0x0f)) != 0),
-			   'A' + (ch % 0x0f));
 		break;
 
 		case16(0x80)
 		    : /* var = ZERO */
-		      if (TRACE_VAL)
-			      printf(" Store 0 in %c\n", 'A' + (ch % 0x0f));
-		g_vars &= ~REGMASK(ch & 0x0f);
+		      g_vars &= ~REGMASK(ch & 0x0f);
 		break;
 
 		case16(0x90)
 		    : /* var = ONE */
-		      if (TRACE_VAL)
-			      printf(" Store 1 in %c\n", 'A' + (ch % 0x0f));
-		g_vars |= REGMASK(ch & 0x0f);
+		      g_vars |= REGMASK(ch & 0x0f);
 		break;
 
 	    default: /* Undefined op codes: ignore */
@@ -814,16 +716,12 @@ executegates(boolean *active, register log_grec *g)
 	g = g->next;
     if (!g)
 	return;
-    if (TRACE_COPY)
-	printf("\n");
     *active = true;
 
     while (g)
     {
 	if (g->kind->simtype == tool16)
 	{
-	    if (TRACE_GATES)
-		printf("\nexecutegates: %s\n", g->kind->name);
 	    g_proc = g->kind->proc;
 	    g_pins = g->pin;
 	    g_gate = g;

@@ -25,7 +25,6 @@ int bigendian;
 
 long EXCP_LINE; /* Used by Pascal workstation system */
 
-void *__MallocTemp__;
 
 __p2c_jmp_buf *__top_jb;
 
@@ -65,68 +64,6 @@ PASCAL_MAIN(int argc, char **argv)
 
     extern void _local_p2c_init(void);
     _local_p2c_init();
-}
-
-
-/*
- *---------------------------------------------------------------------
- * my_toupper --
- *---------------------------------------------------------------------
- */
-
-int
-my_toupper(int c)
-{
-    if (islower(c))
-	return _toupper(c);
-    else
-	return c;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * my_tolower --
- *---------------------------------------------------------------------
- */
-
-int
-my_tolower(int c)
-{
-    if (isupper(c))
-	return _tolower(c);
-    else
-	return c;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * ipow --
- *---------------------------------------------------------------------
- */
-
-long
-ipow(long a, long b)
-{
-    long v;
-
-    if (a == 0 || a == 1)
-	return a;
-    if (a == -1)
-	return (b & 1) ? -1 : 1;
-    if (b < 0)
-	return 0;
-    if (a == 2)
-	return 1 << b;
-    v = (b & 1) ? a : 1;
-    while ((b >>= 1) > 0)
-    {
-	a *= a;
-	if (b & 1)
-	    v *= a;
-    }
-    return v;
 }
 
 
@@ -434,61 +371,6 @@ P_mod(long a, long b)
     return r;
 }
 
-/* Store in "ret" "num" copies of string "s".  Return "ret". */
-
-/*
- *---------------------------------------------------------------------
- * strrpt --
- *---------------------------------------------------------------------
- */
-
-char *
-strrpt(char *ret, register char *s, register int num)
-{
-    register char *s2 = ret;
-    register char *s1;
-
-    while (--num >= 0)
-    {
-	s1 = s;
-	while ((*s2++ = *s1++))
-	    ;
-	s2--;
-    }
-    return ret;
-}
-
-
-/* Store in "ret" string "s" with enough pad chars added to reach "size". */
-
-/*
- *---------------------------------------------------------------------
- * strpad --
- *---------------------------------------------------------------------
- */
-
-char *
-strpad(char *ret, register char *s, register int padchar, register int num)
-{
-    register char *d = ret;
-
-    if (s == d)
-    {
-	while (*d++)
-	    ;
-    }
-    else
-    {
-	while ((*d++ = *s++))
-	    ;
-    }
-    num -= (--d - ret);
-    while (--num >= 0)
-	*d++ = padchar;
-    *d = 0;
-    return ret;
-}
-
 
 /* Copy the substring of length "len" from index "spos" of "s" (1-based)
    to index "dpos" of "d", lengthening "d" if necessary.  Length and
@@ -517,92 +399,7 @@ strmove(register int len, register char *s, register int spos, register char *d,
 }
 
 
-/* Delete the substring of length "len" at index "pos" from "s".
-   Delete less if out-of-range. */
-
-/*
- *---------------------------------------------------------------------
- * strdelete --
- *---------------------------------------------------------------------
- */
-
-void
-strdelete(register char *s, register int pos, register int len)
-{
-    register int slen;
-
-    if (--pos < 0)
-	return;
-    slen = strlen(s) - pos;
-    if (slen <= 0)
-	return;
-    s += pos;
-    if (slen <= len)
-    {
-	*s = 0;
-	return;
-    }
-    while ((*s = s[len]))
-	s++;
-}
-
-
-/* Insert string "src" at index "pos" of "dst". */
-
-/*
- *---------------------------------------------------------------------
- * strinsert --
- *---------------------------------------------------------------------
- */
-
-void
-strinsert(register char *src, register char *dst, register int pos)
-{
-    register int slen, dlen;
-
-    if (--pos < 0)
-	return;
-    dlen = strlen(dst);
-    dst += dlen;
-    dlen -= pos;
-    if (dlen <= 0)
-    {
-	strcpy(dst, src);
-	return;
-    }
-    slen = strlen(src);
-    do
-    {
-	dst[slen] = *dst;
-	--dst;
-    } while (--dlen >= 0);
-    dst++;
-    while (--slen >= 0)
-	*dst++ = *src++;
-}
-
-
 /* File functions */
-
-/* Peek at next character of input stream; return EOF at end-of-file. */
-
-/*
- *---------------------------------------------------------------------
- * P_peek --
- *---------------------------------------------------------------------
- */
-
-int
-P_peek(FILE *f)
-{
-    int ch;
-
-    ch = getc(f);
-    if (ch == EOF)
-	return EOF;
-    ungetc(ch, f);
-    return (ch == '\n') ? ' ' : ch;
-}
 
 
 /* Check if at end of file, using Pascal "eof" semantics.  End-of-file for
@@ -653,106 +450,6 @@ P_eoln(FILE *f)
 }
 
 
-/* Read a packed array of characters from a file. */
-
-/*
- *---------------------------------------------------------------------
- * P_readpaoc --
- *---------------------------------------------------------------------
- */
-
-void
-P_readpaoc(FILE *f, char *s, int len)
-{
-    int ch;
-
-    for (;;)
-    {
-	if (len <= 0)
-	    return;
-	ch = getc(f);
-	if (ch == EOF || ch == '\n')
-	    break;
-	*s++ = ch;
-	--len;
-    }
-    while (--len >= 0)
-	*s++ = ' ';
-    if (ch != EOF)
-	ungetc(ch, f);
-}
-
-/*
- *---------------------------------------------------------------------
- * P_readlnpaoc --
- *---------------------------------------------------------------------
- */
-
-void
-P_readlnpaoc(FILE *f, char *s, int len)
-{
-    int ch;
-
-    for (;;)
-    {
-	ch = getc(f);
-	if (ch == EOF || ch == '\n')
-	    break;
-	if (len > 0)
-	{
-	    *s++ = ch;
-	    --len;
-	}
-    }
-    while (--len >= 0)
-	*s++ = ' ';
-}
-
-
-/* Compute maximum legal "seek" index in file (0-based). */
-
-/*
- *---------------------------------------------------------------------
- * P_maxpos --
- *---------------------------------------------------------------------
- */
-
-long
-P_maxpos(FILE *f)
-{
-    long savepos = ftell(f);
-    long val;
-
-    if (fseek(f, 0L, SEEK_END))
-	return -1;
-    val = ftell(f);
-    if (fseek(f, savepos, SEEK_SET))
-	return -1;
-    return val;
-}
-
-
-/* Use packed array of char for a file name. */
-
-/*
- *---------------------------------------------------------------------
- * P_trimname --
- *---------------------------------------------------------------------
- */
-
-char *
-P_trimname(register char *fn, register int len)
-{
-    static char fnbuf[256];
-    register char *cp = fnbuf;
-
-    while (--len >= 0 && *fn && !isspace(*fn))
-	*cp++ = *fn++;
-    *cp = 0;
-    return fnbuf;
-}
-
-
 /* Pascal's "memavail" doesn't make much sense in Unix with virtual memory.
    We fix memory size as 10Meg as a reasonable compromise. */
 
@@ -766,18 +463,6 @@ long
 memavail(void)
 {
     return 10000000; /* worry about this later! */
-}
-
-/*
- *---------------------------------------------------------------------
- * maxavail --
- *---------------------------------------------------------------------
- */
-
-long
-maxavail(void)
-{
-    return memavail();
 }
 
 
@@ -818,27 +503,6 @@ P_setunion(register long *d, register long *s1,
 
 /*
  *---------------------------------------------------------------------
- * P_setint --
- *---------------------------------------------------------------------
- */
-
-long *
-P_setint(register long *d, register long *s1,
-	 register long *s2) /* d := s1 * s2 */
-{
-    long *dbase = d++;
-    register int sz1 = *s1++, sz2 = *s2++;
-    while (--sz1 >= 0 && --sz2 >= 0)
-	*d++ = *s1++ & *s2++;
-    while (--d > dbase && !*d)
-	;
-    *dbase = d - dbase;
-    return dbase;
-}
-
-
-/*
- *---------------------------------------------------------------------
  * P_setdiff --
  *---------------------------------------------------------------------
  */
@@ -856,34 +520,6 @@ P_setdiff(register long *d, register long *s1,
 	while (sz1-- >= 0)
 	    *d++ = *s1++;
     }
-    while (--d > dbase && !*d)
-	;
-    *dbase = d - dbase;
-    return dbase;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * P_setxor --
- *---------------------------------------------------------------------
- */
-
-long *
-P_setxor(register long *d, register long *s1,
-	 register long *s2) /* d := s1 / s2 */
-{
-    long *dbase = d++;
-    register int sz1 = *s1++, sz2 = *s2++;
-    while (sz1 > 0 && sz2 > 0)
-    {
-	*d++ = *s1++ ^ *s2++;
-	sz1--, sz2--;
-    }
-    while (--sz1 >= 0)
-	*d++ = *s1++;
-    while (--sz2 >= 0)
-	*d++ = *s2++;
     while (--d > dbase && !*d)
 	;
     *dbase = d - dbase;
@@ -1004,27 +640,6 @@ P_remset(register long *s, register unsigned val) /* s := s - [val] */
 
 /*
  *---------------------------------------------------------------------
- * P_setequal --
- *---------------------------------------------------------------------
- */
-
-int
-P_setequal(register long *s1, register long *s2) /* s1 = s2 */
-{
-    register int size = *s1++;
-    if (*s2++ != size)
-	return 0;
-    while (--size >= 0)
-    {
-	if (*s1++ != *s2++)
-	    return 0;
-    }
-    return 1;
-}
-
-
-/*
- *---------------------------------------------------------------------
  * P_subset --
  *---------------------------------------------------------------------
  */
@@ -1087,103 +702,6 @@ P_expset(register long *d, register long s) /* d := s */
 
 /*
  *---------------------------------------------------------------------
- * P_packset --
- *---------------------------------------------------------------------
- */
-
-long
-P_packset(register long *s) /* convert s to a small-set */
-{
-    if (*s++)
-	return *s;
-    else
-	return 0;
-}
-
-
-/* Oregon Software Pascal extensions, courtesy of William Bader */
-
-/*
- *---------------------------------------------------------------------
- * P_getcmdline --
- *---------------------------------------------------------------------
- */
-
-int
-P_getcmdline(int l, int h, char *line)
-{
-    int i, len;
-    char *s;
-
-    h = h - l + 1;
-    len = 0;
-    for (i = 1; i < P_argc; i++)
-    {
-	s = P_argv[i];
-	while (*s)
-	{
-	    if (len >= h)
-		return len;
-	    line[len++] = *s++;
-	}
-	if (len >= h)
-	    return len;
-	line[len++] = ' ';
-    }
-    return len;
-}
-
-/*
- *---------------------------------------------------------------------
- * TimeStamp --
- *---------------------------------------------------------------------
- */
-
-void
-TimeStamp(int *Day, int *Month, int *Year, int *Hour, int *Min, int *Sec)
-{
-    struct tm *tm;
-    time_t clock;
-
-    time(&clock);
-    tm = localtime(&clock);
-    *Day = tm->tm_mday;
-    *Month = tm->tm_mon + 1; /* Jan = 0 */
-    *Year = tm->tm_year;
-    if (*Year < 1900)
-	*Year += 1900; /* year since 1900 */
-    *Hour = tm->tm_hour;
-    *Min = tm->tm_min;
-    *Sec = tm->tm_sec;
-}
-
-
-/* SUN Berkeley Pascal extensions */
-
-/*
- *---------------------------------------------------------------------
- * P_sun_argv --
- *---------------------------------------------------------------------
- */
-
-void
-P_sun_argv(register char *s, register int len, register int n)
-{
-    register char *cp;
-
-    if ((unsigned)n < P_argc)
-	cp = P_argv[n];
-    else
-	cp = "";
-    while (*cp && --len >= 0)
-	*s++ = *cp++;
-    while (--len >= 0)
-	*s++ = ' ';
-}
-
-
-/*
- *---------------------------------------------------------------------
  * _OutMem --
  *---------------------------------------------------------------------
  */
@@ -1192,30 +710,6 @@ int
 _OutMem(void)
 {
     return _Escape(-2);
-}
-
-/*
- *---------------------------------------------------------------------
- * _CaseCheck --
- *---------------------------------------------------------------------
- */
-
-int
-_CaseCheck(void)
-{
-    return _Escape(-9);
-}
-
-/*
- *---------------------------------------------------------------------
- * _NilCheck --
- *---------------------------------------------------------------------
- */
-
-int
-_NilCheck(void)
-{
-    return _Escape(-3);
 }
 
 
