@@ -1124,7 +1124,7 @@ checkcomment(struct parseterm_ctx *ctx)
 	!strsubset(strcpy(text, s + 13), "0123456789"))
 	return;
     ctx->ip->opcode = op_alwaysconn;
-    ctx->ip->ival = findpin(strtol(strcpy(text2, s + 13), NULL, 0), ctx);
+    ctx->ip->ival = findpin(strtol(strcpy(text2, s + 13), NULL, 10), ctx);
     ctx->outer->forcecount++;
     ctx->done = true;
 }
@@ -4979,7 +4979,7 @@ compilepage(hdefrec *hdef_)
 	    else if (!strcmp(wrd, "OPT") || !strcmp(wrd, "OPTIMIZE"))
 	    {
 		if (*buf != '\0' && strsubset(buf, "0123456789"))
-		    ctx.optlevel = strtol(buf, NULL, 0);
+		    ctx.optlevel = strtol(buf, NULL, 10);
 		else
 		    error("Syntax error in <OPTIMIZE>", &ctx);
 	    }

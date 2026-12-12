@@ -248,43 +248,23 @@ GetCnf_Diode1(ICDiode1 *NewIC)
 	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	    if (!strcmp(Keyword, "IS"))
 	    {
-		TRY(try1);
-		    NewIC->ICIs = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICIs = 1e-15;
-		ENDTRY(try1);
+		NewIC->ICIs = AnaCnfReal(Keyword, Arg, 1e-15);
 	    }
 	    if (!strcmp(Keyword, "KT/QN"))
 	    {
-		TRY(try2);
-		    NewIC->ICKtqn = strtod(Arg, NULL);
-		RECOVER(try2);
-		    NewIC->ICKtqn = 0.04;
-		ENDTRY(try2);
+		NewIC->ICKtqn = AnaCnfReal(Keyword, Arg, 0.04);
 	    }
 	    if (!strcmp(Keyword, "VCROW"))
 	    {
-		TRY(try3);
-		    NewIC->ICVcrow = strtod(Arg, NULL);
-		RECOVER(try3);
-		    NewIC->ICVcrow = 0.8;
-		ENDTRY(try3);
+		NewIC->ICVcrow = AnaCnfReal(Keyword, Arg, 0.8);
 	    }
 	    if (!strcmp(Keyword, "CCSUB"))
 	    {
-		TRY(try4);
-		    NewIC->InitCcb = strtod(Arg, NULL);
-		RECOVER(try4);
-		    NewIC->InitCcb = 10e-15;
-		ENDTRY(try4);
+		NewIC->InitCcb = AnaCnfReal(Keyword, Arg, 10e-15);
 	    }
 	    if (!strcmp(Keyword, "CASUB"))
 	    {
-		TRY(try5);
-		    NewIC->InitCab = strtod(Arg, NULL);
-		RECOVER(try5);
-		    NewIC->InitCab = 10e-15;
-		ENDTRY(try5);
+		NewIC->InitCab = AnaCnfReal(Keyword, Arg, 10e-15);
 	    }
 	}
     } while (Found);

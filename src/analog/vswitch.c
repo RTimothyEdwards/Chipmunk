@@ -359,11 +359,7 @@ GetCnf_Vswitch(ICVswitch *NewIC)
 	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	    if (!strcmp(Keyword, "RES"))
 	    {
-		TRY(try1);
-		    NewIC->ICRes = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICRes = 50.0;
-		ENDTRY(try1);
+		NewIC->ICRes = AnaCnfReal(Keyword, Arg, 50.0);
 	    }
 	    if (!strcmp(Keyword, "TYPE"))
 	    {
@@ -378,35 +374,19 @@ GetCnf_Vswitch(ICVswitch *NewIC)
 		(*AnaLogglobals->hook.getword)(Arg, Keyword);
 		if (!strcmp(Keyword, "VINIT"))
 		{
-		    TRY(try2);
-			NewIC->ICbVinit = strtod(Arg, NULL);
-		    RECOVER(try2);
-			NewIC->ICbVinit = 0.0;
-		    ENDTRY(try2);
+		    NewIC->ICbVinit = AnaCnfReal(Keyword, Arg, 0.0);
 		}
 		if (!strcmp(Keyword, "VPULSE"))
 		{
-		    TRY(try3);
-			NewIC->ICbVpulse = strtod(Arg, NULL);
-		    RECOVER(try3);
-			NewIC->ICbVpulse = AnaVdd;
-		    ENDTRY(try3);
+		    NewIC->ICbVpulse = AnaCnfReal(Keyword, Arg, AnaVdd);
 		}
 		if (!strcmp(Keyword, "RISE"))
 		{
-		    TRY(try4);
-			NewIC->ICbRise = strtod(Arg, NULL);
-		    RECOVER(try4);
-			NewIC->ICbRise = 3 * AnaDtmax;
-		    ENDTRY(try4);
+		    NewIC->ICbRise = AnaCnfReal(Keyword, Arg, 3 * AnaDtmax);
 		}
 		if (!strcmp(Keyword, "FALL"))
 		{
-		    TRY(try5);
-			NewIC->ICbFall = strtod(Arg, NULL);
-		    RECOVER(try5);
-			NewIC->ICbFall = 3 * AnaDtmax;
-		    ENDTRY(try5);
+		    NewIC->ICbFall = AnaCnfReal(Keyword, Arg, 3 * AnaDtmax);
 		}
 		if (!strcmp(Keyword, "STATE"))
 		{
@@ -422,43 +402,23 @@ GetCnf_Vswitch(ICVswitch *NewIC)
 		(*AnaLogglobals->hook.getword)(Arg, Keyword);
 		if (!strcmp(Keyword, "VINIT"))
 		{
-		    TRY(try6);
-			NewIC->ICmVinit = strtod(Arg, NULL);
-		    RECOVER(try6);
-			NewIC->ICmVinit = 0.0;
-		    ENDTRY(try6);
+		    NewIC->ICmVinit = AnaCnfReal(Keyword, Arg, 0.0);
 		}
 		if (!strcmp(Keyword, "VPULSE"))
 		{
-		    TRY(try7);
-			NewIC->ICmVpulse = strtod(Arg, NULL);
-		    RECOVER(try7);
-			NewIC->ICmVpulse = AnaVdd;
-		    ENDTRY(try7);
+		    NewIC->ICmVpulse = AnaCnfReal(Keyword, Arg, AnaVdd);
 		}
 		if (!strcmp(Keyword, "RISE"))
 		{
-		    TRY(try8);
-			NewIC->ICmRise = strtod(Arg, NULL);
-		    RECOVER(try8);
-			NewIC->ICmRise = 3 * AnaDtmax;
-		    ENDTRY(try8);
+		    NewIC->ICmRise = AnaCnfReal(Keyword, Arg, 3 * AnaDtmax);
 		}
 		if (!strcmp(Keyword, "FALL"))
 		{
-		    TRY(try9);
-			NewIC->ICmFall = strtod(Arg, NULL);
-		    RECOVER(try9);
-			NewIC->ICmFall = 3 * AnaDtmax;
-		    ENDTRY(try9);
+		    NewIC->ICmFall = AnaCnfReal(Keyword, Arg, 3 * AnaDtmax);
 		}
 		if (!strcmp(Keyword, "WIDTH"))
 		{
-		    TRY(try10);
-			NewIC->ICmWidth = strtod(Arg, NULL);
-		    RECOVER(try10);
-			NewIC->ICmWidth = 6 * AnaDtmax;
-		    ENDTRY(try10);
+		    NewIC->ICmWidth = AnaCnfReal(Keyword, Arg, 6 * AnaDtmax);
 		}
 	    }
 	}

@@ -4953,7 +4953,7 @@ addobject(struct drawcmd_ctx *ctx)
 		}
 		if (*buf != '\0' && strsubset(buf, "0123456789"))
 		{
-		    num = strtol(buf, NULL, 0);
+		    num = P_strtol(buf, NULL, 10);
 		    if (P_ibetween(1L, num, 255L))
 		    {
 			addvector(veckind, ctx);
@@ -5531,7 +5531,7 @@ simtypecmd(void)
 	    if (*argument != '\0')
 	    {
 		savedflag = false;
-		i = strtol(argument, &end, 10);
+		i = P_strtol(argument, &end, 10);
 		j = end - argument + 1;
 		if (i > 254)
 		    i = 254;
@@ -5539,7 +5539,7 @@ simtypecmd(void)
 		    i = 0;
 		if (j <= strlen(argument))
 		{
-		    k = strtol(argument + j - 1, &end, 10);
+		    k = P_strtol(argument + j - 1, &end, 10);
 		    j = end - argument + 1;
 		    if (k >= 1 && k <= kind.numpins &&
 			kind.pinsim[k - 1] != nopin)
@@ -5584,13 +5584,11 @@ simtypecmd(void)
 	wrmsg("No current gate!");
 	return;
     }
-    i = strtol(argument, &end, 10);
-    j = end - argument + 1;
-    if (i > 254)
-	i = 254;
-    else if (i < 0)
-	i = 0;
-    newsimtype = i;
+    TRY(try2);
+	newsimtype = P_ibound(0L, P_strtol(argument, NULL, 10), 254L);
+    RECOVER(try2);
+	wrmsg("Bad number format!");
+    ENDTRY(try2);
 }
 
 
@@ -5613,89 +5611,90 @@ connectcmd(void)
 	wrmsg("No current gate!");
 	return;
     }
-    /* try */
-    if (*argument != '\0')
-    {
-	i = strtol(argument, &end, 10);
-	j = end - argument + 1;
-	if (j <= strlen(argument))
+    TRY(try1);
+	if (*argument != '\0')
 	{
-	    while (j <= strlen(argument))
+	    i = P_strtol(argument, &end, 10);
+	    j = end - argument + 1;
+	    if (j <= strlen(argument))
 	    {
-		k = strtol(argument + j - 1, &end, 10);
-		j = end - argument + 1;
-		if (i == k || i < 1 || i > kind.numpins || k < 1 ||
-		    k > kind.numpins || kind.pinsim[i - 1] == nopin ||
-		    kind.pinsim[k - 1] == nopin)
-		    continue;
-		n = i;
-		if (kind.pincon[n - 1] != 0)
+		while (j <= strlen(argument))
 		{
+		    k = P_strtol(argument + j - 1, &end, 10);
+		    j = end - argument + 1;
+		    if (i == k || i < 1 || i > kind.numpins || k < 1 ||
+			k > kind.numpins || kind.pinsim[i - 1] == nopin ||
+			kind.pinsim[k - 1] == nopin)
+			continue;
+		    n = i;
+		    if (kind.pincon[n - 1] != 0)
+		    {
+			do
+			{
+			    n = kind.pincon[n - 1];
+			} while (n != i && n != k);
+		    }
+		    if (n == k)
+			continue;
+		    savedflag = false;
+		    n = kind.pincon[k - 1];
+		    if (kind.pincon[i - 1] == 0)
+			kind.pincon[k - 1] = i;
+		    else
+			kind.pincon[k - 1] = kind.pincon[i - 1];
+		    if (n == 0)
+			kind.pincon[i - 1] = k;
+		    else
+			kind.pincon[i - 1] = n;
+		}
+	    }
+	    else
+	    {
+		if (i >= 1 && i <= kind.numpins &&
+		    kind.pinsim[i - 1] != nopin && kind.pincon[i - 1] != 0)
+		{
+		    savedflag = false;
+		    n = i;
 		    do
 		    {
+			n0 = n;
 			n = kind.pincon[n - 1];
-		    } while (n != i && n != k);
+		    } while (n != i);
+		    if (kind.pincon[n - 1] == n0)
+			kind.pincon[n0 - 1] = 0;
+		    else
+			kind.pincon[n0 - 1] = kind.pincon[n - 1];
+		    kind.pincon[n - 1] = 0;
 		}
-		if (n == k)
-		    continue;
-		savedflag = false;
-		n = kind.pincon[k - 1];
-		if (kind.pincon[i - 1] == 0)
-		    kind.pincon[k - 1] = i;
-		else
-		    kind.pincon[k - 1] = kind.pincon[i - 1];
-		if (n == 0)
-		    kind.pincon[i - 1] = k;
-		else
-		    kind.pincon[i - 1] = n;
 	    }
 	}
-	else
+	nc_gotoXY(0, (int)(scrheight - 5));
+	printf("Connectivity: ");
+	P_expset(st, 0L);
+	for (i = 1; i <= kind.numpins; i++)
 	{
-	    if (i >= 1 && i <= kind.numpins && kind.pinsim[i - 1] != nopin &&
-		kind.pincon[i - 1] != 0)
+	    if (kind.pinsim[i - 1] != nopin && kind.pincon[i - 1] != 0 &&
+		!P_inset((int)i, st))
 	    {
-		savedflag = false;
+		if (*st != 0L)
+		    printf("; ");
+		printf("%ld", i);
 		n = i;
 		do
 		{
-		    n0 = n;
 		    n = kind.pincon[n - 1];
+		    if (n != i)
+			printf(",%ld", n);
+		    P_addset(st, (int)n);
 		} while (n != i);
-		if (kind.pincon[n - 1] == n0)
-		    kind.pincon[n0 - 1] = 0;
-		else
-		    kind.pincon[n0 - 1] = kind.pincon[n - 1];
-		kind.pincon[n - 1] = 0;
 	    }
 	}
-    }
-    nc_gotoXY(0, (int)(scrheight - 5));
-    printf("Connectivity: ");
-    P_expset(st, 0L);
-    for (i = 1; i <= kind.numpins; i++)
-    {
-	if (kind.pinsim[i - 1] != nopin && kind.pincon[i - 1] != 0 &&
-	    !P_inset((int)i, st))
-	{
-	    if (*st != 0L)
-		printf("; ");
-	    printf("%ld", i);
-	    n = i;
-	    do
-	    {
-		n = kind.pincon[n - 1];
-		if (n != i)
-		    printf(",%ld", n);
-		P_addset(st, (int)n);
-	    } while (n != i);
-	}
-    }
-    if (*st == 0L)
-	printf("None");
-    printf(".\n");
-    /*  recover
-       wrmsg('Bad number format!'); */
+	if (*st == 0L)
+	    printf("None");
+	printf(".\n");
+    RECOVER(try1);
+	wrmsg("Bad number format!");
+    ENDTRY(try1);
 }
 
 
@@ -5989,7 +5988,7 @@ groupcmd(void)
     TRY(try12);
 	if (*argument != '\0')
 	{
-	    i = strtol(argument, &end, 10);
+	    i = P_strtol(argument, &end, 10);
 	    j = end - argument + 1;
 	    if (i > 8)
 		kind.group = 8;
@@ -7094,7 +7093,7 @@ readfile(char *filename_, char *gname_)
 		    {
 			if (!strcmp(wrd, "simtype"))
 			{
-			    num = strtol(buf, NULL, 0);
+			    num = P_strtol(buf, NULL, 10);
 			    for (i = 0; i < kind.numpins; i++)
 			    {
 				if (kind.pinsim[i] == kind.simtype)
@@ -7103,7 +7102,7 @@ readfile(char *filename_, char *gname_)
 			    kind.simtype = num;
 			}
 			else if (!strcmp(wrd, "group"))
-			    kind.group = strtol(buf, NULL, 0);
+			    kind.group = P_strtol(buf, NULL, 10);
 			else if (!strcmp(wrd, "grab"))
 			{
 			    sscanf(buf, "%d%d%d%d%ln", &TEMP1, &TEMP2, &TEMP3,
@@ -7132,8 +7131,8 @@ readfile(char *filename_, char *gname_)
 			    else if (!strcmp(buf, "white"))
 				ctx.curcol = 7;
 			    else
-				ctx.curcol =
-					P_ibound(1L, strtol(buf, NULL, 0), 7L);
+				ctx.curcol = P_ibound(
+					1L, P_strtol(buf, NULL, 10), 7L);
 			}
 			else if (!strcmp(wrd, "vector"))
 			{
@@ -7255,9 +7254,9 @@ readfile(char *filename_, char *gname_)
 			    addvector_('t', &ctx);
 			    vec = &kind.vector[kind.numvects - 1];
 			    strword(buf, wrd);
-			    vec->x1 = strtol(wrd, NULL, 0);
+			    vec->x1 = P_strtol(wrd, NULL, 10);
 			    strword(buf, wrd);
-			    vec->y1 = strtol(wrd, NULL, 0);
+			    vec->y1 = P_strtol(wrd, NULL, 10);
 			    strword(buf, wrd);
 			    strlower(wrd, wrd);
 			    if (strlen(wrd) == 2)
@@ -7270,7 +7269,7 @@ readfile(char *filename_, char *gname_)
 				vec->torg = 4;
 			    strword(buf, wrd);
 			    vec->tsize =
-				    P_ibound(1L, strtol(wrd, NULL, 0), 255L);
+				    P_ibound(1L, P_strtol(wrd, NULL, 10), 255L);
 			    if (*buf == '"' && strends(buf, "\""))
 				strcpy(buf, strpart(text3, buf, 2,
 						    (int)(strlen(buf) - 1L)));
@@ -7297,7 +7296,7 @@ readfile(char *filename_, char *gname_)
 			    {
 				strword(buf, wrd);
 				strcpy(wrd, wrd + 1);
-				num = strtol(wrd, NULL, 0);
+				num = P_strtol(wrd, NULL, 10);
 			    }
 			    else
 			    {
@@ -7374,7 +7373,10 @@ readfile(char *filename_, char *gname_)
 		if (P_escapecode == -20)
 		    _Escape(P_escapecode);
 		sprintf(text4, "%s, line %ld", filename, lnum);
-		wrmsg(_ShowEscape(text, P_escapecode, P_ioresult, text4));
+		_ShowEscape(text, P_escapecode, P_ioresult, text4);
+		wrmsg(text);
+		/* The message on the screen is erased by the menu. */
+		fprintf(stderr, "loged: %s\n", text);
 		kind.numvects = savenumv;
 	    ENDTRY(try14);
 	    Free(text3);

@@ -3221,7 +3221,9 @@ ma_strsubreadcomplex(char *buf_, long first, long *pos, ma_complex *a)
 	}
 	else
 	{
-	    r = strtod(ctx.buf + ctx.i - 1, &end);
+	    P_ioresult = P_scanreal(ctx.buf + ctx.i - 1, &end, &r)
+				 ? 0
+				 : BadInputFormat;
 	    ctx.i = end - ctx.buf + 1;
 	    if (P_ioresult != 0)
 		goto _L2;
@@ -3252,7 +3254,9 @@ ma_strsubreadcomplex(char *buf_, long first, long *pos, ma_complex *a)
 		if (ctx.i <= strlen(ctx.buf) &&
 		    (ctx.buf[ctx.i - 1] == '.' || isdigit(ctx.buf[ctx.i - 1])))
 		{
-		    r = strtod(ctx.buf + ctx.i - 1, &end);
+		    P_ioresult = P_scanreal(ctx.buf + ctx.i - 1, &end, &r)
+					 ? 0
+					 : BadInputFormat;
 		    ctx.i = end - ctx.buf + 1;
 		    if (P_ioresult != 0)
 		    {

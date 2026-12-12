@@ -492,55 +492,32 @@ GetCnf_RTD(ICRTD *NewIC)
 
 	    if (!strcmp(Keyword, "SHARPNESS"))
 	    {
-		TRY(try1);
-		    NewIC->ICSharpness = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICSharpness = D_Sharpness;
-		ENDTRY(try1);
+		NewIC->ICSharpness = AnaCnfReal(Keyword, Arg, D_Sharpness);
 	    }
 
 	    if (!strcmp(Keyword, "NDRSV"))
 	    {
-		TRY(try1) NewIC->ICNDRSV = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICNDRSV = D_NDRSV;
-		ENDTRY(try1);
+		NewIC->ICNDRSV = AnaCnfReal(Keyword, Arg, D_NDRSV);
 	    }
 
 	    if (!strcmp(Keyword, "NDREV"))
 	    {
-		TRY(try1);
-		    NewIC->ICNDREV = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICNDREV = D_NDREV;
-		ENDTRY(try1);
+		NewIC->ICNDREV = AnaCnfReal(Keyword, Arg, D_NDREV);
 	    }
 
 	    if (!strcmp(Keyword, "VLLYC"))
 	    {
-		TRY(try1);
-		    NewIC->ICVllyC = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICVllyC = D_VllyC;
-		ENDTRY(try1);
+		NewIC->ICVllyC = AnaCnfReal(Keyword, Arg, D_VllyC);
 	    }
 
 	    if (!strcmp(Keyword, "TAILC"))
 	    {
-		TRY(try1);
-		    NewIC->ICTailC = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICTailC = D_TailC;
-		ENDTRY(try1);
+		NewIC->ICTailC = AnaCnfReal(Keyword, Arg, D_TailC);
 	    }
 
 	    if (!strcmp(Keyword, "TAILV"))
 	    {
-		TRY(try1);
-		    NewIC->ICTailV = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICTailV = D_TailV;
-		ENDTRY(try1);
+		NewIC->ICTailV = AnaCnfReal(Keyword, Arg, D_TailV);
 	    }
 
 	    if (!strcmp(Keyword, "INTERBAND"))
@@ -549,11 +526,7 @@ GetCnf_RTD(ICRTD *NewIC)
 
 		if (!strcmp(Keyword, "EONSRES"))
 		{
-		    TRY(try1);
-			NewIC->ICeOnsRes = strtod(Arg, NULL);
-		    RECOVER(try1);
-			NewIC->ICeOnsRes = D_eOnsRes;
-		    ENDTRY(try1);
+		    NewIC->ICeOnsRes = AnaCnfReal(Keyword, Arg, D_eOnsRes);
 		}
 	    }
 
@@ -563,20 +536,12 @@ GetCnf_RTD(ICRTD *NewIC)
 
 		if (!strcmp(Keyword, "AONSC"))
 		{
-		    TRY(try1);
-			NewIC->ICaOnsC = strtod(Arg, NULL);
-		    RECOVER(try1);
-			NewIC->ICaOnsC = D_aOnsC;
-		    ENDTRY(try1);
+		    NewIC->ICaOnsC = AnaCnfReal(Keyword, Arg, D_aOnsC);
 		}
 
 		if (!strcmp(Keyword, "AONSV"))
 		{
-		    TRY(try2);
-			NewIC->ICaOnsV = strtod(Arg, NULL);
-		    RECOVER(try2);
-			NewIC->ICaOnsV = D_aOnsV;
-		    ENDTRY(try2);
+		    NewIC->ICaOnsV = AnaCnfReal(Keyword, Arg, D_aOnsV);
 		}
 	    }
 	}

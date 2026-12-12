@@ -441,11 +441,7 @@ GetCnf_Vdiff(ICVdiff *NewIC)
 	    }
 	    if (!strcmp(Keyword, "RES"))
 	    {
-		TRY(try1);
-		    NewIC->ICRes = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICRes = 50.0;
-		ENDTRY(try1);
+		NewIC->ICRes = AnaCnfReal(Keyword, Arg, 50.0);
 	    }
 	    if (!strcmp(Keyword, "TYPE"))
 	    {
@@ -463,54 +459,31 @@ GetCnf_Vdiff(ICVdiff *NewIC)
 	    }
 	    if (!strcmp(Keyword, "DC"))
 	    {
-		TRY(try2);
-		    NewIC->ICdc = strtod(Arg, NULL);
-		RECOVER(try2);
-		    NewIC->ICdc = 0.0;
-		ENDTRY(try2);
+		NewIC->ICdc = AnaCnfReal(Keyword, Arg, 0.0);
 	    }
 	    if (!strcmp(Keyword, "SINE"))
 	    {
 		(*AnaLogglobals->hook.getword)(Arg, Keyword);
 		if (!strcmp(Keyword, "OFFSET"))
 		{
-		    TRY(try3);
-			NewIC->ICsOffset = strtod(Arg, NULL);
-		    RECOVER(try3);
-			NewIC->ICsOffset = AnaVdd / 2;
-		    ENDTRY(try3);
+		    NewIC->ICsOffset = AnaCnfReal(Keyword, Arg, AnaVdd / 2);
 		}
 		if (!strcmp(Keyword, "AMP"))
 		{
-		    TRY(try4);
-			NewIC->ICsAmp = strtod(Arg, NULL);
-		    RECOVER(try4);
-			NewIC->ICsAmp = AnaVdd / 5;
-		    ENDTRY(try4);
+		    NewIC->ICsAmp = AnaCnfReal(Keyword, Arg, AnaVdd / 5);
 		}
 		if (!strcmp(Keyword, "FREQ"))
 		{
-		    TRY(try5);
-			NewIC->ICsFreq = strtod(Arg, NULL);
-		    RECOVER(try5);
-			NewIC->ICsFreq = 1 / (AnaDtmax * 10);
-		    ENDTRY(try5);
+		    NewIC->ICsFreq =
+			    AnaCnfReal(Keyword, Arg, 1 / (AnaDtmax * 10));
 		}
 		if (!strcmp(Keyword, "PHASE"))
 		{
-		    TRY(try6);
-			NewIC->ICsPhase = strtod(Arg, NULL);
-		    RECOVER(try6);
-			NewIC->ICsPhase = 0.0;
-		    ENDTRY(try6);
+		    NewIC->ICsPhase = AnaCnfReal(Keyword, Arg, 0.0);
 		}
 		if (!strcmp(Keyword, "DELAY"))
 		{
-		    TRY(try7);
-			NewIC->ICsDelay = strtod(Arg, NULL);
-		    RECOVER(try7);
-			NewIC->ICsDelay = 0.0;
-		    ENDTRY(try7);
+		    NewIC->ICsDelay = AnaCnfReal(Keyword, Arg, 0.0);
 		}
 	    }
 	    if (!strcmp(Keyword, "PULSE"))
@@ -518,67 +491,35 @@ GetCnf_Vdiff(ICVdiff *NewIC)
 		(*AnaLogglobals->hook.getword)(Arg, Keyword);
 		if (!strcmp(Keyword, "VINIT"))
 		{
-		    TRY(try8);
-			NewIC->ICpVinit = strtod(Arg, NULL);
-		    RECOVER(try8);
-			NewIC->ICpVinit = 0.0;
-		    ENDTRY(try8);
+		    NewIC->ICpVinit = AnaCnfReal(Keyword, Arg, 0.0);
 		}
 		if (!strcmp(Keyword, "VPULSE"))
 		{
-		    TRY(try9);
-			NewIC->ICpVpulse = strtod(Arg, NULL);
-		    RECOVER(try9);
-			NewIC->ICpVpulse = AnaVdd;
-		    ENDTRY(try9);
+		    NewIC->ICpVpulse = AnaCnfReal(Keyword, Arg, AnaVdd);
 		}
 		if (!strcmp(Keyword, "DELAY"))
 		{
-		    TRY(try10);
-			NewIC->ICpDelay = strtod(Arg, NULL);
-		    RECOVER(try10);
-			NewIC->ICpDelay = 6 * AnaDtmax;
-		    ENDTRY(try10);
+		    NewIC->ICpDelay = AnaCnfReal(Keyword, Arg, 6 * AnaDtmax);
 		}
 		if (!strcmp(Keyword, "RISE"))
 		{
-		    TRY(try11);
-			NewIC->ICpRise = strtod(Arg, NULL);
-		    RECOVER(try11);
-			NewIC->ICpRise = AnaDtmax * 3;
-		    ENDTRY(try11);
+		    NewIC->ICpRise = AnaCnfReal(Keyword, Arg, AnaDtmax * 3);
 		}
 		if (!strcmp(Keyword, "FALL"))
 		{
-		    TRY(try12);
-			NewIC->ICpFall = strtod(Arg, NULL);
-		    RECOVER(try12);
-			NewIC->ICpFall = AnaDtmax * 3;
-		    ENDTRY(try12);
+		    NewIC->ICpFall = AnaCnfReal(Keyword, Arg, AnaDtmax * 3);
 		}
 		if (!strcmp(Keyword, "WIDTH"))
 		{
-		    TRY(try13);
-			NewIC->ICpWidth = strtod(Arg, NULL);
-		    RECOVER(try13);
-			NewIC->ICpWidth = 6 * AnaDtmax;
-		    ENDTRY(try13);
+		    NewIC->ICpWidth = AnaCnfReal(Keyword, Arg, 6 * AnaDtmax);
 		}
 		if (!strcmp(Keyword, "PERIOD"))
 		{
-		    TRY(try14);
-			NewIC->ICpPeriod = strtod(Arg, NULL);
-		    RECOVER(try14);
-			NewIC->ICpPeriod = 20 * AnaDtmax;
-		    ENDTRY(try14);
+		    NewIC->ICpPeriod = AnaCnfReal(Keyword, Arg, 20 * AnaDtmax);
 		}
 		if (!strcmp(Keyword, "RDELAY"))
 		{
-		    TRY(try15);
-			NewIC->ICpRDelay = strtod(Arg, NULL);
-		    RECOVER(try15);
-			NewIC->ICpRDelay = 0.0;
-		    ENDTRY(try15);
+		    NewIC->ICpRDelay = AnaCnfReal(Keyword, Arg, 0.0);
 		}
 	    }
 	}

@@ -1928,16 +1928,14 @@ static void
 readreal(char *s_, double *r)
 {
     char s[256];
-    long i;
     char *end;
 
     strcpy(s, s_);
     if (!(*s != '\0' &&
 	  (s[0] == '.' || s[0] == '+' || s[0] == '-' || isdigit(s[0]))))
 	return;
-    *r = strtod(s, &end);
-    i = end - s + 1;
-    strcpy(s, s + i - 1);
+    *r = P_strtod(s, &end); /* raises an error if malformed */
+    strcpy(s, end);
     strtriml(s);
     dounits(s, r);
 }
@@ -2378,6 +2376,7 @@ checkprobe(short xx, short yy)
 static void
 parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 {
+    char msg[100];
     short j, j1, j2, j3, yy, maxx;
     na_strlist *l1, *l2, *l3, *attrnames;
     char buf[256];
@@ -2504,7 +2503,16 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 		kattr->blnk = true;
 		if (*buf != '\0')
 		{
-		    readreal(buf, &kattr->r);
+		    TRY(try2);
+			readreal(buf, &kattr->r);
+		    RECOVER(try2);
+			if (P_escapecode == -20)
+			    _Escape(P_escapecode);
+			sprintf(msg, "Bad default \"%.40s\" in gate label",
+				buf);
+			message(msg);
+			kattr->r = 0.0;
+		    ENDTRY(try2);
 		    kattr->blnk = false;
 		}
 		if (!haveprec)
@@ -16379,14 +16387,13 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
     struct editattrs_ctx ctx;
     short i, i1, p0, olday, ytotal;
     na_strlist *l1;
-    long j, j1, savei;
+    long j1, savei;
     double r1, saver;
     char ch;
     char buf[256], savebuf[256];
     boolean exitflag, saveb, saveb2, touched, understood;
     short numattrs;
     log_gattrrec *gattr;
-    char *end;
 
     ctx.gattr = gattr_;
     ctx.numattrs = numattrs_;
@@ -16793,8 +16800,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			else
 			{
 			    TRY(try17);
-				j1 = strtol(buf, &end, 10);
-				j = end - buf + 1;
+				j1 = P_strtol(buf, NULL, 10);
 				gattr->i1 = j1;
 				gattr->blnk = false;
 				touched = true;
@@ -17163,10 +17169,9 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
     double r1, saver;
     boolean saveb, saveb2;
     char savebuf[256];
-    long j, j1;
+    long j1;
     na_strlist *l1;
     log_gattrrec *gattr;
-    char *end;
 
     ctx.gattr = gattr_;
     ctx.kattr = kattr_;
@@ -17234,8 +17239,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	    else
 	    {
 		TRY(try20);
-		    j1 = strtol(buf, &end, 10);
-		    j = end - buf + 1;
+		    j1 = P_strtol(buf, NULL, 10);
 		    gattr->i1 = j1;
 		    gattr->blnk = false;
 		    touched = true;
@@ -17836,7 +17840,7 @@ findattrnum2(short numattrs, log_kattrrec *kattr, na_strlist *lbl, char *name,
 	if (*name == '\0')
 	    *num = 0;
 	else
-	    *num = strtol(name, NULL, 0);
+	    *num = strtol(name, NULL, 10);
     }
     else
     {
@@ -17936,7 +17940,7 @@ findpinnum(log_krec *k, char *name_, short *num)
 	    *num = 0;
 	    return;
 	}
-	*num = strtol(name, NULL, 0);
+	*num = strtol(name, NULL, 10);
 	if (*num < 1 || *num > k->numpins)
 	    *num = 0;
 	return;

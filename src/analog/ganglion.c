@@ -160,107 +160,55 @@ GetCnf_Ganglion(ICGanglion *NewIC)
 	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	    if (!strcmp(Keyword, "CAPVINGND"))
 	    {
-		TRY(try1);
-		    NewIC->InitCapVinGnd = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->InitCapVinGnd = 4e-12;
-		ENDTRY(try1);
+		NewIC->InitCapVinGnd = AnaCnfReal(Keyword, Arg, 4e-12);
 	    }
 	    if (!strcmp(Keyword, "CAPVINVOUT"))
 	    {
-		TRY(try2);
-		    NewIC->InitCapVinVout = strtod(Arg, NULL);
-		RECOVER(try2);
-		    NewIC->InitCapVinVout = 1e-12;
-		ENDTRY(try2);
+		NewIC->InitCapVinVout = AnaCnfReal(Keyword, Arg, 1e-12);
 	    }
 	    if (!strcmp(Keyword, "THRESHOLD"))
 	    {
-		TRY(try3);
-		    NewIC->InitThreshold = strtod(Arg, NULL);
-		RECOVER(try3);
-		    NewIC->InitThreshold = 1.7;
-		ENDTRY(try3);
+		NewIC->InitThreshold = AnaCnfReal(Keyword, Arg, 1.7);
 	    }
 	    if (!strcmp(Keyword, "OUTRES"))
 	    {
-		TRY(try4);
-		    NewIC->InitOutRes = strtod(Arg, NULL);
-		RECOVER(try4);
-		    NewIC->InitOutRes = 50.0;
-		ENDTRY(try4);
+		NewIC->InitOutRes = AnaCnfReal(Keyword, Arg, 50.0);
 	    }
 	    if (!strcmp(Keyword, "CAPVLEAK"))
 	    {
-		TRY(try5);
-		    NewIC->InitCapVleak = strtod(Arg, NULL);
-		RECOVER(try5);
-		    NewIC->InitCapVleak = 10e-15;
-		ENDTRY(try5);
+		NewIC->InitCapVleak = AnaCnfReal(Keyword, Arg, 10e-15);
 	    }
 	    if (!strcmp(Keyword, "STEEPNESS"))
 	    {
-		TRY(try6);
-		    NewIC->InitSteepness = strtod(Arg, NULL);
-		RECOVER(try6);
-		    NewIC->InitSteepness = 25.0;
-		ENDTRY(try6);
+		NewIC->InitSteepness = AnaCnfReal(Keyword, Arg, 25.0);
 	    }
 	    if (!strcmp(Keyword, "I0"))
 	    {
-		TRY(try7);
-		    NewIC->InitLeakage = strtod(Arg, NULL);
-		RECOVER(try7);
-		    NewIC->InitLeakage = 5e-17;
-		ENDTRY(try7);
+		NewIC->InitLeakage = AnaCnfReal(Keyword, Arg, 5e-17);
 	    }
 	    if (!strcmp(Keyword, "VT"))
 	    {
-		TRY(try8);
-		    NewIC->InitVt = strtod(Arg, NULL);
-		RECOVER(try8);
-		    NewIC->InitVt = 0.9;
-		ENDTRY(try8);
+		NewIC->InitVt = AnaCnfReal(Keyword, Arg, 0.9);
 	    }
 	    if (!strcmp(Keyword, "EARLY"))
 	    {
-		TRY(try9);
-		    NewIC->InitEarly = strtod(Arg, NULL);
-		RECOVER(try9);
-		    NewIC->InitEarly = 50.0;
-		ENDTRY(try9);
+		NewIC->InitEarly = AnaCnfReal(Keyword, Arg, 50.0);
 	    }
 	    if (!strcmp(Keyword, "KT/QN"))
 	    {
-		TRY(try10);
-		    NewIC->InitKtqn = strtod(Arg, NULL);
-		RECOVER(try10);
-		    NewIC->InitKtqn = 0.04;
-		ENDTRY(try10);
+		NewIC->InitKtqn = AnaCnfReal(Keyword, Arg, 0.04);
 	    }
 	    if (!strcmp(Keyword, "CBVIN"))
 	    {
-		TRY(try11);
-		    NewIC->InitCbVin = strtod(Arg, NULL);
-		RECOVER(try11);
-		    NewIC->InitCbVin = 10e-15;
-		ENDTRY(try11);
+		NewIC->InitCbVin = AnaCnfReal(Keyword, Arg, 10e-15);
 	    }
 	    if (!strcmp(Keyword, "CBVOUT"))
 	    {
-		TRY(try12);
-		    NewIC->InitCbVout = strtod(Arg, NULL);
-		RECOVER(try12);
-		    NewIC->InitCbVout = 10e-15;
-		ENDTRY(try12);
+		NewIC->InitCbVout = AnaCnfReal(Keyword, Arg, 10e-15);
 	    }
 	    if (!strcmp(Keyword, "CBVLEAK"))
 	    {
-		TRY(try13);
-		    NewIC->InitCbVleak = strtod(Arg, NULL);
-		RECOVER(try13);
-		    NewIC->InitCbVleak = 10e-15;
-		ENDTRY(try13);
+		NewIC->InitCbVleak = AnaCnfReal(Keyword, Arg, 10e-15);
 	    }
 	}
     } while (Found);

@@ -208,43 +208,23 @@ GetCnf_Moscap(ICMoscap *NewIC)
 		NewIC->InitModel = Linear;
 	    if (!strcmp(Keyword, "LINCAP"))
 	    {
-		TRY(try1);
-		    NewIC->InitLinCap = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->InitLinCap = 2e-12;
-		ENDTRY(try1);
+		NewIC->InitLinCap = AnaCnfReal(Keyword, Arg, 2e-12);
 	    }
 	    if (!strcmp(Keyword, "NONLINCAP"))
 	    {
-		TRY(try2);
-		    NewIC->InitNonCap = strtod(Arg, NULL);
-		RECOVER(try2);
-		    NewIC->InitNonCap = 2e-12;
-		ENDTRY(try2);
+		NewIC->InitNonCap = AnaCnfReal(Keyword, Arg, 2e-12);
 	    }
 	    if (!strcmp(Keyword, "VTN"))
 	    {
-		TRY(try3);
-		    NewIC->InitVtn = strtod(Arg, NULL);
-		RECOVER(try3);
-		    NewIC->InitVtn = 0.9;
-		ENDTRY(try3);
+		NewIC->InitVtn = AnaCnfReal(Keyword, Arg, 0.9);
 	    }
 	    if (!strcmp(Keyword, "VTP"))
 	    {
-		TRY(try4);
-		    NewIC->InitVtp = strtod(Arg, NULL);
-		RECOVER(try4);
-		    NewIC->InitVtp = 0.9;
-		ENDTRY(try4);
+		NewIC->InitVtp = AnaCnfReal(Keyword, Arg, 0.9);
 	    }
 	    if (!strcmp(Keyword, "KT/QN"))
 	    {
-		TRY(try5);
-		    NewIC->InitKtqn = strtod(Arg, NULL);
-		RECOVER(try5);
-		    NewIC->InitKtqn = 0.04;
-		ENDTRY(try5);
+		NewIC->InitKtqn = AnaCnfReal(Keyword, Arg, 0.04);
 	    }
 	}
     } while (Found);

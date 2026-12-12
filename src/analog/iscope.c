@@ -488,11 +488,7 @@ GetCnf_Iscope(ICIscope *NewIC)
 	    }
 	    if (!strcmp(Keyword, "PREC"))
 	    {
-		TRY(try1);
-		    NewIC->Initprec = strtol(Arg, NULL, 10);
-		RECOVER(try1);
-		    NewIC->Initprec = 3;
-		ENDTRY(try1);
+		NewIC->Initprec = AnaCnfLong(Keyword, Arg, 3);
 	    }
 	}
     } while (Found);

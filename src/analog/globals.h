@@ -663,6 +663,8 @@ extern void AnaDiffdump(void);
 extern void AnaDummyGate(Analog_32_action *act);
 extern void AnaDummyInit(log_krec *dummykindptr);
 extern void AnaGetcommand(char *Keyword, char *Arg, boolean *Found);
+extern double AnaCnfReal(char *Keyword, char *Arg, double Default);
+extern long AnaCnfLong(char *Keyword, char *Arg, long Default);
 extern void AnaGetvar(char *Varname, double *Value);
 extern void AnaMatdump(void);
 extern void AnaPopcommand(void);

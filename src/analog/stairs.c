@@ -354,11 +354,7 @@ GetCnf_Stairs(ICStairs *NewIC)
 	    }
 	    if (!strcmp(Keyword, "RES"))
 	    {
-		TRY(try1);
-		    NewIC->ICRes = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICRes = 50.0;
-		ENDTRY(try1);
+		NewIC->ICRes = AnaCnfReal(Keyword, Arg, 50.0);
 	    }
 	    if (!strcmp(Keyword, "TYPE"))
 	    {
@@ -373,51 +369,28 @@ GetCnf_Stairs(ICStairs *NewIC)
 		(*AnaLogglobals->hook.getword)(Arg, Keyword);
 		if (!strcmp(Keyword, "VSTART"))
 		{
-		    TRY(try2);
-			NewIC->ICtVstart = strtod(Arg, NULL);
-		    RECOVER(try2);
-			NewIC->ICtVstart = 0.0;
-		    ENDTRY(try2);
+		    NewIC->ICtVstart = AnaCnfReal(Keyword, Arg, 0.0);
 		}
 		if (!strcmp(Keyword, "VEND"))
 		{
-		    TRY(try3);
-			NewIC->ICtVend = strtod(Arg, NULL);
-		    RECOVER(try3);
-			NewIC->ICtVend = AnaVdd;
-		    ENDTRY(try3);
+		    NewIC->ICtVend = AnaCnfReal(Keyword, Arg, AnaVdd);
 		}
 		if (!strcmp(Keyword, "NUMSTEPS"))
 		{
-		    TRY(try4);
-			NewIC->ICtNumsteps = strtol(Arg, NULL, 10);
-		    RECOVER(try4);
-			NewIC->ICtNumsteps = 5;
-		    ENDTRY(try4);
+		    NewIC->ICtNumsteps = AnaCnfLong(Keyword, Arg, 5);
 		}
 		if (!strcmp(Keyword, "STEPTIME"))
 		{
-		    TRY(try5);
-			NewIC->ICtSteptime = strtod(Arg, NULL);
-		    RECOVER(try5);
-			NewIC->ICtSteptime = AnaDtmax * 10;
-		    ENDTRY(try5);
+		    NewIC->ICtSteptime =
+			    AnaCnfReal(Keyword, Arg, AnaDtmax * 10);
 		}
 		if (!strcmp(Keyword, "TRAN"))
 		{
-		    TRY(try6);
-			NewIC->ICtTrantime = strtod(Arg, NULL);
-		    RECOVER(try6);
-			NewIC->ICtTrantime = AnaDtmax * 2;
-		    ENDTRY(try6);
+		    NewIC->ICtTrantime = AnaCnfReal(Keyword, Arg, AnaDtmax * 2);
 		}
 		if (!strcmp(Keyword, "RDELAY"))
 		{
-		    TRY(try7);
-			NewIC->ICtRdelay = strtod(Arg, NULL);
-		    RECOVER(try7);
-			NewIC->ICtRdelay = 0.0;
-		    ENDTRY(try7);
+		    NewIC->ICtRdelay = AnaCnfReal(Keyword, Arg, 0.0);
 		}
 	    }
 	}

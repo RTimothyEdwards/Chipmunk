@@ -643,11 +643,7 @@ GetCnf_PWL(ICPWL *NewIC)
 
 	    if (!strcmp(Keyword, "RADIUS"))
 	    {
-		TRY(try1);
-		    NewIC->ICRadius = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICRadius = D_Radius;
-		ENDTRY(try1);
+		NewIC->ICRadius = AnaCnfReal(Keyword, Arg, D_Radius);
 	    }
 	}
     } while (Found);

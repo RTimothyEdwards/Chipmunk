@@ -667,67 +667,35 @@ GetCnf_Nfet7F(ICNfet *NewIC)
 	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	    if (!strcmp(Keyword, "WDRAWN"))
 	    {
-		TRY(try1);
-		    NewIC->InitWdrawn = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->InitWdrawn = 28;
-		ENDTRY(try1);
+		NewIC->InitWdrawn = AnaCnfReal(Keyword, Arg, 28);
 	    }
 	    if (!strcmp(Keyword, "LDRAWN"))
 	    {
-		TRY(try2);
-		    NewIC->InitLdrawn = strtod(Arg, NULL);
-		RECOVER(try2);
-		    NewIC->InitLdrawn = 14;
-		ENDTRY(try2);
+		NewIC->InitLdrawn = AnaCnfReal(Keyword, Arg, 14);
 	    }
 	    if (!strcmp(Keyword, "SAREA"))
 	    {
-		TRY(try3);
-		    NewIC->InitSArea = strtod(Arg, NULL);
-		RECOVER(try3);
-		    NewIC->InitSArea = 36e-6;
-		ENDTRY(try3);
+		NewIC->InitSArea = AnaCnfReal(Keyword, Arg, 36e-6);
 	    }
 	    if (!strcmp(Keyword, "DAREA"))
 	    {
-		TRY(try4);
-		    NewIC->InitDArea = strtod(Arg, NULL);
-		RECOVER(try4);
-		    NewIC->InitDArea = 36e-6;
-		ENDTRY(try4);
+		NewIC->InitDArea = AnaCnfReal(Keyword, Arg, 36e-6);
 	    }
 	    if (!strcmp(Keyword, "WAREA"))
 	    {
-		TRY(try5);
-		    NewIC->InitWArea = strtod(Arg, NULL);
-		RECOVER(try5);
-		    NewIC->InitWArea = 100e-6;
-		ENDTRY(try5);
+		NewIC->InitWArea = AnaCnfReal(Keyword, Arg, 100e-6);
 	    }
 	    if (!strcmp(Keyword, "NAOFFSET"))
 	    {
-		TRY(try6);
-		    NewIC->InitNaOffset = strtod(Arg, NULL);
-		RECOVER(try6);
-		    NewIC->InitNaOffset = 1.0;
-		ENDTRY(try6);
+		NewIC->InitNaOffset = AnaCnfReal(Keyword, Arg, 1.0);
 	    }
 	    if (!strcmp(Keyword, "MUOFFSET"))
 	    {
-		TRY(try5);
-		    NewIC->InitMuOffset = strtod(Arg, NULL);
-		RECOVER(try5);
-		    NewIC->InitMuOffset = 1;
-		ENDTRY(try5);
+		NewIC->InitMuOffset = AnaCnfReal(Keyword, Arg, 1);
 	    }
 	    if (!strcmp(Keyword, "QSSOFFSET"))
 	    {
-		TRY(try5);
-		    NewIC->InitQssOffset = strtod(Arg, NULL);
-		RECOVER(try5);
-		    NewIC->InitQssOffset = 0;
-		ENDTRY(try5);
+		NewIC->InitQssOffset = AnaCnfReal(Keyword, Arg, 0);
 	    }
 	}
     } while (Found);

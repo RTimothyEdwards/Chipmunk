@@ -11,6 +11,7 @@
 #include <time.h>
 #endif
 
+#include <errno.h>
 #include <sys/select.h>
 #include <p2c/p2c.h>
 
@@ -306,6 +307,91 @@ strtrim(char *s)
 {
     strrtrim(s);
     strtriml(s);
+}
+
+/*
+ *---------------------------------------------------------------------
+ * P_scanreal --
+ *
+ * Read a real number from the start of a string, after any blanks.
+ * Returns false, without setting *r, if there is none.  Unlike strtod(),
+ * accepts only what Pascal did: not "inf", "nan" or hexadecimal, nor
+ * numbers too large for a double.  *end (if end is not NULL) is set to the
+ * first character after the number, or to s if there is none.
+ *---------------------------------------------------------------------
+ */
+
+boolean
+P_scanreal(char *s, char **end, double *r)
+{
+    char *p = s, *stop;
+    double value;
+
+    if (end != NULL)
+	*end = s;
+    while (isspace((uchar)*p))
+	p++;
+    stop = p;
+    if (*p == '+' || *p == '-')
+	p++;
+    if (!isdigit((uchar)*p) && !(*p == '.' && isdigit((uchar)p[1])))
+	return false;
+    if (*p == '0' && (p[1] == 'x' || p[1] == 'X'))
+    {
+	value = 0.0; /* just the zero; strtod() would read hexadecimal */
+	stop = p + 1;
+    }
+    else
+	value = strtod(stop, &stop);
+    if (!isfinite(value))
+	return false;
+    *r = value;
+    if (end != NULL)
+	*end = stop;
+    return true;
+}
+
+/*
+ *---------------------------------------------------------------------
+ * P_strtod --
+ *
+ * Like strtod(), but raise an I/O error (BadInputFormat) if the string does
+ * not start with a number, as reading a number did in Pascal.
+ *---------------------------------------------------------------------
+ */
+
+double
+P_strtod(char *s, char **end)
+{
+    double value = 0.0;
+
+    if (!P_scanreal(s, end, &value))
+	_EscIO(BadInputFormat);
+    return value;
+}
+
+/*
+ *---------------------------------------------------------------------
+ * P_strtol --
+ *
+ * Like strtol(), but raise an I/O error (BadInputFormat) if the string does
+ * not start with a number in the given base, or it is out of range.
+ *---------------------------------------------------------------------
+ */
+
+long
+P_strtol(char *s, char **end, int base)
+{
+    char *stop;
+    long value;
+
+    errno = 0;
+    value = strtol(s, &stop, base);
+    if (end != NULL)
+	*end = stop;
+    if (stop == s || errno == ERANGE)
+	_EscIO(BadInputFormat);
+    return value;
 }
 
 /* Store in "ret" "num" copies of string "s".  Return "ret". */

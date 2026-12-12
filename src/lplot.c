@@ -688,7 +688,7 @@ getcolor(char *name_, char *def, struct Log_lplot_proc_ctx *ctx)
     if (l2 == NULL)
     { /*or ((plotdev = lplot_file) and psfile)*/
 	if (*name != '\0' && strsubset(name, "0123456789"))
-	    return strtol(name, NULL, 0);
+	    return strtol(name, NULL, 10);
 	else
 	    return 1;
     }
@@ -1869,7 +1869,8 @@ $end$*/
 				plot_selfont(lplotgattr[sigfontnum - 1].i1);
 				plot_charsize(
 					sc_ * filegattr[gate_font_size - 1].i1 *
-						strtol(name, NULL, 0) / dft_siz,
+						strtol(name, NULL, 10) /
+						dft_siz,
 					com_den, 2L);
 				switch (x2)
 				{

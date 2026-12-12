@@ -404,6 +404,9 @@ AnaScoreboard(char *Newmessage_, long purpose)
 /********************************************************************************/
 /*     Procedure for handling LOG.CNF calls                                     */
 
+/* Command being processed, for messages about its arguments */
+static char CnfCommand[32];
+
 /*
  *---------------------------------------------------------------------
  * AnaGetcommand --
@@ -421,6 +424,7 @@ AnaGetcommand(char *Keyword, char *Arg, boolean *Found)
     Count = AnaClist;
     *Found = false;
     Last = NULL;
+    sprintf(CnfCommand, "%.*s", (int)sizeof(CnfCommand) - 1, Keyword);
     while (Count != NULL && !*Found)
     {
 	if (strcmp(Count->Command, Keyword))
@@ -437,6 +441,96 @@ AnaGetcommand(char *Keyword, char *Arg, boolean *Found)
 	    Last->Next = Count->Next;
 	Free(Count);
     }
+}
+
+/*
+ *---------------------------------------------------------------------
+ * cnfwarning --
+ *
+ * Report a problem with the argument of a configuration command, on the
+ * screen and on the terminal.
+ *---------------------------------------------------------------------
+ */
+
+static void
+cnfwarning(char *Keyword, char *problem)
+{
+    char msg[256];
+
+    sprintf(msg, "analog: %s %.20s: %.180s", CnfCommand, Keyword, problem);
+    (*AnaLogglobals->hook.message)(msg);
+    /* The message on the screen is erased when a circuit is loaded. */
+    fprintf(stderr, "%s\n", msg);
+}
+
+/*
+ *---------------------------------------------------------------------
+ * cnfcheck --
+ *
+ * Check the argument of a configuration command after reading a number from
+ * it: "end" is where the number ends, or "Arg" if there was none.  "Value"
+ * is the number, or else the default that will be used.
+ *---------------------------------------------------------------------
+ */
+
+static void
+cnfcheck(char *Keyword, char *Arg, char *end, double Value)
+{
+    char problem[180];
+
+    if (end != Arg)
+    {
+	if (*strltrim(end) == '\0')
+	    return;
+	sprintf(problem, "using %g, ignoring \"%.40s\"", Value, strltrim(end));
+    }
+    else if (*strltrim(Arg) == '\0')
+	sprintf(problem, "number missing, using %g", Value);
+    else
+	sprintf(problem, "bad number \"%.40s\", using %g", Arg, Value);
+    cnfwarning(Keyword, problem);
+}
+
+/*
+ *---------------------------------------------------------------------
+ * AnaCnfReal --
+ *
+ * Read the real argument of a configuration command found by AnaGetcommand().
+ * If it is not a number, report that and return the default.
+ *---------------------------------------------------------------------
+ */
+
+double
+AnaCnfReal(char *Keyword, char *Arg, double Default)
+{
+    char *end;
+    double Value = Default;
+
+    P_scanreal(Arg, &end, &Value);
+    cnfcheck(Keyword, Arg, end, Value);
+    return Value;
+}
+
+/*
+ *---------------------------------------------------------------------
+ * AnaCnfLong --
+ *
+ * Read the integer argument of a configuration command found by
+ * AnaGetcommand().  If it is not a number, report that and return the default.
+ *---------------------------------------------------------------------
+ */
+
+long
+AnaCnfLong(char *Keyword, char *Arg, long Default)
+{
+    char *end;
+    long Value;
+
+    Value = strtol(Arg, &end, 10);
+    if (end == Arg)
+	Value = Default;
+    cnfcheck(Keyword, Arg, end, (double)Value);
+    return Value;
 }
 
 
@@ -492,23 +586,16 @@ AnaPopcommand(void)
 void
 AnaGetvar(char *Varname, double *Value)
 {
-    long Temp;
     char Name[256];
     double Newval;
-    char *end;
 
     m_alpha_on();
     m_graphics_on();
     printf("\f");
     printf("%s[% .5E]:", Varname, *Value);
     gets(Name);
-    TRY(try1);
-	Newval = strtod(Name, &end);
-	Temp = end - Name + 1;
-	*Value = Newval;
-    RECOVER(try1);
-	;
-    ENDTRY(try1);
+    if (P_scanreal(Name, NULL, &Newval))
+	*Value = Newval; /* otherwise keep the old value */
 }
 
 

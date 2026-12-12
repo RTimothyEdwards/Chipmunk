@@ -181,11 +181,7 @@ GetCnf_Capfloat(ICCapfloat *NewIC)
 	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	    if (!strcmp(Keyword, "CAP"))
 	    {
-		TRY(try1);
-		    NewIC->ICCap = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICCap = 1e-12;
-		ENDTRY(try1);
+		NewIC->ICCap = AnaCnfReal(Keyword, Arg, 1e-12);
 	    }
 	}
     } while (Found);

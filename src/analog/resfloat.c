@@ -174,11 +174,7 @@ GetCnf_Resfloat(ICResfloat *NewIC)
 	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	    if (!strcmp(Keyword, "RES"))
 	    {
-		TRY(try1);
-		    NewIC->ICRes = strtod(Arg, NULL);
-		RECOVER(try1);
-		    NewIC->ICRes = 1000.0;
-		ENDTRY(try1);
+		NewIC->ICRes = AnaCnfReal(Keyword, Arg, 1000.0);
 	    }
 	}
     } while (Found);

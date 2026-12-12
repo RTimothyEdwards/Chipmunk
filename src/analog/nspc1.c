@@ -627,124 +627,64 @@ GetCnf_Nspc1(ICNfet *NewIC)
 	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	    if (!strcmp(Keyword, "NUMBER"))
 	    {
-		TRY(try14);
-		    NewIC->InitNumber = strtod(Arg, NULL);
-		RECOVER(try14);
-		    NewIC->InitNumber = 1.0;
-		ENDTRY(try14);
+		NewIC->InitNumber = AnaCnfReal(Keyword, Arg, 1.0);
 	    }
 	    if (!strcmp(Keyword, "W"))
 	    {
-		TRY(try12);
-		    NewIC->InitW = strtod(Arg, NULL);
-		RECOVER(try12);
-		    NewIC->InitW = 4.0;
-		ENDTRY(try12);
+		NewIC->InitW = AnaCnfReal(Keyword, Arg, 4.0);
 	    }
 	    if (!strcmp(Keyword, "L"))
 	    {
-		TRY(try13);
-		    NewIC->InitL = strtod(Arg, NULL);
-		RECOVER(try13);
-		    NewIC->InitL = 4.0;
-		ENDTRY(try13);
+		NewIC->InitL = AnaCnfReal(Keyword, Arg, 4.0);
 	    }
 	    /*
       if (!strcmp(Keyword, "W/L")) {
-	TRY(try1);
-	  WITH->InitRatio = strtod(Arg, NULL);
-	RECOVER(try1);
-	  WITH->InitRatio = 1.0;
-	ENDTRY(try1);
+	WITH->InitRatio = AnaCnfReal(Keyword, Arg, 1.0);
       }
 */
 	    if (!strcmp(Keyword, "VT"))
 	    {
-		TRY(try2);
-		    NewIC->InitVt = strtod(Arg, NULL);
-		RECOVER(try2);
-		    NewIC->InitVt = 0.9;
-		ENDTRY(try2);
+		NewIC->InitVt = AnaCnfReal(Keyword, Arg, 0.9);
 	    }
 	    if (!strcmp(Keyword, "BETA"))
 	    {
-		TRY(try3);
-		    NewIC->InitBeta = strtod(Arg, NULL);
-		RECOVER(try3);
-		    NewIC->InitBeta = 50e-6;
-		ENDTRY(try3);
+		NewIC->InitBeta = AnaCnfReal(Keyword, Arg, 50e-6);
 	    }
 	    if (!strcmp(Keyword, "KAPPA"))
 	    {
-		TRY(try4);
-		    NewIC->InitKappa = strtod(Arg, NULL);
-		RECOVER(try4);
-		    NewIC->InitKappa = 0.9;
-		ENDTRY(try4);
+		NewIC->InitKappa = AnaCnfReal(Keyword, Arg, 0.9);
 	    }
 	    if (!strcmp(Keyword, "KT/Q"))
 	    {
-		TRY(try5);
-		    NewIC->InitKtq = strtod(Arg, NULL);
-		RECOVER(try5);
-		    NewIC->InitKtq = 0.025;
-		ENDTRY(try5);
+		NewIC->InitKtq = AnaCnfReal(Keyword, Arg, 0.025);
 	    }
 	    if (!strcmp(Keyword, "CB"))
 	    {
-		TRY(try14);
-		    NewIC->InitCb = strtod(Arg, NULL);
-		RECOVER(try14);
-		    NewIC->InitCb = 0.0;
-		ENDTRY(try14);
+		NewIC->InitCb = AnaCnfReal(Keyword, Arg, 0.0);
 	    }
 	    if (!strcmp(Keyword, "CGS"))
 	    {
-		TRY(try6);
-		    NewIC->InitCgs = strtod(Arg, NULL);
-		RECOVER(try6);
-		    NewIC->InitCgs = 10e-15;
-		ENDTRY(try6);
+		NewIC->InitCgs = AnaCnfReal(Keyword, Arg, 10e-15);
 	    }
 	    if (!strcmp(Keyword, "CGD"))
 	    {
-		TRY(try7);
-		    NewIC->InitCgd = strtod(Arg, NULL);
-		RECOVER(try7);
-		    NewIC->InitCgd = 10e-15;
-		ENDTRY(try7);
+		NewIC->InitCgd = AnaCnfReal(Keyword, Arg, 10e-15);
 	    }
 	    if (!strcmp(Keyword, "CGB"))
 	    {
-		TRY(try8);
-		    NewIC->InitCgb = strtod(Arg, NULL);
-		RECOVER(try8);
-		    NewIC->InitCgb = 10e-15;
-		ENDTRY(try8);
+		NewIC->InitCgb = AnaCnfReal(Keyword, Arg, 10e-15);
 	    }
 	    if (!strcmp(Keyword, "CDB"))
 	    {
-		TRY(try9);
-		    NewIC->InitCdb = strtod(Arg, NULL);
-		RECOVER(try9);
-		    NewIC->InitCdb = 10e-15;
-		ENDTRY(try9);
+		NewIC->InitCdb = AnaCnfReal(Keyword, Arg, 10e-15);
 	    }
 	    if (!strcmp(Keyword, "CSB"))
 	    {
-		TRY(try10);
-		    NewIC->InitCsb = strtod(Arg, NULL);
-		RECOVER(try10);
-		    NewIC->InitCsb = 10e-15;
-		ENDTRY(try10);
+		NewIC->InitCsb = AnaCnfReal(Keyword, Arg, 10e-15);
 	    }
 	    if (!strcmp(Keyword, "EARLY"))
 	    {
-		TRY(try11);
-		    NewIC->InitEarly = strtod(Arg, NULL);
-		RECOVER(try11);
-		    NewIC->InitEarly = 50.0;
-		ENDTRY(try11);
+		NewIC->InitEarly = AnaCnfReal(Keyword, Arg, 50.0);
 	    }
 	}
     } while (Found);

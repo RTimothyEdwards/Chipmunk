@@ -700,175 +700,107 @@ Analog_Systeminit(void)
 	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	    if (!strcmp(Keyword, "VDD"))
 	    {
-		TRY(try1);
-		    AnaVdd = strtod(Arg, NULL);
-		    if (AnaVdd <= AnaVddmin || AnaVdd > AnaVddmax)
-			AnaVdd = 5.0;
-		RECOVER(try1);
+		AnaVdd = AnaCnfReal(Keyword, Arg, 5.0);
+		if (AnaVdd <= AnaVddmin || AnaVdd > AnaVddmax)
 		    AnaVdd = 5.0;
-		ENDTRY(try1);
 	    }
 	    if (!strcmp(Keyword, "DTMAX"))
 	    {
-		TRY(try2);
-		    AnaDtmax = strtod(Arg, NULL);
-		    if (AnaDtmax <= AnaDtmaxmin || AnaDtmax > AnaDtmaxmax)
-			AnaDtmax = 1e-4;
-		RECOVER(try2);
+		AnaDtmax = AnaCnfReal(Keyword, Arg, 1e-4);
+		if (AnaDtmax <= AnaDtmaxmin || AnaDtmax > AnaDtmaxmax)
 		    AnaDtmax = 1e-4;
-		ENDTRY(try2);
 	    }
 	    if (!strcmp(Keyword, "VSTEP"))
 	    {
-		TRY(try3);
-		    AnaVstep = strtod(Arg, NULL);
-		    if (AnaVstep <= AnaVstepmin || AnaVstep > AnaVstepmax)
-			AnaVstep = 0.1;
-		    AnaVshift = AnaVstep / AnaSrange;
-		RECOVER(try3);
+		AnaVstep = AnaCnfReal(Keyword, Arg, 0.1);
+		if (AnaVstep <= AnaVstepmin || AnaVstep > AnaVstepmax)
 		    AnaVstep = 0.1;
-		    AnaVshift = AnaVstep / AnaSrange;
-		ENDTRY(try3);
+		AnaVshift = AnaVstep / AnaSrange;
 	    }
 	    if (!strcmp(Keyword, "SRANGE"))
 	    {
-		TRY(try4);
-		    AnaSrange = strtod(Arg, NULL);
-		    if (AnaSrange <= AnaSrangemin || AnaSrange > AnaSrangemax)
-			AnaSrange = 10.0;
-		    AnaVshift = AnaVstep / AnaSrange;
-		RECOVER(try4);
+		AnaSrange = AnaCnfReal(Keyword, Arg, 10.0);
+		if (AnaSrange <= AnaSrangemin || AnaSrange > AnaSrangemax)
 		    AnaSrange = 10.0;
-		    AnaVshift = AnaVstep / AnaSrange;
-		ENDTRY(try4);
+		AnaVshift = AnaVstep / AnaSrange;
 	    }
 	    if (!strcmp(Keyword, "HIGHEST"))
 	    {
-		TRY(try5);
-		    AnaHighest = strtod(Arg, NULL);
-		    if (AnaHighest > AnaHighestmax)
-			AnaHighest = AnaVdd + 2;
-		RECOVER(try5);
+		AnaHighest = AnaCnfReal(Keyword, Arg, AnaVdd + 2);
+		if (AnaHighest > AnaHighestmax)
 		    AnaHighest = AnaVdd + 2;
-		ENDTRY(try5);
 	    }
 	    if (!strcmp(Keyword, "LOWEST"))
 	    {
-		TRY(try6);
-		    AnaLowest = strtod(Arg, NULL);
-		    if (AnaLowest < AnaLowestmin || AnaLowest > 0)
-			AnaLowest = -2.0;
-		RECOVER(try6);
+		AnaLowest = AnaCnfReal(Keyword, Arg, -2.0);
+		if (AnaLowest < AnaLowestmin || AnaLowest > 0)
 		    AnaLowest = -2.0;
-		ENDTRY(try6);
 	    }
 	    if (!strcmp(Keyword, "SMALL"))
 	    {
-		TRY(try7);
-		    AnaSmall = strtod(Arg, NULL);
-		    if (AnaSmall < AnaSmallmin || AnaSmall > AnaSmallmax)
-			AnaSmall = 0.1;
-		RECOVER(try7);
+		AnaSmall = AnaCnfReal(Keyword, Arg, 0.1);
+		if (AnaSmall < AnaSmallmin || AnaSmall > AnaSmallmax)
 		    AnaSmall = 0.1;
-		ENDTRY(try7);
 	    }
 	    if (!strcmp(Keyword, "TOL"))
 	    {
-		TRY(try8);
-		    AnaTol = strtod(Arg, NULL);
-		    if (AnaTol < AnaTolmin || AnaTol > AnaTolmax)
-			AnaTol = 0.000001;
-		RECOVER(try8);
+		AnaTol = AnaCnfReal(Keyword, Arg, 0.000001);
+		if (AnaTol < AnaTolmin || AnaTol > AnaTolmax)
 		    AnaTol = 0.000001;
-		ENDTRY(try8);
 	    }
 	    if (!strcmp(Keyword, "EQN_EPSILON"))
 	    {
-		TRY(try9);
-		    AnaEqn_Epsilon = strtod(Arg, NULL);
-		    if (AnaEqn_Epsilon < AnaEqn_epsilonmin ||
-			AnaEqn_Epsilon > AnaEqn_epsilonmax)
-			AnaEqn_Epsilon = 1e-40;
-		RECOVER(try9);
+		AnaEqn_Epsilon = AnaCnfReal(Keyword, Arg, 1e-40);
+		if (AnaEqn_Epsilon < AnaEqn_epsilonmin ||
+		    AnaEqn_Epsilon > AnaEqn_epsilonmax)
 		    AnaEqn_Epsilon = 1e-40;
-		ENDTRY(try9);
 	    }
 	    if (!strcmp(Keyword, "VARDONE_EPSILON"))
 	    {
-		TRY(try10);
-		    AnaVardone_Epsilon = strtod(Arg, NULL);
-		    if (AnaVardone_Epsilon < AnaVardone_epsilonmin ||
-			AnaVardone_Epsilon > AnaVardone_epsilonmax)
-			AnaVardone_Epsilon = 1e-9;
-		RECOVER(try10);
+		AnaVardone_Epsilon = AnaCnfReal(Keyword, Arg, 1e-9);
+		if (AnaVardone_Epsilon < AnaVardone_epsilonmin ||
+		    AnaVardone_Epsilon > AnaVardone_epsilonmax)
 		    AnaVardone_Epsilon = 1e-9;
-		ENDTRY(try10);
 	    }
 	    if (!strcmp(Keyword, "TIMEFACTOR"))
 	    {
-		TRY(try11);
-		    AnaTimefactor = strtod(Arg, NULL);
-		    if (AnaTimefactor < AnaTimefactormin ||
-			AnaTimefactor > AnaTimefactormax)
-			AnaTimefactor = 2.0;
-		RECOVER(try11);
+		AnaTimefactor = AnaCnfReal(Keyword, Arg, 2.0);
+		if (AnaTimefactor < AnaTimefactormin ||
+		    AnaTimefactor > AnaTimefactormax)
 		    AnaTimefactor = 2.0;
-		ENDTRY(try11);
 	    }
 	    if (!strcmp(Keyword, "TIMEMIN"))
 	    {
-		TRY(try12);
-		    AnaTimemin = strtod(Arg, NULL);
-		    if (AnaTimemin < AnaTimeminmin ||
-			AnaTimemin > AnaTimeminmax)
-			AnaTimemin = 1e-40;
-		RECOVER(try12);
+		AnaTimemin = AnaCnfReal(Keyword, Arg, 1e-40);
+		if (AnaTimemin < AnaTimeminmin || AnaTimemin > AnaTimeminmax)
 		    AnaTimemin = 1e-40;
-		ENDTRY(try12);
 	    }
 	    if (!strcmp(Keyword, "ITERFIRSTMAX"))
 	    {
-		TRY(try13);
-		    AnaIterfirstmax = strtol(Arg, NULL, 10);
-		    if (AnaIterfirstmax < AnaIterfirstmaxmin ||
-			AnaIterfirstmax > AnaIterfirstmaxmax)
-			AnaIterfirstmax = 30;
-		RECOVER(try13);
+		AnaIterfirstmax = AnaCnfLong(Keyword, Arg, 30);
+		if (AnaIterfirstmax < AnaIterfirstmaxmin ||
+		    AnaIterfirstmax > AnaIterfirstmaxmax)
 		    AnaIterfirstmax = 30;
-		ENDTRY(try13);
 	    }
 	    if (!strcmp(Keyword, "TIMEINCREASE"))
 	    {
-		TRY(try14);
-		    AnaTimeincrease = strtol(Arg, NULL, 10);
-		    if (AnaTimeincrease < AnaTimeincreasemin ||
-			AnaTimeincrease > AnaTimeincreasemax)
-			AnaTimeincrease = 2;
-		RECOVER(try14);
+		AnaTimeincrease = AnaCnfLong(Keyword, Arg, 2);
+		if (AnaTimeincrease < AnaTimeincreasemin ||
+		    AnaTimeincrease > AnaTimeincreasemax)
 		    AnaTimeincrease = 2;
-		ENDTRY(try14);
 	    }
 	    if (!strcmp(Keyword, "TIMERELAX"))
 	    {
-		TRY(try15);
-		    AnaTimerelax = strtod(Arg, NULL);
-		    if (AnaTimerelax < AnaTimerelaxmin ||
-			AnaTimerelax > AnaTimerelaxmax)
-			AnaTimerelax = 1e-20;
-		RECOVER(try15);
+		AnaTimerelax = AnaCnfReal(Keyword, Arg, 1e-20);
+		if (AnaTimerelax < AnaTimerelaxmin ||
+		    AnaTimerelax > AnaTimerelaxmax)
 		    AnaTimerelax = 1e-20;
-		ENDTRY(try15);
 	    }
 	    if (!strcmp(Keyword, "NODECAP"))
 	    {
-		TRY(try16);
-		    AnaNodecap = strtod(Arg, NULL);
-		    if (AnaNodecap < AnaNodecapmin ||
-			AnaNodecap > AnaNodecapmax)
-			AnaNodecap = 10e-15;
-		RECOVER(try16);
+		AnaNodecap = AnaCnfReal(Keyword, Arg, 10e-15);
+		if (AnaNodecap < AnaNodecapmin || AnaNodecap > AnaNodecapmax)
 		    AnaNodecap = 10e-15;
-		ENDTRY(try16);
 	    }
 	}
     } while (Found);
@@ -898,86 +830,60 @@ Analog_TechnologyCnf(void)
 
 	    if (!strcmp(Keyword, "T"))
 	    {
-		TRY(try1);
-		    AnaPhysical.T = strtod(Arg, NULL);
-		    if (AnaPhysical.T <= AnaMinPhysical.T ||
-			AnaPhysical.T > AnaMaxPhysical.T)
-			AnaPhysical.T = 300;
-		RECOVER(try1);
+		AnaPhysical.T = AnaCnfReal(Keyword, Arg, 300);
+		if (AnaPhysical.T <= AnaMinPhysical.T ||
+		    AnaPhysical.T > AnaMaxPhysical.T)
 		    AnaPhysical.T = 300;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "K"))
 	    {
-		TRY(try1);
-		    AnaPhysical.k = strtod(Arg, NULL);
-		    if (AnaPhysical.k <= AnaMinPhysical.k ||
-			AnaPhysical.k > AnaMaxPhysical.k)
-			AnaPhysical.k = 1.380658e-23;
-		RECOVER(try1);
+		AnaPhysical.k = AnaCnfReal(Keyword, Arg, 1.380658e-23);
+		if (AnaPhysical.k <= AnaMinPhysical.k ||
+		    AnaPhysical.k > AnaMaxPhysical.k)
 		    AnaPhysical.k = 1.380658e-23;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "Q"))
 	    {
-		TRY(try1);
-		    AnaPhysical.q = strtod(Arg, NULL);
-		    if (AnaPhysical.q <= AnaMinPhysical.q ||
-			AnaPhysical.q > AnaMaxPhysical.q)
-			AnaPhysical.q = 1.60217733e-19;
-		RECOVER(try1);
+		AnaPhysical.q = AnaCnfReal(Keyword, Arg, 1.60217733e-19);
+		if (AnaPhysical.q <= AnaMinPhysical.q ||
+		    AnaPhysical.q > AnaMaxPhysical.q)
 		    AnaPhysical.q = 1.60217733e-19;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "E_V"))
 	    {
-		TRY(try1);
-		    AnaPhysical.e_v = strtod(Arg, NULL);
-		    if (AnaPhysical.e_v <= AnaMinPhysical.e_v ||
-			AnaPhysical.e_v > AnaMaxPhysical.e_v)
-			AnaPhysical.e_v = 8.854187817e-12;
-		RECOVER(try1);
+		AnaPhysical.e_v = AnaCnfReal(Keyword, Arg, 8.854187817e-12);
+		if (AnaPhysical.e_v <= AnaMinPhysical.e_v ||
+		    AnaPhysical.e_v > AnaMaxPhysical.e_v)
 		    AnaPhysical.e_v = 8.854187817e-12;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "E_S"))
 	    {
-		TRY(try1);
-		    AnaPhysical.e_s = strtod(Arg, NULL);
-		    if (AnaPhysical.e_s <= AnaMinPhysical.e_s ||
-			AnaPhysical.e_s > AnaMaxPhysical.e_s)
-			AnaPhysical.e_s = 11.7 * AnaPhysical.e_v;
-		RECOVER(try1);
+		AnaPhysical.e_s =
+			AnaCnfReal(Keyword, Arg, 11.7 * AnaPhysical.e_v);
+		if (AnaPhysical.e_s <= AnaMinPhysical.e_s ||
+		    AnaPhysical.e_s > AnaMaxPhysical.e_s)
 		    AnaPhysical.e_s = 11.7 * AnaPhysical.e_v;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "E_OX"))
 	    {
-		TRY(try1);
-		    AnaPhysical.e_ox = strtod(Arg, NULL);
-		    if (AnaPhysical.e_ox <= AnaMinPhysical.e_ox ||
-			AnaPhysical.e_ox > AnaMaxPhysical.e_ox)
-			AnaPhysical.e_ox = 3.9 * AnaPhysical.e_v;
-		RECOVER(try1);
+		AnaPhysical.e_ox =
+			AnaCnfReal(Keyword, Arg, 3.9 * AnaPhysical.e_v);
+		if (AnaPhysical.e_ox <= AnaMinPhysical.e_ox ||
+		    AnaPhysical.e_ox > AnaMaxPhysical.e_ox)
 		    AnaPhysical.e_ox = 3.9 * AnaPhysical.e_v;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "PHI_MS"))
 	    {
-		TRY(try1);
-		    AnaGenFab.phi_ms = strtod(Arg, NULL);
-		    if (AnaGenFab.phi_ms <= AnaMinGenFab.phi_ms ||
-			AnaGenFab.phi_ms > AnaMaxGenFab.phi_ms)
-			AnaGenFab.phi_ms = -0.3;
-		RECOVER(try1);
+		AnaGenFab.phi_ms = AnaCnfReal(Keyword, Arg, -0.3);
+		if (AnaGenFab.phi_ms <= AnaMinGenFab.phi_ms ||
+		    AnaGenFab.phi_ms > AnaMaxGenFab.phi_ms)
 		    AnaGenFab.phi_ms = -0.3;
-		ENDTRY(try1);
 	    }
 	}
     } while (Found);
@@ -1000,170 +906,113 @@ Analog_TechnologyCnf(void)
 
 	    if (!strcmp(Keyword, "LAMBDA"))
 	    {
-		TRY(try1);
-		    AnaGenFab.lambda = strtod(Arg, NULL);
-		    if (AnaGenFab.lambda <= AnaMinGenFab.lambda ||
-			AnaGenFab.lambda > AnaMaxGenFab.lambda)
-			AnaGenFab.lambda = 1e-6;
-		RECOVER(try1);
+		AnaGenFab.lambda = AnaCnfReal(Keyword, Arg, 1e-6);
+		if (AnaGenFab.lambda <= AnaMinGenFab.lambda ||
+		    AnaGenFab.lambda > AnaMaxGenFab.lambda)
 		    AnaGenFab.lambda = 1e-6;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "TOX"))
 	    {
-		TRY(try1);
-		    AnaNFab.Tox = strtod(Arg, NULL);
-		    if (AnaNFab.Tox <= AnaMinNFab.Tox ||
-			AnaNFab.Tox > AnaMaxNFab.Tox)
-			AnaNFab.Tox = 216e-10;
-		RECOVER(try1);
+		AnaNFab.Tox = AnaCnfReal(Keyword, Arg, 216e-10);
+		if (AnaNFab.Tox <= AnaMinNFab.Tox ||
+		    AnaNFab.Tox > AnaMaxNFab.Tox)
 		    AnaNFab.Tox = 216e-10;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "PSI"))
 	    {
-		TRY(try1);
-		    AnaNFab.psi = strtod(Arg, NULL);
-		    if (AnaNFab.psi <= AnaMinNFab.psi ||
-			AnaNFab.psi > AnaMaxNFab.psi)
-			AnaNFab.psi = 0.6;
-		RECOVER(try1);
+		AnaNFab.psi = AnaCnfReal(Keyword, Arg, 0.6);
+		if (AnaNFab.psi <= AnaMinNFab.psi ||
+		    AnaNFab.psi > AnaMaxNFab.psi)
 		    AnaNFab.psi = 0.6;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "NA"))
 	    {
-		TRY(try1);
-		    AnaNFab.Na = strtod(Arg, NULL);
-		    if (AnaNFab.Na <= AnaMinNFab.Na ||
-			AnaNFab.Na > AnaMaxNFab.Na)
-			AnaNFab.Na = 3.11e16;
-		RECOVER(try1);
+		AnaNFab.Na = AnaCnfReal(Keyword, Arg, 3.11e16);
+		if (AnaNFab.Na <= AnaMinNFab.Na || AnaNFab.Na > AnaMaxNFab.Na)
 		    AnaNFab.Na = 3.11e16;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "MU0"))
 	    {
-		TRY(try1);
-		    AnaNFab.mu0 = strtod(Arg, NULL);
-		    if (AnaNFab.mu0 <= AnaMinNFab.mu0 ||
-			AnaNFab.mu0 > AnaMaxNFab.mu0)
-			AnaNFab.mu0 = 686.6;
-		RECOVER(try1);
+		AnaNFab.mu0 = AnaCnfReal(Keyword, Arg, 686.6);
+		if (AnaNFab.mu0 <= AnaMinNFab.mu0 ||
+		    AnaNFab.mu0 > AnaMaxNFab.mu0)
 		    AnaNFab.mu0 = 686.6;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "DELTAW"))
 	    {
-		TRY(try1);
-		    AnaNFab.deltaW = strtod(Arg, NULL);
-		    if (AnaNFab.deltaW <= AnaMinNFab.deltaW ||
-			AnaNFab.deltaW > AnaMaxNFab.deltaW)
-			AnaNFab.deltaW = -0.11e-6;
-		RECOVER(try1);
+		AnaNFab.deltaW = AnaCnfReal(Keyword, Arg, -0.11e-6);
+		if (AnaNFab.deltaW <= AnaMinNFab.deltaW ||
+		    AnaNFab.deltaW > AnaMaxNFab.deltaW)
 		    AnaNFab.deltaW = -0.11e-6;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "DELTAL"))
 	    {
-		TRY(try1);
-		    AnaNFab.deltaL = strtod(Arg, NULL);
-		    if (AnaNFab.deltaL <= AnaMinNFab.deltaL ||
-			AnaNFab.deltaL > AnaMaxNFab.deltaL)
-			AnaNFab.deltaL = 0.55e-6;
-		RECOVER(try1);
+		AnaNFab.deltaL = AnaCnfReal(Keyword, Arg, 0.55e-6);
+		if (AnaNFab.deltaL <= AnaMinNFab.deltaL ||
+		    AnaNFab.deltaL > AnaMaxNFab.deltaL)
 		    AnaNFab.deltaL = 0.55e-6;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "DEL_NAS"))
 	    {
-		TRY(try1);
-		    AnaNFab.del_NaS = strtod(Arg, NULL);
-		    if (AnaNFab.del_NaS <= AnaMinNFab.del_NaS ||
-			AnaNFab.del_NaS > AnaMaxNFab.del_NaS)
-			AnaNFab.del_NaS = 0;
-		RECOVER(try1);
+		AnaNFab.del_NaS = AnaCnfReal(Keyword, Arg, 0);
+		if (AnaNFab.del_NaS <= AnaMinNFab.del_NaS ||
+		    AnaNFab.del_NaS > AnaMaxNFab.del_NaS)
 		    AnaNFab.del_NaS = 0;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "EARLY_S"))
 	    {
-		TRY(try1);
-		    AnaNFab.Early_s = strtod(Arg, NULL);
-		    if (AnaNFab.Early_s <= AnaMinNFab.Early_s ||
-			AnaNFab.Early_s > AnaMaxNFab.Early_s)
-			AnaNFab.Early_s = 0.06;
-		RECOVER(try1);
+		AnaNFab.Early_s = AnaCnfReal(Keyword, Arg, 0.06);
+		if (AnaNFab.Early_s <= AnaMinNFab.Early_s ||
+		    AnaNFab.Early_s > AnaMaxNFab.Early_s)
 		    AnaNFab.Early_s = 0.06;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "L_0"))
 	    {
-		TRY(try1);
-		    AnaNFab.L_0 = strtod(Arg, NULL);
-		    if (AnaNFab.L_0 <= AnaMinNFab.L_0 ||
-			AnaNFab.L_0 > AnaMaxNFab.L_0)
-			AnaNFab.L_0 = 0.04e-6;
-		RECOVER(try1);
+		AnaNFab.L_0 = AnaCnfReal(Keyword, Arg, 0.04e-6);
+		if (AnaNFab.L_0 <= AnaMinNFab.L_0 ||
+		    AnaNFab.L_0 > AnaMaxNFab.L_0)
 		    AnaNFab.L_0 = 0.04e-6;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "ACACTIVE"))
 	    {
-		TRY(try1);
-		    AnaNFab.aCactive = strtod(Arg, NULL);
-		    if (AnaNFab.aCactive <= AnaMinNFab.aCactive ||
-			AnaNFab.aCactive > AnaMaxNFab.aCactive)
-			AnaNFab.aCactive = 280e-18;
-		RECOVER(try1);
+		AnaNFab.aCactive = AnaCnfReal(Keyword, Arg, 280e-18);
+		if (AnaNFab.aCactive <= AnaMinNFab.aCactive ||
+		    AnaNFab.aCactive > AnaMaxNFab.aCactive)
 		    AnaNFab.aCactive = 280e-18;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "ACWELL"))
 	    {
-		TRY(try1);
-		    AnaNFab.aCwell = strtod(Arg, NULL);
-		    if (AnaNFab.aCwell <= AnaMinNFab.aCwell ||
-			AnaNFab.aCwell > AnaMaxNFab.aCwell)
-			AnaNFab.aCwell = 30e-18;
-		RECOVER(try1);
+		AnaNFab.aCwell = AnaCnfReal(Keyword, Arg, 30e-18);
+		if (AnaNFab.aCwell <= AnaMinNFab.aCwell ||
+		    AnaNFab.aCwell > AnaMaxNFab.aCwell)
 		    AnaNFab.aCwell = 30e-18;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "LINCGS"))
 	    {
-		TRY(try1);
-		    AnaNFab.linCgs = strtod(Arg, NULL);
-		    if (AnaNFab.linCgs <= AnaMinNFab.linCgs ||
-			AnaNFab.linCgs > AnaMaxNFab.linCgs)
-			AnaNFab.linCgs = 3e-16;
-		RECOVER(try1);
+		AnaNFab.linCgs = AnaCnfReal(Keyword, Arg, 3e-16);
+		if (AnaNFab.linCgs <= AnaMinNFab.linCgs ||
+		    AnaNFab.linCgs > AnaMaxNFab.linCgs)
 		    AnaNFab.linCgs = 3e-16;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "ACGW"))
 	    {
-		TRY(try1);
-		    AnaNFab.aCgw = strtod(Arg, NULL);
-		    if (AnaNFab.aCgw <= AnaMinNFab.aCgw ||
-			AnaNFab.aCgw > AnaMaxNFab.aCgw)
-			AnaNFab.aCgw = 10e-18;
-		RECOVER(try1);
+		AnaNFab.aCgw = AnaCnfReal(Keyword, Arg, 10e-18);
+		if (AnaNFab.aCgw <= AnaMinNFab.aCgw ||
+		    AnaNFab.aCgw > AnaMaxNFab.aCgw)
 		    AnaNFab.aCgw = 10e-18;
-		ENDTRY(try1);
 	    }
 	}
     } while (Found);
@@ -1187,171 +1036,114 @@ Analog_TechnologyCnf(void)
 
 	    if (!strcmp(Keyword, "LAMBDA"))
 	    {
-		TRY(try1);
-		    AnaGenFab.lambda = strtod(Arg, NULL);
-		    if (AnaGenFab.lambda <= AnaMinGenFab.lambda ||
-			AnaGenFab.lambda > AnaMaxGenFab.lambda)
-			AnaGenFab.lambda = 1e-6;
-		RECOVER(try1);
+		AnaGenFab.lambda = AnaCnfReal(Keyword, Arg, 1e-6);
+		if (AnaGenFab.lambda <= AnaMinGenFab.lambda ||
+		    AnaGenFab.lambda > AnaMaxGenFab.lambda)
 		    AnaGenFab.lambda = 1e-6;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "TOX"))
 	    {
-		TRY(try1);
-		    AnaPFab.Tox = strtod(Arg, NULL);
-		    if (AnaPFab.Tox <= AnaMinPFab.Tox ||
-			AnaPFab.Tox > AnaMaxPFab.Tox)
-			AnaPFab.Tox = 216e-10;
-		RECOVER(try1);
+		AnaPFab.Tox = AnaCnfReal(Keyword, Arg, 216e-10);
+		if (AnaPFab.Tox <= AnaMinPFab.Tox ||
+		    AnaPFab.Tox > AnaMaxPFab.Tox)
 		    AnaPFab.Tox = 216e-10;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "PSI"))
 	    {
-		TRY(try1);
-		    AnaPFab.psi = strtod(Arg, NULL);
-		    if (AnaPFab.psi <= AnaMinPFab.psi ||
-			AnaPFab.psi > AnaMaxPFab.psi)
-			AnaPFab.psi = 0.6;
-		RECOVER(try1);
+		AnaPFab.psi = AnaCnfReal(Keyword, Arg, 0.6);
+		if (AnaPFab.psi <= AnaMinPFab.psi ||
+		    AnaPFab.psi > AnaMaxPFab.psi)
 		    AnaPFab.psi = 0.6;
-		ENDTRY(try1);
 	    }
 
 
 	    if (!strcmp(Keyword, "NA"))
 	    {
-		TRY(try1);
-		    AnaPFab.Na = strtod(Arg, NULL);
-		    if (AnaPFab.Na <= AnaMinPFab.Na ||
-			AnaPFab.Na > AnaMaxPFab.Na)
-			AnaPFab.Na = 2.69e16;
-		RECOVER(try1);
+		AnaPFab.Na = AnaCnfReal(Keyword, Arg, 2.69e16);
+		if (AnaPFab.Na <= AnaMinPFab.Na || AnaPFab.Na > AnaMaxPFab.Na)
 		    AnaPFab.Na = 2.69e16;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "MU0"))
 	    {
-		TRY(try1);
-		    AnaPFab.mu0 = strtod(Arg, NULL);
-		    if (AnaPFab.mu0 <= AnaMinPFab.mu0 ||
-			AnaPFab.mu0 > AnaMaxPFab.mu0)
-			AnaPFab.mu0 = 205;
-		RECOVER(try1);
+		AnaPFab.mu0 = AnaCnfReal(Keyword, Arg, 205);
+		if (AnaPFab.mu0 <= AnaMinPFab.mu0 ||
+		    AnaPFab.mu0 > AnaMaxPFab.mu0)
 		    AnaPFab.mu0 = 205;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "DELTAW"))
 	    {
-		TRY(try1);
-		    AnaPFab.deltaW = strtod(Arg, NULL);
-		    if (AnaPFab.deltaW <= AnaMinPFab.deltaW ||
-			AnaPFab.deltaW > AnaMaxPFab.deltaW)
-			AnaPFab.deltaW = -0.11e-6;
-		RECOVER(try1);
+		AnaPFab.deltaW = AnaCnfReal(Keyword, Arg, -0.11e-6);
+		if (AnaPFab.deltaW <= AnaMinPFab.deltaW ||
+		    AnaPFab.deltaW > AnaMaxPFab.deltaW)
 		    AnaPFab.deltaW = -0.11e-6;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "DELTAL"))
 	    {
-		TRY(try1);
-		    AnaPFab.deltaL = strtod(Arg, NULL);
-		    if (AnaPFab.deltaL <= AnaMinPFab.deltaL ||
-			AnaPFab.deltaL > AnaMaxPFab.deltaL)
-			AnaPFab.deltaL = 0.76e-6;
-		RECOVER(try1);
+		AnaPFab.deltaL = AnaCnfReal(Keyword, Arg, 0.76e-6);
+		if (AnaPFab.deltaL <= AnaMinPFab.deltaL ||
+		    AnaPFab.deltaL > AnaMaxPFab.deltaL)
 		    AnaPFab.deltaL = 0.76e-6;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "DEL_NAS"))
 	    {
-		TRY(try1);
-		    AnaPFab.del_NaS = strtod(Arg, NULL);
-		    if (AnaPFab.del_NaS <= AnaMinPFab.del_NaS ||
-			AnaPFab.del_NaS > AnaMaxPFab.del_NaS)
-			AnaPFab.del_NaS = 0;
-		RECOVER(try1);
+		AnaPFab.del_NaS = AnaCnfReal(Keyword, Arg, 0);
+		if (AnaPFab.del_NaS <= AnaMinPFab.del_NaS ||
+		    AnaPFab.del_NaS > AnaMaxPFab.del_NaS)
 		    AnaPFab.del_NaS = 0;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "EARLY_S"))
 	    {
-		TRY(try1);
-		    AnaPFab.Early_s = strtod(Arg, NULL);
-		    if (AnaPFab.Early_s <= AnaMinPFab.Early_s ||
-			AnaPFab.Early_s > AnaMaxPFab.Early_s)
-			AnaPFab.Early_s = 0.06;
-		RECOVER(try1);
+		AnaPFab.Early_s = AnaCnfReal(Keyword, Arg, 0.06);
+		if (AnaPFab.Early_s <= AnaMinPFab.Early_s ||
+		    AnaPFab.Early_s > AnaMaxPFab.Early_s)
 		    AnaPFab.Early_s = 0.06;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "L_0"))
 	    {
-		TRY(try1);
-		    AnaPFab.L_0 = strtod(Arg, NULL);
-		    if (AnaPFab.L_0 <= AnaMinPFab.L_0 ||
-			AnaPFab.L_0 > AnaMaxPFab.L_0)
-			AnaPFab.L_0 = 0.04e-6;
-		RECOVER(try1);
+		AnaPFab.L_0 = AnaCnfReal(Keyword, Arg, 0.04e-6);
+		if (AnaPFab.L_0 <= AnaMinPFab.L_0 ||
+		    AnaPFab.L_0 > AnaMaxPFab.L_0)
 		    AnaPFab.L_0 = 0.04e-6;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "ACACTIVE"))
 	    {
-		TRY(try1);
-		    AnaPFab.aCactive = strtod(Arg, NULL);
-		    if (AnaPFab.aCactive <= AnaMinPFab.aCactive ||
-			AnaPFab.aCactive > AnaMaxPFab.aCactive)
-			AnaPFab.aCactive = 280e-18;
-		RECOVER(try1);
+		AnaPFab.aCactive = AnaCnfReal(Keyword, Arg, 280e-18);
+		if (AnaPFab.aCactive <= AnaMinPFab.aCactive ||
+		    AnaPFab.aCactive > AnaMaxPFab.aCactive)
 		    AnaPFab.aCactive = 280e-18;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "ACWELL"))
 	    {
-		TRY(try1);
-		    AnaPFab.aCwell = strtod(Arg, NULL);
-		    if (AnaPFab.aCwell <= AnaMinPFab.aCwell ||
-			AnaPFab.aCwell > AnaMaxPFab.aCwell)
-			AnaPFab.aCwell = 30e-18;
-		RECOVER(try1);
-		    AnaPFab.aCwell = 280e-18;
-		ENDTRY(try1);
+		AnaPFab.aCwell = AnaCnfReal(Keyword, Arg, 30e-18);
+		if (AnaPFab.aCwell <= AnaMinPFab.aCwell ||
+		    AnaPFab.aCwell > AnaMaxPFab.aCwell)
+		    AnaPFab.aCwell = 30e-18;
 	    }
 
 	    if (!strcmp(Keyword, "LINCGS"))
 	    {
-		TRY(try1);
-		    AnaPFab.linCgs = strtod(Arg, NULL);
-		    if (AnaPFab.linCgs <= AnaMinPFab.linCgs ||
-			AnaPFab.linCgs > AnaMaxPFab.linCgs)
-			AnaPFab.linCgs = 3e-16;
-		RECOVER(try1);
+		AnaPFab.linCgs = AnaCnfReal(Keyword, Arg, 3e-16);
+		if (AnaPFab.linCgs <= AnaMinPFab.linCgs ||
+		    AnaPFab.linCgs > AnaMaxPFab.linCgs)
 		    AnaPFab.linCgs = 3e-16;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "ACGW"))
 	    {
-		TRY(try1);
-		    AnaPFab.aCgw = strtod(Arg, NULL);
-		    if (AnaPFab.aCgw <= AnaMinPFab.aCgw ||
-			AnaPFab.aCgw > AnaMaxPFab.aCgw)
-			AnaPFab.aCgw = 280e-18;
-		RECOVER(try1);
+		AnaPFab.aCgw = AnaCnfReal(Keyword, Arg, 280e-18);
+		if (AnaPFab.aCgw <= AnaMinPFab.aCgw ||
+		    AnaPFab.aCgw > AnaMaxPFab.aCgw)
 		    AnaPFab.aCgw = 280e-18;
-		ENDTRY(try1);
 	    }
 	}
     } while (Found);
@@ -1374,38 +1166,26 @@ Analog_TechnologyCnf(void)
 
 	    if (!strcmp(Keyword, "QSS"))
 	    {
-		TRY(try1);
-		    AnaNFab.Qss = strtod(Arg, NULL);
-		    if (AnaNFab.Qss <= AnaMinNFab.Qss ||
-			AnaNFab.Qss > AnaMaxNFab.Qss)
-			AnaNFab.Qss = 0.00061;
-		RECOVER(try1);
+		AnaNFab.Qss = AnaCnfReal(Keyword, Arg, 0.00061);
+		if (AnaNFab.Qss <= AnaMinNFab.Qss ||
+		    AnaNFab.Qss > AnaMaxNFab.Qss)
 		    AnaNFab.Qss = 0.00061;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "DEL_NA0"))
 	    {
-		TRY(try1);
-		    AnaNFab.del_Na0 = strtod(Arg, NULL);
-		    if (AnaNFab.del_Na0 <= AnaMinNFab.del_Na0 ||
-			AnaNFab.del_Na0 > AnaMaxNFab.del_Na0)
-			AnaNFab.del_Na0 = 1;
-		RECOVER(try1);
+		AnaNFab.del_Na0 = AnaCnfReal(Keyword, Arg, 1);
+		if (AnaNFab.del_Na0 <= AnaMinNFab.del_Na0 ||
+		    AnaNFab.del_Na0 > AnaMaxNFab.del_Na0)
 		    AnaNFab.del_Na0 = 1;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "DEL_MU"))
 	    {
-		TRY(try1);
-		    AnaNFab.del_mu = strtod(Arg, NULL);
-		    if (AnaNFab.del_mu <= AnaMinNFab.del_mu ||
-			AnaNFab.del_mu > AnaMaxNFab.del_mu)
-			AnaNFab.del_mu = 1;
-		RECOVER(try1);
+		AnaNFab.del_mu = AnaCnfReal(Keyword, Arg, 1);
+		if (AnaNFab.del_mu <= AnaMinNFab.del_mu ||
+		    AnaNFab.del_mu > AnaMaxNFab.del_mu)
 		    AnaNFab.del_mu = 1;
-		ENDTRY(try1);
 	    }
 	}
     } while (Found);
@@ -1429,38 +1209,26 @@ Analog_TechnologyCnf(void)
 
 	    if (!strcmp(Keyword, "QSS"))
 	    {
-		TRY(try1);
-		    AnaPFab.Qss = strtod(Arg, NULL);
-		    if (AnaPFab.Qss <= AnaMinPFab.Qss ||
-			AnaPFab.Qss > AnaMaxPFab.Qss)
-			AnaPFab.Qss = 0.000126;
-		RECOVER(try1);
+		AnaPFab.Qss = AnaCnfReal(Keyword, Arg, 0.000126);
+		if (AnaPFab.Qss <= AnaMinPFab.Qss ||
+		    AnaPFab.Qss > AnaMaxPFab.Qss)
 		    AnaPFab.Qss = 0.000126;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "DEL_NA0"))
 	    {
-		TRY(try1);
-		    AnaPFab.del_Na0 = strtod(Arg, NULL);
-		    if (AnaPFab.del_Na0 <= AnaMinPFab.del_Na0 ||
-			AnaPFab.del_Na0 > AnaMaxPFab.del_Na0)
-			AnaPFab.del_Na0 = 0.835;
-		RECOVER(try1);
+		AnaPFab.del_Na0 = AnaCnfReal(Keyword, Arg, 0.835);
+		if (AnaPFab.del_Na0 <= AnaMinPFab.del_Na0 ||
+		    AnaPFab.del_Na0 > AnaMaxPFab.del_Na0)
 		    AnaPFab.del_Na0 = 0.835;
-		ENDTRY(try1);
 	    }
 
 	    if (!strcmp(Keyword, "DEL_MU"))
 	    {
-		TRY(try1);
-		    AnaPFab.del_mu = strtod(Arg, NULL);
-		    if (AnaPFab.del_mu <= AnaMinPFab.del_mu ||
-			AnaPFab.del_mu > AnaMaxPFab.del_mu)
-			AnaPFab.del_mu = 1;
-		RECOVER(try1);
+		AnaPFab.del_mu = AnaCnfReal(Keyword, Arg, 1);
+		if (AnaPFab.del_mu <= AnaMinPFab.del_mu ||
+		    AnaPFab.del_mu > AnaMaxPFab.del_mu)
 		    AnaPFab.del_mu = 1;
-		ENDTRY(try1);
 	    }
 	}
     } while (Found);
