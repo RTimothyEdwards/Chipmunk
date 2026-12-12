@@ -1961,7 +1961,7 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
 	if ((*proc)[pc] == OP_END || (*proc)[pc] == OP_ELSE)
 	    indent -= 3;
 	if (indenting)
-	    oindent = indent;
+	    oindent = P_imax2(indent, 0L); /* there may be an extra END */
 	if (isif((*proc)[pc]) || (*proc)[pc] == OP_ELSE)
 	    indent += 3;
 	buf = dasm_16(*proc, &pc);
@@ -1987,6 +1987,10 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
 /*
  *---------------------------------------------------------------------
  * read_16 --
+ *
+ *	Assemble a list of lines into a gate program, making the program
+ *	longer if necessary.  A line that can not be understood becomes a
+ *	comment.
  *---------------------------------------------------------------------
  */
 
@@ -1994,57 +1998,40 @@ void
 read_16(uchar **proc, long *proclen, na_strlist *sl)
 {
     long pc, instrptr, newlen;
-    uchar instr[1023];
+    uchar instr[1023]; /* assem_16() needs more room than the result */
+    uchar *newproc;
     na_strlist *l1;
     char *text;
 
+    newlen = P_imax2(*proclen, 32L);
+    newproc = (uchar *)Malloc(newlen);
     pc = 0;
-    l1 = sl;
-    while (l1 != NULL)
+    for (l1 = sl; l1 != NULL; l1 = l1->next)
     {
 	instrptr = 0;
 	assem_16(l1->s, instr, &instrptr);
-	if (instrptr != 0)
-	    pc += instrptr;
-	else
+	if (instrptr == 0)
 	{
-	    instrptr = 0;
 	    text = (char *)Malloc(strlen(l1->s) + strlen("# ") + 1);
 	    sprintf(text, "# %s", l1->s);
 	    assem_16(text, instr, &instrptr);
-	    pc += instrptr;
 	    Free(text);
 	}
-	l1 = l1->next;
-    }
-    newlen = 32;
-    while (newlen <= pc) /* room for the terminator */
-	newlen *= 2;
-    if (newlen > *proclen)
-    {
-	if (*proclen > 0)
-	    Free(*proc);
-	*proclen = newlen;
-	*proc = (uchar *)Malloc(*proclen);
-    }
-    pc = 0;
-    l1 = sl;
-    while (l1 != NULL)
-    {
-	instrptr = pc;
-	assem_16(l1->s, *proc, &instrptr);
-	if (instrptr == pc)
+	if (pc + instrptr >= newlen) /* leave room for the terminator */
 	{
-	    instrptr = pc;
-	    text = (char *)Malloc(strlen(l1->s) + 2 + 1);
-	    sprintf(text, "# %s", l1->s);
-	    assem_16(text, *proc, &instrptr);
-	    Free(text);
+	    while (pc + instrptr >= newlen)
+		newlen *= 2;
+	    newproc = (uchar *)realloc(newproc, newlen);
 	}
-	pc = instrptr;
-	l1 = l1->next;
+	memcpy(newproc + pc, instr, instrptr);
+	pc += instrptr;
     }
-    (*proc)[pc] = '\0';
+    newproc[pc] = '\0';
+
+    if (*proclen > 0)
+	Free(*proc);
+    *proc = newproc;
+    *proclen = newlen;
 }
 
 
