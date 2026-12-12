@@ -93,6 +93,17 @@ keys newcrt 'write
 ' 2
 keys newcrt 'dump smoke.ps
 ' 3
+# the definition editor: type three lines, delete the next, recall it
+keys newcrt 'def
+' 2
+keys newcrt '#3 = A
+' 2
+keys newcrt 'A = #1; B = #2
+' 2
+ctrl_k=`printf '\013'`; ctrl_y=`printf '\031'`
+keys newcrt "$ctrl_k" 2
+keys newcrt "$ctrl_y" 2
+shot newcrt loged-def
 keys newcrt 'exit
 ' 1
 stop

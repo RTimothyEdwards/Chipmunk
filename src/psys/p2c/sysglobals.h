@@ -40,7 +40,6 @@ typedef char fsidctype[20];
 
 /*LOWEST INTERRUPT LEVEL*/
 #define maxlevel 6
-/* p2c: Note: Field width for FKIND assumes enum filekind has 16 elements */
 
 
 /*LARGEST MASKABLE INTERRUPT LEVEL*/

@@ -20,6 +20,8 @@ boolean nk_capslock;
 #endif
 
 #include <X11/Xlib.h>
+#include <X11/XKBlib.h>
+#include <X11/keysym.h>
 
 static char *KeyNames[] = {
     "0",           "1",          "2",           "3",         "4",
@@ -108,14 +110,26 @@ extern void
 nk_ungetkey(uchar c)
 {
     XEvent event;
-    char buf[2];
+    KeySym key;
+    unsigned int state = 0;
 
+    if (c == '\015' || c == '\n')
+	key = XK_Return;
+    else if (c == '\b')
+	key = XK_BackSpace;
+    else if (c >= ' ' && c < '\177') /* keysym of ASCII is the character */
+	key = c;
+    else
+	return;
+
+    memset(&event, 0, sizeof(event));
     event.type = KeyPress;
     event.xkey.display = m_display;
     event.xkey.window = m_window;
-    buf[0] = c;
-    buf[1] = '\0';
-    event.xkey.keycode = XKeysymToKeycode(m_display, XStringToKeysym(buf));
+    event.xkey.keycode = XKeysymToKeycode(m_display, key);
+    if (XkbKeycodeToKeysym(m_display, event.xkey.keycode, 0, 0) != key)
+	state = ShiftMask;
+    event.xkey.state = state;
     XPutBackEvent(m_display, &event);
 }
 

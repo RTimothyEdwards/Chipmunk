@@ -8374,7 +8374,6 @@ readlnpass(char *s, short mode)
 	}
 	else if (ch >= ' ' && ch != 250 && ch != 251 && strlen(s) < 255)
 	{
-	    /* p2c: Note: STRMAX of "s" wants VarStrings=1 */
 	    if (starting)
 		*s = '\0';
 	    sprintf(text, "%c%s", ch, s + i - 1);

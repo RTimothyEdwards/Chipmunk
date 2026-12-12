@@ -57,7 +57,6 @@ typedef struct opersymrec
     char name;
     uchar lprec, rprec;
     unsigned iop : 7, rop : 7, sop : 7;
-    /* p2c: Note: Field width for IOP assumes enum ne_opkind has 76 elements */
 } opersymrec;
 
 typedef opersymrec opersymtab[numopersyms];
@@ -91,6 +90,38 @@ static const opersymtab opers = {
 #define neg_prec 140
 #define not_prec 140
 #define lnot_prec 140
+
+
+/*
+ *---------------------------------------------------------------------
+ * shiftleft --
+ *
+ *	Arithmetic shift of x by n bits.  Unlike C's <<, a negative n
+ *	shifts right, and n may exceed the size of a long.
+ *---------------------------------------------------------------------
+ */
+
+static long
+shiftleft(long x, long n)
+{
+    if (n >= 0)
+	return (n > 63) ? 0 : (long)((unsigned long)x << n);
+    else
+	return (n < -63) ? ((x < 0) ? -1 : 0) : x >> -n;
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * shiftright --
+ *---------------------------------------------------------------------
+ */
+
+static long
+shiftright(long x, long n)
+{
+    return shiftleft(x, -P_ibound(-64L, n, 64L));
+}
 
 
 /*
@@ -213,12 +244,8 @@ ne_readreal(char *s_, double *r, ne_desc *desc)
 {
     char s[256];
     long i;
-    char text[256];
 
-    /* p2c: Note: Null character at end of sprintf control string */
     strcpy(s, s_);
-    strcpy(text, s);
-    strcpy(s, text);
     i = 1;
     return (readreal(s, &i, r, desc));
 }
@@ -1253,10 +1280,7 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 	case ne_lsh:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-	    {
-		/* p2c: Note: Assuming count for NA_ASL is positive */
-		collapseint(nex2->p1->i << nex2->p2->i, &ctx);
-	    }
+		collapseint(shiftleft(nex2->p1->i, nex2->p2->i), &ctx);
 	    else if (((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0) ||
 		     ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0))
 		collapsehalf(nex2->p1, nex2->p2, &ctx);
@@ -1265,10 +1289,7 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 	case ne_rsh:
 	    if ((ne_opkind)nex2->p1->op == ne_ic &&
 		(ne_opkind)nex2->p2->op == ne_ic)
-	    {
-		/* p2c: Note: Assuming count for NA_ASL is negative */
-		collapseint(nex2->p1->i >> nex2->p2->i, &ctx);
-	    }
+		collapseint(shiftright(nex2->p1->i, nex2->p2->i), &ctx);
 	    else if (((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0) ||
 		     ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0))
 		collapsehalf(nex2->p1, nex2->p2, &ctx);
@@ -2338,7 +2359,6 @@ ne_compile(char *ex_, ne_nexrec **nex, ne_desc *desc)
 {
     char ex[256];
     long len, endp;
-    char text[256];
 
     strcpy(ex, ex_);
     if (strlen(ex) == 255)
@@ -2348,9 +2368,6 @@ ne_compile(char *ex_, ne_nexrec **nex, ne_desc *desc)
 	return;
     }
     len = strlen(ex);
-    /* p2c: Note: Null character at end of sprintf control string */
-    strcpy(text, ex);
-    strcpy(ex, text);
     endp = 1;
     ne_intcompile(ex, &endp, nex, desc);
     if (endp == len + 1)
@@ -2387,17 +2404,15 @@ static void uncompile(ne_nexrec *nex_, short prec,
 static void
 append(char *s, struct ne_uncompile_ctx *ctx)
 {
-    long i;
+    long room;
 
-    i = strlen(ctx->ex) + strlen(s) - 255;
-    /* p2c: Note: STRMAX of "ex" wants VarStrings=1 */
-    if (i < 1)
+    room = 255 - strlen(ctx->ex);
+    if ((long)strlen(s) <= room)
     {
 	strcat(ctx->ex, s);
 	return;
     }
-    if (i > 1)
-	sprintf(ctx->ex + strlen(ctx->ex), "%.*s", (int)(i - 1), s);
+    sprintf(ctx->ex + strlen(ctx->ex), "%.*s", (int)room, s);
     ctx->desc->error = (unsigned)ne_strlong;
 }
 
@@ -2414,7 +2429,6 @@ appendc(char ch, struct ne_uncompile_ctx *ctx)
 	sprintf(ctx->ex + strlen(ctx->ex), "%c", ch);
     else
 	ctx->desc->error = (unsigned)ne_strlong;
-    /* p2c: Note: STRMAX of "ex" wants VarStrings=1 */
 }
 
 /*
@@ -3056,13 +3070,11 @@ ne_ieval(ne_nexrec *nex)
 	    break;
 
 	case ne_lsh:
-	    Result = ne_ieval(nex->p1) << ne_ieval(nex->p2);
-	    /* p2c: Note: Assuming count for NA_ASL is positive */
+	    Result = shiftleft(ne_ieval(nex->p1), ne_ieval(nex->p2));
 	    break;
 
 	case ne_rsh:
-	    Result = ne_ieval(nex->p1) >> ne_ieval(nex->p2);
-	    /* p2c: Note: Assuming count for NA_ASL is negative */
+	    Result = shiftright(ne_ieval(nex->p1), ne_ieval(nex->p2));
 	    break;
 
 	case ne_lnot:

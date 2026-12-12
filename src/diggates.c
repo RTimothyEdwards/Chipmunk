@@ -815,10 +815,10 @@ Log_mygates_ascdisp(log_16_action *act_)
 #define map "1234567890-=qwertyuiop[]asdfghjkl;'\015zxcvbnm,./ \b            "
 #define map_s \
     "!@#$%^&*()_+QWERTYUIOP{}ASDFGHJKL:\"\015ZXCVBNM<>? \177            "
-/* p2c: Warning: Multi-element string constructors not yet supported */
 #define map_c                                                                  \
     "12345\036789\0\037\036\021\027\005\022\024\031\025\t\017\020\033\035\001" \
-    "\023\004\006\007\b\n\013\f~`\015"
+    "\023\004\006\007\b\n\013\f~`\015"                                         \
+    "\032\030\003\026\002\016\015,./ \b            "
 
 
 /*

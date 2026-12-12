@@ -1460,7 +1460,6 @@ compress(long i)
 	    j = 2;
 	i += na_po2(j) - 1;          /* i' = i + (2^j-1) */
 	k = ((unsigned long)i) >> j; /* k = ceil(i / 2^j), in [16..31] */
-	/* p2c: Note: Assuming count for NA_LSL is negative */
 	return ((j - 2) * 16 + k - 16);
     }
 }
@@ -3418,7 +3417,6 @@ refrpinnums(void)
     m_color((long)green);
     for (i = firstpin; i <= P_imin2(firstpin + scrpins - 1, (long)maxpins); i++)
 	drawnum3(0, (int)((i - firstpin) * numspc), (int)i);
-    /* p2c: Note: Evaluating FOR loop limit before initial value */
 }
 
 

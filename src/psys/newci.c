@@ -110,7 +110,7 @@ extern void newci_inputstring(char *s, int mode, char *possterm, char *term,
  *---------------------------------------------------------------------
  */
 
-/*  This procedure should be made to do something real.  */
+/*  Reads a line; Return is the only terminator, reported in *term.  */
 void
 newci_inputstring(char *s, int mode, char *possterm, char *term, int echoterm,
 		  long *pos)
@@ -123,6 +123,7 @@ newci_inputstring(char *s, int mode, char *possterm, char *term, int echoterm,
 	*cp = '\0';
     if (*buf)
 	strcpy(s, buf);
+    *term = '\015';
 }
 
 

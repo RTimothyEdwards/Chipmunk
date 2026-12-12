@@ -1439,7 +1439,6 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
     long Result;
     char *buf;
     long i, j, savepc;
-    char *text;
     long len;
 
 
@@ -1461,10 +1460,7 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
 	    sprintf(ctx.s + strlen(ctx.s), "%c", toupper(buf[i - 1]));
 	i++;
     }
-    /* p2c: Note: Null character at end of sprintf control string */
-    text = strdup(buf + i - 1);
-    strcpy(buf, text);
-    Free(text);
+    strcpy(buf, buf + i - 1);
     ctx.snerr = false;
     if (ctx.s[0] == '\0')
     {
@@ -1712,7 +1708,6 @@ bogusreadln(char *s, boolean hasdef, struct edit_16_ctx *ctx)
     nk_ungetkey(ctx->ch);
     pos = 1;
 
-    /* p2c: Warning: Type mismatch in VAR parameter term */
     newci_inputstring(s, im_keep, "\015\n\037\003\004", (char *)&ctx->ch, false,
 		      &pos);
 }
