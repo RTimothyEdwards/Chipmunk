@@ -79,6 +79,7 @@ extern boolean findprocedure(char *name, void (**start)());
 #define maxpins 255 /* <= 255*/
 #define maxpnums 32 /* <= 255*/
 #define maxgrid 50  /* <= 50 */
+#define maxscale 5  /* largest gridscale: one pixel per grid unit */
 
 #define veckindmenu "vCeErcFtpb"
 
@@ -649,7 +650,8 @@ growkind(krec *k)
 	    case 'E':
 	    case 'r':
 	    case 'b':
-		while (!(P_ibetween((long)gridxmin, (long)vec->x1,
+		while (gridscale < maxscale &&
+		       !(P_ibetween((long)gridxmin, (long)vec->x1,
 				    (long)gridxmax) &&
 			 P_ibetween((long)gridymin, (long)vec->y1,
 				    (long)gridymax) &&
@@ -662,7 +664,8 @@ growkind(krec *k)
 
 	    case 'F':
 	    case 'c':
-		while (!(P_ibetween((long)gridxmin, (long)vec->x1,
+		while (gridscale < maxscale &&
+		       !(P_ibetween((long)gridxmin, (long)vec->x1,
 				    (long)gridxmax) &&
 			 P_ibetween((long)gridymin, (long)vec->y1,
 				    (long)gridymax) &&
@@ -682,7 +685,8 @@ growkind(krec *k)
 		break;
 
 	    case 'p':
-		while (!(P_ibetween((long)gridxmin, (long)vec->x1,
+		while (gridscale < maxscale &&
+		       !(P_ibetween((long)gridxmin, (long)vec->x1,
 				    (long)gridxmax) &&
 			 P_ibetween((long)gridymin, (long)vec->y1,
 				    (long)gridymax)))
@@ -690,7 +694,8 @@ growkind(krec *k)
 		break;
 
 	    case 't':
-		while (!(P_ibetween((long)gridxmin, (long)vec->x1,
+		while (gridscale < maxscale &&
+		       !(P_ibetween((long)gridxmin, (long)vec->x1,
 				    (long)gridxmax) &&
 			 P_ibetween((long)gridymin, (long)vec->y1,
 				    (long)gridymax)))
@@ -702,14 +707,16 @@ growkind(krec *k)
     {
 	if (k->pinsim[i] != nopin)
 	{
-	    while (!(P_ibetween((long)gridxmin, (long)k->pin[i].x,
+	    while (gridscale < maxscale &&
+		   !(P_ibetween((long)gridxmin, (long)k->pin[i].x,
 				(long)gridxmax) &&
 		     P_ibetween((long)gridymin, (long)k->pin[i].y,
 				(long)gridymax)))
 		setscale(gridscale + 1L);
 	}
     }
-    while (!(P_ibetween((long)gridxmin, (long)k->xx1, (long)gridxmax) &&
+    while (gridscale < maxscale &&
+	   !(P_ibetween((long)gridxmin, (long)k->xx1, (long)gridxmax) &&
 	     P_ibetween((long)gridymin, (long)k->yy1, (long)gridymax) &&
 	     P_ibetween((long)gridxmin, (long)k->xx2, (long)gridxmax) &&
 	     P_ibetween((long)gridymin, (long)k->yy2, (long)gridymax)))
@@ -1804,9 +1811,10 @@ rshapes(char *s_, char *gname_)
     strcpy(s0, s);
     if (*s != '\0')
     {
+	flushcurkind();
+	k1 = curkind;
 	TRY(try7);
 	    newci_fixfname(s, "gate", loglibdir());
-	    k1 = curkind;
 	    strcpy(s1, s);
 	    TRY(try8);
 		if (ctx.f != NULL)
@@ -2255,7 +2263,6 @@ rshapes(char *s_, char *gname_)
 	    if (ctx.f != NULL)
 		fclose(ctx.f);
 	    ctx.f = NULL;
-	    curkind = k1;
 	RECOVER2(try7, _Ltry7);
 	    if (P_escapecode < 0 && P_escapecode != -20)
 	    {
@@ -2263,6 +2270,9 @@ rshapes(char *s_, char *gname_)
 		wrmsg(_ShowEscape(text2, P_escapecode, P_ioresult, text));
 	    }
 	ENDTRY(try7);
+	curkind = k1; /* addkind() has changed it */
+	if (curkind != NULL)
+	    kind = *curkind;
     }
     if (li != NULL)
 	Free(li);
@@ -3525,6 +3535,9 @@ getgrid(long px, long py, long *x, long *y)
     {
 	*x = (px - gridleft + gridspc / 2) / gridspc + gridxmin;
 	*y = (py - gridtop + gridspc / 2) / gridspc + gridymin;
+	/* a point just outside the grid is on its edge */
+	*x = P_ibound((long)gridxmin, *x, (long)gridxmax);
+	*y = P_ibound((long)gridymin, *y, (long)gridymax);
     }
     else
     {
@@ -3676,7 +3689,7 @@ checknear(long px, long py, struct drawcmd_ctx *ctx)
 				      1;
 		}
 	    }
-	    for (i = 0; i < kind.numvects; i++)
+	    for (i = 0; i < kind.numpins; i++)
 	    {
 		if (kind.pinsim[i] != nopin)
 		{
@@ -4377,7 +4390,7 @@ drawcmd(void)
     struct drawcmd_ctx ctx;
     boolean exitflag;
     uchar cmd;
-    long x1, y1, x2, y2, px, py;
+    long x1, y1, x2, y2, px, py, i;
 
 
     if (*argument != '\0')
@@ -4602,8 +4615,12 @@ drawcmd(void)
 		    {
 			if (veckind == 't')
 			{
-			    torgkind = (pen.x - msg_torg) / (7 * 2);
-			    refrtorgmenu();
+			    i = (pen.x - msg_torg) / (7 * 2);
+			    if (i < strlen(torgkindmenu) / 2)
+			    {
+				torgkind = i;
+				refrtorgmenu();
+			    }
 			}
 		    }
 		    else if (pen.x > msg_color &&
@@ -6580,6 +6597,8 @@ readfile(char *filename_, char *gname_)
 				       kind.pinsim[num] != nopin)
 				    num++;
 			    }
+			    if (num < 0 || num >= maxpins)
+				_Escape(-8); /* out of range */
 			    while (*buf == '"')
 			    {
 				strword(buf, wrd);
