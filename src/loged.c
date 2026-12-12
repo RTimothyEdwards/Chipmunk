@@ -2917,7 +2917,7 @@ grgridvector(vectorrec *v)
 	    yarr[1] = gridy + v->y2 * gridspc;
 	    yarr[2] = gridy + v->y3 * gridspc;
 	    yarr[3] = gridy + v->y4 * gridspc;
-	    m_fillpoly(4L, (int *)xarr, (int *)yarr);
+	    m_fillpoly(4L, xarr, yarr);
 	    break;
 
 	case 'e':
@@ -3091,7 +3091,7 @@ grsmallvector(vectorrec *v)
 	    yarr[1] = smally + v->y2;
 	    yarr[2] = smally + v->y3;
 	    yarr[3] = smally + v->y4;
-	    m_fillpoly(4L, (int *)xarr, (int *)yarr);
+	    m_fillpoly(4L, xarr, yarr);
 	    break;
 
 	case 'e':

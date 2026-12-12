@@ -3785,7 +3785,7 @@ drawvector4(log_vectorrec *v, long x1, long y1, long x2, long y2, long x3,
 	    yarr[2] = y3;
 	    xarr[3] = x4;
 	    yarr[3] = y4;
-	    m_fillpoly(4L, (int *)xarr, (int *)yarr);
+	    m_fillpoly(4L, xarr, yarr);
 	    break;
     }
 }

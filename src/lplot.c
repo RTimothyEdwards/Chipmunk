@@ -2202,67 +2202,34 @@ $end$*/
     finish(outer->outer);
 }
 
-#if 0
+/*
+ *---------------------------------------------------------------------
+ * zoompoint --
+ *
+ *	Find the circuit grid point nearest to the pen, and where that
+ *	point is on the screen.
+ *---------------------------------------------------------------------
+ */
 
-/* this is the original version, it didn't survive the port. The one that
-follows this is a quick hack to get something somewhat usable, we should
-go back later and make it cleaner --jl */
-
-static void zoomincommand(LINK)
-struct doplotfile_ctx *outer;
+static void
+zoompoint(long *gridx, long *gridy, long *scrnx, long *scrny)
 {
-  long x1, y1, xx1, yy1, x2, y2, xx2, yy2;
-  char ch;
-  log_action *WITH;
+    long x, y;
 
-  WITH = lp_gg;
-  y1 = m_down - WITH->t.y;
-  plot_unxform(WITH->t.x, y1, &x1, &y1);
-  x1 = (x1 + sc_ / 2) * sc_;
-  y1 = (y1 - sc_ / 2) * sc_;
-  plot_xform(x1, y1, &xx1, &yy1);
-  yy1 = m_down - yy1;
-  if (yy1 <= LINK->outer->baseline) {
-    do {
-      y2 = m_down - WITH->t.y;
-      plot_unxform(WITH->t.x, y2, &x2, &y2);
-      x2 = (x2 + sc_ / 2) * sc_;
-      y2 = (y2 - sc_ / 2) * sc_;
-      plot_xform(x2, y2, &xx2, &yy2);
-      yy2 = m_down - yy2;
-      if (yy2 <= LINK->outer->baseline) {
-	m_color((long)(WITH->color.marker + m_xor));
-	m_drawrect(xx1, yy1, xx2, yy2);
-      }
-      do {
-	(*WITH->hook.pass)();
-	(*WITH->hook.pen)();
-      } while (!(WITH->t.moving || m_pollkbd()));
-      if (yy2 <= LINK->outer->baseline) {
-	m_color((long)(WITH->color.marker + m_xor));
-	m_drawrect(xx1, yy1, xx2, yy2);
-      }
-    } while (WITH->t.depressed && !m_pollkbd());
-    if (!m_pollkbd() && x1 != x2 && y1 != y2 && yy2 <= LINK->outer->baseline) {
-      sortints(&x1, &x2, LINK->outer);
-      sortints(&y1, &y2, LINK->outer);
-      WITH->markerx1 = x1;
-      WITH->markery1 = -y2;
-      WITH->markerx2 = x2;
-      WITH->markery2 = -y1;
-      WITH->markers = true;
-      LINK->lrefrflag = true;
-    }
-  }
-  if (m_inkeyn() == EXEC)
-    ch = m_inkey();
+    plot_unxform(lp_gg->t.x, m_down - lp_gg->t.y, &x, &y);
+    *gridx = (long)floor((double)x / sc_ + 0.5);
+    *gridy = (long)floor((double)y / sc_ + 0.5);
+    plot_xform(*gridx * sc_, *gridy * sc_, scrnx, scrny);
+    *scrny = m_down - *scrny;
 }
 
-#endif
 
 /*
  *---------------------------------------------------------------------
  * zoomincommand --
+ *
+ *	Drag out a rectangle on the plot, snapped to the circuit grid, and
+ *	set the printing markers to it.
  *---------------------------------------------------------------------
  */
 
@@ -2275,18 +2242,12 @@ zoomincommand(struct doplotfile_ctx *ctx)
 
     m_colormode((long)m_xor);
     act = lp_gg;
-    y1 = m_down - act->t.y;
-    plot_unxform(act->t.x, y1, &x1, &y1);
-    plot_xform(x1, y1, &xx1, &yy1);
-    yy1 = m_down - yy1;
+    zoompoint(&x1, &y1, &xx1, &yy1);
     if (yy1 <= ctx->outer->baseline)
     {
 	do
 	{
-	    y2 = m_down - act->t.y;
-	    plot_unxform(act->t.x, y2, &x2, &y2);
-	    plot_xform(x2, y2, &xx2, &yy2);
-	    yy2 = m_down - yy2;
+	    zoompoint(&x2, &y2, &xx2, &yy2);
 	    if (yy2 <= ctx->outer->baseline)
 	    {
 		m_color((long)(act->color.marker));
@@ -2307,10 +2268,6 @@ zoomincommand(struct doplotfile_ctx *ctx)
 	{
 	    sortints(&x1, &x2, ctx->outer);
 	    sortints(&y1, &y2, ctx->outer);
-	    x1 = x1 / log_scale0;
-	    x2 = x2 / log_scale0;
-	    y1 = y1 / log_scale0;
-	    y2 = y2 / log_scale0;
 	    act->markerx1 = x1;
 	    act->markery1 = -y2;
 	    act->markerx2 = x2;

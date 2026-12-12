@@ -3322,7 +3322,7 @@ m_nolinewidth(void)
 	linewidth = 0;
 	for (i = 0; i < ColorsInSet; i++)
 	{
-	    if (currentlinestyle = 0)
+	    if (currentlinestyle == 0)
 	    {
 		Xfprintf(stderr, "XSetLineAttributes(m_display, gc[%d])\n", i);
 		if (default_linestyle[i] == NULL)
@@ -3342,7 +3342,7 @@ m_nolinewidth(void)
 		XSetLineAttributes(m_display, gc[i], linewidth, LineOnOffDash,
 				   CapButt, JoinMiter);
 	    }
-	    if (currentlinestyle = 0)
+	    if (currentlinestyle == 0)
 	    {
 		Xfprintf(stderr,
 			 "XSetLineAttributes(m_display, newgrid->gc1)\n");
@@ -4680,7 +4680,7 @@ m_fillarc(long x, long y, long rx, long ry, double theta1, double theta2,
 	xp[n] = x;
 	yp[n] = y;
     }
-    m_fillpoly(n + 1, (int *)xp, (int *)yp);
+    m_fillpoly(n + 1, xp, yp);
 
 #ifdef SAVECURSOR
     if (cursor_is_on)
@@ -5167,7 +5167,7 @@ hitdet_drawpoly(int n, XPoint *points)
  */
 
 void
-m_drawpoly(int n, int x[], int y[])
+m_drawpoly(int n, long x[], long y[])
 {
     XPoint *pointlist;
     int i, newx, newy;
@@ -5434,7 +5434,7 @@ hitdet_fillpoly(int n, int x[], int y[])
  */
 
 void
-m_fillpoly(int n, int x[], int y[])
+m_fillpoly(int n, long x[], long y[])
 {
     XPoint *pointlist;
     int i, j, newx, newy;

@@ -198,8 +198,8 @@ extern void m_cbezier(int, int, int, int, int, int, int, int, int);
 extern void m_polycurve(double, double, double, double, double, double, double,
 			double, double, double, double, double);
 extern void m_drawarrow(long x1, long y1, long x2, long y2, long a, long b);
-extern void m_drawpoly(int, int[], int[]);
-extern void m_fillpoly(int, int[], int[]);
+extern void m_drawpoly(int, long[], long[]);
+extern void m_fillpoly(int, long[], long[]);
 extern void m_getcpicture(void);
 extern void m_putcpicture(void);
 extern void m_disposepicture(void);

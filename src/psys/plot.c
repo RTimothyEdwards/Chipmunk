@@ -1346,9 +1346,9 @@ graphics_proc(plot_devrec *rec)
 
 	case plot_act_polygon:
 	    if (rec->x2 == 0)
-		m_drawpoly(rec->x1, (int *)rec->q1.lap1, (int *)rec->q1.lap2);
+		m_drawpoly(rec->x1, (long *)rec->q1.lap1, (long *)rec->q1.lap2);
 	    else
-		m_fillpoly(rec->x1, (int *)rec->q1.lap1, (int *)rec->q1.lap2);
+		m_fillpoly(rec->x1, (long *)rec->q1.lap1, (long *)rec->q1.lap2);
 	    rec->x1 = 0;
 	    break;
 
