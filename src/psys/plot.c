@@ -1024,7 +1024,7 @@ dofigs(long col, char c1, char c2, char c3)
  */
 
 static void
-init_(struct ff_proc_ctx *ctx)
+init_(void)
 {
     char text[256];
 
@@ -1042,10 +1042,10 @@ init_(struct ff_proc_ctx *ctx)
  */
 
 static void
-dostroke_(struct ff_proc_ctx *ctx)
+dostroke_(void)
 {
     if (ps_needinit)
-	init_(ctx);
+	init_();
     if (!ps_flag)
 	plot_out(")");
     ps_flag = true;
@@ -1099,12 +1099,12 @@ ff_proc(plot_devrec *rec)
 	    break;
 
 	case plot_act_finish:
-	    dostroke_(&ctx);
+	    dostroke_();
 	    plot_out(")");
 	    break;
 
 	case plot_act_move:
-	    dostroke_(&ctx);
+	    dostroke_();
 	    ps_curx = rec->x1;
 	    ps_cury = rec->y1;
 	    break;
@@ -1126,7 +1126,7 @@ ff_proc(plot_devrec *rec)
 	    break;
 
 	case plot_act_color:
-	    dostroke_(&ctx);
+	    dostroke_();
 	    strcpy(ctx.s, "O (");
 	    writecoord_(rec->x1, &ctx);
 	    strcat(ctx.s, ")");
@@ -1134,7 +1134,7 @@ ff_proc(plot_devrec *rec)
 	    break;
 
 	case plot_act_ellipse:
-	    dostroke_(&ctx);
+	    dostroke_();
 	    if (rec->q1.r == rec->q2.r)
 	    {
 		strcpy(ctx.s, "C (");
@@ -1156,7 +1156,7 @@ ff_proc(plot_devrec *rec)
 	    break;
 
 	case plot_act_text:
-	    dostroke_(&ctx);
+	    dostroke_();
 	    if (rec->y2 == 14 && strlen(rec->q1.sp1) == 1)
 	    { /*ugh!*/
 		strcpy(ctx.s, "i (``");
@@ -2523,12 +2523,6 @@ plot_rrellipse(double x1, double y1, double rx, double ry, long pat)
 }
 
 
-/* Context shared by plot_rbezier() and its nested helper functions */
-struct plot_rbezier_ctx
-{
-    long epsilon;
-};
-
 /*
  *---------------------------------------------------------------------
  * bezier --
@@ -2537,7 +2531,7 @@ struct plot_rbezier_ctx
 
 static void
 bezier(long x1, long y1, long x2, long y2, long x3, long y3, long x4, long y4,
-       struct plot_rbezier_ctx *ctx)
+       long epsilon)
 {
     long x5, y5, x7, y7, x8, y8, x9, y9, x10, y10;
     double y43, x43, y42, x42;
@@ -2549,8 +2543,8 @@ bezier(long x1, long y1, long x2, long y2, long x3, long y3, long x4, long y4,
     x43 = x4 - x3; /*avoid overflows*/
     y42 = y4 - y2;
     x42 = x4 - x2;
-    if (fabs(y43 * (x3 - x1) - x43 * (y3 - y1)) < ctx->epsilon &&
-	fabs(y42 * (x2 - x1) - x42 * (y2 - y1)) < ctx->epsilon)
+    if (fabs(y43 * (x3 - x1) - x43 * (y3 - y1)) < epsilon &&
+	fabs(y42 * (x2 - x1) - x42 * (y2 - y1)) < epsilon)
     { /*Ron Goodman's method*/
 	pdraw((x4 + 8) / 16, (y4 + 8) / 16);
 	return;
@@ -2565,8 +2559,8 @@ bezier(long x1, long y1, long x2, long y2, long x3, long y3, long x4, long y4,
     y9 = (y2 + y3 * 2 + y4) / 4;
     x10 = (x8 + x9) / 2;
     y10 = (y8 + y9) / 2;
-    bezier(x1, y1, x5, y5, x8, y8, x10, y10, ctx);
-    bezier(x10, y10, x9, y9, x7, y7, x4, y4, ctx);
+    bezier(x1, y1, x5, y5, x8, y8, x10, y10, epsilon);
+    bezier(x10, y10, x9, y9, x7, y7, x4, y4, epsilon);
 }
 
 
@@ -2578,14 +2572,12 @@ bezier(long x1, long y1, long x2, long y2, long x3, long y3, long x4, long y4,
 
 void
 plot_rbezier(double x1, double y1, double x2, double y2, double x3, double y3,
-	     double x4, double y4, long epsilon_)
+	     double x4, double y4, long epsilon)
 {
-    struct plot_rbezier_ctx ctx;
     long smalle, xx, yy, ix1, iy1, ix2, iy2, ix3, iy3, ix4, iy4;
     char text[256], text2[256];
     char text3[256];
 
-    ctx.epsilon = epsilon_;
     defpen();
     if (outmode == out_ps)
     {
@@ -2618,11 +2610,11 @@ plot_rbezier(double x1, double y1, double x2, double y2, double x3, double y3,
     /*    smalle := imax(20, (imax4(x1,x2,x3,x4) - imin4(x1,x2,x3,x4) +
                           imax4(y1,y2,y3,y4) - imin4(y1,y2,y3,y4)) div 3200);   */
     smalle = abs(pp1x - pp2x) + abs(pp1y - pp2y);
-    if (ctx.epsilon == 0)
-	ctx.epsilon = smalle * 3;
-    else if (ctx.epsilon < smalle)
-	ctx.epsilon = smalle;
-    bezier(ix1, iy1, ix2, iy2, ix3, iy3, ix4, iy4, &ctx);
+    if (epsilon == 0)
+	epsilon = smalle * 3;
+    else if (epsilon < smalle)
+	epsilon = smalle;
+    bezier(ix1, iy1, ix2, iy2, ix3, iy3, ix4, iy4, epsilon);
 }
 
 

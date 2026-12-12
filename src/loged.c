@@ -2194,7 +2194,7 @@ readcoord(struct rshapes_ctx *ctx)
  */
 
 static void
-parsepinnames(krec *kind, struct rshapes_ctx *ctx)
+parsepinnames(krec *kind)
 {
     long i, j, num;
     na_strlist *l1;
@@ -2701,7 +2701,7 @@ rshapes(char *s_, char *gname_)
 			r++;
 		    }
 		    if (k->lbl[0] == '\002')
-			parsepinnames(k, &ctx);
+			parsepinnames(k);
 		    ctx.j = 1;
 		    limit = k->sizeproc / 4;
 		    for (i = 1; i <= limit; i++)
@@ -3957,7 +3957,7 @@ struct drawcmd_ctx
  */
 
 static void
-fixscale(struct drawcmd_ctx *ctx)
+fixscale(void)
 {
     long savescale;
 
@@ -3974,7 +3974,7 @@ fixscale(struct drawcmd_ctx *ctx)
  */
 
 static boolean
-checktap(struct drawcmd_ctx *ctx)
+checktap(void)
 {
     long t, x0, y0;
 
@@ -3996,7 +3996,7 @@ checktap(struct drawcmd_ctx *ctx)
  */
 
 static void
-getgrid(long px, long py, long *x, long *y, struct drawcmd_ctx *ctx)
+getgrid(long px, long py, long *x, long *y)
 {
     if (P_ibetweenm((long)gridleft, px, (long)gridright, 2L) &&
 	P_ibetweenm((long)gridtop, py, (long)gridbot, 2L))
@@ -4018,7 +4018,7 @@ getgrid(long px, long py, long *x, long *y, struct drawcmd_ctx *ctx)
  */
 
 static void
-addvector(char knd, struct drawcmd_ctx *ctx)
+addvector(char knd)
 {
     vectorrec *vec;
 
@@ -4037,7 +4037,7 @@ addvector(char knd, struct drawcmd_ctx *ctx)
  */
 
 static void
-flipX(vectorrec *v, struct drawcmd_ctx *ctx)
+flipX(vectorrec *v)
 {
     schar t;
 
@@ -4058,7 +4058,7 @@ checknear(long px, long py, struct drawcmd_ctx *ctx)
     long i, x, y;
     vectorrec *vec;
 
-    getgrid(px, py, &x, &y, ctx);
+    getgrid(px, py, &x, &y);
     ctx->anyvec = false;
     for (i = 0; i < kind.numvects; i++)
     {
@@ -4082,13 +4082,13 @@ checknear(long px, long py, struct drawcmd_ctx *ctx)
 	    {
 		if (vec->x2 == x && vec->y1 == y)
 		{
-		    flipX(&kind.vector[i], ctx);
+		    flipX(&kind.vector[i]);
 		    ctx->anyvec = true;
 		    ctx->nearvec[i] = 1;
 		}
 		else if (vec->x1 == x && vec->y2 == y)
 		{
-		    flipX(&kind.vector[i], ctx);
+		    flipX(&kind.vector[i]);
 		    ctx->anyvec = true;
 		    ctx->nearvec[i] = 2;
 		}
@@ -4180,7 +4180,7 @@ checknear(long px, long py, struct drawcmd_ctx *ctx)
  */
 
 static void
-checkoverpin(long num, struct drawcmd_ctx *ctx)
+checkoverpin(long num)
 {
     long i, numpins;
 
@@ -4247,7 +4247,7 @@ purgeoutside(struct drawcmd_ctx *ctx)
 		ctx->nearpins[i - 1] = false;
 	    }
 	    else
-		checkoverpin(i, ctx);
+		checkoverpin(i);
 	}
     }
 }
@@ -4259,7 +4259,7 @@ purgeoutside(struct drawcmd_ctx *ctx)
  */
 
 static void
-fixpin(long i, struct drawcmd_ctx *ctx)
+fixpin(long i)
 {
     _REC_pin_ *pin;
 
@@ -4289,22 +4289,22 @@ struct movepoint_ctx
  */
 
 static void
-drawthem(struct movepoint_ctx *ctx)
+drawthem(struct drawcmd_ctx *ctx)
 {
     long i;
 
     m_nocursor();
     for (i = 0; i < kind.numvects; i++)
     {
-	if (ctx->outer->nearvec[i] != 0)
+	if (ctx->nearvec[i] != 0)
 	    grvector(&kind.vector[i]);
     }
     for (i = 1; i <= kind.numpins; i++)
     {
-	if (ctx->outer->nearpins[i - 1])
+	if (ctx->nearpins[i - 1])
 	    drpin(kind.pin[i - 1].x, kind.pin[i - 1].y, (int)i, true);
     }
-    if (ctx->outer->nearregion != 0)
+    if (ctx->nearregion != 0)
 	grregion(kind.xx1, kind.yy1, kind.xx2, kind.yy2);
 }
 
@@ -4353,23 +4353,23 @@ movepoint(boolean waitdn_, struct drawcmd_ctx *outer)
     ctx.initx = outer->x;
     ctx.inity = outer->y;
     m_colormode(m_erase);
-    drawthem(&ctx);
+    drawthem(outer);
     do
     {
 	m_colormode((long)m_xor);
-	drawthem(&ctx);
+	drawthem(outer);
 	do
 	{
 	    m_waitpen(&pen);
-	    getgrid(pen.x, pen.y, &ctx.x1, &ctx.y1, outer);
+	    getgrid(pen.x, pen.y, &ctx.x1, &ctx.y1);
 	    checkdone(&ctx);
 	} while (!(ctx.x1 != outer->x || ctx.y1 != outer->y || ctx.done));
-	drawthem(&ctx);
+	drawthem(outer);
 	m_colormode((long)m_normal);
 	while (ctx.x1 == -1000 && !ctx.done)
 	{
 	    m_waitpen(&pen);
-	    getgrid(pen.x, pen.y, &ctx.x1, &ctx.y1, outer);
+	    getgrid(pen.x, pen.y, &ctx.x1, &ctx.y1);
 	    checkdone(&ctx);
 	}
 	dx = ctx.x1 - outer->x;
@@ -4473,7 +4473,7 @@ movepoint(boolean waitdn_, struct drawcmd_ctx *outer)
     purgeoutside(outer);
     numpins = kind.numpins;
     for (i = 1; i <= numpins; i++)
-	fixpin(i, outer);
+	fixpin(i);
     if (outer->x != ctx.initx || outer->y != ctx.inity)
 	savedflag = false;
     needrefr = true;
@@ -4496,14 +4496,14 @@ movesel(struct drawcmd_ctx *ctx)
     m_color((long)white);
     do
     {
-	getgrid(pen.x, pen.y, &x1, &y1, ctx);
+	getgrid(pen.x, pen.y, &x1, &y1);
 	if (x1 != -1000)
 	    m_drawrect(gridx + ctx->x * gridspc, gridy + ctx->y * gridspc,
 		       gridx + x1 * gridspc, gridy + y1 * gridspc);
 	do
 	{
 	    m_waitpen(&pen);
-	    getgrid(pen.x, pen.y, &x2, &y2, ctx);
+	    getgrid(pen.x, pen.y, &x2, &y2);
 	} while (x1 == x2 && y1 == y2 && pen.depressed);
 	if (x1 != -1000)
 	    m_drawrect(gridx + ctx->x * gridspc, gridy + ctx->y * gridspc,
@@ -4586,7 +4586,7 @@ addobject(struct drawcmd_ctx *ctx)
 	case 'r':
 	    do
 	    {
-		addvector(veckind, ctx);
+		addvector(veckind);
 		kind.vector[kind.numvects - 1].x1 = ctx->x;
 		kind.vector[kind.numvects - 1].y1 = ctx->y;
 		if (veckind == 'r')
@@ -4594,7 +4594,7 @@ addobject(struct drawcmd_ctx *ctx)
 		m_colormode((long)m_xor);
 		do
 		{
-		    getgrid(pen.x, pen.y, &x1, &y1, ctx);
+		    getgrid(pen.x, pen.y, &x1, &y1);
 		    if (x1 != -1000)
 		    {
 			kind.vector[kind.numvects - 1].x2 = x1;
@@ -4604,7 +4604,7 @@ addobject(struct drawcmd_ctx *ctx)
 		    do
 		    {
 			m_waitpen(&pen);
-			getgrid(pen.x, pen.y, &x2, &y2, ctx);
+			getgrid(pen.x, pen.y, &x2, &y2);
 		    } while (!(x1 != x2 || y1 != y2 || pen.dn) && pen.near_);
 		    if (x1 != -1000)
 			grvector(&kind.vector[kind.numvects - 1]);
@@ -4627,7 +4627,7 @@ addobject(struct drawcmd_ctx *ctx)
 	    m_colormode((long)m_xor);
 	    do
 	    {
-		getgrid(pen.x, pen.y, &x1, &y1, ctx);
+		getgrid(pen.x, pen.y, &x1, &y1);
 		if (x1 != -1000)
 		    m_drawline(gridx + ctx->x * gridspc,
 			       gridy + ctx->y * gridspc, gridx + x1 * gridspc,
@@ -4635,7 +4635,7 @@ addobject(struct drawcmd_ctx *ctx)
 		do
 		{
 		    m_waitpen(&pen);
-		    getgrid(pen.x, pen.y, &x4, &y4, ctx);
+		    getgrid(pen.x, pen.y, &x4, &y4);
 		} while (!(x1 != x4 || y1 != y4 || pen.dn) && pen.near_);
 		if (x1 != -1000 && !pen.dn && pen.near_)
 		    m_drawline(gridx + ctx->x * gridspc,
@@ -4646,14 +4646,14 @@ addobject(struct drawcmd_ctx *ctx)
 	    {
 		do
 		{
-		    getgrid(pen.x, pen.y, &x2, &y2, ctx);
+		    getgrid(pen.x, pen.y, &x2, &y2);
 		    if (x2 != -1000)
 			m_drawline(gridx + x1 * gridspc, gridy + y1 * gridspc,
 				   gridx + x2 * gridspc, gridy + y2 * gridspc);
 		    do
 		    {
 			m_waitpen(&pen);
-			getgrid(pen.x, pen.y, &x4, &y4, ctx);
+			getgrid(pen.x, pen.y, &x4, &y4);
 		    } while (!(x2 != x4 || y2 != y4 || pen.dn) && pen.near_);
 		    if (x2 != -1000 && !pen.dn && pen.near_)
 			m_drawline(gridx + x1 * gridspc, gridy + y1 * gridspc,
@@ -4663,7 +4663,7 @@ addobject(struct drawcmd_ctx *ctx)
 		{
 		    do
 		    {
-			getgrid(pen.x, pen.y, &x3, &y3, ctx);
+			getgrid(pen.x, pen.y, &x3, &y3);
 			if (x3 != -1000)
 			    m_drawline(
 				    gridx + x2 * gridspc, gridy + y2 * gridspc,
@@ -4671,7 +4671,7 @@ addobject(struct drawcmd_ctx *ctx)
 			do
 			{
 			    m_waitpen(&pen);
-			    getgrid(pen.x, pen.y, &x4, &y4, ctx);
+			    getgrid(pen.x, pen.y, &x4, &y4);
 			} while (!(x3 != x4 || y3 != y4 || pen.dn) &&
 				 pen.near_);
 			if (x3 != -1000)
@@ -4681,7 +4681,7 @@ addobject(struct drawcmd_ctx *ctx)
 		    } while (!pen.dn && pen.near_);
 		    if (pen.near_ && x3 != -1000)
 		    {
-			addvector(veckind, ctx);
+			addvector(veckind);
 			kind.vector[kind.numvects - 1].x1 = ctx->x;
 			kind.vector[kind.numvects - 1].y1 = ctx->y;
 			kind.vector[kind.numvects - 1].x2 = x1;
@@ -4715,7 +4715,7 @@ addobject(struct drawcmd_ctx *ctx)
 		m_colormode((long)m_xor);
 		do
 		{
-		    getgrid(pen.x, pen.y, &x1, &y1, ctx);
+		    getgrid(pen.x, pen.y, &x1, &y1);
 		    if (x1 != -1000)
 			m_drawrect(gridx + ctx->x * gridspc,
 				   gridy + ctx->y * gridspc,
@@ -4723,7 +4723,7 @@ addobject(struct drawcmd_ctx *ctx)
 		    do
 		    {
 			m_waitpen(&pen);
-			getgrid(pen.x, pen.y, &x2, &y2, ctx);
+			getgrid(pen.x, pen.y, &x2, &y2);
 		    } while (!(x1 != x2 || y1 != y2 || pen.dn) && pen.near_);
 		    if (x1 != -1000)
 			m_drawrect(gridx + ctx->x * gridspc,
@@ -4752,7 +4752,7 @@ addobject(struct drawcmd_ctx *ctx)
 		    num = P_strtol(buf, NULL, 10);
 		    if (P_ibetween(1L, num, 255L))
 		    {
-			addvector(veckind, ctx);
+			addvector(veckind);
 			kind.vector[kind.numvects - 1].x1 = ctx->x;
 			kind.vector[kind.numvects - 1].y1 = ctx->y;
 			if (veckind == 'b')
@@ -4780,7 +4780,7 @@ addobject(struct drawcmd_ctx *ctx)
 	    }
 	    if (*buf != '\0')
 	    {
-		addvector(veckind, ctx);
+		addvector(veckind);
 		kind.vector[kind.numvects - 1].x1 = ctx->x;
 		kind.vector[kind.numvects - 1].y1 = ctx->y;
 		kind.vector[kind.numvects - 1].tsize = 50;
@@ -4800,7 +4800,7 @@ addobject(struct drawcmd_ctx *ctx)
  */
 
 static void
-setmodes(char vk, long col, struct drawcmd_ctx *ctx)
+setmodes(char vk, long col)
 {
     m_colormode(m_erase);
     refrmenus();
@@ -4818,7 +4818,7 @@ setmodes(char vk, long col, struct drawcmd_ctx *ctx)
  */
 
 static void
-instructions(struct drawcmd_ctx *ctx)
+instructions(void)
 {
     clearalpha();
     printf("Hit space bar to refresh and rescale.\n\n");
@@ -4866,7 +4866,7 @@ drawcmd(void)
 	wrmsg("No current gate");
 	return;
     }
-    fixscale(&ctx);
+    fixscale();
     bright();
     autoscale(1L);
     clearalpha();
@@ -4907,7 +4907,7 @@ drawcmd(void)
 			break;
 
 		    case '?':
-			instructions(&ctx);
+			instructions();
 			break;
 
 		    case ']':
@@ -4998,7 +4998,7 @@ drawcmd(void)
 				    m_waitpen(&pen);
 				} while (!pen.moving);
 				grpinz((int)x1, (int)y1, (int)ctx.nearpin);
-				getgrid(pen.x, pen.y, &x1, &y1, &ctx);
+				getgrid(pen.x, pen.y, &x1, &y1);
 			    } while (x1 == -1000 && pen.depressed);
 			    m_colormode((long)m_normal);
 			    if (pen.depressed)
@@ -5006,14 +5006,14 @@ drawcmd(void)
 				m_colormode((long)m_xor);
 				do
 				{
-				    getgrid(pen.x, pen.y, &x1, &y1, &ctx);
+				    getgrid(pen.x, pen.y, &x1, &y1);
 				    if (x1 != -1000)
 					drpin((int)x1, (int)y1,
 					      (int)ctx.nearpin, true);
 				    do
 				    {
 					m_waitpen(&pen);
-					getgrid(pen.x, pen.y, &x2, &y2, &ctx);
+					getgrid(pen.x, pen.y, &x2, &y2);
 				    } while (x2 == x1 && y2 == y1 &&
 					     pen.depressed);
 				    if (x1 != -1000)
@@ -5027,9 +5027,9 @@ drawcmd(void)
 				    kind.pin[ctx.nearpin - 1].y = y1;
 				    kind.pinsim[ctx.nearpin - 1] = kind.simtype;
 				    kind.pincon[ctx.nearpin - 1] = 0;
-				    fixpin(ctx.nearpin, &ctx);
+				    fixpin(ctx.nearpin);
 				    fixnumpins(ctx.nearpin);
-				    checkoverpin(ctx.nearpin, &ctx);
+				    checkoverpin(ctx.nearpin);
 				    drpin(kind.pin[ctx.nearpin - 1].x,
 					  kind.pin[ctx.nearpin - 1].y,
 					  ctx.nearpin, true);
@@ -5047,8 +5047,8 @@ drawcmd(void)
 			{ /*in main drawing area*/
 			    px = pen.x;
 			    py = pen.y;
-			    getgrid(px, py, &ctx.x, &ctx.y, &ctx);
-			    if (checktap(&ctx))
+			    getgrid(px, py, &ctx.x, &ctx.y);
+			    if (checktap())
 			    {
 				if (ctx.x != -1000)
 				    addobject(&ctx);
@@ -5085,50 +5085,50 @@ drawcmd(void)
 		    else if (pen.x > msg_color &&
 			     pen.x < msg_color + strlen("yellow") * 8)
 		    {
-			setmodes(veckind, curcolor % 7 + 1, &ctx);
+			setmodes(veckind, curcolor % 7 + 1);
 		    }
 		    else if (pen.x > msg_veckindname && pen.y > msgy + 15)
 		    {
 			switch (veckind)
 			{
 			    case 'v':
-				setmodes('C', curcolor, &ctx);
+				setmodes('C', curcolor);
 				break;
 
 			    case 'C':
-				setmodes('e', curcolor, &ctx);
+				setmodes('e', curcolor);
 				break;
 
 			    case 'e':
-				setmodes('E', curcolor, &ctx);
+				setmodes('E', curcolor);
 				break;
 
 			    case 'E':
-				setmodes('r', curcolor, &ctx);
+				setmodes('r', curcolor);
 				break;
 
 			    case 'r':
-				setmodes('c', curcolor, &ctx);
+				setmodes('c', curcolor);
 				break;
 
 			    case 'c':
-				setmodes('F', curcolor, &ctx);
+				setmodes('F', curcolor);
 				break;
 
 			    case 'F':
-				setmodes('t', curcolor, &ctx);
+				setmodes('t', curcolor);
 				break;
 
 			    case 't':
-				setmodes('p', curcolor, &ctx);
+				setmodes('p', curcolor);
 				break;
 
 			    case 'p':
-				setmodes('b', curcolor, &ctx);
+				setmodes('b', curcolor);
 				break;
 
 			    case 'b':
-				setmodes('v', curcolor, &ctx);
+				setmodes('v', curcolor);
 				break;
 			}
 		    }
@@ -5136,7 +5136,7 @@ drawcmd(void)
 			     pen.x < msg_veckindmenu + strlen(veckindmenu) * 8)
 		    {
 			setmodes(veckindmenu[(pen.x - msg_veckindmenu) / 8L],
-				 curcolor, &ctx);
+				 curcolor);
 		    }
 		}
 	    }

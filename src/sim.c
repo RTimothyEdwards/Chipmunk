@@ -900,13 +900,6 @@ Log_16_scope(log_16_action *act)
 }
 
 
-/* Context shared by Log_16_7seg() and its nested helper functions */
-struct Log_16_7seg_ctx
-{
-    log_16_action *act;
-    na_strlistrec *l1;
-};
-
 /*
  *---------------------------------------------------------------------
  * plotline --
@@ -914,12 +907,12 @@ struct Log_16_7seg_ctx
  */
 
 static void
-plotline(short x1, short y1, short x2, short y2, struct Log_16_7seg_ctx *ctx)
+plotline(short x1, short y1, short x2, short y2, log_16_action *act)
 {
     char text[256];
 
     sprintf(text, "line %d %d %d %d", x1, y1, x2, y2);
-    ctx->l1 = strlist_append(&ctx->act->lact->actstrlist, text);
+    strlist_append(&act->lact->actstrlist, text);
 }
 
 
@@ -930,18 +923,16 @@ plotline(short x1, short y1, short x2, short y2, struct Log_16_7seg_ctx *ctx)
  */
 
 void
-Log_16_7seg(log_16_action *act_)
+Log_16_7seg(log_16_action *act)
 {
-    struct Log_16_7seg_ctx ctx;
     short t1, tx, ty;
-    log_action *act;
+    log_action *lact;
     log_grec *actgate;
     int TEMP;
 
-    ctx.act = act_;
-    act = ctx.act->lact;
-    actgate = act->actgate;
-    switch (ctx.act->action)
+    lact = act->lact;
+    actgate = lact->actgate;
+    switch (act->action)
     {
 	case act_16_sim:
 	    if (((((unsigned long)actgate->vars) & (1L << 2)) != 0) !=
@@ -979,14 +970,14 @@ Log_16_7seg(log_16_action *act_)
 	    break;
 
 	case act_16_draw:
-	    if (act->refrflag ||
+	    if (lact->refrflag ||
 		(((unsigned long)actgate->vars) & (1L << 0)) != 0)
 	    {
-		(*act->hook.hidecursor)();
+		(*lact->hook.hidecursor)();
 		tx = 0;
 		ty = 0;
-		(*act->hook.xform)(act->actgate, &tx, &ty);
-		m_color((long)act->color.backgr);
+		(*lact->hook.xform)(lact->actgate, &tx, &ty);
+		m_color((long)lact->color.backgr);
 		m_drawline(tx - 5L, ty - 10L, tx + 5L, ty - 10L);
 		m_drawline(tx - 5L, (long)ty, tx + 5L, (long)ty);
 		m_drawline(tx - 5L, ty + 10L, tx + 5L, ty + 10L);
@@ -1013,15 +1004,15 @@ Log_16_7seg(log_16_action *act_)
 		    m_drawline(tx + 5L, (long)ty, tx + 5L, ty + 10L);
 		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
 					  (~(1L << 0)));
-		(*act->hook.unhidecursor)();
+		(*lact->hook.unhidecursor)();
 	    }
 	    break;
 
 	case act_16_erase:
 	    tx = 0;
 	    ty = 0;
-	    (*act->hook.xform)(act->actgate, &tx, &ty);
-	    m_color((long)act->color.backgr);
+	    (*lact->hook.xform)(lact->actgate, &tx, &ty);
+	    m_color((long)lact->color.backgr);
 	    m_drawline(tx - 5L, ty - 10L, tx + 5L, ty - 10L);
 	    m_drawline(tx - 5L, (long)ty, tx + 5L, (long)ty);
 	    m_drawline(tx - 5L, ty + 10L, tx + 5L, ty + 10L);
@@ -1030,32 +1021,32 @@ Log_16_7seg(log_16_action *act_)
 	    break;
 
 	case act_16_gengate:
-	    if (!strcmp(act->genfunc, "INERT"))
-		act->actflag = true;
-	    else if (!strcmp(act->genfunc, "PLOT"))
+	    if (!strcmp(lact->genfunc, "INERT"))
+		lact->actflag = true;
+	    else if (!strcmp(lact->genfunc, "PLOT"))
 	    {
-		ctx.l1 = strlist_append(&act->actstrlist, "color onled");
+		strlist_append(&lact->actstrlist, "color onled");
 		tx = 0;
 		ty = 0;
-		(*act->hook2->plainxform)(act->actgate, &tx, &ty);
+		(*lact->hook2->plainxform)(lact->actgate, &tx, &ty);
 		t1 = ((((unsigned long)actgate->vars) & (1L << 6)) != 0) * 8 +
 		     ((((unsigned long)actgate->vars) & (1L << 7)) != 0) * 4 +
 		     ((((unsigned long)actgate->vars) & (1L << 8)) != 0) * 2 +
 		     ((((unsigned long)actgate->vars) & (1L << 9)) != 0);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x2812) == 0)
-		    plotline(tx - 5, ty - 10, tx + 5, ty - 10, &ctx);
+		    plotline(tx - 5, ty - 10, tx + 5, ty - 10, act);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x1083) == 0)
-		    plotline(tx - 5, ty, tx + 5, ty, &ctx);
+		    plotline(tx - 5, ty, tx + 5, ty, act);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x8492L) == 0)
-		    plotline(tx - 5, ty + 10, tx + 5, ty + 10, &ctx);
+		    plotline(tx - 5, ty + 10, tx + 5, ty + 10, act);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x208e) == 0)
-		    plotline(tx - 5, ty - 10, tx - 5, ty, &ctx);
+		    plotline(tx - 5, ty - 10, tx - 5, ty, act);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0x2ba) == 0)
-		    plotline(tx - 5, ty, tx - 5, ty + 10, &ctx);
+		    plotline(tx - 5, ty, tx - 5, ty + 10, act);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0xd860L) == 0)
-		    plotline(tx + 5, ty - 10, tx + 5, ty, &ctx);
+		    plotline(tx + 5, ty - 10, tx + 5, ty, act);
 		if ((unsigned)t1 >= 32 || ((1L << t1) & 0xd004L) == 0)
-		    plotline(tx + 5, ty, tx + 5, ty + 10, &ctx);
+		    plotline(tx + 5, ty, tx + 5, ty + 10, act);
 	    }
 	    break;
     }

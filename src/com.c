@@ -291,7 +291,7 @@ displaystate(log_simstatekinds state, struct Log_7_time_ctx *ctx)
  */
 
 static boolean
-attrsame(long i, struct Log_7_time_ctx *ctx)
+attrsame(long i)
 {
     boolean Result;
 
@@ -315,7 +315,7 @@ attrsame(long i, struct Log_7_time_ctx *ctx)
  */
 
 static void
-touchwatch(log_grec *g, struct Log_7_time_ctx *ctx)
+touchwatch(log_grec *g)
 {
     if (watchflag)
     {
@@ -356,13 +356,11 @@ Log_7_time(log_action *act_)
     struct Log_7_time_ctx ctx;
     short i, i1, i2, i3;
     boolean refr, draw;
-    log_action *act;
     char text[256];
     char text2[256], text3[256];
 
     ctx.act = act_;
-    act = ctx.act;
-    switch (act->action)
+    switch (ctx.act->action)
     {
 	case act_newkind:
 	    oldoldsimstate = simst_null;
@@ -398,7 +396,7 @@ Log_7_time(log_action *act_)
 	    break;
 
 	case act_pass:
-	    if (act->actgate == NULL)
+	    if (ctx.act->actgate == NULL)
 	    {
 		if (timeexists || timeinit)
 		{
@@ -416,25 +414,25 @@ Log_7_time(log_action *act_)
 			}
 			strcpy(timeattr[i].disp0, timeattr[i].disp);
 		    }
-		    timeattr[attr_time - 1].r = act->time;
-		    timeattr[attr_tstep - 1].r = act->prevtimestep;
-		    if (act->oldsimstate == simst_running)
+		    timeattr[attr_time - 1].r = ctx.act->time;
+		    timeattr[attr_tstep - 1].r = ctx.act->prevtimestep;
+		    if (ctx.act->oldsimstate == simst_running)
 		    {
 			perftime = timers_sysclock();
 			timeattr[attr_perf - 1].r =
 				(perftime - oldperftime) / 100.0;
 			oldperftime = perftime;
 		    }
-		    timeattr[attr_fast - 1].i = act->fastspeed;
+		    timeattr[attr_fast - 1].i = ctx.act->fastspeed;
 		    timeattr[attr_clock - 1].i = sysclock() / 100;
 		    if (watchflag)
 			timeattr[attr_watch - 1].i =
 				timers_sysclock() - watchtime;
-		    refr = (act->refrflag || timechanged);
-		    draw = (refr || act->oldsimstate != oldoldsimstate);
+		    refr = (ctx.act->refrflag || timechanged);
+		    draw = (refr || ctx.act->oldsimstate != oldoldsimstate);
 		    for (i = 0; i < timeattrs; i++)
 		    {
-			if (!attrsame((long)(i + 1), &ctx) || timeinit)
+			if (!attrsame((long)(i + 1)) || timeinit)
 			{
 			    switch (i + 1)
 			    {
@@ -477,24 +475,24 @@ Log_7_time(log_action *act_)
 		    drawtime = draw;
 		    refrtime = refr;
 		    old3simstate = oldoldsimstate;
-		    oldoldsimstate = act->oldsimstate;
+		    oldoldsimstate = ctx.act->oldsimstate;
 		    timechanged = false;
 		    timeinit = false;
 		}
 		else
 		    drawtime = false;
 	    }
-	    else if (act->actflag && drawtime)
+	    else if (ctx.act->actflag && drawtime)
 	    {
-		timeinfo = (_REC_timeinfoarr *)act->actgate->info;
+		timeinfo = (_REC_timeinfoarr *)ctx.act->actgate->info;
 		for (i = 0; i < timeattrs; i++)
 		    timeinfo[i].y0 = timeinfo[i].y;
-		if (((long)act->actgate->vars) & 1)
+		if (((long)ctx.act->actgate->vars) & 1)
 		{
 		    ctx.y = ystart;
 		    for (i = 0; i < timeattrs; i++)
 		    {
-			if (act->actgate->attr[i].b)
+			if (ctx.act->actgate->attr[i].b)
 			{
 			    timeinfo[i].y = ctx.y;
 			    ctx.y += yincr;
@@ -502,15 +500,15 @@ Log_7_time(log_action *act_)
 			else
 			    timeinfo[i].y = -1;
 		    }
-		    act->actgate->vars = (na_long)(ctx.y * 2);
+		    ctx.act->actgate->vars = (na_long)(ctx.y * 2);
 		}
 		ctx.x = 0;
 		ctx.y = 0;
-		(*ctx.act->hook.xform)(act->actgate, &ctx.x, &ctx.y);
+		(*ctx.act->hook.xform)(ctx.act->actgate, &ctx.x, &ctx.y);
 		(*ctx.act->hook.hidecursorrect)(
 			ctx.x - 50L, ctx.y - 3L, ctx.x + 50L,
-			ctx.y + (long)act->actgate->vars / 2L);
-		m_color((long)act->color.backgr);
+			ctx.y + (long)ctx.act->actgate->vars / 2L);
+		m_color((long)ctx.act->color.backgr);
 		for (i = 0; i < timeattrs; i++)
 		{
 		    if ((refrtime ||
@@ -535,11 +533,11 @@ Log_7_time(log_action *act_)
 	    break;
 
 	case act_erasegate:
-	    timeinfo = (_REC_timeinfoarr *)act->actgate->info;
+	    timeinfo = (_REC_timeinfoarr *)ctx.act->actgate->info;
 	    ctx.x = 0;
 	    ctx.y = 0;
-	    (*act->hook.xform)(act->actgate, &ctx.x, &ctx.y);
-	    m_color((long)act->color.backgr);
+	    (*ctx.act->hook.xform)(ctx.act->actgate, &ctx.x, &ctx.y);
+	    m_color((long)ctx.act->color.backgr);
 	    for (i = 0; i < timeattrs; i++)
 	    {
 		if (timeinfo[i].y > 0)
@@ -552,41 +550,44 @@ Log_7_time(log_action *act_)
 	case act_newgate:
 	case act_copygate:
 	    timeinfo = (_REC_timeinfoarr *)Malloc(sizeof(timeinfoarr));
-	    act->actgate->info = (void *)timeinfo;
+	    ctx.act->actgate->info = (void *)timeinfo;
 	    for (i = 0; i < timeattrs; i++)
 		timeinfo[i].y = -1;
 	    timeexists = true;
 	    timechanged = true;
-	    act->actgate->vars = (na_long)(((long)act->actgate->vars) | 1);
+	    ctx.act->actgate->vars =
+		    (na_long)(((long)ctx.act->actgate->vars) | 1);
 	    break;
 
 	case act_readgate: /*vars was read in since newgate*/
-	    act->actgate->vars = (na_long)(((long)act->actgate->vars) | 1);
+	    ctx.act->actgate->vars =
+		    (na_long)(((long)ctx.act->actgate->vars) | 1);
 	    break;
 
 	case act_disposegate:
-	    timeinfo = (_REC_timeinfoarr *)act->actgate->info;
+	    timeinfo = (_REC_timeinfoarr *)ctx.act->actgate->info;
 	    Free(timeinfo);
 	    break;
 
 	case act_configchgate:
 	    timechanged = true;
-	    act->actgate->vars = (na_long)(((long)act->actgate->vars) | 1);
+	    ctx.act->actgate->vars =
+		    (na_long)(((long)ctx.act->actgate->vars) | 1);
 	    break;
 
 	case act_touchgate:
-	    if (act->actx == 2 && act->acty == 2)
+	    if (ctx.act->actx == 2 && ctx.act->acty == 2)
 	    {
-		touchwatch(act->actgate, &ctx);
-		act->actflag = true;
+		touchwatch(ctx.act->actgate);
+		ctx.act->actflag = true;
 	    }
 	    break;
 
 	case act_func:
-	    if (!strcmp(act->func, "STOPWATCH"))
+	    if (!strcmp(ctx.act->func, "STOPWATCH"))
 	    {
-		touchwatch(NULL, &ctx);
-		(*act->hook.clearfunc)();
+		touchwatch(NULL);
+		(*ctx.act->hook.clearfunc)();
 	    }
 	    break;
     }

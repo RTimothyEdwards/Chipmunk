@@ -10066,12 +10066,6 @@ checknode(log_nrec *n, struct checkcombine_ctx *ctx)
     ctx->good = false;
 }
 
-/* Context shared by scancn() and its nested helper functions */
-struct scancn_ctx
-{
-    struct checkcombine_ctx *outer;
-};
-
 /*
  *---------------------------------------------------------------------
  * scan --
@@ -10079,19 +10073,19 @@ struct scancn_ctx
  */
 
 static void
-scan(log_nrec **n, struct scancn_ctx *ctx)
+scan(log_nrec **n, struct checkcombine_ctx *ctx)
 {
     cnrec *cn;
 
-    if (!ctx->outer->good)
+    if (!ctx->good)
 	return;
     if (*n != NULL)
-	checknode(*n, ctx->outer);
-    cn = *ctx->outer->cnbase;
-    while (cn != NULL && ctx->outer->good)
+	checknode(*n, ctx);
+    cn = *ctx->cnbase;
+    while (cn != NULL && ctx->good)
     {
 	if (cn->n == *n && *n != NULL || cn->np == n)
-	    scancn(cn, ctx->outer);
+	    scancn(cn, ctx);
 	cn = cn->next;
     }
 }
@@ -10105,14 +10099,11 @@ scan(log_nrec **n, struct scancn_ctx *ctx)
 static void
 scancn(cnrec *cn, struct checkcombine_ctx *outer)
 {
-    struct scancn_ctx ctx;
-
-    ctx.outer = outer;
     if (cn->done)
 	return;
     cn->done = true;
-    scan(&cn->n, &ctx);
-    scan(cn->np, &ctx);
+    scan(&cn->n, outer);
+    scan(cn->np, outer);
 }
 
 
@@ -14057,7 +14048,7 @@ readcoord(struct readlibrary_at_ctx *ctx)
  */
 
 static void
-bound(log_krec *k, long x, long y, struct readlibrary_at_ctx *ctx)
+bound(log_krec *k, long x, long y)
 {
     if (x < k->bbx1)
 	k->bbx1 = x;
@@ -14076,7 +14067,7 @@ bound(log_krec *k, long x, long y, struct readlibrary_at_ctx *ctx)
  */
 
 static long
-uncompress(long i, struct readlibrary_at_ctx *ctx)
+uncompress(long i)
 {
     if (i < 0)
 	i += 256;
@@ -14283,13 +14274,10 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		kind[i - 1]->flag.i = desc->flag;
 		if (kind[i - 1]->flag.expanded)
 		{
-		    kind[i - 1]->bigprocsize =
-			    uncompress((long)desc->procsize, &ctx);
-		    kind[i - 1]->biglblsize =
-			    uncompress((long)desc->lblsize, &ctx);
+		    kind[i - 1]->bigprocsize = uncompress((long)desc->procsize);
+		    kind[i - 1]->biglblsize = uncompress((long)desc->lblsize);
 		    kind[i - 1]->numpnums = 0;
-		    kind[i - 1]->bigvectsize =
-			    uncompress((long)desc->numpnums, &ctx);
+		    kind[i - 1]->bigvectsize = uncompress((long)desc->numpnums);
 		}
 		else
 		{
@@ -14321,8 +14309,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		krec->bby1 = -log_scale0;
 		krec->bbx2 = log_scale0;
 		krec->bby2 = log_scale0;
-		bound(kind[i - 1], (long)krec->x1, (long)krec->y1, &ctx);
-		bound(kind[i - 1], (long)krec->x2, (long)krec->y2, &ctx);
+		bound(kind[i - 1], (long)krec->x1, (long)krec->y1);
+		bound(kind[i - 1], (long)krec->x2, (long)krec->y2);
 		if (krec->numvects != 0)
 		{
 		    if (krec->flag.expanded)
@@ -14367,9 +14355,9 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->y2 = readcoord(&ctx);
 				    vec->numcoords = 2;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &ctx);
+					  (long)vec->y1);
 				    bound(kind[i - 1], (long)vec->x2,
-					  (long)vec->y2, &ctx);
+					  (long)vec->y2);
 				    break;
 
 				case 'r':
@@ -14380,9 +14368,9 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->num = readcoord(&ctx);
 				    vec->numcoords = 2;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &ctx);
+					  (long)vec->y1);
 				    bound(kind[i - 1], (long)vec->x2,
-					  (long)vec->y2, &ctx);
+					  (long)vec->y2);
 				    break;
 
 				case 'F':
@@ -14397,13 +14385,13 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->y4 = readcoord(&ctx);
 				    vec->numcoords = 4;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &ctx);
+					  (long)vec->y1);
 				    bound(kind[i - 1], (long)vec->x2,
-					  (long)vec->y2, &ctx);
+					  (long)vec->y2);
 				    bound(kind[i - 1], (long)vec->x3,
-					  (long)vec->y3, &ctx);
+					  (long)vec->y3);
 				    bound(kind[i - 1], (long)vec->x4,
-					  (long)vec->y4, &ctx);
+					  (long)vec->y4);
 				    break;
 
 				case 'p':
@@ -14412,7 +14400,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->y1 = readcoord(&ctx);
 				    vec->numcoords = 1;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &ctx);
+					  (long)vec->y1);
 				    break;
 
 				case 'b':
@@ -14423,9 +14411,9 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->y2 = readcoord(&ctx);
 				    vec->numcoords = 2;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &ctx);
+					  (long)vec->y1);
 				    bound(kind[i - 1], (long)vec->x2,
-					  (long)vec->y2, &ctx);
+					  (long)vec->y2);
 				    break;
 
 				case 't':
@@ -14435,7 +14423,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->y1 = readcoord(&ctx);
 				    vec->numcoords = 1;
 				    bound(kind[i - 1], (long)vec->x1,
-					  (long)vec->y1, &ctx);
+					  (long)vec->y1);
 				    j000 = readnum(&ctx);
 				    buf[j000] = '\0';
 				    for (j00 = 0; j00 < j000; j00++)
@@ -14485,9 +14473,9 @@ readlibrary_at(char *n_, short where, boolean loadit)
 					    .vec[ctx.p]
 					    .y2;
 			    bound(kind[i - 1], (long)krec->vector[j].x1,
-				  (long)krec->vector[j].y1, &ctx);
+				  (long)krec->vector[j].y1);
 			    bound(kind[i - 1], (long)krec->vector[j].x2,
-				  (long)krec->vector[j].y2, &ctx);
+				  (long)krec->vector[j].y2);
 			    ctx.p++;
 			}
 		    }
@@ -14517,7 +14505,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 						 .pin[ctx.p]
 						 .c;
 			bound(kind[i - 1], (long)(krec->pin[j].x * log_scale0),
-			      (long)(krec->pin[j].y * log_scale0), &ctx);
+			      (long)(krec->pin[j].y * log_scale0));
 			krec->pinnames[j] = NULL;
 			ctx.p++;
 		    }
@@ -14534,7 +14522,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				(char *)&GETFBUF(libf1[ctx.f - 1]->f, filerec)
 					.b[4 * ctx.p]);
 			bound(kind[i - 1], (long)krec->pnum[j].x,
-			      (long)krec->pnum[j].y, &ctx);
+			      (long)krec->pnum[j].y);
 			ctx.p++;
 		    }
 		}
@@ -15800,7 +15788,7 @@ drawlabelline(long i, struct editattrs_ctx *ctx)
  */
 
 static void
-eraselabelline(long i, struct editattrs_ctx *ctx)
+eraselabelline(long i)
 {
     remcursor();
     nk_gotoxy(0, (int)i);
@@ -15935,7 +15923,7 @@ maskvalues(struct editattrs_ctx *ctx)
 	    ctx->kattr[i].vr != ctx->gattr[ctx->kattr[i].vra - 1].nv)
 	{
 	    if (!ctx->gattr[i].supr)
-		eraselabelline((long)ctx->kattr[i].y, ctx);
+		eraselabelline((long)ctx->kattr[i].y);
 	    ctx->gattr[i].supr = true;
 	}
 	else
@@ -15957,7 +15945,7 @@ maskvalues(struct editattrs_ctx *ctx)
  */
 
 static double
-cleanup(double r, double r1, struct editattrs_ctx *ctx)
+cleanup(double r, double r1)
 {
     char s[81];
 
@@ -16248,7 +16236,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 				{
 				    r1 = scrnincr(ctx.p, &ctx);
 				    saver = gattr->r;
-				    gattr->r = cleanup(gattr->r + r1, r1, &ctx);
+				    gattr->r = cleanup(gattr->r + r1, r1);
 				    if (tryconfig(&ctx))
 				    {
 					drawvalue(ctx.p, false, &ctx);
@@ -16330,7 +16318,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 				{
 				    r1 = scrnincr(ctx.p, &ctx);
 				    saver = gattr->r;
-				    gattr->r = cleanup(gattr->r - r1, r1, &ctx);
+				    gattr->r = cleanup(gattr->r - r1, r1);
 				    if (tryconfig(&ctx))
 				    {
 					drawvalue(ctx.p, false, &ctx);
@@ -18044,12 +18032,6 @@ addbox(void)
 
 static void initcolors(void);
 
-/* Context shared by doshellescape() and its nested helper functions */
-struct doshellescape_ctx
-{
-    long oldc;
-};
-
 /*
  *---------------------------------------------------------------------
  * recov --
@@ -18057,11 +18039,11 @@ struct doshellescape_ctx
  */
 
 static void
-recov(struct doshellescape_ctx *ctx)
+recov(long oldc)
 {
     nk_settransarray(nk_ktsupplied, &curkeytrans);
     initscreen2();
-    if (m_maxcolor != ctx->oldc)
+    if (m_maxcolor != oldc)
 	initcolormap();
     m_init_pen(tabletaddr);
     initcolors();
@@ -18078,24 +18060,24 @@ recov(struct doshellescape_ctx *ctx)
 static void
 doshellescape(char *arg)
 {
-    struct doshellescape_ctx ctx;
+    long oldc;
     nk_keytransinfo *ktemp;
     long i, j;
     char text[256];
 
     m_graphics_off();
     m_alpha_on();
-    ctx.oldc = m_maxcolor;
+    oldc = m_maxcolor;
     TRY(try22);
 	closedumpfiles();
 	nk_settransarray(nk_ktstandard, &ktemp);
 	m_alpha_off();
 	m_graphics_on();
-	recov(&ctx);
+	recov(oldc);
     RECOVER(try22);
 	i = P_escapecode;
 	j = P_ioresult;
-	recov(&ctx);
+	recov(oldc);
 	if (i != -20)
 	{
 	    beginerror();
@@ -18484,7 +18466,7 @@ struct historycommand_ctx
  */
 
 static double
-valueattime(log_hnrec *hn, double time, struct historycommand_ctx *ctx)
+valueattime(log_hnrec *hn, double time)
 {
     log_htrec *ht, *ht0;
     double v1, v2, alpha;
@@ -18514,7 +18496,7 @@ valueattime(log_hnrec *hn, double time, struct historycommand_ctx *ctx)
  */
 
 static log_hnrec *
-findtrace(short x, short y, struct historycommand_ctx *ctx)
+findtrace(short x, short y)
 {
     log_htrec *ht, *ht0;
     double v1, v2, value, alpha, time;
@@ -18716,7 +18698,7 @@ refrfast(struct historycommand_ctx *ctx)
  */
 
 static void
-drawsigname(log_hnrec *hn, short opt, struct historycommand_ctx *ctx)
+drawsigname(log_hnrec *hn, short opt)
 {
     remcursor();
     clipoff();
@@ -18786,11 +18768,11 @@ drawhistory(struct historycommand_ctx *outer)
     while (hn != NULL)
     {
 	if (histgridhn != hn)
-	    drawsigname(hn, 0, outer);
+	    drawsigname(hn, 0);
 	hn = hn->next;
     }
     if (histgridhn != NULL)
-	drawsigname(histgridhn, 0, outer);
+	drawsigname(histgridhn, 0);
     if (gg.htbase == NULL)
 	return;
     ctx.ar = (short *)Malloc(hncount * sizeof(short));
@@ -18834,17 +18816,17 @@ drawhistory(struct historycommand_ctx *outer)
  */
 
 static void
-setgridwhich(log_hnrec *hn, struct historycommand_ctx *ctx)
+setgridwhich(log_hnrec *hn)
 {
     if (histgridhn != NULL)
-	drawsigname(histgridhn, 1, ctx);
+	drawsigname(histgridhn, 1);
     histgridhn = hn;
     if (hn != NULL)
 	histgridwhich = 2;
     else if (histgridwhich == 2)
 	histgridwhich = 0;
     if (histgridhn != NULL)
-	drawsigname(histgridhn, 0, ctx);
+	drawsigname(histgridhn, 0);
 }
 
 /*
@@ -18854,13 +18836,13 @@ setgridwhich(log_hnrec *hn, struct historycommand_ctx *ctx)
  */
 
 static void
-nextgridwhich(struct historycommand_ctx *ctx)
+nextgridwhich(void)
 {
     log_hnrec *nexthn;
 
     nexthn = histgridhn;
     if (nexthn != NULL)
-	drawsigname(nexthn, 1, ctx);
+	drawsigname(nexthn, 1);
     switch (histgridwhich)
     {
 	case 0:
@@ -18883,7 +18865,7 @@ nextgridwhich(struct historycommand_ctx *ctx)
     }
     histgridhn = nexthn;
     if (histgridhn != NULL)
-	drawsigname(histgridhn, 0, ctx);
+	drawsigname(histgridhn, 0);
 }
 
 /*
@@ -18893,7 +18875,7 @@ nextgridwhich(struct historycommand_ctx *ctx)
  */
 
 static void
-nextgridmode(struct historycommand_ctx *ctx)
+nextgridmode(void)
 {
     if (histgridmode == 0)
 	histgridmode = 3;
@@ -19280,7 +19262,7 @@ measurecmd(struct historycommand_ctx *ctx)
 					histdivision *
 					histgattr[histsecdiv - 1].r +
 				histgattr[histfirsttime - 1].r;
-		ctx->gridval2 = valueattime(histgridhn, ctx->gridtime, ctx);
+		ctx->gridval2 = valueattime(histgridhn, ctx->gridtime);
 		historyvaluey(histgridhn, ctx->gridval2, &ctx->gridval,
 			      &ctx->valuey);
 		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
@@ -19547,9 +19529,9 @@ historycommand(void)
 			    else if (gg.t.x < gridpos - 3)
 				gg.pwrflag = !gg.pwrflag;
 			    else if (gg.t.x < gridwpos - 3)
-				nextgridmode(&ctx);
+				nextgridmode();
 			    else if (gg.t.x < fastpos - 3)
-				nextgridwhich(&ctx);
+				nextgridwhich();
 			    else if (gg.t.x < dumppos - 3)
 				fastmode(&ctx);
 			    else if (gg.t.x < nextpos - 3)
@@ -19637,7 +19619,7 @@ historycommand(void)
 			    }
 			    else
 			    {
-				drawsigname(hn, 2, &ctx);
+				drawsigname(hn, 2);
 				do
 				{
 				    hn->y = gg.t.y;
@@ -19647,14 +19629,14 @@ historycommand(void)
 				    if (gg.t.y >= histdown)
 					gg.t.y = histdown;
 				    if (flag)
-					drawsigname(hn, 3, &ctx);
+					drawsigname(hn, 3);
 				    do
 				    {
 					passetc(&ctx);
 				    } while (gg.t.depressed &&
 					     gg.t.y == gg.t0.y);
 				    if (flag)
-					drawsigname(hn, 3, &ctx);
+					drawsigname(hn, 3);
 				} while (gg.t.depressed);
 				if (!flag)
 				{
@@ -19694,16 +19676,16 @@ historycommand(void)
 		    case 0:
 			if (justtap())
 			{
-			    hn = findtrace(ctx.gridx1, ctx.gridy1, &ctx);
+			    hn = findtrace(ctx.gridx1, ctx.gridy1);
 			    if (hn != NULL)
-				setgridwhich(hn, &ctx);
+				setgridwhich(hn);
 			}
 			else
 			    measurecmd(&ctx);
 			break;
 
 		    case 1:
-			hn = findtrace((int)gg.t.x, (int)gg.t.y, &ctx);
+			hn = findtrace((int)gg.t.x, (int)gg.t.y);
 			if (hn != NULL)
 			    setaxis(gg.signaltab[hn->sig - 1].name, &ctx);
 			break;
@@ -19985,7 +19967,7 @@ countvw(log_vwrec *vw, struct savepage_ctx *ctx)
  */
 
 static boolean
-eqattr(log_kattrrec *ka, log_gattrrec *ga, struct savepage_ctx *ctx)
+eqattr(log_kattrrec *ka, log_gattrrec *ga)
 {
     boolean Result;
 
@@ -20028,7 +20010,7 @@ eqattr(log_kattrrec *ka, log_gattrrec *ga, struct savepage_ctx *ctx)
  */
 
 static na_strlist *
-attrname(short i, na_strlist *lbl, struct savepage_ctx *ctx)
+attrname(short i, na_strlist *lbl)
 {
     na_strlist *l1;
 
@@ -20058,14 +20040,13 @@ countattrs(log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
     j = 0;
     for (i = 1; i <= numattrs; i++)
     {
-	if (!eqattr(&kattr[i - 1], &gattr[i - 1], ctx) &&
-	    attrname(i, lbl, ctx) == NULL)
+	if (!eqattr(&kattr[i - 1], &gattr[i - 1]) && attrname(i, lbl) == NULL)
 	    j = i;
     }
     ctx->maxunat = j;
     for (i = j; i < numattrs; i++)
     {
-	if (!eqattr(&kattr[i], &gattr[i], ctx))
+	if (!eqattr(&kattr[i], &gattr[i]))
 	    j++;
     }
     return j;
@@ -20088,9 +20069,9 @@ writeattrs(FILE **f, log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
     countattrs(gattr, numattrs, kattr, lbl, ctx);
     for (i = 1; i <= numattrs; i++)
     {
-	if (i <= ctx->maxunat || !eqattr(&kattr[i - 1], &gattr[i - 1], ctx))
+	if (i <= ctx->maxunat || !eqattr(&kattr[i - 1], &gattr[i - 1]))
 	{
-	    l1 = attrname(i, lbl, ctx);
+	    l1 = attrname(i, lbl);
 	    if (l1 != NULL)
 		fprintf(*f, "[%s] ", l1->s);
 	    if (gattr[i - 1].blnk)
@@ -21042,7 +21023,7 @@ struct initialize_ctx;
  */
 
 static boolean
-tryfindfile(char *name, char *path, struct initialize_ctx *ctx)
+tryfindfile(char *name, char *path)
 {
     boolean Result;
     char fname[256];
@@ -21093,14 +21074,13 @@ tryfindfile(char *name, char *path, struct initialize_ctx *ctx)
  */
 
 static boolean
-locatefile(char *name, struct initialize_ctx *ctx)
+locatefile(char *name)
 {
     char path[256];
 
     sprintf(path, "%s/", GetChipmunkPath("LOGLIB", LOGLIB));
-    return (tryfindfile(name, "", ctx) ||
-	    tryfindfile(name, gg.homedirname, ctx) ||
-	    tryfindfile(name, path, ctx));
+    return (tryfindfile(name, "") || tryfindfile(name, gg.homedirname) ||
+	    tryfindfile(name, path));
 }
 
 
@@ -21143,7 +21123,7 @@ loadpage(char *filename_, char *reason_)
     if (*filename != '\0')
     {
 	newci_fixfname(filename, "lgf", "");
-	locatefile(filename, NULL);
+	locatefile(filename);
 	if (ctx.f != NULL)
 	    ctx.f = freopen(filename, "r", ctx.f);
 	else
@@ -24176,7 +24156,7 @@ struct initialize_ctx
  */
 
 static void
-beginfatal(struct initialize_ctx *ctx)
+beginfatal(void)
 {
     if (P_escapecode == -20)
 	_Escape(P_escapecode);
@@ -24192,7 +24172,7 @@ beginfatal(struct initialize_ctx *ctx)
  */
 
 static void
-endfatal(struct initialize_ctx *ctx)
+endfatal(void)
 {
     printf("%c  Program aborted.\n", chrgreen);
     _Escape(0);
@@ -24205,13 +24185,13 @@ endfatal(struct initialize_ctx *ctx)
  */
 
 static void
-addgatesfile(char *fn_, struct initialize_ctx *ctx)
+addgatesfile(char *fn_)
 {
     char fn[256];
 
     strcpy(fn, fn_);
     newci_fixfname(fn, "gate", "");
-    if (!locatefile(fn, ctx))
+    if (!locatefile(fn))
 	*fn = '\0';
     if (*fn != '\0' && strlist_find(gatefilenames, fn) == NULL)
 	strlist_append(&gatefilenames, fn);
@@ -24224,7 +24204,7 @@ addgatesfile(char *fn_, struct initialize_ctx *ctx)
  */
 
 static void
-sethomedirname(char *dir_, struct initialize_ctx *ctx)
+sethomedirname(char *dir_)
 {
     char dir[256], buf[256];
     char *ep;
@@ -24288,13 +24268,13 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
 	strcpy(fn, P_argv[0]);
 	removepath(fn);
 	strcat(fn, ".cnf");
-	if (!locatefile(fn, ctx))
+	if (!locatefile(fn))
 	{
 	    strcpy(fn, "chipmunk.cnf");
-	    if (!locatefile(fn, ctx))
+	    if (!locatefile(fn))
 	    {
 		strcpy(fn, "log.cnf"); /* name used before version 6.0 */
-		if (!locatefile(fn, ctx))
+		if (!locatefile(fn))
 		    *fn = '\0';
 	    }
 	}
@@ -24302,7 +24282,7 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
     else
     {
 	newci_fixfname(fn, "cnf", "");
-	if (!locatefile(fn, ctx))
+	if (!locatefile(fn))
 	    *fn = '\0';
     }
     if (*fn != '\0')
@@ -24389,7 +24369,7 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
 		}
 		if (!strcmp(ctx->cmdbuf, "HOME"))
 		{
-		    sethomedirname(txbuf, ctx);
+		    sethomedirname(txbuf);
 		    continue;
 		}
 		if (!strcmp(ctx->cmdbuf, "GATES"))
@@ -24405,20 +24385,20 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
 		    erasegates = false;
 		    while (*txarg != '\0')
 		    {
-			addgatesfile(txarg, ctx);
+			addgatesfile(txarg);
 			strwordx(txbuf, txarg);
 		    }
 		    continue;
 		}
 		if (!strcmp(ctx->cmdbuf, "HELP"))
 		{
-		    if (locatefile(txbuf, ctx))
+		    if (locatefile(txbuf))
 			strcpy(loghelpname, txbuf);
 		    continue;
 		}
 		if (!strcmp(ctx->cmdbuf, "NEWS"))
 		{
-		    if (locatefile(txbuf, ctx))
+		    if (locatefile(txbuf))
 			strcpy(lognewsname, txbuf);
 		    continue;
 		}
@@ -24555,10 +24535,10 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
 		_Escape(P_escapecode);
 	    if (P_escapecode != 0)
 	    {
-		beginfatal(ctx);
+		beginfatal();
 		printf("Error in line %ld of configuration file \"%s\"\n",
 		       cnflin, fn);
-		endfatal(ctx);
+		endfatal();
 	    }
 	ENDTRY(try33);
     }
@@ -24744,12 +24724,12 @@ initialize(void)
     if (swtab[5].used > 0)
     {
 	if (*swtab[5].s == '\0')
-	    sethomedirname("", &ctx);
+	    sethomedirname("");
 	else
-	    sethomedirname(swtab[5].s, &ctx);
+	    sethomedirname(swtab[5].s);
     }
     else
-	sethomedirname("~/log", &ctx);
+	sethomedirname("~/log");
     cursorhide = false;
     initmenus();
     gg.funcarg = (char *)Malloc(256);
@@ -24842,12 +24822,12 @@ initialize(void)
     RECOVER(try34);
 	if (P_escapecode == -20)
 	    _Escape(P_escapecode);
-	beginfatal(&ctx);
+	beginfatal();
 	printf("Can't find graphics tablet!\n");
-	endfatal(&ctx);
+	endfatal();
     ENDTRY(try34);
     if (gatefilenames == NULL)
-	addgatesfile("log", &ctx);
+	addgatesfile("log");
     idxsize = 0;
     for (k = 0; k < maxgatesfiles; k++)
     {
@@ -24939,17 +24919,17 @@ initialize(void)
 	    RECOVER2(try35, _Ltry35);
 		if (P_escapecode == -20)
 		    _Escape(P_escapecode);
-		beginfatal(&ctx);
+		beginfatal();
 		printf("Can't open gates file \"%s\"\n", gatesname[k]);
-		endfatal(&ctx);
+		endfatal();
 	    ENDTRY(try35);
 	}
     }
     if (idxsize == 0)
     {
-	beginfatal(&ctx);
+	beginfatal();
 	printf("No gates files!\n");
-	endfatal(&ctx);
+	endfatal();
     }
     index_ = (char(*)[9])Malloc(idxsize * 10L);
     indexfile = (uchar *)Malloc(idxsize);
@@ -24987,9 +24967,9 @@ initialize(void)
 		RECOVER(try38);
 		    if (P_escapecode == -20)
 			_Escape(P_escapecode);
-		    beginfatal(&ctx);
+		    beginfatal();
 		    printf("Can't read gates file \"%s\"\n", gatesname[i]);
-		    endfatal(&ctx);
+		    endfatal();
 		ENDTRY(try38);
 	    }
 	    if (strcmp(gname[i], s) < 0 && *gname[i] != '\0')

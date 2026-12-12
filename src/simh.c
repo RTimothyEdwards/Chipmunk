@@ -850,7 +850,7 @@ error(char *msg, struct compilepage_ctx *ctx)
  */
 
 static void
-newinstr(instrrec **ip, struct compilepage_ctx *ctx)
+newinstr(instrrec **ip)
 {
     *ip = (instrrec *)Malloc(sizeof(instrrec));
     (*ip)->opcode = op_zero;
@@ -1035,20 +1035,19 @@ parsepin(struct parseterm_ctx *ctx)
  */
 
 static long
-getpnum(struct parseterm_ctx *ctx)
+getpnum(struct compilepage_ctx *ctx)
 {
     long Result;
 
-    if (ctx->outer->proc[ctx->outer->pc - 1] < 128)
+    if (ctx->proc[ctx->pc - 1] < 128)
     {
-	Result = ctx->outer->proc[ctx->outer->pc - 1] - 64;
-	ctx->outer->pc++;
+	Result = ctx->proc[ctx->pc - 1] - 64;
+	ctx->pc++;
     }
     else
     {
-	Result = ctx->outer->proc[ctx->outer->pc - 1] +
-		 (ctx->outer->proc[ctx->outer->pc] - 32) * 128 - 64;
-	ctx->outer->pc += 2;
+	Result = ctx->proc[ctx->pc - 1] + (ctx->proc[ctx->pc] - 32) * 128 - 64;
+	ctx->pc += 2;
     }
     return Result;
 }
@@ -1060,9 +1059,9 @@ getpnum(struct parseterm_ctx *ctx)
  */
 
 static long
-findpin(long i, struct parseterm_ctx *ctx)
+findpin(long i, struct compilepage_ctx *ctx)
 {
-    return ((long)ctx->outer->gpins[i - 1]->temp);
+    return ((long)ctx->gpins[i - 1]->temp);
 }
 
 /*
@@ -1072,13 +1071,13 @@ findpin(long i, struct parseterm_ctx *ctx)
  */
 
 static long
-findvar(long i, struct parseterm_ctx *ctx)
+findvar(long i, struct compilepage_ctx *ctx)
 {
     long Result;
 
-    Result = ctx->outer->curpvar + i;
-    if (i >= ctx->outer->numvar)
-	ctx->outer->numvar = i + 1;
+    Result = ctx->curpvar + i;
+    if (i >= ctx->numvar)
+	ctx->numvar = i + 1;
     return Result;
 }
 
@@ -1091,21 +1090,22 @@ findvar(long i, struct parseterm_ctx *ctx)
 static void
 checkcomment(struct parseterm_ctx *ctx)
 {
+    struct compilepage_ctx *comp = ctx->outer;
     char s[256];
     long i, len;
     char text[256], text2[256];
 
-    len = ctx->outer->proc[ctx->outer->pc - 1] - 32;
+    len = comp->proc[comp->pc - 1] - 32;
     for (i = 0; i < len; i++)
-	s[i] = ctx->outer->proc[ctx->outer->pc + i];
+	s[i] = comp->proc[comp->pc + i];
     s[len] = '\0';
     ctx->done = false;
     if (strncmp(s, "FORCE_DRIVEN ", 13L) || strlen(s) <= 13 ||
 	!strsubset(strcpy(text, s + 13), "0123456789"))
 	return;
     ctx->ip->opcode = op_alwaysconn;
-    ctx->ip->ival = findpin(strtol(strcpy(text2, s + 13), NULL, 10), ctx);
-    ctx->outer->forcecount++;
+    ctx->ip->ival = findpin(strtol(strcpy(text2, s + 13), NULL, 10), comp);
+    comp->forcecount++;
     ctx->done = true;
 }
 
@@ -1128,7 +1128,7 @@ parseterm(struct compilepage_ctx *outer)
     char msg[54];
 
     ctx.outer = outer;
-    newinstr(&ctx.ip, outer);
+    newinstr(&ctx.ip);
     do
     {
 	ctx.done = true;
@@ -1224,14 +1224,14 @@ parseterm(struct compilepage_ctx *outer)
 		    case 0: /*ppin=x*/
 			outer->oldinstrcount++;
 			ctx.ip->opcode = op_pineq;
-			ctx.ip->ival = outer->baseppin + getpnum(&ctx);
+			ctx.ip->ival = outer->baseppin + getpnum(outer);
 			ctx.ip->arg1 = parseterm(outer);
 			break;
 
 		    case 1: /*ppin<x*/
 			outer->oldinstrcount++;
 			ctx.ip->opcode = op_pinoc;
-			ctx.ip->ival = outer->baseppin + getpnum(&ctx);
+			ctx.ip->ival = outer->baseppin + getpnum(outer);
 			ctx.ip->arg1 = parseterm(outer);
 			break;
 
@@ -1254,10 +1254,10 @@ parseterm(struct compilepage_ctx *outer)
 						(char)(i + 'A'), 1L) != 0)
 				    {
 					outer->oldinstrcount++;
-					newinstr(ipp, outer);
+					newinstr(ipp);
 					(*ipp)->opcode = op_vareq;
 					(*ipp)->ival = outer->basepvar + i;
-					newinstr(&(*ipp)->arg1, outer);
+					newinstr(&(*ipp)->arg1);
 					if ((((unsigned long)tempvars) &
 					     (1L << (15 - i))) != 0)
 					    (*ipp)->arg1->opcode = op_one;
@@ -1308,17 +1308,17 @@ parseterm(struct compilepage_ctx *outer)
 		    case 8: /*pvar=x*/
 			outer->oldinstrcount++;
 			ctx.ip->opcode = op_vareq;
-			ctx.ip->ival = outer->basepvar + getpnum(&ctx);
+			ctx.ip->ival = outer->basepvar + getpnum(outer);
 			ctx.ip->arg1 = parseterm(outer);
 			break;
 
 		    case 9: /*pvar=not pvar*/
 			outer->oldinstrcount++;
 			ctx.ip->opcode = op_vareq;
-			ctx.ip->ival = outer->basepvar + getpnum(&ctx);
-			newinstr(&ctx.ip->arg1, outer);
+			ctx.ip->ival = outer->basepvar + getpnum(outer);
+			newinstr(&ctx.ip->arg1);
 			ctx.ip->arg1->opcode = op_not;
-			newinstr(&ctx.ip->arg1->arg1, outer);
+			newinstr(&ctx.ip->arg1->arg1);
 			ctx.ip->arg1->arg1->opcode = op_var;
 			ctx.ip->arg1->arg1->ival = ctx.ip->ival;
 			break;
@@ -1326,16 +1326,16 @@ parseterm(struct compilepage_ctx *outer)
 		    case 10: /*pvar=zero*/
 			outer->oldinstrcount++;
 			ctx.ip->opcode = op_vareq;
-			ctx.ip->ival = outer->basepvar + getpnum(&ctx);
-			newinstr(&ctx.ip->arg1, outer);
+			ctx.ip->ival = outer->basepvar + getpnum(outer);
+			newinstr(&ctx.ip->arg1);
 			ctx.ip->arg1->opcode = op_zero;
 			break;
 
 		    case 11: /*pvar=one*/
 			outer->oldinstrcount++;
 			ctx.ip->opcode = op_vareq;
-			ctx.ip->ival = outer->basepvar + getpnum(&ctx);
-			newinstr(&ctx.ip->arg1, outer);
+			ctx.ip->ival = outer->basepvar + getpnum(outer);
+			newinstr(&ctx.ip->arg1);
 			ctx.ip->arg1->opcode = op_one;
 			break;
 
@@ -1355,7 +1355,7 @@ parseterm(struct compilepage_ctx *outer)
 			outer->oldinstrcount++;
 			ctx.ip->opcode = op_pineq;
 			ctx.ip->ival =
-				findpin(outer->proc[outer->pc - 1] + 1L, &ctx);
+				findpin(outer->proc[outer->pc - 1] + 1L, outer);
 			outer->pc++;
 			ctx.ip->arg1 = parseterm(outer);
 			break;
@@ -1364,7 +1364,7 @@ parseterm(struct compilepage_ctx *outer)
 			outer->oldinstrcount++;
 			ctx.ip->opcode = op_pinoc;
 			ctx.ip->ival =
-				findpin(outer->proc[outer->pc - 1] + 1L, &ctx);
+				findpin(outer->proc[outer->pc - 1] + 1L, outer);
 			outer->pc++;
 			ctx.ip->arg1 = parseterm(outer);
 			break;
@@ -1379,7 +1379,7 @@ parseterm(struct compilepage_ctx *outer)
 	    case 3: /*pin=x*/
 		outer->oldinstrcount++;
 		ctx.ip->opcode = op_pineq;
-		ctx.ip->ival = findpin(ctx.ins - 31, &ctx);
+		ctx.ip->ival = findpin(ctx.ins - 31, outer);
 		ctx.ip->arg1 = parseterm(outer);
 		break;
 
@@ -1387,24 +1387,24 @@ parseterm(struct compilepage_ctx *outer)
 	    case 5: /*pin<x*/
 		outer->oldinstrcount++;
 		ctx.ip->opcode = op_pinoc;
-		ctx.ip->ival = findpin(ctx.ins - 63, &ctx);
+		ctx.ip->ival = findpin(ctx.ins - 63, outer);
 		ctx.ip->arg1 = parseterm(outer);
 		break;
 
 	    case 6: /*var=x*/
 		outer->oldinstrcount++;
 		ctx.ip->opcode = op_vareq;
-		ctx.ip->ival = findvar(ctx.ins & 15, &ctx);
+		ctx.ip->ival = findvar(ctx.ins & 15, outer);
 		ctx.ip->arg1 = parseterm(outer);
 		break;
 
 	    case 7: /*var=not var*/
 		outer->oldinstrcount++;
 		ctx.ip->opcode = op_vareq;
-		ctx.ip->ival = findvar(ctx.ins & 15, &ctx);
-		newinstr(&ctx.ip->arg1, outer);
+		ctx.ip->ival = findvar(ctx.ins & 15, outer);
+		newinstr(&ctx.ip->arg1);
 		ctx.ip->arg1->opcode = op_not;
-		newinstr(&ctx.ip->arg1->arg1, outer);
+		newinstr(&ctx.ip->arg1->arg1);
 		ctx.ip->arg1->arg1->opcode = op_var;
 		ctx.ip->arg1->arg1->ival = ctx.ip->ival;
 		break;
@@ -1412,16 +1412,16 @@ parseterm(struct compilepage_ctx *outer)
 	    case 8: /*var=zero*/
 		outer->oldinstrcount++;
 		ctx.ip->opcode = op_vareq;
-		ctx.ip->ival = findvar(ctx.ins & 15, &ctx);
-		newinstr(&ctx.ip->arg1, outer);
+		ctx.ip->ival = findvar(ctx.ins & 15, outer);
+		newinstr(&ctx.ip->arg1);
 		ctx.ip->arg1->opcode = op_zero;
 		break;
 
 	    case 9: /*var=one*/
 		outer->oldinstrcount++;
 		ctx.ip->opcode = op_vareq;
-		ctx.ip->ival = findvar(ctx.ins & 15, &ctx);
-		newinstr(&ctx.ip->arg1, outer);
+		ctx.ip->ival = findvar(ctx.ins & 15, outer);
+		newinstr(&ctx.ip->arg1);
 		ctx.ip->arg1->opcode = op_one;
 		break;
 
@@ -1491,12 +1491,12 @@ parseterm(struct compilepage_ctx *outer)
 
 		    case 11: /*ppin*/
 			ctx.ip->opcode = op_pin;
-			ctx.ip->ival = outer->baseppin + getpnum(&ctx);
+			ctx.ip->ival = outer->baseppin + getpnum(outer);
 			break;
 
 		    case 12: /*pvar*/
 			ctx.ip->opcode = op_var;
-			ctx.ip->ival = outer->basepvar + getpnum(&ctx);
+			ctx.ip->ival = outer->basepvar + getpnum(outer);
 			break;
 
 		    case 13: /*FIX*/
@@ -1511,7 +1511,7 @@ parseterm(struct compilepage_ctx *outer)
 		    case 16: /*high pin*/
 			ctx.ip->opcode = op_pin;
 			ctx.ip->ival =
-				findpin(outer->proc[outer->pc - 1] + 1L, &ctx);
+				findpin(outer->proc[outer->pc - 1] + 1L, outer);
 			outer->pc++;
 			break;
 
@@ -1529,19 +1529,19 @@ parseterm(struct compilepage_ctx *outer)
 	    case 12:
 	    case 13: /*pin*/
 		ctx.ip->opcode = op_pin;
-		ctx.ip->ival = findpin(ctx.ins - 191, &ctx);
+		ctx.ip->ival = findpin(ctx.ins - 191, outer);
 		break;
 
 	    case 14: /*var*/
 		ctx.ip->opcode = op_var;
-		ctx.ip->ival = findvar(ctx.ins & 15, &ctx);
+		ctx.ip->ival = findvar(ctx.ins & 15, outer);
 		break;
 
 	    case 15: /*NOT var*/
 		ctx.ip->opcode = op_not;
-		newinstr(&ctx.ip->arg1, outer);
+		newinstr(&ctx.ip->arg1);
 		ctx.ip->arg1->opcode = op_var;
-		ctx.ip->arg1->ival = findvar(ctx.ins & 15, &ctx);
+		ctx.ip->arg1->ival = findvar(ctx.ins & 15, outer);
 		break;
 
 	    default:
@@ -1561,8 +1561,7 @@ parseterm(struct compilepage_ctx *outer)
 
 /* Find out which pins are inputs and which are outputs */
 static void
-getpindata(pdrec **pindata, long numpins, uchar *proc,
-	   struct compilepage_ctx *ctx)
+getpindata(pdrec **pindata, long numpins, uchar *proc)
 {
     long i, pc;
     pdrec *pd;
@@ -1653,17 +1652,11 @@ getpindata(pdrec **pindata, long numpins, uchar *proc,
  */
 
 static long
-setbytes(long bits, struct compilepage_ctx *ctx)
+setbytes(long bits)
 {
     /* a set is a count and SETBITS bits in each following long */
     return ((bits + 2 * SETBITS - 1) / SETBITS * sizeof(long));
 }
-
-/* Context shared by parsegates() and its nested helper functions */
-struct parsegates_ctx
-{
-    struct compilepage_ctx *outer;
-};
 
 /*
  *---------------------------------------------------------------------
@@ -1672,29 +1665,29 @@ struct parsegates_ctx
  */
 
 static void
-subupdate(log_grec *g1, struct parsegates_ctx *ctx)
+subupdate(log_grec *g1, struct compilepage_ctx *ctx)
 {
     log_nrec **ports;
     long i;
     log_action *lact;
 
     lact = logsima_action.lact;
-    ports = (log_nrec **)Malloc(ctx->outer->numports * sizeof(log_nrec *));
-    ctx->outer->n = lact->nbase;
-    while (ctx->outer->n != NULL)
+    ports = (log_nrec **)Malloc(ctx->numports * sizeof(log_nrec *));
+    ctx->n = lact->nbase;
+    while (ctx->n != NULL)
     { /*save global "node^.temp.i" for reentrant code*/
-	if ((long)ctx->outer->n->temp != LONG_MIN)
-	    ports[-(long)ctx->outer->n->temp - 1] = ctx->outer->n;
-	ctx->outer->n = ctx->outer->n->next;
+	if ((long)ctx->n->temp != LONG_MIN)
+	    ports[-(long)ctx->n->temp - 1] = ctx->n;
+	ctx->n = ctx->n->next;
     }
     updateinstance(g1);
-    ctx->outer->n = lact->nbase;
-    while (ctx->outer->n != NULL)
+    ctx->n = lact->nbase;
+    while (ctx->n != NULL)
     { /*restore "node^.temp.i" information*/
-	ctx->outer->n->temp = (na_long)LONG_MIN;
-	ctx->outer->n = ctx->outer->n->next;
+	ctx->n->temp = (na_long)LONG_MIN;
+	ctx->n = ctx->n->next;
     }
-    for (i = 1; i <= ctx->outer->numports; i++)
+    for (i = 1; i <= ctx->numports; i++)
 	ports[i - 1]->temp = (na_long)(-i);
 }
 
@@ -1708,7 +1701,6 @@ subupdate(log_grec *g1, struct parsegates_ctx *ctx)
 static void
 parsegates(struct compilepage_ctx *outer)
 {
-    struct parsegates_ctx ctx;
     long i, j, num, best, setsize, first, numg, previnstrcount;
     long *defs, *tdefs;
     log_grec *g1;
@@ -1724,7 +1716,6 @@ parsegates(struct compilepage_ctx *outer)
     pdrec *pd;
 
 
-    ctx.outer = outer;
     /* Collect a list of all gates in the definition */
     g1 = logsima_action.lact->gbase[outer->hdef->pgnum - 1];
     i = 0;
@@ -1748,7 +1739,7 @@ parsegates(struct compilepage_ctx *outer)
 	{
 	    if (isinstance(g1) != NULL)
 	    { /* a sub-instance gate */
-		subupdate(g1, &ctx);
+		subupdate(g1, outer);
 		instii = (instinfo *)g1->info;
 		if (instii->hdef->gtempl != g1)
 		{ /* not a template gate */
@@ -1773,7 +1764,7 @@ parsegates(struct compilepage_ctx *outer)
 			gate->pproc = instii->hdef->proc;
 			if (outer->optlevel >= 2)
 			    getpindata(&instii->hdef->pindata,
-				       (long)gate->numpins, gate->pproc, outer);
+				       (long)gate->numpins, gate->pproc);
 			gate->pd = instii->hdef->pindata;
 			outer->subcount++;
 		    }
@@ -1800,7 +1791,7 @@ parsegates(struct compilepage_ctx *outer)
 		ki = (log_16_kindinfo *)g1->kind->info;
 		if (outer->optlevel >= 2)
 		    getpindata((pdrec **)(&ki->info), (long)gate->numpins,
-			       gate->pproc, outer);
+			       gate->pproc);
 		gate->pd = (pdrec *)ki->info;
 	    }
 	}
@@ -1827,7 +1818,7 @@ parsegates(struct compilepage_ctx *outer)
     /* Sort gates into mostly "causal" order */
     if (outer->optlevel >= 2 && outer->okay)
     {
-	setsize = setbytes(outer->curppin + outer->numports, outer);
+	setsize = setbytes(outer->curppin + outer->numports);
 	defs = (long *)Malloc(setsize);
 	P_addsetr(P_expset(defs, 0L), 0, (int)(outer->numports - 1));
 	if (vddsig->np->simtype == logsima_tool_16 &&
@@ -1945,11 +1936,11 @@ parsegates(struct compilepage_ctx *outer)
     if (vddsig->np->simtype == logsima_tool_16 &&
 	(long)vddsig->np->temp != LONG_MIN)
     {
-	newinstr(&ip, outer);
+	newinstr(&ip);
 	ip->next = outer->ipbase;
 	ip->opcode = op_pineq;
 	ip->ival = (long)vddsig->np->temp;
-	newinstr(&ip->arg1, outer);
+	newinstr(&ip->arg1);
 	ip->arg1->opcode = op_one;
 	outer->ipbase = ip;
 	outer->oldinstrcount++;
@@ -1957,11 +1948,11 @@ parsegates(struct compilepage_ctx *outer)
     if (gndsig->np->simtype != logsima_tool_16 ||
 	(long)gndsig->np->temp == LONG_MIN)
 	return;
-    newinstr(&ip, outer);
+    newinstr(&ip);
     ip->next = outer->ipbase;
     ip->opcode = op_pineq;
     ip->ival = (long)gndsig->np->temp;
-    newinstr(&ip->arg1, outer);
+    newinstr(&ip->arg1);
     ip->arg1->opcode = op_zero;
     outer->ipbase = ip;
     outer->oldinstrcount++;
@@ -2533,11 +2524,11 @@ chgposs(long i, long newposs, struct simplify_ctx *ctx)
  */
 
 static void
-arith(instrrec **ip, instrops ident, struct simplify_ctx *ctx)
+arith(instrrec **ip, instrops ident, struct compilepage_ctx *ctx)
 {
     /* Move more complicated argument to arg2 */
     if ((*ip)->arg1->arg1 != NULL && (*ip)->arg2->arg1 == NULL)
-	swapinstrs(&(*ip)->arg1, &(*ip)->arg2, ctx->outer);
+	swapinstrs(&(*ip)->arg1, &(*ip)->arg2, ctx);
 }
 
 /*
@@ -2549,16 +2540,17 @@ arith(instrrec **ip, instrops ident, struct simplify_ctx *ctx)
 static void
 simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 {
+    struct compilepage_ctx *comp = ctx->outer;
     boolean oldch;
     long i;
     noderec *node;
 
-    oldch = ctx->outer->changed;
+    oldch = comp->changed;
     if (*ip != NULL)
     {
 	do
 	{
-	    ctx->outer->changed = false;
+	    comp->changed = false;
 	    switch ((*ip)->opcode)
 	    {
 		case op_and:
@@ -2566,137 +2558,123 @@ simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 		    simplexpr(&(*ip)->arg2, log_none, ctx);
 		    if ((*ip)->arg1->opcode == op_one)
 			replacetree(ip,
-				    makefix1(copytree((*ip)->arg2, ctx->outer),
-					     ctx->outer),
-				    ctx->outer);
+				    makefix1(copytree((*ip)->arg2, comp), comp),
+				    comp);
 		    else if ((*ip)->arg1->opcode == op_none)
-			replacetree(ip, copytree((*ip)->arg2, ctx->outer),
-				    ctx->outer);
+			replacetree(ip, copytree((*ip)->arg2, comp), comp);
 		    else if ((*ip)->arg2->opcode == op_one)
 			replacetree(ip,
-				    makefix1(copytree((*ip)->arg1, ctx->outer),
-					     ctx->outer),
-				    ctx->outer);
+				    makefix1(copytree((*ip)->arg1, comp), comp),
+				    comp);
 		    else if ((*ip)->arg2->opcode == op_none)
-			replacetree(ip, copytree((*ip)->arg1, ctx->outer),
-				    ctx->outer);
+			replacetree(ip, copytree((*ip)->arg1, comp), comp);
 		    else if ((*ip)->arg1->opcode == op_zero ||
 			     (*ip)->arg2->opcode == op_zero)
-			chgop(*ip, op_zero, ctx->outer);
-		    else if (invertable((*ip)->arg1, ctx->outer) +
-				     invertable((*ip)->arg2, ctx->outer) >
+			chgop(*ip, op_zero, comp);
+		    else if (invertable((*ip)->arg1, comp) +
+				     invertable((*ip)->arg2, comp) >
 			     0)
-			replacetree(ip,
-				    makeinstr2(op_nor,
-					       makenot(copytree((*ip)->arg1,
-								ctx->outer),
-						       ctx->outer),
-					       makenot(copytree((*ip)->arg2,
-								ctx->outer),
-						       ctx->outer),
-					       ctx->outer),
-				    ctx->outer);
+			replacetree(
+				ip,
+				makeinstr2(op_nor,
+					   makenot(copytree((*ip)->arg1, comp),
+						   comp),
+					   makenot(copytree((*ip)->arg2, comp),
+						   comp),
+					   comp),
+				comp);
 		    else if ((*ip)->arg1->opcode == op_fix1)
 			replacetree(
 				ip,
 				makefix1(makeinstr2(op_and,
 						    copytree((*ip)->arg1->arg1,
-							     ctx->outer),
-						    copytree((*ip)->arg2,
-							     ctx->outer),
-						    ctx->outer),
-					 ctx->outer),
-				ctx->outer);
+							     comp),
+						    copytree((*ip)->arg2, comp),
+						    comp),
+					 comp),
+				comp);
 		    else if ((*ip)->arg2->opcode == op_fix1)
 			replacetree(
 				ip,
 				makefix1(makeinstr2(op_and,
-						    copytree((*ip)->arg1,
-							     ctx->outer),
+						    copytree((*ip)->arg1, comp),
 						    copytree((*ip)->arg2->arg1,
-							     ctx->outer),
-						    ctx->outer),
-					 ctx->outer),
-				ctx->outer);
-		    else if (cmptrees((*ip)->arg1, (*ip)->arg2, ctx->outer))
-			replacetree(ip, copytree((*ip)->arg1, ctx->outer),
-				    ctx->outer);
+							     comp),
+						    comp),
+					 comp),
+				comp);
+		    else if (cmptrees((*ip)->arg1, (*ip)->arg2, comp))
+			replacetree(ip, copytree((*ip)->arg1, comp), comp);
 		    else
-			arith(ip, op_one, ctx);
+			arith(ip, op_one, comp);
 		    break;
 
 		case op_nand:
 		    simplexpr(&(*ip)->arg1, log_none, ctx);
 		    simplexpr(&(*ip)->arg2, log_none, ctx);
 		    if ((*ip)->arg1->opcode == op_one)
-			replacetree(ip,
-				    makenot(makefix1(copytree((*ip)->arg2,
-							      ctx->outer),
-						     ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+			replacetree(
+				ip,
+				makenot(makefix1(copytree((*ip)->arg2, comp),
+						 comp),
+					comp),
+				comp);
 		    else if ((*ip)->arg1->opcode == op_none)
 			replacetree(ip,
-				    makenot(copytree((*ip)->arg2, ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+				    makenot(copytree((*ip)->arg2, comp), comp),
+				    comp);
 		    else if ((*ip)->arg2->opcode == op_one)
-			replacetree(ip,
-				    makenot(makefix1(copytree((*ip)->arg1,
-							      ctx->outer),
-						     ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+			replacetree(
+				ip,
+				makenot(makefix1(copytree((*ip)->arg1, comp),
+						 comp),
+					comp),
+				comp);
 		    else if ((*ip)->arg2->opcode == op_none)
 			replacetree(ip,
-				    makenot(copytree((*ip)->arg1, ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+				    makenot(copytree((*ip)->arg1, comp), comp),
+				    comp);
 		    else if ((*ip)->arg1->opcode == op_zero ||
 			     (*ip)->arg2->opcode == op_zero)
-			chgop(*ip, op_one, ctx->outer);
-		    else if (invertable((*ip)->arg1, ctx->outer) +
-				     invertable((*ip)->arg2, ctx->outer) >
+			chgop(*ip, op_one, comp);
+		    else if (invertable((*ip)->arg1, comp) +
+				     invertable((*ip)->arg2, comp) >
 			     0)
-			replacetree(ip,
-				    makeinstr2(op_or,
-					       makenot(copytree((*ip)->arg1,
-								ctx->outer),
-						       ctx->outer),
-					       makenot(copytree((*ip)->arg2,
-								ctx->outer),
-						       ctx->outer),
-					       ctx->outer),
-				    ctx->outer);
+			replacetree(
+				ip,
+				makeinstr2(op_or,
+					   makenot(copytree((*ip)->arg1, comp),
+						   comp),
+					   makenot(copytree((*ip)->arg2, comp),
+						   comp),
+					   comp),
+				comp);
 		    else if ((*ip)->arg1->opcode == op_fix1)
 			replacetree(
 				ip,
 				makefix0(makeinstr2(op_nand,
 						    copytree((*ip)->arg1->arg1,
-							     ctx->outer),
-						    copytree((*ip)->arg2,
-							     ctx->outer),
-						    ctx->outer),
-					 ctx->outer),
-				ctx->outer);
+							     comp),
+						    copytree((*ip)->arg2, comp),
+						    comp),
+					 comp),
+				comp);
 		    else if ((*ip)->arg2->opcode == op_fix1)
 			replacetree(
 				ip,
 				makefix0(makeinstr2(op_nand,
-						    copytree((*ip)->arg1,
-							     ctx->outer),
+						    copytree((*ip)->arg1, comp),
 						    copytree((*ip)->arg2->arg1,
-							     ctx->outer),
-						    ctx->outer),
-					 ctx->outer),
-				ctx->outer);
-		    else if (cmptrees((*ip)->arg1, (*ip)->arg2, ctx->outer))
+							     comp),
+						    comp),
+					 comp),
+				comp);
+		    else if (cmptrees((*ip)->arg1, (*ip)->arg2, comp))
 			replacetree(ip,
-				    makenot(copytree((*ip)->arg1, ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+				    makenot(copytree((*ip)->arg1, comp), comp),
+				    comp);
 		    else
-			arith(ip, op_one, ctx);
+			arith(ip, op_one, comp);
 		    break;
 
 		case op_or:
@@ -2704,137 +2682,123 @@ simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 		    simplexpr(&(*ip)->arg2, log_none, ctx);
 		    if ((*ip)->arg1->opcode == op_zero)
 			replacetree(ip,
-				    makefix0(copytree((*ip)->arg2, ctx->outer),
-					     ctx->outer),
-				    ctx->outer);
+				    makefix0(copytree((*ip)->arg2, comp), comp),
+				    comp);
 		    else if ((*ip)->arg1->opcode == op_none)
-			replacetree(ip, copytree((*ip)->arg2, ctx->outer),
-				    ctx->outer);
+			replacetree(ip, copytree((*ip)->arg2, comp), comp);
 		    else if ((*ip)->arg2->opcode == op_zero)
 			replacetree(ip,
-				    makefix0(copytree((*ip)->arg1, ctx->outer),
-					     ctx->outer),
-				    ctx->outer);
+				    makefix0(copytree((*ip)->arg1, comp), comp),
+				    comp);
 		    else if ((*ip)->arg2->opcode == op_none)
-			replacetree(ip, copytree((*ip)->arg1, ctx->outer),
-				    ctx->outer);
+			replacetree(ip, copytree((*ip)->arg1, comp), comp);
 		    else if ((*ip)->arg1->opcode == op_one ||
 			     (*ip)->arg2->opcode == op_one)
-			chgop(*ip, op_one, ctx->outer);
-		    else if (invertable((*ip)->arg1, ctx->outer) +
-				     invertable((*ip)->arg2, ctx->outer) >
+			chgop(*ip, op_one, comp);
+		    else if (invertable((*ip)->arg1, comp) +
+				     invertable((*ip)->arg2, comp) >
 			     0)
-			replacetree(ip,
-				    makeinstr2(op_nand,
-					       makenot(copytree((*ip)->arg1,
-								ctx->outer),
-						       ctx->outer),
-					       makenot(copytree((*ip)->arg2,
-								ctx->outer),
-						       ctx->outer),
-					       ctx->outer),
-				    ctx->outer);
+			replacetree(
+				ip,
+				makeinstr2(op_nand,
+					   makenot(copytree((*ip)->arg1, comp),
+						   comp),
+					   makenot(copytree((*ip)->arg2, comp),
+						   comp),
+					   comp),
+				comp);
 		    else if ((*ip)->arg1->opcode == op_fix0)
 			replacetree(
 				ip,
 				makefix0(makeinstr2(op_or,
 						    copytree((*ip)->arg1->arg1,
-							     ctx->outer),
-						    copytree((*ip)->arg2,
-							     ctx->outer),
-						    ctx->outer),
-					 ctx->outer),
-				ctx->outer);
+							     comp),
+						    copytree((*ip)->arg2, comp),
+						    comp),
+					 comp),
+				comp);
 		    else if ((*ip)->arg2->opcode == op_fix0)
 			replacetree(
 				ip,
 				makefix0(makeinstr2(op_or,
-						    copytree((*ip)->arg1,
-							     ctx->outer),
+						    copytree((*ip)->arg1, comp),
 						    copytree((*ip)->arg2->arg1,
-							     ctx->outer),
-						    ctx->outer),
-					 ctx->outer),
-				ctx->outer);
-		    else if (cmptrees((*ip)->arg1, (*ip)->arg2, ctx->outer))
-			replacetree(ip, copytree((*ip)->arg1, ctx->outer),
-				    ctx->outer);
+							     comp),
+						    comp),
+					 comp),
+				comp);
+		    else if (cmptrees((*ip)->arg1, (*ip)->arg2, comp))
+			replacetree(ip, copytree((*ip)->arg1, comp), comp);
 		    else
-			arith(ip, op_zero, ctx);
+			arith(ip, op_zero, comp);
 		    break;
 
 		case op_nor:
 		    simplexpr(&(*ip)->arg1, log_none, ctx);
 		    simplexpr(&(*ip)->arg2, log_none, ctx);
 		    if ((*ip)->arg1->opcode == op_zero)
-			replacetree(ip,
-				    makenot(makefix0(copytree((*ip)->arg2,
-							      ctx->outer),
-						     ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+			replacetree(
+				ip,
+				makenot(makefix0(copytree((*ip)->arg2, comp),
+						 comp),
+					comp),
+				comp);
 		    else if ((*ip)->arg1->opcode == op_none)
 			replacetree(ip,
-				    makenot(copytree((*ip)->arg2, ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+				    makenot(copytree((*ip)->arg2, comp), comp),
+				    comp);
 		    else if ((*ip)->arg2->opcode == op_zero)
-			replacetree(ip,
-				    makenot(makefix0(copytree((*ip)->arg1,
-							      ctx->outer),
-						     ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+			replacetree(
+				ip,
+				makenot(makefix0(copytree((*ip)->arg1, comp),
+						 comp),
+					comp),
+				comp);
 		    else if ((*ip)->arg2->opcode == op_none)
 			replacetree(ip,
-				    makenot(copytree((*ip)->arg1, ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+				    makenot(copytree((*ip)->arg1, comp), comp),
+				    comp);
 		    else if ((*ip)->arg1->opcode == op_one ||
 			     (*ip)->arg2->opcode == op_one)
-			chgop(*ip, op_zero, ctx->outer);
-		    else if (invertable((*ip)->arg1, ctx->outer) +
-				     invertable((*ip)->arg2, ctx->outer) >
+			chgop(*ip, op_zero, comp);
+		    else if (invertable((*ip)->arg1, comp) +
+				     invertable((*ip)->arg2, comp) >
 			     0)
-			replacetree(ip,
-				    makeinstr2(op_and,
-					       makenot(copytree((*ip)->arg1,
-								ctx->outer),
-						       ctx->outer),
-					       makenot(copytree((*ip)->arg2,
-								ctx->outer),
-						       ctx->outer),
-					       ctx->outer),
-				    ctx->outer);
+			replacetree(
+				ip,
+				makeinstr2(op_and,
+					   makenot(copytree((*ip)->arg1, comp),
+						   comp),
+					   makenot(copytree((*ip)->arg2, comp),
+						   comp),
+					   comp),
+				comp);
 		    else if ((*ip)->arg1->opcode == op_fix0)
 			replacetree(
 				ip,
 				makefix1(makeinstr2(op_nor,
 						    copytree((*ip)->arg1->arg1,
-							     ctx->outer),
-						    copytree((*ip)->arg2,
-							     ctx->outer),
-						    ctx->outer),
-					 ctx->outer),
-				ctx->outer);
+							     comp),
+						    copytree((*ip)->arg2, comp),
+						    comp),
+					 comp),
+				comp);
 		    else if ((*ip)->arg2->opcode == op_fix0)
 			replacetree(
 				ip,
 				makefix1(makeinstr2(op_nor,
-						    copytree((*ip)->arg1,
-							     ctx->outer),
+						    copytree((*ip)->arg1, comp),
 						    copytree((*ip)->arg2->arg1,
-							     ctx->outer),
-						    ctx->outer),
-					 ctx->outer),
-				ctx->outer);
-		    else if (cmptrees((*ip)->arg1, (*ip)->arg2, ctx->outer))
+							     comp),
+						    comp),
+					 comp),
+				comp);
+		    else if (cmptrees((*ip)->arg1, (*ip)->arg2, comp))
 			replacetree(ip,
-				    makenot(copytree((*ip)->arg1, ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+				    makenot(copytree((*ip)->arg1, comp), comp),
+				    comp);
 		    else
-			arith(ip, op_zero, ctx);
+			arith(ip, op_zero, comp);
 		    break;
 
 		case op_xor:
@@ -2842,91 +2806,84 @@ simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 		    simplexpr(&(*ip)->arg2, log_none, ctx);
 		    if ((*ip)->arg1->opcode == op_zero)
 			replacetree(ip,
-				    makefix0(copytree((*ip)->arg2, ctx->outer),
-					     ctx->outer),
-				    ctx->outer);
+				    makefix0(copytree((*ip)->arg2, comp), comp),
+				    comp);
 		    else if ((*ip)->arg1->opcode == op_one)
-			replacetree(ip,
-				    makenot(makefix0(copytree((*ip)->arg2,
-							      ctx->outer),
-						     ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+			replacetree(
+				ip,
+				makenot(makefix0(copytree((*ip)->arg2, comp),
+						 comp),
+					comp),
+				comp);
 		    else if ((*ip)->arg1->opcode == op_none)
-			replacetree(ip, copytree((*ip)->arg2, ctx->outer),
-				    ctx->outer);
+			replacetree(ip, copytree((*ip)->arg2, comp), comp);
 		    else if ((*ip)->arg2->opcode == op_zero)
 			replacetree(ip,
-				    makefix0(copytree((*ip)->arg1, ctx->outer),
-					     ctx->outer),
-				    ctx->outer);
+				    makefix0(copytree((*ip)->arg1, comp), comp),
+				    comp);
 		    else if ((*ip)->arg2->opcode == op_one)
-			replacetree(ip,
-				    makenot(makefix0(copytree((*ip)->arg1,
-							      ctx->outer),
-						     ctx->outer),
-					    ctx->outer),
-				    ctx->outer);
+			replacetree(
+				ip,
+				makenot(makefix0(copytree((*ip)->arg1, comp),
+						 comp),
+					comp),
+				comp);
 		    else if ((*ip)->arg2->opcode == op_none)
-			replacetree(ip, copytree((*ip)->arg1, ctx->outer),
-				    ctx->outer);
-		    else if (invertable((*ip)->arg1, ctx->outer) +
-				     invertable((*ip)->arg2, ctx->outer) >
+			replacetree(ip, copytree((*ip)->arg1, comp), comp);
+		    else if (invertable((*ip)->arg1, comp) +
+				     invertable((*ip)->arg2, comp) >
 			     1)
 			replacetree(
 				ip,
 				makenot(makeinstr2(op_xor,
 						   makenot(copytree((*ip)->arg1,
-								    ctx->outer),
-							   ctx->outer),
+								    comp),
+							   comp),
 						   makenot(copytree((*ip)->arg2,
-								    ctx->outer),
-							   ctx->outer),
-						   ctx->outer),
-					ctx->outer),
-				ctx->outer);
+								    comp),
+							   comp),
+						   comp),
+					comp),
+				comp);
 		    else if ((*ip)->arg1->opcode == op_fix0)
 			replacetree(
 				ip,
 				makefix0(makeinstr2(op_xor,
 						    copytree((*ip)->arg1->arg1,
-							     ctx->outer),
-						    copytree((*ip)->arg2,
-							     ctx->outer),
-						    ctx->outer),
-					 ctx->outer),
-				ctx->outer);
+							     comp),
+						    copytree((*ip)->arg2, comp),
+						    comp),
+					 comp),
+				comp);
 		    else if ((*ip)->arg2->opcode == op_fix0)
 			replacetree(
 				ip,
 				makefix0(makeinstr2(op_xor,
-						    copytree((*ip)->arg1,
-							     ctx->outer),
+						    copytree((*ip)->arg1, comp),
 						    copytree((*ip)->arg2->arg1,
-							     ctx->outer),
-						    ctx->outer),
-					 ctx->outer),
-				ctx->outer);
-		    else if (cmptrees((*ip)->arg1, (*ip)->arg2, ctx->outer))
-			chgop(*ip, op_zero, ctx->outer);
+							     comp),
+						    comp),
+					 comp),
+				comp);
+		    else if (cmptrees((*ip)->arg1, (*ip)->arg2, comp))
+			chgop(*ip, op_zero, comp);
 		    else
-			arith(ip, op_zero, ctx);
+			arith(ip, op_zero, comp);
 		    break;
 
 		case op_same:
 		    if ((*ip)->arg1->ival == (*ip)->arg2->ival)
-			chgop(*ip, op_one, ctx->outer);
+			chgop(*ip, op_one, comp);
 		    else if ((*ip)->arg1->ival >= 0 || (*ip)->arg2->ival >= 0)
-			chgop(*ip, op_zero, ctx->outer);
+			chgop(*ip, op_zero, comp);
 		    break;
 
 		case op_rise:
 		case op_fall:
-		    node = &ctx->outer->things[(*ip)->arg1->ival +
-					       ctx->outer->thingnodes];
+		    node = &comp->things[(*ip)->arg1->ival + comp->thingnodes];
 		    if ((((1L << ((long)log_zero)) | (1L << ((long)log_one))) &
 			 (~node->poss)) != 0)
-			chgop(*ip, op_zero, ctx->outer);
+			chgop(*ip, op_zero, comp);
 		    break;
 
 		case op_not:
@@ -2934,85 +2891,84 @@ simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 		    switch ((*ip)->arg1->opcode)
 		    {
 			case op_and:
-			    replacetree(ip,
-					makeinstr2(op_nand,
-						   copytree((*ip)->arg1->arg1,
-							    ctx->outer),
-						   copytree((*ip)->arg1->arg2,
-							    ctx->outer),
-						   ctx->outer),
-					ctx->outer);
+			    replacetree(
+				    ip,
+				    makeinstr2(
+					    op_nand,
+					    copytree((*ip)->arg1->arg1, comp),
+					    copytree((*ip)->arg1->arg2, comp),
+					    comp),
+				    comp);
 			    break;
 
 			case op_nand:
-			    replacetree(ip,
-					makeinstr2(op_and,
-						   copytree((*ip)->arg1->arg1,
-							    ctx->outer),
-						   copytree((*ip)->arg1->arg2,
-							    ctx->outer),
-						   ctx->outer),
-					ctx->outer);
+			    replacetree(
+				    ip,
+				    makeinstr2(
+					    op_and,
+					    copytree((*ip)->arg1->arg1, comp),
+					    copytree((*ip)->arg1->arg2, comp),
+					    comp),
+				    comp);
 			    break;
 
 			case op_or:
-			    replacetree(ip,
-					makeinstr2(op_nor,
-						   copytree((*ip)->arg1->arg1,
-							    ctx->outer),
-						   copytree((*ip)->arg1->arg2,
-							    ctx->outer),
-						   ctx->outer),
-					ctx->outer);
+			    replacetree(
+				    ip,
+				    makeinstr2(
+					    op_nor,
+					    copytree((*ip)->arg1->arg1, comp),
+					    copytree((*ip)->arg1->arg2, comp),
+					    comp),
+				    comp);
 			    break;
 
 			case op_nor:
-			    replacetree(ip,
-					makeinstr2(op_or,
-						   copytree((*ip)->arg1->arg1,
-							    ctx->outer),
-						   copytree((*ip)->arg1->arg2,
-							    ctx->outer),
-						   ctx->outer),
-					ctx->outer);
+			    replacetree(
+				    ip,
+				    makeinstr2(
+					    op_or,
+					    copytree((*ip)->arg1->arg1, comp),
+					    copytree((*ip)->arg1->arg2, comp),
+					    comp),
+				    comp);
 			    break;
 
 			case op_not:
-			    replacetree(ip,
-					copytree((*ip)->arg1->arg1, ctx->outer),
-					ctx->outer);
+			    replacetree(ip, copytree((*ip)->arg1->arg1, comp),
+					comp);
 			    break;
 
 			case op_fix0:
 			    replacetree(
 				    ip,
 				    makefix1(makenot(copytree((*ip)->arg1->arg1,
-							      ctx->outer),
-						     ctx->outer),
-					     ctx->outer),
-				    ctx->outer);
+							      comp),
+						     comp),
+					     comp),
+				    comp);
 			    break;
 
 			case op_fix1:
 			    replacetree(
 				    ip,
 				    makefix0(makenot(copytree((*ip)->arg1->arg1,
-							      ctx->outer),
-						     ctx->outer),
-					     ctx->outer),
-				    ctx->outer);
+							      comp),
+						     comp),
+					     comp),
+				    comp);
 			    break;
 
 			case op_one:
-			    chgop(*ip, op_zero, ctx->outer);
+			    chgop(*ip, op_zero, comp);
 			    break;
 
 			case op_zero:
-			    chgop(*ip, op_one, ctx->outer);
+			    chgop(*ip, op_one, comp);
 			    break;
 
 			case op_none:
-			    chgop(*ip, op_none, ctx->outer);
+			    chgop(*ip, op_none, comp);
 			    break;
 		    }
 		    break;
@@ -3020,39 +2976,35 @@ simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 		case op_fix0:
 		    simplexpr(&(*ip)->arg1, log_zero, ctx);
 		    if ((*ip)->arg1->opcode == op_none)
-			chgop(*ip, op_zero, ctx->outer);
+			chgop(*ip, op_zero, comp);
 		    else if (((1L << ((long)(*ip)->arg1->opcode)) &
 			      ((1L << ((long)op_zero)) |
 			       (1L << ((long)op_one)))) != 0)
-			chgop(*ip, (*ip)->arg1->opcode, ctx->outer);
-		    else if (checkconn((*ip)->arg1, ctx->outer) ||
+			chgop(*ip, (*ip)->arg1->opcode, comp);
+		    else if (checkconn((*ip)->arg1, comp) ||
 			     nonelike == log_zero)
-			replacetree(ip, copytree((*ip)->arg1, ctx->outer),
-				    ctx->outer);
+			replacetree(ip, copytree((*ip)->arg1, comp), comp);
 		    break;
 
 		case op_fix1:
 		    simplexpr(&(*ip)->arg1, log_one, ctx);
 		    if ((*ip)->arg1->opcode == op_none)
-			chgop(*ip, op_one, ctx->outer);
+			chgop(*ip, op_one, comp);
 		    else if (((1L << ((long)(*ip)->arg1->opcode)) &
 			      ((1L << ((long)op_zero)) |
 			       (1L << ((long)op_one)))) != 0)
-			chgop(*ip, (*ip)->arg1->opcode, ctx->outer);
-		    else if (checkconn((*ip)->arg1, ctx->outer) ||
+			chgop(*ip, (*ip)->arg1->opcode, comp);
+		    else if (checkconn((*ip)->arg1, comp) ||
 			     nonelike == log_one)
-			replacetree(ip, copytree((*ip)->arg1, ctx->outer),
-				    ctx->outer);
+			replacetree(ip, copytree((*ip)->arg1, comp), comp);
 		    break;
 
 		case op_strong:
-		    node = &ctx->outer->things[(*ip)->arg1->ival +
-					       ctx->outer->thingnodes];
+		    node = &comp->things[(*ip)->arg1->ival + comp->thingnodes];
 		    if (node->wasstrong)
 		    {
-			replacetree(ip, copytree((*ip)->arg1, ctx->outer),
-				    ctx->outer);
-			chgop(*ip, op_pin, ctx->outer); /*from op_pinref*/
+			replacetree(ip, copytree((*ip)->arg1, comp), comp);
+			chgop(*ip, op_pin, comp); /*from op_pinref*/
 		    }
 		    break;
 
@@ -3068,64 +3020,60 @@ simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 				break;
 
 			    case log_one:
-				chgop(*ip, op_one, ctx->outer);
+				chgop(*ip, op_one, comp);
 				break;
 
 			    case log_zero:
-				chgop(*ip, op_zero, ctx->outer);
+				chgop(*ip, op_zero, comp);
 				break;
 			}
 		    }
-		    disposetree(&(*ip)->arg1, ctx->outer);
-		    disposetree(&(*ip)->arg2, ctx->outer);
-		    disposetree(&(*ip)->arg3, ctx->outer);
+		    disposetree(&(*ip)->arg1, comp);
+		    disposetree(&(*ip)->arg2, comp);
+		    disposetree(&(*ip)->arg3, comp);
 		    break;
 
 		case op_pin:
-		    i = (*ip)->ival + ctx->outer->thingnodes;
-		    node = &ctx->outer->things[i];
+		    i = (*ip)->ival + comp->thingnodes;
+		    node = &comp->things[i];
 		    if (node->poss == 1L << ((long)log_zero))
-			chgop(*ip, op_zero, ctx->outer);
+			chgop(*ip, op_zero, comp);
 		    else if (node->poss == 1L << ((long)log_one))
-			chgop(*ip, op_one, ctx->outer);
+			chgop(*ip, op_one, comp);
 		    else if (node->poss == 1L << ((long)log_none))
-			chgop(*ip, op_none, ctx->outer);
-		    else if (ctx->outer->hasstats && node->defn != NULL &&
-			     ctx->outer->optdelay && node->wasdef == 1 &&
-			     node->wasused <= expansioncost(node->defn->arg1,
-							    ctx->outer) &&
+			chgop(*ip, op_none, comp);
+		    else if (comp->hasstats && node->defn != NULL &&
+			     comp->optdelay && node->wasdef == 1 &&
+			     node->wasused <=
+				     expansioncost(node->defn->arg1, comp) &&
 			     node->defn->opcode == op_pineq &&
-			     (node->wasused == 1 && i >= ctx->outer->numports ||
-			      !cyclicdefn(node->defn->arg1, i, true,
-					  ctx->outer)))
-			replacetree(ip, copytree(node->defn->arg1, ctx->outer),
-				    ctx->outer);
+			     (node->wasused == 1 && i >= comp->numports ||
+			      !cyclicdefn(node->defn->arg1, i, true, comp)))
+			replacetree(ip, copytree(node->defn->arg1, comp), comp);
 		    break;
 
 		case op_var:
-		    node = &ctx->outer->things[(*ip)->ival +
-					       ctx->outer->thingvars];
+		    node = &comp->things[(*ip)->ival + comp->thingvars];
 		    if (node->poss == 1L << ((long)log_zero))
-			chgop(*ip, op_zero, ctx->outer);
+			chgop(*ip, op_zero, comp);
 		    else if (node->poss == 1L << ((long)log_one))
-			chgop(*ip, op_one, ctx->outer);
-		    else if (ctx->outer->hasstats && node->defn != NULL &&
-			     ctx->outer->optlevel >= 3 && node->wasdef == 1 &&
-			     node->wasused <= expansioncost(node->defn->arg1,
-							    ctx->outer) &&
+			chgop(*ip, op_one, comp);
+		    else if (comp->hasstats && node->defn != NULL &&
+			     comp->optlevel >= 3 && node->wasdef == 1 &&
+			     node->wasused <=
+				     expansioncost(node->defn->arg1, comp) &&
 			     node->defn->opcode == op_vareq)
-			replacetree(
-				ip,
-				makefix1(copytree(node->defn->arg1, ctx->outer),
-					 ctx->outer),
-				ctx->outer);
+			replacetree(ip,
+				    makefix1(copytree(node->defn->arg1, comp),
+					     comp),
+				    comp);
 		    break;
 	    }
-	    if (ctx->outer->changed)
+	    if (comp->changed)
 		oldch = true;
-	} while (ctx->outer->changed);
+	} while (comp->changed);
     }
-    ctx->outer->changed = oldch;
+    comp->changed = oldch;
 }
 
 /* Context shared by simplstmt() and its nested helper functions */
@@ -3142,7 +3090,7 @@ struct simplstmt_ctx
  */
 
 static long
-iftonumber(instrrec *ip, struct simplstmt_ctx *ctx)
+iftonumber(instrrec *ip)
 {
     long Result;
 
@@ -3190,7 +3138,7 @@ iftonumber(instrrec *ip, struct simplstmt_ctx *ctx)
  */
 
 static instrops
-numbertoif(long i, struct simplstmt_ctx *ctx)
+numbertoif(long i)
 {
     instrops Result;
 
@@ -3238,14 +3186,14 @@ numbertoif(long i, struct simplstmt_ctx *ctx)
  */
 
 static void
-untrail(trailrec *tp, struct simplstmt_ctx *ctx)
+untrail(trailrec *tp, struct compilepage_ctx *ctx)
 {
     boolean tflag;
     noderec *node;
 
     while (tp != NULL)
     {
-	node = &ctx->outer->outer->things[tp->num];
+	node = &ctx->things[tp->num];
 	na_exch((void *)(&node->poss), (void *)(&tp->oldposs), sizeof(long));
 	tflag = node->strong;
 	node->strong = tp->oldstrong;
@@ -3263,7 +3211,7 @@ untrail(trailrec *tp, struct simplstmt_ctx *ctx)
  */
 
 static void
-eattrail(trailrec **tb, struct simplstmt_ctx *ctx)
+eattrail(trailrec **tb)
 {
     trailrec *tp;
 
@@ -3280,7 +3228,7 @@ eattrail(trailrec **tb, struct simplstmt_ctx *ctx)
 
 /* Append list ip2 to end of list ip */
 static void
-appendlist(instrrec **ip, instrrec *ip2, struct simplstmt_ctx *ctx)
+appendlist(instrrec **ip, instrrec *ip2)
 {
     instrrec *ip3;
 
@@ -3305,7 +3253,7 @@ appendlist(instrrec **ip, instrrec *ip2, struct simplstmt_ctx *ctx)
 
 /* Insert list ip2 at front of list ip */
 static void
-insertlist(instrrec **ip, instrrec *ip2, struct simplstmt_ctx *ctx)
+insertlist(instrrec **ip, instrrec *ip2)
 {
     instrrec *ip3;
 
@@ -3325,12 +3273,12 @@ insertlist(instrrec **ip, instrrec *ip2, struct simplstmt_ctx *ctx)
  */
 
 static void
-cleanpineq(instrrec *ip, long ival, struct simplstmt_ctx *ctx)
+cleanpineq(instrrec *ip, long ival, struct compilepage_ctx *ctx)
 {
     while (ip != NULL)
     {
 	if (ip->opcode == op_pineq && ip->ival == ival)
-	    killstmt(ip, ctx->outer->outer);
+	    killstmt(ip, ctx);
 	ip = ip->next;
     }
 }
@@ -3416,13 +3364,14 @@ checkdefvusev(instrrec *ip, long *defv, long *usev, boolean *good,
 static void
 trymoveif(struct simplstmt_ctx *ctx)
 {
+    struct compilepage_ctx *comp = ctx->outer->outer;
     instrrec *ip2, *ip3, **ipp2;
     long *defv1, *usev1, *defv2, *usev2;
     boolean good1, good2, localchg;
     instrops otherif;
     long i;
 
-    otherif = numbertoif(~iftonumber(ctx->ip, ctx), ctx);
+    otherif = numbertoif(~iftonumber(ctx->ip));
     defv1 = NULL;
     ipp2 = ctx->ipbase;
     while (*ipp2 != ctx->ip)
@@ -3430,11 +3379,11 @@ trymoveif(struct simplstmt_ctx *ctx)
 	ip2 = *ipp2;
 	localchg = false;
 	if ((ip2->opcode == ctx->ip->opcode || ip2->opcode == otherif) &&
-	    cmptrees(ip2->arg1, ctx->ip->arg1, ctx->outer->outer))
+	    cmptrees(ip2->arg1, ctx->ip->arg1, comp))
 	{ /*possible candidate for combination*/
 	    if (defv1 == NULL)
 	    {
-		i = setbytes(ctx->outer->outer->savecurpvar, ctx->outer->outer);
+		i = setbytes(comp->savecurpvar);
 		defv1 = (long *)Malloc(i);
 		usev1 = (long *)Malloc(i);
 		defv2 = (long *)Malloc(i);
@@ -3460,19 +3409,19 @@ trymoveif(struct simplstmt_ctx *ctx)
 		*ipp2 = ip2->next;
 		if (ip2->opcode == otherif)
 		{
-		    insertlist(&ctx->ip->arg2, ip2->arg3, ctx);
-		    insertlist(&ctx->ip->arg3, ip2->arg2, ctx);
+		    insertlist(&ctx->ip->arg2, ip2->arg3);
+		    insertlist(&ctx->ip->arg3, ip2->arg2);
 		}
 		else
 		{
-		    insertlist(&ctx->ip->arg2, ip2->arg2, ctx);
-		    insertlist(&ctx->ip->arg3, ip2->arg3, ctx);
+		    insertlist(&ctx->ip->arg2, ip2->arg2);
+		    insertlist(&ctx->ip->arg3, ip2->arg3);
 		}
 		if (ip2->next == ctx->ip)
 		    ctx->ipp = ipp2;
-		disposetree(&ip2->arg1, ctx->outer->outer);
+		disposetree(&ip2->arg1, comp);
 		Free(ip2);
-		ctx->outer->outer->changed = true;
+		comp->changed = true;
 		localchg = true;
 	    }
 	    else if (good2)
@@ -3480,19 +3429,19 @@ trymoveif(struct simplstmt_ctx *ctx)
 		*ctx->ipp = ctx->ip->next;
 		if (ip2->opcode == otherif)
 		{
-		    appendlist(&ip2->arg2, ctx->ip->arg3, ctx);
-		    appendlist(&ip2->arg3, ctx->ip->arg2, ctx);
+		    appendlist(&ip2->arg2, ctx->ip->arg3);
+		    appendlist(&ip2->arg3, ctx->ip->arg2);
 		}
 		else
 		{
-		    appendlist(&ip2->arg2, ctx->ip->arg2, ctx);
-		    appendlist(&ip2->arg3, ctx->ip->arg3, ctx);
+		    appendlist(&ip2->arg2, ctx->ip->arg2);
+		    appendlist(&ip2->arg3, ctx->ip->arg3);
 		}
-		disposetree(&ctx->ip->arg1, ctx->outer->outer);
+		disposetree(&ctx->ip->arg1, comp);
 		Free(ctx->ip);
 		ctx->ipp = ipp2;
 		ctx->ip = ip2;
-		ctx->outer->outer->changed = true;
+		comp->changed = true;
 		localchg = true;
 	    }
 	}
@@ -3513,6 +3462,7 @@ trymoveif(struct simplstmt_ctx *ctx)
 static void
 tryfactorif(struct simplstmt_ctx *ctx)
 {
+    struct compilepage_ctx *comp = ctx->outer->outer;
     instrrec *ip2, *ip3, *ip4;
 
     ip2 = ctx->ip->arg2;
@@ -3525,13 +3475,13 @@ tryfactorif(struct simplstmt_ctx *ctx)
 	ip2 = ip2->next;
     while (ip3->next != NULL)
 	ip3 = ip3->next;
-    if (!(cmptrees(ip2, ip3, ctx->outer->outer) && ip2->opcode != op_iffalse))
+    if (!(cmptrees(ip2, ip3, comp) && ip2->opcode != op_iffalse))
 	return;
-    ip4 = copytree(ip3, ctx->outer->outer);
+    ip4 = copytree(ip3, comp);
     ip4->next = ctx->ip->next;
     ctx->ip->next = ip4;
-    killstmt(ip2, ctx->outer->outer);
-    killstmt(ip3, ctx->outer->outer);
+    killstmt(ip2, comp);
+    killstmt(ip3, comp);
 }
 
 /*
@@ -3543,6 +3493,7 @@ tryfactorif(struct simplstmt_ctx *ctx)
 static void
 simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 {
+    struct compilepage_ctx *comp = outer->outer;
     struct simplstmt_ctx ctx;
     boolean oldch;
     instrrec *ip1;
@@ -3552,11 +3503,11 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 
     ctx.outer = outer;
     ctx.ipbase = ipbase_;
-    oldch = outer->outer->changed;
+    oldch = comp->changed;
     ctx.ipp = ctx.ipbase;
     while (*ctx.ipp != NULL)
     {
-	outer->outer->changed = false;
+	comp->changed = false;
 	ctx.ip = *ctx.ipp;
 	switch (ctx.ip->opcode)
 	{
@@ -3566,7 +3517,7 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 	    case op_ifone:
 	    case op_ifconn:
 	    case op_ifzn:
-		ifnum = iftonumber(ctx.ip, &ctx);
+		ifnum = iftonumber(ctx.ip);
 		switch (ctx.ip->opcode)
 		{
 		    case op_if:
@@ -3589,12 +3540,12 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 		outer->tbase = NULL; /*simplify the "then" part*/
 		simplstmt(&ctx.ip->arg2, outer);
 		thentrail = outer->tbase;
-		untrail(thentrail, &ctx);
+		untrail(thentrail, comp);
 
 		outer->tbase = NULL; /*simplify the "else" part*/
 		simplstmt(&ctx.ip->arg3, outer);
 		elsetrail = outer->tbase;
-		untrail(elsetrail, &ctx);
+		untrail(elsetrail, comp);
 
 		outer->simplevel--;
 		outer->tbase = oldtrail;
@@ -3608,10 +3559,9 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 	      chgposs(num, things^[num].poss * thentrail^.oldposs)
 	   else */
 			chgposs(num,
-				outer->outer->things[num].poss |
-					thentrail->oldposs,
+				comp->things[num].poss | thentrail->oldposs,
 				outer);
-			eattrail(&thentrail, &ctx);
+			eattrail(&thentrail);
 			continue;
 		    }
 		    if (thentrail == NULL || thentrail->num > elsetrail->num)
@@ -3621,14 +3571,13 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 	      chgposs(num, things^[num].poss * elsetrail^.oldposs)
 	   else */
 			chgposs(num,
-				outer->outer->things[num].poss |
-					elsetrail->oldposs,
+				comp->things[num].poss | elsetrail->oldposs,
 				outer);
-			eattrail(&elsetrail, &ctx);
+			eattrail(&elsetrail);
 			continue;
 		    }
 		    num = thentrail->num;
-		    if (num < outer->outer->thingvars &&
+		    if (num < comp->thingvars &&
 			((1L << ((long)ctx.ip->opcode)) &
 			 ((1L << ((long)op_if)) | (1L << ((long)op_ifone)) |
 			  (1L << ((long)op_ifzn)) |
@@ -3638,51 +3587,49 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 			 (thentrail->oldposs == 1L << ((long)log_one) &&
 			  elsetrail->oldposs == 1L << ((long)log_zero))))
 		    { /*found an inverter or buffer*/
-			ip1 = copytree(ctx.ip->arg1, outer->outer);
+			ip1 = copytree(ctx.ip->arg1, comp);
 			switch (ctx.ip->opcode)
 			{
 			    case op_if:
-				ip1 = makefix1(ip1, outer->outer);
+				ip1 = makefix1(ip1, comp);
 				break;
 
 			    case op_ifone:
-				ip1 = makefix0(ip1, outer->outer);
+				ip1 = makefix0(ip1, comp);
 				break;
 
 			    case op_ifzn:
-				ip1 = makenot(makefix0(ip1, outer->outer),
-					      outer->outer);
+				ip1 = makenot(makefix0(ip1, comp), comp);
 				break;
 
 			    case op_ifzero:
-				ip1 = makenot(makefix1(ip1, outer->outer),
-					      outer->outer);
+				ip1 = makenot(makefix1(ip1, comp), comp);
 				break;
 			}
 			if (thentrail->oldposs == 1L << ((long)log_zero))
-			    ip1 = makenot(ip1, outer->outer);
-			ip1 = makeinstr1(op_pineq, ip1, outer->outer);
-			ip1->ival = num - outer->outer->thingnodes;
-			cleanpineq(ctx.ip->arg2, (long)ip1->ival, &ctx);
-			cleanpineq(ctx.ip->arg3, (long)ip1->ival, &ctx);
-			insertlist(ctx.ipp, ip1, &ctx);
+			    ip1 = makenot(ip1, comp);
+			ip1 = makeinstr1(op_pineq, ip1, comp);
+			ip1->ival = num - comp->thingnodes;
+			cleanpineq(ctx.ip->arg2, (long)ip1->ival, comp);
+			cleanpineq(ctx.ip->arg3, (long)ip1->ival, comp);
+			insertlist(ctx.ipp, ip1);
 			ctx.ipp = &ip1->next;
 		    }
 		    chgposs(num, thentrail->oldposs | elsetrail->oldposs,
 			    outer);
 		    if (thentrail->oldstrong && elsetrail->oldstrong)
-			outer->outer->things[num].strong = true;
-		    eattrail(&thentrail, &ctx);
-		    eattrail(&elsetrail, &ctx);
+			comp->things[num].strong = true;
+		    eattrail(&thentrail);
+		    eattrail(&elsetrail);
 		}
 		if (ctx.ip->arg2 == NULL)
 		{                             /*THEN part is empty*/
 		    if (ctx.ip->arg3 == NULL) /*both parts are empty!*/
-			killstmt(ctx.ip, outer->outer);
+			killstmt(ctx.ip, comp);
 		    else
 		    {
-			chgop(ctx.ip, numbertoif(~ifnum, &ctx), outer->outer);
-			swapinstrs(&ctx.ip->arg2, &ctx.ip->arg3, outer->outer);
+			chgop(ctx.ip, numbertoif(~ifnum), comp);
+			swapinstrs(&ctx.ip->arg2, &ctx.ip->arg3, comp);
 		    }
 		}
 		else
@@ -3693,27 +3640,26 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 			case op_not:
 			case op_nand:
 			case op_nor:
-			    replacetree(&ctx.ip->arg1,
-					makenot(copytree(ctx.ip->arg1,
-							 outer->outer),
-						outer->outer),
-					outer->outer);
+			    replacetree(
+				    &ctx.ip->arg1,
+				    makenot(copytree(ctx.ip->arg1, comp), comp),
+				    comp);
 			    switch (ctx.ip->opcode)
 			    {
 				case op_if:
-				    chgop(ctx.ip, op_ifzn, outer->outer);
+				    chgop(ctx.ip, op_ifzn, comp);
 				    break;
 
 				case op_ifzero:
-				    chgop(ctx.ip, op_ifone, outer->outer);
+				    chgop(ctx.ip, op_ifone, comp);
 				    break;
 
 				case op_ifone:
-				    chgop(ctx.ip, op_ifzero, outer->outer);
+				    chgop(ctx.ip, op_ifzero, comp);
 				    break;
 
 				case op_ifzn:
-				    chgop(ctx.ip, op_if, outer->outer);
+				    chgop(ctx.ip, op_if, comp);
 				    break;
 
 				case op_ifnone:
@@ -3725,24 +3671,23 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 
 			case op_fix0:
 			    replacetree(&ctx.ip->arg1,
-					copytree(ip1->arg1, outer->outer),
-					outer->outer);
+					copytree(ip1->arg1, comp), comp);
 			    switch (ctx.ip->opcode)
 			    {
 				case op_if:
-				    chgop(ctx.ip, op_ifone, outer->outer);
+				    chgop(ctx.ip, op_ifone, comp);
 				    break;
 
 				case op_ifzero:
-				    chgop(ctx.ip, op_ifzn, outer->outer);
+				    chgop(ctx.ip, op_ifzn, comp);
 				    break;
 
 				case op_ifnone:
-				    chgop(ctx.ip, op_iffalse, outer->outer);
+				    chgop(ctx.ip, op_iffalse, comp);
 				    break;
 
 				case op_ifconn:
-				    chgop(ctx.ip, op_iftrue, outer->outer);
+				    chgop(ctx.ip, op_iftrue, comp);
 				    break;
 
 				case op_ifone:
@@ -3754,24 +3699,23 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 
 			case op_fix1:
 			    replacetree(&ctx.ip->arg1,
-					copytree(ip1->arg1, outer->outer),
-					outer->outer);
+					copytree(ip1->arg1, comp), comp);
 			    switch (ctx.ip->opcode)
 			    {
 				case op_ifone:
-				    chgop(ctx.ip, op_if, outer->outer);
+				    chgop(ctx.ip, op_if, comp);
 				    break;
 
 				case op_ifzn:
-				    chgop(ctx.ip, op_ifzero, outer->outer);
+				    chgop(ctx.ip, op_ifzero, comp);
 				    break;
 
 				case op_ifnone:
-				    chgop(ctx.ip, op_iffalse, outer->outer);
+				    chgop(ctx.ip, op_iffalse, comp);
 				    break;
 
 				case op_ifconn:
-				    chgop(ctx.ip, op_iftrue, outer->outer);
+				    chgop(ctx.ip, op_iftrue, comp);
 				    break;
 
 				case op_if:
@@ -3783,51 +3727,50 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 
 			case op_one:
 			    if ((ifnum & (1L << 2)) != 0)
-				chgop(ctx.ip, op_iftrue, outer->outer);
+				chgop(ctx.ip, op_iftrue, comp);
 			    else
-				chgop(ctx.ip, op_iffalse, outer->outer);
+				chgop(ctx.ip, op_iffalse, comp);
 			    break;
 
 			case op_zero:
 			    if ((ifnum & (1L << 1)) != 0)
-				chgop(ctx.ip, op_iftrue, outer->outer);
+				chgop(ctx.ip, op_iftrue, comp);
 			    else
-				chgop(ctx.ip, op_iffalse, outer->outer);
+				chgop(ctx.ip, op_iffalse, comp);
 			    break;
 
 			case op_none:
 			    if ((ifnum & (1L << 0)) != 0)
-				chgop(ctx.ip, op_iftrue, outer->outer);
+				chgop(ctx.ip, op_iftrue, comp);
 			    else
-				chgop(ctx.ip, op_iffalse, outer->outer);
+				chgop(ctx.ip, op_iffalse, comp);
 			    break;
 		    }
-		    if (!outer->outer->changed &&
-			checkconn(ctx.ip->arg1, outer->outer))
+		    if (!comp->changed && checkconn(ctx.ip->arg1, comp))
 		    {
 			switch (ctx.ip->opcode)
 			{
 			    case op_ifone:
-				chgop(ctx.ip, op_if, outer->outer);
+				chgop(ctx.ip, op_if, comp);
 				break;
 
 			    case op_ifzn:
-				chgop(ctx.ip, op_ifzero, outer->outer);
+				chgop(ctx.ip, op_ifzero, comp);
 				break;
 
 			    case op_ifconn:
-				chgop(ctx.ip, op_iftrue, outer->outer);
+				chgop(ctx.ip, op_iftrue, comp);
 				break;
 
 			    case op_ifnone:
-				chgop(ctx.ip, op_iffalse, outer->outer);
+				chgop(ctx.ip, op_iffalse, comp);
 				break;
 			}
 		    }
-		    if (!outer->outer->changed && outer->outer->optlevel >= 3)
+		    if (!comp->changed && comp->optlevel >= 3)
 		    {
 			trymoveif(&ctx);
-			if (!outer->outer->changed)
+			if (!comp->changed)
 			    tryfactorif(&ctx);
 		    }
 		}
@@ -3835,36 +3778,35 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 
 	    case op_iftrue:
 	    case op_iffalse:
-		disposetree(&ctx.ip->arg1, outer->outer);
+		disposetree(&ctx.ip->arg1, comp);
 		if (ctx.ip->opcode == op_iftrue)
 		{
-		    disposetree(&ctx.ip->arg3, outer->outer);
+		    disposetree(&ctx.ip->arg3, comp);
 		    ip1 = ctx.ip->arg2;
 		}
 		else
 		{
-		    disposetree(&ctx.ip->arg2, outer->outer);
+		    disposetree(&ctx.ip->arg2, comp);
 		    ip1 = ctx.ip->arg3;
 		}
 		*ctx.ipp = ctx.ip->next;
-		insertlist(ctx.ipp, ip1, &ctx);
+		insertlist(ctx.ipp, ip1);
 		Free(ctx.ip);
-		outer->outer->changed = true;
+		comp->changed = true;
 		break;
 
 	    case op_pineq:
-		num = ctx.ip->ival + outer->outer->thingnodes;
-		node = &outer->outer->things[num];
-		if (!outer->outer->hasstats || num < outer->outer->numports ||
+		num = ctx.ip->ival + comp->thingnodes;
+		node = &comp->things[num];
+		if (!comp->hasstats || num < comp->numports ||
 		    (node->wasused > 0 &&
 		     !(node->wasused == 1 &&
-		       treerefers(ctx.ip->arg1, num, outer->outer))))
+		       treerefers(ctx.ip->arg1, num, comp))))
 		{
 		    ip1 = node->defn;
 		    node->defn = NULL; /*don't recursively expand!*/
 		    simplexpr(&ctx.ip->arg1, log_none, outer);
-		    if (ip1 != NULL &&
-			!treerefers(ctx.ip->arg1, num, outer->outer))
+		    if (ip1 != NULL && !treerefers(ctx.ip->arg1, num, comp))
 			node->defn = ctx.ip;
 		    if (ctx.ip->arg1->opcode == op_one)
 			chgposs2(num, 1L << ((long)log_one), true, outer);
@@ -3873,57 +3815,56 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 		    else if (ctx.ip->arg1->opcode == op_none)
 		    {
 			node->defn = NULL;
-			killstmt(ctx.ip, outer->outer);
+			killstmt(ctx.ip, comp);
 		    }
-		    else if (checkconn(ctx.ip->arg1, outer->outer))
+		    else if (checkconn(ctx.ip->arg1, comp))
 			chgposs2(num,
 				 (1L << ((long)log_zero)) |
 					 (1L << ((long)log_one)),
 				 true, outer);
 		}
 		else
-		    killstmt(ctx.ip, outer->outer);
+		    killstmt(ctx.ip, comp);
 		break;
 
 	    case op_pinoc:
-		num = ctx.ip->ival + outer->outer->thingnodes;
-		node = &outer->outer->things[num];
-		if (!outer->outer->hasstats || node->wasused > 0 ||
-		    num < outer->outer->numports)
+		num = ctx.ip->ival + comp->thingnodes;
+		node = &comp->things[num];
+		if (!comp->hasstats || node->wasused > 0 ||
+		    num < comp->numports)
 		{
 		    ip1 = node->defn;
 		    node->defn = NULL; /*don't recursively expand!*/
 		    simplexpr(&ctx.ip->arg1, log_one, outer);
-		    if (ip1 != NULL &&
-			!treerefers(ctx.ip->arg1, num, outer->outer))
+		    if (ip1 != NULL && !treerefers(ctx.ip->arg1, num, comp))
 			node->defn = ctx.ip;
 		    if (ctx.ip->arg1->opcode == op_one ||
 			ctx.ip->arg1->opcode == op_none)
 		    {
 			node->defn = NULL;
-			killstmt(ctx.ip, outer->outer);
+			killstmt(ctx.ip, comp);
 		    }
 		    else if (ctx.ip->arg1->opcode == op_zero)
 			chgposs(num, 1L << ((long)log_zero), outer);
 		}
 		else
-		    killstmt(ctx.ip, outer->outer);
+		    killstmt(ctx.ip, comp);
 		break;
 
 	    case op_pullup:
-		num = ctx.ip->arg1->ival + outer->outer->thingnodes;
-		node = &outer->outer->things[num];
-		if ((!outer->outer->hasstats || node->wasused > 0 ||
-		     num < outer->outer->numports) &&
+		num = ctx.ip->arg1->ival + comp->thingnodes;
+		node = &comp->things[num];
+		if ((!comp->hasstats || node->wasused > 0 ||
+		     num < comp->numports) &&
 		    !node->wasstrong)
 		{
 		    /*true*/
 		    /**/
-		    if (outer->outer->hasstats && node->wasdef == 1)
+		    if (comp->hasstats && node->wasdef == 1)
 		    {
-			chgop(ctx.ip, op_pineq, outer->outer);
+			chgop(ctx.ip, op_pineq, comp);
 			ctx.ip->ival = ctx.ip->arg1->ival;
-			chgop(ctx.ip->arg1, op_one, outer->outer);
+			chgop(ctx.ip->arg1, op_one, comp);
 		    }
 		    else
 		    {
@@ -3933,31 +3874,31 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 			while (ip1 != NULL) /*eliminate redundant pullup's*/
 			{ /* (useful for compiling transistors) */
 			    if (ip1->opcode == op_pullup &&
-				cmptrees(ctx.ip, ip1, outer->outer))
+				cmptrees(ctx.ip, ip1, comp))
 				/*optimized for speed*/
-				killstmt(ip1, outer->outer);
+				killstmt(ip1, comp);
 			    ip1 = ip1->next;
 			}
 		    }
 		}
 		else
-		    killstmt(ctx.ip, outer->outer);
+		    killstmt(ctx.ip, comp);
 		break;
 
 	    case op_pulldn:
-		num = ctx.ip->arg1->ival + outer->outer->thingnodes;
-		node = &outer->outer->things[num];
-		if ((!outer->outer->hasstats || node->wasused > 0 ||
-		     num < outer->outer->numports) &&
+		num = ctx.ip->arg1->ival + comp->thingnodes;
+		node = &comp->things[num];
+		if ((!comp->hasstats || node->wasused > 0 ||
+		     num < comp->numports) &&
 		    !node->wasstrong)
 		{
 		    /*true*/
 		    /**/
-		    if (outer->outer->hasstats && node->wasdef == 1)
+		    if (comp->hasstats && node->wasdef == 1)
 		    {
-			chgop(ctx.ip, op_pineq, outer->outer);
+			chgop(ctx.ip, op_pineq, comp);
 			ctx.ip->ival = ctx.ip->arg1->ival;
-			chgop(ctx.ip->arg1, op_zero, outer->outer);
+			chgop(ctx.ip->arg1, op_zero, comp);
 		    }
 		    else
 		    {
@@ -3967,24 +3908,23 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 			while (ip1 != NULL) /*eliminate redundant pulldn's*/
 			{ /* (useful for compiling transistors) */
 			    if (ip1->opcode == op_pulldn &&
-				cmptrees(ctx.ip, ip1, outer->outer))
+				cmptrees(ctx.ip, ip1, comp))
 				/*optimized for speed*/
-				killstmt(ip1, outer->outer);
+				killstmt(ip1, comp);
 			    ip1 = ip1->next;
 			}
 		    }
 		}
 		else
-		    killstmt(ctx.ip, outer->outer);
+		    killstmt(ctx.ip, comp);
 		break;
 
 	    case op_vareq:
-		num = ctx.ip->ival + outer->outer->thingvars;
-		node = &outer->outer->things[num];
-		if (!outer->outer->hasstats ||
-		    (node->wasused > 0 &&
-		     !(node->wasused == 1 &&
-		       treerefers(ctx.ip->arg1, num, outer->outer))))
+		num = ctx.ip->ival + comp->thingvars;
+		node = &comp->things[num];
+		if (!comp->hasstats || (node->wasused > 0 &&
+					!(node->wasused == 1 &&
+					  treerefers(ctx.ip->arg1, num, comp))))
 		{
 		    simplexpr(&ctx.ip->arg1, log_one, outer);
 		    if (ctx.ip->arg1->opcode == op_one)
@@ -3998,23 +3938,23 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 				outer);
 		}
 		else
-		    killstmt(ctx.ip, outer->outer);
+		    killstmt(ctx.ip, comp);
 		break;
 
 	    case op_alwaysconn:
-		num = ctx.ip->ival + outer->outer->thingnodes;
-		outer->outer->things[num].alwaysconn = true;
+		num = ctx.ip->ival + comp->thingnodes;
+		comp->things[num].alwaysconn = true;
 		*ctx.ipp = ctx.ip->next;
 		Free(ctx.ip);
-		outer->outer->changed = true;
+		comp->changed = true;
 		break;
 	}
-	if (outer->outer->changed)
+	if (comp->changed)
 	    oldch = true;
 	else
 	    ctx.ipp = &ctx.ip->next;
     }
-    outer->outer->changed = oldch;
+    comp->changed = oldch;
 
     /*both parts*/
 }
@@ -4287,6 +4227,7 @@ storepnum(long i, boolean twobytes, struct codegen_ctx *ctx)
 static void
 genlist(instrrec *ip, struct codegen_ctx *ctx)
 {
+    struct compilepage_ctx *comp = ctx->outer;
     char msg[256];
 
     while (ip != NULL)
@@ -4299,7 +4240,7 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 	    case op_ifone:
 	    case op_ifconn:
 	    case op_ifzn:
-		ctx->outer->instrcount++;
+		comp->instrcount++;
 		switch (ip->opcode)
 		{
 		    case op_if:
@@ -4345,7 +4286,7 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		break;
 
 	    case op_pineq:
-		ctx->outer->instrcount++;
+		comp->instrcount++;
 		if (ip->ival >= 0)
 		{
 		    store(16L, ctx);
@@ -4362,7 +4303,7 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		break;
 
 	    case op_pinoc:
-		ctx->outer->instrcount++;
+		comp->instrcount++;
 		if (ip->ival >= 0)
 		{
 		    store(17L, ctx);
@@ -4379,7 +4320,7 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		break;
 
 	    case op_vareq:
-		ctx->outer->instrcount++;
+		comp->instrcount++;
 		if (ip->ival < 16)
 		{
 		    if (ip->arg1->opcode == op_not &&
@@ -4425,13 +4366,13 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		break;
 
 	    case op_pulldn:
-		ctx->outer->instrcount++;
+		comp->instrcount++;
 		store(28L, ctx);
 		genlist(ip->arg1, ctx);
 		break;
 
 	    case op_pullup:
-		ctx->outer->instrcount++;
+		comp->instrcount++;
 		store(29L, ctx);
 		genlist(ip->arg1, ctx);
 		break;
@@ -4544,7 +4485,7 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		sprintf(msg, "Internal error in code generator, opcode=%ld",
 			(long)ip->opcode);
 		/*nothing to store*/
-		error(msg, ctx->outer);
+		error(msg, comp);
 		break;
 	}
 	ip = ip->next;

@@ -3297,13 +3297,6 @@ m_bezier(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4)
 
 #define SCALE 256
 
-/* Context shared by polycurve() and its nested helper functions */
-struct polycurve_ctx
-{
-    int meef;
-};
-
-
 /*
  *---------------------------------------------------------------------
  * hitdet_drawpoly --

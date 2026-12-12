@@ -481,15 +481,6 @@ const tabletype table = { 1,        1,         2,         6,      24,
 			  3628800L, 39916800L, 479001600L };
 
 
-/* Context shared by ma_strsubreadcomplex() and its nested helper functions */
-struct ma_strsubreadcomplex_ctx
-{
-    char *buf;
-    double sign;
-    long i;
-};
-
-
 /* Shuffled/seeded random number generator */
 /* Various algorithms taken from chapter 7 of "Numerical Recipes" */
 

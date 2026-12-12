@@ -56,13 +56,6 @@ static m_chpicrec **crtfont;
 typedef uchar ramarray[ramsize + 1];
 
 
-/* Context shared by Log_mygates_sram8k() and its nested helper functions */
-struct Log_mygates_sram8k_ctx
-{
-    log_16_action *act;
-    uchar *ram;
-};
-
 /*
  *---------------------------------------------------------------------
  * peek --
@@ -70,16 +63,15 @@ struct Log_mygates_sram8k_ctx
  */
 
 static void
-peek(long n, struct Log_mygates_sram8k_ctx *ctx)
+peek(long n, log_16_action *act)
 {
-    log_16_action *act;
     log_action *lact;
     log_grec *actgate;
+    uchar *ram;
 
-    act = ctx->act;
     lact = act->lact;
     actgate = lact->actgate;
-    ctx->ram = (uchar *)actgate->info;
+    ram = (uchar *)actgate->info;
     if (n < 0)
 	n = 0;
     else if (n > ramsize)
@@ -88,14 +80,14 @@ peek(long n, struct Log_mygates_sram8k_ctx *ctx)
 	actgate->attr[attr_addrhex - 1].changed = true;
     if (n != actgate->attr[attr_addrdec - 1].i1)
 	actgate->attr[attr_addrdec - 1].changed = true;
-    if (ctx->ram[n] != actgate->attr[attr_valhex - 1].i1)
+    if (ram[n] != actgate->attr[attr_valhex - 1].i1)
 	actgate->attr[attr_valhex - 1].changed = true;
-    if (ctx->ram[n] != actgate->attr[attr_valdec - 1].i1)
+    if (ram[n] != actgate->attr[attr_valdec - 1].i1)
 	actgate->attr[attr_valdec - 1].changed = true;
     actgate->attr[attr_addrhex - 1].i1 = n;
     actgate->attr[attr_addrdec - 1].i1 = n;
-    actgate->attr[attr_valhex - 1].i1 = ctx->ram[n];
-    actgate->attr[attr_valdec - 1].i1 = ctx->ram[n];
+    actgate->attr[attr_valhex - 1].i1 = ram[n];
+    actgate->attr[attr_valdec - 1].i1 = ram[n];
 }
 
 /*
@@ -105,24 +97,23 @@ peek(long n, struct Log_mygates_sram8k_ctx *ctx)
  */
 
 static void
-poke(long n, struct Log_mygates_sram8k_ctx *ctx)
+poke(long n, log_16_action *act)
 {
-    log_16_action *act;
     log_action *lact;
     log_grec *actgate;
+    uchar *ram;
 
-    act = ctx->act;
     lact = act->lact;
     actgate = lact->actgate;
-    ctx->ram = (uchar *)actgate->info;
+    ram = (uchar *)actgate->info;
     if (n < 0)
 	n = 0;
     else if (n > 255)
 	n = 255;
-    ctx->ram[actgate->attr[attr_addrdec - 1].i1] = n;
+    ram[actgate->attr[attr_addrdec - 1].i1] = n;
     if (actgate->attr[attr_mode - 1].nv != 1)
     {
-	peek(actgate->attr[attr_addrdec - 1].i1 + 1, ctx);
+	peek(actgate->attr[attr_addrdec - 1].i1 + 1, act);
 	return;
     }
     actgate->attr[attr_valdec - 1].i1 = n;
@@ -138,35 +129,35 @@ poke(long n, struct Log_mygates_sram8k_ctx *ctx)
  */
 
 static void
-configchgate(struct Log_mygates_sram8k_ctx *ctx)
+configchgate(log_16_action *act)
 {
     long index_;
     boolean lineflag;
     char buf[256];
     FILE *textfile;
-    log_16_action *act;
     log_action *lact;
     log_grec *actgate;
+    uchar *ram;
     log_gattrrec *gattr;
     char text[256];
     char *TEMP;
 
     textfile = NULL;
-    act = ctx->act;
     lact = act->lact;
     actgate = lact->actgate;
+    ram = (uchar *)actgate->info;
     gattr = &actgate->attr[lact->actx - 1];
     switch (lact->actx)
     {
 	case attr_addrdec:
 	case attr_addrhex:
-	    peek(gattr->i1, ctx);
+	    peek(gattr->i1, act);
 	    break;
 
 	case attr_valdec:
 	case attr_valhex:
 	    if (actgate->attr[attr_mode - 1].nv != 0)
-		poke(gattr->i1, ctx);
+		poke(gattr->i1, act);
 	    else
 		lact->actflag = false;
 	    break;
@@ -192,7 +183,7 @@ configchgate(struct Log_mygates_sram8k_ctx *ctx)
 		    if (lineflag)
 			fprintf(textfile, "%.4lX:", index_ & 0xffffL);
 		    lineflag = false;
-		    fprintf(textfile, "%.2X", ctx->ram[index_] & 0xff);
+		    fprintf(textfile, "%.2X", ram[index_] & 0xff);
 		    if ((index_ & 15) == 15)
 		    {
 			putc('\n', textfile);
@@ -234,7 +225,7 @@ configchgate(struct Log_mygates_sram8k_ctx *ctx)
 		    index_ = P_mod(strtol(text, NULL, 16), ramsize + 1L);
 		    while (strlen(buf) > 6)
 		    {
-			ctx->ram[index_] =
+			ram[index_] =
 				strtol(strpart(text, buf, 6, 7), NULL, 16);
 			strcpy(buf, buf + 2);
 			index_ = (index_ + 1) % (ramsize + 1);
@@ -248,7 +239,7 @@ configchgate(struct Log_mygates_sram8k_ctx *ctx)
 		    _Escape(P_escapecode);
 	    ENDTRY(try2);
 	    *gattr->c = '\0';
-	    peek(actgate->attr[attr_addrdec - 1].i1, ctx);
+	    peek(actgate->attr[attr_addrdec - 1].i1, act);
 	    break;
     }
     if (textfile != NULL)
@@ -263,44 +254,41 @@ configchgate(struct Log_mygates_sram8k_ctx *ctx)
  */
 
 void
-Log_mygates_sram8k(log_16_action *act_)
+Log_mygates_sram8k(log_16_action *act)
 { /*sram8k*/
-    struct Log_mygates_sram8k_ctx ctx;
+    uchar *ram;
     log_16_value v;
     uchar *ram2;
     long addr, ramval;
-    log_16_action *act;
     log_action *lact;
     log_grec *actgate;
     int TEMP;
 
-    ctx.act = act_;
-    act = ctx.act;
     lact = act->lact;
     actgate = lact->actgate;
-    switch (ctx.act->action)
+    switch (act->action)
     {
 	case act_16_new:
-	    ctx.ram = (uchar *)Malloc(sizeof(ramarray));
-	    actgate->info = (void *)ctx.ram;
+	    ram = (uchar *)Malloc(sizeof(ramarray));
+	    actgate->info = (void *)ram;
 	    break;
 
 	case act_16_copy:
-	    ctx.ram = (uchar *)Malloc(sizeof(ramarray));
-	    actgate->info = (void *)ctx.ram;
+	    ram = (uchar *)Malloc(sizeof(ramarray));
+	    actgate->info = (void *)ram;
 	    ram2 = (uchar *)lact->actgate2->info;
-	    memcpy(ctx.ram, ram2, sizeof(ramarray));
+	    memcpy(ram, ram2, sizeof(ramarray));
 	    break;
 
 	case act_16_dispose:
-	    ctx.ram = (uchar *)actgate->info;
-	    Free(ctx.ram);
+	    ram = (uchar *)actgate->info;
+	    Free(ram);
 	    break;
 
 	case act_16_sim:
 	    if ((((unsigned long)actgate->vars) & (1L << 13)) == 0)
 	    {
-		ctx.ram = (uchar *)actgate->info;
+		ram = (uchar *)actgate->info;
 		/*   addr := vars.u1 div 8;  */
 		addr = ((((unsigned long)actgate->vars) & (1L << 0)) != 0) *
 			       4096 +
@@ -330,7 +318,7 @@ Log_mygates_sram8k(log_16_action *act_)
 		if ((((unsigned long)actgate->vars) & (1L << 14)) != 0 &&
 		    (((unsigned long)actgate->vars) & (1L << 15)) == 0)
 		{
-		    ramval = ctx.ram[addr];
+		    ramval = ram[addr];
 		    (*act->hook_output)(
 			    act->lact, actgate->pin[13],
 			    log_16_bv[((ramval / 128) & 1) - false]);
@@ -367,40 +355,40 @@ Log_mygates_sram8k(log_16_action *act_)
 		    ramval = ramval * 2 + log_16_vb[(long)v - (long)log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[20], &v);
 		    ramval = ramval * 2 + log_16_vb[(long)v - (long)log_none];
-		    ctx.ram[addr] = ramval;
+		    ram[addr] = ramval;
 		}
 	    }
 	    break;
 
 	case act_16_configgate:
-	    peek(actgate->attr[attr_addrdec - 1].i1, &ctx);
+	    peek(actgate->attr[attr_addrdec - 1].i1, act);
 	    break;
 
 	case act_16_configchgate:
-	    ctx.ram = (uchar *)actgate->info;
-	    configchgate(&ctx);
+	    ram = (uchar *)actgate->info;
+	    configchgate(act);
 	    break;
 
 	case act_16_write:
 	    if (actgate->attr[attr_saveit - 1].b)
 	    {
-		ctx.ram = (uchar *)actgate->info;
+		ram = (uchar *)actgate->info;
 		for (addr = actgate->attr[attr_savemin - 1].i1;
 		     addr <= actgate->attr[attr_savemax - 1].i1; addr++)
-		    fprintf(*lact->actfile, "%d\n", ctx.ram[addr]);
+		    fprintf(*lact->actfile, "%d\n", ram[addr]);
 	    }
 	    break;
 
 	case act_16_read:
 	    if (actgate->attr[attr_saveit - 1].b)
 	    {
-		ctx.ram = (uchar *)actgate->info;
+		ram = (uchar *)actgate->info;
 		for (addr = actgate->attr[attr_savemin - 1].i1;
 		     addr <= actgate->attr[attr_savemax - 1].i1; addr++)
 		{
 		    fscanf(*lact->actfile, "%d%*[^\n]", &TEMP);
 		    getc(*lact->actfile);
-		    ctx.ram[addr] = TEMP;
+		    ram[addr] = TEMP;
 		}
 	    }
 	    break;
@@ -451,13 +439,6 @@ typedef struct dispinfo
 } dispinfo;
 
 
-/* Context shared by Log_mygates_ascdisp() and its nested helper functions */
-struct Log_mygates_ascdisp_ctx
-{
-    log_16_action *act;
-    dispinfo *dip;
-};
-
 /*
  *---------------------------------------------------------------------
  * findorg --
@@ -465,15 +446,15 @@ struct Log_mygates_ascdisp_ctx
  */
 
 static void
-findorg(long *xorg, long *yorg, struct Log_mygates_ascdisp_ctx *ctx)
+findorg(long *xorg, long *yorg, log_16_action *act)
 {
     short tx, ty;
-    log_action *act;
+    log_action *lact;
 
-    act = ctx->act->lact;
+    lact = act->lact;
     tx = 0;
     ty = 0;
-    (*act->hook.xform)(act->actgate, &tx, &ty);
+    (*lact->hook.xform)(lact->actgate, &tx, &ty);
     *xorg = tx - 21;
     *yorg = ty - yspc * height_ + 22;
 }
@@ -485,13 +466,11 @@ findorg(long *xorg, long *yorg, struct Log_mygates_ascdisp_ctx *ctx)
  */
 
 static void
-xorcursor(struct Log_mygates_ascdisp_ctx *ctx)
+xorcursor(log_16_action *act, dispinfo *dip)
 {
     long xorg, yorg;
-    dispinfo *dip;
 
-    dip = ctx->dip;
-    findorg(&xorg, &yorg, ctx);
+    findorg(&xorg, &yorg, act);
     m_color((long)crtcolor);
     m_colormode((long)m_xor);
     m_fillrect(xorg + dip->xpos * xspc, yorg + dip->ypos * yspc,
@@ -507,18 +486,18 @@ xorcursor(struct Log_mygates_ascdisp_ctx *ctx)
  */
 
 static void
-erasedisp(struct Log_mygates_ascdisp_ctx *ctx)
+erasedisp(log_16_action *act)
 {
     long xorg, yorg;
-    log_action *act;
+    log_action *lact;
 
-    act = ctx->act->lact;
-    (*act->hook.hidecursor)();
-    findorg(&xorg, &yorg, ctx);
-    m_color((long)act->color.backgr);
+    lact = act->lact;
+    (*lact->hook.hidecursor)();
+    findorg(&xorg, &yorg, act);
+    m_color((long)lact->color.backgr);
     m_fillrect(xorg - 2, yorg - 2, xorg + xspc * width_ + 1,
 	       yorg + yspc * height_ + 1);
-    (*act->hook.unhidecursor)();
+    (*lact->hook.unhidecursor)();
 }
 
 /*
@@ -528,24 +507,22 @@ erasedisp(struct Log_mygates_ascdisp_ctx *ctx)
  */
 
 static void
-refrdisp(struct Log_mygates_ascdisp_ctx *ctx)
+refrdisp(log_16_action *act, dispinfo *dip)
 {
     long x, y, yy, xorg, yorg;
-    dispinfo *dip;
-    log_action *act;
+    log_action *lact;
     char text[2];
 
-    dip = ctx->dip;
-    act = ctx->act->lact;
-    (*act->hook.hidecursor)();
-    findorg(&xorg, &yorg, ctx);
-    m_color((long)act->color.gate);
+    lact = act->lact;
+    (*lact->hook.hidecursor)();
+    findorg(&xorg, &yorg, act);
+    m_color((long)lact->color.gate);
     m_drawrect(xorg - 2, yorg - 2, xorg + xspc * width_ + 1,
 	       yorg + yspc * height_ + 1);
     for (y = 0; y < height_; y++)
     {
 	yy = yorg + y * yspc;
-	m_color((long)act->color.backgr);
+	m_color((long)lact->color.backgr);
 	m_fillrect(xorg, yy, xorg + xspc * width_ - 1, yy + yspc - 1);
 	m_color((long)crtcolor);
 	for (x = 0; x < width_; x++)
@@ -557,8 +534,8 @@ refrdisp(struct Log_mygates_ascdisp_ctx *ctx)
 	    }
 	}
     }
-    xorcursor(ctx);
-    (*act->hook.unhidecursor)();
+    xorcursor(act, dip);
+    (*lact->hook.unhidecursor)();
 }
 
 /*
@@ -568,11 +545,8 @@ refrdisp(struct Log_mygates_ascdisp_ctx *ctx)
  */
 
 static void
-cleardisp(struct Log_mygates_ascdisp_ctx *ctx)
+cleardisp(dispinfo *dip)
 {
-    dispinfo *dip;
-
-    dip = ctx->dip;
     memset((void *)dip->scrn, ' ', (long)(width_ * height_));
     dip->xpos = 0;
     dip->ypos = 0;
@@ -586,11 +560,8 @@ cleardisp(struct Log_mygates_ascdisp_ctx *ctx)
  */
 
 static void
-scrollup(struct Log_mygates_ascdisp_ctx *ctx)
+scrollup(dispinfo *dip)
 {
-    dispinfo *dip;
-
-    dip = ctx->dip;
     memmove((void *)dip->scrn[0], (void *)dip->scrn[1],
 	    width_ * (height_ - 1L));
     memset((void *)dip->scrn[height_ - 1], ' ', (long)width_);
@@ -604,14 +575,12 @@ scrollup(struct Log_mygates_ascdisp_ctx *ctx)
  */
 
 static void
-drawchar(char ch, struct Log_mygates_ascdisp_ctx *ctx)
+drawchar(char ch, log_16_action *act, dispinfo *dip)
 {
     short attrnum;
-    log_action *act;
-    dispinfo *dip;
+    log_action *lact;
 
-    act = ctx->act->lact;
-    dip = ctx->dip;
+    lact = act->lact;
     if (ch < ' ')
     {
 	switch (ch)
@@ -631,9 +600,9 @@ drawchar(char ch, struct Log_mygates_ascdisp_ctx *ctx)
 		{
 		    dip->xpos--;
 		    dip->chgflag = true;
-		    (*act->hook2->findattrnum)(act->actgate->kind, "erase-bs",
-					       "B", &attrnum);
-		    if (attrnum != 0 && act->actgate->attr[attrnum - 1].b)
+		    (*lact->hook2->findattrnum)(lact->actgate->kind, "erase-bs",
+						"B", &attrnum);
+		    if (attrnum != 0 && lact->actgate->attr[attrnum - 1].b)
 			dip->scrn[dip->ypos][dip->xpos] = ' ';
 		}
 		break;
@@ -651,7 +620,7 @@ drawchar(char ch, struct Log_mygates_ascdisp_ctx *ctx)
 		    dip->chgflag = true;
 		}
 		else
-		    scrollup(ctx);
+		    scrollup(dip);
 		break;
 
 	    case '\013':
@@ -661,16 +630,16 @@ drawchar(char ch, struct Log_mygates_ascdisp_ctx *ctx)
 		break;
 
 	    case '\f':
-		cleardisp(ctx);
+		cleardisp(dip);
 		break;
 
 	    case '\015':
 		dip->xpos = 0;
 		dip->chgflag = true;
-		(*act->hook2->findattrnum)(act->actgate->kind, "auto-lf", "B",
-					   &attrnum);
-		if (attrnum != 0 && act->actgate->attr[attrnum - 1].b)
-		    drawchar('\n', ctx);
+		(*lact->hook2->findattrnum)(lact->actgate->kind, "auto-lf", "B",
+					    &attrnum);
+		if (attrnum != 0 && lact->actgate->attr[attrnum - 1].b)
+		    drawchar('\n', act, dip);
 		break;
 
 	    case '\034':
@@ -697,15 +666,15 @@ drawchar(char ch, struct Log_mygates_ascdisp_ctx *ctx)
     dip->xpos++;
     if (dip->xpos >= width_)
     {
-	(*act->hook2->findattrnum)(act->actgate->kind, "auto-wrap", "B",
-				   &attrnum);
-	if (attrnum != 0 && act->actgate->attr[attrnum - 1].b)
+	(*lact->hook2->findattrnum)(lact->actgate->kind, "auto-wrap", "B",
+				    &attrnum);
+	if (attrnum != 0 && lact->actgate->attr[attrnum - 1].b)
 	{
 	    dip->xpos = 0;
 	    if (dip->ypos < height_ - 1)
 		dip->ypos++;
 	    else
-		scrollup(ctx);
+		scrollup(dip);
 	}
 	else
 	    dip->xpos--;
@@ -721,20 +690,17 @@ drawchar(char ch, struct Log_mygates_ascdisp_ctx *ctx)
  */
 
 void
-Log_mygates_ascdisp(log_16_action *act_)
+Log_mygates_ascdisp(log_16_action *act)
 { /*ascdisp*/
-    struct Log_mygates_ascdisp_ctx ctx;
+    dispinfo *dip;
     dispinfo *dip2;
     m_chpicrec **savef;
-    log_16_action *act;
     log_action *lact;
     log_grec *actgate;
 
-    ctx.act = act_;
-    act = ctx.act;
     lact = act->lact;
     actgate = lact->actgate;
-    switch (ctx.act->action)
+    switch (act->action)
     {
 	case act_16_new:
 	    (*lact->hook.getcolor)("CRT", &crtcolor, log_green);
@@ -742,54 +708,52 @@ Log_mygates_ascdisp(log_16_action *act_)
 	    m_choosefont(0L);
 	    m_seefont(&crtfont);
 	    m_setfont(savef);
-	    ctx.dip = (dispinfo *)Malloc(sizeof(dispinfo));
-	    actgate->info = (void *)ctx.dip;
-	    cleardisp(&ctx);
-	    ctx.dip->savetrig = true;
-	    ctx.dip->saveclr = true;
+	    dip = (dispinfo *)Malloc(sizeof(dispinfo));
+	    actgate->info = (void *)dip;
+	    cleardisp(dip);
+	    dip->savetrig = true;
+	    dip->saveclr = true;
 	    break;
 
 	case act_16_copy:
-	    ctx.dip = (dispinfo *)Malloc(sizeof(dispinfo));
-	    actgate->info = (void *)ctx.dip;
+	    dip = (dispinfo *)Malloc(sizeof(dispinfo));
+	    actgate->info = (void *)dip;
 	    dip2 = (dispinfo *)lact->actgate2->info;
-	    *ctx.dip = *dip2;
+	    *dip = *dip2;
 	    break;
 
 	case act_16_dispose:
-	    ctx.dip = (dispinfo *)actgate->info;
-	    Free(ctx.dip);
+	    dip = (dispinfo *)actgate->info;
+	    Free(dip);
 	    break;
 
 	case act_16_sim:
-	    ctx.dip = (dispinfo *)actgate->info;
+	    dip = (dispinfo *)actgate->info;
 	    if ((((unsigned long)actgate->vars) & (1L << 6)) != 0)
 	    {
-		if (!ctx.dip->saveclr)
-		    cleardisp(&ctx);
+		if (!dip->saveclr)
+		    cleardisp(dip);
 	    }
 	    else if ((((unsigned long)actgate->vars) & (1L << 7)) != 0 &&
-		     !ctx.dip->savetrig)
+		     !dip->savetrig)
 		drawchar((char)byte_reverse(((long)actgate->vars / 256L) & 255),
-			 &ctx);
-	    ctx.dip->saveclr =
-		    ((((unsigned long)actgate->vars) & (1L << 6)) != 0);
-	    ctx.dip->savetrig =
-		    ((((unsigned long)actgate->vars) & (1L << 7)) != 0);
+			 act, dip);
+	    dip->saveclr = ((((unsigned long)actgate->vars) & (1L << 6)) != 0);
+	    dip->savetrig = ((((unsigned long)actgate->vars) & (1L << 7)) != 0);
 	    break;
 
 	case act_16_draw:
-	    ctx.dip = (dispinfo *)actgate->info;
-	    if (lact->refrflag || ctx.dip->chgflag)
+	    dip = (dispinfo *)actgate->info;
+	    if (lact->refrflag || dip->chgflag)
 	    {
-		refrdisp(&ctx);
-		ctx.dip->chgflag = false;
+		refrdisp(act, dip);
+		dip->chgflag = false;
 	    }
 	    break;
 
 	case act_16_erase:
-	    ctx.dip = (dispinfo *)actgate->info;
-	    erasedisp(&ctx);
+	    dip = (dispinfo *)actgate->info;
+	    erasedisp(act);
 	    break;
     }
 }

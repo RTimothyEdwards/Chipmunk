@@ -189,18 +189,6 @@ parsecount(char *rval, struct compile_ctx *ctx)
     return rval;
 }
 
-/* Context shared by expr() and its nested helper functions */
-struct expr_ctx
-{
-    struct compile_ctx *outer;
-};
-
-/* Context shared by term() and its nested helper functions */
-struct term_ctx
-{
-    struct expr_ctx *outer;
-};
-
 /*
  *---------------------------------------------------------------------
  * factor --
@@ -208,114 +196,102 @@ struct term_ctx
  */
 
 static void
-factor(boolean parenflag, struct term_ctx *ctx)
+factor(boolean parenflag, struct compile_ctx *ctx)
 {
     long save;
     char ch;
     char text[256];
 
-    if (ctx->outer->outer->i > strlen(ctx->outer->outer->ex))
+    if (ctx->i > strlen(ctx->ex))
 	return;
-    ch = ctx->outer->outer->ex[ctx->outer->outer->i - 1];
-    ctx->outer->outer->i++;
+    ch = ctx->ex[ctx->i - 1];
+    ctx->i++;
     if (ch == ' ')
     {
-	sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex), "%c",
-		ch);
+	sprintf(ctx->rex + strlen(ctx->rex), "%c", ch);
 	return;
     }
-    if (ch == ctx->outer->outer->chars[quote - 1] && ch != ' ' &&
-	ctx->outer->outer->i <= strlen(ctx->outer->outer->ex))
+    if (ch == ctx->chars[quote - 1] && ch != ' ' && ctx->i <= strlen(ctx->ex))
     {
-	if (isalpha(ctx->outer->outer->ex[ctx->outer->outer->i - 1]))
+	if (isalpha(ctx->ex[ctx->i - 1]))
 	{
-	    strcat(ctx->outer->outer->rex, "\002");
-	    sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex),
-		    "%c",
-		    toupper(ctx->outer->outer->ex[ctx->outer->outer->i - 1]));
-	    ctx->outer->outer->i++;
+	    strcat(ctx->rex, "\002");
+	    sprintf(ctx->rex + strlen(ctx->rex), "%c",
+		    toupper(ctx->ex[ctx->i - 1]));
+	    ctx->i++;
 	    return;
 	}
-	if (isdigit(ctx->outer->outer->ex[ctx->outer->outer->i - 1]))
+	if (isdigit(ctx->ex[ctx->i - 1]))
 	{
-	    strcat(ctx->outer->outer->rex, "\016");
-	    if (ctx->outer->outer->ex[ctx->outer->outer->i - 1] == '0')
-		strcat(ctx->outer->outer->rex, "\n");
+	    strcat(ctx->rex, "\016");
+	    if (ctx->ex[ctx->i - 1] == '0')
+		strcat(ctx->rex, "\n");
 	    else
-		sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex),
-			"%c",
-			ctx->outer->outer->ex[ctx->outer->outer->i - 1] - 48);
-	    ctx->outer->outer->i++;
+		sprintf(ctx->rex + strlen(ctx->rex), "%c",
+			ctx->ex[ctx->i - 1] - 48);
+	    ctx->i++;
 	    return;
 	}
-	if (ctx->outer->outer->ex[ctx->outer->outer->i - 1] < ' ')
-	    strcat(ctx->outer->outer->rex, "\001");
-	sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex), "%c",
-		ctx->outer->outer->ex[ctx->outer->outer->i - 1]);
-	ctx->outer->outer->i++;
+	if (ctx->ex[ctx->i - 1] < ' ')
+	    strcat(ctx->rex, "\001");
+	sprintf(ctx->rex + strlen(ctx->rex), "%c", ctx->ex[ctx->i - 1]);
+	ctx->i++;
 	return;
     }
-    if (ch == ctx->outer->outer->chars[bunch - 1] &&
-	ctx->outer->outer->i <= strlen(ctx->outer->outer->ex) &&
-	ctx->outer->outer->chars[close_bunch - 1] != ' ')
+    if (ch == ctx->chars[bunch - 1] && ctx->i <= strlen(ctx->ex) &&
+	ctx->chars[close_bunch - 1] != ' ')
     {
-	strcat(ctx->outer->outer->rex, "\003");
-	strcat(ctx->outer->outer->rex, parsebunch(text, ctx->outer->outer));
+	strcat(ctx->rex, "\003");
+	strcat(ctx->rex, parsebunch(text, ctx));
 	return;
     }
-    if (ch == ctx->outer->outer->chars[all - 1])
+    if (ch == ctx->chars[all - 1])
     {
-	strcat(ctx->outer->outer->rex, "\004");
+	strcat(ctx->rex, "\004");
 	return;
     }
-    if (ch == ctx->outer->outer->chars[eol - 1])
+    if (ch == ctx->chars[eol - 1])
     {
-	strcat(ctx->outer->outer->rex, "\005");
+	strcat(ctx->rex, "\005");
 	return;
     }
-    if (ch == ctx->outer->outer->chars[begword - 1])
+    if (ch == ctx->chars[begword - 1])
     {
-	strcat(ctx->outer->outer->rex, "\017");
+	strcat(ctx->rex, "\017");
 	return;
     }
-    if (ch == ctx->outer->outer->chars[endword - 1])
+    if (ch == ctx->chars[endword - 1])
     {
-	strcat(ctx->outer->outer->rex, "\020");
+	strcat(ctx->rex, "\020");
 	return;
     }
-    if (ch == ctx->outer->outer->chars[left_paren - 1] &&
-	ctx->outer->outer->chars[right_paren - 1] != ' ')
+    if (ch == ctx->chars[left_paren - 1] && ctx->chars[right_paren - 1] != ' ')
     {
-	ctx->outer->outer->parcnt++;
-	if (ctx->outer->outer->parcnt > 10)
-	    expr(true, ctx->outer->outer);
+	ctx->parcnt++;
+	if (ctx->parcnt > 10)
+	    expr(true, ctx);
 	else
 	{
-	    save = ctx->outer->outer->parcnt;
-	    strcat(ctx->outer->outer->rex, "\f");
-	    sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex),
-		    "%c", (char)save);
-	    expr(true, ctx->outer->outer);
-	    strcat(ctx->outer->outer->rex, "\015");
-	    sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex),
-		    "%c", (char)save);
+	    save = ctx->parcnt;
+	    strcat(ctx->rex, "\f");
+	    sprintf(ctx->rex + strlen(ctx->rex), "%c", (char)save);
+	    expr(true, ctx);
+	    strcat(ctx->rex, "\015");
+	    sprintf(ctx->rex + strlen(ctx->rex), "%c", (char)save);
 	}
-	if (ctx->outer->outer->i <= strlen(ctx->outer->outer->ex) &&
-	    ctx->outer->outer->ex[ctx->outer->outer->i - 1] ==
-		    ctx->outer->outer->chars[right_paren - 1])
-	    ctx->outer->outer->i++;
+	if (ctx->i <= strlen(ctx->ex) &&
+	    ctx->ex[ctx->i - 1] == ctx->chars[right_paren - 1])
+	    ctx->i++;
 	return;
     }
-    if (ch == ctx->outer->outer->chars[kleene - 1] ||
-	ch == ctx->outer->outer->chars[star - 1])
+    if (ch == ctx->chars[kleene - 1] || ch == ctx->chars[star - 1])
     {
-	sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex),
-		"%s%s%s", kleene_, all_, end_);
+	sprintf(ctx->rex + strlen(ctx->rex), "%s%s%s", kleene_, all_, end_);
 	return;
     }
     if (ch < ' ')
-	strcat(ctx->outer->outer->rex, "\001");
-    sprintf(ctx->outer->outer->rex + strlen(ctx->outer->outer->rex), "%c", ch);
+	strcat(ctx->rex, "\001");
+    sprintf(ctx->rex + strlen(ctx->rex), "%c", ch);
 
     /*end of line*/
 } /*factor*/
@@ -327,80 +303,71 @@ factor(boolean parenflag, struct term_ctx *ctx)
  */
 
 static void
-term(boolean parenflag, struct expr_ctx *outer)
+term(boolean parenflag, struct compile_ctx *outer)
 {
-    struct term_ctx ctx;
     long save;
     char ch;
     boolean notflag;
     char text[256];
     char text2[256];
 
-    ctx.outer = outer;
-    while (outer->outer->i <= strlen(outer->outer->ex) &&
-	   (outer->outer->ex[outer->outer->i - 1] !=
-		    outer->outer->chars[alternative - 1] ||
-	    outer->outer->ex[outer->outer->i - 1] == ' ') &&
-	   (outer->outer->ex[outer->outer->i - 1] !=
-		    outer->outer->chars[right_paren - 1] ||
+    while (outer->i <= strlen(outer->ex) &&
+	   (outer->ex[outer->i - 1] != outer->chars[alternative - 1] ||
+	    outer->ex[outer->i - 1] == ' ') &&
+	   (outer->ex[outer->i - 1] != outer->chars[right_paren - 1] ||
 	    !parenflag))
     {
 	notflag = false;
-	while (outer->outer->i <= strlen(outer->outer->ex) &&
-	       outer->outer->ex[outer->outer->i - 1] ==
-		       outer->outer->chars[qnot - 1] &&
-	       outer->outer->ex[outer->outer->i - 1] != ' ')
+	while (outer->i <= strlen(outer->ex) &&
+	       outer->ex[outer->i - 1] == outer->chars[qnot - 1] &&
+	       outer->ex[outer->i - 1] != ' ')
 	{
 	    notflag = !notflag;
-	    outer->outer->i++;
+	    outer->i++;
 	}
-	if (outer->outer->i > strlen(outer->outer->ex))
+	if (outer->i > strlen(outer->ex))
 	{
 	    notflag = !notflag;
-	    outer->outer->i--;
+	    outer->i--;
 	}
 	if (notflag)
-	    strcat(outer->outer->rex, "\n");
-	save = strlen(outer->outer->rex) + 1;
-	factor(parenflag, &ctx);
-	while (outer->outer->i <= strlen(outer->outer->ex) &&
-	       outer->outer->ex[outer->outer->i - 1] != ' ' &&
-	       (outer->outer->ex[outer->outer->i - 1] ==
-			outer->outer->chars[kleene - 1] ||
-		outer->outer->ex[outer->outer->i - 1] ==
-			outer->outer->chars[occur - 1] ||
-		outer->outer->ex[outer->outer->i - 1] ==
-			outer->outer->chars[some - 1] ||
-		outer->outer->ex[outer->outer->i - 1] ==
-			outer->outer->chars[count - 1]))
+	    strcat(outer->rex, "\n");
+	save = strlen(outer->rex) + 1;
+	factor(parenflag, outer);
+	while (outer->i <= strlen(outer->ex) &&
+	       outer->ex[outer->i - 1] != ' ' &&
+	       (outer->ex[outer->i - 1] == outer->chars[kleene - 1] ||
+		outer->ex[outer->i - 1] == outer->chars[occur - 1] ||
+		outer->ex[outer->i - 1] == outer->chars[some - 1] ||
+		outer->ex[outer->i - 1] == outer->chars[count - 1]))
 	{
-	    ch = outer->outer->ex[outer->outer->i - 1];
-	    outer->outer->i++;
-	    if (ch == outer->outer->chars[kleene - 1])
+	    ch = outer->ex[outer->i - 1];
+	    outer->i++;
+	    if (ch == outer->chars[kleene - 1])
 	    {
-		sprintf(text, "%s%s", kleene_, outer->outer->rex + save - 1);
-		strcpy(outer->outer->rex + save - 1, text);
+		sprintf(text, "%s%s", kleene_, outer->rex + save - 1);
+		strcpy(outer->rex + save - 1, text);
 	    }
-	    else if (ch == outer->outer->chars[occur - 1])
+	    else if (ch == outer->chars[occur - 1])
 	    {
-		sprintf(text, "%s%s", occur_, outer->outer->rex + save - 1);
-		strcpy(outer->outer->rex + save - 1, text);
+		sprintf(text, "%s%s", occur_, outer->rex + save - 1);
+		strcpy(outer->rex + save - 1, text);
 	    }
-	    else if (ch == outer->outer->chars[some - 1])
+	    else if (ch == outer->chars[some - 1])
 	    {
-		sprintf(text, "%s%s", some_, outer->outer->rex + save - 1);
-		strcpy(outer->outer->rex + save - 1, text);
+		sprintf(text, "%s%s", some_, outer->rex + save - 1);
+		strcpy(outer->rex + save - 1, text);
 	    }
 	    else
 	    {
-		sprintf(text, "%s%s", parsecount(text2, outer->outer),
-			outer->outer->rex + save - 1);
-		strcpy(outer->outer->rex + save - 1, text);
+		sprintf(text, "%s%s", parsecount(text2, outer),
+			outer->rex + save - 1);
+		strcpy(outer->rex + save - 1, text);
 	    }
-	    strcat(outer->outer->rex, "\022");
+	    strcat(outer->rex, "\022");
 	}
 	if (notflag)
-	    strcat(outer->outer->rex, "\022");
+	    strcat(outer->rex, "\022");
     }
 
     /*count*/
@@ -415,13 +382,11 @@ term(boolean parenflag, struct expr_ctx *outer)
 static void
 expr(boolean parenflag, struct compile_ctx *outer)
 {
-    struct expr_ctx ctx;
     long save;
     char text[256];
 
-    ctx.outer = outer;
     save = strlen(outer->rex) + 1;
-    term(parenflag, &ctx);
+    term(parenflag, outer);
     if (outer->i > strlen(outer->ex) ||
 	outer->ex[outer->i - 1] != outer->chars[alternative - 1] ||
 	outer->ex[outer->i - 1] == ' ')
@@ -434,7 +399,7 @@ expr(boolean parenflag, struct compile_ctx *outer)
     {
 	outer->i++;
 	strcat(outer->rex, "\013");
-	term(parenflag, &ctx);
+	term(parenflag, outer);
 	strcat(outer->rex, "\022");
     }
 } /*expr*/
@@ -588,18 +553,19 @@ struct count___ctx
 static boolean
 subcount(long num, struct count___ctx *ctx)
 {
+    struct compare_ctx *cmp = ctx->outer->outer;
     long savep, savei;
 
-    savep = *ctx->outer->outer->p;
-    savei = ctx->outer->outer->i;
-    ctx->outer->outer->i = ctx->i1;
-    if (num < ctx->max && comp(ctx->outer->outer))
+    savep = *cmp->p;
+    savei = cmp->i;
+    cmp->i = ctx->i1;
+    if (num < ctx->max && comp(cmp))
     {
-	ctx->outer->outer->i++;
+	cmp->i++;
 	if (subcount(num + 1, ctx))
 	{
-	    ctx->outer->tempright = *ctx->outer->outer->p;
-	    ctx->flag = (num + 1 < ctx->min || !comp(ctx->outer->outer));
+	    ctx->outer->tempright = *cmp->p;
+	    ctx->flag = (num + 1 < ctx->min || !comp(cmp));
 	}
 	else
 	    ctx->flag = false;
@@ -608,8 +574,8 @@ subcount(long num, struct count___ctx *ctx)
 	ctx->flag = true;
     if (ctx->flag)
     {
-	*ctx->outer->outer->p = savep;
-	ctx->outer->outer->i = savei;
+	*cmp->p = savep;
+	cmp->i = savei;
     }
     return ctx->flag;
 } /*subcount*/
@@ -623,23 +589,24 @@ subcount(long num, struct count___ctx *ctx)
 static void
 count__(long min_, long max_, struct comp_ctx *outer)
 {
+    struct compare_ctx *cmp = outer->outer;
     struct count___ctx ctx;
 
     ctx.outer = outer;
     ctx.min = min_;
     ctx.max = max_;
-    outer->outer->countleft = *outer->outer->p;
+    cmp->countleft = *cmp->p;
     outer->tempright = -1;
-    ctx.i1 = outer->outer->i;
+    ctx.i1 = cmp->i;
     outer->wrong = subcount(0L, &ctx);
     if (outer->wrong && ctx.min == 0)
     {
-	skiprex(outer->outer->rex, outer->outer);
-	outer->tempright = *outer->outer->p;
-	outer->wrong = !comp(outer->outer);
+	skiprex(cmp->rex, cmp);
+	outer->tempright = *cmp->p;
+	outer->wrong = !comp(cmp);
     }
     if (!outer->wrong)
-	outer->outer->countright = outer->tempright;
+	cmp->countright = outer->tempright;
 } /*count*/
 
 /*
@@ -859,14 +826,6 @@ comp(struct compare_ctx *outer)
     return (!ctx.wrong);
 } /*comp*/
 
-/* Context shared by replace() and its nested helper functions */
-struct replace_ctx
-{
-    struct compare_ctx *outer;
-    char temps[256];
-    long notnum;
-};
-
 /*
  *---------------------------------------------------------------------
  * getrepl --
@@ -874,48 +833,44 @@ struct replace_ctx
  */
 
 static void
-getrepl(struct replace_ctx *ctx)
+getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 {
     char ch;
     long j, n;
     char text[256], text2[256], text3[256];
 
-    while (strcmp(
-	    (sprintf(text, "%c", ctx->outer->rpl[ctx->outer->i - 1]), text),
-	    end_))
+    while (strcmp((sprintf(text, "%c", ctx->rpl[ctx->i - 1]), text), end_))
     {
-	ch = ctx->outer->rpl[ctx->outer->i - 1];
-	ctx->outer->i++;
+	ch = ctx->rpl[ctx->i - 1];
+	ctx->i++;
 	if (ch >= ' ')
 	{
-	    sprintf(ctx->temps + strlen(ctx->temps), "%c", ch);
+	    sprintf(temps + strlen(temps), "%c", ch);
 	    continue;
 	}
 	switch (ch)
 	{
 	    case '\001':
 	    case '\002':
-		sprintf(ctx->temps + strlen(ctx->temps), "%c",
-			ctx->outer->rpl[ctx->outer->i - 1]);
-		ctx->outer->i++;
+		sprintf(temps + strlen(temps), "%c", ctx->rpl[ctx->i - 1]);
+		ctx->i++;
 		break;
 
 	    case '\003':
-		n = ctx->outer->rpl[ctx->outer->i - 1];
-		ctx->outer->i++;
+		n = ctx->rpl[ctx->i - 1];
+		ctx->i++;
 		while (n > 0)
 		{
-		    for (ch = ctx->outer->rpl[ctx->outer->i - 1];
-			 ch <= ctx->outer->rpl[ctx->outer->i]; ch++)
-			sprintf(ctx->temps + strlen(ctx->temps), "%c", ch);
-		    ctx->outer->i += 2;
+		    for (ch = ctx->rpl[ctx->i - 1]; ch <= ctx->rpl[ctx->i];
+			 ch++)
+			sprintf(temps + strlen(temps), "%c", ch);
+		    ctx->i += 2;
 		    n--;
 		}
 		break;
 
 	    case '\004':
-		sprintf(ctx->temps + strlen(ctx->temps), "%c",
-			ctx->outer->matchchar);
+		sprintf(temps + strlen(temps), "%c", ctx->matchchar);
 		break;
 
 	    case '\005':
@@ -928,50 +883,46 @@ getrepl(struct replace_ctx *ctx)
 	    case '\006':
 	    case '\007':
 	    case '\b':
-		skiprex(ctx->outer->rpl, ctx->outer);
-		if (ctx->outer->countright > 0)
-		    sprintf(ctx->temps + strlen(ctx->temps), "%.*s",
-			    (int)(ctx->outer->countright -
-				  ctx->outer->countleft),
-			    ctx->outer->s + ctx->outer->countleft - 1);
+		skiprex(ctx->rpl, ctx);
+		if (ctx->countright > 0)
+		    sprintf(temps + strlen(temps), "%.*s",
+			    (int)(ctx->countright - ctx->countleft),
+			    ctx->s + ctx->countleft - 1);
 		break;
 
 	    case '\t':
-		n = ctx->outer->rpl[ctx->outer->i - 1];
-		j = ctx->outer->i + 2;
+		n = ctx->rpl[ctx->i - 1];
+		j = ctx->i + 2;
 		do
 		{
-		    ctx->outer->i = j;
-		    getrepl(ctx);
+		    ctx->i = j;
+		    getrepl(ctx, temps, notnum);
 		    n--;
 		} while (n > 0);
-		ctx->outer->i++;
+		ctx->i++;
 		break;
 
 	    case '\n':
-		sprintf(text3, "%c", ctx->outer->rpl[ctx->outer->i - 1]);
+		sprintf(text3, "%c", ctx->rpl[ctx->i - 1]);
 		if (!strcmp(text3, nparen_) &&
-		    !strcmp((sprintf(text2, "%c",
-				     ctx->outer->rpl[ctx->outer->i + 1]),
-			     text2),
+		    !strcmp((sprintf(text2, "%c", ctx->rpl[ctx->i + 1]), text2),
 			    end_))
-		    ctx->notnum = ctx->outer->rpl[ctx->outer->i];
-		skiprex(ctx->outer->rpl, ctx->outer);
+		    *notnum = ctx->rpl[ctx->i];
+		skiprex(ctx->rpl, ctx);
 		break;
 
 	    case '\f':
 	    case '\015':
-		ctx->outer->i++;
+		ctx->i++;
 		break;
 
 	    case '\016':
-		n = ctx->outer->rpl[ctx->outer->i - 1];
-		ctx->outer->i++;
-		if (ctx->outer->parflag && ctx->outer->par[1][n - 1] != -1)
-		    sprintf(ctx->temps + strlen(ctx->temps), "%.*s",
-			    (int)(ctx->outer->par[1][n - 1] -
-				  ctx->outer->par[0][n - 1]),
-			    ctx->outer->s + ctx->outer->par[0][n - 1] - 1);
+		n = ctx->rpl[ctx->i - 1];
+		ctx->i++;
+		if (ctx->parflag && ctx->par[1][n - 1] != -1)
+		    sprintf(temps + strlen(temps), "%.*s",
+			    (int)(ctx->par[1][n - 1] - ctx->par[0][n - 1]),
+			    ctx->s + ctx->par[0][n - 1] - 1);
 		break;
 
 	    case '\013':
@@ -991,29 +942,28 @@ getrepl(struct replace_ctx *ctx)
 static void
 replace(struct compare_ctx *outer)
 {
-    struct replace_ctx ctx;
+    char temps[256];
+    long notnum;
     char text[256];
     char text2[256];
 
-    ctx.outer = outer;
     outer->i = 1;
-    *ctx.temps = '\0';
-    ctx.notnum = 0;
-    getrepl(&ctx);
-    if (ctx.notnum > 0 && outer->parflag && outer->par[1][ctx.notnum - 1] != -1)
+    *temps = '\0';
+    notnum = 0;
+    getrepl(outer, temps, &notnum);
+    if (notnum > 0 && outer->parflag && outer->par[1][notnum - 1] != -1)
     {
-	sprintf(ctx.temps, "%s%s",
+	sprintf(temps, "%s%s",
 		strpart(text, outer->s, (int)outer->savep,
-			(int)(outer->par[0][ctx.notnum - 1] - 1)),
-		strcpy(text2, ctx.temps));
-	strcat(ctx.temps,
-	       strpart(text, outer->s, (int)outer->par[1][ctx.notnum - 1],
-		       (int)(*outer->p - 1)));
+			(int)(outer->par[0][notnum - 1] - 1)),
+		strcpy(text2, temps));
+	strcat(temps, strpart(text, outer->s, (int)outer->par[1][notnum - 1],
+			      (int)(*outer->p - 1)));
     }
     strcpy(outer->s + outer->savep - 1, outer->s + *outer->p - 1);
-    sprintf(text2, "%s%s", ctx.temps, outer->s + outer->savep - 1);
+    sprintf(text2, "%s%s", temps, outer->s + outer->savep - 1);
     strcpy(outer->s + outer->savep - 1, text2);
-    *outer->p = outer->savep + strlen(ctx.temps);
+    *outer->p = outer->savep + strlen(temps);
 } /*replace*/
 
 
