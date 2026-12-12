@@ -824,7 +824,10 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
     }
     ctx->plotdev = device;
     strcpy(ctx->prefstr, lplotgattr[prefixchar].c);
-    plot_ctrlchars(ctx->prefstr, "XF\0S\0BPUO");
+    if (*ctx->prefstr != '\0')
+	plot_ctrlchars(ctx->prefstr, "XF\001S\001BPUO");
+    else
+	plot_ctrlchars("", "");
     ctx->quality = lplotgattr[plotqual].nv;
     switch (ctx->quality)
     {
@@ -1055,8 +1058,8 @@ munchlabel(char *s_, struct Log_lplot_proc_ctx *outer)
 		    case 207:
 		    case 208:
 			ctx.s[ctx.i] = first[ch - 194];
-			sprintf(text2, "%cB%cB", outer->prefstr,
-				outer->prefstr);
+			sprintf(text2, "%cB%cB", outer->prefstr[0],
+				outer->prefstr[0]);
 			modestr(text2, &ctx);
 			break;
 
@@ -1076,31 +1079,31 @@ munchlabel(char *s_, struct Log_lplot_proc_ctx *outer)
 			if (ch >= 128 && ch <= 147)
 			{
 			    ctx.s[ctx.i] = first[ch - 128];
-			    sprintf(text, "%cB", outer->prefstr);
+			    sprintf(text, "%cB", outer->prefstr[0]);
 			    modestr(text, &ctx);
 			}
 			else if (ch >= 148 && ch <= 167)
 			{
 			    ctx.s[ctx.i] = first[ch - 148];
-			    sprintf(text, "%cP", outer->prefstr);
+			    sprintf(text, "%cP", outer->prefstr[0]);
 			    modestr(text, &ctx);
 			}
 			else if (ch >= 168 && ch <= 193)
 			{
 			    ctx.s[ctx.i] = ch - 103;
-			    sprintf(text, "%cB", outer->prefstr);
+			    sprintf(text, "%cB", outer->prefstr[0]);
 			    modestr(text, &ctx);
 			}
 			else if (ch >= 214 && ch <= 239)
 			{
 			    ctx.s[ctx.i] = ch - 149;
-			    sprintf(text, "%cO", outer->prefstr);
+			    sprintf(text, "%cO", outer->prefstr[0]);
 			    modestr(text, &ctx);
 			}
 			else if (ch >= 240 && ch <= 250)
 			{
 			    ctx.s[ctx.i] = ch - 192;
-			    sprintf(text, "%cO", outer->prefstr);
+			    sprintf(text, "%cO", outer->prefstr[0]);
 			    modestr(text, &ctx);
 			}
 			break;
