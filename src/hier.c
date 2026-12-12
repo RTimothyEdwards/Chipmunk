@@ -430,8 +430,8 @@ examinetemplate(log_grec *g, log_nrec **pp, long ppsize, boolean isgeneric,
     xx1 = (kind->x1 + 1) / log_scale0;
     xx2 = P_imax2((kind->x2 - 1L) / log_scale0, (long)xx1);
     if (*pnum == NULL)
-	*pnum = Malloc(kind->numpins * 2);
-    numrefs = (short *)Malloc(kind->numpins * 2);
+	*pnum = Malloc(kind->numpins * sizeof(short));
+    numrefs = (short *)Malloc(kind->numpins * sizeof(short));
     for (i = 0; i < kind->numpins; i++)
 	numrefs[i] = 1;
     for (i = 0; i < kind->numpins; i++)

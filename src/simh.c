@@ -1675,7 +1675,8 @@ getpindata(pdrec **pindata, long numpins, uchar *proc,
 static long
 setbytes(long bits, struct compilepage_ctx *ctx)
 {
-    return ((bits + 63) / 32 * 4);
+    /* a set is a count and SETBITS bits in each following long */
+    return ((bits + 2 * SETBITS - 1) / SETBITS * sizeof(long));
 }
 
 /* Context shared by parsegates() and its nested helper functions */
@@ -5801,7 +5802,7 @@ showinstpins(log_grec *g)
 
     k = g->kind;
     ii = (instinfo *)g->info;
-    pnum = (short *)Malloc(k->numpins * 2);
+    pnum = (short *)Malloc(k->numpins * sizeof(short));
     examinetemplate(g, NULL, (long)k->numpins, isgenericinstgate(g), &pnum,
 		    &lastnorth, &lasteast, &lastsouth, &numports);
     for (i = 1; i <= numports; i++)

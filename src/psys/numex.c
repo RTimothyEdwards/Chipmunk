@@ -377,9 +377,7 @@ ne_init(ne_desc *desc)
 static void
 newnexrec(ne_nexrec **nex, long nargs, ne_opkind op)
 {
-    /* p2c: Note: No SpecialSizeOf form known for NE_NEXREC.1 */
-    /* p2c: Note: Suspicious mixture of sizes in NA_NEW */
-    *nex = (ne_nexrec *)Malloc(sizeof(ne_nexrec) + nargs * 4);
+    *nex = (ne_nexrec *)Malloc(sizeof(ne_nexrec));
     (*nex)->nargs = nargs;
     (*nex)->op = (unsigned)op;
 }
@@ -394,7 +392,6 @@ newnexrec(ne_nexrec **nex, long nargs, ne_opkind op)
 static void
 disposenexrec(ne_nexrec **nex)
 {
-    /* p2c: Note: No SpecialSizeOf form known for NE_NEXREC.1 */
     Free(*nex);
 }
 
@@ -1858,7 +1855,6 @@ factor(struct expr_ctx *ctx)
 	    case ne_kind_realfunc:
 	    case ne_kind_strfunc:
 		fp = (ne_functionrec *)value;
-		/* p2c: Note: Call to NA_ALLOC */
 		tryalloc = (void **)(&args); /*G. Liu + */
 		/* na_alloc(&args, fp->maxargs * sizeof(ne_nexrec *));*/
 		na_alloc(tryalloc,
@@ -2808,8 +2804,8 @@ evalargs(ne_nexrec *nex)
     char buf[256];
     long nargs;
 
-    /* p2c: Note: Call to NA_OUTERALLOC */
-    na_outeralloc((void **)(&ne_argarray), nex->nargs * 8L, (long)framesize);
+    na_outeralloc((void **)(&ne_argarray), nex->nargs * sizeof(na_quadword),
+		  (long)framesize);
     nargs = nex->nargs;
     for (i = 0; i < nargs; i++)
     {
@@ -2830,7 +2826,6 @@ evalargs(ne_nexrec *nex)
 
 		case ne_string:
 		    ne_seval(buf, nex->pvals[i]);
-		    /* p2c: Note: Call to NA_OUTERALLOC */
 		    na_outeralloc((void **)(&ne_argarray[i].sp1),
 				  strlen(buf) + 1L, (long)framesize);
 		    strcpy(ne_argarray[i].sp1, buf);
@@ -3807,9 +3802,7 @@ setupfunc(na_strlist *sym, ne_functionrec **fp, long nargs, ne_datatype *args)
 {
     long i;
 
-    /* p2c: Note: No SpecialSizeOf form known for NE_FUNCTIONREC.1 */
-    /* p2c: Note: Suspicious mixture of sizes in NA_NEW */
-    *fp = (ne_functionrec *)Malloc(sizeof(ne_functionrec) + nargs * 2);
+    *fp = (ne_functionrec *)Malloc(sizeof(ne_functionrec));
     (*fp)->nargs = nargs;
     for (i = 0; i < nargs; i++)
 	(*fp)->ptypes[i] = args[i];
@@ -4108,7 +4101,6 @@ ne_disposesym(na_strlist *sym)
 	case ne_kind_realfunc:
 	case ne_kind_strfunc:
 	    fp = (ne_functionrec *)sym->value;
-	    /* p2c: Note: No SpecialSizeOf form known for NE_FUNCTIONREC.1 */
 	    Free(fp);
 	    break;
     }

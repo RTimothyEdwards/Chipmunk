@@ -57,6 +57,14 @@ start "$bindir/diglog"
 shot mylib diglog-empty
 stop
 
+# diglog: the same logic as an instance of a compiled definition ("Joe" on
+# page 1; 85 inverters, as small ones do not reveal memory errors) and
+# drawn flat; both rows of LEDs must show off, off, on
+start "$bindir/diglog" "$here/hier-def.lgf" "$here/hier-use.lgf"
+sleep 5
+[ -n "`win mylib`" ] && shot mylib diglog-hier || echo "diglog: CRASHED on a hierarchical circuit"
+stop
+
 # loged: load the default library, list it, draw some gates
 start "$bindir/loged"
 keys newcrt 'load

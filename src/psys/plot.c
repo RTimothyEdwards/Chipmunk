@@ -3067,9 +3067,7 @@ plot_polygon(long n, long *x, long *y, long pat)
 	return;
     defpen();
     pattern(pat);
-    /* p2c: Note: Call to NA_ALLOC */
     na_alloc(xxptr, n * sizeof(long));
-    /* p2c: Note: Call to NA_ALLOC */
     na_alloc(yyptr, n * sizeof(long));
     for (i = 0; i < n; i++)
 	plot_xform(x[i], y[i], &xx[i], &yy[i]);
@@ -3289,7 +3287,6 @@ plot_loadfonts(long *which_)
 	ENDTRY(try3);
 	if (failed)
 	    continue;
-	/* p2c: Note: Can't interpret size in NA_NEW */
 	loadme = (chardesc *)Malloc(4L); /*dummy address*/
 	fread(msg, sizeof(int32), 1, f);
 	ver = (long)getintsw(msg);
@@ -3318,9 +3315,7 @@ plot_loadfonts(long *which_)
 	    Free(oldix);
 	}
 	offset = oldnc;
-	/* p2c: Note: Can't interpret size in NA_NEW */
 	fix = (_REC_findexarr *)Malloc(newnc * sizeof(_REC_findexarr));
-	/* p2c: Note: Can't interpret size in FREADBYTES */
 	for (i = 0; i < newnc; i++)
 	{
 	    fread(msg, 4, 1, f);
@@ -3342,9 +3337,7 @@ plot_loadfonts(long *which_)
 	fseek(f, ftp - 1, 0);
 	fread(msg, 2, 1, f);
 	nf = getshortsw(msg);
-	/* p2c: Note: Can't interpret size in NA_NEW */
 	fft = (fontdesc *)Malloc(nf * sizeof(fontdesc));
-	/* p2c: Note: Can't interpret size in FREADBYTES */
 	if (bigendian)
 	{
 	    for (i = 0; i < nf; i++)
@@ -3395,7 +3388,6 @@ plot_loadfonts(long *which_)
 		    ft->arr[cd.ch] = cd.num + offset;
 		    ix[cd.num + offset - 1] = loadme;
 		}
-		/* p2c: Note: Can't interpret size in FREADBYTES */
 		ft1 = plot_fontbase->next;
 		while (ft1 != NULL && ft1->num != ft->num)
 		    ft1 = ft1->next;
@@ -3417,9 +3409,7 @@ plot_loadfonts(long *which_)
 	    fseek(f, nmp - 1, 0);
 	    fread(msg, 2, 1, f);
 	    nn = getshortsw(msg);
-	    /* p2c: Note: Can't interpret size in NA_NEW */
 	    fnm = (fname *)Malloc(nn * sizeof(fname));
-	    /* p2c: Note: Can't interpret size in FREADBYTES */
 	    for (i = 0; i < nn; i++)
 	    {
 		fread(fnm[i].nam, 8, 1, f); /* read chars */
@@ -3462,10 +3452,8 @@ plot_loadfonts(long *which_)
 		    fseek(f, p2 - 1, 0);
 		    p = p2;
 		}
-		/* p2c: Note: Can't interpret size in NA_NEW */
 		ix[i + offset] =
 			(chardesc *)Malloc(sizeof(point) * fix[i].siz + 1);
-		/* p2c: Note: Can't interpret size in FREADBYTES */
 
 		/* readchardesc(fileno(f),(chardesc *)ix[i+offset],fix[i].siz); */
 		/* code below replaces above commented-out line */

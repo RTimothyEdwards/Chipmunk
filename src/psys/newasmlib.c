@@ -1075,7 +1075,12 @@ na_bfcount(register long *v, register long offset, register long size)
 long
 na_setcard(long *s)
 {
-    return na_bfcount(s + 1, 0, *s << 5);
+    /* 32 elements are in each long; the upper half may be a sign extension */
+    long i, count = 0;
+
+    for (i = 1; i <= *s; i++)
+	count += __builtin_popcount((unsigned int)s[i]);
+    return count;
 }
 
 

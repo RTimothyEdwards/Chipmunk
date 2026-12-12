@@ -144,7 +144,7 @@ nk_keybufclear(void)
 void
 nk_settransarray(int mode, nk_keytransinfo **mat)
 {
-    static int dummy;
+    static nk_keytransinfo standard; /* not implemented: all zero */
 
     if (mode == nk_ktsupplied)
     {
@@ -152,6 +152,6 @@ nk_settransarray(int mode, nk_keytransinfo **mat)
     }
     else
     {
-	*mat = (nk_keytransinfo *)(&dummy);
+	*mat = &standard;
     }
 }

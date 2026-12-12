@@ -2396,7 +2396,6 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 	l1->value = (na_long)strlen(l1->s);
 	l1 = l1->next;
     }
-    /* p2c: Note: Can't interpret size in NA_NEW */
     *attr = (log_kattrrec *)Malloc(*numattrs * kattrrecsize);
     maxx = 0;
     l1 = *lbl;
@@ -6346,7 +6345,6 @@ pass(void)
 			histgattr[histfirsttime - 1].changed = true;
 			histonscreen = false;
 		    }
-		    /* p2c: Note: Suspicious mixture of sizes in NA_NEW */
 
 		    ht = (log_htrec *)Malloc(sizeof(log_htrec) -
 					     log_million * sizeof(void *) +
@@ -6853,7 +6851,6 @@ newattrs(log_gattrrec **gattr, short numattrs, log_kattrrec *kattr)
 {
     short i;
 
-    /* p2c: Note: Can't interpret size in NA_NEW */
     *gattr = (log_gattrrec *)Malloc(numattrs * gattrrecsize);
     for (i = 0; i < numattrs; i++)
     {
@@ -6933,7 +6930,6 @@ copyattrs(log_gattrrec **gattr, log_gattrrec *oldattr, short numattrs,
 {
     short i;
 
-    /* p2c: Note: Can't interpret size in NA_NEW */
     *gattr = (log_gattrrec *)Malloc(numattrs * gattrrecsize);
     for (i = 0; i < numattrs; i++)
     {
@@ -14821,7 +14817,6 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			ctx.p++;
 		    }
 		}
-		/* p2c: Note: Can't interpret size in NA_NEW */
 		if (krec->numpnums != 0)
 		{
 		    krec->pnum = (log_pnumrec *)Malloc(krec->numpnums *
@@ -14838,7 +14833,6 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			ctx.p++;
 		    }
 		}
-		/* p2c: Note: Can't interpret size in NA_NEW */
 		krec->numattrs = 0;
 		if (krec->biglblsize != 0)
 		{
@@ -19115,7 +19109,7 @@ drawhistory(struct historycommand_ctx *outer)
 	drawsigname(histgridhn, 0, outer);
     if (gg.htbase == NULL)
 	return;
-    ctx.ar = (short *)Malloc(hncount * 2);
+    ctx.ar = (short *)Malloc(hncount * sizeof(short));
     for (i = 0; i < hncount; i++)
 	ctx.ar[i] = log_maxshint;
     m_clip((long)histleft, 0L, (long)across, (long)histdown);
@@ -23598,7 +23592,6 @@ definemacro(char key, char *name)
 	mp2 = mp;
 	mp = mp->next;
     }
-    /* p2c: Note: Suspicious mixture of sizes in NA_NEW */
     mp3 = (macrorec *)Malloc(sizeof(macrorec));
     mp3->name = (char *)Malloc(strlen(name) + 1);
     if (mp != NULL && mp->key == key)
@@ -24696,7 +24689,6 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
 		    if (*txbuf == '\0')
 			continue;
 		    ctx->cmdbuf[strlen(ctx->cmdbuf) - 1] = '\0';
-		    /* p2c: Note: Suspicious mixture of sizes in NA_NEW */
 		    cnfp = (cnfrec *)Malloc(sizeof(cnfrec));
 		    cnfp->next = NULL;
 		    if (ctx->cnflast == NULL)
@@ -25285,12 +25277,9 @@ initialize(void)
 	endfatal(&ctx);
     }
     index_ = (char(*)[9])Malloc(idxsize * 10L);
-    /* p2c: Note: Can't interpret size in NA_NEW */
     indexfile = (uchar *)Malloc(idxsize);
     indexoffset = (short *)Malloc(idxsize * sizeof(short));
-    /* p2c: Note: Can't interpret size in NA_NEW */
     indexgroup = (uchar *)Malloc(idxsize);
-    /* p2c: Note: Can't interpret size in NA_NEW */
     loadedgates = (uchar *)Malloc((idxsize + 9L) / 8);
     for (i = 0; i < idxsize; i++)
 	P_clrbits_B(loadedgates, i, 0, 3);
