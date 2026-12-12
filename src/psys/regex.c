@@ -69,18 +69,20 @@ static void expr(boolean parenflag, struct compile_ctx *outer);
 /*
  *---------------------------------------------------------------------
  * parsebunch --
+ *
+ *	Compile a set such as [a-z_] or [^0-9] to a count and that many
+ *	pairs of characters, the first and last of each range.
  *---------------------------------------------------------------------
  */
 
 static char *
 parsebunch(char *rval, struct compile_ctx *ctx)
 {
-    uchar a[32];
+    boolean set[256];
     long j;
-    char ch;
+    uchar ch;
     boolean inverted, flag;
     char s[256];
-    int TEMP;
 
     inverted = (ctx->ex[ctx->i - 1] == ctx->chars[invert - 1] &&
 		ctx->ex[ctx->i - 1] != ' ');
@@ -88,8 +90,7 @@ parsebunch(char *rval, struct compile_ctx *ctx)
 	ctx->i++;
     for (j = 0; j <= 255; j++)
     {
-	P_clrbits_B(a, j, 0, 3);
-	P_putbits_UB(a, j, inverted, 0, 3);
+	set[j] = inverted;
     }
     while (ctx->i <= strlen(ctx->ex) &&
 	   ctx->ex[ctx->i - 1] != ctx->chars[close_bunch - 1])
@@ -97,44 +98,42 @@ parsebunch(char *rval, struct compile_ctx *ctx)
 	ch = ctx->ex[ctx->i - 1];
 	ctx->i++;
 	if (ctx->ex[ctx->i - 1] == ctx->chars[through - 1] &&
-	    ctx->ex[ctx->i - 1] != ' ' && ctx->ex[ctx->i] >= ch)
+	    ctx->ex[ctx->i - 1] != ' ' && (uchar)ctx->ex[ctx->i] >= ch)
 	{
-	    for (j = ch; j <= ctx->ex[ctx->i]; j++)
+	    for (j = ch; j <= (uchar)ctx->ex[ctx->i]; j++)
 	    {
-		P_clrbits_B(a, j, 0, 3);
-		P_putbits_UB(a, j, (int)(!inverted), 0, 3);
+		set[j] = !inverted;
 	    }
 	    ctx->i += 2;
 	}
 	else
 	{
-	    P_clrbits_B(a, ch, 0, 3);
-	    P_putbits_UB(a, ch, (int)(!inverted), 0, 3);
+	    set[ch] = !inverted;
 	}
     }
     if (ctx->cimode)
     {
 	for (j = 'a'; j <= 'z'; j++)
 	{
-	    TEMP = (P_getbits_UB(a, j - 32, 0, 3) || P_getbits_UB(a, j, 0, 3));
-	    P_clrbits_B(a, j - 32, 0, 3);
-	    P_putbits_UB(a, j - 32, TEMP, 0, 3);
-	    P_clrbits_B(a, j, 0, 3);
+	    if (set[j])
+		set[j - 32] = true;
+	    set[j] = false;
 	}
     }
     if (ctx->i <= strlen(ctx->ex))
 	ctx->i++;
     flag = false;
     *s = '\0';
-    for (j = 0; j <= 255; j++)
+    /* not from 0, which a string cannot contain */
+    for (j = 1; j <= 255; j++)
     {
-	if (P_getbits_UB(a, j, 0, 3) != flag)
+	if (set[j] != flag)
 	{
 	    if (flag)
 		sprintf(s + strlen(s), "%c", (char)(j - 1));
 	    else
 		sprintf(s + strlen(s), "%c", (char)j);
-	    flag = P_getbits_UB(a, j, 0, 3);
+	    flag = set[j];
 	}
     }
     if (flag)
@@ -687,12 +686,13 @@ comp(struct compare_ctx *outer)
 			ch1 = toupper(outer->s[*outer->p - 1]);
 		    else
 			ch1 = outer->s[*outer->p - 1];
-		    while (n > 0 && ch1 > outer->rex[outer->i])
+		    /* as uchar, since a range can go up to 255 */
+		    while (n > 0 && (uchar)ch1 > (uchar)outer->rex[outer->i])
 		    {
 			outer->i += 2;
 			n--;
 		    }
-		    if (n == 0 || ch1 < outer->rex[outer->i - 1])
+		    if (n == 0 || (uchar)ch1 < (uchar)outer->rex[outer->i - 1])
 			ctx.wrong = true;
 		    else
 			(*outer->p)++;
