@@ -69,20 +69,23 @@ HPHIL_COMM_REC_TYPE *HPHIL_DATA_LINK;
 /*
  *---------------------------------------------------------------------
  * sysclock --
+ *
+ * Local time of day in 1/100 second since midnight.  To measure intervals,
+ * use timers_sysclock() instead.
  *---------------------------------------------------------------------
  */
 
 long
 sysclock(void)
 {
-    struct timeval time;
-    struct timezone tz;
+    struct timeval now;
+    struct tm *tm;
 
-    gettimeofday(&time, &tz);
-
-    return (time.tv_sec % 86400 * 100 + time.tv_usec / 10000);
+    gettimeofday(&now, NULL);
+    tm = localtime(&now.tv_sec);
+    return (tm->tm_hour * 3600L + tm->tm_min * 60 + tm->tm_sec) * 100 +
+	   now.tv_usec / 10000;
 }
-
 
 /*
  *---------------------------------------------------------------------

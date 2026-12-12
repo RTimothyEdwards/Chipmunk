@@ -231,14 +231,13 @@ configchgate(struct Log_mygates_sram8k_ctx *ctx)
 		    if (TEMP != NULL)
 			*TEMP = 0;
 		    sprintf(text, "%.4s", buf);
-		    index_ = strtol(text, NULL, 16);
+		    index_ = P_mod(strtol(text, NULL, 16), ramsize + 1L);
 		    while (strlen(buf) > 6)
 		    {
 			ctx->ram[index_] =
 				strtol(strpart(text, buf, 6, 7), NULL, 16);
 			strcpy(buf, buf + 2);
 			index_ = (index_ + 1) % (ramsize + 1);
-			/* p2c: Note: Using % for possibly-negative arguments */
 		    }
 		}
 		if (textfile != NULL)

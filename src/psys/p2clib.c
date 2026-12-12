@@ -394,6 +394,50 @@ P_strtol(char *s, char **end, int base)
     return value;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * P_div --
+ *
+ * Pascal's "div": like C's "/", but division by zero raises Pascal's error
+ * instead of terminating the program.
+ *---------------------------------------------------------------------
+ */
+
+long
+P_div(long a, long b)
+{
+    if (b == 0)
+	_Escape(-5); /* divide by zero */
+    if (b == -1)
+	return (long)(-(unsigned long)a); /* LONG_MIN / -1 traps */
+    return a / b;
+}
+
+/*
+ *---------------------------------------------------------------------
+ * P_mod --
+ *
+ * Pascal's "mod": the result is never negative for a positive divisor (in C,
+ * "%" takes the sign of the dividend: -1 % 5 is -1, but -1 mod 5 is 4).
+ * A zero divisor raises Pascal's error.
+ *---------------------------------------------------------------------
+ */
+
+long
+P_mod(long a, long b)
+{
+    long r;
+
+    if (b == 0)
+	_Escape(-5); /* divide by zero */
+    if (b == -1)
+	return 0; /* LONG_MIN % -1 traps */
+    r = a % b;
+    if (r < 0)
+	r += labs(b);
+    return r;
+}
+
 /* Store in "ret" "num" copies of string "s".  Return "ret". */
 
 /*

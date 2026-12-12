@@ -788,7 +788,6 @@ namenode(log_nrec *n, struct Log_logspc_proc_ctx *ctx)
     {
 	sprintf(buf, "%s%c%c", nodeprefix, (nodecount - 1) / 26 + 65,
 		(nodecount - 1) % 26 + 65);
-	/* p2c: Note: Using % for possibly-negative arguments */
     }
     *(char **)((char **)(&n->temp)) = strdup(buf);
 }

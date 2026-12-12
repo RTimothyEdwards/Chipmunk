@@ -1188,7 +1188,6 @@ drawnum2(short x, short y, short n)
     if (n >= 10)
 	s[0] = n / 10 + '0';
     s[1] = n % 10 + '0';
-    /* p2c: Note: Using % for possibly-negative arguments */
     m_displaytext(s);
 }
 
@@ -3434,7 +3433,6 @@ pen(void)
 	 bcolormap[cred] == 255))
     {
 	x = timers_sysclock() * 6 % 137 + 119;
-	/* p2c: Note: Using % for possibly-negative arguments */
 	rval = (char)(x * rcolormap[cred] / 255);
 	gval = (char)(x * gcolormap[cred] / 255);
 	bval = (char)(x * bcolormap[cred] / 255);
@@ -14183,7 +14181,6 @@ showcatalog(void)
     {
 	if (kind[i - 1] != NULL)
 	{
-	    /* p2c: Note: Using % for possibly-negative arguments */
 	    udrawgatec((int)(((i - 1) % catwidth * 2 + 1) * gridcen),
 		       (int)(((i - 1) / catwidth * 2 + 1) * gridcen), i,
 		       gg.color.catgate);
@@ -14193,10 +14190,8 @@ showcatalog(void)
     while (cb != NULL)
     {
 	x1 = (cb->pos - 1) % catwidth * gridcen * 2;
-	/* p2c: Note: Using % for possibly-negative arguments */
 	y1 = (cb->pos - 1) / catwidth * gridcen * 2;
 	x2 = ((cb->pos + cb->count - 2) % catwidth + 1) * gridcen * 2;
-	/* p2c: Note: Using % for possibly-negative arguments */
 	y2 = ((cb->pos + cb->count - 2) / catwidth + 1) * gridcen * 2;
 	m_color((long)catboxcolor);
 	m_linestyle(2L);
@@ -14545,7 +14540,6 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		clipoff();
 		if (gg.showpage == log_page_cat)
 		{
-		    /* p2c: Note: Using % for possibly-negative arguments */
 		    udrawgatec((int)(((i - 1) % catwidth * 2 + 1) * gridcen),
 			       (int)(((i - 1) / catwidth * 2 + 1) * gridcen), i,
 			       gg.color.backgr);
@@ -14958,7 +14952,6 @@ readlibrary_at(char *n_, short where, boolean loadit)
 	    clipoff();
 	    if (gg.showpage == log_page_cat)
 	    {
-		/* p2c: Note: Using % for possibly-negative arguments */
 		udrawgatec((int)(((i - 1) % catwidth * 2 + 1) * gridcen),
 			   (int)(((i - 1) / catwidth * 2 + 1) * gridcen), i,
 			   gg.color.catgate);
@@ -15041,7 +15034,6 @@ getgategroup(na_strlist *grp)
 	    if (count > catwidth)
 	    {
 		done = ((pos - 1) % catwidth == 0);
-		/* p2c: Note: Using % for possibly-negative arguments */
 	    }
 	    else
 		done = ((pos - 1) / catwidth == (pos + count - 2) / catwidth);
@@ -15645,12 +15637,10 @@ listlibrary(void)
 	else if (ch == '\b' || ch == '-')
 	{
 	    curlistgroup = (curlistgroup + 8) % 9;
-	    /* p2c: Note: Using % for possibly-negative arguments */
 	}
 	else if (ch == '\034' || ch == '+')
 	{
 	    curlistgroup = (curlistgroup + 1) % 9;
-	    /* p2c: Note: Using % for possibly-negative arguments */
 	}
 	else if (ch == '\003' || ch == '\015' || ch == 'Q' || ch == 'q' ||
 		 (ch & 255) == 171 || ch == ' ')

@@ -898,8 +898,7 @@ ps_proc(plot_devrec *rec)
 	case plot_act_color:
 	    dostroke(&ctx);
 	    *ctx.s = '\0';
-	    /* p2c: Note: Using % for possibly-negative arguments */
-	    writereal((rec->x1 - 1) % 6 / 6.0, &ctx);
+	    writereal(P_mod(rec->x1 - 1L, 6L) / 6.0, &ctx);
 	    strcat(ctx.s, "G");
 	    plot_out(ctx.s);
 	    break;
@@ -1898,7 +1897,6 @@ plot_initps_fast(char *fn_)
     if (*fn == '\0')
     {
 	sprintf(fn, "plot%ld.ps", timers_sysclock() % 1000);
-	/* p2c: Note: Using % for possibly-negative arguments */
     }
     newci_fixfname(fn, "ps", "");
     plot_initgen_fast(fn);

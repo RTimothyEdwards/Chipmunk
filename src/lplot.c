@@ -767,7 +767,6 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 	    if (i != 0 && strpos2(fn, "*:", 1) != i)
 	    {
 		strcpy(fn + i - 1, fn + i);
-		/* p2c: Note: Using % for possibly-negative arguments */
 		sprintf(msg, "%s%ld%s", P_citinfo->username,
 			timers_sysclock() % 10000, fn + i - 1);
 		strcpy(fn + i - 1, msg);
@@ -1384,7 +1383,6 @@ nodename(char *Result, long num, struct plotfile_ctx *ctx)
 	sprintf(Result, "%s%s", nodename(text, num / 26 - 1, ctx),
 		nodename(text2, num % 26, ctx));
 	return Result;
-	/* p2c: Note: Using % for possibly-negative arguments */
     }
 }
 

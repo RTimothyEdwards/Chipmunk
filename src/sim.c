@@ -858,7 +858,6 @@ Log_16_scope(log_16_action *act)
 			m_drawline((long)tx, ty + 4L, tx + 2L, ty + 4L);
 			actgate->info =
 				(na_long)(((long)actgate->info + 1) % 13);
-			/* p2c: Note: Using % for possibly-negative arguments */
 			tx = 0;
 			ty = 0;
 			(*lact->hook.xform)(lact->actgate, &tx, &ty);

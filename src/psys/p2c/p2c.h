@@ -210,6 +210,8 @@ extern void strtrim(char *);
 extern boolean P_scanreal(char *, char **, double *);
 extern double P_strtod(char *, char **);
 extern long P_strtol(char *, char **, int);
+extern long P_div(long, long);
+extern long P_mod(long, long);
 extern char *strrpt(char *, char *, int);
 extern char *strpad(char *, char *, int, int);
 extern int strpos2(char *, char *, int);

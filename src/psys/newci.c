@@ -341,20 +341,30 @@ newci_parseswitch(newci_parsetab tab, long size, char *bad)
 /*
  *---------------------------------------------------------------------
  * timers_sysclock --
+ *
+ * Time in 1/100 second, for measuring intervals.  Starts at the time of day
+ * (UTC) when first called, but never jumps: it does not return to zero at
+ * midnight and is not affected by setting the computer's clock.
  *---------------------------------------------------------------------
  */
 
 long
 timers_sysclock(void)
 {
-    struct timeval time;
-    struct timezone tz;
+    static boolean started = false;
+    static long offset;
+    struct timespec now;
+    long ticks;
 
-    gettimeofday(&time, &tz);
-
-    return ((time.tv_sec % 86400) * 100 + time.tv_usec / 10000);
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    ticks = now.tv_sec * 100 + now.tv_nsec / 10000000;
+    if (!started)
+    {
+	offset = time(NULL) % 86400 * 100 - ticks;
+	started = true;
+    }
+    return ticks + offset;
 }
-
 
 /*
  *---------------------------------------------------------------------

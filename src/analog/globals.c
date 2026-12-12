@@ -1276,7 +1276,6 @@ AnaCapattrinsert(long base, long attrnum, log_grec *inst, boolean *Ok)
     A_Gate = (Anainstlist *)inst->info;
     Nodenum = (attrnum - base) / 3 + 1;
     Param = (attrnum - base) % 3;
-    /* p2c: Note: Using % for possibly-negative arguments */
     switch (Param)
     {
 	case 0:

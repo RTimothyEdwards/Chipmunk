@@ -376,7 +376,7 @@ touchwatch(log_grec *g, struct Log_7_time_ctx *ctx)
 	return;
     }
     watchflag = true;
-    watchtime = sysclock();
+    watchtime = timers_sysclock();
     if (g == NULL || g->attr[attr_watch - 1].b)
 	return;
     g->attr[attr_watch - 1].b = true;
@@ -473,7 +473,7 @@ Log_7_time(log_action *act_)
 		    timeattr[attr_tstep - 1].r = act->prevtimestep;
 		    if (act->oldsimstate == simst_running)
 		    {
-			perftime = sysclock();
+			perftime = timers_sysclock();
 			timeattr[attr_perf - 1].r =
 				(perftime - oldperftime) / 100.0;
 			oldperftime = perftime;
@@ -481,7 +481,8 @@ Log_7_time(log_action *act_)
 		    timeattr[attr_fast - 1].i = act->fastspeed;
 		    timeattr[attr_clock - 1].i = sysclock() / 100;
 		    if (watchflag)
-			timeattr[attr_watch - 1].i = sysclock() - watchtime;
+			timeattr[attr_watch - 1].i =
+				timers_sysclock() - watchtime;
 		    refr = (act->refrflag || timechanged);
 		    draw = (refr || act->oldsimstate != oldoldsimstate);
 		    for (i = 0; i < timeattrs; i++)
@@ -506,24 +507,20 @@ Log_7_time(log_action *act_)
 				case attr_clock:
 				    i1 = timeattr[i].i / 3600;
 				    ctx.x = timeattr[i].i % 3600;
-				    /* p2c: Note: Using % for possibly-negative arguments */
 				    i2 = ctx.x / 60;
 				    i3 = ctx.x % 60;
 				    sprintf(text3, "%02d:%02d:%02d", i1, i2,
 					    i3);
-				    /* p2c: Note: Using % for possibly-negative arguments */
 				    strcpy(timeattr[i].disp, text3);
 				    break;
 
 				case attr_watch:
 				    i1 = timeattr[i].i / 6000;
 				    ctx.x = timeattr[i].i % 6000;
-				    /* p2c: Note: Using % for possibly-negative arguments */
 				    i2 = ctx.x / 100;
 				    i3 = ctx.x % 100;
 				    sprintf(text2, "%02d:%02d.%02d", i1, i2,
 					    i3);
-				    /* p2c: Note: Using % for possibly-negative arguments */
 				    strcpy(timeattr[i].disp, text2);
 				    break;
 			    }

@@ -991,15 +991,15 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 	    break;
 
 	case ne_idiv:
-	    if ((ne_opkind)nex2->p1->op == ne_ic &&
-		(ne_opkind)nex2->p2->op == ne_ic)
-		collapseint(nex2->p1->i / nex2->p2->i, &ctx);
+	    if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0)
+		error(ne_divzero, &ctx);
+	    else if ((ne_opkind)nex2->p1->op == ne_ic &&
+		     (ne_opkind)nex2->p2->op == ne_ic)
+		collapseint(P_div(nex2->p1->i, nex2->p2->i), &ctx);
 	    else if ((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0)
 		collapsehalf(nex2->p1, nex2->p2, &ctx);
 	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 1)
 		collapsehalf(nex2->p1, nex2->p2, &ctx);
-	    else if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0)
-		error(ne_divzero, &ctx);
 	    break;
 
 	case ne_ineg:
@@ -1086,11 +1086,12 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 	    break;
 
 	case ne_imod:
-	    if ((ne_opkind)nex2->p1->op == ne_ic &&
-		(ne_opkind)nex2->p2->op == ne_ic)
+	    if ((ne_opkind)nex2->p2->op == ne_ic && nex2->p2->i == 0)
+		error(ne_divzero, &ctx);
+	    else if ((ne_opkind)nex2->p1->op == ne_ic &&
+		     (ne_opkind)nex2->p2->op == ne_ic)
 	    {
-		/* p2c: Note: Using % for possibly-negative arguments */
-		collapseint(nex2->p1->i % nex2->p2->i, &ctx);
+		collapseint(P_mod(nex2->p1->i, nex2->p2->i), &ctx);
 	    }
 	    break;
 
@@ -1276,7 +1277,6 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 		(ne_opkind)nex2->p2->op == ne_ic)
 	    {
 		/* p2c: Note: Assuming count for NA_ASL is negative */
-		/* p2c: Note: Assuming >> is an arithmetic shift */
 		collapseint(nex2->p1->i >> nex2->p2->i, &ctx);
 	    }
 	    else if (((ne_opkind)nex2->p1->op == ne_ic && nex2->p1->i == 0) ||
@@ -2949,7 +2949,7 @@ ne_ieval(ne_nexrec *nex)
 	    break;
 
 	case ne_idiv:
-	    Result = ne_ieval(nex->p1) / ne_ieval(nex->p2);
+	    Result = P_div(ne_ieval(nex->p1), ne_ieval(nex->p2));
 	    break;
 
 	case ne_ineg:
@@ -2957,8 +2957,7 @@ ne_ieval(ne_nexrec *nex)
 	    break;
 
 	case ne_imod:
-	    Result = ne_ieval(nex->p1) % ne_ieval(nex->p2);
-	    /* p2c: Note: Using % for possibly-negative arguments */
+	    Result = P_mod(ne_ieval(nex->p1), ne_ieval(nex->p2));
 	    break;
 
 	case ne_rbool:
@@ -3083,7 +3082,6 @@ ne_ieval(ne_nexrec *nex)
 	case ne_rsh:
 	    Result = ne_ieval(nex->p1) >> ne_ieval(nex->p2);
 	    /* p2c: Note: Assuming count for NA_ASL is negative */
-	    /* p2c: Note: Assuming >> is an arithmetic shift */
 	    break;
 
 	case ne_lnot:
