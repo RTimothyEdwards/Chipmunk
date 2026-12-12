@@ -134,6 +134,34 @@ BestRow(long Col)
 
 /*
  *---------------------------------------------------------------------
+ * Finite --
+ *
+ * Check that all coefficients of the system of equations are finite.  A
+ * device model evaluated far from a solution can overflow and produce an
+ * infinity or a NaN.  Treated as an ordinary number, a NaN passes every
+ * "out of range" test, and the simulation never recovers from it; Pascal
+ * raised an error instead.
+ *---------------------------------------------------------------------
+ */
+
+static boolean
+Finite(AnaMatRec *mat)
+{
+    long I, J;
+
+    for (I = 1; I <= AnaSysRow; I++)
+    {
+	for (J = 1; J <= AnaSysCol; J++)
+	{
+	    if (mat->MatNZ[I][J] && !isfinite(mat->Mat[I][J]))
+		return false;
+	}
+    }
+    return true;
+}
+
+/*
+ *---------------------------------------------------------------------
  * Solve --
  *---------------------------------------------------------------------
  */
@@ -151,8 +179,8 @@ Solve(void)
 	return;
     if (AnaS_Section == AnaS_Start)
     {
-	AnaError = false;
-	if (AnaSysCol == 2)
+	AnaError = !Finite(mat);
+	if (AnaError || AnaSysCol == 2)
 	    AnaS_Section = AnaS_Finish;
 	else
 	{

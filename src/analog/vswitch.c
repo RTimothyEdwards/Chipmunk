@@ -715,23 +715,19 @@ Readgate_Vswitch(Analog_32_action *act)
     VswitchVar = (VswitchConst *)A_Gate->InstVar;
     inst = act->inst;
     VswitchVar->Conductance = 1 / inst->attr[N_Res - 1].r;
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &VswitchVar->Time);
-    getc(*AnaLogglobals->actfile);
+    AnaReadstate(&VswitchVar->Time);
     fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
     VswitchVar->State = (*text == 'T' || *text == 't');
     fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
     VswitchVar->Limit = (*text == 'T' || *text == 't');
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &VswitchVar->OldVideal);
-    getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &VswitchVar->Reset_Time);
-    getc(*AnaLogglobals->actfile);
+    AnaReadstate(&VswitchVar->OldVideal);
+    AnaReadstate(&VswitchVar->Reset_Time);
     fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
     VswitchVar->Reset_State = (*text == 'T' || *text == 't');
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &VswitchVar->Reset_Videal);
-    getc(*AnaLogglobals->actfile);
+    AnaReadstate(&VswitchVar->Reset_Videal);
     VswitchVar->Time = AnaAccum - fabs(VswitchVar->Time);
     /*ABS due to -1e20 in old file formats*/
     VswitchVar->Videal = VswitchVar->OldVideal;

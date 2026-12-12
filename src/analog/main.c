@@ -2483,7 +2483,8 @@ Calculate(boolean *Overflow, boolean *Done)
 	    {
 		A_Node->now =
 			A_Node->last + mat->Mat[A_Node->nodenum][AnaSysCol];
-		if (A_Node->now > AnaHighest || A_Node->now < AnaLowest)
+		/* written so that a NaN is also out of range */
+		if (!(A_Node->now <= AnaHighest && A_Node->now >= AnaLowest))
 		{
 		    *Overflow = true;
 		    *Done = false;
@@ -2513,7 +2514,7 @@ Calculate(boolean *Overflow, boolean *Done)
     {
 	Int_Count->now =
 		Int_Count->last + mat->Mat[Int_Count->nodenum][AnaSysCol];
-	if (Int_Count->now > AnaHighest || Int_Count->now < AnaLowest)
+	if (!(Int_Count->now <= AnaHighest && Int_Count->now >= AnaLowest))
 	{
 	    *Overflow = true;
 	    *Done = false;
@@ -2969,6 +2970,7 @@ Analog_Tstep(void)
 void
 Analog_Simulate(void)
 {
+    AnaCheckstate();
     AnaTimeinit();
     Evaluate();
     Solve();

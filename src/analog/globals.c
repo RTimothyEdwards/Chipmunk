@@ -404,6 +404,9 @@ AnaScoreboard(char *Newmessage_, long purpose)
 /********************************************************************************/
 /*     Procedure for handling LOG.CNF calls                                     */
 
+/* Set if invalid numbers were found in the saved state of a circuit */
+static boolean BadState = false;
+
 /* Command being processed, for messages about its arguments */
 static char CnfCommand[32];
 
@@ -1129,6 +1132,48 @@ AnaCapattrwrite(long base, log_grec *inst)
 
 /*
  *---------------------------------------------------------------------
+ * AnaReadstate --
+ *
+ * Read one number of the simulator state saved in a circuit file.  If the
+ * circuit was saved after the simulation had failed, it may be "nan" or
+ * "inf", from which the simulation could never recover.  In that case, set
+ * the value to zero, note the problem for AnaCheckstate(), and return false.
+ *---------------------------------------------------------------------
+ */
+
+boolean
+AnaReadstate(double *Value)
+{
+    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", Value);
+    getc(*AnaLogglobals->actfile);
+    if (isfinite(*Value))
+	return true;
+    *Value = 0.0;
+    BadState = true;
+    return false;
+}
+
+/*
+ *---------------------------------------------------------------------
+ * AnaCheckstate --
+ *
+ * Report if any invalid numbers were read by AnaReadstate() since the last
+ * call.
+ *---------------------------------------------------------------------
+ */
+
+void
+AnaCheckstate(void)
+{
+    if (!BadState)
+	return;
+    BadState = false;
+    (*AnaLogglobals->hook.message)(
+	    "Circuit was saved with invalid voltages; using reset voltages");
+}
+
+/*
+ *---------------------------------------------------------------------
  * AnaCapattrread --
  *---------------------------------------------------------------------
  */
@@ -1138,6 +1183,7 @@ AnaCapattrread(long base, log_grec *inst)
 {
     Anainstlist *A_Gate;
     long Index, Numpins;
+    boolean Valid;
     AnaInstpinrec *ipin;
 
     Numpins = inst->kind->numpins;
@@ -1145,12 +1191,11 @@ AnaCapattrread(long base, log_grec *inst)
     for (Index = 0; Index < Numpins; Index++)
     {
 	ipin = &A_Gate->Pininfo[Index];
-	fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Vmem);
-	getc(*AnaLogglobals->actfile);
-	fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Vreset);
-	getc(*AnaLogglobals->actfile);
-	fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &ipin->Cap);
-	getc(*AnaLogglobals->actfile);
+	Valid = AnaReadstate(&ipin->Vmem);
+	AnaReadstate(&ipin->Vreset);
+	if (!Valid)
+	    ipin->Vmem = ipin->Vreset; /* as Analog_Reset() does */
+	AnaReadstate(&ipin->Cap);
     }
 }
 

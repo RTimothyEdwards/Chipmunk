@@ -854,16 +854,14 @@ Readgate_IDiff(Analog_32_action *act)
     A_Gate = (Anainstlist *)act->inst->info;
     IDiffVar = (IDiffConst *)A_Gate->InstVar;
     inst = act->inst;
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &IDiffVar->Time);
-    getc(*AnaLogglobals->actfile);
+    AnaReadstate(&IDiffVar->Time);
     fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
     IDiffVar->First = (*text == 'T' || *text == 't');
     fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
     IDiffVar->Limit = (*text == 'T' || *text == 't');
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &IDiffVar->Reset_Time);
-    getc(*AnaLogglobals->actfile);
+    AnaReadstate(&IDiffVar->Reset_Time);
     fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
     IDiffVar->Reset_First = (*text == 'T' || *text == 't');

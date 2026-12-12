@@ -733,23 +733,19 @@ Readgate_Iswitch1(Analog_32_action *act)
     A_Gate = (Anainstlist *)act->inst->info;
     Iswitch1Var = (Iswitch1Const *)A_Gate->InstVar;
     inst = act->inst;
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &Iswitch1Var->Time);
-    getc(*AnaLogglobals->actfile);
+    AnaReadstate(&Iswitch1Var->Time);
     fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
     Iswitch1Var->State = (*text == 'T' || *text == 't');
     fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
     Iswitch1Var->Limit = (*text == 'T' || *text == 't');
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &Iswitch1Var->OldIideal);
-    getc(*AnaLogglobals->actfile);
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &Iswitch1Var->Reset_Time);
-    getc(*AnaLogglobals->actfile);
+    AnaReadstate(&Iswitch1Var->OldIideal);
+    AnaReadstate(&Iswitch1Var->Reset_Time);
     fscanf(*AnaLogglobals->actfile, " %[a-zA-Z]%*[^\n]", text);
     getc(*AnaLogglobals->actfile);
     Iswitch1Var->Reset_State = (*text == 'T' || *text == 't');
-    fscanf(*AnaLogglobals->actfile, "%lg%*[^\n]", &Iswitch1Var->Reset_Iideal);
-    getc(*AnaLogglobals->actfile);
+    AnaReadstate(&Iswitch1Var->Reset_Iideal);
     Iswitch1Var->Time = AnaAccum - fabs(Iswitch1Var->Time);
     /*ABS for file format compatible*/
     Iswitch1Var->Iideal = Iswitch1Var->OldIideal;

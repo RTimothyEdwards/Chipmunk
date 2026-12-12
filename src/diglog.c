@@ -21243,6 +21243,11 @@ readattrs(FILE **f, log_gattrrec **gattr, short numattrs, log_kattrrec *kattr,
 		    case 'F':
 			if (ch == 'F' || ch == 'U' || ch == 'R')
 			    fscanf(*f, "%lg", &(*gattr)[jj - 1].r);
+			if (!isfinite((*gattr)[jj - 1].r))
+			{ /* saved after a failed simulation */
+			    (*gattr)[jj - 1].r = kattr[jj - 1].r;
+			    (*gattr)[jj - 1].blnk = kattr[jj - 1].blnk;
+			}
 			break;
 
 		    case 'I':
