@@ -101,33 +101,33 @@ double lambda;             /*          in microns               */
 
 char pre_file[256] = "", post_file[256] = ""; /* for #include-esque stuff */
 
-#define N_W 15       /* spc */
-#define N_L 16       /* spc */
-#define N_Number 22  /* spc */
-#define N_Ratio 12   /* fets 4 and 5 */
-#define N_Ratio_6 15 /* fet6 */
-#define N_Res 1      /* resfloat */
-#define N_Cap 1      /* capfloat */
+#define N_W 14       /* spc */
+#define N_L 15       /* spc */
+#define N_Number 21  /* spc */
+#define N_Ratio 11   /* fets 4 and 5 */
+#define N_Ratio_6 14 /* fet6 */
+#define N_Res 0      /* resfloat */
+#define N_Cap 0      /* capfloat */
 
-#define N_VRes 2
-#define N_Type 3 /* vdiff */
-#define N_Dc 4
-#define N_pVinit 5
-#define N_pVpulse 6
-#define N_pDelay 7
-#define N_pRise 8
-#define N_pFall 9
-#define N_pWidth 10
-#define N_pPeriod 11
-#define N_pRDelay 12
-#define N_sOffset 13
-#define N_sAmp 14
-#define N_sFreq 15
-#define N_sPhase 16
-#define N_sDelay 17
+#define N_VRes 1
+#define N_Type 2 /* vdiff */
+#define N_Dc 3
+#define N_pVinit 4
+#define N_pVpulse 5
+#define N_pDelay 6
+#define N_pRise 7
+#define N_pFall 8
+#define N_pWidth 9
+#define N_pPeriod 10
+#define N_pRDelay 11
+#define N_sOffset 12
+#define N_sAmp 13
+#define N_sFreq 14
+#define N_sPhase 15
+#define N_sDelay 16
 
-#define N_pIinit 5
-#define N_pIpulse 6
+#define N_pIinit 4
+#define N_pIpulse 5
 
 /* End Of Spice Globals */
 
@@ -1533,7 +1533,7 @@ static void
 writefile(struct dologspc_ctx *outer)
 {
     struct Log_logspc_proc_ctx *spc = outer->outer;
-    long linelen;
+    long linelen, attrnum;
     log_grec *g;
     log_nrec *n;
     transrec *t;
@@ -1684,9 +1684,11 @@ writefile(struct dologspc_ctx *outer)
 		    i = t->strength;
 		else if (t->strength < 0)
 		{
-		    if (-t->strength <= g->kind->numattrs &&
-			g->kind->attr[-t->strength - 1].dtype == 'I')
-			i = g->attr[-t->strength - 1].i1;
+		    /* -1 means the first attribute */
+		    attrnum = -t->strength - 1;
+		    if (attrnum < g->kind->numattrs &&
+			g->kind->attr[attrnum].dtype == 'I')
+			i = g->attr[attrnum].i1;
 		}
 		switch (tolower(t->kind))
 		{
@@ -1831,7 +1833,7 @@ writefile(struct dologspc_ctx *outer)
 				nBulk);                  /* n-bulk */
 			m_ctr++;
 			fprintf(outer->outf, "L=%gUM W=%gUM\n", default_L,
-				g->attr[N_Ratio - 1].r * default_L);
+				g->attr[N_Ratio].r * default_L);
 			break;
 		    case 'j': /* 3-pin PFET7T */
 			fprintf(outer->outf, "M%ld %s %s %s %s PMOS1 ", m_ctr,
@@ -1851,7 +1853,7 @@ writefile(struct dologspc_ctx *outer)
 				pBulk);                  /* p-bulk */
 			m_ctr++;
 			fprintf(outer->outf, "L=%gUM W=%gUM\n", default_L,
-				g->attr[N_Ratio - 1].r * default_L);
+				g->attr[N_Ratio].r * default_L);
 			break;
 		    case 'i': /* 3-pin NFET7T */
 			fprintf(outer->outf, "M%ld %s %s %s %s NMOS1 ", m_ctr,
@@ -1864,7 +1866,7 @@ writefile(struct dologspc_ctx *outer)
 				lambda * g->attr[10].r, lambda * g->attr[9].r);
 			break;
 		    case 'x': /* 4-pin NFET with explicit geometry (NSPC1) */
-			for (split = 1; split <= (long)g->attr[N_Number - 1].r;
+			for (split = 1; split <= (long)g->attr[N_Number].r;
 			     split++)
 			{
 			    fprintf(outer->outf, "M%ld %s %s %s %s NMOS1 ",
@@ -1875,9 +1877,8 @@ writefile(struct dologspc_ctx *outer)
 				    (char *)g->pin[3]->temp); /* p-bulk */
 			    m_ctr++;
 			    fprintf(outer->outf, "L=%gUM W=%gUM\n",
-				    g->attr[N_L - 1].r,
-				    g->attr[N_W - 1].r /
-					    g->attr[N_Number - 1].r);
+				    g->attr[N_L].r,
+				    g->attr[N_W].r / g->attr[N_Number].r);
 			}
 			break;
 		    case 'k': /* 4-pin NFET7F */
@@ -1891,7 +1892,7 @@ writefile(struct dologspc_ctx *outer)
 				lambda * g->attr[13].r, lambda * g->attr[12].r);
 			break;
 		    case 'y': /* 4-pin PFET with explicit geometry (PSPC1) */
-			for (split = 1; split <= (long)g->attr[N_Number - 1].r;
+			for (split = 1; split <= (long)g->attr[N_Number].r;
 			     split++)
 			{
 			    fprintf(outer->outf, "M%ld %s %s %s %s PMOS1 ",
@@ -1902,9 +1903,8 @@ writefile(struct dologspc_ctx *outer)
 				    (char *)g->pin[3]->temp); /* n-bulk */
 			    m_ctr++;
 			    fprintf(outer->outf, "L=%gUM W=%gUM\n",
-				    g->attr[N_L - 1].r,
-				    g->attr[N_W - 1].r /
-					    g->attr[N_Number - 1].r);
+				    g->attr[N_L].r,
+				    g->attr[N_W].r / g->attr[N_Number].r);
 			}
 			break;
 		    case 'l': /* 4-pin PFET7F */
@@ -1925,28 +1925,28 @@ writefile(struct dologspc_ctx *outer)
 				(char *)g->pin[3]->temp); /* n-bulk */
 			m_ctr++;
 			fprintf(outer->outf, "L=%gUM W=%gUM\n", default_L,
-				g->attr[N_Ratio_6 - 1].r * default_L);
+				g->attr[N_Ratio_6].r * default_L);
 			break;
 		    case 'r': /* 2-pin floating resistor */
 			fprintf(outer->outf, "R%ld %s %s %g\n", r_ctr,
 				(char *)g->pin[0]->temp,
-				(char *)g->pin[1]->temp, g->attr[N_Res - 1].r);
+				(char *)g->pin[1]->temp, g->attr[N_Res].r);
 			r_ctr++;
 			break;
 		    case 'c': /* 2-pin floating capacitor */
 			fprintf(outer->outf, "C%ld %s %s %g\n", c_ctr,
 				(char *)g->pin[0]->temp,
-				(char *)g->pin[1]->temp, g->attr[N_Cap - 1].r);
+				(char *)g->pin[1]->temp, g->attr[N_Cap].r);
 			c_ctr++;
 			break;
 		    case 'h': /* 2-pin differential current source */
-			switch (g->attr[N_Type - 1].nv)
+			switch (g->attr[N_Type].nv)
 			{
 			    case 0: /* dc mode */
 				fprintf(outer->outf, "I%ld %s %s %g\n", i_ctr,
 					(char *)g->pin[0]->temp,
 					(char *)g->pin[1]->temp,
-					g->attr[N_Dc - 1].r);
+					g->attr[N_Dc].r);
 				i_ctr++;
 				break;
 			    case 1:
@@ -1955,13 +1955,11 @@ writefile(struct dologspc_ctx *outer)
 					"%g)\n",
 					i_ctr, (char *)g->pin[0]->temp,
 					(char *)g->pin[1]->temp,
-					g->attr[N_pIinit - 1].r,
-					g->attr[N_pIpulse - 1].r,
-					g->attr[N_pDelay - 1].r,
-					g->attr[N_pRise - 1].r,
-					g->attr[N_pFall - 1].r,
-					g->attr[N_pWidth - 1].r,
-					g->attr[N_pPeriod - 1].r);
+					g->attr[N_pIinit].r,
+					g->attr[N_pIpulse].r,
+					g->attr[N_pDelay].r, g->attr[N_pRise].r,
+					g->attr[N_pFall].r, g->attr[N_pWidth].r,
+					g->attr[N_pPeriod].r);
 				i_ctr++;
 				break;
 			    case 2:
@@ -1969,59 +1967,53 @@ writefile(struct dologspc_ctx *outer)
 					"I%ld %s %s SIN (%g %g %g %g 0.0 %g)\n",
 					i_ctr, (char *)g->pin[0]->temp,
 					(char *)g->pin[1]->temp,
-					g->attr[N_sOffset - 1].r,
-					g->attr[N_sAmp - 1].r,
-					g->attr[N_sFreq - 1].r,
-					g->attr[N_sDelay - 1].r,
-					g->attr[N_sPhase - 1].r);
+					g->attr[N_sOffset].r, g->attr[N_sAmp].r,
+					g->attr[N_sFreq].r, g->attr[N_sDelay].r,
+					g->attr[N_sPhase].r);
 				i_ctr++;
 				break;
 			}
 			break;
 		    case 'v': /* 2-pin differential voltage source */
-			switch (g->attr[N_Type - 1].nv)
+			switch (g->attr[N_Type].nv)
 			{
 			    case 0: /* dc mode */
 				fprintf(outer->outf, "R%ld %s vNode%ld %g\n",
 					r_ctr, (char *)g->pin[0]->temp, v_ctr,
-					g->attr[N_VRes - 1].r);
+					g->attr[N_VRes].r);
 				fprintf(outer->outf, "V%ld vNode%ld %s %g\n",
 					v_ctr, v_ctr, (char *)g->pin[1]->temp,
-					g->attr[N_Dc - 1].r);
+					g->attr[N_Dc].r);
 				r_ctr++;
 				v_ctr++;
 				break;
 			    case 1:
 				fprintf(outer->outf, "R%ld %s vNode%ld %g\n",
 					r_ctr, (char *)g->pin[0]->temp, v_ctr,
-					g->attr[N_VRes - 1].r);
+					g->attr[N_VRes].r);
 				fprintf(outer->outf,
 					"V%ld vNode%ld %s PULSE (%g %g %g %g "
 					"%g %g %g)\n",
 					v_ctr, v_ctr, (char *)g->pin[1]->temp,
-					g->attr[N_pVinit - 1].r,
-					g->attr[N_pVpulse - 1].r,
-					g->attr[N_pDelay - 1].r,
-					g->attr[N_pRise - 1].r,
-					g->attr[N_pFall - 1].r,
-					g->attr[N_pWidth - 1].r,
-					g->attr[N_pPeriod - 1].r);
+					g->attr[N_pVinit].r,
+					g->attr[N_pVpulse].r,
+					g->attr[N_pDelay].r, g->attr[N_pRise].r,
+					g->attr[N_pFall].r, g->attr[N_pWidth].r,
+					g->attr[N_pPeriod].r);
 				v_ctr++;
 				r_ctr++;
 				break;
 			    case 2:
 				fprintf(outer->outf, "R%ld %s vNode%ld %g\n",
 					r_ctr, (char *)g->pin[0]->temp, v_ctr,
-					g->attr[N_VRes - 1].r);
+					g->attr[N_VRes].r);
 				fprintf(outer->outf,
 					"V%ld vNode%ld %s SIN (%g %g %g %g 0.0 "
 					"%g)\n",
 					v_ctr, v_ctr, (char *)g->pin[1]->temp,
-					g->attr[N_sOffset - 1].r,
-					g->attr[N_sAmp - 1].r,
-					g->attr[N_sFreq - 1].r,
-					g->attr[N_sDelay - 1].r,
-					g->attr[N_sPhase - 1].r);
+					g->attr[N_sOffset].r, g->attr[N_sAmp].r,
+					g->attr[N_sFreq].r, g->attr[N_sDelay].r,
+					g->attr[N_sPhase].r);
 				v_ctr++;
 				r_ctr++;
 				break;
@@ -2058,10 +2050,9 @@ writefile(struct dologspc_ctx *outer)
 		{
 		    if (strlist_find_r(globals, l1->s) == NULL)
 		    {
-			i++;
-			if (i <= lastw)
+			if (i < lastw)
 			{
-			    if ((char *)portlist[i - 1]->temp == NULL)
+			    if ((char *)portlist[i]->temp == NULL)
 			    {
 				sprintf(msg,
 					"Internal error: node on %s was never "
@@ -2071,26 +2062,26 @@ writefile(struct dologspc_ctx *outer)
 			    }
 			    else
 			    {
-				writeword((char *)portlist[i - 1]->temp, outer,
+				writeword((char *)portlist[i]->temp, outer,
 					  &linelen);
 			    }
 			}
+			i++;
 		    }
 		    else
 		    {
-			j = 1;
-			while (j <= spc->act->lastsignal &&
-			       (spc->act->signaltab[j - 1].name == NULL ||
-				strcicmp(spc->act->signaltab[j - 1].name,
-					 l1->s) != 0))
+			j = 0;
+			while (j < spc->act->lastsignal &&
+			       (spc->act->signaltab[j].name == NULL ||
+				strcicmp(spc->act->signaltab[j].name, l1->s) !=
+					0))
 			    j++;
 
-			if (j <= spc->act->lastsignal &&
-			    (char *)spc->act->signaltab[j - 1].np->temp != NULL)
+			if (j < spc->act->lastsignal &&
+			    (char *)spc->act->signaltab[j].np->temp != NULL)
 			{
-			    writeword(
-				    (char *)spc->act->signaltab[j - 1].np->temp,
-				    outer, &linelen);
+			    writeword((char *)spc->act->signaltab[j].np->temp,
+				      outer, &linelen);
 			}
 			else
 			{

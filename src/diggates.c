@@ -41,16 +41,16 @@ static m_chpicrec **crtfont;
 
 
 #define ramsize 8191
-#define attr_mode 1
-#define attr_addrhex 2
-#define attr_addrdec 3
-#define attr_valhex 4
-#define attr_valdec 5
-#define attr_saveit 6
-#define attr_loadname 7
-#define attr_savename 8
-#define attr_savemin 9
-#define attr_savemax 10
+#define attr_mode 0
+#define attr_addrhex 1
+#define attr_addrdec 2
+#define attr_valhex 3
+#define attr_valdec 4
+#define attr_saveit 5
+#define attr_loadname 6
+#define attr_savename 7
+#define attr_savemin 8
+#define attr_savemax 9
 
 
 typedef uchar ramarray[ramsize + 1];
@@ -76,18 +76,18 @@ peek(long n, log_16_action *act)
 	n = 0;
     else if (n > ramsize)
 	n = ramsize;
-    if (n != actgate->attr[attr_addrhex - 1].i1)
-	actgate->attr[attr_addrhex - 1].changed = true;
-    if (n != actgate->attr[attr_addrdec - 1].i1)
-	actgate->attr[attr_addrdec - 1].changed = true;
-    if (ram[n] != actgate->attr[attr_valhex - 1].i1)
-	actgate->attr[attr_valhex - 1].changed = true;
-    if (ram[n] != actgate->attr[attr_valdec - 1].i1)
-	actgate->attr[attr_valdec - 1].changed = true;
-    actgate->attr[attr_addrhex - 1].i1 = n;
-    actgate->attr[attr_addrdec - 1].i1 = n;
-    actgate->attr[attr_valhex - 1].i1 = ram[n];
-    actgate->attr[attr_valdec - 1].i1 = ram[n];
+    if (n != actgate->attr[attr_addrhex].i1)
+	actgate->attr[attr_addrhex].changed = true;
+    if (n != actgate->attr[attr_addrdec].i1)
+	actgate->attr[attr_addrdec].changed = true;
+    if (ram[n] != actgate->attr[attr_valhex].i1)
+	actgate->attr[attr_valhex].changed = true;
+    if (ram[n] != actgate->attr[attr_valdec].i1)
+	actgate->attr[attr_valdec].changed = true;
+    actgate->attr[attr_addrhex].i1 = n;
+    actgate->attr[attr_addrdec].i1 = n;
+    actgate->attr[attr_valhex].i1 = ram[n];
+    actgate->attr[attr_valdec].i1 = ram[n];
 }
 
 /*
@@ -110,16 +110,16 @@ poke(long n, log_16_action *act)
 	n = 0;
     else if (n > 255)
 	n = 255;
-    ram[actgate->attr[attr_addrdec - 1].i1] = n;
-    if (actgate->attr[attr_mode - 1].nv != 1)
+    ram[actgate->attr[attr_addrdec].i1] = n;
+    if (actgate->attr[attr_mode].nv != 1)
     {
-	peek(actgate->attr[attr_addrdec - 1].i1 + 1, act);
+	peek(actgate->attr[attr_addrdec].i1 + 1, act);
 	return;
     }
-    actgate->attr[attr_valdec - 1].i1 = n;
-    actgate->attr[attr_valdec - 1].changed = true;
-    actgate->attr[attr_valhex - 1].i1 = n;
-    actgate->attr[attr_valhex - 1].changed = true;
+    actgate->attr[attr_valdec].i1 = n;
+    actgate->attr[attr_valdec].changed = true;
+    actgate->attr[attr_valhex].i1 = n;
+    actgate->attr[attr_valhex].changed = true;
 }
 
 /*
@@ -131,7 +131,7 @@ poke(long n, log_16_action *act)
 static void
 configchgate(log_16_action *act)
 {
-    long index_;
+    long index_, attrnum;
     boolean lineflag;
     char buf[256];
     FILE *textfile;
@@ -146,8 +146,9 @@ configchgate(log_16_action *act)
     lact = act->lact;
     actgate = lact->actgate;
     ram = (uchar *)actgate->info;
-    gattr = &actgate->attr[lact->actx - 1];
-    switch (lact->actx)
+    attrnum = lact->actx - 1; /* actx counts from 1 */
+    gattr = &actgate->attr[attrnum];
+    switch (attrnum)
     {
 	case attr_addrdec:
 	case attr_addrhex:
@@ -156,7 +157,7 @@ configchgate(log_16_action *act)
 
 	case attr_valdec:
 	case attr_valhex:
-	    if (actgate->attr[attr_mode - 1].nv != 0)
+	    if (actgate->attr[attr_mode].nv != 0)
 		poke(gattr->i1, act);
 	    else
 		lact->actflag = false;
@@ -177,8 +178,8 @@ configchgate(log_16_action *act)
 		    goto _Ltry1;
 		}
 		lineflag = true;
-		for (index_ = actgate->attr[attr_savemin - 1].i1;
-		     index_ <= actgate->attr[attr_savemax - 1].i1; index_++)
+		for (index_ = actgate->attr[attr_savemin].i1;
+		     index_ <= actgate->attr[attr_savemax].i1; index_++)
 		{
 		    if (lineflag)
 			fprintf(textfile, "%.4lX:", index_ & 0xffffL);
@@ -239,7 +240,7 @@ configchgate(log_16_action *act)
 		    _Escape(P_escapecode);
 	    ENDTRY(try2);
 	    *gattr->c = '\0';
-	    peek(actgate->attr[attr_addrdec - 1].i1, act);
+	    peek(actgate->attr[attr_addrdec].i1, act);
 	    break;
     }
     if (textfile != NULL)
@@ -340,7 +341,7 @@ Log_mygates_sram8k(log_16_action *act)
 	    break;
 
 	case act_16_configgate:
-	    peek(actgate->attr[attr_addrdec - 1].i1, act);
+	    peek(actgate->attr[attr_addrdec].i1, act);
 	    break;
 
 	case act_16_configchgate:
@@ -349,21 +350,21 @@ Log_mygates_sram8k(log_16_action *act)
 	    break;
 
 	case act_16_write:
-	    if (actgate->attr[attr_saveit - 1].b)
+	    if (actgate->attr[attr_saveit].b)
 	    {
 		ram = (uchar *)actgate->info;
-		for (addr = actgate->attr[attr_savemin - 1].i1;
-		     addr <= actgate->attr[attr_savemax - 1].i1; addr++)
+		for (addr = actgate->attr[attr_savemin].i1;
+		     addr <= actgate->attr[attr_savemax].i1; addr++)
 		    fprintf(*lact->actfile, "%d\n", ram[addr]);
 	    }
 	    break;
 
 	case act_16_read:
-	    if (actgate->attr[attr_saveit - 1].b)
+	    if (actgate->attr[attr_saveit].b)
 	    {
 		ram = (uchar *)actgate->info;
-		for (addr = actgate->attr[attr_savemin - 1].i1;
-		     addr <= actgate->attr[attr_savemax - 1].i1; addr++)
+		for (addr = actgate->attr[attr_savemin].i1;
+		     addr <= actgate->attr[attr_savemax].i1; addr++)
 		{
 		    fscanf(*lact->actfile, "%d%*[^\n]", &TEMP);
 		    getc(*lact->actfile);
@@ -549,6 +550,23 @@ scrollup(dispinfo *dip)
 
 /*
  *---------------------------------------------------------------------
+ * dispoption --
+ *
+ *	True if the display has a Yes/No attribute of this name, set to Yes.
+ *---------------------------------------------------------------------
+ */
+
+static boolean
+dispoption(log_action *lact, char *name)
+{
+    short attrnum; /* counts from 1; 0 if there is none */
+
+    (*lact->hook2->findattrnum)(lact->actgate->kind, name, "B", &attrnum);
+    return (attrnum != 0 && lact->actgate->attr[attrnum - 1].b);
+}
+
+/*
+ *---------------------------------------------------------------------
  * drawchar --
  *---------------------------------------------------------------------
  */
@@ -556,7 +574,6 @@ scrollup(dispinfo *dip)
 static void
 drawchar(char ch, log_16_action *act, dispinfo *dip)
 {
-    short attrnum;
     log_action *lact;
 
     lact = act->lact;
@@ -579,9 +596,7 @@ drawchar(char ch, log_16_action *act, dispinfo *dip)
 		{
 		    dip->xpos--;
 		    dip->chgflag = true;
-		    (*lact->hook2->findattrnum)(lact->actgate->kind, "erase-bs",
-						"B", &attrnum);
-		    if (attrnum != 0 && lact->actgate->attr[attrnum - 1].b)
+		    if (dispoption(lact, "erase-bs"))
 			dip->scrn[dip->ypos][dip->xpos] = ' ';
 		}
 		break;
@@ -615,9 +630,7 @@ drawchar(char ch, log_16_action *act, dispinfo *dip)
 	    case '\015':
 		dip->xpos = 0;
 		dip->chgflag = true;
-		(*lact->hook2->findattrnum)(lact->actgate->kind, "auto-lf", "B",
-					    &attrnum);
-		if (attrnum != 0 && lact->actgate->attr[attrnum - 1].b)
+		if (dispoption(lact, "auto-lf"))
 		    drawchar('\n', act, dip);
 		break;
 
@@ -645,9 +658,7 @@ drawchar(char ch, log_16_action *act, dispinfo *dip)
     dip->xpos++;
     if (dip->xpos >= width_)
     {
-	(*lact->hook2->findattrnum)(lact->actgate->kind, "auto-wrap", "B",
-				    &attrnum);
-	if (attrnum != 0 && lact->actgate->attr[attrnum - 1].b)
+	if (dispoption(lact, "auto-wrap"))
 	{
 	    dip->xpos = 0;
 	    if (dip->ypos < height_ - 1)

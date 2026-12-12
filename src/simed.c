@@ -109,15 +109,15 @@ getpseudo(struct dasm_16_ctx *ctx)
 {
     long Result;
 
-    if (ctx->proc[*ctx->pc - 1] < 128)
+    if (ctx->proc[*ctx->pc] < 128)
     {
-	Result = ctx->proc[*ctx->pc - 1] - 64;
+	Result = ctx->proc[*ctx->pc] - 64;
 	(*ctx->pc)++;
     }
     else
     {
 	Result =
-		ctx->proc[*ctx->pc - 1] + (ctx->proc[*ctx->pc] - 32) * 128 - 64;
+		ctx->proc[*ctx->pc] + (ctx->proc[*ctx->pc + 1] - 32) * 128 - 64;
 	*ctx->pc += 2;
     }
     return Result;
@@ -134,7 +134,7 @@ dasmoppar(uchar z, struct dasm_16_ctx *ctx)
 {
     uchar ch;
 
-    ch = ctx->proc[*ctx->pc - 1];
+    ch = ctx->proc[*ctx->pc];
     if (160 > ch || ch > 164 || ch == z)
     {
 	dasmop(ctx);
@@ -158,7 +158,7 @@ dasmop(struct dasm_16_ctx *outer)
     long i;
     char text[256];
 
-    ch = outer->proc[*outer->pc - 1];
+    ch = outer->proc[*outer->pc];
     i = ch;
     (*outer->pc)++;
     switch (i / 16)
@@ -242,11 +242,11 @@ dasmop(struct dasm_16_ctx *outer)
 
 		case 2:
 		    append(outer, "CALL ");
-		    i = outer->proc[*outer->pc];
+		    i = outer->proc[*outer->pc + 1];
 		    *outer->pc += 2;
 		    while (i > 128)
 		    {
-			sprintf(text, "%c", outer->proc[*outer->pc - 1]);
+			sprintf(text, "%c", outer->proc[*outer->pc]);
 			append(outer, text);
 			(*outer->pc)++;
 			i--;
@@ -255,11 +255,11 @@ dasmop(struct dasm_16_ctx *outer)
 
 		case 6:
 		    append(outer, "# ");
-		    i = outer->proc[*outer->pc - 1];
+		    i = outer->proc[*outer->pc];
 		    (*outer->pc)++;
 		    while (i > 32)
 		    {
-			sprintf(text, "%c", outer->proc[*outer->pc - 1]);
+			sprintf(text, "%c", outer->proc[*outer->pc]);
 			append(outer, text);
 			(*outer->pc)++;
 			i--;
@@ -268,23 +268,23 @@ dasmop(struct dasm_16_ctx *outer)
 
 		case 7:
 		    append(outer, "INST");
-		    if (outer->proc[*outer->pc - 1] > '"')
+		    if (outer->proc[*outer->pc] > '"')
 		    {
 			append(outer, " ");
 			sprintf(text, "%ld",
-				(outer->proc[*outer->pc + 1] - 32L) * 128 +
-					outer->proc[*outer->pc] - 64);
+				(outer->proc[*outer->pc + 2] - 32L) * 128 +
+					outer->proc[*outer->pc + 1] - 64);
 			append(outer, text);
 		    }
-		    if (outer->proc[*outer->pc - 1] > '$')
+		    if (outer->proc[*outer->pc] > '$')
 		    {
 			append(outer, ",");
 			sprintf(text, "%ld",
-				(outer->proc[*outer->pc + 3] - 32L) * 128 +
-					outer->proc[*outer->pc + 2] - 64);
+				(outer->proc[*outer->pc + 4] - 32L) * 128 +
+					outer->proc[*outer->pc + 3] - 64);
 			append(outer, text);
 		    }
-		    *outer->pc += outer->proc[*outer->pc - 1] - 33;
+		    *outer->pc += outer->proc[*outer->pc] - 33;
 		    break;
 
 		case 8:
@@ -334,7 +334,7 @@ dasmop(struct dasm_16_ctx *outer)
 
 		case 14:
 		    append(outer, "#");
-		    sprintf(text, "%ld", outer->proc[*outer->pc - 1] + 1L);
+		    sprintf(text, "%ld", outer->proc[*outer->pc] + 1L);
 		    append(outer, text);
 		    (*outer->pc)++;
 		    append(outer, " = ");
@@ -343,7 +343,7 @@ dasmop(struct dasm_16_ctx *outer)
 
 		case 15:
 		    append(outer, "#");
-		    sprintf(text, "%ld", outer->proc[*outer->pc - 1] + 1L);
+		    sprintf(text, "%ld", outer->proc[*outer->pc] + 1L);
 		    append(outer, text);
 		    (*outer->pc)++;
 		    append(outer, " < ");
@@ -414,7 +414,7 @@ dasmop(struct dasm_16_ctx *outer)
 
 		case 1:
 		    dasmoppar('\0', outer);
-		    while (outer->proc[*outer->pc - 1] == i - 1)
+		    while (outer->proc[*outer->pc] == i - 1)
 		    {
 			(*outer->pc)++;
 			append(outer, " NAND ");
@@ -432,7 +432,7 @@ dasmop(struct dasm_16_ctx *outer)
 
 		case 3:
 		    dasmoppar('\0', outer);
-		    while (outer->proc[*outer->pc - 1] == i - 1)
+		    while (outer->proc[*outer->pc] == i - 1)
 		    {
 			(*outer->pc)++;
 			append(outer, " NOR ");
@@ -507,7 +507,7 @@ dasmop(struct dasm_16_ctx *outer)
 
 		case 16:
 		    append(outer, "#");
-		    sprintf(text, "%ld", outer->proc[*outer->pc - 1] + 1L);
+		    sprintf(text, "%ld", outer->proc[*outer->pc] + 1L);
 		    append(outer, text);
 		    (*outer->pc)++;
 		    break;
@@ -693,7 +693,7 @@ dasm_16(uchar *proc_, long *pc_)
     *ctx.buf = '\0';
     TRY(try1);
 	dasmop(&ctx);
-	if (ctx.proc[*ctx.pc - 1] == '\026')
+	if (ctx.proc[*ctx.pc] == '\026')
 	{ /*add comment*/
 	    if (*ctx.buf != '\0')
 		append(&ctx, "  ");
@@ -719,14 +719,14 @@ indent_16(uchar *proc, long pc)
 {
     long Result;
 
-    switch (proc[pc - 1])
+    switch (proc[pc])
     {
 	case 2:
 	    Result = -3;
 	    break;
 
 	default:
-	    if (proc[pc - 1] >= 3 && proc[pc - 1] <= 14)
+	    if (proc[pc] >= 3 && proc[pc] <= 14)
 		Result = 3;
 	    else
 		Result = 0;
@@ -754,7 +754,7 @@ instlen(struct length_16_ctx *ctx)
 {
     uchar ch;
 
-    ch = ctx->proc[ctx->pc - 1];
+    ch = ctx->proc[ctx->pc];
     ctx->pc++;
     switch (ch / 16)
     {
@@ -784,26 +784,26 @@ instlen(struct length_16_ctx *ctx)
 		case 0:
 		case 1:
 		case 8:
-		    ctx->pc += (ctx->proc[ctx->pc - 1] >= 128) + 1;
+		    ctx->pc += (ctx->proc[ctx->pc] >= 128) + 1;
 		    instlen(ctx);
 		    break;
 
 		case 9:
 		case 10:
 		case 11:
-		    ctx->pc += (ctx->proc[ctx->pc - 1] >= 128) + 1;
+		    ctx->pc += (ctx->proc[ctx->pc] >= 128) + 1;
 		    break;
 
 		case 6:
-		    ctx->pc += ctx->proc[ctx->pc - 1] - 31;
+		    ctx->pc += ctx->proc[ctx->pc] - 31;
 		    break;
 
 		case 7:
-		    ctx->pc += ctx->proc[ctx->pc - 1] - 33;
+		    ctx->pc += ctx->proc[ctx->pc] - 33;
 		    break;
 
 		case 2:
-		    ctx->pc += ctx->proc[ctx->pc] - 126;
+		    ctx->pc += ctx->proc[ctx->pc + 1] - 126;
 		    break;
 
 		case 12:
@@ -872,7 +872,7 @@ instlen(struct length_16_ctx *ctx)
 
 		case 11:
 		case 12:
-		    ctx->pc += (ctx->proc[ctx->pc - 1] >= 128) + 1;
+		    ctx->pc += (ctx->proc[ctx->pc] >= 128) + 1;
 		    break;
 	    }
 	    break;
@@ -896,7 +896,7 @@ length_16(uchar *proc_, long pc_)
     ctx.pc = pc_;
     savepc = ctx.pc;
     instlen(&ctx);
-    if (ctx.proc[ctx.pc - 1] == '\026') /*comment*/
+    if (ctx.proc[ctx.pc] == '\026') /*comment*/
 	instlen(&ctx);
     return (ctx.pc - savepc);
 }
@@ -923,8 +923,8 @@ static void assem(struct assem_16_ctx *outer);
 static void
 store(short b, struct assem_16_ctx *ctx)
 {
+    ctx->proc[*ctx->pc] = b;
     (*ctx->pc)++;
-    ctx->proc[*ctx->pc - 1] = b;
 }
 
 /*
@@ -984,8 +984,8 @@ factor(struct assem_16_ctx *ctx)
 	    ctx->snerr = true;
 	    return;
 	}
-	store(171, ctx);
 	j = *ctx->pc;
+	store(171, ctx);
 	if (i < 64)
 	    store((int)(i + 64), ctx);
 	else
@@ -995,29 +995,29 @@ factor(struct assem_16_ctx *ctx)
 	}
 	if (strcheck(ctx->s, "=PULLDN"))
 	{
-	    for (i = *ctx->pc; i >= j; i--)
+	    for (i = *ctx->pc; i > j; i--)
 		ctx->proc[i] = ctx->proc[i - 1];
 	    (*ctx->pc)++;
-	    ctx->proc[j - 1] = '\034';
+	    ctx->proc[j] = '\034';
 	    return;
 	}
 	if (strcheck(ctx->s, "=PULLUP") || strcheck(ctx->s, "=WONE"))
 	{
-	    for (i = *ctx->pc; i >= j; i--)
+	    for (i = *ctx->pc; i > j; i--)
 		ctx->proc[i] = ctx->proc[i - 1];
 	    (*ctx->pc)++;
-	    ctx->proc[j - 1] = '\035';
+	    ctx->proc[j] = '\035';
 	    return;
 	}
 	if (strcheck(ctx->s, "="))
 	{
-	    ctx->proc[j - 1] = '\020';
+	    ctx->proc[j] = '\020';
 	    assem(ctx);
 	    return;
 	}
 	if (strcheck(ctx->s, "<"))
 	{
-	    ctx->proc[j - 1] = '\021';
+	    ctx->proc[j] = '\021';
 	    assem(ctx);
 	}
 	return;
@@ -1161,8 +1161,8 @@ factor(struct assem_16_ctx *ctx)
     if (strcheck(ctx->s, "INST"))
     {
 	store(23, ctx);
+	j = *ctx->pc; /* where the length is */
 	store(34, ctx);
-	j = *ctx->pc;
 	if (ctx->s[0] != '\0' && !ctx->snerr)
 	{
 	    i = 0;
@@ -1186,7 +1186,7 @@ factor(struct assem_16_ctx *ctx)
 		    store((int)((i - 64) / 128 + 32), ctx);
 		}
 	    }
-	    ctx->proc[j - 1] += 2;
+	    ctx->proc[j] += 2;
 	}
 	if (!(strcheck(ctx->s, ",") && ctx->s[0] != '\0') || ctx->snerr)
 	    return;
@@ -1211,18 +1211,19 @@ factor(struct assem_16_ctx *ctx)
 		store((int)((i - 64) / 128 + 32), ctx);
 	    }
 	}
-	ctx->proc[j - 1] += 2;
+	ctx->proc[j] += 2;
 	return;
     }
     if (strcheck(ctx->s, "NOT"))
     {
-	store(165, ctx);
 	i = *ctx->pc;
+	store(165, ctx);
 	factor(ctx);
-	if (*ctx->pc == i + 1 && ctx->proc[*ctx->pc - 1] / 16 == 14)
+	if (*ctx->pc == i + 2 && ctx->proc[i + 1] / 16 == 14)
 	{
-	    ctx->proc[i - 1] = ctx->proc[*ctx->pc - 1] + 16;
-	    *ctx->pc = i;
+	    /* NOT of a variable is a single byte */
+	    ctx->proc[i] = ctx->proc[i + 1] + 16;
+	    *ctx->pc = i + 1;
 	}
 	return;
     }
@@ -1319,8 +1320,8 @@ factor(struct assem_16_ctx *ctx)
 	ctx->snerr = true;
 	return;
     }
-    store(172, ctx);
     j = *ctx->pc;
+    store(172, ctx);
     if (i < 64)
 	store((int)(i + 64), ctx);
     else
@@ -1333,21 +1334,21 @@ factor(struct assem_16_ctx *ctx)
     sprintf(text2, "NOTV%ld", i);
     if (strcheck(ctx->s, text2))
     {
-	ctx->proc[j - 1] = '\031';
+	ctx->proc[j] = '\031';
 	return;
     }
     if (strcheck(ctx->s, "0") || strcheck(ctx->s, "ZERO") ||
 	strcheck(ctx->s, "FALSE"))
     {
-	ctx->proc[j - 1] = '\032';
+	ctx->proc[j] = '\032';
 	return;
     }
     if (strcheck(ctx->s, "1") || strcheck(ctx->s, "ONE") ||
 	strcheck(ctx->s, "TRUE"))
-	ctx->proc[j - 1] = '\033';
+	ctx->proc[j] = '\033';
     else
     {
-	ctx->proc[j - 1] = '\030';
+	ctx->proc[j] = '\030';
 	assem(ctx);
     }
 }
@@ -1367,10 +1368,10 @@ assem(struct assem_16_ctx *outer)
     i0 = -1;
     do
     {
-	store(1, outer);
 	if (i0 == -1)
 	    i0 = i;
 	i = *outer->pc;
+	store(1, outer);
 	factor(outer);
 	j = -1;
 	if (strcheck(outer->s, "AND"))
@@ -1387,12 +1388,12 @@ assem(struct assem_16_ctx *outer)
 	    j = 10;
 	if (j != -1)
 	{
-	    if (i0 != -1 && outer->proc[i0 - 1] == j + 160)
+	    if (i0 != -1 && outer->proc[i0] == j + 160)
 	    {
 		if (j == 1 || j == 3)
 		    j--;
 	    }
-	    outer->proc[i - 1] = (char)(j + 160);
+	    outer->proc[i] = (char)(j + 160);
 	}
     } while (j != -1);
 }
@@ -1418,21 +1419,18 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
     ctx.s = strdup(buf_);
     ctx.proc = proc_;
     ctx.pc = pc_;
-    (*ctx.pc)--;
     savepc = *ctx.pc;
     *ctx.s = '\0';
-    i = 1;
-    while (i <= strlen(buf) &&
-	   (buf[i - 1] != '#' ||
-	    (strlen(buf) > i &&
-	     ((buf[i] == '#' && strlen(buf) > i + 1 && isdigit(buf[i + 1])) ||
-	      isdigit(buf[i])))))
+    /* copy up to the comment; "#" followed by a digit is a pin */
+    i = 0;
+    while (buf[i] != '\0' && (buf[i] != '#' || isdigit(buf[i + 1]) ||
+			      (buf[i + 1] == '#' && isdigit(buf[i + 2]))))
     {
-	if (buf[i - 1] > ' ')
-	    sprintf(ctx.s + strlen(ctx.s), "%c", toupper(buf[i - 1]));
+	if (buf[i] > ' ')
+	    sprintf(ctx.s + strlen(ctx.s), "%c", toupper(buf[i]));
 	i++;
     }
-    strcpy(buf, buf + i - 1);
+    strcpy(buf, buf + i);
     ctx.snerr = false;
     if (ctx.s[0] == '\0')
     {
@@ -1454,8 +1452,8 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
 	{
 	    if (ctx.proc[i] != '\001')
 	    {
+		ctx.proc[j] = ctx.proc[i];
 		j++;
-		ctx.proc[j - 1] = ctx.proc[i];
 	    }
 	}
 	*ctx.pc = j;
@@ -1540,7 +1538,7 @@ dasminst(struct edit_16_ctx *ctx)
     }
     else if (ind > 0)
 	ctx->indent += ind;
-    else if ((*ctx->proc)[ctx->pc - 1] == '\017' && ctx->indent >= 3)
+    else if ((*ctx->proc)[ctx->pc] == '\017' && ctx->indent >= 3)
 	printf("\b\b\b");
     buf = dasm_16(*ctx->proc, &ctx->pc);
     printf("%s\t", buf);
@@ -1562,7 +1560,7 @@ showdef(struct edit_16_ctx *ctx)
     ctx->y = -1;
     pc0 = ctx->pc;
     ctx->pc = ctx->pctop;
-    if ((*ctx->proc)[ctx->pctop - 1] == '\002')
+    if ((*ctx->proc)[ctx->pctop] == '\002')
 	ctx->indent = ctx->indtop + 3;
     else
 	ctx->indent = ctx->indtop;
@@ -1571,7 +1569,7 @@ showdef(struct edit_16_ctx *ctx)
     {
 	if (ctx->pc == pc0 && ctx->y < 0)
 	{
-	    if ((*ctx->proc)[ctx->pc - 1] == '\002')
+	    if ((*ctx->proc)[ctx->pc] == '\002')
 		ctx->x = ctx->indent - 3;
 	    else
 		ctx->x = ctx->indent;
@@ -1604,14 +1602,14 @@ insertinst(long p, long n, struct edit_16_ctx *ctx)
     long i;
 
     i = p;
-    while ((*ctx->proc)[i - 1] != '\0')
+    while ((*ctx->proc)[i] != '\0')
 	i++;
-    if (i + n <= 1023)
+    if (i + n < 1023)
     {
-	resizeproc(i + n, ctx);
+	resizeproc(i + n + 1, ctx);
 	do
 	{
-	    (*ctx->proc)[i + n - 1] = (*ctx->proc)[i - 1];
+	    (*ctx->proc)[i + n] = (*ctx->proc)[i];
 	    i--;
 	} while (i >= p);
 	return true;
@@ -1634,9 +1632,8 @@ deleteinst(long p, long n, struct edit_16_ctx *ctx)
     i = p;
     do
     {
-	(*ctx->proc)[i - 1] = (*ctx->proc)[i + n - 1];
-	i++;
-    } while ((*ctx->proc)[i - 2] != '\0');
+	(*ctx->proc)[i] = (*ctx->proc)[i + n];
+    } while ((*ctx->proc)[i++] != '\0');
 }
 
 /*
@@ -1650,7 +1647,7 @@ doassem(char *s, boolean repl, struct edit_16_ctx *ctx)
 {
     long Result, i;
 
-    ctx->instrptr = 1;
+    ctx->instrptr = 0;
     Result = assem_16(s, ctx->instr, &ctx->instrptr);
     if (ctx->instrptr == 0)
 	return Result;
@@ -1658,8 +1655,8 @@ doassem(char *s, boolean repl, struct edit_16_ctx *ctx)
 	deleteinst(ctx->pc, length_16(*ctx->proc, ctx->pc), ctx);
     if (insertinst(ctx->pc, ctx->instrptr, ctx))
     {
-	for (i = 1; i <= ctx->instrptr; i++)
-	    (*ctx->proc)[i + ctx->pc - 2] = ctx->instr[i - 1];
+	for (i = 0; i < ctx->instrptr; i++)
+	    (*ctx->proc)[ctx->pc + i] = ctx->instr[i];
     }
     return Result;
 }
@@ -1706,36 +1703,36 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
     ctx.proclen = proclen_;
     strcpy(ctx.name, name_);
     ctx.height = nc_curWindow->height - 1;
-    ctx.pc = 1;
-    ctx.pctop = 1;
+    ctx.pc = 0;
+    ctx.pctop = 0;
     ctx.indtop = 0;
     showdef(&ctx);
     do
     {
 	newci_inputmap();
-	if ((*ctx.proc)[ctx.pc - 1] == '\017')
+	if ((*ctx.proc)[ctx.pc] == '\017')
 	    nc_gotoXY((int)P_imax2(ctx.x - 3, 0L), (int)ctx.y);
 	else
 	    nc_gotoXY((int)ctx.x, (int)ctx.y);
 	ctx.ch = nk_getkey();
 	if (ctx.ch == '?')
 	{
-	    pc0 = 1;
-	    while ((*ctx.proc)[pc0 - 1] != '\0')
+	    pc0 = 0;
+	    while ((*ctx.proc)[pc0] != '\0')
 		pc0++;
 	    nc_gotoXY(0,
-		      (int)P_imax2(nc_curWindow->height - (pc0 + 15) / 16 - 1,
+		      (int)P_imax2(nc_curWindow->height - (pc0 + 16) / 16 - 1,
 				   0L));
 	    putchar('\013');
-	    pc0 = 1;
+	    pc0 = 0;
 	    pc1 = length_16(*ctx.proc, pc0);
-	    while ((*ctx.proc)[pc0 - 1] != '\0')
+	    while ((*ctx.proc)[pc0] != '\0')
 	    {
-		if ((pc0 & 15) == 1 && pc0 > 1)
+		if ((pc0 & 15) == 0 && pc0 > 0)
 		    putchar('\n');
 		if (pc0 == ctx.pc)
 		    putchar(137);
-		printf("%.2X", (*ctx.proc)[pc0 - 1] & 0xff);
+		printf("%.2X", (*ctx.proc)[pc0] & 0xff);
 		if (pc0 == ctx.pc)
 		    putchar(136);
 		pc0++;
@@ -1813,13 +1810,13 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 	    showdef(&ctx);
 	}
 	if ((ctx.ch == KEY_DOWN || ctx.ch == KEY_RETURN) &&
-	    (*ctx.proc)[ctx.pc - 1] != '\0')
+	    (*ctx.proc)[ctx.pc] != '\0')
 	{
 	    ctx.y++;
-	    if (isif((*ctx.proc)[ctx.pc - 1]))
+	    if (isif((*ctx.proc)[ctx.pc]))
 		ctx.x += 3;
 	    ctx.pc += length_16(*ctx.proc, ctx.pc);
-	    if ((*ctx.proc)[ctx.pc - 1] == '\002')
+	    if ((*ctx.proc)[ctx.pc] == '\002')
 		ctx.x -= 3;
 	    if (ctx.x < 0)
 		ctx.x = 0;
@@ -1827,15 +1824,15 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 	    {
 		nk_gotoxy(0, (int)ctx.height);
 		putchar('\n');
-		if (isif((*ctx.proc)[ctx.pctop - 1]))
+		if (isif((*ctx.proc)[ctx.pctop]))
 		    ctx.indtop += 3;
 		ctx.pctop += length_16(*ctx.proc, ctx.pctop);
-		if ((*ctx.proc)[ctx.pctop - 1] == '\002')
+		if ((*ctx.proc)[ctx.pctop] == '\002')
 		    ctx.indtop -= 3;
 		if (ctx.indtop < 0)
 		    ctx.indtop = 0;
 		ctx.y = ctx.height - 1;
-		if (isif((*ctx.proc)[ctx.pc - 1]))
+		if (isif((*ctx.proc)[ctx.pc]))
 		    nk_gotoxy((int)(ctx.x + 3), (int)ctx.height);
 		else
 		    nk_gotoxy((int)ctx.x, (int)ctx.height);
@@ -1846,27 +1843,27 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		ctx.pc = pc0;
 	    }
 	}
-	else if (ctx.ch == KEY_UP && ctx.pc > 1)
+	else if (ctx.ch == KEY_UP && ctx.pc > 0)
 	{
 	    ctx.y--;
-	    if (ctx.y < 1 && ctx.pctop > 1)
+	    if (ctx.y < 1 && ctx.pctop > 0)
 	    {
 		ctx.x = ctx.indtop;
-		if ((*ctx.proc)[ctx.pctop - 1] == '\002')
+		if ((*ctx.proc)[ctx.pctop] == '\002')
 		    ctx.indtop += 3;
 		pc0 = ctx.pctop;
-		ctx.pc = 1;
-		ctx.pctop = 1;
+		ctx.pc = 0;
+		ctx.pctop = 0;
 		while (ctx.pc < pc0)
 		{
 		    ctx.pctop = ctx.pc;
 		    ctx.pc += length_16(*ctx.proc, ctx.pc);
 		}
-		if (isif((*ctx.proc)[ctx.pctop - 1]))
+		if (isif((*ctx.proc)[ctx.pctop]))
 		    ctx.indtop -= 3;
 		if (ctx.indtop < 0)
 		    ctx.indtop = 0;
-		if (ctx.pctop == 1 && ctx.indtop != 0)
+		if (ctx.pctop == 0 && ctx.indtop != 0)
 		{
 		    ctx.indtop = 0;
 		    showdef(&ctx);
@@ -1879,7 +1876,7 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		    putchar('\037');
 		    ctx.y = 1;
 		    nk_gotoxy((int)ctx.indtop, 0);
-		    if ((*ctx.proc)[ctx.pctop - 1] == '\002')
+		    if ((*ctx.proc)[ctx.pctop] == '\002')
 			printf("   ");
 		    ctx.pc = ctx.pctop;
 		    ctx.indent = ctx.indtop + 3;
@@ -1888,7 +1885,7 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 	    }
 	    else
 	    {
-		if ((*ctx.proc)[ctx.pc - 1] == '\002')
+		if ((*ctx.proc)[ctx.pc] == '\002')
 		    ctx.x += 3;
 		pc0 = ctx.pc;
 		ctx.pc = ctx.pctop;
@@ -1898,7 +1895,7 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		    ctx.pc = pc1;
 		    pc1 += length_16(*ctx.proc, pc1);
 		}
-		if (isif((*ctx.proc)[ctx.pc - 1]))
+		if (isif((*ctx.proc)[ctx.pc]))
 		    ctx.x -= 3;
 		if (ctx.x < 0)
 		    ctx.x = 0;
@@ -1907,12 +1904,12 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 	else if (ctx.ch == 9)
 	{ /* was 163, now 9 (^I), insert */
 	    if (insertinst(ctx.pc, 1L, &ctx))
-		(*ctx.proc)[ctx.pc - 1] = '\001';
+		(*ctx.proc)[ctx.pc] = '\001';
 	    showdef(&ctx);
 	}
 	else if (ctx.ch == 11)
 	{ /* was 165, now 11 (^K), delete */
-	    if ((*ctx.proc)[ctx.pc - 1] != '\0')
+	    if ((*ctx.proc)[ctx.pc] != '\0')
 	    {
 		pc0 = ctx.pc;
 		if (sbuf)
@@ -1955,19 +1952,17 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
     char *text;
     char text2[256];
 
-    proclen = 1;
-    while ((*proc)[proclen - 1] != '\0')
-	proclen++;
-    pc = 1;
+    proclen = strlen((char *)*proc);
+    pc = 0;
     indent = 0;
     oindent = 0;
     while (pc < proclen)
     {
-	if ((*proc)[pc - 1] == OP_END || (*proc)[pc - 1] == OP_ELSE)
+	if ((*proc)[pc] == OP_END || (*proc)[pc] == OP_ELSE)
 	    indent -= 3;
 	if (indenting)
 	    oindent = indent;
-	if (isif((*proc)[pc - 1]) || (*proc)[pc - 1] == OP_ELSE)
+	if (isif((*proc)[pc]) || (*proc)[pc] == OP_ELSE)
 	    indent += 3;
 	buf = dasm_16(*proc, &pc);
 	text = (char *)Malloc(strlen(buf) + oindent + 1);
@@ -2003,17 +1998,17 @@ read_16(uchar **proc, long *proclen, na_strlist *sl)
     na_strlist *l1;
     char *text;
 
-    pc = 1;
+    pc = 0;
     l1 = sl;
     while (l1 != NULL)
     {
-	instrptr = 1;
+	instrptr = 0;
 	assem_16(l1->s, instr, &instrptr);
 	if (instrptr != 0)
 	    pc += instrptr;
 	else
 	{
-	    instrptr = 1;
+	    instrptr = 0;
 	    text = (char *)Malloc(strlen(l1->s) + strlen("# ") + 1);
 	    sprintf(text, "# %s", l1->s);
 	    assem_16(text, instr, &instrptr);
@@ -2023,7 +2018,7 @@ read_16(uchar **proc, long *proclen, na_strlist *sl)
 	l1 = l1->next;
     }
     newlen = 32;
-    while (newlen < pc)
+    while (newlen <= pc) /* room for the terminator */
 	newlen *= 2;
     if (newlen > *proclen)
     {
@@ -2032,13 +2027,13 @@ read_16(uchar **proc, long *proclen, na_strlist *sl)
 	*proclen = newlen;
 	*proc = (uchar *)Malloc(*proclen);
     }
-    pc = 1;
+    pc = 0;
     l1 = sl;
     while (l1 != NULL)
     {
 	instrptr = pc;
 	assem_16(l1->s, *proc, &instrptr);
-	if (instrptr < pc)
+	if (instrptr == pc)
 	{
 	    instrptr = pc;
 	    text = (char *)Malloc(strlen(l1->s) + 2 + 1);
@@ -2046,10 +2041,10 @@ read_16(uchar **proc, long *proclen, na_strlist *sl)
 	    assem_16(text, *proc, &instrptr);
 	    Free(text);
 	}
-	pc = instrptr + 1;
+	pc = instrptr;
 	l1 = l1->next;
     }
-    (*proc)[pc - 1] = '\0';
+    (*proc)[pc] = '\0';
 }
 
 

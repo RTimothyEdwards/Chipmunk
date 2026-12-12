@@ -207,12 +207,15 @@ static hdefrec *hdefbase;
 
 /*
  *---------------------------------------------------------------------
- * findgattr --
+ * findattrnum --
+ *
+ *	The number of the attribute with the given name, if its type is one
+ *	of "kinds".  The first one is number 1; 0 means there is none.
  *---------------------------------------------------------------------
  */
 
 static short
-findgattr(log_grec *g, char *name, char *kinds, short def)
+findattrnum(log_grec *g, char *name, char *kinds)
 {
     na_strlist *l1;
 
@@ -224,11 +227,40 @@ findgattr(log_grec *g, char *name, char *kinds, short def)
     if (l1 != NULL &&
 	strposc(kinds, g->kind->attr[(long)l1->value - 1].dtype, 1L) != 0)
 	return ((long)l1->value);
-    else if (def >= 1 && def <= g->kind->numattrs &&
-	     strposc(kinds, g->kind->attr[def - 1].dtype, 1L) != 0)
-	return def;
     else
 	return 0;
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * attrbynum --
+ *
+ *	The attribute with the given number, as found by findattrnum(), or
+ *	NULL if the number is 0.
+ *---------------------------------------------------------------------
+ */
+
+static log_gattrrec *
+attrbynum(log_grec *g, long num)
+{
+    return (num > 0) ? &g->attr[num - 1] : NULL;
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * findgattr --
+ *
+ *	The attribute with the given name, if its type is one of "kinds",
+ *	or NULL if there is none.
+ *---------------------------------------------------------------------
+ */
+
+static log_gattrrec *
+findgattr(log_grec *g, char *name, char *kinds)
+{
+    return attrbynum(g, findattrnum(g, name, kinds));
 }
 
 
@@ -472,23 +504,23 @@ dasmhdef(FILE *f, hdefrec *hdef, boolean incldef)
     char *buf;
     long pc, indent;
 
-    pc = 1;
+    pc = 0;
     indent = 0;
-    while (pc < hdef->proclen)
+    while (pc < hdef->proclen - 1) /* the last byte is the terminator */
     {
 	if (incldef)
 	    fprintf(f, "DEF ");
-	if (hdef->proc[pc - 1] == OP_END || hdef->proc[pc - 1] == OP_ELSE)
+	if (hdef->proc[pc] == OP_END || hdef->proc[pc] == OP_ELSE)
 	    indent -= 3;
 	if (indent > 0)
 	    fprintf(f, "%*s", (int)indent, "");
-	if (isif(hdef->proc[pc - 1]) || hdef->proc[pc - 1] == OP_ELSE)
+	if (isif(hdef->proc[pc]) || hdef->proc[pc] == OP_ELSE)
 	    indent += 3;
 	buf = dasm_16(hdef->proc, &pc);
 	fprintf(f, "%s\n", buf);
 	Free(buf);
     }
-    if (hdef->proc[pc - 1] != '\0')
+    if (hdef->proc[pc] != '\0')
 	fprintf(f, "# Warning: terminator is not #0\n");
     if (indent != 0)
 	fprintf(f, "# Warning: final indentation level was %ld\n", indent / 3);
@@ -557,20 +589,20 @@ findhdef(char *name, boolean make)
 static void
 grabcontrolattrs(hdefrec *hdef, log_grec *g)
 {
-    long num;
+    log_gattrrec *gattr;
 
-    num = findgattr(g, "opt", "I", 0);
-    if (num != 0)
+    gattr = findgattr(g, "opt", "I");
+    if (gattr != NULL)
     {
-	if (g->attr[num - 1].blnk)
+	if (gattr->blnk)
 	    hdef->optlevel = 1000;
 	else
-	    hdef->optlevel = g->attr[num - 1].i1;
+	    hdef->optlevel = gattr->i1;
     }
-    num = findgattr(g, "opt-when", "V", 0);
-    if (num != 0)
+    gattr = findgattr(g, "opt-when", "V");
+    if (gattr != NULL)
     {
-	switch (g->attr[num - 1].nv)
+	switch (gattr->nv)
 	{
 	    case 1:
 		hdef->optmode = opt_dump;
@@ -585,19 +617,19 @@ grabcontrolattrs(hdefrec *hdef, log_grec *g)
 		break;
 	}
     }
-    num = findgattr(g, "opt-delay", "B", 0);
-    if (num != 0)
-	hdef->optdelay = g->attr[num - 1].b;
-    num = findgattr(g, "disp", "B", 0);
-    if (num != 0)
-	hdef->wantnote = g->attr[num - 1].b;
-    num = findgattr(g, "stats", "B", 0);
-    if (num != 0)
-	hdef->wantstats = g->attr[num - 1].b;
-    num = findgattr(g, "dump", "V", 0);
-    if (num != 0)
+    gattr = findgattr(g, "opt-delay", "B");
+    if (gattr != NULL)
+	hdef->optdelay = gattr->b;
+    gattr = findgattr(g, "disp", "B");
+    if (gattr != NULL)
+	hdef->wantnote = gattr->b;
+    gattr = findgattr(g, "stats", "B");
+    if (gattr != NULL)
+	hdef->wantstats = gattr->b;
+    gattr = findgattr(g, "dump", "V");
+    if (gattr != NULL)
     {
-	switch (g->attr[num - 1].nv)
+	switch (gattr->nv)
 	{
 	    case 1:
 		hdef->dumpmode = dump_dump;
@@ -616,9 +648,9 @@ grabcontrolattrs(hdefrec *hdef, log_grec *g)
 		break;
 	}
     }
-    num = findgattr(g, "write-file", "A", 0);
-    if (num != 0 && g->attr[num - 1].sp != NULL)
-	strchange(&hdef->writefile, g->attr[num - 1].sp);
+    gattr = findgattr(g, "write-file", "A");
+    if (gattr != NULL && gattr->sp != NULL)
+	strchange(&hdef->writefile, gattr->sp);
 }
 
 
@@ -631,83 +663,81 @@ grabcontrolattrs(hdefrec *hdef, log_grec *g)
 static void
 storecontrolattrs(hdefrec *hdef, log_grec *g)
 {
-    long num;
     log_gattrrec *gattr;
 
-    num = findgattr(g, "opt", "I", 0);
-    if (num != 0)
+    gattr = findgattr(g, "opt", "I");
+    if (gattr != NULL)
     {
-	gattr = &g->attr[num - 1];
 	if (hdef == NULL)
 	    gattr->i1 = 1000;
 	else
 	    gattr->i1 = hdef->optlevel;
 	gattr->blnk = (gattr->i1 == 1000);
     }
-    num = findgattr(g, "opt-when", "V", 0);
-    if (num != 0)
+    gattr = findgattr(g, "opt-when", "V");
+    if (gattr != NULL)
     {
 	if (hdef == NULL)
-	    g->attr[num - 1].nv = 0;
+	    gattr->nv = 0;
 	else
 	{
 	    switch (hdef->optmode)
 	    {
 		case opt_dump:
-		    g->attr[num - 1].nv = 1;
+		    gattr->nv = 1;
 		    break;
 
 		case opt_request:
-		    g->attr[num - 1].nv = 2;
+		    gattr->nv = 2;
 		    break;
 
 		default:
-		    g->attr[num - 1].nv = 0;
+		    gattr->nv = 0;
 		    break;
 	    }
 	}
     }
-    num = findgattr(g, "opt-delay", "B", 0);
-    if (num != 0)
-	g->attr[num - 1].b = (hdef != NULL && hdef->optdelay);
-    num = findgattr(g, "disp", "B", 0);
-    if (num != 0)
-	g->attr[num - 1].b = (hdef != NULL && hdef->wantnote);
-    num = findgattr(g, "stats", "B", 0);
-    if (num != 0)
-	g->attr[num - 1].b = (hdef != NULL && hdef->wantstats);
-    num = findgattr(g, "dump", "V", 0);
-    if (num != 0)
+    gattr = findgattr(g, "opt-delay", "B");
+    if (gattr != NULL)
+	gattr->b = (hdef != NULL && hdef->optdelay);
+    gattr = findgattr(g, "disp", "B");
+    if (gattr != NULL)
+	gattr->b = (hdef != NULL && hdef->wantnote);
+    gattr = findgattr(g, "stats", "B");
+    if (gattr != NULL)
+	gattr->b = (hdef != NULL && hdef->wantstats);
+    gattr = findgattr(g, "dump", "V");
+    if (gattr != NULL)
     {
 	if (hdef == NULL)
-	    g->attr[num - 1].nv = 0;
+	    gattr->nv = 0;
 	else
 	{
 	    switch (hdef->dumpmode)
 	    {
 		case dump_dump:
-		    g->attr[num - 1].nv = 1;
+		    gattr->nv = 1;
 		    break;
 
 		case dump_big:
-		    g->attr[num - 1].nv = 2;
+		    gattr->nv = 2;
 		    break;
 
 		case dump_write:
-		    g->attr[num - 1].nv = 3;
+		    gattr->nv = 3;
 		    break;
 
 		default:
-		    g->attr[num - 1].nv = 0;
+		    gattr->nv = 0;
 		    break;
 	    }
 	}
     }
-    num = findgattr(g, "write-file", "A", 0);
-    if (num != 0)
+    gattr = findgattr(g, "write-file", "A");
+    if (gattr != NULL)
     {
 	if (hdef != NULL)
-	    strchange(&g->attr[num - 1].sp, hdef->writefile);
+	    strchange(&gattr->sp, hdef->writefile);
     }
 }
 
@@ -724,31 +754,21 @@ storecontrolattrs(hdefrec *hdef, log_grec *g)
 static hdefrec *
 isinstance(log_grec *g)
 {
-    long i;
+    log_gattrrec *gattr;
     char text[12];
 
+    /* the program of the gate is a single call of the procedure "want" */
     if (g->kind->simtype != logsima_tool_16 || g->kind->proc[0] != '\022' ||
-	g->kind->proc[2] != strlen(want) + 128)
+	g->kind->proc[2] != strlen(want) + 128 ||
+	strcmp((char *)g->kind->proc + 3, want) != 0)
 	return NULL;
-    else
-    {
-	i = 1;
-	while (i <= strlen(want) && g->kind->proc[i + 2] == want[i - 1])
-	    i++;
-	if (i <= strlen(want) || g->kind->proc[i + 2] != '\0')
-	    return NULL;
-	else
-	{
-	    i = findgattr(g, "inst-of", "CA", 0);
-	    if (i > 0)
-		return (findhdef(g->attr[i - 1].c, true));
-	    else
-	    {
-		sprintf(text, "\"%s\"", g->kind->name);
-		return (findhdef(text, true));
-	    }
-	}
-    }
+
+    gattr = findgattr(g, "inst-of", "CA");
+    if (gattr != NULL)
+	return findhdef(gattr->c, true);
+
+    sprintf(text, "\"%s\"", g->kind->name);
+    return findhdef(text, true);
 }
 
 #undef want
@@ -1044,14 +1064,14 @@ getpnum(struct compilepage_ctx *ctx)
 {
     long Result;
 
-    if (ctx->proc[ctx->pc - 1] < 128)
+    if (ctx->proc[ctx->pc] < 128)
     {
-	Result = ctx->proc[ctx->pc - 1] - 64;
+	Result = ctx->proc[ctx->pc] - 64;
 	ctx->pc++;
     }
     else
     {
-	Result = ctx->proc[ctx->pc - 1] + (ctx->proc[ctx->pc] - 32) * 128 - 64;
+	Result = ctx->proc[ctx->pc] + (ctx->proc[ctx->pc + 1] - 32) * 128 - 64;
 	ctx->pc += 2;
     }
     return Result;
@@ -1066,7 +1086,7 @@ getpnum(struct compilepage_ctx *ctx)
 static long
 findpin(long i, struct compilepage_ctx *ctx)
 {
-    return ((long)ctx->gpins[i - 1]->temp);
+    return ((long)ctx->gpins[i]->temp);
 }
 
 /*
@@ -1100,16 +1120,16 @@ checkcomment(struct parseterm_ctx *ctx)
     long i, len;
     char text[256], text2[256];
 
-    len = comp->proc[comp->pc - 1] - 32;
+    len = comp->proc[comp->pc] - 32;
     for (i = 0; i < len; i++)
-	s[i] = comp->proc[comp->pc + i];
+	s[i] = comp->proc[comp->pc + 1 + i];
     s[len] = '\0';
     ctx->done = false;
     if (strncmp(s, "FORCE_DRIVEN ", 13L) || strlen(s) <= 13 ||
 	!strsubset(strcpy(text, s + 13), "0123456789"))
 	return;
     ctx->ip->opcode = op_alwaysconn;
-    ctx->ip->ival = findpin(strtol(strcpy(text2, s + 13), NULL, 10), comp);
+    ctx->ip->ival = findpin(strtol(strcpy(text2, s + 13), NULL, 10) - 1, comp);
     comp->forcecount++;
     ctx->done = true;
 }
@@ -1137,7 +1157,7 @@ parseterm(struct compilepage_ctx *outer)
     do
     {
 	ctx.done = true;
-	ctx.ins = outer->proc[outer->pc - 1];
+	ctx.ins = outer->proc[outer->pc];
 	outer->pc++;
 	switch (ctx.ins / 16)
 	{
@@ -1192,27 +1212,27 @@ parseterm(struct compilepage_ctx *outer)
 			ctx.ip->arg2 = NULL;
 			ctx.ip->arg3 = NULL;
 			ipp = &ctx.ip->arg2;
-			while (outer->proc[outer->pc - 1] != OP_STOP &&
-			       outer->proc[outer->pc - 1] != OP_END &&
-			       outer->proc[outer->pc - 1] != OP_ELSE)
+			while (outer->proc[outer->pc] != OP_STOP &&
+			       outer->proc[outer->pc] != OP_END &&
+			       outer->proc[outer->pc] != OP_ELSE)
 			{
 			    ip1 = parseterm(outer);
 			    *ipp = ip1;
 			    ipp = &ip1->next;
 			}
-			if (outer->proc[outer->pc - 1] == '\017')
+			if (outer->proc[outer->pc] == '\017')
 			{
 			    outer->pc++;
 			    ipp = &ctx.ip->arg3;
-			    while (outer->proc[outer->pc - 1] != OP_STOP &&
-				   outer->proc[outer->pc - 1] != OP_END)
+			    while (outer->proc[outer->pc] != OP_STOP &&
+				   outer->proc[outer->pc] != OP_END)
 			    {
 				ip1 = parseterm(outer);
 				*ipp = ip1;
 				ipp = &ip1->next;
 			    }
 			}
-			if (outer->proc[outer->pc - 1] == '\002')
+			if (outer->proc[outer->pc] == '\002')
 			    outer->pc++;
 			break;
 
@@ -1287,24 +1307,24 @@ parseterm(struct compilepage_ctx *outer)
 				    outer->g->kind->name);
 			    error(msg, outer);
 			}
-			outer->pc += outer->proc[outer->pc] - 126;
+			outer->pc += outer->proc[outer->pc + 1] - 126;
 			break;
 
 		    case 6: /*comment*/
 			checkcomment(&ctx);
-			outer->pc += outer->proc[outer->pc - 1] - 31;
+			outer->pc += outer->proc[outer->pc] - 31;
 			break;
 
 		    case 7: /*INST*/
-			if (outer->proc[outer->pc - 1] > '"')
+			if (outer->proc[outer->pc] > '"')
 			    outer->curppin +=
-				    (outer->proc[outer->pc + 1] - 32) * 128 +
-				    outer->proc[outer->pc] - 64;
-			if (outer->proc[outer->pc - 1] > '$')
+				    (outer->proc[outer->pc + 2] - 32) * 128 +
+				    outer->proc[outer->pc + 1] - 64;
+			if (outer->proc[outer->pc] > '$')
 			    outer->curpvar +=
-				    (outer->proc[outer->pc + 3] - 32) * 128 +
-				    outer->proc[outer->pc + 2] - 64;
-			outer->pc += outer->proc[outer->pc - 1] - 33;
+				    (outer->proc[outer->pc + 4] - 32) * 128 +
+				    outer->proc[outer->pc + 3] - 64;
+			outer->pc += outer->proc[outer->pc] - 33;
 			ctx.done = false;
 			break;
 
@@ -1357,8 +1377,7 @@ parseterm(struct compilepage_ctx *outer)
 		    case 14: /*high pin=x*/
 			outer->oldinstrcount++;
 			ctx.ip->opcode = op_pineq;
-			ctx.ip->ival =
-				findpin(outer->proc[outer->pc - 1] + 1L, outer);
+			ctx.ip->ival = findpin(outer->proc[outer->pc], outer);
 			outer->pc++;
 			ctx.ip->arg1 = parseterm(outer);
 			break;
@@ -1366,8 +1385,7 @@ parseterm(struct compilepage_ctx *outer)
 		    case 15: /*high pin<x*/
 			outer->oldinstrcount++;
 			ctx.ip->opcode = op_pinoc;
-			ctx.ip->ival =
-				findpin(outer->proc[outer->pc - 1] + 1L, outer);
+			ctx.ip->ival = findpin(outer->proc[outer->pc], outer);
 			outer->pc++;
 			ctx.ip->arg1 = parseterm(outer);
 			break;
@@ -1382,7 +1400,7 @@ parseterm(struct compilepage_ctx *outer)
 	    case 3: /*pin=x*/
 		outer->oldinstrcount++;
 		ctx.ip->opcode = op_pineq;
-		ctx.ip->ival = findpin(ctx.ins - 31, outer);
+		ctx.ip->ival = findpin(ctx.ins - 32, outer);
 		ctx.ip->arg1 = parseterm(outer);
 		break;
 
@@ -1390,7 +1408,7 @@ parseterm(struct compilepage_ctx *outer)
 	    case 5: /*pin<x*/
 		outer->oldinstrcount++;
 		ctx.ip->opcode = op_pinoc;
-		ctx.ip->ival = findpin(ctx.ins - 63, outer);
+		ctx.ip->ival = findpin(ctx.ins - 64, outer);
 		ctx.ip->arg1 = parseterm(outer);
 		break;
 
@@ -1513,8 +1531,7 @@ parseterm(struct compilepage_ctx *outer)
 
 		    case 16: /*high pin*/
 			ctx.ip->opcode = op_pin;
-			ctx.ip->ival =
-				findpin(outer->proc[outer->pc - 1] + 1L, outer);
+			ctx.ip->ival = findpin(outer->proc[outer->pc], outer);
 			outer->pc++;
 			break;
 
@@ -1532,7 +1549,7 @@ parseterm(struct compilepage_ctx *outer)
 	    case 12:
 	    case 13: /*pin*/
 		ctx.ip->opcode = op_pin;
-		ctx.ip->ival = findpin(ctx.ins - 191, outer);
+		ctx.ip->ival = findpin(ctx.ins - 192, outer);
 		break;
 
 	    case 14: /*var*/
@@ -1578,33 +1595,33 @@ getpindata(pdrec **pindata, long numpins, uchar *proc)
 	pd->isinput = false;
 	pd->isoutput = false;
     }
-    pc = 1;
-    while (proc[pc - 1] != '\0')
+    pc = 0;
+    while (proc[pc] != '\0')
     {
-	switch (proc[pc - 1])
+	switch (proc[pc])
 	{
 	    case 30:
 	    case 31: /*output to high-numbered pin*/
-		(*pindata)[proc[pc]].isoutput = true;
+		(*pindata)[proc[pc + 1]].isoutput = true;
 		pc += 2;
 		break;
 
 	    case 176: /*input from high-numbered pin*/
-		(*pindata)[proc[pc]].isinput = true;
+		(*pindata)[proc[pc + 1]].isinput = true;
 		pc += 2;
 		break;
 
 	    case 28:
 	    case 29: /*pull-up or pull-down*/
 		pc++;
-		if (proc[pc - 1] == 176)
+		if (proc[pc] == 176)
 		{
-		    (*pindata)[proc[pc]].isoutput = true;
+		    (*pindata)[proc[pc + 1]].isoutput = true;
 		    pc += 2;
 		}
-		else if (proc[pc - 1] >= 192 && proc[pc - 1] <= 223)
+		else if (proc[pc] >= 192 && proc[pc] <= 223)
 		{
-		    (*pindata)[proc[pc - 1] & 31].isoutput = true;
+		    (*pindata)[proc[pc] & 31].isoutput = true;
 		    pc++;
 		}
 		break;
@@ -1617,7 +1634,7 @@ getpindata(pdrec **pindata, long numpins, uchar *proc)
 	    case 27:
 	    case 171:
 	    case 172:
-		pc += (proc[pc] >= 128) + 2;
+		pc += (proc[pc + 1] >= 128) + 2;
 		break;
 
 	    case 18:
@@ -1628,16 +1645,16 @@ getpindata(pdrec **pindata, long numpins, uchar *proc)
 		break;
 
 	    default:
-		if (proc[pc - 1] >= 32 && proc[pc - 1] <= 95)
+		if (proc[pc] >= 32 && proc[pc] <= 95)
 		{
 		    /*output to low-numbered pin*/
-		    (*pindata)[proc[pc - 1] & 31].isoutput = true;
+		    (*pindata)[proc[pc] & 31].isoutput = true;
 		    pc++;
 		}
-		else if (proc[pc - 1] >= 192 && proc[pc - 1] <= 223)
+		else if (proc[pc] >= 192 && proc[pc] <= 223)
 		{
 		    /*input from low-numbered pin*/
-		    (*pindata)[proc[pc - 1] & 31].isinput = true;
+		    (*pindata)[proc[pc] & 31].isinput = true;
 		    pc++;
 		}
 		else
@@ -1690,8 +1707,8 @@ subupdate(log_grec *g1, struct compilepage_ctx *ctx)
 	ctx->n->temp = (na_long)LONG_MIN;
 	ctx->n = ctx->n->next;
     }
-    for (i = 1; i <= ctx->numports; i++)
-	ports[i - 1]->temp = (na_long)(-i);
+    for (i = 0; i < ctx->numports; i++)
+	ports[i]->temp = (na_long)(-i - 1);
 }
 
 
@@ -1759,8 +1776,8 @@ parsegates(struct compilepage_ctx *outer)
 		    }
 		    if (instii->okay)
 		    {
+			gate = &glist[numg];
 			numg++;
-			gate = &glist[numg - 1];
 			gate->gp = g1;
 			gate->numpins = instii->hdef->numports;
 			gate->pins = instii->pins;
@@ -1785,8 +1802,8 @@ parsegates(struct compilepage_ctx *outer)
 	    }
 	    else
 	    {
+		gate = &glist[numg];
 		numg++;
-		gate = &glist[numg - 1];
 		gate->gp = g1;
 		gate->numpins = g1->kind->numpins;
 		gate->pins = g1->pin;
@@ -1856,14 +1873,14 @@ parsegates(struct compilepage_ctx *outer)
 		}
 	    }
 	}
-	first = 1;
-	while (first < numg)
+	first = 0;
+	while (first < numg - 1)
 	{
 	    any = false;
 	    i = first;
-	    while (i <= numg)
+	    while (i < numg)
 	    {
-		if (!P_subset(glist[i - 1].ins, defs))
+		if (!P_subset(glist[i].ins, defs))
 		{
 		    i++;
 		    continue;
@@ -1871,18 +1888,18 @@ parsegates(struct compilepage_ctx *outer)
 		if (i == first)
 		    i++;
 		else
-		    na_exch((void *)(&glist[i - 1]),
-			    (void *)(&glist[first - 1]), sizeof(gaterec));
-		P_setunion(defs, defs, glist[first - 1].outs);
+		    na_exch((void *)(&glist[i]), (void *)(&glist[first]),
+			    sizeof(gaterec));
+		P_setunion(defs, defs, glist[first].outs);
 		first++;
 		any = true;
 	    }
 	    if (any)
 		continue;
 	    best = LONG_MAX;
-	    for (i = first; i <= numg; i++)
+	    for (i = first; i < numg; i++)
 	    {
-		P_setdiff(tdefs, glist[i - 1].ins, defs);
+		P_setdiff(tdefs, glist[i].ins, defs);
 		num = na_setcard(tdefs);
 		if (num < best)
 		{
@@ -1890,9 +1907,9 @@ parsegates(struct compilepage_ctx *outer)
 		    j = i;
 		}
 	    }
-	    na_exch((void *)(&glist[j - 1]), (void *)(&glist[first - 1]),
+	    na_exch((void *)(&glist[j]), (void *)(&glist[first]),
 		    sizeof(gaterec));
-	    P_setunion(defs, defs, glist[first - 1].outs);
+	    P_setunion(defs, defs, glist[first].outs);
 	    first++;
 	}
     }
@@ -1910,8 +1927,8 @@ parsegates(struct compilepage_ctx *outer)
 	    outer->baseppin = outer->curppin;
 	    outer->basepvar = outer->curpvar;
 	    outer->numvar = 0;
-	    outer->pc = 1;
-	    while (outer->okay && outer->proc[outer->pc - 1] != '\0')
+	    outer->pc = 0;
+	    while (outer->okay && outer->proc[outer->pc] != '\0')
 	    {
 		previnstrcount = outer->oldinstrcount;
 		outer->ip1 = parseterm(outer);
@@ -4181,9 +4198,9 @@ struct codegen_ctx
 static void
 store(long b, struct codegen_ctx *ctx)
 {
-    ctx->outer->pc++;
     if (ctx->genflag)
-	ctx->proc[ctx->outer->pc - 1] = (char)b;
+	ctx->proc[ctx->outer->pc] = (char)b;
+    ctx->outer->pc++;
 }
 
 /*
@@ -4894,14 +4911,14 @@ compilepage(hdefrec *hdef_)
 				&ctx.hdef->lastsouth, &ctx.numports);
 		Free(pnumlist);
 		numports = ctx.numports;
-		for (i = 1; i <= numports; i++)
+		for (i = 0; i < numports; i++)
 		{
-		    if ((long)templs[i - 1]->temp == LONG_MIN)
-			templs[i - 1]->temp = (na_long)(-i);
+		    if ((long)templs[i]->temp == LONG_MIN)
+			templs[i]->temp = (na_long)(-i - 1);
 		    else
 		    {
 			sprintf(msg2, "Template \"%s\" pin %d is shorted",
-				ctx.hdef->name, i);
+				ctx.hdef->name, i + 1);
 			error(msg2, &ctx);
 		    }
 		}
@@ -5334,15 +5351,15 @@ updatehdef(hdefrec *hdef)
 static char *
 instname(char *Result, log_grec *g)
 {
-    short i;
+    log_gattrrec *gattr;
 
-    i = findgattr(g, "gate-name", "CA", 0);
-    if (i == 0 || *g->attr[i - 1].c == '\0')
-	i = findgattr(g, "inst-of", "CA", 0);
-    if (i == 0 || *g->attr[i - 1].c == '\0')
+    gattr = findgattr(g, "gate-name", "CA");
+    if (gattr == NULL || *gattr->c == '\0')
+	gattr = findgattr(g, "inst-of", "CA");
+    if (gattr == NULL || *gattr->c == '\0')
 	return strcpy(Result, g->kind->name);
     else
-	return strcpy(Result, g->attr[i - 1].c);
+	return strcpy(Result, gattr->c);
 }
 
 
@@ -5521,6 +5538,7 @@ updateinstance(log_grec *g)
 {
     instinfo *ii;
     hdefrec *hdef;
+    log_gattrrec *gattr;
     long i;
     char text[12];
     char text2[38];
@@ -5537,19 +5555,19 @@ updateinstance(log_grec *g)
     ii->recstamp = currecstamp;
     if (ii->attrchg)
     { /*circuit has changed*/
-	i = findgattr(g, "inst-of", "CA", 0);
-	if (i == 0)
+	gattr = findgattr(g, "inst-of", "CA");
+	if (gattr == NULL)
 	{
 	    sprintf(text, "\"%s\"", g->kind->name);
 	    ii->hdef = findhdef(text, true);
 	}
 	else
 	{
-	    ii->hdef = findhdef(g->attr[i - 1].c, true);
-	    if (ii->hdef != NULL && strcmp(ii->hdef->name, g->attr[i - 1].c))
+	    ii->hdef = findhdef(gattr->c, true);
+	    if (ii->hdef != NULL && strcmp(ii->hdef->name, gattr->c))
 	    {
-		strcpy(g->attr[i - 1].c, ii->hdef->name);
-		g->attr[i - 1].changed = true;
+		strcpy(gattr->c, ii->hdef->name);
+		gattr->changed = true;
 		ii->oldattrstamp = 0;
 	    }
 	}
@@ -5712,9 +5730,9 @@ Log_16_inst(log_16_action *act)
 	    ii->numpins = 0;
 	    ii->wasdrawn = NULL;
 	    ii->oldattrstamp = 0;
-	    ii->instattr = findgattr(lact->actgate, "inst-of", "CA", 0);
-	    ii->nameattr = findgattr(lact->actgate, "gate-name", "CA", 0);
-	    ii->dispattr = findgattr(lact->actgate, "disp-inst-name", "B", 0);
+	    ii->instattr = findattrnum(lact->actgate, "inst-of", "CA");
+	    ii->nameattr = findattrnum(lact->actgate, "gate-name", "CA");
+	    ii->dispattr = findattrnum(lact->actgate, "disp-inst-name", "B");
 	    if (act->action == act_16_copy)
 	    {
 		ii2 = (instinfo *)lact->actgate2->info;
@@ -5750,7 +5768,7 @@ Log_16_inst(log_16_action *act)
 	    /* update display of attributes */
 
 	case act_16_configchgate:
-	    gattr = &actgate->attr[lact->actx - 1];
+	    gattr = attrbynum(actgate, lact->actx);
 	    ii = (instinfo *)actgate->info;
 	    ii->attrchg = true;
 	    if (lact->actx == ii->instattr)
@@ -5793,15 +5811,15 @@ Log_16_inst(log_16_action *act)
 		if (lact->gattrstamp != ii->oldattrstamp)
 		{
 		    ii->oldattrstamp = lact->gattrstamp;
-		    j = ii->nameattr;
-		    if (j > 0 && *actgate->attr[j - 1].c != '\0')
-			strcpy(attr1, actgate->attr[j - 1].c);
+		    gattr = attrbynum(actgate, ii->nameattr);
+		    if (gattr != NULL && *gattr->c != '\0')
+			strcpy(attr1, gattr->c);
 		    else
 		    {
-			j = ii->instattr;
-			if (j > 0 && *actgate->attr[j - 1].c != '\0')
+			gattr = attrbynum(actgate, ii->instattr);
+			if (gattr != NULL && *gattr->c != '\0')
 			{
-			    strcpy(attr1, actgate->attr[j - 1].c);
+			    strcpy(attr1, gattr->c);
 			    if (*attr1 == '"' && strends(attr1, "\""))
 				strcpy(attr1,
 				       strpart(text, attr1, 2,
@@ -5814,8 +5832,8 @@ Log_16_inst(log_16_action *act)
 			attr2 = false;
 		    else
 		    {
-			j = ii->dispattr;
-			if (j == 0 || actgate->attr[j - 1].blnk)
+			gattr = attrbynum(actgate, ii->dispattr);
+			if (gattr == NULL || gattr->blnk)
 			{
 			    if (actgate->rot & 1)
 				attr2 = (m_strwidth(NULL, attr1) <=
@@ -5827,7 +5845,7 @@ Log_16_inst(log_16_action *act)
 						 3);
 			}
 			else
-			    attr2 = actgate->attr[j - 1].b;
+			    attr2 = gattr->b;
 		    }
 		    if (!attr2)
 			drawflag = (ii->wasdrawn != NULL);
@@ -6102,7 +6120,7 @@ Log_16_digh(log_16_action *act)
 	    break;
 
 	case act_16_configchgate:
-	    gattr = &actgate->attr[lact->actx - 1];
+	    gattr = attrbynum(actgate, lact->actx);
 	    cip = (controlinfo *)actgate->info;
 	    if (cip->hdef == NULL)
 		lact->actflag = false;

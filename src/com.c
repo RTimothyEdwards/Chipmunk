@@ -62,12 +62,12 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #define newci_findprocedure findprocedure
 extern boolean findprocedure(char *name, void (**start)());
 
-#define attr_time 1
-#define attr_tstep 2
-#define attr_perf 3
-#define attr_fast 4
-#define attr_clock 5
-#define attr_watch 6
+#define attr_time 0
+#define attr_tstep 1
+#define attr_perf 2
+#define attr_fast 3
+#define attr_clock 4
+#define attr_watch 5
 #define timeattrs 6
 
 
@@ -151,17 +151,17 @@ edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
     long len;
 
     *buf = '\0';
-    i = 1;
-    while (i <= 8 && proc[i - 1] != '\0')
+    i = 0;
+    while (i < 8 && proc[i] != '\0')
     {
-	if (proc[i - 1] < ' ')
+	if (proc[i] < ' ')
 	{
 	    *buf = '\0';
 	    i = 20;
 	}
 	else
 	{
-	    sprintf(buf + strlen(buf), "%c", proc[i - 1]);
+	    sprintf(buf + strlen(buf), "%c", proc[i]);
 	    i++;
 	}
     }
@@ -299,14 +299,14 @@ attrsame(long i)
 {
     boolean Result;
 
-    switch (timeattr[i - 1].dtype)
+    switch (timeattr[i].dtype)
     {
 	case 1:
-	    Result = (timeattr[i - 1].r == timeattr[i - 1].r0);
+	    Result = (timeattr[i].r == timeattr[i].r0);
 	    break;
 
 	case 2:
-	    Result = (timeattr[i - 1].i == timeattr[i - 1].i0);
+	    Result = (timeattr[i].i == timeattr[i].i0);
 	    break;
     }
     return Result;
@@ -328,9 +328,9 @@ touchwatch(log_grec *g)
     }
     watchflag = true;
     watchtime = timers_sysclock();
-    if (g == NULL || g->attr[attr_watch - 1].b)
+    if (g == NULL || g->attr[attr_watch].b)
 	return;
-    g->attr[attr_watch - 1].b = true;
+    g->attr[attr_watch].b = true;
     timechanged = true;
     g->vars |= TIME_LAYOUT;
 }
@@ -418,27 +418,26 @@ Log_7_time(log_action *act_)
 			}
 			strcpy(timeattr[i].disp0, timeattr[i].disp);
 		    }
-		    timeattr[attr_time - 1].r = ctx.act->time;
-		    timeattr[attr_tstep - 1].r = ctx.act->prevtimestep;
+		    timeattr[attr_time].r = ctx.act->time;
+		    timeattr[attr_tstep].r = ctx.act->prevtimestep;
 		    if (ctx.act->oldsimstate == simst_running)
 		    {
 			perftime = timers_sysclock();
-			timeattr[attr_perf - 1].r =
+			timeattr[attr_perf].r =
 				(perftime - oldperftime) / 100.0;
 			oldperftime = perftime;
 		    }
-		    timeattr[attr_fast - 1].i = ctx.act->fastspeed;
-		    timeattr[attr_clock - 1].i = sysclock() / 100;
+		    timeattr[attr_fast].i = ctx.act->fastspeed;
+		    timeattr[attr_clock].i = sysclock() / 100;
 		    if (watchflag)
-			timeattr[attr_watch - 1].i =
-				timers_sysclock() - watchtime;
+			timeattr[attr_watch].i = timers_sysclock() - watchtime;
 		    refr = (ctx.act->refrflag || timechanged);
 		    draw = (refr || ctx.act->oldsimstate != oldoldsimstate);
 		    for (i = 0; i < timeattrs; i++)
 		    {
-			if (!attrsame((long)(i + 1)) || timeinit)
+			if (!attrsame((long)i) || timeinit)
 			{
-			    switch (i + 1)
+			    switch (i)
 			    {
 				case attr_time:
 				case attr_tstep:
@@ -652,17 +651,17 @@ proc_name_7(char *Result, uchar *proc)
     char buf[256];
 
     *buf = '\0';
-    i = 2;
-    while (i <= 100 && proc[i - 1] != '\0')
+    i = 1; /* the name follows the procedure number */
+    while (i < 100 && proc[i] != '\0')
     {
-	if (proc[i - 1] <= ' ' || proc[i - 1] > '\177')
+	if (proc[i] <= ' ' || proc[i] > '\177')
 	{
 	    *buf = '\0';
 	    i = 200;
 	}
 	else
 	{
-	    sprintf(buf + strlen(buf), "%c", proc[i - 1]);
+	    sprintf(buf + strlen(buf), "%c", proc[i]);
 	    i++;
 	}
     }
@@ -736,10 +735,7 @@ edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
 	return;
     strtrim(buf);
     proc[0] = '\001';
-    len = strlen(buf);
-    for (i = 1; i <= len; i++)
-	proc[i] = buf[i - 1];
-    proc[strlen(buf) + 1] = '\0';
+    strcpy((char *)proc + 1, buf);
 }
 
 
@@ -851,16 +847,16 @@ Log_7_proc(log_action *act)
 	    unfound = unfoundkind;
 	    unfoundkind = NULL;
 	    numpages = act->numpages;
-	    for (i = 1; i <= numpages; i++)
+	    for (i = 0; i < numpages; i++)
 	    {
-		g = act->gbase[i - 1];
+		g = act->gbase[i];
 		while (g != NULL)
 		{
 		    if (g->kind->simtype == act->acttool)
 		    {
 			act->actgate = g;
 			act->action = act_pass;
-			act->actflag = (i == act->showpage);
+			act->actflag = (i + 1 == act->showpage);
 			(*procs_7[g->kind->proc[0]])(act);
 		    }
 		    g = g->next;

@@ -55,13 +55,13 @@ $ end $*/
 
 #define traceactions false
 
-#define digtimestep 1
-#define stabdelay 2
-#define digonoff 3
+#define digtimestep 0
+#define stabdelay 1
+#define digonoff 2
 
-#define histcolor 1
-#define histvis 2
-#define histsize 3
+#define histcolor 0
+#define histvis 1
+#define histsize 2
 
 
 typedef log_16_value tlist[(long)log_one - (long)log_none + 1];
@@ -386,6 +386,7 @@ Log_16_clock(log_16_action *act)
 {
     log_action *lact;
     log_grec *actgate;
+    long attrnum;
     boolean on;
     int phase;
 
@@ -497,13 +498,14 @@ Log_16_clock(log_16_action *act)
 	    break;
 
 	case act_16_configchgate:
-	    switch (lact->actx)
+	    attrnum = lact->actx - 1; /* actx counts from 1 */
+	    switch (attrnum)
 	    {
+		case 1: /* the frequency and the two counts */
 		case 2:
 		case 3:
-		case 4:
-		    if (actgate->attr[lact->actx - 1].i1 <= 0 ||
-			actgate->attr[lact->actx - 1].i1 > 32767)
+		    if (actgate->attr[attrnum].i1 <= 0 ||
+			actgate->attr[attrnum].i1 > 32767)
 			lact->actflag = false;
 		    break;
 	    }
@@ -694,7 +696,7 @@ Log_16_scope(log_16_action *act)
     switch (act->action)
     {
 	case act_16_draw:
-	    if (lact->pwrflag && diggattr[digonoff - 1].nv != 0)
+	    if (lact->pwrflag && diggattr[digonoff].nv != 0)
 	    {
 		signal = (((nodeinfo *)actgate->pin[0]->info)->v == log_one);
 		trigger = (((nodeinfo *)actgate->pin[1]->info)->v == log_one);
@@ -1238,7 +1240,7 @@ pass_16(log_16_action *act)
 	if (lact->pwrflag)
 	{
 	    maketimebid = false;
-	    if (diggattr[digonoff - 1].nv != 0)
+	    if (diggattr[digonoff].nv != 0)
 	    {
 		(*lact->hook.clearconflicts)(logsima_tool_16);
 		clearnodes(lact->nbase);
@@ -1252,7 +1254,7 @@ pass_16(log_16_action *act)
 		numpages = lact->numpages;
 		for (pg = 0; pg < numpages; pg++)
 		    executegates(&maketimebid, lact->gbase[pg]);
-		nexttimebid = diggattr[digtimestep - 1].r;
+		nexttimebid = diggattr[digtimestep].r;
 	    }
 	    passready = maketimebid;
 	}
@@ -1402,39 +1404,38 @@ parseicommand(log_action *lact)
     if (!strcmp(lact->func, "DIGON"))
     {
 	(*lact->hook.clearfunc)();
-	diggattr[digonoff - 1].nv = 1;
+	diggattr[digonoff].nv = 1;
 	(*lact->hook.vmessage)("Digital simulation is ON");
 	return;
     }
     if (!strcmp(lact->func, "DIGOFF"))
     {
 	(*lact->hook.clearfunc)();
-	diggattr[digonoff - 1].nv = 0;
+	diggattr[digonoff].nv = 0;
 	(*lact->hook.vmessage)("Digital simulation is OFF");
 	return;
     }
     if (!strcmp(lact->func, "DIGONOFF"))
     {
-	flag = (diggattr[digonoff - 1].nv != 0);
+	flag = (diggattr[digonoff].nv != 0);
 	(*lact->hook.getbool)(lact->funcarg, &flag);
-	diggattr[digonoff - 1].nv = flag;
+	diggattr[digonoff].nv = flag;
 	(*lact->hook.clearfunc)();
 	(*lact->hook.vmessageflag)("Digital simulation is ",
-				   diggattr[digonoff - 1].nv != 0);
+				   diggattr[digonoff].nv != 0);
 	return;
     }
     if (!strcmp(lact->func, "STABILIZE"))
     {
 	(*lact->hook.clearfunc)();
 	stabtime = timers_sysclock() +
-		   (long)floor(diggattr[stabdelay - 1].r * 100 + 0.5);
+		   (long)floor(diggattr[stabdelay].r * 100 + 0.5);
 	stabilizing = true;
 	return;
     }
     if (!strcmp(lact->func, "DIGSTEP"))
     {
-	(*lact->hook.getreal)(lact->funcarg, &diggattr[digtimestep - 1].r,
-			      1e-8);
+	(*lact->hook.getreal)(lact->funcarg, &diggattr[digtimestep].r, 1e-8);
 	(*lact->hook.clearfunc)();
     }
 }
@@ -1451,7 +1452,7 @@ parsecommand(log_action *lact)
 {
     if (!strcmp(lact->func, "STABDELAY"))
     {
-	(*lact->hook.getreal)(lact->funcarg, &diggattr[stabdelay - 1].r, 5.0);
+	(*lact->hook.getreal)(lact->funcarg, &diggattr[stabdelay].r, 5.0);
 	(*lact->hook.clearfunc)();
     }
 }
@@ -1580,12 +1581,14 @@ static void
 digproc2(void)
 {
     log_gattrrec *gattr;
+    long attrnum;
 
-    gattr = &diggattr[logsima_action.lact->actx - 1];
-    switch (logsima_action.lact->actx)
+    attrnum = logsima_action.lact->actx - 1; /* actx counts from 1 */
+    gattr = &diggattr[attrnum];
+    switch (attrnum)
     {
-	case 1:
-	case 2:
+	case digtimestep:
+	case stabdelay:
 	    if (gattr->r <= 0)
 		logsima_action.lact->actflag = false;
 	    break;
@@ -1619,20 +1622,20 @@ setupkindproc(kindinfo *ki)
     log_krec *krec;
 
     krec = logsima_action.lact->actkind;
-    pc = 1;
-    while (krec->proc[pc - 1] != '\0' && krec->proc[pc - 1] != '\022')
+    pc = 0;
+    while (krec->proc[pc] != '\0' && krec->proc[pc] != '\022')
 	pc++;
-    if (krec->proc[pc - 1] != '\022')
+    if (krec->proc[pc] != '\022')
     {
 	ki->hasproc = false;
 	ki->kindproc = nullkindproc;
 	return;
     }
     pc += 2;
-    len = krec->proc[pc - 1] - 128;
+    len = krec->proc[pc] - 128;
     procname[len] = '\0';
     for (i = 0; i < len; i++)
-	procname[i] = krec->proc[pc + i];
+	procname[i] = krec->proc[pc + 1 + i];
     ki->hasproc =
 	    newci_findprocedure(procname, (void (**)(void))(&ki->kindproc));
     if (!ki->hasproc)
@@ -1901,11 +1904,11 @@ Log_16_proc(log_action *lact)
 	    break;
 
 	case act_histval:
-	    lact->actval *= lact->actgattr[histsize - 1].r;
-	    if (!lact->actgattr[histvis - 1].b)
+	    lact->actval *= lact->actgattr[histsize].r;
+	    if (!lact->actgattr[histvis].b)
 		lact->acty = -1;
 	    else
-		lact->acty = histcolortable[lact->actgattr[histcolor - 1].nv];
+		lact->acty = histcolortable[lact->actgattr[histcolor].nv];
 	    break;
 
 	case act_histstr:
