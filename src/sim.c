@@ -420,7 +420,9 @@ Log_16_clock(log_16_action *act)
 		if (resetcounter > 0)
 		{
 		    actgate->vars &= ~(CLOCK_OUT1 | CLOCK_PHASE);
-		    actgate->vars |= CLOCK_OUT2;
+		    /* a four-phase clock starts with both outputs off */
+		    setflag(&actgate->vars, CLOCK_OUT2,
+			    actgate->attr[4].nv == 0);
 		}
 		else
 		{
@@ -439,14 +441,14 @@ Log_16_clock(log_16_action *act)
 						  (long)actgate->info / 2);
 			    break;
 
-			case 1: /* four phases */
+			case 1: /* four phases: off, output 2, off, output 1 */
 			    phase = (actgate->vars & CLOCK_PHASE) >>
 				    CLOCK_PHASE_SHIFT;
 			    phase = (phase + 1) % 4;
 			    actgate->vars &= ~CLOCK_PHASE;
 			    actgate->vars |= phase << CLOCK_PHASE_SHIFT;
 			    setflag(&actgate->vars, CLOCK_OUT1, phase == 3);
-			    setflag(&actgate->vars, CLOCK_OUT2, phase == 2);
+			    setflag(&actgate->vars, CLOCK_OUT2, phase == 1);
 			    if (phase > 0 || (long)actgate->info < 4)
 				actgate->info =
 					(na_long)((long)actgate->info / 4);

@@ -526,7 +526,8 @@ A TOUR OF THE DIGITAL GATES
                   from the last change.  Also, you can change the
                   waveform to four-phase mode, where the outputs are
                   completely non-overlapping CLK1 and CLK2, each with
-                  25% duty cycle.
+                  25% duty cycle and both off for 25% of the cycle
+                  between them.
 
        BREAK      Breakpoint.  This is a box with an X in it.  This
                   gate is the circuit equivalent of a software
