@@ -492,9 +492,7 @@ Attr_TCAmp(Analog_32_action *act)
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
 	return;
     }
-    if ((unsigned long)Attrnum < 32 &&
-	((1L << Attrnum) &
-	 ((1L << N_CapVset) | (1L << N_CapVout) | (1L << N_CapVdiff))) != 0)
+    if (Attrnum == N_CapVset || Attrnum == N_CapVout || Attrnum == N_CapVdiff)
 	act->ok = AnaCrange(act->inst, Attrnum, true);
     else
 	act->ok = TCAmpcheck(act->inst, Attrnum);

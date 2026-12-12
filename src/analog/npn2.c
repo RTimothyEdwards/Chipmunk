@@ -695,8 +695,7 @@ Attr_NPN2(Analog_32_action *act)
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
 	return;
     }
-    if ((unsigned long)Attrnum < 32 &&
-	((1L << Attrnum) & ((1L << N_Cbe) | (1L << N_Cbc))) != 0)
+    if (Attrnum == N_Cbe || Attrnum == N_Cbc)
 	act->ok = AnaCrange(act->inst, Attrnum, true);
     else
 	act->ok = NPN2check(act->inst, Attrnum);

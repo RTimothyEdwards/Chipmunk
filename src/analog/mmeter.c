@@ -104,7 +104,7 @@ Mmeter_Locate(long rot, short *Tx, short *Ty, boolean *Left)
 	    *Ty = -7;
 	    break;
     }
-    if ((unsigned long)rot < 32 && ((1L << rot) & 0xc9) != 0)
+    if (rot == 0 || rot == 3 || rot == 6 || rot == 7)
 	*Left = true;
     else
 	*Left = false;
@@ -577,7 +577,7 @@ Attr_Mmeter(Analog_32_action *act)
     Intptr = (Imeterrec *)A_Gate->InstVar;
     ic = ICptr;
     Attrnum = act->pin;
-    if ((unsigned long)Attrnum < 32 && ((1L << Attrnum) & 0x6) != 0)
+    if (Attrnum == 1 || Attrnum == 2)
     {
 	act->ok = false;
 	return;

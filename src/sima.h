@@ -38,7 +38,7 @@ extern log_16_action logsima_action;
 extern void logsima_init(void);
 extern void executegates(boolean *active, log_grec *g);
 extern void executeprog(uchar *pr, log_nrec **pins, gateinfo *ginfo,
-			na_long *vars);
+			unsigned long *vars);
 extern void clearnodes(log_nrec *n);
 extern void copynodes(log_nrec *n, boolean *stable);
 extern void callgate(log_16_actionkinds action);

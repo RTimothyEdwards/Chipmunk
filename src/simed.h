@@ -13,6 +13,12 @@
 #include <p2c/newcrt.h>
 
 
+/* Instructions of a compiled gate definition; the full list is in simed.c */
+#define OP_STOP 0                          /* end of the program */
+#define OP_END 2                           /* END */
+#define OP_ELSE 15                         /* ELSE */
+#define isif(op) ((op) >= 3 && (op) <= 14) /* IF, IFNONE, IFZERO, ... */
+
 extern void edit_16(uchar **proc, long *proclen, char *name);
 extern void dump_16(uchar **proc, na_strlist **sl, boolean indenting);
 

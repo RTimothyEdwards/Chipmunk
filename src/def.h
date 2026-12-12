@@ -74,6 +74,41 @@ extern const log_zoomtab zoomscales;
 
 
 /*
+ *---------------------------------------------------------------------
+ * setflag --
+ *
+ *	Set or clear one or more bits of *flags.
+ *---------------------------------------------------------------------
+ */
+
+static inline void
+setflag(unsigned long *flags, unsigned long flag, boolean on)
+{
+    if (on)
+	*flags |= flag;
+    else
+	*flags &= ~flag;
+}
+
+/* The registers that a digital gate's definition can use, kept in log_grec.vars */
+#define REG_A 0x8000
+#define REG_B 0x4000
+#define REG_C 0x2000
+#define REG_D 0x1000
+#define REG_E 0x0800
+#define REG_F 0x0400
+#define REG_G 0x0200
+#define REG_H 0x0100
+#define REG_I 0x0080
+#define REG_J 0x0040
+#define REG_K 0x0020
+#define REG_L 0x0010
+#define REG_M 0x0008
+#define REG_N 0x0004
+#define REG_O 0x0002
+#define REG_P 0x0001
+
+/*
  * Properties of a kind of gate, for log_krec.flags.  These are the words
  * on the "flags" line of a .text file; bit n is names[n] in loged.c.
  */
@@ -300,7 +335,7 @@ typedef struct log_grec
     log_nrec **pin;
     log_pinposrec *pinpos;
     log_gattrrec *attr;
-    na_long vars;
+    unsigned long vars; /* state; for digital gates, registers A to P */
     log_krec *kind;
     short g, x, y, gc, sig;
     na_long temp;

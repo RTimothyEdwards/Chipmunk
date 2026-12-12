@@ -1147,6 +1147,27 @@ refrfile(boolean high, struct Log_lplot_proc_ctx *ctx)
     XFlush(m_display);
 }
 
+/* Marks in the "temp" of gates, wires etc. while they are plotted */
+#define DRAWN 1     /* done, or not to be drawn */
+#define NAMEDRAWN 2 /* the same for the signal name of a gate */
+#define NUMSDRAWN 4 /* the same for the node numbers of a gate */
+
+/*
+ *---------------------------------------------------------------------
+ * setmark --
+ *---------------------------------------------------------------------
+ */
+
+static void
+setmark(na_long *temp, long mark, boolean on)
+{
+    if (on)
+	*temp = (na_long)((long)*temp | mark);
+    else
+	*temp = (na_long)((long)*temp & ~mark);
+}
+
+
 /* Context shared by plotfile() and its nested helper functions */
 struct plotfile_ctx
 {
@@ -1223,9 +1244,9 @@ addtempsolder(struct plotfile_ctx *ctx)
 			if (hw->y == y0 && hw->x1 <= x0 && x0 <= hw->x2)
 			{
 			    if (hw->x1 < x0)
-				dirs |= 1L << ((long)west);
+				dirs |= 1L << west;
 			    if (hw->x2 > x0)
-				dirs |= 1L << ((long)east);
+				dirs |= 1L << east;
 			}
 			hw = hw->next;
 		    }
@@ -1235,9 +1256,9 @@ addtempsolder(struct plotfile_ctx *ctx)
 			if (vw->x == x0 && vw->y1 <= y0 && y0 <= vw->y2)
 			{
 			    if (vw->y1 < y0)
-				dirs |= 1L << ((long)north);
+				dirs |= 1L << north;
 			    if (vw->y2 > y0)
-				dirs |= 1L << ((long)south);
+				dirs |= 1L << south;
 			}
 			vw = vw->next;
 		    }
@@ -1276,9 +1297,9 @@ addtempsolder(struct plotfile_ctx *ctx)
 					if (vx1 <= vec->x3 && vec->x3 <= vx2)
 					{
 					    if (vx1 < vec->x3)
-						dirs |= 1L << ((long)west);
+						dirs |= 1L << west;
 					    if (vx2 > vec->x3)
-						dirs |= 1L << ((long)east);
+						dirs |= 1L << east;
 					}
 				    }
 				    else if (vx1 == vec->x3 && vx2 == vec->x3)
@@ -1287,9 +1308,9 @@ addtempsolder(struct plotfile_ctx *ctx)
 					if (vy1 <= vec->y3 && vec->y3 <= vy2)
 					{
 					    if (vy1 < vec->y3)
-						dirs |= 1L << ((long)north);
+						dirs |= 1L << north;
 					    if (vy2 > vec->y3)
-						dirs |= 1L << ((long)south);
+						dirs |= 1L << south;
 					}
 				    }
 				}
@@ -1301,7 +1322,7 @@ addtempsolder(struct plotfile_ctx *ctx)
 		    for (dir = north; (long)dir <= (long)east;
 			 dir = (directions)((long)dir + 1))
 		    {
-			if (((1L << ((long)dir)) & dirs) != 0)
+			if (((1L << dir) & dirs) != 0)
 			    j++;
 		    }
 		    if (j > 2)
@@ -1413,11 +1434,8 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
     g = act->gbase[act->curpage - 1];
     while (g != NULL)
     {
-	g->temp = (na_long)(((unsigned long)g->temp) & (~(1L << 0)));
-	g->temp = (na_long)(((unsigned long)g->temp) |
-			    (((long)(strlist_find(noplotgates, g->kind->name) !=
-				     NULL))
-			     << 0));
+	setmark(&g->temp, DRAWN,
+		(strlist_find(noplotgates, g->kind->name) != NULL));
 	g = g->next;
     }
     ctx.xx1 = 32767; /*the boundpage procedure might*/
@@ -1456,7 +1474,7 @@ $end$*/
 	g = act->gbase[act->curpage - 1];
 	while (g != NULL)
 	{
-	    if ((((unsigned long)g->temp) & (1L << 0)) == 0)
+	    if (!((long)g->temp & DRAWN))
 	    {
 		bound(g->x - g->kind->bbmax, g->y - g->kind->bbmax, &ctx);
 		bound(g->x + g->kind->bbmax, g->y + g->kind->bbmax, &ctx);
@@ -1512,68 +1530,51 @@ $end$*/
 		    g->x - g->kind->bbmax > ctx.xx2 ||
 		    ctx.yy1 > g->y + g->kind->bbmax ||
 		    g->y - g->kind->bbmax > ctx.yy2 ||
-		    (((unsigned long)g->temp) & (1L << 0)) != 0);
-	    g->temp = (na_long)(((unsigned long)g->temp) & (~(1L << 0)));
-	    g->temp = (na_long)(((unsigned long)g->temp) | (((long)flag) << 0));
-	    g->temp = (na_long)(((unsigned long)g->temp) & (~(1L << 1)));
-	    g->temp = (na_long)(((unsigned long)g->temp) |
-				(((long)(flag || !((g->kind->flags & NAMED) &&
-						   g->sig != 0)))
-				 << 1));
-	    g->temp = (na_long)(((unsigned long)g->temp) & (~(1L << 2)));
-	    g->temp = (na_long)(((unsigned long)g->temp) | (((long)flag) << 2));
+		    ((long)g->temp & DRAWN) != 0);
+	    setmark(&g->temp, DRAWN, flag);
+	    setmark(&g->temp, NAMEDRAWN,
+		    (flag || !((g->kind->flags & NAMED) && g->sig != 0)));
+	    setmark(&g->temp, NUMSDRAWN, flag);
 	    g = g->next;
 	}
 	hw = act->hwbase[act->curpage - 1];
 	while (hw != NULL)
 	{
-	    hw->temp = (na_long)(((unsigned long)hw->temp) & (~(1L << 0)));
-	    hw->temp =
-		    (na_long)(((unsigned long)hw->temp) |
-			      (((long)(ctx.xx1 > hw->x2 || hw->x1 > ctx.xx2 ||
-				       ctx.yy1 > hw->y || hw->y > ctx.yy2))
-			       << 0));
+	    setmark(&hw->temp, DRAWN,
+		    (ctx.xx1 > hw->x2 || hw->x1 > ctx.xx2 || ctx.yy1 > hw->y ||
+		     hw->y > ctx.yy2));
 	    hw = hw->next;
 	}
 	vw = act->vwbase[act->curpage - 1];
 	while (vw != NULL)
 	{
-	    vw->temp = (na_long)(((unsigned long)vw->temp) & (~(1L << 0)));
-	    vw->temp = (na_long)(((unsigned long)vw->temp) |
-				 (((long)(ctx.xx1 > vw->x || vw->x > ctx.xx2 ||
-					  ctx.yy1 > vw->y2 || vw->y1 > ctx.yy2))
-				  << 0));
+	    setmark(&vw->temp, DRAWN,
+		    (ctx.xx1 > vw->x || vw->x > ctx.xx2 || ctx.yy1 > vw->y2 ||
+		     vw->y1 > ctx.yy2));
 	    vw = vw->next;
 	}
 	s = act->sbase[act->curpage - 1];
 	while (s != NULL)
 	{
-	    s->temp = (na_long)(((unsigned long)s->temp) & (~(1L << 0)));
-	    s->temp = (na_long)(((unsigned long)s->temp) |
-				(((long)(ctx.xx1 > s->x || s->x > ctx.xx2 ||
-					 ctx.yy1 > s->y || s->y > ctx.yy2))
-				 << 0));
+	    setmark(&s->temp, DRAWN,
+		    (ctx.xx1 > s->x || s->x > ctx.xx2 || ctx.yy1 > s->y ||
+		     s->y > ctx.yy2));
 	    s = s->next;
 	}
 	b = act->bbase[act->curpage - 1];
 	while (b != NULL)
 	{
-	    b->temp = (na_long)(((unsigned long)b->temp) & (~(1L << 0)));
-	    b->temp = (na_long)(((unsigned long)b->temp) |
-				(((long)(ctx.xx1 > b->x2 || b->x1 > ctx.xx2 ||
-					 ctx.yy1 > b->y2 || b->y1 > ctx.yy2))
-				 << 0));
+	    setmark(&b->temp, DRAWN,
+		    (ctx.xx1 > b->x2 || b->x1 > ctx.xx2 || ctx.yy1 > b->y2 ||
+		     b->y1 > ctx.yy2));
 	    b = b->next;
 	}
 	l = act->lbase[act->curpage - 1];
 	while (l != NULL)
 	{
-	    l->temp = (na_long)(((unsigned long)l->temp) & (~(1L << 0)));
-	    l->temp = (na_long)(((unsigned long)l->temp) |
-				(((long)(ctx.xx1 > l->x + l->w * 2 ||
-					 l->x > ctx.xx2 || ctx.yy1 > l->y + 3 ||
-					 l->y - 1 > ctx.yy2))
-				 << 0));
+	    setmark(&l->temp, DRAWN,
+		    (ctx.xx1 > l->x + l->w * 2 || l->x > ctx.xx2 ||
+		     ctx.yy1 > l->y + 3 || l->y - 1 > ctx.yy2));
 	    l = l->next;
 	}
 	x1 = ctx.xx1;
@@ -1586,7 +1587,7 @@ $end$*/
 	    g = act->gbase[act->curpage - 1];
 	    while (g != NULL)
 	    {
-		if ((((unsigned long)g->temp) & (1L << 0)) == 0)
+		if (!((long)g->temp & DRAWN))
 		{
 		    d1 = labs(g->x - x1) + labs(g->y - y1);
 		    if (d1 < d)
@@ -1909,8 +1910,7 @@ $end$*/
 		}
 		x1 = ctx.g1->x;
 		y1 = ctx.g1->y;
-		ctx.g1->temp =
-			(na_long)(((unsigned long)ctx.g1->temp) | (1L << 0));
+		setmark(&ctx.g1->temp, DRAWN, true);
 	    }
 	} while (ctx.g1 != NULL);
 	if (filegattr[shownums - 1].b)
@@ -1926,7 +1926,7 @@ $end$*/
 		g = act->gbase[act->curpage - 1];
 		while (g != NULL)
 		{
-		    if ((((unsigned long)g->temp) & (1L << 2)) == 0)
+		    if (!((long)g->temp & NUMSDRAWN))
 		    {
 			d1 = labs(g->x - x1) + labs(g->y - y1);
 			if (d1 < d)
@@ -1951,8 +1951,7 @@ $end$*/
 					 &ctx));
 		    x1 = ctx.g1->x;
 		    y1 = ctx.g1->y;
-		    ctx.g1->temp = (na_long)(((unsigned long)ctx.g1->temp) |
-					     (1L << 2));
+		    setmark(&ctx.g1->temp, NUMSDRAWN, true);
 		}
 	    } while (ctx.g1 != NULL);
 	}
@@ -1970,7 +1969,7 @@ $end$*/
 		g = act->gbase[act->curpage - 1];
 		while (g != NULL)
 		{
-		    if ((((unsigned long)g->temp) & (1L << 1)) == 0)
+		    if (!((long)g->temp & NAMEDRAWN))
 		    {
 			d1 = labs(g->x - x1) + labs(g->y - y1);
 			if (d1 < d)
@@ -1994,8 +1993,7 @@ $end$*/
 				       -ctx.g1->y * sc_, "cr", name);
 		    x1 = ctx.g1->x;
 		    y1 = ctx.g1->y;
-		    ctx.g1->temp = (na_long)(((unsigned long)ctx.g1->temp) |
-					     (1L << 1));
+		    setmark(&ctx.g1->temp, NAMEDRAWN, true);
 		}
 	    } while (ctx.g1 != NULL);
 	}
@@ -2009,7 +2007,7 @@ $end$*/
 	    hw = act->hwbase[act->curpage - 1];
 	    while (hw != NULL)
 	    {
-		if ((((unsigned long)hw->temp) & (1L << 0)) == 0)
+		if (!((long)hw->temp & DRAWN))
 		{
 		    d1 = labs(hw->x1 - x1) + labs(hw->y - y1);
 		    if (d1 < d)
@@ -2033,7 +2031,7 @@ $end$*/
 	    vw = act->vwbase[act->curpage - 1];
 	    while (vw != NULL)
 	    {
-		if ((((unsigned long)vw->temp) & (1L << 0)) == 0)
+		if (!((long)vw->temp & DRAWN))
 		{
 		    d1 = labs(vw->x - x1) + labs(vw->y1 - y1);
 		    if (d1 < d)
@@ -2069,7 +2067,7 @@ $end$*/
 		    x1 = hw1->x2;
 		}
 		y1 = hw1->y;
-		hw1->temp = (na_long)(((unsigned long)hw1->temp) | (1L << 0));
+		setmark(&hw1->temp, DRAWN, true);
 	    }
 	    else if (vw1 != NULL)
 	    {
@@ -2087,7 +2085,7 @@ $end$*/
 		    y1 = vw1->y2;
 		}
 		x1 = vw1->x;
-		vw1->temp = (na_long)(((unsigned long)vw1->temp) | (1L << 0));
+		setmark(&vw1->temp, DRAWN, true);
 	    }
 	} while (hw1 != NULL || vw1 != NULL);
 	if (!filegattr[sdotsize - 1].blnk)
@@ -2101,7 +2099,7 @@ $end$*/
 		s = ctx.mysbase;
 		while (s != NULL)
 		{
-		    if ((((unsigned long)s->temp) & (1L << 0)) == 0)
+		    if (!((long)s->temp & DRAWN))
 		    {
 			d1 = labs(s->x - x1) + labs(s->y - y1);
 			if (d1 < d)
@@ -2122,7 +2120,7 @@ $end$*/
 				      soldersize, 0L);
 		    x1 = s1->x;
 		    y1 = s1->y;
-		    s1->temp = (na_long)(((unsigned long)s1->temp) | (1L << 0));
+		    setmark(&s1->temp, DRAWN, true);
 		}
 	    } while (s1 != NULL);
 	}
@@ -2140,7 +2138,7 @@ $end$*/
 		plot_draw(b->x1 * sc_, -b->y1 * sc_);
 		x1 = b->x1;
 		y1 = b->y1;
-		b->temp = (na_long)(((unsigned long)b->temp) | (1L << 0));
+		setmark(&b->temp, DRAWN, true);
 		b = b->next;
 	    }
 	    plot_linestyle(0L);
@@ -2669,9 +2667,7 @@ computedata(struct doplotdata_ctx *ctx)
 		(*lp_gg->hook.message)(msg2);
 		nogood = true;
 	    }
-	    else if (xnex->op < 32 &&
-		     ((1L << xnex->op) &
-		      ((1L << ((long)ne_ic)) | (1L << ((long)ne_rc)))) != 0)
+	    else if (xnex->op == ne_ic || xnex->op == ne_rc)
 	    {
 		sprintf(msg2, "X-axis function is constant: %s",
 			printnex(msg, xnex));
@@ -2685,9 +2681,7 @@ computedata(struct doplotdata_ctx *ctx)
 		(*lp_gg->hook.message)(msg2);
 		nogood = true;
 	    }
-	    else if (ynex->op < 32 &&
-		     ((1L << ynex->op) &
-		      ((1L << ((long)ne_ic)) | (1L << ((long)ne_rc)))) != 0)
+	    else if (ynex->op == ne_ic || ynex->op == ne_rc)
 	    {
 		sprintf(msg2, "Y-axis function is constant: %s",
 			printnex(msg, ynex));
@@ -2727,24 +2721,24 @@ computedata(struct doplotdata_ctx *ctx)
 		RECOVER(try9);
 		    if (P_escapecode == -20)
 			goto _Ltry8;
-		    yerr |= 1L << ((long)whicherror());
+		    yerr |= 1L << whicherror();
 		ENDTRY(try9);
 	    RECOVER2(try8, _Ltry8);
 		if (P_escapecode == -20)
 		    goto _Ltry6;
-		xerr |= 1L << ((long)whicherror());
+		xerr |= 1L << whicherror();
 	    ENDTRY(try8);
 	    ht = ht->next;
 	}
 	for (err = ne_noerror; (long)err <= (long)ne_undef;
 	     err = (ne_errorkind)((long)err + 1))
 	{
-	    if (((1L << ((long)err)) & xerr) != 0)
+	    if (((1L << err) & xerr) != 0)
 	    {
 		sprintf(msg2, "%s while computing X-axis", neerror(msg, err));
 		(*lp_gg->hook.message)(msg2);
 	    }
-	    if (((1L << ((long)err)) & yerr) != 0)
+	    if (((1L << err) & yerr) != 0)
 	    {
 		sprintf(msg2, "%s while computing Y-axis", neerror(msg, err));
 		(*lp_gg->hook.message)(msg2);

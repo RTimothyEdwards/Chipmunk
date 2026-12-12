@@ -222,7 +222,6 @@ typedef rabmusrec rabmustype[rabmussize];
 typedef short kindgrouptype[kindgroupmaxsize];
 typedef log_gattrrec *kindattrtype[kindgroupmaxsize];
 
-typedef uchar loadedgatesarray[(log_million + 7) / 8];
 typedef char indexarray[log_million][9];
 typedef short ioffsetarray[log_million];
 typedef uchar igrouparray[log_million];
@@ -382,7 +381,7 @@ static char (*index_)[9];           /* Index into gate library */
 static short *indexoffset;          /* Offset of each gate */
 static uchar *indexfile;            /* File number of each gate */
 static uchar *indexgroup;           /* Group number of each gate */
-static uchar *loadedgates;          /* Tells whether a gate is in the catalog */
+static boolean *loadedgates;        /* Tells whether a gate is in the catalog */
 static log_krec *kind[maxmaxkinds]; /* Kind of gate in each catalog space */
 static kindgrouptype kindgroup;     /* Kind of gate in each menu-area space */
 static kindgrouptype kindsig;
@@ -6808,7 +6807,7 @@ newgate2(log_grec **g, short gt, short sig, log_gattrrec *attrs)
     (*g)->g = gt;
     (*g)->rot = gt / log_kindoffset;
     (*g)->kind = kind[(gt & (log_kindoffset - 1)) - 1];
-    (*g)->vars = (na_long)0;
+    (*g)->vars = 0;
     (*g)->conflict = false;
     (*g)->conflict1 = false;
     (*g)->conflict2 = false;
@@ -8174,12 +8173,12 @@ readlnpass(char *s, short mode)
 	}
 	nc_cursor_off();
 	if (gg.t.dn)
-	    ch = '\015';
+	    ch = KEY_RETURN;
 	else
 	    ch = inkey2();
 	if (ch == '\b' && i > 1)
 	    i--;
-	else if (ch == '\034' && i <= strlen(s))
+	else if (ch == KEY_RIGHT && i <= strlen(s))
 	    i++;
 	else if (ch == '\007' && i > 1)
 	{
@@ -8202,14 +8201,13 @@ readlnpass(char *s, short mode)
 	    i++;
 	    redraw = true;
 	}
-	if ((unsigned int)mode < 32 && ((1L << mode) & 0xc) != 0 && ch < 32 &&
-	    ((1L << ch) & 0x80000400L) != 0)
+	if ((mode == 2 || mode == 3) && (ch == KEY_DOWN || ch == KEY_UP))
 	{
 	    ungetkey2(ch);
-	    ch = '\015';
+	    ch = KEY_RETURN;
 	}
 	starting = false;
-    } while (ch >= 32 || ((1L << ch) & 0x2008) == 0);
+    } while (ch != KEY_SELECT && ch != KEY_RETURN);
     remcursor();
     sprintf(text, "%c", ch);
     if (!strcmp(text, EXEC))
@@ -8313,7 +8311,8 @@ scroll(void)
     xoff0 = 0;
     yoff0 = 0;
     TEMP = nk_testkey(0);
-    if ((uchar)TEMP < 32 && ((1L << TEMP) & 0x90000500L) != 0)
+    if (TEMP == KEY_LEFT || TEMP == KEY_DOWN || TEMP == KEY_RIGHT ||
+	TEMP == KEY_UP)
 	inkey2();
     restorecursor();
     gg.startpoint = false;
@@ -8768,12 +8767,12 @@ trykbd(void)
     ch = inkey4();
     switch (ch)
     {
-	case '\003':
+	case KEY_SELECT:
 	    assertfunc("ABORT");
 	    break;
 
-	case '\b':
-	case '\034': /* Scroll horizontally */
+	case KEY_LEFT:
+	case KEY_RIGHT: /* Scroll horizontally */
 	    do
 	    {
 		m_graphics_on();
@@ -8782,9 +8781,9 @@ trykbd(void)
 		m_drawline(xoff0 - 1, 0L, xoff0 - 1, baseline - 1L);
 		m_drawline(xoff0 + across + 1, 0L, xoff0 + across + 1,
 			   baseline - 1L);
-		if (ch == '\b')
+		if (ch == KEY_LEFT)
 		    xoff0 -= gg.scale * hscrollspd;
-		if (ch == '\034')
+		if (ch == KEY_RIGHT)
 		    xoff0 += gg.scale * hscrollspd;
 		m_drawline(xoff0 - 1, 0L, xoff0 - 1, baseline - 1L);
 		m_drawline(xoff0 + across + 1, 0L, xoff0 + across + 1,
@@ -8795,16 +8794,15 @@ trykbd(void)
 		{
 		} while (timers_sysclock() <= t && testkey2() == ' ');
 		TEMP = testkey2();
-		moving =
-			((uchar)TEMP < 32 && ((1L << TEMP) & 0x10000100L) != 0);
+		moving = (TEMP == KEY_LEFT || TEMP == KEY_RIGHT);
 		if (moving)
 		    ch = inkey2();
 	    } while (moving && labs(xoff0) <= across - 10);
 	    refrfunc();
 	    break;
 
-	case '\n':
-	case '\037': /* Scroll vertically */
+	case KEY_DOWN:
+	case KEY_UP: /* Scroll vertically */
 	    do
 	    {
 		m_graphics_on();
@@ -8815,9 +8813,9 @@ trykbd(void)
 		if (yoff0 < 0)
 		    m_drawline(0L, yoff0 + baseline, (long)across,
 			       yoff0 + baseline);
-		if (ch == '\n')
+		if (ch == KEY_DOWN)
 		    yoff0 += gg.scale * vscrollspd;
-		if (ch == '\037')
+		if (ch == KEY_UP)
 		    yoff0 -= gg.scale * vscrollspd;
 		if (yoff0 < baseline)
 		    m_drawline(0L, yoff0 - 1, (long)across, yoff0 - 1);
@@ -8830,8 +8828,7 @@ trykbd(void)
 		{
 		} while (timers_sysclock() <= t && testkey2() == ' ');
 		TEMP = testkey2();
-		moving =
-			((uchar)TEMP < 32 && ((1L << TEMP) & 0x80000400L) != 0);
+		moving = (TEMP == KEY_DOWN || TEMP == KEY_UP);
 		if (moving)
 		    ch = inkey2();
 	    } while (moving && labs(yoff0) <= baseline - 10);
@@ -14080,7 +14077,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 	if (comparestr(index_[i0 - 1], indexgroup[i0 - 1], n))
 	{
 	    found = true;
-	    if (P_getbits_UB(loadedgates, i0 - 1, 0, 3))
+	    if (loadedgates[i0 - 1])
 	    {
 		i = 0;
 		for (j = 1; j <= maxkinds; j++)
@@ -14143,7 +14140,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			       gg.color.backgr);
 		}
 		TEMP = kind[i - 1]->code - 1;
-		P_clrbits_B(loadedgates, TEMP, 0, 3);
+		loadedgates[TEMP] = false;
 		krec = kind[i - 1];
 		calltoolkind(kind[i - 1], act_disposekind);
 		if (krec->proc != NULL)
@@ -14501,7 +14498,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			P_imax2(P_imax2((long)(-krec->bbx1), (long)krec->bbx2),
 				P_imax2((long)(-krec->bby1), (long)krec->bby2));
 		calltoolkind(kind[i - 1], act_newkind);
-		P_putbits_UB(loadedgates, i0 - 1, 1, 0, 3);
+		loadedgates[i0 - 1] = true;
 	    RECOVER(try15);
 		kind[i - 1] = NULL;
 		if (P_escapecode == -20)
@@ -15054,7 +15051,7 @@ listlibrary(void)
 	    {
 		karr[i][j - 1] = nn;
 		nk_gotoxy(i * 10 + 2, j + 1);
-		if (P_getbits_UB(loadedgates, nn - 1, 0, 3))
+		if (loadedgates[nn - 1])
 		    putchar(chryellow);
 		printf("%s%c", index_[nn - 1], chrgreen);
 		j++;
@@ -15086,7 +15083,7 @@ listlibrary(void)
 		nk_gotoxy(i * 10 + 2, j + 1);
 		if (k < huge_)
 		{
-		    if (P_getbits_UB(loadedgates, k - 1, 0, 3))
+		    if (loadedgates[k - 1])
 			putchar(chryellow);
 		    printf("%c%s%c%c", chrinverse, index_[k - 1], chrgreen,
 			   chrplain);
@@ -15137,7 +15134,7 @@ listlibrary(void)
 			putchar('\t');
 		    }
 		    nk_gotoxy(i * 10 + 2, j + 1);
-		    if (P_getbits_UB(loadedgates, k - 1, 0, 3))
+		    if (loadedgates[k - 1])
 			putchar(chryellow);
 		    printf("%s%c", index_[k - 1], chrgreen);
 		}
@@ -15173,7 +15170,7 @@ listlibrary(void)
 	if (gg.t.dn)
 	{
 	    if (k >= huge_)
-		ch = '\003';
+		ch = KEY_SELECT;
 	    else if (k > 0)
 	    {
 		if (readlibrary(index_[k - 1]) != 0)
@@ -15189,7 +15186,7 @@ listlibrary(void)
 		{
 		    case -1:
 		    case -2:
-			ch = '\003';
+			ch = KEY_SELECT;
 			break;
 
 		    case -3:
@@ -15204,16 +15201,16 @@ listlibrary(void)
 	}
 	if (ch >= '0' && ch <= '8')
 	    curlistgroup = ch - 48;
-	else if (ch == '\b' || ch == '-')
+	else if (ch == KEY_LEFT || ch == '-')
 	{
 	    curlistgroup = (curlistgroup + 8) % 9;
 	}
-	else if (ch == '\034' || ch == '+')
+	else if (ch == KEY_RIGHT || ch == '+')
 	{
 	    curlistgroup = (curlistgroup + 1) % 9;
 	}
-	else if (ch == '\003' || ch == '\015' || ch == 'Q' || ch == 'q' ||
-		 (ch & 255) == 171 || ch == ' ')
+	else if (ch == KEY_SELECT || ch == KEY_RETURN || ch == 'Q' ||
+		 ch == 'q' || (ch & 255) == 171 || ch == ' ')
 	    exitflag = true;
     } while (!exitflag);
     clearscreen();
@@ -15385,7 +15382,8 @@ gatecatalog(boolean librmode)
 		{
 		    refrflag = true;
 		}
-		else if (ch == '\003' || ch == 171 || ch == 'Q' || ch == 'q')
+		else if (ch == KEY_SELECT || ch == 171 || ch == 'Q' ||
+			 ch == 'q')
 		    done = true;
 		else if (ch >= '0' && ch <= '8' || ch == 'L' || ch == 'l')
 		    librmode = true;
@@ -15992,8 +15990,8 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 	    if (pollkbd2())
 		ch = inkey2();
 	    else
-		ch = '\015';
-	} while (ch != '\003' && ch != '\015' && ch != ' ');
+		ch = KEY_RETURN;
+	} while (ch != KEY_SELECT && ch != KEY_RETURN && ch != ' ');
     }
     else
     {
@@ -16055,7 +16053,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			    if (ctx.kattr[i - 1].dtype == 'V')
 				maskvalues(&ctx);
 			    if (ctx.gattr[ctx.p - 1].supr)
-				ch = '\037';
+				ch = KEY_UP;
 			    noblink();
 			}
 		    }
@@ -16077,11 +16075,11 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 	    } while (!(ch != '\0' || gg.t.dn));
 	    drawvalue(ctx.p, false, &ctx);
 	    if (gg.t.dn)
-		ch = '\003';
+		ch = KEY_SELECT;
 	    p0 = ctx.p;
 	    understood = true;
 	    gattr = &ctx.gattr[ctx.p - 1];
-	    if (ch == '\003' || ch == ' ')
+	    if (ch == KEY_SELECT || ch == ' ')
 		exitflag = true;
 	    else if ((ch & 255) != 251 && (ch & 255) != 250)
 	    {
@@ -16095,7 +16093,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		    if (ctx.p > ctx.numattrs)
 			ctx.p = p0;
 		}
-		else if (ch == '\037')
+		else if (ch == KEY_UP)
 		{
 		    do
 		    {
@@ -16104,7 +16102,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		    if (ctx.p < 1) /*should never happen!*/
 			ctx.p = p0;
 		}
-		else if (ch == '\034')
+		else if (ch == KEY_RIGHT)
 		{
 		    gg.actflag = false;
 		    gg.actflag2 = true;
@@ -16276,7 +16274,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		nk_gotoxy(ctx.kattr[ctx.p - 1].x,
 			  ctx.kattr[ctx.p - 1].y - ctx.ybase);
 		putchar('\t');
-		if (ch == '\015')
+		if (ch == KEY_RETURN)
 		    ungetkey2('\003');
 		else
 		    ungetkey2(ch);
@@ -16451,12 +16449,12 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			    gattr->b = false;
 			    gattr->blnk = false;
 			}
-			else if ((ch == '\003' || ch == '\015' || ch == 'x' ||
-				  ch == 'X') &&
+			else if ((ch == KEY_SELECT || ch == KEY_RETURN ||
+				  ch == 'x' || ch == 'X') &&
 				 ctx.kattr[ctx.p - 1].opt)
 			    gattr->blnk = true;
-			else if (ch == '\003' || ch == '\015' || ch == 'z' ||
-				 ch == 'Z')
+			else if (ch == KEY_SELECT || ch == KEY_RETURN ||
+				 ch == 'z' || ch == 'Z')
 			{
 			    gattr->b = !gattr->b;
 			    gattr->blnk = false;
@@ -17223,7 +17221,7 @@ adjustsignal(log_grec *g)
 	    if (ch == '\007' && *n != '\0')
 		n[strlen(n) - 1] = '\0';
 	}
-    } while (!(ch < 32 && ((1L << ch) & 0x2008) != 0 || gg.t.dn));
+    } while (!((ch == KEY_SELECT || ch == KEY_RETURN) || gg.t.dn));
     remcursor();
     m_color((long)gg.color.signal);
     if (rightface)
@@ -17738,7 +17736,8 @@ editlabel(log_lrec *l)
 	if (!gg.t.dn)
 	{
 	    ch = inkey2();
-	    if (ch >= 32 || ((1L << ch) & 0x10002108L) == 0)
+	    if (ch != KEY_SELECT && ch != KEY_LEFT && ch != KEY_RETURN &&
+		ch != KEY_RIGHT)
 	    {
 		remcursor();
 		m_color((long)gg.color.backgr);
@@ -17769,7 +17768,7 @@ editlabel(log_lrec *l)
 		strcpy(name + i - 1, name + i);
 	    else if (ch == '\b' && i > 1)
 		i--;
-	    else if (ch == '\034' && i <= strlen(name))
+	    else if (ch == KEY_RIGHT && i <= strlen(name))
 		i++;
 	    else if (ch == '\031')
 		i = 1;
@@ -17780,7 +17779,7 @@ editlabel(log_lrec *l)
 		sprintf(text, " %s", name + i - 1);
 		strcpy(name + i - 1, text);
 	    }
-	    else if (ch == '\037' && i <= strlen(name) && strlen(name) > 1)
+	    else if (ch == KEY_UP && i <= strlen(name) && strlen(name) > 1)
 		strcpy(name + i - 1, name + i);
 	    if (redraw)
 	    {
@@ -17789,7 +17788,7 @@ editlabel(log_lrec *l)
 		m_drawstr((long)x1, (long)y1, logfont_lfont, name);
 	    }
 	}
-    } while (!(ch < 32 && ((1L << ch) & 0x2008) != 0 || gg.t.dn));
+    } while (!((ch == KEY_SELECT || ch == KEY_RETURN) || gg.t.dn));
     if (*name == '\0')
 	displabel(&l);
     else if (strcmp(name, l->name))
@@ -19380,9 +19379,9 @@ historycommand(void)
 	    if (gg.t.y > histdown)
 	    {
 		if (gg.t.x < configpos - 3)
-		    ch = '\003';
+		    ch = KEY_SELECT;
 		else if (gg.t.x >= quit2pos - 3)
-		    ch = '\003';
+		    ch = KEY_SELECT;
 		else if (gg.t.x >= otherpos - 3)
 		{
 		    ctx.whichmenu = (ctx.whichmenu + 1) & (nummenus - 1);
@@ -19610,7 +19609,7 @@ historycommand(void)
 		    ctx.rflag = true;
 	    } while (!ctx.rflag);
 	}
-	else if (ch < 32 && ((1L << ch) & 0x10000100L) != 0)
+	else if (ch == KEY_LEFT || ch == KEY_RIGHT)
 	{
 	    scrollpos = 0;
 	    gg.actval = -histgattr[histfirsttime - 1].r /
@@ -19621,9 +19620,9 @@ historycommand(void)
 		scrollmin = (long)floor(gg.actval * histdivision + 0.5);
 	    do
 	    {
-		if (ch == '\b')
+		if (ch == KEY_LEFT)
 		    scrollpos -= hscrollspd * 5;
-		if (ch == '\034')
+		if (ch == KEY_RIGHT)
 		    scrollpos += hscrollspd * 5;
 		if (scrollpos < scrollmin)
 		    scrollpos = scrollmin;
@@ -19640,7 +19639,7 @@ historycommand(void)
 		{
 		} while (!(timers_sysclock() > t || pollkbd2()));
 		TEMP7 = testkey2();
-		if ((uchar)TEMP7 < 32 && ((1L << TEMP7) & 0x10000100L) != 0)
+		if (TEMP7 == KEY_LEFT || TEMP7 == KEY_RIGHT)
 		    ch = inkey2();
 		else
 		    ch = ' ';
@@ -19652,7 +19651,7 @@ historycommand(void)
 		m_drawline(scrollpos + across + 1L, 0L, scrollpos + across + 1L,
 			   (long)histdown);
 		m_colormode((long)m_normal);
-	    } while (ch < 32 && ((1L << ch) & 0x10000100L) != 0 &&
+	    } while ((ch == KEY_LEFT || ch == KEY_RIGHT) &&
 		     abs(scrollpos) <= across - histleft - 10);
 	    if (scrollpos == scrollmin)
 		newhistfirsttime = 0.0;
@@ -19713,7 +19712,7 @@ historycommand(void)
 			    if (ch == '\007' && *name != '\0')
 				name[strlen(name) - 1] = '\0';
 			}
-		    } while (!(ch < 32 && ((1L << ch) & 0x2008) != 0 ||
+		    } while (!((ch == KEY_SELECT || ch == KEY_RETURN) ||
 			       gg.t.dn));
 		    sprintf(text, "%c", ch);
 		    if (!strcmp(text, EXEC))
@@ -20655,7 +20654,7 @@ loadlog30(FILE **f, short ver)
 	*TEMP = 0;
     while (i != -9999)
     {
-	if ((unsigned int)(i & 127) < 32 && ((1L << (i & 127)) & 0x1800) != 0)
+	if ((i & 127) == 11 || (i & 127) == 12)
 	{
 	    if (i == 11)
 		j = readlibrary("TO");
@@ -21332,7 +21331,7 @@ loadpage(char *filename_, char *reason_)
 		    g->x = x;
 		    g->y = y;
 		    g->gc = y1;
-		    g->vars = (na_long)ii;
+		    g->vars = ii;
 		    if (x2 == 0)
 			g->sig = 0;
 		    else
@@ -21478,7 +21477,7 @@ loadcommand(void)
 	nk_gotoxy(2, txdown - 2);
 	printf("Name of file to load: ");
 	*filename = '\0';
-	ch = '\015';
+	ch = KEY_RETURN;
 	do
 	{
 	    do
@@ -21532,7 +21531,7 @@ loadcommand(void)
 		printf("%s\t", filename);
 	    }
 	    if (gg.t.dn)
-		ch = '\015';
+		ch = KEY_RETURN;
 	    else
 		ch = inkey2();
 	    if (ch == '\007' && *filename != '\0')
@@ -21548,7 +21547,7 @@ loadcommand(void)
 		strcat(filename, " ");
 		filename[strlen(filename) - 1] = ch;
 	    }
-	} while ((uchar)ch >= 32 || ((1L << ch) & 0x2008) == 0);
+	} while (ch != KEY_SELECT && ch != KEY_RETURN);
 	for (i = 0; i <= dircol; i++)
 	{
 	    if (dirs[i] != NULL)
@@ -21583,7 +21582,7 @@ loadcommand(void)
 	    beginerror();
 	    if (Debugging || debugprint || gg.traceflag)
 		printf("%d/%d/%ld  ", i, j, EXCP_LINE);
-	    if (i == -10 && (unsigned int)j < 32 && ((1L << j) & 0x600) != 0)
+	    if (i == -10 && (j == 9 || j == 10))
 		printf("Can't find file \"%s\"\n", filename);
 	    else if (i == -20)
 		printf("STOP key pressed while loading file.\n");
@@ -21793,7 +21792,7 @@ readlgf(FILE **f, char *reason_)
 			{
 			    g = gg.neargate;
 			    g->gc = y2;
-			    g->vars = (na_long)ii;
+			    g->vars = ii;
 			    if (m != 0)
 				settofrom(&g, gg.signaltab[ip[m - 1] - 1].name);
 			    fscanf(*f, "%*[^\n]"); /*ignore pins*/
@@ -21957,7 +21956,7 @@ readcommand(void)
 	    beginerror();
 	    if (Debugging || debugprint || gg.traceflag)
 		printf("%ld/%ld/%ld  ", i, j, EXCP_LINE);
-	    if (i == -10 && (unsigned long)j < 32 && ((1L << j) & 0x600) != 0)
+	    if (i == -10 && (j == 9 || j == 10))
 		printf("Can't find file \"%s\"\n", filename);
 	    else if (i == -20)
 		printf("STOP key pressed while reading file.\n");
@@ -22174,13 +22173,13 @@ toolcommand(void)
 		    switch (j)
 		    {
 			case -1:
-			    ch = '\003';
+			    ch = KEY_SELECT;
 			    break;
 
 			default:
 			    ch = (char)(j + 64);
 			    if (ta[ch - 64] == NULL)
-				ch = '\003';
+				ch = KEY_SELECT;
 			    break;
 		    }
 		}
@@ -22193,7 +22192,7 @@ toolcommand(void)
 			exitflag = true;
 		    }
 		}
-		else if (ch == '\003' || ch == '\015' || ch == ' ')
+		else if (ch == KEY_SELECT || ch == KEY_RETURN || ch == ' ')
 		    exitflag = true;
 	    } while (!(refrflag || exitflag));
 	} while (!exitflag);
@@ -22540,7 +22539,7 @@ status_macro(int v)
 		    printf("bs ");
 		else if (ch == '\t')
 		    printf("tab");
-		else if (ch == '\015')
+		else if (ch == KEY_RETURN)
 		    printf("cr ");
 		else if (ch == ' ')
 		    printf("sp ");
@@ -22689,23 +22688,23 @@ statusdisplay(char *name_)
 	    pass();
 	    ch = '\0';
 	    if (gg.t.dn)
-		ch = '\003';
+		ch = KEY_SELECT;
 	    if (pollkbd2())
 		ch = inkey2();
 	    switch (ch)
 	    {
-		case 31:
+		case KEY_UP:
 		    n = -1;
 		    refrflag = true;
 		    break;
 
-		case 10:
+		case KEY_DOWN:
 		    n = 1;
 		    refrflag = true;
 		    break;
 
 		case '+':
-		case '\034':
+		case KEY_RIGHT:
 		    if (which < whichmax)
 		    {
 			which++;
@@ -22714,7 +22713,7 @@ statusdisplay(char *name_)
 		    break;
 
 		case '-':
-		case '\b':
+		case KEY_LEFT:
 		    if (which > whichmin)
 		    {
 			which--;
@@ -22723,8 +22722,8 @@ statusdisplay(char *name_)
 		    break;
 
 		case ' ':
-		case '\003':
-		case '\015':
+		case KEY_SELECT:
+		case KEY_RETURN:
 		    exitflag = true;
 		    break;
 	    }
@@ -23340,7 +23339,7 @@ docnffunction(void)
 		else if (strcicmp(arg, "tab") == 0)
 		    ch = '\t';
 		else if (strcicmp(arg, "cr") == 0)
-		    ch = '\015';
+		    ch = KEY_RETURN;
 		else if (strlen(arg) == 2 && arg[0] == '^')
 		    ch = (arg[1] & 31) + 167;
 		else
@@ -24815,9 +24814,9 @@ initialize(void)
     indexfile = (uchar *)Malloc(idxsize);
     indexoffset = (short *)Malloc(idxsize * sizeof(short));
     indexgroup = (uchar *)Malloc(idxsize);
-    loadedgates = (uchar *)Malloc((idxsize + 9L) / 8);
+    loadedgates = (boolean *)Malloc(idxsize * sizeof(boolean));
     for (i = 0; i < idxsize; i++)
-	P_clrbits_B(loadedgates, i, 0, 3);
+	loadedgates[i] = false;
     curgate = 1;
     do
     {

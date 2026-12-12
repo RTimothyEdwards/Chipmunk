@@ -132,7 +132,7 @@ copynodes(register log_nrec *n, boolean *stable)
 
 static log_grec *g_gate;
 static uchar *g_proc;
-static long g_vars;
+static unsigned long g_vars;
 static log_nrec **g_pins;
 static gateinfo *g_info;
 
@@ -226,7 +226,7 @@ record_conflict(log_nrec *np)
 }
 
 
-#define REGMASK(n) (0x8000 >> (n))
+#define REGMASK(n) (REG_A >> (n))
 
 #define case16(n) \
     case n + 0:   \
@@ -519,10 +519,10 @@ g_stmts(void)
 		goto oc_out_node;
 
 	    case 0x12: /* CALL */
-		g_gate->vars = (na_long)g_vars;
+		g_gate->vars = g_vars;
 		logsima_action.lact->actgate = g_gate;
 		processcall(act_16_sim);
-		g_vars = (long)g_gate->vars;
+		g_vars = g_gate->vars;
 		break;
 
 	    case 0x16: /* Comment */
@@ -680,19 +680,19 @@ g_stmts(void)
  */
 
 void
-executeprog(uchar *pr, log_nrec **pins, gateinfo *ginfo, na_long *vars)
+executeprog(uchar *pr, log_nrec **pins, gateinfo *ginfo, unsigned long *vars)
 {
     uchar *s_proc = g_proc;
-    long s_vars = g_vars;
+    unsigned long s_vars = g_vars;
     log_nrec **s_pins = g_pins;
     gateinfo *s_info = g_info;
 
     g_proc = pr;
     g_pins = pins;
     g_info = ginfo;
-    g_vars = (long)(*vars);
+    g_vars = *vars;
     g_stmts();
-    *vars = (na_long)g_vars;
+    *vars = g_vars;
 
     g_proc = s_proc;
     g_pins = s_pins;
@@ -726,9 +726,9 @@ executegates(boolean *active, register log_grec *g)
 	    g_pins = g->pin;
 	    g_gate = g;
 	    g_info = g->info;
-	    g_vars = (long)g->vars;
+	    g_vars = g->vars;
 	    g_stmts();
-	    g->vars = (na_long)g_vars;
+	    g->vars = g_vars;
 	}
 	g = g->next;
     }

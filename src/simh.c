@@ -77,6 +77,9 @@ typedef struct instinfo
     char *wasdrawn;
 } instinfo;
 
+/* In the vars of a DIGH gate: its attributes were read from a file */
+#define DIGH_READ REG_P
+
 typedef struct controlinfo
 {
     struct hdefrec *hdef;
@@ -475,13 +478,11 @@ dasmhdef(FILE *f, hdefrec *hdef, boolean incldef)
     {
 	if (incldef)
 	    fprintf(f, "DEF ");
-	if (hdef->proc[pc - 1] < 32 &&
-	    ((1L << hdef->proc[pc - 1]) & 0x8004L) != 0)
+	if (hdef->proc[pc - 1] == OP_END || hdef->proc[pc - 1] == OP_ELSE)
 	    indent -= 3;
 	if (indent > 0)
 	    fprintf(f, "%*s", (int)indent, "");
-	if (hdef->proc[pc - 1] < 32 &&
-	    ((1L << hdef->proc[pc - 1]) & 0xfff8L) != 0)
+	if (isif(hdef->proc[pc - 1]) || hdef->proc[pc - 1] == OP_ELSE)
 	    indent += 3;
 	buf = dasm_16(hdef->proc, &pc);
 	fprintf(f, "%s\n", buf);
@@ -759,6 +760,11 @@ static void updateinstance(log_grec *g);
 #define setmax 200000L /*was 8000*/
 
 
+/* The values that a node can have, in noderec.poss and similar */
+#define CAN_NONE (1L << log_none)
+#define CAN_ZERO (1L << log_zero)
+#define CAN_ONE (1L << log_one)
+
 typedef struct noderec
 {
     long poss, nextposs;
@@ -909,11 +915,10 @@ dump(instrrec *ip, long indent, struct dumptree_ctx *ctx)
 	ctx->i = strlen(ctx->buf) + 1;
 	fputs(ctx->buf + 3, ctx->f);
 	ind2 = indent + strlen(ctx->buf) - 3;
-	if (((1L << ((long)ip->opcode)) &
-	     ((1L << ((long)op_pineq)) | (1L << ((long)op_pinoc)) |
-	      (1L << ((long)op_vareq)) | (1L << ((long)op_pin)) |
-	      (1L << ((long)op_pinref)) | (1L << ((long)op_var)) |
-	      (1L << ((long)op_alwaysconn)))) != 0)
+	if (ip->opcode == op_pineq || ip->opcode == op_pinoc ||
+	    ip->opcode == op_vareq || ip->opcode == op_pin ||
+	    ip->opcode == op_pinref || ip->opcode == op_var ||
+	    ip->opcode == op_alwaysconn)
 	{
 	    sprintf(ctx->buf, "%d", ip->ival);
 	    fprintf(ctx->f, "[%s]", ctx->buf);
@@ -1124,7 +1129,7 @@ parseterm(struct compilepage_ctx *outer)
     struct parseterm_ctx ctx;
     instrrec *ip1, **ipp;
     long i;
-    na_long tempvars;
+    unsigned long tempvars;
     char msg[54];
 
     ctx.outer = outer;
@@ -1187,9 +1192,9 @@ parseterm(struct compilepage_ctx *outer)
 			ctx.ip->arg2 = NULL;
 			ctx.ip->arg3 = NULL;
 			ipp = &ctx.ip->arg2;
-			while (outer->proc[outer->pc - 1] >= 32 ||
-			       ((1L << outer->proc[outer->pc - 1]) & 0x8005L) ==
-				       0)
+			while (outer->proc[outer->pc - 1] != OP_STOP &&
+			       outer->proc[outer->pc - 1] != OP_END &&
+			       outer->proc[outer->pc - 1] != OP_ELSE)
 			{
 			    ip1 = parseterm(outer);
 			    *ipp = ip1;
@@ -1199,9 +1204,8 @@ parseterm(struct compilepage_ctx *outer)
 			{
 			    outer->pc++;
 			    ipp = &ctx.ip->arg3;
-			    while (outer->proc[outer->pc - 1] >= 32 ||
-				   ((1L << outer->proc[outer->pc - 1]) & 0x5) ==
-					   0)
+			    while (outer->proc[outer->pc - 1] != OP_STOP &&
+				   outer->proc[outer->pc - 1] != OP_END)
 			    {
 				ip1 = parseterm(outer);
 				*ipp = ip1;
@@ -1258,8 +1262,7 @@ parseterm(struct compilepage_ctx *outer)
 					(*ipp)->opcode = op_vareq;
 					(*ipp)->ival = outer->basepvar + i;
 					newinstr(&(*ipp)->arg1);
-					if ((((unsigned long)tempvars) &
-					     (1L << (15 - i))) != 0)
+					if (tempvars & (REG_A >> i))
 					    (*ipp)->arg1->opcode = op_one;
 					else
 					    (*ipp)->arg1->opcode = op_zero;
@@ -1997,7 +2000,7 @@ checkconn(instrrec *ip, struct compilepage_ctx *ctx)
 
 	case op_pin:
 	case op_pinref:
-	    Result = (((1L << ((long)log_none)) &
+	    Result = ((CAN_NONE &
 		       ctx->things[ip->ival + ctx->thingnodes].poss) == 0);
 	    break;
 
@@ -2024,10 +2027,9 @@ cmptrees(instrrec *ip1, instrrec *ip2, struct compilepage_ctx *ctx)
     else if (ip1->opcode != ip2->opcode)
 	return false;
     else if (ip1->ival != ip2->ival &&
-	     ((1L << ((long)ip1->opcode)) &
-	      ((1L << ((long)op_pineq)) | (1L << ((long)op_pinoc)) |
-	       (1L << ((long)op_vareq)) | (1L << ((long)op_pin)) |
-	       (1L << ((long)op_pinref)) | (1L << ((long)op_var)))) != 0)
+	     (ip1->opcode == op_pineq || ip1->opcode == op_pinoc ||
+	      ip1->opcode == op_vareq || ip1->opcode == op_pin ||
+	      ip1->opcode == op_pinref || ip1->opcode == op_var))
 	return false;
     else if (!cmptrees(ip1->arg1, ip2->arg1, ctx))
 	return false;
@@ -2881,8 +2883,7 @@ simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 		case op_rise:
 		case op_fall:
 		    node = &comp->things[(*ip)->arg1->ival + comp->thingnodes];
-		    if ((((1L << ((long)log_zero)) | (1L << ((long)log_one))) &
-			 (~node->poss)) != 0)
+		    if (((CAN_ZERO | CAN_ONE) & (~node->poss)) != 0)
 			chgop(*ip, op_zero, comp);
 		    break;
 
@@ -2977,9 +2978,8 @@ simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 		    simplexpr(&(*ip)->arg1, log_zero, ctx);
 		    if ((*ip)->arg1->opcode == op_none)
 			chgop(*ip, op_zero, comp);
-		    else if (((1L << ((long)(*ip)->arg1->opcode)) &
-			      ((1L << ((long)op_zero)) |
-			       (1L << ((long)op_one)))) != 0)
+		    else if ((*ip)->arg1->opcode == op_zero ||
+			     (*ip)->arg1->opcode == op_one)
 			chgop(*ip, (*ip)->arg1->opcode, comp);
 		    else if (checkconn((*ip)->arg1, comp) ||
 			     nonelike == log_zero)
@@ -2990,9 +2990,8 @@ simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 		    simplexpr(&(*ip)->arg1, log_one, ctx);
 		    if ((*ip)->arg1->opcode == op_none)
 			chgop(*ip, op_one, comp);
-		    else if (((1L << ((long)(*ip)->arg1->opcode)) &
-			      ((1L << ((long)op_zero)) |
-			       (1L << ((long)op_one)))) != 0)
+		    else if ((*ip)->arg1->opcode == op_zero ||
+			     (*ip)->arg1->opcode == op_one)
 			chgop(*ip, (*ip)->arg1->opcode, comp);
 		    else if (checkconn((*ip)->arg1, comp) ||
 			     nonelike == log_one)
@@ -3036,11 +3035,11 @@ simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 		case op_pin:
 		    i = (*ip)->ival + comp->thingnodes;
 		    node = &comp->things[i];
-		    if (node->poss == 1L << ((long)log_zero))
+		    if (node->poss == CAN_ZERO)
 			chgop(*ip, op_zero, comp);
-		    else if (node->poss == 1L << ((long)log_one))
+		    else if (node->poss == CAN_ONE)
 			chgop(*ip, op_one, comp);
-		    else if (node->poss == 1L << ((long)log_none))
+		    else if (node->poss == CAN_NONE)
 			chgop(*ip, op_none, comp);
 		    else if (comp->hasstats && node->defn != NULL &&
 			     comp->optdelay && node->wasdef == 1 &&
@@ -3054,9 +3053,9 @@ simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
 
 		case op_var:
 		    node = &comp->things[(*ip)->ival + comp->thingvars];
-		    if (node->poss == 1L << ((long)log_zero))
+		    if (node->poss == CAN_ZERO)
 			chgop(*ip, op_zero, comp);
-		    else if (node->poss == 1L << ((long)log_one))
+		    else if (node->poss == CAN_ONE)
 			chgop(*ip, op_one, comp);
 		    else if (comp->hasstats && node->defn != NULL &&
 			     comp->optlevel >= 3 && node->wasdef == 1 &&
@@ -3578,14 +3577,14 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 		    }
 		    num = thentrail->num;
 		    if (num < comp->thingvars &&
-			((1L << ((long)ctx.ip->opcode)) &
-			 ((1L << ((long)op_if)) | (1L << ((long)op_ifone)) |
-			  (1L << ((long)op_ifzn)) |
-			  (1L << ((long)op_ifzero)))) != 0 &&
-			((thentrail->oldposs == 1L << ((long)log_zero) &&
-			  elsetrail->oldposs == 1L << ((long)log_one)) ||
-			 (thentrail->oldposs == 1L << ((long)log_one) &&
-			  elsetrail->oldposs == 1L << ((long)log_zero))))
+			(ctx.ip->opcode == op_if ||
+			 ctx.ip->opcode == op_ifone ||
+			 ctx.ip->opcode == op_ifzn ||
+			 ctx.ip->opcode == op_ifzero) &&
+			((thentrail->oldposs == CAN_ZERO &&
+			  elsetrail->oldposs == CAN_ONE) ||
+			 (thentrail->oldposs == CAN_ONE &&
+			  elsetrail->oldposs == CAN_ZERO)))
 		    { /*found an inverter or buffer*/
 			ip1 = copytree(ctx.ip->arg1, comp);
 			switch (ctx.ip->opcode)
@@ -3606,7 +3605,7 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 				ip1 = makenot(makefix1(ip1, comp), comp);
 				break;
 			}
-			if (thentrail->oldposs == 1L << ((long)log_zero))
+			if (thentrail->oldposs == CAN_ZERO)
 			    ip1 = makenot(ip1, comp);
 			ip1 = makeinstr1(op_pineq, ip1, comp);
 			ip1->ival = num - comp->thingnodes;
@@ -3726,21 +3725,21 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 			    break;
 
 			case op_one:
-			    if ((ifnum & (1L << 2)) != 0)
+			    if ((ifnum & 4) != 0)
 				chgop(ctx.ip, op_iftrue, comp);
 			    else
 				chgop(ctx.ip, op_iffalse, comp);
 			    break;
 
 			case op_zero:
-			    if ((ifnum & (1L << 1)) != 0)
+			    if ((ifnum & 2) != 0)
 				chgop(ctx.ip, op_iftrue, comp);
 			    else
 				chgop(ctx.ip, op_iffalse, comp);
 			    break;
 
 			case op_none:
-			    if ((ifnum & (1L << 0)) != 0)
+			    if ((ifnum & 1) != 0)
 				chgop(ctx.ip, op_iftrue, comp);
 			    else
 				chgop(ctx.ip, op_iffalse, comp);
@@ -3809,19 +3808,16 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 		    if (ip1 != NULL && !treerefers(ctx.ip->arg1, num, comp))
 			node->defn = ctx.ip;
 		    if (ctx.ip->arg1->opcode == op_one)
-			chgposs2(num, 1L << ((long)log_one), true, outer);
+			chgposs2(num, CAN_ONE, true, outer);
 		    else if (ctx.ip->arg1->opcode == op_zero)
-			chgposs2(num, 1L << ((long)log_zero), true, outer);
+			chgposs2(num, CAN_ZERO, true, outer);
 		    else if (ctx.ip->arg1->opcode == op_none)
 		    {
 			node->defn = NULL;
 			killstmt(ctx.ip, comp);
 		    }
 		    else if (checkconn(ctx.ip->arg1, comp))
-			chgposs2(num,
-				 (1L << ((long)log_zero)) |
-					 (1L << ((long)log_one)),
-				 true, outer);
+			chgposs2(num, CAN_ZERO | CAN_ONE, true, outer);
 		}
 		else
 		    killstmt(ctx.ip, comp);
@@ -3845,7 +3841,7 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 			killstmt(ctx.ip, comp);
 		    }
 		    else if (ctx.ip->arg1->opcode == op_zero)
-			chgposs(num, 1L << ((long)log_zero), outer);
+			chgposs(num, CAN_ZERO, outer);
 		}
 		else
 		    killstmt(ctx.ip, comp);
@@ -3868,8 +3864,7 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 		    }
 		    else
 		    {
-			chgposs(num, node->poss & (~(1L << ((long)log_none))),
-				outer);
+			chgposs(num, node->poss & (~CAN_NONE), outer);
 			ip1 = ctx.ip->next;
 			while (ip1 != NULL) /*eliminate redundant pullup's*/
 			{ /* (useful for compiling transistors) */
@@ -3902,8 +3897,7 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 		    }
 		    else
 		    {
-			chgposs(num, node->poss & (~(1L << ((long)log_none))),
-				outer);
+			chgposs(num, node->poss & (~CAN_NONE), outer);
 			ip1 = ctx.ip->next;
 			while (ip1 != NULL) /*eliminate redundant pulldn's*/
 			{ /* (useful for compiling transistors) */
@@ -3928,14 +3922,11 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
 		{
 		    simplexpr(&ctx.ip->arg1, log_one, outer);
 		    if (ctx.ip->arg1->opcode == op_one)
-			chgposs(num, 1L << ((long)log_one), outer);
+			chgposs(num, CAN_ONE, outer);
 		    else if (ctx.ip->arg1->opcode == op_zero)
-			chgposs(num, 1L << ((long)log_zero), outer);
+			chgposs(num, CAN_ZERO, outer);
 		    else
-			chgposs(num,
-				(1L << ((long)log_zero)) |
-					(1L << ((long)log_one)),
-				outer);
+			chgposs(num, CAN_ZERO | CAN_ONE, outer);
 		}
 		else
 		    killstmt(ctx.ip, comp);
@@ -4020,12 +4011,11 @@ scan(instrrec *ip, long scanlevel, struct compilepage_ctx *ctx)
 		node = &ctx->things[ip->ival + ctx->thingnodes];
 		node->isdef++;
 		if (ip->arg1->opcode == op_one)
-		    node->nextposs |= 1L << ((long)log_one);
+		    node->nextposs |= CAN_ONE;
 		else if (ip->arg1->opcode == op_zero)
-		    node->nextposs |= 1L << ((long)log_zero);
+		    node->nextposs |= CAN_ZERO;
 		else
-		    node->nextposs |=
-			    (1L << ((long)log_zero)) | (1L << ((long)log_one));
+		    node->nextposs |= CAN_ZERO | CAN_ONE;
 		if (scanlevel == 1 &&
 		    !treerefers(ip->arg1, ip->ival + ctx->thingnodes, ctx))
 		    node->defn = ip;
@@ -4038,8 +4028,7 @@ scan(instrrec *ip, long scanlevel, struct compilepage_ctx *ctx)
 		node = &ctx->things[ip->arg1->ival + ctx->thingnodes];
 		node->isused--; /*counteract recursive call*/
 		node->isdef++;
-		node->nextposs |=
-			(1L << ((long)log_zero)) | (1L << ((long)log_one));
+		node->nextposs |= CAN_ZERO | CAN_ONE;
 		if (scanlevel == 1)
 		{
 		    node->defn = ip;
@@ -4053,12 +4042,11 @@ scan(instrrec *ip, long scanlevel, struct compilepage_ctx *ctx)
 		node = &ctx->things[ip->ival + ctx->thingvars];
 		node->isdef++;
 		if (ip->arg1->opcode == op_one)
-		    node->nextposs |= 1L << ((long)log_one);
+		    node->nextposs |= CAN_ONE;
 		else if (ip->arg1->opcode == op_zero)
-		    node->nextposs |= 1L << ((long)log_zero);
+		    node->nextposs |= CAN_ZERO;
 		else
-		    node->nextposs =
-			    (1L << ((long)log_zero)) | (1L << ((long)log_one));
+		    node->nextposs = CAN_ZERO | CAN_ONE;
 		if (scanlevel == 1 &&
 		    !treerefers(ip->arg1, ip->ival + ctx->thingvars, ctx))
 		    node->defn = ip;
@@ -4958,12 +4946,11 @@ compilepage(hdefrec *hdef_)
 	{
 	    cip = (controlinfo *)ctx.gcontrol->info;
 	    cip->hdef = ctx.hdef; /*connect new one*/
-	    if ((((unsigned long)ctx.gcontrol->vars) & (1L << 0)) != 0)
+	    if (ctx.gcontrol->vars & DIGH_READ)
 		grabcontrolattrs(ctx.hdef, ctx.gcontrol);
 	    else
 		storecontrolattrs(ctx.hdef, ctx.gcontrol);
-	    ctx.gcontrol->vars = (na_long)(((unsigned long)ctx.gcontrol->vars) &
-					   (~(1L << 0)));
+	    ctx.gcontrol->vars &= ~DIGH_READ;
 	    refrcontrol(ctx.gcontrol, 0);
 	}
 	else
@@ -4982,10 +4969,8 @@ compilepage(hdefrec *hdef_)
 	for (i = 0; i < ctx.thingnodes; i++)
 	{ /*external nodes*/
 	    node = &ctx.things[i];
-	    node->poss = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
-			 (1L << ((long)log_one));
-	    node->nextposs = (1L << ((long)log_none)) |
-			     (1L << ((long)log_zero)) | (1L << ((long)log_one));
+	    node->poss = CAN_NONE | CAN_ZERO | CAN_ONE;
+	    node->nextposs = CAN_NONE | CAN_ZERO | CAN_ONE;
 	    node->alwaysconn = false;
 	    node->strong = false;
 	    node->wasstrong = false;
@@ -4999,9 +4984,8 @@ compilepage(hdefrec *hdef_)
 	for (i = ctx.thingnodes; i < ctx.thingvars; i++)
 	{ /*internal nodes*/
 	    node = &ctx.things[i];
-	    node->poss = (1L << ((long)log_none)) | (1L << ((long)log_zero)) |
-			 (1L << ((long)log_one));
-	    node->nextposs = 1L << ((long)log_none);
+	    node->poss = CAN_NONE | CAN_ZERO | CAN_ONE;
+	    node->nextposs = CAN_NONE;
 	    node->alwaysconn = false;
 	    node->strong = false;
 	    node->wasstrong = false;
@@ -5015,7 +4999,7 @@ compilepage(hdefrec *hdef_)
 	for (i = ctx.thingvars; i < ctx.numthings; i++)
 	{ /*state variables*/
 	    node = &ctx.things[i];
-	    node->poss = (1L << ((long)log_zero)) | (1L << ((long)log_one));
+	    node->poss = CAN_ZERO | CAN_ONE;
 	    node->nextposs = 0;
 	    node->strong = true;
 	    node->wasstrong = true;
@@ -5046,8 +5030,7 @@ compilepage(hdefrec *hdef_)
 	for (i = 0; i < ctx.thingnodes; i++)
 	{
 	    node = &ctx.things[i];
-	    node->nextposs = (1L << ((long)log_none)) |
-			     (1L << ((long)log_zero)) | (1L << ((long)log_one));
+	    node->nextposs = CAN_NONE | CAN_ZERO | CAN_ONE;
 	    node->wasdef = node->isdef;
 	    node->isdef = 0;
 	    node->wasused = node->isused;
@@ -5061,7 +5044,7 @@ compilepage(hdefrec *hdef_)
 	    node->poss &= node->nextposs;
 	    /*   if (isdef = 0) then
             poss := [log_none];   */
-	    node->nextposs = 1L << ((long)log_none);
+	    node->nextposs = CAN_NONE;
 	    node->wasdef = node->isdef;
 	    node->isdef = 0;
 	    node->wasused = node->isused;
@@ -5072,11 +5055,10 @@ compilepage(hdefrec *hdef_)
 	for (i = ctx.thingvars; i < ctx.numthings; i++)
 	{
 	    node = &ctx.things[i];
-	    if (node->isdef == 0 ||
-		((1L << ((long)log_one)) & node->nextposs) == 0)
-		node->poss = 1L << ((long)log_zero);
-	    else if (node->nextposs == 1L << ((long)log_one))
-		node->poss = 1L << ((long)log_one);
+	    if (node->isdef == 0 || (CAN_ONE & node->nextposs) == 0)
+		node->poss = CAN_ZERO;
+	    else if (node->nextposs == CAN_ONE)
+		node->poss = CAN_ONE;
 	    node->nextposs = 0;
 	    node->wasdef = node->isdef;
 	    node->isdef = 0;
@@ -5094,15 +5076,12 @@ compilepage(hdefrec *hdef_)
 		node = &ctx.things[i];
 		if (node->alwaysconn)
 		{
-		    if (node->poss != 1L << ((long)log_none))
-			node->poss &= ~(1L << ((long)log_none));
-		    node->nextposs =
-			    (1L << ((long)log_zero)) | (1L << ((long)log_one));
+		    if (node->poss != CAN_NONE)
+			node->poss &= ~CAN_NONE;
+		    node->nextposs = CAN_ZERO | CAN_ONE;
 		}
 		else
-		    node->nextposs = (1L << ((long)log_none)) |
-				     (1L << ((long)log_zero)) |
-				     (1L << ((long)log_one));
+		    node->nextposs = CAN_NONE | CAN_ZERO | CAN_ONE;
 		node->wasdef = node->isdef;
 		node->isdef = 0;
 		node->wasused = node->isused;
@@ -5114,9 +5093,9 @@ compilepage(hdefrec *hdef_)
 	    {
 		node = &ctx.things[i];
 		node->poss &= node->nextposs;
-		if (node->alwaysconn && node->poss != 1L << ((long)log_none))
-		    node->poss &= ~(1L << ((long)log_none));
-		node->nextposs = 1L << ((long)log_none);
+		if (node->alwaysconn && node->poss != CAN_NONE)
+		    node->poss &= ~CAN_NONE;
+		node->nextposs = CAN_NONE;
 		node->wasdef = node->isdef;
 		node->isdef = 0;
 		node->wasused = node->isused;
@@ -5129,7 +5108,7 @@ compilepage(hdefrec *hdef_)
 		node = &ctx.things[i];
 		node->poss &= node->nextposs;
 		if (node->poss == 0)
-		    node->poss = 1L << ((long)log_zero);
+		    node->poss = CAN_ZERO;
 		node->nextposs = 0;
 		node->wasdef = node->isdef;
 		node->isdef = 0;
@@ -5389,7 +5368,7 @@ reallocgate(log_grec *g, boolean clearit)
     ii = (instinfo *)g->info;
     hdef = ii->hdef;
     if (clearit)
-	g->vars = (na_long)0;
+	g->vars = 0;
     if (hdef->numppins != ii->numppins)
     {
 	if (hdef->numppins > 0)
@@ -5427,7 +5406,7 @@ reallocgate(log_grec *g, boolean clearit)
 	    clearit = true;
 	}
 	ii->numpvars = hdef->numpvars;
-	g->vars = (na_long)0; /*just to be consistent*/
+	g->vars = 0; /*just to be consistent*/
     }
     if (clearit && hdef->numpvars > 0)
 	memset((void *)ii->ginfo.pvars, 0, hdef->numpvars);
@@ -6023,13 +6002,11 @@ Log_16_digh(log_16_action *act)
 	    cip->olddumpcolor = -1;
 	    cip->olddumpmode = dump_none;
 	    cip->welcomeflag = true;
-	    actgate->vars =
-		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
+	    actgate->vars &= ~DIGH_READ;
 	    break;
 
 	case act_16_read:
-	    actgate->vars =
-		    (na_long)(((unsigned long)actgate->vars) | (1L << 0));
+	    actgate->vars |= DIGH_READ;
 	    break;
 
 	case act_16_dispose:

@@ -5124,7 +5124,7 @@ labelcmd(void)
 		    else
 			refr = true;
 		}
-		else if (ch == '\034' && p < len)
+		else if (ch == KEY_RIGHT && p < len)
 		{
 		    if (kind.lbl[p - 1] != '\001')
 			putchar(ch);
@@ -5132,7 +5132,7 @@ labelcmd(void)
 			refr = true;
 		    p++;
 		}
-		else if (ch == '\037' && p > 1)
+		else if (ch == KEY_UP && p > 1)
 		{
 		    p--;
 		    do
@@ -5150,7 +5150,7 @@ labelcmd(void)
 			p++;
 		    refr = true;
 		}
-		else if ((uchar)ch < 32 && ((1L << ch) & 0x44) != 0 && len > p)
+		else if ((ch == '\002' || ch == '\006') && len > p)
 		{
 		    if (ch == '\002')
 		    { /*DELLN*/
@@ -5195,7 +5195,7 @@ labelcmd(void)
 		    refr = true;
 		    savedflag = false;
 		}
-		else if ((uchar)ch < 32 && ((1L << ch) & 0x2002) != 0 ||
+		else if ((ch == '\001' || ch == '\015') ||
 			 ch >= ' ' && (ch & (~127)) == 0)
 		{
 		    realloclbl(&kind, len + 1L);

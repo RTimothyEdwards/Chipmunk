@@ -722,10 +722,8 @@ foldfunction(ne_nexrec **nexp)
     Result = true;
     for (i1 = 0; i1 < nex->nargs; i1++)
     {
-	if (nex->pvals[i1]->op >= 32 ||
-	    ((1L << nex->pvals[i1]->op) &
-	     ((1L << ((long)ne_ic)) | (1L << ((long)ne_rc)) |
-	      (1L << ((long)ne_sc)))) == 0)
+	if (nex->pvals[i1]->op != ne_ic && nex->pvals[i1]->op != ne_rc &&
+	    nex->pvals[i1]->op != ne_sc)
 	    Result = false;
     }
     return Result;
@@ -2552,9 +2550,8 @@ ne_uncompile(ne_nexrec *nex, char *ex_, ne_desc *desc_)
 	return;
     }
     uncompile(nex, 0, &ctx);
-    if (*ctx.desc->units != '\0' && (unsigned long)ctx.lastop < 32 &&
-	((1L << ((long)ctx.lastop)) &
-	 ((1L << ((long)ne_ic)) | (1L << ((long)ne_rc)))) != 0)
+    if (*ctx.desc->units != '\0' &&
+	(ctx.lastop == ne_ic || ctx.lastop == ne_rc))
 	append(ctx.desc->units, &ctx);
 }
 

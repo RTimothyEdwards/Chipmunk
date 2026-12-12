@@ -260,6 +260,7 @@ Log_mygates_sram8k(log_16_action *act)
     log_16_value v;
     uchar *ram2;
     long addr, ramval;
+    int i;
     log_action *lact;
     log_grec *actgate;
     int TEMP;
@@ -286,37 +287,15 @@ Log_mygates_sram8k(log_16_action *act)
 	    break;
 
 	case act_16_sim:
-	    if ((((unsigned long)actgate->vars) & (1L << 13)) == 0)
+	    if (!(actgate->vars & REG_C))
 	    {
 		ram = (uchar *)actgate->info;
-		/*   addr := vars.u1 div 8;  */
-		addr = ((((unsigned long)actgate->vars) & (1L << 0)) != 0) *
-			       4096 +
-		       ((((unsigned long)actgate->vars) & (1L << 1)) != 0) *
-			       2048 +
-		       ((((unsigned long)actgate->vars) & (1L << 2)) != 0) *
-			       1024 +
-		       ((((unsigned long)actgate->vars) & (1L << 3)) != 0) *
-			       512 +
-		       ((((unsigned long)actgate->vars) & (1L << 4)) != 0) *
-			       256 +
-		       ((((unsigned long)actgate->vars) & (1L << 5)) != 0) *
-			       128;
-		addr += ((((unsigned long)actgate->vars) & (1L << 6)) != 0) *
-				64 +
-			((((unsigned long)actgate->vars) & (1L << 7)) != 0) *
-				32 +
-			((((unsigned long)actgate->vars) & (1L << 8)) != 0) *
-				16 +
-			((((unsigned long)actgate->vars) & (1L << 9)) != 0) *
-				8 +
-			((((unsigned long)actgate->vars) & (1L << 10)) != 0) *
-				4 +
-			((((unsigned long)actgate->vars) & (1L << 11)) != 0) *
-				2 +
-			((((unsigned long)actgate->vars) & (1L << 12)) != 0);
-		if ((((unsigned long)actgate->vars) & (1L << 14)) != 0 &&
-		    (((unsigned long)actgate->vars) & (1L << 15)) == 0)
+		/* address bits 12 to 0 are in registers P (bit 12) to D */
+		addr = 0;
+		for (i = 0; i <= 12; i++)
+		    if (actgate->vars & (REG_P << i))
+			addr |= 4096 >> i;
+		if ((actgate->vars & REG_B) && !(actgate->vars & REG_A))
 		{
 		    ramval = ram[addr];
 		    (*act->hook_output)(
@@ -337,7 +316,7 @@ Log_mygates_sram8k(log_16_action *act)
 		    (*act->hook_output)(act->lact, actgate->pin[20],
 					log_16_bv[(ramval & 1) - false]);
 		}
-		else if ((((unsigned long)actgate->vars) & (1L << 14)) == 0)
+		else if (!(actgate->vars & REG_B))
 		{
 		    (*act->hook_input)(act->lact, actgate->pin[13], &v);
 		    ramval = log_16_vb[(long)v - (long)log_none];
@@ -729,17 +708,16 @@ Log_mygates_ascdisp(log_16_action *act)
 
 	case act_16_sim:
 	    dip = (dispinfo *)actgate->info;
-	    if ((((unsigned long)actgate->vars) & (1L << 6)) != 0)
+	    if ((actgate->vars & REG_J))
 	    {
 		if (!dip->saveclr)
 		    cleardisp(dip);
 	    }
-	    else if ((((unsigned long)actgate->vars) & (1L << 7)) != 0 &&
-		     !dip->savetrig)
-		drawchar((char)byte_reverse(((long)actgate->vars / 256L) & 255),
-			 act, dip);
-	    dip->saveclr = ((((unsigned long)actgate->vars) & (1L << 6)) != 0);
-	    dip->savetrig = ((((unsigned long)actgate->vars) & (1L << 7)) != 0);
+	    else if ((actgate->vars & REG_I) && !dip->savetrig)
+		drawchar((char)byte_reverse(actgate->vars >> 8 & 255), act,
+			 dip);
+	    dip->saveclr = ((actgate->vars & REG_J));
+	    dip->savetrig = ((actgate->vars & REG_I));
 	    break;
 
 	case act_16_draw:
@@ -775,6 +753,11 @@ Log_mygates_ascdisp(log_16_action *act)
     "\032\030\003\026\002\016\015,./ \b            "
 
 
+/* Registers of Log_mygates_asckbd.  The character is in A (bit 0) to H. */
+#define KBD_STROBE REG_I
+#define KBD_SHIFT REG_J
+#define KBD_CTRL REG_K
+
 /*
  *---------------------------------------------------------------------
  * Log_mygates_asckbd --
@@ -789,7 +772,6 @@ Log_mygates_asckbd(log_16_action *act)
     boolean asciimode;
     log_action *lact;
     log_grec *actgate;
-    int TEMP;
 
     lact = act->lact;
     actgate = lact->actgate;
@@ -798,15 +780,14 @@ Log_mygates_asckbd(log_16_action *act)
 	case act_16_sim:
 	    if ((long)actgate->info <= 0)
 	    {
-		if ((((unsigned long)actgate->vars) & (1L << 7)) != 0)
+		if ((actgate->vars & KBD_STROBE))
 		    actgate->info = (na_long)6;
 	    }
 	    else
 	    {
 		actgate->info = (na_long)((long)actgate->info - 1);
 		if ((long)actgate->info <= 0)
-		    actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					      (~(1L << 7)));
+		    actgate->vars &= ~KBD_STROBE;
 	    }
 	    break;
 
@@ -816,39 +797,20 @@ Log_mygates_asckbd(log_16_action *act)
 	    {
 		keyx = (lact->actx + 11) / 2;
 		keyy = (lact->acty + 5) / 2;
-		if (keyy != 4 ||
-		    (unsigned long)keyx < 32 && ((1L << keyx) & 0x1f9) != 0)
+		if (keyy != 4 || keyx == 0 || (keyx >= 3 && keyx <= 8))
 		{
 		    asciimode = (actgate->attr[0].nv == 0);
 		    if (asciimode && keyy == 3 && keyx == 10)
 		    {
-			TEMP = ((((unsigned long)actgate->vars) & (1L << 6)) ==
-				0);
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 6)));
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) |
-					  (((long)TEMP) << 6));
 			/*shift key*/
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 5)));
+			actgate->vars ^= KBD_SHIFT;
+			actgate->vars &= ~KBD_CTRL;
 		    }
 		    else if (asciimode && keyy == 4 && keyx == 0)
 		    {
-			TEMP = ((((unsigned long)actgate->vars) & (1L << 5)) ==
-				0);
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 5)));
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) |
-					  (((long)TEMP) << 5));
 			/*ctrl key*/
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 6)));
+			actgate->vars ^= KBD_CTRL;
+			actgate->vars &= ~KBD_SHIFT;
 		    }
 		    else
 		    {
@@ -856,11 +818,9 @@ Log_mygates_asckbd(log_16_action *act)
 			    keyx = 3;
 			if (asciimode)
 			{
-			    if ((((unsigned long)actgate->vars) & (1L << 5)) !=
-				0)
+			    if ((actgate->vars & KBD_CTRL))
 				ch = map_c[keyy * 12 + keyx];
-			    else if ((((unsigned long)actgate->vars) &
-				      (1L << 6)) != 0)
+			    else if ((actgate->vars & KBD_SHIFT))
 				ch = map_s[keyy * 12 + keyx];
 			    else
 				ch = map[keyy * 12 + keyx];
@@ -868,7 +828,7 @@ Log_mygates_asckbd(log_16_action *act)
 			else
 			    ch = (char)(keyy * 16 + keyx);
 			actgate->vars =
-				(na_long)(byte_reverse((long)ch) * 256 + 128);
+				byte_reverse((long)ch) << 8 | KBD_STROBE;
 		    }
 		    lact->actflag = true;
 		}

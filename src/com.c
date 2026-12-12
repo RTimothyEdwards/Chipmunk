@@ -165,7 +165,7 @@ edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
 	    i++;
 	}
     }
-    if ((unsigned long)mode < 32 && ((1L << mode) & 0x6) != 0)
+    if (mode == 1 || mode == 2)
     {
 	if (mode == 1 && *buf == '\0')
 	    strcpy(buf, "(none)");
@@ -242,6 +242,10 @@ Log_1_proc(log_action *act)
 #define ystart 23
 #define yincr 11
 
+
+/* In the vars of a TIME gate: lay out the display again.  The other bits
+   hold its height times 2. */
+#define TIME_LAYOUT 1
 
 /* Context shared by Log_7_time() and its nested helper functions */
 struct Log_7_time_ctx
@@ -328,7 +332,7 @@ touchwatch(log_grec *g)
 	return;
     g->attr[attr_watch - 1].b = true;
     timechanged = true;
-    g->vars = (na_long)(((long)g->vars) | 1);
+    g->vars |= TIME_LAYOUT;
 }
 
 /*
@@ -487,7 +491,7 @@ Log_7_time(log_action *act_)
 		timeinfo = (_REC_timeinfoarr *)ctx.act->actgate->info;
 		for (i = 0; i < timeattrs; i++)
 		    timeinfo[i].y0 = timeinfo[i].y;
-		if (((long)ctx.act->actgate->vars) & 1)
+		if (ctx.act->actgate->vars & TIME_LAYOUT)
 		{
 		    ctx.y = ystart;
 		    for (i = 0; i < timeattrs; i++)
@@ -500,14 +504,14 @@ Log_7_time(log_action *act_)
 			else
 			    timeinfo[i].y = -1;
 		    }
-		    ctx.act->actgate->vars = (na_long)(ctx.y * 2);
+		    ctx.act->actgate->vars = ctx.y * 2;
 		}
 		ctx.x = 0;
 		ctx.y = 0;
 		(*ctx.act->hook.xform)(ctx.act->actgate, &ctx.x, &ctx.y);
 		(*ctx.act->hook.hidecursorrect)(
 			ctx.x - 50L, ctx.y - 3L, ctx.x + 50L,
-			ctx.y + (long)ctx.act->actgate->vars / 2L);
+			ctx.y + (long)(ctx.act->actgate->vars / 2));
 		m_color((long)ctx.act->color.backgr);
 		for (i = 0; i < timeattrs; i++)
 		{
@@ -555,13 +559,11 @@ Log_7_time(log_action *act_)
 		timeinfo[i].y = -1;
 	    timeexists = true;
 	    timechanged = true;
-	    ctx.act->actgate->vars =
-		    (na_long)(((long)ctx.act->actgate->vars) | 1);
+	    ctx.act->actgate->vars |= TIME_LAYOUT;
 	    break;
 
 	case act_readgate: /*vars was read in since newgate*/
-	    ctx.act->actgate->vars =
-		    (na_long)(((long)ctx.act->actgate->vars) | 1);
+	    ctx.act->actgate->vars |= TIME_LAYOUT;
 	    break;
 
 	case act_disposegate:
@@ -571,8 +573,7 @@ Log_7_time(log_action *act_)
 
 	case act_configchgate:
 	    timechanged = true;
-	    ctx.act->actgate->vars =
-		    (na_long)(((long)ctx.act->actgate->vars) | 1);
+	    ctx.act->actgate->vars |= TIME_LAYOUT;
 	    break;
 
 	case act_touchgate:
@@ -691,7 +692,7 @@ edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
 	proc[1] = '\0';
     }
     proc_name_7(buf, proc);
-    if ((unsigned long)mode < 32 && ((1L << mode) & 0x6) != 0)
+    if (mode == 1 || mode == 2)
     {
 	if (mode == 1 && *buf == '\0')
 	    strcpy(buf, "(none)");

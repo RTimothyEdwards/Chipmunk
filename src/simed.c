@@ -1812,12 +1812,11 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 	    }
 	    showdef(&ctx);
 	}
-	if (ctx.ch < 32 && ((1L << ctx.ch) & 0x2400) != 0 &&
+	if ((ctx.ch == KEY_DOWN || ctx.ch == KEY_RETURN) &&
 	    (*ctx.proc)[ctx.pc - 1] != '\0')
 	{
 	    ctx.y++;
-	    if ((*ctx.proc)[ctx.pc - 1] < 32 &&
-		((1L << (*ctx.proc)[ctx.pc - 1]) & 0x7ff8) != 0)
+	    if (isif((*ctx.proc)[ctx.pc - 1]))
 		ctx.x += 3;
 	    ctx.pc += length_16(*ctx.proc, ctx.pc);
 	    if ((*ctx.proc)[ctx.pc - 1] == '\002')
@@ -1828,8 +1827,7 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 	    {
 		nk_gotoxy(0, (int)ctx.height);
 		putchar('\n');
-		if ((*ctx.proc)[ctx.pctop - 1] < 32 &&
-		    ((1L << (*ctx.proc)[ctx.pctop - 1]) & 0x7ff8) != 0)
+		if (isif((*ctx.proc)[ctx.pctop - 1]))
 		    ctx.indtop += 3;
 		ctx.pctop += length_16(*ctx.proc, ctx.pctop);
 		if ((*ctx.proc)[ctx.pctop - 1] == '\002')
@@ -1837,8 +1835,7 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		if (ctx.indtop < 0)
 		    ctx.indtop = 0;
 		ctx.y = ctx.height - 1;
-		if ((*ctx.proc)[ctx.pc - 1] < 32 &&
-		    ((1L << (*ctx.proc)[ctx.pc - 1]) & 0x7ff8) != 0)
+		if (isif((*ctx.proc)[ctx.pc - 1]))
 		    nk_gotoxy((int)(ctx.x + 3), (int)ctx.height);
 		else
 		    nk_gotoxy((int)ctx.x, (int)ctx.height);
@@ -1849,7 +1846,7 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		ctx.pc = pc0;
 	    }
 	}
-	else if (ctx.ch == '\037' && ctx.pc > 1)
+	else if (ctx.ch == KEY_UP && ctx.pc > 1)
 	{
 	    ctx.y--;
 	    if (ctx.y < 1 && ctx.pctop > 1)
@@ -1865,8 +1862,7 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		    ctx.pctop = ctx.pc;
 		    ctx.pc += length_16(*ctx.proc, ctx.pc);
 		}
-		if ((*ctx.proc)[ctx.pctop - 1] < 32 &&
-		    ((1L << (*ctx.proc)[ctx.pctop - 1]) & 0x7ff8) != 0)
+		if (isif((*ctx.proc)[ctx.pctop - 1]))
 		    ctx.indtop -= 3;
 		if (ctx.indtop < 0)
 		    ctx.indtop = 0;
@@ -1902,8 +1898,7 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
 		    ctx.pc = pc1;
 		    pc1 += length_16(*ctx.proc, pc1);
 		}
-		if ((*ctx.proc)[ctx.pc - 1] < 32 &&
-		    ((1L << (*ctx.proc)[ctx.pc - 1]) & 0x7ff8) != 0)
+		if (isif((*ctx.proc)[ctx.pc - 1]))
 		    ctx.x -= 3;
 		if (ctx.x < 0)
 		    ctx.x = 0;
@@ -1968,11 +1963,11 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
     oindent = 0;
     while (pc < proclen)
     {
-	if ((*proc)[pc - 1] < 32 && ((1L << (*proc)[pc - 1]) & 0x8004L) != 0)
+	if ((*proc)[pc - 1] == OP_END || (*proc)[pc - 1] == OP_ELSE)
 	    indent -= 3;
 	if (indenting)
 	    oindent = indent;
-	if ((*proc)[pc - 1] < 32 && ((1L << (*proc)[pc - 1]) & 0xfff8L) != 0)
+	if (isif((*proc)[pc - 1]) || (*proc)[pc - 1] == OP_ELSE)
 	    indent += 3;
 	buf = dasm_16(*proc, &pc);
 	text = (char *)Malloc(strlen(buf) + oindent + 1);

@@ -435,9 +435,7 @@ Attr_Hres(Analog_32_action *act)
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
 	return;
     }
-    if ((unsigned long)Attrnum < 32 &&
-	((1L << Attrnum) &
-	 ((1L << N_CapVlow) | (1L << N_CapVhigh) | (1L << N_CapVdiff))) != 0)
+    if (Attrnum == N_CapVlow || Attrnum == N_CapVhigh || Attrnum == N_CapVdiff)
 	act->ok = AnaCrange(act->inst, Attrnum, true);
     else
 	act->ok = Hrescheck(act->inst, Attrnum);

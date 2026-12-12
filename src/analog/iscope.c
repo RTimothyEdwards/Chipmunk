@@ -101,7 +101,7 @@ Iscope_Locate(long rot, short *Tx, short *Ty, boolean *Left)
 	    *Ty = -7;
 	    break;
     }
-    if ((unsigned long)rot < 32 && ((1L << rot) & 0xc9) != 0)
+    if (rot == 0 || rot == 3 || rot == 6 || rot == 7)
 	*Left = true;
     else
 	*Left = false;
@@ -551,8 +551,7 @@ Attr_Iscope(Analog_32_action *act)
     A_Gate = (Anainstlist *)act->inst->info;
     Intptr = (Imeterrec *)A_Gate->InstVar;
     Attrnum = act->pin;
-    if ((unsigned long)Attrnum < 32 &&
-	((1L << Attrnum) & ((1L << N_Present) | (1L << N_Format))) != 0)
+    if (Attrnum == N_Present || Attrnum == N_Format)
     {
 	act->ok = false;
 	return;

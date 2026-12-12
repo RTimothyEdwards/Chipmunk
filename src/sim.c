@@ -251,7 +251,53 @@ log_16_plotled(log_action *lact, short x, short y, log_16_value v)
 }
 
 
-/* The following routines control LOG's standard non-GDL gates. */
+/* The following routines control LOG's standard non-GDL gates.  They keep
+   their state in the gate's registers (REG_A to REG_P in def.h), where
+   the gate's definition in chipmunk.text can also use it. */
+
+
+/* Log_16_ledgate and Log_16_ledgate2: the value of the pin, as a number
+   for log_16_iv[], and below it the value that is on the screen */
+#define LED_VALUE(g) ((g)->vars & 3)
+#define LED_SHOWN(g) ((g)->vars >> 2 & 3)
+
+/*
+ *---------------------------------------------------------------------
+ * showledgate --
+ *
+ *	Draw, plot, etc. either kind of LED gate.
+ *---------------------------------------------------------------------
+ */
+
+static void
+showledgate(log_16_action *act)
+{
+    log_action *lact = act->lact;
+    log_grec *actgate = lact->actgate;
+
+    switch (act->action)
+    {
+	case act_16_draw:
+	    if (lact->refrflag || LED_VALUE(actgate) != LED_SHOWN(actgate))
+	    {
+		log_16_led(lact, 0, 0, log_16_iv[LED_VALUE(actgate)]);
+		actgate->vars &= ~(3L << 2);
+		actgate->vars |= LED_VALUE(actgate) << 2;
+	    }
+	    break;
+
+	case act_16_erase:
+	    log_16_eraled(lact, 0, 0);
+	    break;
+
+	case act_16_gengate:
+	    if (!strcmp(lact->genfunc, "INERT"))
+		lact->actflag = true;
+	    else if (!strcmp(lact->genfunc, "PLOT"))
+		log_16_plotled(lact, 0, 0, log_16_iv[LED_VALUE(actgate)]);
+	    break;
+    }
+}
 
 
 /*
@@ -264,132 +310,70 @@ void
 Log_16_ledgate(log_16_action *act)
 {
     nodeinfo *pin1;
-    log_action *lact;
-    log_grec *actgate;
-    char TEMP;
+    log_grec *actgate = act->lact->actgate;
 
-    lact = act->lact;
-    actgate = lact->actgate;
-    switch (act->action)
+    if (act->action == act_16_sim)
     {
-	case act_16_sim:
-	    pin1 = (nodeinfo *)actgate->pin[0]->info;
-	    P_clrbits_S(*(unsigned long *)&(actgate->vars), 0, 1);
-	    P_putbits_US(*(unsigned long *)&(actgate->vars), 0,
-			 log_16_vi[(long)pin1->v - (long)log_none], 1);
-	    break;
-
-	case act_16_draw:
-	    if (lact->refrflag ||
-		P_getbits_US((unsigned long)actgate->vars, 0, 1) !=
-			P_getbits_US((unsigned long)actgate->vars, 1, 1))
-	    {
-		log_16_led(act->lact, 0, 0,
-			   log_16_iv[P_getbits_US((unsigned long)actgate->vars,
-						  0, 1)]);
-		TEMP = P_getbits_US((unsigned long)actgate->vars, 0, 1);
-		P_clrbits_S(*(unsigned long *)&(actgate->vars), 1, 1);
-		P_putbits_US(*(unsigned long *)&(actgate->vars), 1, TEMP, 1);
-	    }
-	    break;
-
-	case act_16_erase:
-	    log_16_eraled(act->lact, 0, 0);
-	    break;
-
-	case act_16_gengate:
-	    if (!strcmp(lact->genfunc, "INERT"))
-		lact->actflag = true;
-	    else if (!strcmp(lact->genfunc, "PLOT"))
-		log_16_plotled(act->lact, 0, 0,
-			       log_16_iv[P_getbits_US(
-				       (unsigned long)actgate->vars, 0, 1)]);
-	    break;
+	pin1 = (nodeinfo *)actgate->pin[0]->info;
+	actgate->vars = (actgate->vars & ~3L) |
+			log_16_vi[(long)pin1->v - (long)log_none];
     }
+    else
+	showledgate(act);
 }
 
 
 /*
  *---------------------------------------------------------------------
  * Log_16_ledgate2 --
+ *
+ *	An LED whose pins are separate nodes: it shows a value only if
+ *	all pins that have one agree.
  *---------------------------------------------------------------------
  */
 
 void
 Log_16_ledgate2(log_16_action *act)
 {
-    long i;
-    nodeinfo *pin1;
-    log_action *lact;
-    log_grec *actgate;
-    char TEMP;
+    int i;
+    boolean zero, one;
+    log_grec *actgate = act->lact->actgate;
 
-    lact = act->lact;
-    actgate = lact->actgate;
-    switch (act->action)
+    if (act->action == act_16_sim)
     {
-	case act_16_sim:
-	    actgate->vars =
-		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
-	    actgate->vars =
-		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 1)));
-	    for (i = 0; i < actgate->kind->numpins; i++)
+	zero = false;
+	one = false;
+	for (i = 0; i < actgate->kind->numpins; i++)
+	{
+	    switch (((nodeinfo *)actgate->pin[i]->info)->v)
 	    {
-		pin1 = (nodeinfo *)actgate->pin[i]->info;
-		switch (pin1->v)
-		{
-		    case log_zero:
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) |
-					  (1L << 0));
-			break;
+		case log_zero:
+		    zero = true;
+		    break;
 
-		    case log_one:
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) |
-					  (1L << 1));
-			break;
-		}
+		case log_one:
+		    one = true;
+		    break;
 	    }
-	    if ((((unsigned long)actgate->vars) & (1L << 0)) != 0 &&
-		(((unsigned long)actgate->vars) & (1L << 1)) != 0)
-	    {
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 0)));
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 1)));
-	    }
-	    break;
-
-	case act_16_draw:
-	    if (lact->refrflag ||
-		P_getbits_US((unsigned long)actgate->vars, 0, 1) !=
-			P_getbits_US((unsigned long)actgate->vars, 1, 1))
-	    {
-		log_16_led(act->lact, 0, 0,
-			   log_16_iv[P_getbits_US((unsigned long)actgate->vars,
-						  0, 1)]);
-		TEMP = P_getbits_US((unsigned long)actgate->vars, 0, 1);
-		P_clrbits_S(*(unsigned long *)&(actgate->vars), 1, 1);
-		P_putbits_US(*(unsigned long *)&(actgate->vars), 1, TEMP, 1);
-	    }
-	    break;
-
-	case act_16_erase:
-	    log_16_eraled(act->lact, 0, 0);
-	    break;
-
-	case act_16_gengate:
-	    if (!strcmp(lact->genfunc, "INERT"))
-		lact->actflag = true;
-	    else if (!strcmp(lact->genfunc, "PLOT"))
-		log_16_plotled(act->lact, 0, 0,
-			       log_16_iv[P_getbits_US(
-				       (unsigned long)actgate->vars, 0, 1)]);
-	    break;
+	}
+	actgate->vars &= ~3L;
+	if (zero && !one)
+	    actgate->vars |= 1;
+	else if (one && !zero)
+	    actgate->vars |= 2;
     }
+    else
+	showledgate(act);
 }
 
+
+/* Registers of Log_16_clock */
+#define CLOCK_OUT1 REG_P            /* output on pin 1 */
+#define CLOCK_SHOWN1 REG_O          /* its state on the screen */
+#define CLOCK_OUT2 REG_N            /* output on pin 2 */
+#define CLOCK_SHOWN2 REG_M          /* its state on the screen */
+#define CLOCK_PHASE (REG_L | REG_K) /* 0..3, for a four-phase clock */
+#define CLOCK_PHASE_SHIFT 4
 
 /*
  *---------------------------------------------------------------------
@@ -402,8 +386,8 @@ Log_16_clock(log_16_action *act)
 {
     log_action *lact;
     log_grec *actgate;
-    int TEMP;
-    long TEMP1;
+    boolean on;
+    int phase;
 
     lact = act->lact;
     actgate = lact->actgate;
@@ -435,35 +419,18 @@ Log_16_clock(log_16_action *act)
 		}
 		if (resetcounter > 0)
 		{
-		    actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					      (~(1L << 0)));
-		    actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					      (1L << 2));
-		    P_clrbits_S(*(unsigned long *)&(actgate->vars), 2, 1);
+		    actgate->vars &= ~(CLOCK_OUT1 | CLOCK_PHASE);
+		    actgate->vars |= CLOCK_OUT2;
 		}
 		else
 		{
 		    switch (actgate->attr[4].nv)
 		    {
-			case 0:
-			    TEMP = ((((unsigned long)actgate->vars) &
-				     (1L << 0)) == 0);
-			    actgate->vars =
-				    (na_long)(((unsigned long)actgate->vars) &
-					      (~(1L << 0)));
-			    actgate->vars =
-				    (na_long)(((unsigned long)actgate->vars) |
-					      (((long)TEMP) << 0));
-			    TEMP = ((((unsigned long)actgate->vars) &
-				     (1L << 0)) == 0);
-			    actgate->vars =
-				    (na_long)(((unsigned long)actgate->vars) &
-					      (~(1L << 2)));
-			    actgate->vars =
-				    (na_long)(((unsigned long)actgate->vars) |
-					      (((long)TEMP) << 2));
-			    if ((((unsigned long)actgate->vars) & (1L << 0)) !=
-				0)
+			case 0: /* two phases */
+			    on = !(actgate->vars & CLOCK_OUT1);
+			    setflag(&actgate->vars, CLOCK_OUT1, on);
+			    setflag(&actgate->vars, CLOCK_OUT2, !on);
+			    if (on)
 				actgate->info =
 					(na_long)((long)actgate->info / 2);
 			    else
@@ -472,38 +439,15 @@ Log_16_clock(log_16_action *act)
 						  (long)actgate->info / 2);
 			    break;
 
-			case 1:
-			    TEMP1 = (P_getbits_US((unsigned long)actgate->vars,
-						  2, 1) +
-				     1) &
-				    3;
-			    P_clrbits_S(*(unsigned long *)&(actgate->vars), 2,
-					1);
-			    P_putbits_US(*(unsigned long *)&(actgate->vars), 2,
-					 TEMP1, 1);
-			    TEMP = ((((unsigned long)actgate->vars) &
-				     (1L << 4)) != 0 &&
-				    (((unsigned long)actgate->vars) &
-				     (1L << 5)) != 0);
-			    actgate->vars =
-				    (na_long)(((unsigned long)actgate->vars) &
-					      (~(1L << 0)));
-			    actgate->vars =
-				    (na_long)(((unsigned long)actgate->vars) |
-					      (((long)TEMP) << 0));
-			    TEMP = ((((unsigned long)actgate->vars) &
-				     (1L << 4)) == 0 &&
-				    (((unsigned long)actgate->vars) &
-				     (1L << 5)) != 0);
-			    actgate->vars =
-				    (na_long)(((unsigned long)actgate->vars) &
-					      (~(1L << 2)));
-			    actgate->vars =
-				    (na_long)(((unsigned long)actgate->vars) |
-					      (((long)TEMP) << 2));
-			    if (P_getbits_US((unsigned long)actgate->vars, 2,
-					     1) > 0 ||
-				(long)actgate->info < 4)
+			case 1: /* four phases */
+			    phase = (actgate->vars & CLOCK_PHASE) >>
+				    CLOCK_PHASE_SHIFT;
+			    phase = (phase + 1) % 4;
+			    actgate->vars &= ~CLOCK_PHASE;
+			    actgate->vars |= phase << CLOCK_PHASE_SHIFT;
+			    setflag(&actgate->vars, CLOCK_OUT1, phase == 3);
+			    setflag(&actgate->vars, CLOCK_OUT2, phase == 2);
+			    if (phase > 0 || (long)actgate->info < 4)
 				actgate->info =
 					(na_long)((long)actgate->info / 4);
 			    else
@@ -531,33 +475,17 @@ Log_16_clock(log_16_action *act)
 	    break;
 
 	case act_16_draw:
-	    if (lact->refrflag ||
-		((((unsigned long)actgate->vars) & (1L << 1)) != 0) !=
-			((((unsigned long)actgate->vars) & (1L << 0)) != 0))
+	    on = (actgate->vars & CLOCK_OUT1) != 0;
+	    if (lact->refrflag || on != ((actgate->vars & CLOCK_SHOWN1) != 0))
 	    {
-		log_16_led(act->lact, 5, -5,
-			   log_16_bv[((((unsigned long)actgate->vars) &
-				       (1L << 0)) != 0) -
-				     false]);
-		TEMP = ((((unsigned long)actgate->vars) & (1L << 0)) != 0);
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 1)));
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					  (((long)TEMP) << 1));
+		log_16_led(lact, 5, -5, log_16_bv[on]);
+		setflag(&actgate->vars, CLOCK_SHOWN1, on);
 	    }
-	    if (lact->refrflag ||
-		((((unsigned long)actgate->vars) & (1L << 3)) != 0) !=
-			((((unsigned long)actgate->vars) & (1L << 2)) != 0))
+	    on = (actgate->vars & CLOCK_OUT2) != 0;
+	    if (lact->refrflag || on != ((actgate->vars & CLOCK_SHOWN2) != 0))
 	    {
-		log_16_led(act->lact, 5, 5,
-			   log_16_bv[((((unsigned long)actgate->vars) &
-				       (1L << 2)) != 0) -
-				     false]);
-		TEMP = ((((unsigned long)actgate->vars) & (1L << 2)) != 0);
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 3)));
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					  (((long)TEMP) << 3));
+		log_16_led(lact, 5, 5, log_16_bv[on]);
+		setflag(&actgate->vars, CLOCK_SHOWN2, on);
 	    }
 	    break;
 
@@ -611,6 +539,10 @@ makeconstpin(log_16_action *act, long num, boolean val)
 }
 
 
+/* Registers of Log_16_switch */
+#define SWITCH_ON REG_P
+#define SWITCH_SHOWN REG_O /* state on the screen */
+
 /*
  *---------------------------------------------------------------------
  * Log_16_switch --
@@ -623,27 +555,19 @@ Log_16_switch(log_16_action *act)
     short xx, yy;
     log_action *lact;
     log_grec *actgate;
-    int TEMP;
+    boolean on;
 
     lact = act->lact;
     actgate = lact->actgate;
+    on = (actgate->vars & SWITCH_ON) != 0;
     switch (act->action)
     {
 	case act_16_draw:
-	    if (lact->refrflag ||
-		((((unsigned long)actgate->vars) & (1L << 1)) != 0) !=
-			((((unsigned long)actgate->vars) & (1L << 0)) != 0))
+	    if (lact->refrflag || on != ((actgate->vars & SWITCH_SHOWN) != 0))
 	    {
 		getpointmark(1, 0, 0, &xx, &yy);
-		log_16_led(act->lact, xx, yy,
-			   log_16_bv[((((unsigned long)actgate->vars) &
-				       (1L << 0)) != 0) -
-				     false]);
-		TEMP = ((((unsigned long)actgate->vars) & (1L << 0)) != 0);
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 1)));
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					  (((long)TEMP) << 1));
+		log_16_led(lact, xx, yy, log_16_bv[on]);
+		setflag(&actgate->vars, SWITCH_SHOWN, on);
 	    }
 	    break;
 
@@ -653,11 +577,7 @@ Log_16_switch(log_16_action *act)
 	    break;
 
 	case act_16_touch:
-	    TEMP = ((((unsigned long)actgate->vars) & (1L << 0)) == 0);
-	    actgate->vars =
-		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
-	    actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-				      (((long)TEMP) << 0));
+	    actgate->vars ^= SWITCH_ON;
 	    lact->actflag = true;
 	    break;
 
@@ -670,14 +590,10 @@ Log_16_switch(log_16_action *act)
 	    else if (!strcmp(lact->genfunc, "PLOT"))
 	    {
 		getpointmark(1, 0, 0, &xx, &yy);
-		log_16_plotled(act->lact, xx, yy,
-			       log_16_bv[((((unsigned long)actgate->vars) &
-					   (1L << 0)) != 0) -
-					 false]);
+		log_16_plotled(lact, xx, yy, log_16_bv[on]);
 	    }
 	    else if (!strcmp(lact->genfunc, "CONSTPINS"))
-		makeconstpin(act, 1L,
-			     (((unsigned long)actgate->vars) & (1L << 0)) != 0);
+		makeconstpin(act, 1L, on);
 	    break;
     }
 }
@@ -686,6 +602,8 @@ Log_16_switch(log_16_action *act)
 /*
  *---------------------------------------------------------------------
  * Log_16_pulse --
+ *
+ *	When register P is set, clear it again after six time steps.
  *---------------------------------------------------------------------
  */
 
@@ -701,14 +619,13 @@ Log_16_pulse(log_16_action *act)
 	return;
     if ((long)actgate->info <= 0)
     {
-	if ((((unsigned long)actgate->vars) & (1L << 0)) != 0)
+	if (actgate->vars & REG_P)
 	    actgate->info = (na_long)6;
 	return;
     }
     actgate->info = (na_long)((long)actgate->info - 1);
     if ((long)actgate->info <= 0)
-	actgate->vars =
-		(na_long)(((unsigned long)actgate->vars) & (~(1L << 0)));
+	actgate->vars &= ~REG_P;
 }
 
 
@@ -729,7 +646,7 @@ Log_16_break(log_16_action *act)
     switch (act->action)
     {
 	case act_16_sim:
-	    if ((((unsigned long)actgate->vars) & (1L << 0)) != 0)
+	    if (actgate->vars & REG_P)
 	    {
 		lact->pwrflag = false;
 		(*lact->hook.vmessage)(
@@ -745,6 +662,16 @@ Log_16_break(log_16_action *act)
 }
 
 
+/* Registers of Log_16_scope */
+#define SCOPE_EDGE REG_P    /* signal changed since the last column */
+#define SCOPE_LAST REG_O    /* previous value of the signal */
+#define SCOPE_TRIGGER REG_N /* previous value of the trigger */
+#define SCOPE_COUNT (REG_H | REG_G | REG_F) /* counts samples, 0..7 */
+#define SCOPE_COUNT_SHIFT 8
+#define SCOPE_DIVIDE (REG_E | REG_D | REG_C) /* set by the definition: */
+#define SCOPE_DIVIDE_SHIFT 11 /*   draw when these bits of the count are 0 */
+#define SCOPE_STABLE REG_B    /*   sample only when the circuit is stable */
+
 /*
  *---------------------------------------------------------------------
  * Log_16_scope --
@@ -754,12 +681,11 @@ Log_16_break(log_16_action *act)
 void
 Log_16_scope(log_16_action *act)
 {
-    boolean flag;
-    nodeinfo *pin1, *pin2;
+    boolean signal, trigger, newtrigger;
+    int count, divide;
     short tx, ty;
     log_action *lact;
     log_grec *actgate;
-    int TEMP;
 
     lact = act->lact;
     actgate = lact->actgate;
@@ -768,69 +694,26 @@ Log_16_scope(log_16_action *act)
 	case act_16_draw:
 	    if (lact->pwrflag && diggattr[digonoff - 1].nv != 0)
 	    {
-		pin1 = (nodeinfo *)actgate->pin[0]->info;
-		pin2 = (nodeinfo *)actgate->pin[1]->info;
-		flag = (pin1->v == log_one);
-		if ((((unsigned long)actgate->vars) & (1L << 14)) == 0 ||
-		    isstable)
+		signal = (((nodeinfo *)actgate->pin[0]->info)->v == log_one);
+		trigger = (((nodeinfo *)actgate->pin[1]->info)->v == log_one);
+		newtrigger = !(actgate->vars & SCOPE_TRIGGER);
+		if (!(actgate->vars & SCOPE_STABLE) || isstable)
 		{
-		    TEMP = ((((unsigned long)actgate->vars) & (1L << 8)) == 0);
-		    actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					      (~(1L << 8)));
-		    actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					      (((long)TEMP) << 8));
+		    count = (actgate->vars & SCOPE_COUNT) >> SCOPE_COUNT_SHIFT;
+		    count = (count + 1) % 8;
 		    /*need to look at gate attributes*/
-		    if ((((unsigned long)actgate->vars) & (1L << 8)) == 0)
-		    {
-			TEMP = ((((unsigned long)actgate->vars) & (1L << 9)) ==
-				0);
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 9)));
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) |
-					  (((long)TEMP) << 9));
-			if ((((unsigned long)actgate->vars) & (1L << 9)) == 0)
-			{
-			    TEMP = ((((unsigned long)actgate->vars) &
-				     (1L << 10)) == 0);
-			    actgate->vars =
-				    (na_long)(((unsigned long)actgate->vars) &
-					      (~(1L << 10)));
-			    actgate->vars =
-				    (na_long)(((unsigned long)actgate->vars) |
-					      (((long)TEMP) << 10));
-			}
-		    }
-		    if (pin2->v == log_one &&
-			(((unsigned long)actgate->vars) & (1L << 2)) == 0)
-		    {
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 10)));
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 9)));
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 8)));
-		    }
-		    TEMP = ((((unsigned long)actgate->vars) & (1L << 0)) != 0 ||
-			    ((((unsigned long)actgate->vars) & (1L << 1)) !=
-			     0) != flag);
-		    actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					      (~(1L << 0)));
-		    actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					      (((long)TEMP) << 0));
-		    if (((((unsigned long)actgate->vars) & (1L << 11)) == 0 ||
-			 (((unsigned long)actgate->vars) & (1L << 8)) == 0) &&
-			((((unsigned long)actgate->vars) & (1L << 12)) == 0 ||
-			 (((unsigned long)actgate->vars) & (1L << 9)) == 0) &&
-			((((unsigned long)actgate->vars) & (1L << 13)) == 0 ||
-			 (((unsigned long)actgate->vars) & (1L << 10)) == 0) &&
+		    if (trigger && newtrigger)
+			count = 0;
+		    actgate->vars &= ~SCOPE_COUNT;
+		    actgate->vars |= count << SCOPE_COUNT_SHIFT;
+		    if (signal != ((actgate->vars & SCOPE_LAST) != 0))
+			actgate->vars |= SCOPE_EDGE;
+		    divide = (actgate->vars & SCOPE_DIVIDE) >>
+			     SCOPE_DIVIDE_SHIFT;
+		    if ((count & divide) == 0 &&
 			((long)actgate->info > 0 ||
-			 (pin2->v != log_zero &&
-			  (((unsigned long)actgate->vars) & (1L << 2)) == 0)))
+			 (((nodeinfo *)actgate->pin[1]->info)->v != log_zero &&
+			  newtrigger)))
 		    {
 			tx = 0;
 			ty = 0;
@@ -840,17 +723,17 @@ Log_16_scope(log_16_action *act)
 			m_color((long)lact->color.backgr);
 			m_drawline((long)tx, ty - 7L, (long)tx, ty + 6L);
 			m_drawline(tx + 1L, ty - 7L, tx + 1L, ty + 4L);
-			if ((((unsigned long)actgate->vars) & (1L << 0)) != 0)
+			if (actgate->vars & SCOPE_EDGE)
 			    m_color((long)scopecolor);
 			else
 			    m_color((long)lact->color.backgr);
 			m_drawline((long)tx, ty - 6L, (long)tx, ty + 3L);
-			if (flag)
+			if (signal)
 			    m_color((long)scopecolor);
 			else
 			    m_color((long)lact->color.backgr);
 			m_drawline((long)tx, ty - 7L, tx + 2L, ty - 7L);
-			if (flag)
+			if (signal)
 			    m_color((long)lact->color.backgr);
 			else
 			    m_color((long)scopecolor);
@@ -864,19 +747,11 @@ Log_16_scope(log_16_action *act)
 			m_color((long)scopescancolor);
 			m_drawline((long)tx, ty + 5L, (long)tx, ty + 6L);
 			(*lact->hook.unhidecursor)();
-			actgate->vars =
-				(na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 0)));
+			actgate->vars &= ~SCOPE_EDGE;
 		    }
 		}
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 1)));
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					  (((long)(pin1->v == log_one)) << 1));
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 2)));
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					  (((long)(pin2->v == log_one)) << 2));
+		setflag(&actgate->vars, SCOPE_LAST, signal);
+		setflag(&actgate->vars, SCOPE_TRIGGER, trigger);
 	    }
 	    break;
 
@@ -900,19 +775,88 @@ Log_16_scope(log_16_action *act)
 }
 
 
+/* Registers of Log_16_7seg.  The digit's bits are in the order 8, 4, 2, 1
+   from the lowest register up. */
+#define SEG_CHANGED REG_P
+#define SEG_DIGIT (REG_N | REG_M | REG_L | REG_K) /* from the pins */
+#define SEG_DIGIT_SHIFT 2
+#define SEG_SHOWN (REG_J | REG_I | REG_H | REG_G) /* digit on the screen */
+#define SEG_SHOWN_SHIFT 6
+
+/* The ends of the segments, named as usual:      a
+                                                f   b
+                                                  g
+                                                e   c
+                                                  d     */
+static const struct
+{
+    signed char x1, y1, x2, y2;
+} segments[7] = {
+    { -5, -10, 5, -10 }, /* a */
+    { 5, -10, 5, 0 },    /* b */
+    { 5, 0, 5, 10 },     /* c */
+    { -5, 10, 5, 10 },   /* d */
+    { -5, 0, -5, 10 },   /* e */
+    { -5, -10, -5, 0 },  /* f */
+    { -5, 0, 5, 0 }      /* g */
+};
+
+/* The segments that are lit for each digit */
+static const char *const litsegments[16] = {
+    "abcdef",  /* 0 */
+    "bc",      /* 1 */
+    "abdeg",   /* 2 */
+    "abcdg",   /* 3 */
+    "bcfg",    /* 4 */
+    "acdfg",   /* 5 */
+    "acdefg",  /* 6 */
+    "abc",     /* 7 */
+    "abcdefg", /* 8 */
+    "abcdfg",  /* 9 */
+    "abcefg",  /* 10 */
+    "cdefg",   /* 11 */
+    "adef",    /* 12 */
+    "bcdeg",   /* 13 */
+    "adefg",   /* 14 */
+    "aefg"     /* 15 */
+};
+
 /*
  *---------------------------------------------------------------------
- * plotline --
+ * shownsegments --
+ *
+ *	The segments that are lit for the digit on the screen.
+ *---------------------------------------------------------------------
+ */
+
+static const char *
+shownsegments(log_grec *g)
+{
+    int digit = 0;
+
+    if (g->vars & REG_J)
+	digit += 8;
+    if (g->vars & REG_I)
+	digit += 4;
+    if (g->vars & REG_H)
+	digit += 2;
+    if (g->vars & REG_G)
+	digit += 1;
+    return litsegments[digit];
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * drawsegment --
  *---------------------------------------------------------------------
  */
 
 static void
-plotline(short x1, short y1, short x2, short y2, log_16_action *act)
+drawsegment(int n, int x, int y)
 {
-    char text[256];
-
-    sprintf(text, "line %d %d %d %d", x1, y1, x2, y2);
-    strlist_append(&act->lact->actstrlist, text);
+    m_drawline(x + segments[n].x1, y + segments[n].y1, x + segments[n].x2,
+	       y + segments[n].y2);
 }
 
 
@@ -925,85 +869,41 @@ plotline(short x1, short y1, short x2, short y2, log_16_action *act)
 void
 Log_16_7seg(log_16_action *act)
 {
-    short t1, tx, ty;
+    short tx, ty;
+    int i;
+    unsigned long digit;
+    const char *lit;
     log_action *lact;
     log_grec *actgate;
-    int TEMP;
+    char text[256];
 
     lact = act->lact;
     actgate = lact->actgate;
     switch (act->action)
     {
 	case act_16_sim:
-	    if (((((unsigned long)actgate->vars) & (1L << 2)) != 0) !=
-			((((unsigned long)actgate->vars) & (1L << 6)) != 0) ||
-		((((unsigned long)actgate->vars) & (1L << 3)) != 0) !=
-			((((unsigned long)actgate->vars) & (1L << 7)) != 0) ||
-		((((unsigned long)actgate->vars) & (1L << 4)) != 0) !=
-			((((unsigned long)actgate->vars) & (1L << 8)) != 0) ||
-		((((unsigned long)actgate->vars) & (1L << 5)) != 0) !=
-			((((unsigned long)actgate->vars) & (1L << 9)) != 0))
+	    digit = (actgate->vars & SEG_DIGIT) >> SEG_DIGIT_SHIFT;
+	    if (digit != (actgate->vars & SEG_SHOWN) >> SEG_SHOWN_SHIFT)
 	    {
-		actgate->vars =
-			(na_long)(((unsigned long)actgate->vars) | (1L << 0));
-		TEMP = ((((unsigned long)actgate->vars) & (1L << 2)) != 0);
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 6)));
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					  (((long)TEMP) << 6));
-		TEMP = ((((unsigned long)actgate->vars) & (1L << 3)) != 0);
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 7)));
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					  (((long)TEMP) << 7));
-		TEMP = ((((unsigned long)actgate->vars) & (1L << 4)) != 0);
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 8)));
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					  (((long)TEMP) << 8));
-		TEMP = ((((unsigned long)actgate->vars) & (1L << 5)) != 0);
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 9)));
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-					  (((long)TEMP) << 9));
+		actgate->vars &= ~SEG_SHOWN;
+		actgate->vars |= digit << SEG_SHOWN_SHIFT | SEG_CHANGED;
 	    }
 	    break;
 
 	case act_16_draw:
-	    if (lact->refrflag ||
-		(((unsigned long)actgate->vars) & (1L << 0)) != 0)
+	    if (lact->refrflag || (actgate->vars & SEG_CHANGED))
 	    {
 		(*lact->hook.hidecursor)();
 		tx = 0;
 		ty = 0;
 		(*lact->hook.xform)(lact->actgate, &tx, &ty);
 		m_color((long)lact->color.backgr);
-		m_drawline(tx - 5L, ty - 10L, tx + 5L, ty - 10L);
-		m_drawline(tx - 5L, (long)ty, tx + 5L, (long)ty);
-		m_drawline(tx - 5L, ty + 10L, tx + 5L, ty + 10L);
-		m_drawline(tx - 5L, ty - 10L, tx - 5L, ty + 10L);
-		m_drawline(tx + 5L, ty - 10L, tx + 5L, ty + 10L);
+		for (i = 0; i < 7; i++)
+		    drawsegment(i, tx, ty);
 		m_color((long)ledoncolor);
-		t1 = ((((unsigned long)actgate->vars) & (1L << 6)) != 0) * 8 +
-		     ((((unsigned long)actgate->vars) & (1L << 7)) != 0) * 4 +
-		     ((((unsigned long)actgate->vars) & (1L << 8)) != 0) * 2 +
-		     ((((unsigned long)actgate->vars) & (1L << 9)) != 0);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x2812) == 0)
-		    m_drawline(tx - 5L, ty - 10L, tx + 5L, ty - 10L);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x1083) == 0)
-		    m_drawline(tx - 5L, (long)ty, tx + 5L, (long)ty);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x8492L) == 0)
-		    m_drawline(tx - 5L, ty + 10L, tx + 5L, ty + 10L);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x208e) == 0)
-		    m_drawline(tx - 5L, ty - 10L, tx - 5L, (long)ty);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x2ba) == 0)
-		    m_drawline(tx - 5L, (long)ty, tx - 5L, ty + 10L);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0xd860L) == 0)
-		    m_drawline(tx + 5L, ty - 10L, tx + 5L, (long)ty);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0xd004L) == 0)
-		    m_drawline(tx + 5L, (long)ty, tx + 5L, ty + 10L);
-		actgate->vars = (na_long)(((unsigned long)actgate->vars) &
-					  (~(1L << 0)));
+		for (lit = shownsegments(actgate); *lit != '\0'; lit++)
+		    drawsegment(*lit - 'a', tx, ty);
+		actgate->vars &= ~SEG_CHANGED;
 		(*lact->hook.unhidecursor)();
 	    }
 	    break;
@@ -1013,11 +913,8 @@ Log_16_7seg(log_16_action *act)
 	    ty = 0;
 	    (*lact->hook.xform)(lact->actgate, &tx, &ty);
 	    m_color((long)lact->color.backgr);
-	    m_drawline(tx - 5L, ty - 10L, tx + 5L, ty - 10L);
-	    m_drawline(tx - 5L, (long)ty, tx + 5L, (long)ty);
-	    m_drawline(tx - 5L, ty + 10L, tx + 5L, ty + 10L);
-	    m_drawline(tx - 5L, ty - 10L, tx - 5L, ty + 10L);
-	    m_drawline(tx + 5L, ty - 10L, tx + 5L, ty + 10L);
+	    for (i = 0; i < 7; i++)
+		drawsegment(i, tx, ty);
 	    break;
 
 	case act_16_gengate:
@@ -1029,24 +926,14 @@ Log_16_7seg(log_16_action *act)
 		tx = 0;
 		ty = 0;
 		(*lact->hook2->plainxform)(lact->actgate, &tx, &ty);
-		t1 = ((((unsigned long)actgate->vars) & (1L << 6)) != 0) * 8 +
-		     ((((unsigned long)actgate->vars) & (1L << 7)) != 0) * 4 +
-		     ((((unsigned long)actgate->vars) & (1L << 8)) != 0) * 2 +
-		     ((((unsigned long)actgate->vars) & (1L << 9)) != 0);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x2812) == 0)
-		    plotline(tx - 5, ty - 10, tx + 5, ty - 10, act);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x1083) == 0)
-		    plotline(tx - 5, ty, tx + 5, ty, act);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x8492L) == 0)
-		    plotline(tx - 5, ty + 10, tx + 5, ty + 10, act);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x208e) == 0)
-		    plotline(tx - 5, ty - 10, tx - 5, ty, act);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0x2ba) == 0)
-		    plotline(tx - 5, ty, tx - 5, ty + 10, act);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0xd860L) == 0)
-		    plotline(tx + 5, ty - 10, tx + 5, ty, act);
-		if ((unsigned int)t1 >= 32 || ((1L << t1) & 0xd004L) == 0)
-		    plotline(tx + 5, ty, tx + 5, ty + 10, act);
+		for (lit = shownsegments(actgate); *lit != '\0'; lit++)
+		{
+		    i = *lit - 'a';
+		    sprintf(text, "line %d %d %d %d", tx + segments[i].x1,
+			    ty + segments[i].y1, tx + segments[i].x2,
+			    ty + segments[i].y2);
+		    strlist_append(&lact->actstrlist, text);
+		}
 	    }
 	    break;
     }
@@ -1143,24 +1030,11 @@ Log_16_keypad(log_16_action *act)
 		    n = 0;
 		    break;
 	    }
-	    actgate->vars =
-		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 2)));
-	    actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-				      (((n / 8L) & 1) << 2));
-	    actgate->vars =
-		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 3)));
-	    actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-				      (((n / 4L) & 1) << 3));
-	    actgate->vars =
-		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 4)));
-	    actgate->vars = (na_long)(((unsigned long)actgate->vars) |
-				      (((n / 2L) & 1) << 4));
-	    actgate->vars =
-		    (na_long)(((unsigned long)actgate->vars) & (~(1L << 5)));
-	    actgate->vars =
-		    (na_long)(((unsigned long)actgate->vars) | ((n & 1L) << 5));
-	    actgate->vars =
-		    (na_long)(((unsigned long)actgate->vars) | (1L << 0));
+	    setflag(&actgate->vars, REG_N, n & 8);
+	    setflag(&actgate->vars, REG_M, n & 4);
+	    setflag(&actgate->vars, REG_L, n & 2);
+	    setflag(&actgate->vars, REG_K, n & 1);
+	    actgate->vars |= REG_P; /* strobe; see Log_16_pulse */
 	    lact->actflag = true;
 	    break;
 
@@ -1172,16 +1046,11 @@ Log_16_keypad(log_16_action *act)
 	    }
 	    else if (!strcmp(lact->genfunc, "CONSTPINS"))
 	    {
-		makeconstpin(act, 1L,
-			     (((unsigned long)actgate->vars) & (1L << 5)) != 0);
-		makeconstpin(act, 2L,
-			     (((unsigned long)actgate->vars) & (1L << 4)) != 0);
-		makeconstpin(act, 3L,
-			     (((unsigned long)actgate->vars) & (1L << 3)) != 0);
-		makeconstpin(act, 4L,
-			     (((unsigned long)actgate->vars) & (1L << 2)) != 0);
-		makeconstpin(act, 5L,
-			     (((unsigned long)actgate->vars) & (1L << 0)) != 0);
+		makeconstpin(act, 1L, (actgate->vars & REG_K) != 0);
+		makeconstpin(act, 2L, (actgate->vars & REG_L) != 0);
+		makeconstpin(act, 3L, (actgate->vars & REG_M) != 0);
+		makeconstpin(act, 4L, (actgate->vars & REG_N) != 0);
+		makeconstpin(act, 5L, (actgate->vars & REG_P) != 0);
 	    }
 	    break;
     }
@@ -1795,9 +1664,7 @@ Log_16_proc(log_action *lact)
 
     logsima_action.lact = lact;
     if (lact->traceflag && traceactions &&
-	((unsigned long)lact->action >= 32 ||
-	 ((1L << ((long)lact->action)) &
-	  ((1L << ((long)act_pass)) | (1L << ((long)act_tstep)))) == 0))
+	(lact->action != act_pass && lact->action != act_tstep))
     {
 	sprintf(text2, "log_16 gets %s", actionname(text, lact->action));
 	(*lact->hook.trace)(text2);
@@ -2040,8 +1907,7 @@ Log_16_proc(log_action *lact)
 	    break;
 
 	case act_histstr:
-	    if ((unsigned long)lact->acty < 32 &&
-		((1L << lact->acty) & 0x6) != 0 && lact->actval > -1 &&
+	    if ((lact->acty == 1 || lact->acty == 2) && lact->actval > -1 &&
 		lact->actval < 1)
 	    {
 		if (lact->actval > 0.2)

@@ -639,8 +639,7 @@ Attr_Pfet5(Analog_32_action *act)
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
 	return;
     }
-    if ((unsigned long)Attrnum < 32 &&
-	((1L << Attrnum) & ((1L << N_Cgs) | (1L << N_Cgd))) != 0)
+    if (Attrnum == N_Cgs || Attrnum == N_Cgd)
 	act->ok = AnaCrange(act->inst, Attrnum, true);
     else
 	act->ok = Pfetcheck(act->inst, Attrnum);

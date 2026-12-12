@@ -407,9 +407,8 @@ Attr_Ganglion(Analog_32_action *act)
 	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
 	return;
     }
-    if ((unsigned long)Attrnum < 32 &&
-	((1L << Attrnum) & ((1L << N_CapVinGnd) | (1L << N_CapVinVout) |
-			    (1L << N_CapVleak))) != 0)
+    if (Attrnum == N_CapVinGnd || Attrnum == N_CapVinVout ||
+	Attrnum == N_CapVleak)
 	act->ok = AnaCrange(act->inst, Attrnum, true);
     else
 	act->ok = Ganglioncheck(act->inst, Attrnum);

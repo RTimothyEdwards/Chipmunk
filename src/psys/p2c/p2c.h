@@ -201,39 +201,6 @@ extern void strmove(int, char *, int, char *, int);
 /* sign extension */
 #define SEXT(x, n) ((x) | -(((x) & (1L << ((n) - 1))) << 1))
 
-/* packed arrays */ /* BEWARE: these are untested! */
-#define P_getbits_UB(a, i, n, L)                                \
-    ((int)((a)[(i) >> (L) - (n)] >>                             \
-		   (((~(i)) & ((1 << (L) - (n)) - 1)) << (n)) & \
-	   (1 << (1 << (n))) - 1))
-
-#define P_getbits_SB(a, i, n, L)                                        \
-    ((int)((a)[(i) >> (L) - (n)]                                        \
-	   << (16 - ((((~(i)) & ((1 << (L) - (n)) - 1)) + 1) << (n)) >> \
-	       (16 - (1 << (n))))))
-
-#define P_putbits_UB(a, i, x, n, L) \
-    ((a)[(i) >> (L) - (n)] |= (x) << (((~(i)) & ((1 << (L) - (n)) - 1)) << (n)))
-
-#define P_putbits_SB(a, i, x, n, L)                         \
-    ((a)[(i) >> (L) - (n)] |= ((x) & (1 << (1 << (n))) - 1) \
-			      << (((~(i)) & ((1 << (L) - (n)) - 1)) << (n)))
-
-#define P_clrbits_B(a, i, n, L) \
-    ((a)[(i) >> (L) - (n)] &=   \
-     ~(((1 << (1 << (n))) - 1) << (((~(i)) & ((1 << (L) - (n)) - 1)) << (n))))
-
-/* small packed arrays */
-#define P_getbits_US(v, i, n) \
-    ((int)((v) >> ((i) << (n)) & (1 << (1 << (n))) - 1))
-#define P_getbits_SS(v, i, n)                             \
-    ((int)((long)(v) << (SETBITS - (((i) + 1) << (n))) >> \
-	   (SETBITS - (1 << (n)))))
-#define P_putbits_US(v, i, x, n) ((v) |= (x) << ((i) << (n)))
-#define P_putbits_SS(v, i, x, n) \
-    ((v) |= ((x) & (1 << (1 << (n))) - 1) << ((i) << (n)))
-#define P_clrbits_S(v, i, n) ((v) &= ~(((1 << (1 << (n))) - 1) << ((i) << (n))))
-
 #define P_max(a, b) ((a) > (b) ? (a) : (b))
 #define P_min(a, b) ((a) < (b) ? (a) : (b))
 
