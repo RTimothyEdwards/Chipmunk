@@ -50,11 +50,11 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #include <stdint.h>
 #include <p2c/p2c.h>
-#include "swap.h"
 #include "stuff.h"
 
 
 #include "def.h"
+#include "gatefile.h"
 #include <p2c/sysglobals.h>
 #include <p2c/sysdevs.h>
 #include <p2c/rnd.h>
@@ -199,39 +199,11 @@ extern boolean findprocedure(char *name, void (**start)());
 #define NAMEGAP (3 * gg.scale) /* signallabel horizontal offset */
 
 
-typedef struct descrec
-{
-    int32_t ptr;
-    uchar numvects, numpins, numpnums, lblsize, simtype, procsize;
-    /* log_kflags */ short flag;
-    schar xx1, yy1, xx2, yy2;
-} descrec;
-
-typedef struct ovectorrec
-{
-    schar x1, y1, x2, y2;
-} ovectorrec;
-
-typedef union filerec
-{
-    uchar b[256];
-    schar sb[256];
-    char c[256];
-    short sh[128];
-    int32_t i[64];
-    log_pac8 ix[32];
-    ovectorrec vec[64];
-    log_pinrec pin[64];
-    log_pnumrec pnum[64];
-    descrec desc[16];
-    log_pac4 c4[64];
-} filerec;
-
-typedef struct filerecfilerec
+typedef struct libraryfile
 {
     FILE *f;
-    FILEBUFNC(f, filerec);
-} filerecfilerec;
+    filerec rec; /* current record */
+} libraryfile;
 
 typedef struct rablistrec
 {
@@ -522,7 +494,7 @@ static long helpptr; /* Help descriptor */
 static boolean popup_grid; /* Pop-up menus */
 static logmenurec *popupmenus[4];
 
-static filerecfilerec *libf1[maxgatesfiles]; /* Library files */
+static libraryfile *libf1[maxgatesfiles]; /* Library files */
 static short libfstart[maxgatesfiles];
 /* First descriptor record in LIBF1 */
 static short libptr;  /* Most recently replaced catalog item */
@@ -2039,7 +2011,7 @@ insidegate(log_grec *g, short x, short y)
 
     /* Modify x1 position for length of text on TO/FROM-type gates */
 
-    if (krec->flag.named && g->sig > 0)
+    if ((krec->flags & NAMED) && g->sig > 0)
     {
 	char text[256];
 	short xwid =
@@ -2048,7 +2020,7 @@ insidegate(log_grec *g, short x, short y)
 			strrtrim(strcpy(text, gg.signaltab[g->sig - 1].name))) -
 		NAMEGAP;
 
-	if (krec->flag.nright)
+	if (krec->flags & NRIGHT)
 	{
 	    if (xwid > loc_x2)
 		loc_x2 = xwid;
@@ -4375,11 +4347,11 @@ signallabel(short x, short y, short gtype, short sig, short c)
     char text[256];
 
     k = kind[(gtype & (log_kindoffset - 1)) - 1];
-    if (!(sig != 0 && k->flag.named))
+    if (!(sig != 0 && (k->flags & NAMED)))
 	return;
     remcursor();
     m_color((long)c);
-    if (k->flag.nright != (gtype / log_kindoffset == 0))
+    if (((k->flags & NRIGHT) != 0) != (gtype / log_kindoffset == 0))
 	drawstr2((int)(x -
 		       m_strwidth(NULL,
 				  strrtrim(strcpy(
@@ -5167,7 +5139,7 @@ refresh(void)
 	g = gg.gbase[gg.curpage - 1];
 	while (g != NULL)
 	{
-	    if (g->kind->flag.visible)
+	    if (g->kind->flags & VISIBLE)
 		drawgatex(g);
 	    g = g->next;
 	}
@@ -11533,7 +11505,7 @@ changekind2(short i, short gtype, short sig, log_gattrrec *attrs)
 	kindattr[i - 1] = NULL;
     }
     k = kind[(gtype & (log_kindoffset - 1)) - 1];
-    if (!k->flag.named)
+    if (!(k->flags & NAMED))
 	sig = 0;
     kindgroup[i - 1] = gtype;
     kindsig[i - 1] = sig;
@@ -13994,7 +13966,7 @@ readint(struct readlibrary_at_ctx *ctx)
 {
     if (ctx->p >= 64)
     {
-	GET(libf1[ctx->f - 1]->f, filerec);
+	readrecord(libf1[ctx->f - 1]->f, &libf1[ctx->f - 1]->rec);
 	ctx->p = 0;
     }
 }
@@ -14012,10 +13984,10 @@ readnum(struct readlibrary_at_ctx *ctx)
 
     if (ctx->p >= 256)
     {
-	GET(libf1[ctx->f - 1]->f, filerec);
+	readrecord(libf1[ctx->f - 1]->f, &libf1[ctx->f - 1]->rec);
 	ctx->p = 0;
     }
-    Result = GETFBUF(libf1[ctx->f - 1]->f, filerec).b[ctx->p];
+    Result = libf1[ctx->f - 1]->rec.b[ctx->p];
     ctx->p++;
     ctx->dist++;
     return Result;
@@ -14060,73 +14032,6 @@ bound(log_krec *k, long x, long y)
 	k->bby2 = y;
 }
 
-/*
- *---------------------------------------------------------------------
- * uncompress --
- *---------------------------------------------------------------------
- */
-
-static long
-uncompress(long i)
-{
-    if (i < 0)
-	i += 256;
-    if (i == 0)
-	return 0;
-    else
-	return (na_po2(i / 16) * ((i & 15) + 16) * 4);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * readdesc --
- *---------------------------------------------------------------------
- */
-
-static descrec *
-readdesc(char *rec)
-{
-    static descrec d;
-    d.ptr = getintsw(rec);
-    d.numvects = rec[4];
-    d.numpins = rec[5];
-    d.numpnums = rec[6];
-    d.lblsize = rec[7];
-    d.simtype = rec[8];
-    d.procsize = rec[9];
-    d.flag = getshortsw(&(rec[10]));
-
-    if (!bigendian)
-    {
-	/* d.flag.i = reverse(d.flag.i); */
-	d.flag = reverse(d.flag);
-    }
-    d.xx1 = rec[12];
-    d.yy1 = rec[13];
-    d.xx2 = rec[14];
-    d.yy2 = rec[15];
-    return &d;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * readpnum --
- *---------------------------------------------------------------------
- */
-
-static log_pnumrec
-readpnum(char *rec)
-{
-    static log_pnumrec p;
-
-    p.x = rec[0];
-    p.y = rec[1];
-    p.num = getshortsw(&(rec[2]));
-    return p;
-}
-
 
 /*==================  READLIBRARY  ===============*/
 /*=                                              =*/
@@ -14161,7 +14066,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
     short numvects, numpins, numpnums;
     long TEMP;
     log_krec *krec;
-    descrec *desc;
+    descrec desc;
     log_vectorrec *vec;
     long limit;
 
@@ -14263,36 +14168,34 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		      (libfstart[ctx.f - 1] + (i00 - 1L) / 16 - 1) *
 			      sizeof(filerec),
 		      0);
-		SETUPBUF(libf1[ctx.f - 1]->f, filerec);
-		GET(libf1[ctx.f - 1]->f, filerec);
-		desc = readdesc((char *)&GETFBUF(libf1[ctx.f - 1]->f, filerec)
-					.b[16 * ((i00 - 1) & 15)]);
+		readrecord(libf1[ctx.f - 1]->f, &libf1[ctx.f - 1]->rec);
+		desc = readdesc(
+			&libf1[ctx.f - 1]->rec.b[16 * ((i00 - 1) & 15)]);
 		kind[i - 1] = (log_krec *)Malloc(sizeof(log_krec));
-		kind[i - 1]->simtype = findsimtype(desc->simtype);
-		kind[i - 1]->numvects = desc->numvects;
-		kind[i - 1]->numpins = desc->numpins;
-		kind[i - 1]->flag.i = desc->flag;
-		if (kind[i - 1]->flag.expanded)
+		kind[i - 1]->simtype = findsimtype(desc.simtype);
+		kind[i - 1]->numvects = desc.numvects;
+		kind[i - 1]->numpins = desc.numpins;
+		kind[i - 1]->flags = desc.flags;
+		if (kind[i - 1]->flags & EXPANDED)
 		{
-		    kind[i - 1]->bigprocsize = uncompress((long)desc->procsize);
-		    kind[i - 1]->biglblsize = uncompress((long)desc->lblsize);
+		    kind[i - 1]->bigprocsize = uncompress((long)desc.procsize);
+		    kind[i - 1]->biglblsize = uncompress((long)desc.lblsize);
 		    kind[i - 1]->numpnums = 0;
-		    kind[i - 1]->bigvectsize = uncompress((long)desc->numpnums);
+		    kind[i - 1]->bigvectsize = uncompress((long)desc.numpnums);
 		}
 		else
 		{
-		    kind[i - 1]->bigprocsize = desc->procsize * 4;
-		    kind[i - 1]->biglblsize = desc->lblsize * 4;
-		    kind[i - 1]->numpnums = desc->numpnums;
+		    kind[i - 1]->bigprocsize = desc.procsize * 4;
+		    kind[i - 1]->biglblsize = desc.lblsize * 4;
+		    kind[i - 1]->numpnums = desc.numpnums;
 		}
-		kind[i - 1]->x1 = desc->xx1;
-		kind[i - 1]->y1 = desc->yy1;
-		kind[i - 1]->x2 = desc->xx2;
-		kind[i - 1]->y2 = desc->yy2;
-		j1 = desc->ptr;
+		kind[i - 1]->x1 = desc.xx1;
+		kind[i - 1]->y1 = desc.yy1;
+		kind[i - 1]->x2 = desc.xx2;
+		kind[i - 1]->y2 = desc.yy2;
+		j1 = desc.ptr;
 		fseek(libf1[ctx.f - 1]->f, j1 / 64 * sizeof(filerec), 0);
-		SETUPBUF(libf1[ctx.f - 1]->f, filerec);
-		GET(libf1[ctx.f - 1]->f, filerec);
+		readrecord(libf1[ctx.f - 1]->f, &libf1[ctx.f - 1]->rec);
 		krec = kind[i - 1];
 		krec->code = i0;
 		strcpy(krec->name, index_[i0 - 1]);
@@ -14313,7 +14216,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		bound(kind[i - 1], (long)krec->x2, (long)krec->y2);
 		if (krec->numvects != 0)
 		{
-		    if (krec->flag.expanded)
+		    if (krec->flags & EXPANDED)
 		    {
 			tempvects = (log_vectorrec *)Malloc(
 				krec->numvects * sizeof(log_vectorrec) * 2);
@@ -14457,21 +14360,13 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			    krec->vector[j].vkind = 'v';
 			    krec->vector[j].numcoords = 2;
 			    krec->vector[j].x1 =
-				    GETFBUF(libf1[ctx.f - 1]->f, filerec)
-					    .vec[ctx.p]
-					    .x1;
+				    libf1[ctx.f - 1]->rec.vec[ctx.p].x1;
 			    krec->vector[j].y1 =
-				    GETFBUF(libf1[ctx.f - 1]->f, filerec)
-					    .vec[ctx.p]
-					    .y1;
+				    libf1[ctx.f - 1]->rec.vec[ctx.p].y1;
 			    krec->vector[j].x2 =
-				    GETFBUF(libf1[ctx.f - 1]->f, filerec)
-					    .vec[ctx.p]
-					    .x2;
+				    libf1[ctx.f - 1]->rec.vec[ctx.p].x2;
 			    krec->vector[j].y2 =
-				    GETFBUF(libf1[ctx.f - 1]->f, filerec)
-					    .vec[ctx.p]
-					    .y2;
+				    libf1[ctx.f - 1]->rec.vec[ctx.p].y2;
 			    bound(kind[i - 1], (long)krec->vector[j].x1,
 				  (long)krec->vector[j].y1);
 			    bound(kind[i - 1], (long)krec->vector[j].x2,
@@ -14490,20 +14385,12 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    for (j = 0; j < numpins; j++)
 		    {
 			readint(&ctx);
-			krec->pin[j].x = GETFBUF(libf1[ctx.f - 1]->f, filerec)
-						 .pin[ctx.p]
-						 .x /
-					 log_scale0;
-			krec->pin[j].y = GETFBUF(libf1[ctx.f - 1]->f, filerec)
-						 .pin[ctx.p]
-						 .y /
-					 log_scale0;
-			krec->pin[j].s = GETFBUF(libf1[ctx.f - 1]->f, filerec)
-						 .pin[ctx.p]
-						 .s;
-			krec->pin[j].c = GETFBUF(libf1[ctx.f - 1]->f, filerec)
-						 .pin[ctx.p]
-						 .c;
+			krec->pin[j].x =
+				libf1[ctx.f - 1]->rec.pin[ctx.p].x / log_scale0;
+			krec->pin[j].y =
+				libf1[ctx.f - 1]->rec.pin[ctx.p].y / log_scale0;
+			krec->pin[j].s = libf1[ctx.f - 1]->rec.pin[ctx.p].s;
+			krec->pin[j].c = libf1[ctx.f - 1]->rec.pin[ctx.p].c;
 			bound(kind[i - 1], (long)(krec->pin[j].x * log_scale0),
 			      (long)(krec->pin[j].y * log_scale0));
 			krec->pinnames[j] = NULL;
@@ -14518,9 +14405,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    for (j = 0; j < numpnums; j++)
 		    {
 			readint(&ctx);
-			krec->pnum[j] = readpnum(
-				(char *)&GETFBUF(libf1[ctx.f - 1]->f, filerec)
-					.b[4 * ctx.p]);
+			krec->pnum[j] =
+				readpnum(&libf1[ctx.f - 1]->rec.b[4 * ctx.p]);
 			bound(kind[i - 1], (long)krec->pnum[j].x,
 			      (long)krec->pnum[j].y);
 			ctx.p++;
@@ -14540,8 +14426,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			{
 			    if (ch != '\0')
 			    {
-				ch = GETFBUF(libf1[ctx.f - 1]->f, filerec)
-					     .c4[ctx.p][j];
+				ch = libf1[ctx.f - 1]->rec.text[ctx.p][j];
 				if (ch == '\001')
 				{
 				    if (*buf == '\002')
@@ -14599,8 +14484,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			readint(&ctx);
 			for (j0 = 0; j0 <= 3; j0++)
 			    krec->proc[j1 * 4 + j0 - 4] =
-				    GETFBUF(libf1[ctx.f - 1]->f, filerec)
-					    .c[ctx.p * 4 + j0];
+				    libf1[ctx.f - 1]->rec.b[ctx.p * 4 + j0];
 			ctx.p++;
 		    }
 		}
@@ -17141,12 +17025,12 @@ flipgate(log_grec *g)
 {
     short i;
 
-    if (g->kind->flag.noflip)
+    if (g->kind->flags & NOFLIP)
     {
 	configgate(g);
 	return;
     }
-    if (g->kind->flag.toggle)
+    if (g->kind->flags & TOGGLE)
 	i = 0;
     else
 	i = cureditmode;
@@ -17200,12 +17084,12 @@ flipkind(void)
     remcursor();
     i = (gg.t.x - kindgroupleft) / kindgroupspacing + 1;
     k = kindgroup[i - 1] & (log_kindoffset - 1);
-    if (kindgroup[i - 1] != 0 && !kind[k - 1]->flag.noflip)
+    if (kindgroup[i - 1] != 0 && !(kind[k - 1]->flags & NOFLIP))
     {
 	clipoff();
 	kdrawgatec(i, gg.color.backgr);
 	z = kindgroup[i - 1] / log_kindoffset;
-	if (kind[k - 1]->flag.named)
+	if (kind[k - 1]->flags & NAMED)
 	    z = doflip(z, 2);
 	else
 	{
@@ -17244,7 +17128,7 @@ flipkind(void)
 static void
 settofrom(log_grec **g, char *name)
 {
-    if (!(*g)->kind->flag.named)
+    if (!((*g)->kind->flags & NAMED))
 	return;
     disconnectgate(*g);
     clipon();
@@ -17280,7 +17164,7 @@ adjustsignal(log_grec *g)
 
     alert();
     savecaps = nk_setcapslock(signalcaps);
-    rightface = (g->kind->flag.nright != (g->rot == 0));
+    rightface = (((g->kind->flags & NRIGHT) != 0) != (g->rot == 0));
     gsignallabel(g->x, g->y, g, gg.color.backgr);
     *n = '\0';
     do
@@ -17370,7 +17254,7 @@ touchgate(log_grec *g)
 {
     short xx, yy;
 
-    if (g->kind->flag.named)
+    if (g->kind->flags & NAMED)
     {
 	adjustsignal(g);
 	return;
@@ -17389,7 +17273,7 @@ touchgate(log_grec *g)
 	chpageplace((int)gg.curpage, g->x - g->kind->bbmax,
 		    g->y - g->kind->bbmax, g->x + g->kind->bbmax,
 		    g->y + g->kind->bbmax);
-    else if (!gg.invisible || g->kind->flag.visible)
+    else if (!gg.invisible || (g->kind->flags & VISIBLE))
 	flipgate(g);
 }
 
@@ -24838,7 +24722,7 @@ initialize(void)
 		gatesname[k] = (char *)Malloc(256);
 		strcpy(gatesname[k], gatefilenames->s);
 		gatefilenames = gatefilenames->next;
-		libf1[k] = (filerecfilerec *)Malloc(sizeof(filerecfilerec));
+		libf1[k] = (libraryfile *)Malloc(sizeof(libraryfile));
 		libf1[k]->f = NULL;
 		newci_fixfname(gatesname[k], "gate", "");
 		flag = false;
@@ -24853,7 +24737,6 @@ initialize(void)
 			P_ioresult = FileNotFound;
 			goto _Ltry36;
 		    }
-		    RESETBUF(libf1[k]->f, filerec);
 		    flag = true;
 		RECOVER2(try36, _Ltry36);
 		    if (P_escapecode == -20)
@@ -24879,7 +24762,6 @@ initialize(void)
 			    P_ioresult = FileNotFound;
 			    goto _Ltry37;
 			}
-			RESETBUF(libf1[k]->f, filerec);
 			sprintf(path, "%s/%s",
 				GetChipmunkPath("LOGLIB", LOGLIB),
 				gatesname[k]);
@@ -24902,13 +24784,11 @@ initialize(void)
 			P_ioresult = FileNotFound;
 			goto _Ltry35;
 		    }
-		    SETUPBUF(libf1[k]->f, filerec);
 		    fseek(libf1[k]->f, 0L, 0);
-		    SETUPBUF(libf1[k]->f, filerec);
-		    GET(libf1[k]->f, filerec);
-		    gsize[k] = getshortsw(&GETFBUF(libf1[k]->f, filerec).b[4]);
+		    readrecord(libf1[k]->f, &libf1[k]->rec);
+		    gsize[k] = libf1[k]->rec.b[4] << 8 | libf1[k]->rec.b[5];
 		    idxsize += gsize[k];
-		    libfstart[k] = GETFBUF(libf1[k]->f, filerec).b[6] + 1;
+		    libfstart[k] = libf1[k]->rec.b[6] + 1;
 		    gptr[k] = 0;
 		}
 		else
@@ -24950,10 +24830,10 @@ initialize(void)
 		TRY(try38);
 		    gptr[i]++;
 		    if ((gptr[i] & 31) == 0)
-			GET(libf1[i]->f, filerec);
+			readrecord(libf1[i]->f, &libf1[i]->rec);
 		    strcpy(gname[i], "        ");
-		    strmove(8, GETFBUF(libf1[i]->f, filerec).ix[gptr[i] & 31],
-			    1, gname[i], 1);
+		    strmove(8, libf1[i]->rec.name[gptr[i] & 31], 1, gname[i],
+			    1);
 		    ggroup[i] = 0;
 		    for (ctx.j = 1; ctx.j <= 8; ctx.j++)
 		    {

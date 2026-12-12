@@ -141,7 +141,7 @@ src_psys_libp2c_a_OBJECTS = $(am_src_psys_libp2c_a_OBJECTS)
 am__objects_1 = src/sim.$(OBJEXT) src/dig.$(OBJEXT) \
 	src/simasm.$(OBJEXT) src/simed.$(OBJEXT) \
 	src/diggates.$(OBJEXT) src/hier.$(OBJEXT) src/simh.$(OBJEXT) \
-	src/swap.$(OBJEXT)
+	src/gatefile.$(OBJEXT)
 am__objects_2 = src/analog/globals.$(OBJEXT) \
 	src/analog/nsolver.$(OBJEXT) src/analog/main.$(OBJEXT) \
 	src/analog/inter.$(OBJEXT) src/analog/numbers.$(OBJEXT) \
@@ -224,12 +224,12 @@ depcomp = $(SHELL) $(top_srcdir)/build-aux/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = src/$(DEPDIR)/com.Po src/$(DEPDIR)/def.Po \
 	src/$(DEPDIR)/dig.Po src/$(DEPDIR)/diggates.Po \
-	src/$(DEPDIR)/diglog.Po src/$(DEPDIR)/hier.Po \
-	src/$(DEPDIR)/loged.Po src/$(DEPDIR)/lplot.Po \
-	src/$(DEPDIR)/sim.Po src/$(DEPDIR)/simasm.Po \
-	src/$(DEPDIR)/simdir.Po src/$(DEPDIR)/simed.Po \
-	src/$(DEPDIR)/simh.Po src/$(DEPDIR)/spc.Po \
-	src/$(DEPDIR)/stuff.Po src/$(DEPDIR)/swap.Po \
+	src/$(DEPDIR)/diglog.Po src/$(DEPDIR)/gatefile.Po \
+	src/$(DEPDIR)/hier.Po src/$(DEPDIR)/loged.Po \
+	src/$(DEPDIR)/lplot.Po src/$(DEPDIR)/sim.Po \
+	src/$(DEPDIR)/simasm.Po src/$(DEPDIR)/simdir.Po \
+	src/$(DEPDIR)/simed.Po src/$(DEPDIR)/simh.Po \
+	src/$(DEPDIR)/spc.Po src/$(DEPDIR)/stuff.Po \
 	src/$(DEPDIR)/tooldir.Po src/analog/$(DEPDIR)/capfloat.Po \
 	src/analog/$(DEPDIR)/devtechn.Po \
 	src/analog/$(DEPDIR)/devtechp.Po \
@@ -476,7 +476,7 @@ dig_sources = \
 	src/diggates.c \
 	src/hier.c \
 	src/simh.c \
-	src/swap.c
+	src/gatefile.c
 
 analog_sources = \
 	src/analog/globals.c \
@@ -605,6 +605,7 @@ noinst_HEADERS = \
 	src/dig.h \
 	src/font.h \
 	src/help.h \
+	src/gatefile.h \
 	src/hier.h \
 	src/lplot.h \
 	src/mygates.h \
@@ -633,8 +634,7 @@ noinst_HEADERS = \
 	src/simed.h \
 	src/simh.h \
 	src/spc.h \
-	src/stuff.h \
-	src/swap.h
+	src/stuff.h
 
 
 # ---------------------------------------------------------------------
@@ -855,7 +855,8 @@ src/diggates.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/hier.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
 src/simh.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
-src/swap.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/gatefile.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
 src/analog/$(am__dirstamp):
 	@$(MKDIR_P) src/analog
 	@: > src/analog/$(am__dirstamp)
@@ -1013,6 +1014,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/dig.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/diggates.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/diglog.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/gatefile.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/hier.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/loged.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/lplot.Po@am__quote@ # am--include-marker
@@ -1023,7 +1025,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simh.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/spc.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/stuff.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/swap.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/tooldir.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/capfloat.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/devtechn.Po@am__quote@ # am--include-marker
@@ -1417,6 +1418,7 @@ distclean: distclean-am
 	-rm -f src/$(DEPDIR)/dig.Po
 	-rm -f src/$(DEPDIR)/diggates.Po
 	-rm -f src/$(DEPDIR)/diglog.Po
+	-rm -f src/$(DEPDIR)/gatefile.Po
 	-rm -f src/$(DEPDIR)/hier.Po
 	-rm -f src/$(DEPDIR)/loged.Po
 	-rm -f src/$(DEPDIR)/lplot.Po
@@ -1427,7 +1429,6 @@ distclean: distclean-am
 	-rm -f src/$(DEPDIR)/simh.Po
 	-rm -f src/$(DEPDIR)/spc.Po
 	-rm -f src/$(DEPDIR)/stuff.Po
-	-rm -f src/$(DEPDIR)/swap.Po
 	-rm -f src/$(DEPDIR)/tooldir.Po
 	-rm -f src/analog/$(DEPDIR)/capfloat.Po
 	-rm -f src/analog/$(DEPDIR)/devtechn.Po
@@ -1543,6 +1544,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/$(DEPDIR)/dig.Po
 	-rm -f src/$(DEPDIR)/diggates.Po
 	-rm -f src/$(DEPDIR)/diglog.Po
+	-rm -f src/$(DEPDIR)/gatefile.Po
 	-rm -f src/$(DEPDIR)/hier.Po
 	-rm -f src/$(DEPDIR)/loged.Po
 	-rm -f src/$(DEPDIR)/lplot.Po
@@ -1553,7 +1555,6 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/$(DEPDIR)/simh.Po
 	-rm -f src/$(DEPDIR)/spc.Po
 	-rm -f src/$(DEPDIR)/stuff.Po
-	-rm -f src/$(DEPDIR)/swap.Po
 	-rm -f src/$(DEPDIR)/tooldir.Po
 	-rm -f src/analog/$(DEPDIR)/capfloat.Po
 	-rm -f src/analog/$(DEPDIR)/devtechn.Po

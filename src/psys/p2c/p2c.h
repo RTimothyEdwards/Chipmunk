@@ -190,47 +190,6 @@ extern void strmove(int, char *, int, char *, int);
 #define BadInputFormat 14
 #define EndOfFile 30
 
-/* File buffers */
-#define FILEBUF(f, sc, type)    \
-    sc int __CAT__(f, _BFLAGS); \
-    sc type __CAT__(f, _BUFFER)
-#define FILEBUFNC(f, type)   \
-    int __CAT__(f, _BFLAGS); \
-    type __CAT__(f, _BUFFER)
-
-#define RESETBUF(f, type) (__CAT__(f, _BFLAGS) = 1)
-#define SETUPBUF(f, type) (__CAT__(f, _BFLAGS) = 0)
-
-#define GETFBUF(f, type)                                      \
-    (*((__CAT__(f, _BFLAGS) == 1 &&                           \
-	((__CAT__(f, _BFLAGS) = 2),                           \
-	 fread(&__CAT__(f, _BUFFER), sizeof(type), 1, (f)))), \
-       &__CAT__(f, _BUFFER)))
-#define AGETFBUF(f, type)                                  \
-    ((__CAT__(f, _BFLAGS) == 1 &&                          \
-      ((__CAT__(f, _BFLAGS) = 2),                          \
-       fread(__CAT__(f, _BUFFER), sizeof(type), 1, (f)))), \
-     __CAT__(f, _BUFFER))
-
-#define PUTFBUF(f, type, v) (GETFBUF(f, type) = (v))
-#define CPUTFBUF(f, v) (PUTFBUF(f, char, v))
-#define APUTFBUF(f, type, v) \
-    (memcpy(AGETFBUF(f, type), (v), sizeof(__CAT__(f, _BUFFER))))
-
-#define GET(f, type)                                             \
-    (__CAT__(f, _BFLAGS) == 1                                    \
-	     ? fread(&__CAT__(f, _BUFFER), sizeof(type), 1, (f)) \
-	     : (__CAT__(f, _BFLAGS) = 1))
-
-#define PUT(f, type)                                     \
-    (fwrite(&__CAT__(f, _BUFFER), sizeof(type), 1, (f)), \
-     (__CAT__(f, _BFLAGS) = 0))
-#define CPUT(f) (PUT(f, char))
-
-#define BUFEOF(f) (__CAT__(f, _BFLAGS) != 2 && P_eof(f))
-#define BUFFPOS(f) (ftell(f) - (__CAT__(f, _BFLAGS) == 2))
-
-
 /* Memory allocation */
 // extern Anyptr __MallocTemp__;
 // # define Malloc(n)  ((__MallocTemp__ = malloc((n) ? (n) : 1)) ? __MallocTemp__ : (Anyptr)_OutMem())

@@ -51,10 +51,10 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #include <stdint.h>
 #include <p2c/p2c.h>
-#include "swap.h"
 
 
 #include "def.h"
+#include "gatefile.h"
 #include <p2c/mylib.h>
 #include <p2c/newci.h>
 #include <p2c/newkbd.h>
@@ -72,7 +72,6 @@ char *my_strdup(char *);
 #define strdup my_strdup
 #define newci_findprocedure2 findprocedure
 extern boolean findprocedure(char *name, void (**start)());
-extern short getshortsw(char *);
 
 
 #define debugloged false
@@ -110,23 +109,6 @@ static short msg_name, msg_veckindmenu, msg_veckindname, msg_color, msg_torg,
 /*0 .. 255*/
 /*-128 .. 127*/
 
-typedef char gatename[8];
-
-typedef char pac4[4];
-
-typedef struct descrec
-{
-    int32_t ptr;
-    uchar numvects, numpins, numpnums, lblsize, simtype, procsize;
-    /* log_kflags */ short flag;
-    schar xx1, yy1, xx2, yy2;
-} descrec;
-
-typedef struct ovectorrec
-{
-    schar x1, y1, x2, y2;
-} ovectorrec;
-
 typedef struct vectorrec
 {
     char kind;
@@ -151,33 +133,6 @@ typedef struct vectorrec
 
 typedef vectorrec vectorarray[100000L];
 
-typedef struct pinrec
-{
-    schar x, y, s;
-    uchar c;
-} pinrec;
-
-typedef struct pnumrec
-{
-    schar x, y;
-    short num;
-} pnumrec;
-
-typedef union filerec
-{
-    uchar b[256];
-    schar sb[256];
-    uchar c[256];
-    short sh[128];
-    int32_t i[64];
-    gatename ix[32];
-    ovectorrec vec[64];
-    pinrec pin[64];
-    pnumrec pnum[64];
-    descrec desc[16];
-    pac4 c4[64];
-} filerec;
-
 typedef struct _REC_pin
 {
     schar x, y;
@@ -186,7 +141,7 @@ typedef struct _REC_pin
 typedef struct oldrec
 {
     uchar proc[256];
-    gatename name;
+    char name[8];
     short code;
     schar xx1, yy1, xx2, yy2;
     short numpins;
@@ -217,10 +172,10 @@ typedef struct krec
     long proclen, lbllen;
     schar xx1, yy1, xx2, yy2;
     uchar numpins, numpnums, group, simtype;
-    long sizelbl;   /*only load/save*/
-    long sizeproc;  /*only load/save*/
-    long sizevects; /*only load/save*/
-    log_kflags flag;
+    long sizelbl;         /*only load/save*/
+    long sizeproc;        /*only load/save*/
+    long sizevects;       /*only load/save*/
+    unsigned short flags; /* NOFLIP etc.; see def.h */
     _REC_pin_ pin[maxpins];
     _REC_pinoff pinoff[maxpnums];
     uchar pinsim[maxpins];
@@ -232,269 +187,6 @@ typedef struct krec
     long address; /*only load/save*/
     struct krec *next;
 } krec;
-
-typedef union swap2
-{
-    short ival;
-    unsigned char c[2];
-} swap2;
-
-
-typedef union swap4
-{
-    int32_t ival;
-    unsigned char c[4];
-} swap4;
-
-
-/* GATE file format:
-
-   Records are 256 bytes long.  Bytes are sometimes interpreted as
-   short or long integers, always on even or doubly-even boundaries.
-   Records are stored in 3 groups:
-
-      Index (8 bytes per gate)
-      Descriptors (16 bytes per gate)
-      Extra information (divided into 4-byte blocks)
-
-   The first 8 bytes of the first record in the file are:
-
-      0  \
-      1  |  Version number:  0
-      2  |
-      3  /
-      4  \  Number of gates in the file, 1..8159
-      5  /
-      6  >  Number of 256-byte records in index, 1..255
-      7       (reserved)
-
-   The remainder of the first record contains 8-character names of
-   gates, in alphabetical order.  Unused portions are padded with
-   zeros.  In other index records, all 32 slots are used for gate
-   names.  If a gate is in one of the groups 1..8, the corresponding
-   byte of its name has bit 7 set.  If a gate is in group 0, all
-   8 characters of the name are <= #127.
-
-   Descriptors are stored next.  Descriptors are 16 bytes long, and
-   the first descriptor is on a record boundary.  Descriptors are
-   listed in the same order as the gates in the index.  Note that
-   the first gate is stored in index position 1, but descriptor
-   position 0.
-
-      0  \  Integer pointer to gate's information block.  0 points to
-      1  |     the first integer in the file, 64 points to the first
-      2  |     integer in the second record, etc.
-      3  /
-      4  >  Number of vectors in gate's picture, 0..255
-      5  >  Number of pins, 0..255
-      6  >  Number of pin numbers, 0..255
-      7  >  Total length of attribute labels, in multiples of 4 bytes
-      8  >  Gate's simulation type, 0..254
-      9  >  Total length of gate definition, in multiples of 4 bytes, 0..255
-     10  \  Flags describing special attributes of the gate
-     11  /          (see log_kflags in LOGDEF)
-     12  >  X1
-     13  >  Y1  Dimensions of bounding box, -127..127.
-     14  >  X2
-     15  >  Y2
-
-   If the "expanded" bit is set for a gate, then bytes 7 and 9 of the
-   header (length of labels and legth of definition) are instead
-   compressed numbers of the form 16*J+K, where 0<=J<=15 and 0<=K<=15.
-   The number represented is 2^J*4*(16+K).  So, the maximum representable
-   "expanded" length is 2^15*4*31 = 4 million approx.  If J=K=0, then the
-   represented length is zero; the smallest non-zero representable length
-   is 2^0*4*(16+1) = 68.
-
-   In "expanded" mode, header byte 6 encodes the length of the
-   "annotation" section, compressed in the same way as bytes 7 and 9.
-   Header byte 4 is the number of annotations present (not counting
-   color-change annotations).  Vectors and pin numbers become a
-   special case of annotations.
-
-   The information records contain variable-length blocks of data
-   for each gate.  Order is unimportant, since this area is only ever
-   accessed using pointers from the gate descriptors.  The information
-   block is organized as several fields, each containing zero or more
-   4-byte values:
-
-         Vectors or annotations
-         Pins
-         Pin numbers
-         Attribute labels
-         Gate definition
-
-
-   Vectors make up the picture of the gate.  If the gate has no vectors
-   or annotations, LOG will draw it as a small dot.  There is no
-   explicit vectors section for "expanded" gates; vectors are encoded
-   as annotations instead.
-
-      0  >  X1  First endpoint of vector, -127..127.
-      1  >  Y1
-      2  >  X2  Second endpoint of vector (may be listed in either order).
-      3  >  Y2
-
-
-   Pins contain the positions, simulation types, and connectivities of
-   the pins.
-
-      0  >  X   Position relative to center of gate: -125..125, multiple of 5.
-      1  >  Y
-      2  >  S   Simulation type of the pin (default is gate's simtype).
-      3  >  C   Connectivity pointer.
-
-   Connectivity pointers are normally zero.  If the gate is a connection
-   gate (e.g. CROSS) this pointer is the pin number of another pin which
-   shares this pin's node.  Connectivity pointers must form a circularly-
-   linked list of size two pins or more.
-
-
-   Pin numbers are optional tiny numbers which are intended to be placed
-   near the pins for labelling purposes.  They are present only in non-
-   "expanded" mode.
-
-      0  >  X   Position of number.  -127..127.
-      1  >  Y
-      2  \  Pin number.  Arbitrary number in range 0..32767.
-      3  /
-
-
-   Annotations are a generalization of vectors and pin numbers.  They
-   are graphical objects to be placed in the gate's picture.  They are
-   present only in "expanded" mode.  Annotations are stored as a string
-   of bytes; when the gate is drawn, annotations are processed from
-   left to right in this string.  The following annotation types are
-   currently recognized:
-
-      "1".."7"
-            Select color for subsequent drawings.  Color is represented
-            by the digit, which is "1" for cyan, "2" for green, "3" for
-            yellow, "4" for red, "5" for orange, "6" for black, or "7"
-            for white.  Initial current color is cyan.
-
-      "v" <x1> <y1> <x2> <y2>
-            A vector from point (x1,y1) to point (x2,y2).
-
-      "F" <x1> <y1> <x2> <y2> <x3> <y3> <x4> <y4>
-            A four-sided filled polygon.  The polygon is filled solid
-            in the current color.
-
-      "e" <x1> <y1> <x2> <y2>
-            An unfilled ellipse with (x1,y1)-(x2,y2) as its bounding
-            box.
-
-      "E" <x1> <y1> <x2> <y2>
-            A filled ellipse bounded by the box (x1,y1)-(x2,y2).
-
-      "r" <x1> <y1> <x2> <y2> <r>
-            A rectangle with rounded corners of radius <r>.  (If the
-            height or width is less than 2*<r>, a plain rectangle is
-            drawn.)
-
-      "c" <x1> <y1> <x2> <y2> <x3> <y3> <x4> <y4>
-            A Bezier curve with the specified control points.
-
-      "p" <n> <x> <y>
-            An invisible point marker.  Markers are numbered 1 through
-            255, not necessarily contiguously.  Their intended use is
-            for gates whose Pascal procedures need to annotate their
-            appearances.
-
-      "b" <n> <x1> <y1> <x2> <y2>
-            An invisible box marker.  Box markers are also numbered
-            1 through 255; box marker numbering is independent of
-            point marker numbering.
-
-      "t" <size> <org> <x> <y> <n> <t1> <t2> ... <tn>
-            A text object.  Capital letters are optimally <size>*10 units
-            high, in the same units as other coordinates in gate
-            pictures.  Origin <org> is 3*J+K+1, where K=0 for left, 1 for
-            center, 2 for right and J=0 for top, 1 for center, and 2 for
-            baseline.  The text consists of the <n> character string
-            <t1>...<tn>.  If text is so small that drawing it at the
-            optimal size would render it illegible, Log will not draw
-            the text.
-
-   The annotation string is terminated by a <0> byte.  Note that <0>
-   bytes may not appear as data values within the annotations; any
-   coordinate that would be written as <0> is written as <-128> instead.
-   An old-fashioned pin-number is represented as a text item with size
-   3, origin J=K=1, and color 3 (yellow).
-
-
-   The "labels" are a zero-terminated list of strings of characters.
-   Each string is terminated by a <1> byte.  Up to three additional
-   zero bytes may be appended to fill out a multiple of 4 bytes.
-   (In "expanded" mode, many padding zeros may be necessary.)
-
-      label1 <1> label2 <1> label3 <1> <0> <fill bytes>
-
-   If the first label begins with a <2> byte, then it describes names
-   for the pins of the gate.  E.g., <2> foo <2> <2> bar <3> spam <1>
-   says that pin #1 is also named #foo, #2 has no name, and #3 has
-   the two names #bar and #spam.  Other pins, if any, are not named.
-
-   If a label contains a colon, then LOG will consider the characters
-   before the colon as a value descriptor, so that the label will have
-   a changeable value.  Otherwise, the label is for display only.
-   If a double colon appears before any single colons, then it is
-   converted to a single colon and the label is display-only.
-
-   Value descriptors are of the form:
-         <names> <selector> <precision> <type> <default>
-
-   The Names are zero or more names of the form:  [<name>]
-   optionally followed by spaces.
-
-   The Selector is the name of a variant that appears in a previous
-   type-"V" attribute.  This attribute is displayed only if that
-   attribute has this variant as its current value.
-
-   The Type is a letter describing the data type of the value:
-
-      R     Real.  "Precision" is the number of digits after the decimal.
-            If zero, free format is used.  Default is one digit.
-      U     Real with units.  Example: 2U15pF.
-      F     Real with units appended, but no scaling applied.
-      I     Integer.  "Precision" is ignored.
-      H     Hex integer.  "Precision" is ignored.
-      B     Boolean.  Either True or False.  Precision is ignored.
-      C     Character string.  Precision is the maximum length of
-            the string, default 255.
-      A     Dynamically-allocated string.  Functionally the same as
-            "C", but the precision is ignored.
-      V     Variant.  Followed by a comma-separated list of strings.
-            Precision specifies the default variant, where 0 is first.
-
-   The default default value is zero, false, or blank, as appropriate.
-
-
-   The gate definition is an arbitrary zero-terminated string of bytes
-   which defines the simulator behavior of the gate.  If the size-of-
-   definition is zero, this field is not present.  Otherwise, the
-   string is interpreted by the simulator identified by the gate's
-   "simulation type" field.
-
-
-   Simulation types defined so far:
-
-      0     Inert (ignored by simulation)
-      1     Common gate (e.g., GND, +5V, TO, FROM)
-      2-15   (reserved)
-      16    Digital TTL simulator
-      32    Analog standard-cell simulator
-      33    (also used by Analog simulator)
-      48-   (undefined)
-
-   For simtype 0, the definition string is not used.
-
-   For simtype 1, the string is the signal name of the node.  If the
-   gate's "named" flag is set, the signal name is instead entered in
-   LOG, and this string becomes the default.  The string may be
-   blank, although this is only useful if the gate is "named."
-*/
-
 
 #define nopin 255 /*value of pinsim if pin not defined*/
 
@@ -551,97 +243,7 @@ loglibdir(void)
 
 static boolean firsttime, menuflag, refrkind, needrefr, firsthelp, savedflag,
 	errorflag, exitflag;
-static pnumrec pn;
-
-
-/*
- *---------------------------------------------------------------------
- * writedesc --
- *---------------------------------------------------------------------
- */
-
-static void
-writedesc(char *rec, descrec *d)
-{
-    swap2 s2;
-    swap4 s4;
-
-    s4.ival = intsw(d->ptr);
-    rec[0] = s4.c[0];
-    rec[1] = s4.c[1];
-    rec[2] = s4.c[2];
-    rec[3] = s4.c[3];
-    rec[4] = d->numvects;
-    rec[5] = d->numpins;
-    rec[6] = d->numpnums;
-    rec[7] = d->lblsize;
-    rec[8] = d->simtype;
-    rec[9] = d->procsize;
-
-    if (!bigendian)
-    {
-	/* d->flag.i = reverse(shortsw(d->flag.i)); */
-	d->flag = reverse(shortsw(d->flag));
-    }
-
-    s2.ival = d->flag;
-    rec[10] = s2.c[0];
-    rec[11] = s2.c[1];
-    rec[12] = d->xx1;
-    rec[13] = d->yy1;
-    rec[14] = d->xx2;
-    rec[15] = d->yy2;
-}
-
-/*
- *---------------------------------------------------------------------
- * readdesc --
- *---------------------------------------------------------------------
- */
-
-static descrec *
-readdesc(char *rec)
-{
-    static descrec d;
-    d.ptr = getintsw(rec);
-    d.numvects = rec[4];
-    d.numpins = rec[5];
-    d.numpnums = rec[6];
-    d.lblsize = rec[7];
-    d.simtype = rec[8];
-    d.procsize = rec[9];
-    d.flag = getshortsw(&(rec[10]));
-
-
-    if (!bigendian)
-    {
-	/* d.flag.i = reverse(d.flag.i); */
-	d.flag = reverse(d.flag);
-    }
-
-    d.xx1 = rec[12];
-    d.yy1 = rec[13];
-    d.xx2 = rec[14];
-    d.yy2 = rec[15];
-    return &d;
-}
-
-/*
- *---------------------------------------------------------------------
- * readpnum --
- *---------------------------------------------------------------------
- */
-
-static pnumrec
-readpnum(char *rec)
-{
-    static pnumrec p;
-
-    p.x = rec[0];
-    p.y = rec[1];
-    p.num = getshortsw(&(rec[2]));
-    return p;
-}
+static log_pnumrec pn;
 
 
 /*
@@ -1345,7 +947,7 @@ makekind(char *n)
     curkind->pinnames = NULL;
     curkind->group = 0;
     curkind->simtype = newsimtype;
-    curkind->flag.i = 0;
+    curkind->flags = 0;
     curkind->xx1 = -25;
     curkind->yy1 = -25;
     curkind->xx2 = 25;
@@ -1371,58 +973,13 @@ wrmsg(char *s)
 }
 
 
-/*
- *---------------------------------------------------------------------
- * compress --
- *---------------------------------------------------------------------
- */
-
-static long
-compress(long i)
-{
-    long j, k;
-
-    if (i == 0)
-	return 0;
-    else
-    {
-	if (i < 68)
-	    i = 68;
-	j = na_log2(i) - 4;
-	if (j < 2) /* j = max(2, floor(log_2(i/16))) */
-	    j = 2;
-	i += na_po2(j) - 1;          /* i' = i + (2^j-1) */
-	k = ((unsigned long)i) >> j; /* k = ceil(i / 2^j), in [16..31] */
-	return ((j - 2) * 16 + k - 16);
-    }
-}
-
-
-/*
- *---------------------------------------------------------------------
- * uncompress --
- *---------------------------------------------------------------------
- */
-
-static long
-uncompress(long i)
-{
-    if (i < 0)
-	i += 256;
-    if (i == 0)
-	return 0;
-    else
-	return (na_po2(i / 16) * ((i & 15) + 16) * 4);
-}
-
-
 /* Context shared by wshapes() and its nested helper functions */
 struct wshapes_ctx
 {
     FILE *f;
     short p, r;
     long vsize;
-    FILEBUFNC(f, filerec);
+    filerec rec;
 };
 
 /*
@@ -1436,7 +993,7 @@ writeint(struct wshapes_ctx *ctx)
 {
     if (ctx->p != 64)
 	return;
-    PUT(ctx->f, filerec);
+    writerecord(ctx->f, &ctx->rec);
     ctx->r++;
     ctx->p = 0;
 }
@@ -1452,19 +1009,19 @@ writechar(long val, struct wshapes_ctx *ctx)
 {
     if (ctx->p == 256)
     {
-	PUT(ctx->f, filerec);
+	writerecord(ctx->f, &ctx->rec);
 	ctx->r++;
 	ctx->p = 0;
     }
     if (val == LONG_MAX)
-	GETFBUF(ctx->f, filerec).b[ctx->p] = 0;
+	ctx->rec.b[ctx->p] = 0;
     else
     {
 	val &= 255;
 	if (val == 0)
-	    GETFBUF(ctx->f, filerec).b[ctx->p] = 128;
+	    ctx->rec.b[ctx->p] = 128;
 	else
-	    GETFBUF(ctx->f, filerec).b[ctx->p] = val;
+	    ctx->rec.b[ctx->p] = val;
     }
     ctx->p++;
     ctx->vsize++;
@@ -1492,7 +1049,7 @@ wshapes(char *s_)
     short len;
     char text[256];
     char text2[256];
-    descrec *desc;
+    descrec desc;
 
     strcpy(s, s_);
     ctx.f = NULL;
@@ -1519,7 +1076,6 @@ wshapes(char *s_)
 			    P_ioresult = FileNotFound;
 			    goto _Ltry2;
 			}
-			RESETBUF(ctx.f, filerec);
 			if (ctx.f != NULL)
 			    fclose(ctx.f);
 			ctx.f = NULL;
@@ -1542,18 +1098,15 @@ wshapes(char *s_)
 		    ENDTRY(try4);
 		}
 		if (ctx.f != NULL)
-		    ctx.f = freopen(s, "r", ctx.f);
+		    ctx.f = freopen(s, "wb", ctx.f);
 		else
-		    ctx.f = fopen(s, "r");
-		if (ctx.f == NULL)
-		    ctx.f = fopen(s, "w+");
+		    ctx.f = fopen(s, "wb");
 		if (ctx.f == NULL)
 		{
 		    P_escapecode = -10;
 		    P_ioresult = FileNotFound;
 		    goto _Ltry1;
 		}
-		SETUPBUF(ctx.f, filerec);
 		ng = 0;
 		k = kbase;
 		while (k != NULL)
@@ -1561,39 +1114,37 @@ wshapes(char *s_)
 		    ng++;
 		    k = k->next;
 		}
-		GETFBUF(ctx.f, filerec).i[0] = 0; /*version num*/
-		GETFBUF(ctx.f, filerec).sh[2] = shortsw(ng);
-		GETFBUF(ctx.f, filerec).b[6] = ng / 32 + 1;
-		GETFBUF(ctx.f, filerec).b[7] = 0; /*reserved*/
+		memset(&ctx.rec, 0, 4); /* version number */
+		ctx.rec.b[4] = ng >> 8;
+		ctx.rec.b[5] = ng;
+		ctx.rec.b[6] = ng / 32 + 1;
+		ctx.rec.b[7] = 0; /*reserved*/
 		ctx.p = 1;
 		k = kbase;
 		while (k != NULL)
 		{
 		    if (ctx.p == 32)
 		    {
-			PUT(ctx.f, filerec);
+			writerecord(ctx.f, &ctx.rec);
 			ctx.p = 0;
 		    }
-		    memcpy(GETFBUF(ctx.f, filerec).ix[ctx.p], "        ",
-			   sizeof(gatename));
-		    strmove(strlen(k->name), k->name, 1,
-			    GETFBUF(ctx.f, filerec).ix[ctx.p], 1);
+		    memcpy(ctx.rec.name[ctx.p], "        ", 8);
+		    strmove(strlen(k->name), k->name, 1, ctx.rec.name[ctx.p],
+			    1);
 		    if (k->group != 0)
-			GETFBUF(ctx.f, filerec).ix[ctx.p][k->group - 1] += 128;
+			ctx.rec.name[ctx.p][k->group - 1] += 128;
 		    ctx.p++;
 		    k = k->next;
 		}
 		while (ctx.p < 32)
 		{
-		    GETFBUF(ctx.f, filerec).i[ctx.p * 2] = 0;
-		    GETFBUF(ctx.f, filerec).i[ctx.p * 2 + 1] = 0;
+		    memset(ctx.rec.name[ctx.p], 0, 8);
 		    ctx.p++;
 		}
-		PUT(ctx.f, filerec);
+		writerecord(ctx.f, &ctx.rec);
 
 		ctx.r = ng / 32 + (ng + 15) / 16 + 1;
 		fseek(ctx.f, ctx.r * sizeof(filerec), 0);
-		SETUPBUF(ctx.f, filerec);
 		ctx.p = 0;
 		k = kbase;
 		while (k != NULL)
@@ -1617,15 +1168,17 @@ wshapes(char *s_)
 		    while (k->proc[i - 1] != '\0')
 			i++;
 		    k->sizeproc = i - (i == 1);
-		    k->flag.expanded =
-			    (k->sizelbl > 1020 || k->sizeproc > 1020);
+		    if (k->sizelbl > 1020 || k->sizeproc > 1020)
+			k->flags |= EXPANDED;
+		    else
+			k->flags &= ~EXPANDED;
 		    for (i = 0; i < k->numvects; i++)
 		    {
 			vec = &k->vector[i];
 			if (vec->kind != 'v' || vec->col != 1)
-			    k->flag.expanded = true;
+			    k->flags |= EXPANDED;
 		    }
-		    if (k->flag.expanded)
+		    if (k->flags & EXPANDED)
 		    {
 			k->sizelbl = uncompress(compress(k->sizelbl));
 			k->sizeproc = uncompress(compress(k->sizeproc));
@@ -1721,14 +1274,10 @@ wshapes(char *s_)
 			for (i = 0; i < k->numvects; i++)
 			{
 			    writeint(&ctx);
-			    GETFBUF(ctx.f, filerec).vec[ctx.p].x1 =
-				    k->vector[i].x1;
-			    GETFBUF(ctx.f, filerec).vec[ctx.p].y1 =
-				    k->vector[i].y1;
-			    GETFBUF(ctx.f, filerec).vec[ctx.p].x2 =
-				    k->vector[i].x2;
-			    GETFBUF(ctx.f, filerec).vec[ctx.p].y2 =
-				    k->vector[i].y2;
+			    ctx.rec.vec[ctx.p].x1 = k->vector[i].x1;
+			    ctx.rec.vec[ctx.p].y1 = k->vector[i].y1;
+			    ctx.rec.vec[ctx.p].x2 = k->vector[i].x2;
+			    ctx.rec.vec[ctx.p].y2 = k->vector[i].y2;
 			    ctx.p++;
 			}
 		    }
@@ -1737,37 +1286,29 @@ wshapes(char *s_)
 			writeint(&ctx);
 			if (k->pinsim[i - 1] == nopin)
 			{
-			    GETFBUF(ctx.f, filerec).pin[ctx.p].x = 0;
-			    GETFBUF(ctx.f, filerec).pin[ctx.p].y = 0;
-			    GETFBUF(ctx.f, filerec).pin[ctx.p].s = 0;
-			    GETFBUF(ctx.f, filerec).pin[ctx.p].c = 0;
+			    ctx.rec.pin[ctx.p].x = 0;
+			    ctx.rec.pin[ctx.p].y = 0;
+			    ctx.rec.pin[ctx.p].s = 0;
+			    ctx.rec.pin[ctx.p].c = 0;
 			    printf("Warning: missing pin %d of %s\n", i,
 				   k->name);
 			}
 			else
 			{
-			    GETFBUF(ctx.f, filerec).pin[ctx.p].x =
-				    k->pin[i - 1].x;
-			    GETFBUF(ctx.f, filerec).pin[ctx.p].y =
-				    k->pin[i - 1].y;
-			    GETFBUF(ctx.f, filerec).pin[ctx.p].s =
-				    k->pinsim[i - 1];
-			    GETFBUF(ctx.f, filerec).pin[ctx.p].c =
-				    k->pincon[i - 1];
+			    ctx.rec.pin[ctx.p].x = k->pin[i - 1].x;
+			    ctx.rec.pin[ctx.p].y = k->pin[i - 1].y;
+			    ctx.rec.pin[ctx.p].s = k->pinsim[i - 1];
+			    ctx.rec.pin[ctx.p].c = k->pincon[i - 1];
 			}
 			ctx.p++;
 		    }
-		    if (!k->flag.expanded)
+		    if (!(k->flags & EXPANDED))
 		    {
 			for (i = 0; i < k->numpnums; i++)
 			{
 			    writeint(&ctx);
-			    GETFBUF(ctx.f, filerec).pnum[ctx.p].x =
-				    k->pinoff[i].x;
-			    GETFBUF(ctx.f, filerec).pnum[ctx.p].y =
-				    k->pinoff[i].y;
-			    GETFBUF(ctx.f, filerec).pnum[ctx.p].num =
-				    shortsw(k->pinnum[i]);
+			    writepnum(&ctx.rec.b[ctx.p * 4], k->pinoff[i].x,
+				      k->pinoff[i].y, k->pinnum[i]);
 			    ctx.p++;
 			}
 		    }
@@ -1817,14 +1358,13 @@ wshapes(char *s_)
 				writeint(&ctx);
 				j = 0;
 			    }
-			    GETFBUF(ctx.f, filerec).b[ctx.p * 4 + j] =
-				    k->proc[i - 1];
+			    ctx.rec.b[ctx.p * 4 + j] = k->proc[i - 1];
 			    j++;
 			} while (k->proc[i - 1] != '\0');
 			while (j < 4)
 			{
 			    i++;
-			    GETFBUF(ctx.f, filerec).b[ctx.p * 4 + j] = 0;
+			    ctx.rec.b[ctx.p * 4 + j] = 0;
 			    j++;
 			}
 			ctx.p++;
@@ -1832,7 +1372,7 @@ wshapes(char *s_)
 			{
 			    i += 4;
 			    writeint(&ctx);
-			    GETFBUF(ctx.f, filerec).i[ctx.p] = 0;
+			    memset(&ctx.rec.b[ctx.p * 4], 0, 4);
 			    ctx.p++;
 			}
 		    }
@@ -1840,60 +1380,53 @@ wshapes(char *s_)
 		}
 		while (ctx.p < 64)
 		{
-		    GETFBUF(ctx.f, filerec).i[ctx.p] = 0;
+		    memset(&ctx.rec.b[ctx.p * 4], 0, 4);
 		    ctx.p++;
 		}
-		PUT(ctx.f, filerec);
+		writerecord(ctx.f, &ctx.rec);
 
 		fseek(ctx.f, (ng / 32L + 1) * sizeof(filerec), 0);
-		SETUPBUF(ctx.f, filerec);
 		ctx.p = 0;
 		k = kbase;
 		while (k != NULL)
 		{
 		    if (ctx.p == 16)
 		    {
-			PUT(ctx.f, filerec);
+			writerecord(ctx.f, &ctx.rec);
 			ctx.p = 0;
 		    }
-		    desc = (descrec *)malloc(sizeof(descrec));
-		    desc->ptr = k->address;
-		    desc->numpins = k->numpins;
-		    desc->simtype = k->simtype;
-		    desc->flag = k->flag.i;
-		    if (k->flag.expanded)
+		    desc.ptr = k->address;
+		    desc.numpins = k->numpins;
+		    desc.simtype = k->simtype;
+		    desc.flags = k->flags;
+		    if (k->flags & EXPANDED)
 		    {
-			desc->numvects = k->numvects;
-			desc->numpnums = compress(k->sizevects);
-			desc->lblsize = compress(k->sizelbl);
-			desc->procsize = compress(k->sizeproc);
+			desc.numvects = k->numvects;
+			desc.numpnums = compress(k->sizevects);
+			desc.lblsize = compress(k->sizelbl);
+			desc.procsize = compress(k->sizeproc);
 		    }
 		    else
 		    {
-			desc->numvects = k->numvects;
-			desc->numpnums = k->numpnums;
-			desc->lblsize = k->sizelbl / 4;
-			desc->procsize = k->sizeproc / 4;
+			desc.numvects = k->numvects;
+			desc.numpnums = k->numpnums;
+			desc.lblsize = k->sizelbl / 4;
+			desc.procsize = k->sizeproc / 4;
 		    }
-		    desc->xx1 = k->xx1;
-		    desc->yy1 = k->yy1;
-		    desc->xx2 = k->xx2;
-		    desc->yy2 = k->yy2;
-		    writedesc((char *)&GETFBUF(ctx.f, filerec)
-				      .b[16 * (ctx.p & 15)],
-			      desc);
+		    desc.xx1 = k->xx1;
+		    desc.yy1 = k->yy1;
+		    desc.xx2 = k->xx2;
+		    desc.yy2 = k->yy2;
+		    writedesc(&ctx.rec.b[16 * (ctx.p & 15)], &desc);
 		    ctx.p++;
 		    k = k->next;
 		}
 		while (ctx.p < 16)
 		{
-		    GETFBUF(ctx.f, filerec).i[ctx.p * 4] = 0;
-		    GETFBUF(ctx.f, filerec).i[ctx.p * 4 + 1] = 0;
-		    GETFBUF(ctx.f, filerec).i[ctx.p * 4 + 2] = 0;
-		    GETFBUF(ctx.f, filerec).i[ctx.p * 4 + 3] = 0;
+		    memset(&ctx.rec.b[ctx.p * 16], 0, 16);
 		    ctx.p++;
 		}
-		PUT(ctx.f, filerec);
+		writerecord(ctx.f, &ctx.rec);
 		if (ctx.f != NULL)
 		    fclose(ctx.f);
 		ctx.f = NULL;
@@ -1970,7 +1503,7 @@ copykind(krec *k, oldrec *o)
     k->group = 0;
     realloclbl(k, 1L);
     k->lbl[0] = '\0';
-    k->flag.i = 0;
+    k->flags = 0;
     k->next = k1;
 }
 
@@ -1992,7 +1525,7 @@ roshapes(char *s_, char *gname_)
     boolean verify, useit;
     char msg[256];
     char *TEMP;
-    FILEBUFNC(f, oldrec);
+    oldrec rec;
 
     strcpy(s, s_);
     strcpy(gname, gname_);
@@ -2014,7 +1547,6 @@ roshapes(char *s_, char *gname_)
 		    P_ioresult = FileNotFound;
 		    goto _Ltry6;
 		}
-		RESETBUF(f, oldrec);
 	    RECOVER2(try6, _Ltry6);
 		if (f != NULL)
 		{
@@ -2032,15 +1564,14 @@ roshapes(char *s_, char *gname_)
 		    P_ioresult = FileNotFound;
 		    goto _Ltry5;
 		}
-		RESETBUF(f, oldrec);
 		nc_gotoXY(0, (int)(scrheight - 5));
 		printf("Using file name %s\n", msg);
 		nc_gotoXY(0, (int)(scrheight - 3));
 	    ENDTRY(try6);
-	    while (!P_eof(f))
+	    while (fread(&rec, sizeof(rec), 1, f) == 1)
 	    {
 		name[8] = '\0';
-		strmove(8, GETFBUF(f, oldrec).name, 1, name, 1);
+		strmove(8, rec.name, 1, name, 1);
 		strrtrim(name);
 		useit = false;
 		if (comparestr(name, gname))
@@ -2085,13 +1616,13 @@ roshapes(char *s_, char *gname_)
 			    printf("Loaded: %s\n", name);
 			    menuflag = true;
 			}
-			copykind(curkind, &GETFBUF(f, oldrec));
+			copykind(curkind, &rec);
 			strcpy(curkind->name, name);
 		    }
 		    else if (verify)
 		    {
 			printf("%s already exists (overwritten)\n", name);
-			copykind(curkind, &GETFBUF(f, oldrec));
+			copykind(curkind, &rec);
 		    }
 		    else
 		    {
@@ -2099,7 +1630,6 @@ roshapes(char *s_, char *gname_)
 			menuflag = true;
 		    }
 		}
-		GET(f, oldrec);
 	    }
 	    if (f != NULL)
 		fclose(f);
@@ -2127,7 +1657,7 @@ struct rshapes_ctx
     FILE *f;
     long j, p;
     uchar *vects;
-    FILEBUFNC(f, filerec);
+    filerec rec;
 };
 
 /*
@@ -2141,7 +1671,7 @@ readint(struct rshapes_ctx *ctx)
 {
     if (ctx->p == 64)
     {
-	GET(ctx->f, filerec);
+	readrecord(ctx->f, &ctx->rec);
 	ctx->p = 0;
     }
 }
@@ -2253,7 +1783,7 @@ rshapes(char *s_, char *gname_)
     long limit, numvects, numpins, numpnums;
     char msg2[40];
     char *TEMP;
-    descrec *desc;
+    descrec desc;
     vectorrec *vec;
     char text2[256];
 
@@ -2281,7 +1811,6 @@ rshapes(char *s_, char *gname_)
 		    P_ioresult = FileNotFound;
 		    goto _Ltry8;
 		}
-		RESETBUF(ctx.f, filerec);
 	    RECOVER2(try8, _Ltry8);
 		sprintf(s1, "%s%s", loglibdir(), s);
 		if (ctx.f != NULL)
@@ -2294,7 +1823,6 @@ rshapes(char *s_, char *gname_)
 		    P_ioresult = FileNotFound;
 		    goto _Ltry7;
 		}
-		RESETBUF(ctx.f, filerec);
 		nc_gotoXY(0, (int)(scrheight - 5));
 		printf("Using file name %s\n", s1);
 		nc_gotoXY(0, (int)(scrheight - 3));
@@ -2347,11 +1875,9 @@ rshapes(char *s_, char *gname_)
 		P_ioresult = FileNotFound;
 		goto _Ltry7;
 	    }
-	    SETUPBUF(ctx.f, filerec);
 	    fseek(ctx.f, 0L, 0);
-	    SETUPBUF(ctx.f, filerec);
-	    GET(ctx.f, filerec);
-	    ng = getshortsw((char *)&GETFBUF(ctx.f, filerec).b[4]);
+	    readrecord(ctx.f, &ctx.rec);
+	    ng = ctx.rec.b[4] << 8 | ctx.rec.b[5];
 	    li = (krec **)Malloc(ng * sizeof(krec *));
 	    for (i = 0; i < ng; i++)
 		li[i] = NULL;
@@ -2363,11 +1889,11 @@ rshapes(char *s_, char *gname_)
 		if (ctx.p >= 32)
 		{
 		    r += 64;
-		    GET(ctx.f, filerec);
+		    readrecord(ctx.f, &ctx.rec);
 		    ctx.p = 0;
 		}
 		name[8] = '\0';
-		strmove(8, GETFBUF(ctx.f, filerec).ix[ctx.p], 1, name, 1);
+		strmove(8, ctx.rec.name[ctx.p], 1, name, 1);
 		gr = 0;
 		for (ctx.j = 1; ctx.j <= 8; ctx.j++)
 		{
@@ -2453,40 +1979,39 @@ rshapes(char *s_, char *gname_)
 		k->address = 0;
 		k = k->next;
 	    }
-	    GET(ctx.f, filerec);
+	    readrecord(ctx.f, &ctx.rec);
 	    r += 64;
 	    ctx.p = 0;
 	    for (i = 0; i < ng; i++)
 	    {
 		if (ctx.p >= 16)
 		{
-		    GET(ctx.f, filerec);
+		    readrecord(ctx.f, &ctx.rec);
 		    r += 64;
 		    ctx.p = 0;
 		}
 		if (li[i] != NULL)
 		{
-		    desc = readdesc((char *)&GETFBUF(ctx.f, filerec)
-					    .b[16 * ((i) & 15)]);
-		    if (desc->numpins > maxpins)
+		    desc = readdesc(&ctx.rec.b[16 * ((i) & 15)]);
+		    if (desc.numpins > maxpins)
 		    {
 			sprintf(msg, "Gate %s has too many pins", li[i]->name);
 			wrmsg(msg);
 			P_escapecode = 0;
 			goto _Ltry7;
 		    }
-		    li[i]->flag.i = desc->flag;
-		    if (li[i]->flag.expanded)
+		    li[i]->flags = desc.flags;
+		    if (li[i]->flags & EXPANDED)
 		    {
-			li[i]->sizelbl = uncompress((long)desc->lblsize);
-			li[i]->sizeproc = uncompress((long)desc->procsize);
-			li[i]->sizevects = uncompress((long)desc->numpnums);
+			li[i]->sizelbl = uncompress((long)desc.lblsize);
+			li[i]->sizeproc = uncompress((long)desc.procsize);
+			li[i]->sizevects = uncompress((long)desc.numpnums);
 			li[i]->numpnums = 0;
-			li[i]->numvects = desc->numvects;
+			li[i]->numvects = desc.numvects;
 		    }
 		    else
 		    {
-			if (desc->numpnums > maxpnums)
+			if (desc.numpnums > maxpnums)
 			{
 			    sprintf(msg2, "Gate %s has too many pin numbers",
 				    li[i]->name);
@@ -2494,12 +2019,12 @@ rshapes(char *s_, char *gname_)
 			    P_escapecode = 0;
 			    goto _Ltry7;
 			}
-			li[i]->sizelbl = desc->lblsize * 4;
-			li[i]->sizeproc = desc->procsize * 4;
-			li[i]->numpnums = desc->numpnums;
-			li[i]->numvects = desc->numvects;
+			li[i]->sizelbl = desc.lblsize * 4;
+			li[i]->sizeproc = desc.procsize * 4;
+			li[i]->numpnums = desc.numpnums;
+			li[i]->numvects = desc.numvects;
 		    }
-		    li[i]->numpins = desc->numpins;
+		    li[i]->numpins = desc.numpins;
 		    realloclbl(li[i], li[i]->sizelbl + (li[i]->sizelbl == 0));
 		    li[i]->lbl[0] = '\0';
 		    reallocproc(li[i],
@@ -2507,16 +2032,16 @@ rshapes(char *s_, char *gname_)
 		    li[i]->proc[0] = '\0';
 		    reallocvects(li[i], (long)li[i]->numvects);
 		    strlist_empty(&li[i]->pinnames);
-		    li[i]->simtype = desc->simtype;
-		    li[i]->xx1 = desc->xx1;
-		    li[i]->yy1 = desc->yy1;
-		    li[i]->xx2 = desc->xx2;
-		    li[i]->yy2 = desc->yy2;
-		    li[i]->address = desc->ptr;
+		    li[i]->simtype = desc.simtype;
+		    li[i]->xx1 = desc.xx1;
+		    li[i]->yy1 = desc.yy1;
+		    li[i]->xx2 = desc.xx2;
+		    li[i]->yy2 = desc.yy2;
+		    li[i]->address = desc.ptr;
 		}
 		ctx.p++;
 	    }
-	    GET(ctx.f, filerec);
+	    readrecord(ctx.f, &ctx.rec);
 	    r += 64;
 	    ctx.p = 0;
 	    do
@@ -2540,12 +2065,11 @@ rshapes(char *s_, char *gname_)
 		    {
 			r = ctx.j;
 			fseek(ctx.f, r / 64 * sizeof(filerec), 0);
-			SETUPBUF(ctx.f, filerec);
-			GET(ctx.f, filerec);
+			readrecord(ctx.f, &ctx.rec);
 			ctx.p = r & 63;
 		    }
 		    k->address = 0;
-		    if (k->flag.expanded)
+		    if (k->flags & EXPANDED)
 		    {
 			ctx.j = 0;
 			ctx.vects = (uchar *)Malloc(k->sizevects);
@@ -2555,8 +2079,7 @@ rshapes(char *s_, char *gname_)
 			    readint(&ctx);
 			    for (j0 = 0; j0 <= 3; j0++)
 				ctx.vects[ctx.j + j0] =
-					GETFBUF(ctx.f, filerec)
-						.b[ctx.p * 4 + j0];
+					ctx.rec.b[ctx.p * 4 + j0];
 			    ctx.j += 4;
 			    ctx.p++;
 			    r++;
@@ -2650,14 +2173,10 @@ rshapes(char *s_, char *gname_)
 			    readint(&ctx);
 			    k->vector[i].kind = 'v';
 			    k->vector[i].col = 1;
-			    k->vector[i].x1 =
-				    GETFBUF(ctx.f, filerec).vec[ctx.p].x1;
-			    k->vector[i].y1 =
-				    GETFBUF(ctx.f, filerec).vec[ctx.p].y1;
-			    k->vector[i].x2 =
-				    GETFBUF(ctx.f, filerec).vec[ctx.p].x2;
-			    k->vector[i].y2 =
-				    GETFBUF(ctx.f, filerec).vec[ctx.p].y2;
+			    k->vector[i].x1 = ctx.rec.vec[ctx.p].x1;
+			    k->vector[i].y1 = ctx.rec.vec[ctx.p].y1;
+			    k->vector[i].x2 = ctx.rec.vec[ctx.p].x2;
+			    k->vector[i].y2 = ctx.rec.vec[ctx.p].y2;
 			    ctx.p++;
 			    r++;
 			}
@@ -2666,21 +2185,20 @@ rshapes(char *s_, char *gname_)
 		    for (i = 0; i < numpins; i++)
 		    {
 			readint(&ctx);
-			k->pin[i].x = GETFBUF(ctx.f, filerec).pin[ctx.p].x;
-			k->pin[i].y = GETFBUF(ctx.f, filerec).pin[ctx.p].y;
-			k->pinsim[i] = GETFBUF(ctx.f, filerec).pin[ctx.p].s;
-			k->pincon[i] = GETFBUF(ctx.f, filerec).pin[ctx.p].c;
+			k->pin[i].x = ctx.rec.pin[ctx.p].x;
+			k->pin[i].y = ctx.rec.pin[ctx.p].y;
+			k->pinsim[i] = ctx.rec.pin[ctx.p].s;
+			k->pincon[i] = ctx.rec.pin[ctx.p].c;
 			ctx.p++;
 			r++;
 		    }
-		    if (!k->flag.expanded)
+		    if (!(k->flags & EXPANDED))
 		    {
 			numpnums = k->numpnums;
 			for (i = 0; i < numpnums; i++)
 			{
 			    readint(&ctx);
-			    pn = readpnum((char *)&GETFBUF(ctx.f, filerec)
-						  .b[4 * ctx.p]);
+			    pn = readpnum(&ctx.rec.b[4 * ctx.p]);
 			    k->pinoff[i].x = pn.x;
 			    k->pinoff[i].y = pn.y;
 			    k->pinnum[i] = pn.num;
@@ -2694,8 +2212,7 @@ rshapes(char *s_, char *gname_)
 		    {
 			readint(&ctx);
 			memmove((void *)(k->lbl + ctx.j - 1),
-				(const void *)GETFBUF(ctx.f, filerec).c4[ctx.p],
-				4);
+				(const void *)ctx.rec.text[ctx.p], 4);
 			ctx.j += 4;
 			ctx.p++;
 			r++;
@@ -2708,8 +2225,7 @@ rshapes(char *s_, char *gname_)
 		    {
 			readint(&ctx);
 			for (j0 = 0; j0 <= 3; j0++)
-			    k->proc[ctx.j + j0 - 1] =
-				    GETFBUF(ctx.f, filerec).b[ctx.p * 4 + j0];
+			    k->proc[ctx.j + j0 - 1] = ctx.rec.b[ctx.p * 4 + j0];
 			ctx.j += 4;
 			ctx.p++;
 			r++;
@@ -5813,7 +5329,6 @@ static void
 flagcmd(krec *kind, char *buf, long mode)
 {
     long i;
-    int TEMP;
 
     switch (mode)
     {
@@ -5822,16 +5337,14 @@ flagcmd(krec *kind, char *buf, long mode)
 	    {
 		strupper(argument, argument);
 		if (!strcmp(argument, "Z"))
-		    kind->flag.i = 0;
+		    kind->flags = 0;
 		else if (argument[0] != '\0')
 		{
 		    for (i = 0; i <= 15; i++)
 		    {
 			if (strbegins(names[i], argument))
 			{
-			    TEMP = ((kind->flag.a & (1 << i)) == 0);
-			    kind->flag.a &= ~(1 << i);
-			    kind->flag.a |= TEMP << i;
+			    kind->flags ^= 1 << i;
 			    savedflag = false;
 			}
 		    }
@@ -5840,13 +5353,13 @@ flagcmd(krec *kind, char *buf, long mode)
 		printf("Flags Set:");
 		for (i = 0; i <= 15; i++)
 		{
-		    if ((kind->flag.a & (1 << i)) != 0 && strcmp(names[i], "Z"))
+		    if ((kind->flags & (1 << i)) != 0 && strcmp(names[i], "Z"))
 			printf(" %s", names[i]);
 		}
 		printf("  Clear:");
 		for (i = 0; i <= 15; i++)
 		{
-		    if ((kind->flag.a & (1 << i)) == 0 && strcmp(names[i], "Z"))
+		    if ((kind->flags & (1 << i)) == 0 && strcmp(names[i], "Z"))
 			printf(" %s", names[i]);
 		}
 	    }
@@ -5857,7 +5370,7 @@ flagcmd(krec *kind, char *buf, long mode)
 	    *buf = '\0';
 	    for (i = 0; i <= 15; i++)
 	    {
-		if ((kind->flag.a & (1 << i)) != 0 && strcmp(names[i], "Z"))
+		if ((kind->flags & (1 << i)) != 0 && strcmp(names[i], "Z"))
 		{
 		    if (*buf != '\0')
 			strcat(buf, " ");
@@ -5870,7 +5383,7 @@ flagcmd(krec *kind, char *buf, long mode)
 	    for (i = 0; i <= 15; i++)
 	    {
 		if (strcicmp(names[i], buf) == 0)
-		    kind->flag.a |= 1 << i;
+		    kind->flags |= 1 << i;
 	    }
 	    break;
     }
@@ -6858,7 +6371,7 @@ readfile(char *filename_, char *gname_)
 			    makekind(wrd);
 			    kind.simtype = 0;
 			    kind.group = 0;
-			    kind.flag.i = 0;
+			    kind.flags = 0;
 			    kind.numpins = 0;
 			    kind.numpnums = 0;
 			    kind.numvects = 0;

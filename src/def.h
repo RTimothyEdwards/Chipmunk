@@ -73,33 +73,19 @@ extern const log_rottab log_irotyy;
 extern const log_zoomtab zoomscales;
 
 
-typedef char log_pac4[4];
-typedef char log_pac8[8];
-
-
 /*
- * Properties of a kind of gate.  The same 16 bits are also used as a
- * number (the "flags" line of a .gate file, and masks in the code), so
- * the order of the members matters: the first one is bit 0.
+ * Properties of a kind of gate, for log_krec.flags.  These are the words
+ * on the "flags" line of a .text file; bit n is names[n] in loged.c.
  */
-typedef union log_kflags
-{
-    short i;
-    unsigned short a;
-    struct
-    {
-	unsigned int noflip : 1;   /* gate can't be flipped/rotated */
-	unsigned int toggle : 1;   /* gate is a toggle switch */
-	unsigned int visible : 1;  /* visible even in invisible mode */
-	unsigned int named : 1;    /* has a to/from signal name */
-	unsigned int nright : 1;   /* to/from name is right-justified */
-	unsigned int nosolder : 1; /* don't add solder in LPLOT */
-	unsigned int : 7;          /* bits 6 to 12 are not used */
-	unsigned int expanded : 1; /* expanded format in GATES file */
-	unsigned int user1 : 1;    /* simtype-defined flag */
-	unsigned int user2 : 1;    /* simtype-defined flag */
-    };
-} log_kflags;
+#define NOFLIP 0x0001   /* gate can't be flipped/rotated */
+#define TOGGLE 0x0002   /* gate is a toggle switch */
+#define VISIBLE 0x0004  /* visible even in invisible mode */
+#define NAMED 0x0008    /* has a to/from signal name */
+#define NRIGHT 0x0010   /* to/from name is right-justified */
+#define NOSOLDER 0x0020 /* don't add solder in LPLOT */
+#define EXPANDED 0x2000 /* expanded format in .gate file */
+#define USER1 0x4000    /* simtype-defined */
+#define USER2 0x8000    /* simtype-defined */
 
 typedef struct log_vectorrec
 {
@@ -216,7 +202,7 @@ typedef struct log_krec
     char name[9];
     uchar group;
     short dummy1, dummy2, numvects, numpins, numpnums, numattrs;
-    log_kflags flag;
+    unsigned short flags; /* NOFLIP etc. */
     schar x1, y1, x2, y2;
     long code;
     na_strlistrec *lbl;

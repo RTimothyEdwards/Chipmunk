@@ -1517,8 +1517,8 @@ $end$*/
 	    g->temp = (na_long)(((unsigned long)g->temp) | (((long)flag) << 0));
 	    g->temp = (na_long)(((unsigned long)g->temp) & (~(1L << 1)));
 	    g->temp = (na_long)(((unsigned long)g->temp) |
-				(((long)(flag ||
-					 !(g->kind->flag.named && g->sig != 0)))
+				(((long)(flag || !((g->kind->flags & NAMED) &&
+						   g->sig != 0)))
 				 << 1));
 	    g->temp = (na_long)(((unsigned long)g->temp) & (~(1L << 2)));
 	    g->temp = (na_long)(((unsigned long)g->temp) | (((long)flag) << 2));
@@ -1985,7 +1985,8 @@ $end$*/
 		{
 		    strcpy(name, act->signaltab[ctx.g1->sig - 1].name);
 		    munchlabel(name, outer);
-		    if (ctx.g1->kind->flag.nright == (ctx.g1->rot == 0))
+		    if (((ctx.g1->kind->flags & NRIGHT) != 0) ==
+			(ctx.g1->rot == 0))
 			plot_genstring(ctx.g1->x * sc_ - sig_ofs,
 				       -ctx.g1->y * sc_, "cl", name);
 		    else

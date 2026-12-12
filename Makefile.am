@@ -54,7 +54,7 @@ dig_sources = \
 	src/diggates.c \
 	src/hier.c \
 	src/simh.c \
-	src/swap.c
+	src/gatefile.c
 
 analog_sources = \
 	src/analog/globals.c \
@@ -204,6 +204,7 @@ noinst_HEADERS = \
 	src/dig.h \
 	src/font.h \
 	src/help.h \
+	src/gatefile.h \
 	src/hier.h \
 	src/lplot.h \
 	src/mygates.h \
@@ -232,8 +233,7 @@ noinst_HEADERS = \
 	src/simed.h \
 	src/simh.h \
 	src/spc.h \
-	src/stuff.h \
-	src/swap.h
+	src/stuff.h
 
 # ---------------------------------------------------------------------
 # Run-time library
