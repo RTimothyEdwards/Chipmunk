@@ -764,7 +764,7 @@ Pfetcheck(log_grec *Inst, long Attrnum)
 	    break;
 
 	case N_Beta:
-	    if ((unsigned)Inst->attr[N_Beta - 1].r > 1 ||
+	    if (Inst->attr[N_Beta - 1].r < 0 || Inst->attr[N_Beta - 1].r > 1 ||
 		Inst->attr[N_Beta - 1].blnk)
 		Result = false;
 	    else

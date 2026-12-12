@@ -678,8 +678,8 @@ AnaCrange(log_grec *Inst, long Attrnum, boolean OkZero)
     AnaResult = true;
     if (OkZero)
     {
-	if (Inst->attr[Attrnum - 1].blnk ||
-	    (unsigned)Inst->attr[Attrnum - 1].r > AnaCapTooBig)
+	if (Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].r < 0 ||
+	    Inst->attr[Attrnum - 1].r > AnaCapTooBig)
 	    return false;
     }
     else

@@ -323,20 +323,22 @@ Moscapcheck(log_grec *Inst, long Attrnum)
 	    break;
 
 	case N_Vtn:
-	    if ((unsigned)Inst->attr[Attrnum - 1].r > AnaVdd ||
+	    if (Inst->attr[Attrnum - 1].r < 0 ||
+		Inst->attr[Attrnum - 1].r > AnaVdd ||
 		Inst->attr[Attrnum - 1].blnk)
 		Result = false;
 	    break;
 
 	case N_Vtp:
-	    if ((unsigned)Inst->attr[Attrnum - 1].r > AnaVdd ||
+	    if (Inst->attr[Attrnum - 1].r < 0 ||
+		Inst->attr[Attrnum - 1].r > AnaVdd ||
 		Inst->attr[Attrnum - 1].blnk)
 		Result = false;
 	    break;
 
 	case N_Ktqn:
-	    if ((unsigned)Inst->attr[Attrnum - 1].r > 1 ||
-		Inst->attr[Attrnum - 1].blnk)
+	    if (Inst->attr[Attrnum - 1].r < 0 ||
+		Inst->attr[Attrnum - 1].r > 1 || Inst->attr[Attrnum - 1].blnk)
 		Result = false;
 	    else
 		MoscapVar->Kn2 = 1 / Inst->attr[N_Ktqn - 1].r;

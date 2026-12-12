@@ -655,8 +655,8 @@ IDiffcheck(log_grec *Inst, long Attrnum)
 	case N_sAmp:
 	    if (Inst->attr[N_sOffset - 1].r - Inst->attr[Attrnum - 1].r < 0 ||
 		Inst->attr[N_sOffset - 1].r + Inst->attr[Attrnum - 1].r < 0 ||
-		Inst->attr[Attrnum - 1].blnk ||
-		(unsigned)Inst->attr[Attrnum - 1].r > AnaITooBig)
+		Inst->attr[Attrnum - 1].blnk || Inst->attr[Attrnum - 1].r < 0 ||
+		Inst->attr[Attrnum - 1].r > AnaITooBig)
 		Result = false;
 	    break;
 

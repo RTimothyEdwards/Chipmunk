@@ -667,7 +667,8 @@ Pfetcheck(log_grec *Inst, long Attrnum)
 	    break;
 
 	case N_Leakage:
-	    if ((unsigned)Inst->attr[N_Leakage - 1].r > 1 ||
+	    if (Inst->attr[N_Leakage - 1].r < 0 ||
+		Inst->attr[N_Leakage - 1].r > 1 ||
 		Inst->attr[N_Leakage - 1].blnk)
 		Result = false;
 	    else
@@ -683,7 +684,8 @@ Pfetcheck(log_grec *Inst, long Attrnum)
 	    break;
 
 	case N_FitFactor:
-	    if ((unsigned)Inst->attr[N_FitFactor - 1].r > 20 ||
+	    if (Inst->attr[N_FitFactor - 1].r < 0 ||
+		Inst->attr[N_FitFactor - 1].r > 20 ||
 		Inst->attr[N_FitFactor - 1].blnk)
 		Result = false;
 	    else
@@ -691,7 +693,7 @@ Pfetcheck(log_grec *Inst, long Attrnum)
 	    break;
 
 	case N_Ktqn:
-	    if ((unsigned)Inst->attr[N_Ktqn - 1].r > 1 ||
+	    if (Inst->attr[N_Ktqn - 1].r < 0 || Inst->attr[N_Ktqn - 1].r > 1 ||
 		Inst->attr[N_Ktqn - 1].blnk)
 		Result = false;
 	    else
