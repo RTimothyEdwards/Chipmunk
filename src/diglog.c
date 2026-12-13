@@ -2143,7 +2143,9 @@ testprobe(short xx, short yy)
     short i, x, y;
     log_hwrec *hw;
     log_vwrec *vw;
+    long pg;
 
+    pg = gg.curpage - 1;
     x = (xx + gg.hscale + gg.xoff) / gg.scale;
     y = (yy + gg.hscale + gg.yoff) / gg.scale;
     unprobe();
@@ -2151,7 +2153,7 @@ testprobe(short xx, short yy)
     {
 	if (gg.incircuit)
 	{
-	    g = gg.gbase[gg.curpage - 1];
+	    g = gg.gbase[pg];
 	    while (g != NULL && gg.probegate == NULL)
 	    {
 		k = g->kind;
@@ -2175,7 +2177,7 @@ testprobe(short xx, short yy)
 		}
 		g = g->next;
 	    }
-	    hw = gg.hwbase[gg.curpage - 1];
+	    hw = gg.hwbase[pg];
 	    while (hw != NULL && gg.probenode == NULL)
 	    {
 		if (hw->x1 <= x && x <= hw->x2 && hw->y == y)
@@ -2185,7 +2187,7 @@ testprobe(short xx, short yy)
 		}
 		hw = hw->next;
 	    }
-	    vw = gg.vwbase[gg.curpage - 1];
+	    vw = gg.vwbase[pg];
 	    while (vw != NULL && gg.probenode == NULL)
 	    {
 		if (vw->y1 <= y && y <= vw->y2 && vw->x == x)
@@ -4809,7 +4811,9 @@ drawnodec(log_nrec *n, short c)
     log_hwrec *hw;
     log_vwrec *vw;
     log_srec *s;
+    long pg;
 
+    pg = gg.curpage - 1;
     if (gg.invisible || (gg.showconflicts == true && n->conflict == false))
 	return;
 
@@ -4823,7 +4827,7 @@ drawnodec(log_nrec *n, short c)
     }
     if (vlsi && c == gg.color.wire[0])
     {
-	hw = gg.hwbase[gg.curpage - 1];
+	hw = gg.hwbase[pg];
 	while (hw != NULL)
 	{
 	    if (hw->node == n && hw != gg.movinghw)
@@ -4833,7 +4837,7 @@ drawnodec(log_nrec *n, short c)
 	    }
 	    hw = hw->next;
 	}
-	vw = gg.vwbase[gg.curpage - 1];
+	vw = gg.vwbase[pg];
 	while (vw != NULL)
 	{
 	    if (vw->node == n && vw != gg.movingvw)
@@ -4847,14 +4851,14 @@ drawnodec(log_nrec *n, short c)
     else
     {
 	m_color((long)c);
-	hw = gg.hwbase[gg.curpage - 1];
+	hw = gg.hwbase[pg];
 	while (hw != NULL)
 	{
 	    if (hw->node == n && hw != gg.movinghw)
 		hline(hw->x1, hw->x2, hw->y);
 	    hw = hw->next;
 	}
-	vw = gg.vwbase[gg.curpage - 1];
+	vw = gg.vwbase[pg];
 	while (vw != NULL)
 	{
 	    if (vw->node == n && vw != gg.movingvw)
@@ -4864,7 +4868,7 @@ drawnodec(log_nrec *n, short c)
     }
     if (showsolder)
     {
-	s = gg.sbase[gg.curpage - 1];
+	s = gg.sbase[pg];
 	while (s != NULL)
 	{
 	    if (s->hwire != NULL && s->hwire->node == n ||
@@ -5037,7 +5041,9 @@ refresh(void)
     log_srec *s;
     log_lrec *l;
     log_brec *b;
+    long pg;
 
+    pg = gg.curpage - 1;
     stamp(&gg.refrstamp);
     gg.showpage = gg.curpage;
     showsolder = (zoom > -1 && (vlsi || !gg.glowmode || glowsolder));
@@ -5053,7 +5059,7 @@ refresh(void)
     {
 	working();
 	suppressdots = gg.dotsvisible;
-	g = gg.gbase[gg.curpage - 1];
+	g = gg.gbase[pg];
 	while (g != NULL)
 	{
 	    if (P_ibetweenm(x1, (long)g->x, x2, (long)g->kind->bbmax) &&
@@ -5065,7 +5071,7 @@ refresh(void)
 	working();
 	if (gg.glowmode)
 	{
-	    hw = gg.hwbase[gg.curpage - 1];
+	    hw = gg.hwbase[pg];
 	    while (hw != NULL)
 	    {
 		if (hw->y > y1 && hw->y < y2 && hw != gg.movinghw)
@@ -5078,7 +5084,7 @@ refresh(void)
 		hw = hw->next;
 	    }
 	    working();
-	    vw = gg.vwbase[gg.curpage - 1];
+	    vw = gg.vwbase[pg];
 	    while (vw != NULL)
 	    {
 		if (vw->x > x1 && vw->x < x2 && vw != gg.movingvw)
@@ -5093,7 +5099,7 @@ refresh(void)
 	    working();
 	    if (showsolder)
 	    {
-		s = gg.sbase[gg.curpage - 1];
+		s = gg.sbase[pg];
 		while (s != NULL)
 		{
 		    if (s->hwire != NULL)
@@ -5109,7 +5115,7 @@ refresh(void)
 	else
 	{
 	    m_color((long)gg.color.wire[0]);
-	    hw = gg.hwbase[gg.curpage - 1];
+	    hw = gg.hwbase[pg];
 	    while (hw != NULL)
 	    {
 		if (hw->y > y1 && hw->y < y2 && hw != gg.movinghw)
@@ -5122,7 +5128,7 @@ refresh(void)
 		hw = hw->next;
 	    }
 	    working();
-	    vw = gg.vwbase[gg.curpage - 1];
+	    vw = gg.vwbase[pg];
 	    while (vw != NULL)
 	    {
 		if (vw->x > x1 && vw->x < x2 && vw != gg.movingvw)
@@ -5137,7 +5143,7 @@ refresh(void)
 	    working();
 	    if (showsolder)
 	    {
-		s = gg.sbase[gg.curpage - 1];
+		s = gg.sbase[pg];
 		while (s != NULL)
 		{
 		    if (s->hwire != NULL)
@@ -5151,7 +5157,7 @@ refresh(void)
 	}
 	if (gg.dotsvisible)
 	{
-	    g = gg.gbase[gg.curpage - 1];
+	    g = gg.gbase[pg];
 	    while (g != NULL)
 	    {
 		if (g->x > x1 && g->x < x2 && g->y > y1 && g->y < y2)
@@ -5163,7 +5169,7 @@ refresh(void)
     else
     {
 	working();
-	g = gg.gbase[gg.curpage - 1];
+	g = gg.gbase[pg];
 	while (g != NULL)
 	{
 	    if (g->kind->flags & VISIBLE)
@@ -5174,14 +5180,14 @@ refresh(void)
     working();
     if (!gg.textinvisible)
     {
-	b = gg.bbase[gg.curpage - 1];
+	b = gg.bbase[pg];
 	while (b != NULL)
 	{
 	    drawboxc(b, gg.color.dashbox);
 	    b = b->next;
 	}
 	working();
-	l = gg.lbase[gg.curpage - 1];
+	l = gg.lbase[pg];
 	m_color((long)gg.color.labeltext);
 	while (l != NULL)
 	{
@@ -5690,9 +5696,10 @@ chpage(short pg)
 {
     log_regrec *r;
 
-    stamp(&gg.pagestamp[pg - 1]);
-    gg.pagechanged[pg - 1] = true;
-    r = gg.pageregions[pg - 1];
+    pg--; /* pages are numbered from 1 */
+    stamp(&gg.pagestamp[pg]);
+    gg.pagechanged[pg] = true;
+    r = gg.pageregions[pg];
     while (r != NULL)
     {
 	stamp(&r->regstamp);
@@ -5712,9 +5719,10 @@ chpageplace(short pg, short x1, short y1, short x2, short y2)
 {
     log_regrec *r;
 
-    stamp(&gg.pagestamp[pg - 1]);
-    gg.pagechanged[pg - 1] = true;
-    r = gg.pageregions[pg - 1];
+    pg--; /* pages are numbered from 1 */
+    stamp(&gg.pagestamp[pg]);
+    gg.pagechanged[pg] = true;
+    r = gg.pageregions[pg];
     if (r == NULL)
 	return;
     sortshints(&x1, &x2);
@@ -5737,9 +5745,10 @@ chpageplace(short pg, short x1, short y1, short x2, short y2)
 static boolean
 pageempty(short pg)
 {
-    return (gg.gbase[pg - 1] == NULL && gg.hwbase[pg - 1] == NULL &&
-	    gg.vwbase[pg - 1] == NULL && gg.bbase[pg - 1] == NULL &&
-	    gg.lbase[pg - 1] == NULL);
+    pg--; /* pages are numbered from 1 */
+    return (gg.gbase[pg] == NULL && gg.hwbase[pg] == NULL &&
+	    gg.vwbase[pg] == NULL && gg.bbase[pg] == NULL &&
+	    gg.lbase[pg] == NULL);
 }
 
 
@@ -7948,7 +7957,9 @@ dumpnodes(void)
     boolean savebool;
     char text[9];
     log_krec *krec;
+    long pg;
 
+    pg = gg.curpage - 1;
     savebool = gg.traceflag;
     gg.traceflag = true;
     tracemessage("");
@@ -8003,7 +8014,7 @@ dumpnodes(void)
 	fprintf(tracefile, "  Internal error, %d\n", P_escapecode);
     ENDTRY(try6);
     putc('\n', tracefile);
-    hw = gg.hwbase[gg.curpage - 1];
+    hw = gg.hwbase[pg];
     fprintf(tracefile, "HWIRES\n");
     TRY(try8);
 	while (hw != NULL)
@@ -8019,7 +8030,7 @@ dumpnodes(void)
 	fprintf(tracefile, "  Internal error, %d\n", P_escapecode);
     ENDTRY(try8);
     putc('\n', tracefile);
-    vw = gg.vwbase[gg.curpage - 1];
+    vw = gg.vwbase[pg];
     fprintf(tracefile, "VWIRES\n");
     TRY(try9);
 	while (vw != NULL)
@@ -8035,7 +8046,7 @@ dumpnodes(void)
 	fprintf(tracefile, "  Internal error, %d\n", P_escapecode);
     ENDTRY(try9);
     putc('\n', tracefile);
-    s = gg.sbase[gg.curpage - 1];
+    s = gg.sbase[pg];
     fprintf(tracefile, "SOLDER\n");
     TRY(try10);
 	while (s != NULL)
@@ -8054,7 +8065,7 @@ dumpnodes(void)
 	fprintf(tracefile, "  Internal error, %d\n", P_escapecode);
     ENDTRY(try10);
     putc('\n', tracefile);
-    g = gg.gbase[gg.curpage - 1];
+    g = gg.gbase[pg];
     fprintf(tracefile, "GATES\n");
     TRY(try11);
 	while (g != NULL)
@@ -8893,11 +8904,14 @@ trykbdscroll(void)
 static void
 closergate(short x, short y)
 {
+    long pg;
+
+    pg = gg.curpage - 1;
     if (gg.textinvisible)
 	gg.nearlabel = NULL;
     else
     {
-	gg.nearlabel = gg.lbase[gg.curpage - 1];
+	gg.nearlabel = gg.lbase[pg];
 	while (gg.nearlabel != NULL &&
 	       (x < gg.nearlabel->x ||
 		x > gg.nearlabel->x +
@@ -8916,7 +8930,7 @@ closergate(short x, short y)
     }
     if (!gg.textinvisible)
     {
-	gg.nearbox = gg.bbase[gg.curpage - 1];
+	gg.nearbox = gg.bbase[pg];
 	while (gg.nearbox != NULL &&
 	       ((x != gg.nearbox->x1 && x != gg.nearbox->x2 &&
 		 y != gg.nearbox->y1 && y != gg.nearbox->y2) ||
@@ -8931,7 +8945,7 @@ closergate(short x, short y)
 	gg.neargate = NULL;
 	return;
     }
-    gg.neargate = gg.gbase[gg.curpage - 1];
+    gg.neargate = gg.gbase[pg];
     while (gg.neargate != NULL && !insidegate(gg.neargate, x, y))
 	gg.neargate = gg.neargate->next;
 }
@@ -9143,11 +9157,13 @@ chghw(log_hwrec *hw, log_nrec *oldnode, log_nrec *n)
     log_grec *g;
     log_srec *s;
     short i, px, numpins;
+    long pg;
 
+    pg = gg.curpage - 1;
     if (gg.traceflag)
 	fprintf(tracefile, "Change hwire %ld to node %ld\n", (long)hw, (long)n);
     switchnode(&hw->node, n);
-    g = gg.gbase[gg.curpage - 1];
+    g = gg.gbase[pg];
     while (g != NULL)
     {
 	if (abs(g->y - hw->y) <= g->kind->bbmax &&
@@ -9165,7 +9181,7 @@ chghw(log_hwrec *hw, log_nrec *oldnode, log_nrec *n)
 	}
 	g = g->next;
     }
-    vw = gg.vwbase[gg.curpage - 1];
+    vw = gg.vwbase[pg];
     while (vw != NULL)
     {
 	if (hw->x1 <= vw->x && vw->x <= hw->x2 && vw->y1 <= hw->y &&
@@ -9178,7 +9194,7 @@ chghw(log_hwrec *hw, log_nrec *oldnode, log_nrec *n)
 		chgvw(vw, oldnode, n);
 	    else
 	    { /*vlsi only*/
-		s = gg.sbase[gg.curpage - 1];
+		s = gg.sbase[pg];
 		while (s != NULL && (s->x != vw->x || s->y != hw->y))
 		    s = s->next;
 		if (s != NULL)
@@ -9187,7 +9203,7 @@ chghw(log_hwrec *hw, log_nrec *oldnode, log_nrec *n)
 	}
 	vw = vw->next;
     }
-    hw1 = gg.hwbase[gg.curpage - 1];
+    hw1 = gg.hwbase[pg];
     while (hw1 != NULL && vlsi)
     {
 	if (hw->y == hw1->y && (hw->x1 == hw1->x2 || hw->x2 == hw1->x1) &&
@@ -9218,11 +9234,13 @@ chgvw(log_vwrec *vw, log_nrec *oldnode, log_nrec *n)
     log_grec *g;
     log_srec *s;
     short i, py, numpins;
+    long pg;
 
+    pg = gg.curpage - 1;
     if (gg.traceflag)
 	fprintf(tracefile, "Change vwire %ld to node %ld\n", (long)vw, (long)n);
     switchnode(&vw->node, n);
-    g = gg.gbase[gg.curpage - 1];
+    g = gg.gbase[pg];
     while (g != NULL)
     {
 	if (abs(g->x - vw->x) <= g->kind->bbmax &&
@@ -9240,7 +9258,7 @@ chgvw(log_vwrec *vw, log_nrec *oldnode, log_nrec *n)
 	}
 	g = g->next;
     }
-    hw = gg.hwbase[gg.curpage - 1];
+    hw = gg.hwbase[pg];
     while (hw != NULL)
     {
 	if (hw->x1 <= vw->x && vw->x <= hw->x2 && vw->y1 <= hw->y &&
@@ -9251,7 +9269,7 @@ chgvw(log_vwrec *vw, log_nrec *oldnode, log_nrec *n)
 		chghw(hw, oldnode, n);
 	    else
 	    {
-		s = gg.sbase[gg.curpage - 1];
+		s = gg.sbase[pg];
 		while (s != NULL && (s->x != vw->x || s->y != hw->y))
 		    s = s->next;
 		if (s != NULL)
@@ -9260,7 +9278,7 @@ chgvw(log_vwrec *vw, log_nrec *oldnode, log_nrec *n)
 	}
 	hw = hw->next;
     }
-    vw1 = gg.vwbase[gg.curpage - 1];
+    vw1 = gg.vwbase[pg];
     while (vw1 != NULL && vlsi)
     {
 	if (vw->x == vw1->x && (vw->y1 == vw1->y2 || vw->y2 == vw1->y1) &&
@@ -9466,7 +9484,9 @@ delhwire(log_hwrec *hw)
     log_nrec *oldnode, *n, *savenode;
     log_grec *g;
     short i, x, y, numpins;
+    long pg;
 
+    pg = gg.curpage - 1;
     if (gg.traceflag)
 	fprintf(tracefile, "Delete hwire %ld\n", (long)hw);
     working();
@@ -9477,7 +9497,7 @@ delhwire(log_hwrec *hw)
     stamp(&oldnode->simtype->netstamp);
     switchnode(&hw->node, NULL);
     savenode = oldnode;
-    s = gg.sbase[gg.curpage - 1];
+    s = gg.sbase[pg];
     while (s != NULL)
     {
 	s1 = s->next;
@@ -9499,7 +9519,7 @@ delhwire(log_hwrec *hw)
 	}
 	s = s1;
     }
-    vw = gg.vwbase[gg.curpage - 1];
+    vw = gg.vwbase[pg];
     while (vw != NULL)
     {
 	if (hw->x1 <= vw->x && vw->x <= hw->x2 && vw->y1 <= hw->y &&
@@ -9511,7 +9531,7 @@ delhwire(log_hwrec *hw)
 	}
 	vw = vw->next;
     }
-    hw1 = gg.hwbase[gg.curpage - 1];
+    hw1 = gg.hwbase[pg];
     while (hw1 != NULL && vlsi)
     {
 	if (hw->y == hw1->y && (hw1->x1 == hw->x2 || hw1->x2 == hw->x1) &&
@@ -9523,7 +9543,7 @@ delhwire(log_hwrec *hw)
 	}
 	hw1 = hw1->next;
     }
-    g = gg.gbase[gg.curpage - 1];
+    g = gg.gbase[pg];
     while (g != NULL)
     {
 	if (abs(g->y - hw->y) <= g->kind->bbmax &&
@@ -9568,7 +9588,9 @@ delvwire(log_vwrec *vw)
     log_nrec *oldnode, *n, *savenode;
     log_grec *g;
     short i, x, y, numpins;
+    long pg;
 
+    pg = gg.curpage - 1;
     if (gg.traceflag)
 	fprintf(tracefile, "Delete vwire %ld\n", (long)vw);
     working();
@@ -9579,7 +9601,7 @@ delvwire(log_vwrec *vw)
     stamp(&oldnode->simtype->netstamp);
     switchnode(&vw->node, NULL);
     savenode = oldnode;
-    s = gg.sbase[gg.curpage - 1];
+    s = gg.sbase[pg];
     while (s != NULL)
     {
 	s1 = s->next;
@@ -9601,7 +9623,7 @@ delvwire(log_vwrec *vw)
 	}
 	s = s1;
     }
-    hw = gg.hwbase[gg.curpage - 1];
+    hw = gg.hwbase[pg];
     while (hw != NULL)
     {
 	if (hw->x1 <= vw->x && vw->x <= hw->x2 && vw->y1 <= hw->y &&
@@ -9613,7 +9635,7 @@ delvwire(log_vwrec *vw)
 	}
 	hw = hw->next;
     }
-    vw1 = gg.vwbase[gg.curpage - 1];
+    vw1 = gg.vwbase[pg];
     while (vw1 != NULL && vlsi)
     {
 	if (vw->x == vw1->x && (vw1->y1 == vw->y2 || vw1->y2 == vw->y1) &&
@@ -9625,7 +9647,7 @@ delvwire(log_vwrec *vw)
 	}
 	vw1 = vw1->next;
     }
-    g = gg.gbase[gg.curpage - 1];
+    g = gg.gbase[pg];
     while (g != NULL)
     {
 	if (abs(g->x - vw->x) <= g->kind->bbmax &&
@@ -9670,13 +9692,15 @@ chggatepin(log_grec *g, short i, log_nrec **oldnode, log_nrec **savenode)
     log_vwrec *vw;
     log_grec *g1;
     short j, x, y, numpins;
+    long pg;
 
+    pg = gg.curpage - 1;
     if (gg.traceflag)
 	fprintf(tracefile, "Change gate %ld pin %d from node %ld\n", (long)g,
 		i + 1, (long)(*oldnode));
     x = g->pinpos[i].x;
     y = g->pinpos[i].y;
-    hw = gg.hwbase[gg.curpage - 1];
+    hw = gg.hwbase[pg];
     while (hw != NULL)
     {
 	if (hw->x1 <= x && x <= hw->x2 && hw->y == y && hw->node == *oldnode)
@@ -9687,7 +9711,7 @@ chggatepin(log_grec *g, short i, log_nrec **oldnode, log_nrec **savenode)
 	}
 	hw = hw->next;
     }
-    vw = gg.vwbase[gg.curpage - 1];
+    vw = gg.vwbase[pg];
     while (vw != NULL)
     {
 	if (vw->y1 <= y && y <= vw->y2 && vw->x == x && vw->node == *oldnode)
@@ -9698,7 +9722,7 @@ chggatepin(log_grec *g, short i, log_nrec **oldnode, log_nrec **savenode)
 	}
 	vw = vw->next;
     }
-    g1 = gg.gbase[gg.curpage - 1];
+    g1 = gg.gbase[pg];
     while (g1 != NULL)
     {
 	if (g1 != g && P_imax2((long)abs(g1->x - x), (long)abs(g1->y - y)) <=
@@ -10396,7 +10420,9 @@ addhwire(short x1, short x2, short y, short colr)
     short i, xp, hx1, hx2, hy, vx, vy1, vy2, hcolr, vcolr;
     blobrec *blbase;
     short numpins;
+    long pg;
 
+    pg = gg.curpage - 1;
     if (gg.traceflag)
 	fprintf(tracefile, "Add hwire %d-%d, %d\n", x1, x2, y);
     sortshints(&x1, &x2);
@@ -10437,7 +10463,7 @@ addhwire(short x1, short x2, short y, short colr)
     hw->y = y;
     hw->wcolr = colr;
     chpageplace((int)gg.curpage, x1, y, x2, y);
-    g = gg.gbase[gg.curpage - 1];
+    g = gg.gbase[pg];
     while (g != NULL)
     {
 	if (abs(g->y - y) <= g->kind->bbmax &&
@@ -10453,7 +10479,7 @@ addhwire(short x1, short x2, short y, short colr)
 	}
 	g = g->next;
     }
-    vw1 = gg.vwbase[gg.curpage - 1];
+    vw1 = gg.vwbase[pg];
     while (vw1 != NULL)
     {
 	vx = vw1->x;
@@ -10479,7 +10505,7 @@ addhwire(short x1, short x2, short y, short colr)
 	gg.nearhw = NULL;
 	goto _L1; /*return*/
     }
-    vw1 = gg.vwbase[gg.curpage - 1];
+    vw1 = gg.vwbase[pg];
     while (vw1 != NULL)
     {
 	vx = vw1->x;
@@ -10555,7 +10581,9 @@ addvwire(short x, short y1, short y2, short colr)
     short i, yp, hy, hx1, hx2, vx, vy1, vy2, hcolr, vcolr;
     blobrec *blbase;
     short numpins;
+    long pg;
 
+    pg = gg.curpage - 1;
     if (gg.traceflag)
 	fprintf(tracefile, "Add vwire %d, %d-%d\n", x, y1, y2);
     sortshints(&y1, &y2);
@@ -10596,7 +10624,7 @@ addvwire(short x, short y1, short y2, short colr)
     vw->x = x;
     vw->wcolr = colr;
     chpageplace((int)gg.curpage, x, y1, x, y2);
-    g = gg.gbase[gg.curpage - 1];
+    g = gg.gbase[pg];
     while (g != NULL)
     {
 	if (abs(g->x - x) <= g->kind->bbmax &&
@@ -10612,7 +10640,7 @@ addvwire(short x, short y1, short y2, short colr)
 	}
 	g = g->next;
     }
-    hw1 = gg.hwbase[gg.curpage - 1];
+    hw1 = gg.hwbase[pg];
     while (hw1 != NULL)
     {
 	hy = hw1->y;
@@ -10638,7 +10666,7 @@ addvwire(short x, short y1, short y2, short colr)
 	gg.nearvw = NULL;
 	goto _L1; /*return*/
     }
-    hw1 = gg.hwbase[gg.curpage - 1];
+    hw1 = gg.hwbase[pg];
     while (hw1 != NULL)
     {
 	hy = hw1->y;
@@ -10746,7 +10774,9 @@ connectgate(log_grec *g)
     short ptrs[log_maxpins]; /* first of the pins connected to this one */
     boolean success;
     short numpins;
+    long pg;
 
+    pg = gg.curpage - 1;
     if (gg.traceflag)
 	fprintf(tracefile, "Connect gate %ld, type %s\n", (long)g,
 		g->kind->name);
@@ -10784,21 +10814,21 @@ connectgate(log_grec *g)
 	xp = g->pinpos[i].x;
 	yp = g->pinpos[i].y;
 	n1 = NULL;
-	hw = gg.hwbase[gg.curpage - 1];
+	hw = gg.hwbase[pg];
 	while (hw != NULL && n1 == NULL)
 	{
 	    if (hw->x1 <= xp && xp <= hw->x2 && yp == hw->y)
 		n1 = &hw->node;
 	    hw = hw->next;
 	}
-	vw = gg.vwbase[gg.curpage - 1];
+	vw = gg.vwbase[pg];
 	while (vw != NULL && n1 == NULL)
 	{
 	    if (vw->y1 <= yp && yp <= vw->y2 && xp == vw->x)
 		n1 = &vw->node;
 	    vw = vw->next;
 	}
-	g1 = gg.gbase[gg.curpage - 1];
+	g1 = gg.gbase[pg];
 	while (g1 != NULL && n1 == NULL)
 	{
 	    if (g1 != g && P_imax2((long)abs(g1->x - xp),
@@ -11010,7 +11040,9 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
     short xx1, yy1, xx2, yy2, anchorx, anchory;
     boolean found;
     blobrec *blbase;
+    long pg;
 
+    pg = gg.curpage - 1;
     clearbuf(bases);
     anchorx = x2;
     anchory = y2;
@@ -11053,7 +11085,7 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
     sortshints(&x1, &x2);
     sortshints(&y1, &y2);
     bases->pgnum = gg.curpage;
-    g = gg.gbase[gg.curpage - 1];
+    g = gg.gbase[pg];
     while (g != NULL)
     {
 	g1 = g->next;
@@ -11073,7 +11105,7 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
 	}
 	g = g1;
     }
-    s = gg.sbase[gg.curpage - 1];
+    s = gg.sbase[pg];
     while (s != NULL)
     {
 	if (tap)
@@ -11094,7 +11126,7 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
 	}
 	s = s->next;
     }
-    hw = gg.hwbase[gg.curpage - 1];
+    hw = gg.hwbase[pg];
     while (hw != NULL)
     {
 	hw1 = hw->next;
@@ -11137,7 +11169,7 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
 	}
 	hw = hw1;
     }
-    vw = gg.vwbase[gg.curpage - 1];
+    vw = gg.vwbase[pg];
     while (vw != NULL)
     {
 	vw1 = vw->next;
@@ -11180,7 +11212,7 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
 	}
 	vw = vw1;
     }
-    l = gg.lbase[gg.curpage - 1];
+    l = gg.lbase[pg];
     while (l != NULL)
     {
 	l1 = l->next;
@@ -11208,7 +11240,7 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
 	}
 	l = l1;
     }
-    b = gg.bbase[gg.curpage - 1];
+    b = gg.bbase[pg];
     while (b != NULL)
     {
 	b1 = b->next;
@@ -11234,8 +11266,8 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
 	b = b1;
     }
     bases->valid = true;
-    if (pageempty((int)gg.curpage) && curfilename[gg.curpage - 1] != NULL)
-	Free(curfilename[gg.curpage - 1]);
+    if (pageempty((int)gg.curpage) && curfilename[pg] != NULL)
+	Free(curfilename[pg]);
 }
 
 
@@ -11394,11 +11426,12 @@ pagembb(short pg, short *x1, short *y1, short *x2, short *y2)
     log_lrec *l;
     log_brec *b;
 
+    pg--; /* pages are numbered from 1 */
     *x1 = log_maxshint;
     *y1 = log_maxshint;
     *x2 = -log_maxshint;
     *y2 = -log_maxshint;
-    g = gg.gbase[pg - 1];
+    g = gg.gbase[pg];
     while (g != NULL)
     {
 	max = g->kind->bbmax;
@@ -11412,7 +11445,7 @@ pagembb(short pg, short *x1, short *y1, short *x2, short *y2)
 	    *y2 = g->y + max;
 	g = g->next;
     }
-    hw = gg.hwbase[pg - 1];
+    hw = gg.hwbase[pg];
     while (hw != NULL)
     {
 	if (hw->x1 < *x1)
@@ -11425,7 +11458,7 @@ pagembb(short pg, short *x1, short *y1, short *x2, short *y2)
 	    *y2 = hw->y;
 	hw = hw->next;
     }
-    vw = gg.vwbase[pg - 1];
+    vw = gg.vwbase[pg];
     while (vw != NULL)
     {
 	if (vw->x < *x1)
@@ -11438,7 +11471,7 @@ pagembb(short pg, short *x1, short *y1, short *x2, short *y2)
 	    *y2 = vw->y2;
 	vw = vw->next;
     }
-    l = gg.lbase[pg - 1];
+    l = gg.lbase[pg];
     while (l != NULL)
     {
 	if (l->x < *x1)
@@ -11452,7 +11485,7 @@ pagembb(short pg, short *x1, short *y1, short *x2, short *y2)
 	    *y2 = l->y + 2;
 	l = l->next;
     }
-    b = gg.bbase[pg - 1];
+    b = gg.bbase[pg];
     while (b != NULL)
     {
 	if (b->x1 < *x1)
@@ -11659,16 +11692,18 @@ addgate2(short x, short y, short gtype, short sig, log_gattrrec *attrs)
     log_grec *g, *g1;
     short i, gmax;
     boolean flag;
+    long pg;
 
+    pg = gg.curpage - 1;
     newgate2(&g, gtype, sig, attrs);
-    if (gatecount[gg.curpage - 1] == log_maxshint)
+    if (gatecount[pg] == log_maxshint)
     {
 	i = 0;
 	gmax = 0;
 	do
 	{
 	    i++;
-	    g1 = gg.gbase[gg.curpage - 1];
+	    g1 = gg.gbase[pg];
 	    flag = false;
 	    while (g1 != NULL && !flag)
 	    {
@@ -11678,12 +11713,12 @@ addgate2(short x, short y, short gtype, short sig, log_gattrrec *attrs)
 	    }
 	} while (flag);
 	g->gc = i;
-	gatecount[gg.curpage - 1] = gmax;
+	gatecount[pg] = gmax;
     }
     else
     {
-	gatecount[gg.curpage - 1]++;
-	g->gc = gatecount[gg.curpage - 1];
+	gatecount[pg]++;
+	g->gc = gatecount[pg];
     }
     g->x = x;
     g->y = y;
@@ -12002,7 +12037,9 @@ pastebuf(baseptrs *bases, short x, short y)
     log_srec *s;
     log_lrec *l, *l1;
     log_brec *b, *b1;
+    long pg;
 
+    pg = gg.curpage - 1;
     clipon();
     g = bases->gcopy;
     while (g != NULL)
@@ -12054,8 +12091,8 @@ pastebuf(baseptrs *bases, short x, short y)
     while (l != NULL)
     {
 	l1 = (log_lrec *)Malloc(sizeof(log_lrec));
-	l1->next = gg.lbase[gg.curpage - 1];
-	gg.lbase[gg.curpage - 1] = l1;
+	l1->next = gg.lbase[pg];
+	gg.lbase[pg] = l1;
 	l1->x = l->x + x;
 	l1->y = l->y + y;
 	strcpy(l1->name, l->name);
@@ -12077,8 +12114,8 @@ pastebuf(baseptrs *bases, short x, short y)
     while (b != NULL)
     {
 	b1 = (log_brec *)Malloc(sizeof(log_brec));
-	b1->next = gg.bbase[gg.curpage - 1];
-	gg.bbase[gg.curpage - 1] = b1;
+	b1->next = gg.bbase[pg];
+	gg.bbase[pg] = b1;
 	b1->x1 = b->x1 + x;
 	b1->y1 = b->y1 + y;
 	b1->x2 = b->x2 + x;
@@ -12963,6 +13000,7 @@ openhoriz(void)
     log_brec *b;
     short x1, y1;
     boolean flag;
+    long pg;
 
     log_setmode("OPNH");
     clearfunc();
@@ -13004,8 +13042,9 @@ openhoriz(void)
 	    remcursor();
 	    if (gg.incircuit && *gg.func == '\0')
 	    {
+		pg = gg.curpage - 1;
 		chpage((int)gg.curpage);
-		vw = gg.vwbase[gg.curpage - 1];
+		vw = gg.vwbase[pg];
 		flag = false;
 		while (vw != NULL)
 		{
@@ -13017,14 +13056,14 @@ openhoriz(void)
 		}
 		if (!flag)
 		{
-		    g = gg.gbase[gg.curpage - 1];
+		    g = gg.gbase[pg];
 		    while (g != NULL)
 		    {
 			if (gg.posy <= g->y && g->y <= y1 && g->x >= gg.posx)
 			    shiftgate(g, x1 - gg.posx, 0);
 			g = g->next;
 		    }
-		    s = gg.sbase[gg.curpage - 1];
+		    s = gg.sbase[pg];
 		    while (s != NULL)
 		    {
 			if (!vlsi && gg.posy <= s->vwire->y2 &&
@@ -13032,7 +13071,7 @@ openhoriz(void)
 			    s->x += x1 - gg.posx;
 			s = s->next;
 		    }
-		    hw = gg.hwbase[gg.curpage - 1];
+		    hw = gg.hwbase[pg];
 		    while (hw != NULL)
 		    {
 			if (gg.posy <= hw->y && hw->y <= y1)
@@ -13044,7 +13083,7 @@ openhoriz(void)
 			}
 			hw = hw->next;
 		    }
-		    vw = gg.vwbase[gg.curpage - 1];
+		    vw = gg.vwbase[pg];
 		    while (vw != NULL)
 		    {
 			if (gg.posy <= vw->y2 && vw->y1 <= y1 &&
@@ -13052,7 +13091,7 @@ openhoriz(void)
 			    vw->x += x1 - gg.posx;
 			vw = vw->next;
 		    }
-		    b = gg.bbase[gg.curpage - 1];
+		    b = gg.bbase[pg];
 		    while (b != NULL)
 		    {
 			if (gg.posy <= b->y1 && b->y2 <= y1)
@@ -13064,7 +13103,7 @@ openhoriz(void)
 			}
 			b = b->next;
 		    }
-		    l = gg.lbase[gg.curpage - 1];
+		    l = gg.lbase[pg];
 		    while (l != NULL)
 		    {
 			if (gg.posy <= l->y && l->y <= y1 && l->x >= gg.posx)
@@ -13141,6 +13180,7 @@ openvert(void)
     log_brec *b;
     short x1, y1;
     boolean flag;
+    long pg;
 
     log_setmode("OPNV");
     clearfunc();
@@ -13181,8 +13221,9 @@ openvert(void)
 	    remcursor();
 	    if (gg.incircuit && *gg.func == '\0')
 	    {
+		pg = gg.curpage - 1;
 		chpage((int)gg.curpage);
-		hw = gg.hwbase[gg.curpage - 1];
+		hw = gg.hwbase[pg];
 		flag = false;
 		while (hw != NULL)
 		{
@@ -13194,14 +13235,14 @@ openvert(void)
 		}
 		if (!flag)
 		{
-		    g = gg.gbase[gg.curpage - 1];
+		    g = gg.gbase[pg];
 		    while (g != NULL)
 		    {
 			if (gg.posx <= g->x && g->x <= x1 && g->y >= gg.posy)
 			    shiftgate(g, 0, y1 - gg.posy);
 			g = g->next;
 		    }
-		    s = gg.sbase[gg.curpage - 1];
+		    s = gg.sbase[pg];
 		    while (s != NULL)
 		    {
 			if (!vlsi && gg.posx <= s->hwire->x2 &&
@@ -13209,7 +13250,7 @@ openvert(void)
 			    s->y += y1 - gg.posy;
 			s = s->next;
 		    }
-		    vw = gg.vwbase[gg.curpage - 1];
+		    vw = gg.vwbase[pg];
 		    while (vw != NULL)
 		    {
 			if (gg.posx <= vw->x && vw->x <= x1)
@@ -13221,7 +13262,7 @@ openvert(void)
 			}
 			vw = vw->next;
 		    }
-		    hw = gg.hwbase[gg.curpage - 1];
+		    hw = gg.hwbase[pg];
 		    while (hw != NULL)
 		    {
 			if (gg.posx <= hw->x2 && hw->x1 <= x1 &&
@@ -13229,7 +13270,7 @@ openvert(void)
 			    hw->y += y1 - gg.posy;
 			hw = hw->next;
 		    }
-		    b = gg.bbase[gg.curpage - 1];
+		    b = gg.bbase[pg];
 		    while (b != NULL)
 		    {
 			if (gg.posx <= b->x1 && b->x2 <= x1)
@@ -13241,7 +13282,7 @@ openvert(void)
 			}
 			b = b->next;
 		    }
-		    l = gg.lbase[gg.curpage - 1];
+		    l = gg.lbase[pg];
 		    while (l != NULL)
 		    {
 			if (gg.posx <= l->x && l->x <= x1 && l->y >= gg.posy)
@@ -13318,6 +13359,7 @@ closehoriz(void)
     log_brec *b, *b1;
     short x1, y1;
     boolean flag;
+    long pg;
 
     log_setmode("CLSH");
     clearfunc();
@@ -13358,8 +13400,9 @@ closehoriz(void)
 	    remcursor();
 	    if (gg.incircuit && *gg.func == '\0')
 	    {
+		pg = gg.curpage - 1;
 		chpage((int)gg.curpage);
-		vw = gg.vwbase[gg.curpage - 1];
+		vw = gg.vwbase[pg];
 		flag = false;
 		while (vw != NULL)
 		{
@@ -13371,7 +13414,7 @@ closehoriz(void)
 		}
 		if (!flag)
 		{
-		    g = gg.gbase[gg.curpage - 1];
+		    g = gg.gbase[pg];
 		    while (g != NULL)
 		    {
 			g1 = g->next;
@@ -13384,7 +13427,7 @@ closehoriz(void)
 			}
 			g = g1;
 		    }
-		    s = gg.sbase[gg.curpage - 1];
+		    s = gg.sbase[pg];
 		    while (s != NULL)
 		    {
 			s1 = s->next;
@@ -13396,7 +13439,7 @@ closehoriz(void)
 			}
 			s = s1;
 		    }
-		    hw = gg.hwbase[gg.curpage - 1];
+		    hw = gg.hwbase[pg];
 		    while (hw != NULL)
 		    {
 			hw1 = hw->next;
@@ -13408,7 +13451,7 @@ closehoriz(void)
 			}
 			hw = hw1;
 		    }
-		    vw = gg.vwbase[gg.curpage - 1];
+		    vw = gg.vwbase[pg];
 		    while (vw != NULL)
 		    {
 			vw1 = vw->next;
@@ -13417,7 +13460,7 @@ closehoriz(void)
 			    delvwire(vw);
 			vw = vw1;
 		    }
-		    hw = gg.hwbase[gg.curpage - 1];
+		    hw = gg.hwbase[pg];
 		    while (hw != NULL)
 		    {
 			if (gg.posy <= hw->y && hw->y <= y1 &&
@@ -13440,7 +13483,7 @@ closehoriz(void)
 			}
 			hw = hw->next;
 		    }
-		    vw = gg.vwbase[gg.curpage - 1];
+		    vw = gg.vwbase[pg];
 		    while (vw != NULL)
 		    {
 			if (gg.posy <= vw->y2 && vw->y1 <= y1 &&
@@ -13448,7 +13491,7 @@ closehoriz(void)
 			    vw->x += gg.posx - x1;
 			vw = vw->next;
 		    }
-		    b = gg.bbase[gg.curpage - 1];
+		    b = gg.bbase[pg];
 		    while (b != NULL)
 		    {
 			b1 = b->next;
@@ -13476,7 +13519,7 @@ closehoriz(void)
 			}
 			b = b1;
 		    }
-		    l = gg.lbase[gg.curpage - 1];
+		    l = gg.lbase[pg];
 		    while (l != NULL)
 		    {
 			l1 = l->next;
@@ -13561,6 +13604,7 @@ closevert(void)
     log_brec *b, *b1;
     short x1, y1;
     boolean flag;
+    long pg;
 
     log_setmode("CLSV");
     clearfunc();
@@ -13601,8 +13645,9 @@ closevert(void)
 	    remcursor();
 	    if (gg.incircuit && *gg.func == '\0')
 	    {
+		pg = gg.curpage - 1;
 		chpage((int)gg.curpage);
-		hw = gg.hwbase[gg.curpage - 1];
+		hw = gg.hwbase[pg];
 		flag = false;
 		while (hw != NULL)
 		{
@@ -13614,7 +13659,7 @@ closevert(void)
 		}
 		if (!flag)
 		{
-		    g = gg.gbase[gg.curpage - 1];
+		    g = gg.gbase[pg];
 		    while (g != NULL)
 		    {
 			g1 = g->next;
@@ -13627,7 +13672,7 @@ closevert(void)
 			}
 			g = g1;
 		    }
-		    s = gg.sbase[gg.curpage - 1];
+		    s = gg.sbase[pg];
 		    while (s != NULL)
 		    {
 			s1 = s->next;
@@ -13639,7 +13684,7 @@ closevert(void)
 			}
 			s = s1;
 		    }
-		    vw = gg.vwbase[gg.curpage - 1];
+		    vw = gg.vwbase[pg];
 		    while (vw != NULL)
 		    {
 			vw1 = vw->next;
@@ -13651,7 +13696,7 @@ closevert(void)
 			}
 			vw = vw1;
 		    }
-		    hw = gg.hwbase[gg.curpage - 1];
+		    hw = gg.hwbase[pg];
 		    while (hw != NULL)
 		    {
 			hw1 = hw->next;
@@ -13660,7 +13705,7 @@ closevert(void)
 			    delhwire(hw);
 			hw = hw1;
 		    }
-		    vw = gg.vwbase[gg.curpage - 1];
+		    vw = gg.vwbase[pg];
 		    while (vw != NULL)
 		    {
 			if (gg.posx <= vw->x && vw->x <= x1 &&
@@ -13683,7 +13728,7 @@ closevert(void)
 			}
 			vw = vw->next;
 		    }
-		    hw = gg.hwbase[gg.curpage - 1];
+		    hw = gg.hwbase[pg];
 		    while (hw != NULL)
 		    {
 			if (gg.posx <= hw->x2 && hw->x1 <= x1 &&
@@ -13691,7 +13736,7 @@ closevert(void)
 			    hw->y += gg.posy - y1;
 			hw = hw->next;
 		    }
-		    b = gg.bbase[gg.curpage - 1];
+		    b = gg.bbase[pg];
 		    while (b != NULL)
 		    {
 			b1 = b->next;
@@ -13719,7 +13764,7 @@ closevert(void)
 			}
 			b = b1;
 		    }
-		    l = gg.lbase[gg.curpage - 1];
+		    l = gg.lbase[pg];
 		    while (l != NULL)
 		    {
 			l1 = l->next;
@@ -13773,18 +13818,20 @@ centercommand(void)
     log_lrec *l;
     log_brec *b;
     short dx, dy, x1, y1, x2, y2;
+    long pg;
 
+    pg = gg.curpage - 1;
     if (pagembb((int)gg.curpage, &x1, &y1, &x2, &y2))
     {
 	dx = (origin + across / 2) / log_scale0 - (x2 + x1) / 2;
 	dy = (origin + baseline / 2) / log_scale0 - (y2 + y1) / 2;
-	g = gg.gbase[gg.curpage - 1];
+	g = gg.gbase[pg];
 	while (g != NULL)
 	{
 	    shiftgate(g, dx, dy);
 	    g = g->next;
 	}
-	hw = gg.hwbase[gg.curpage - 1];
+	hw = gg.hwbase[pg];
 	while (hw != NULL)
 	{
 	    hw->x1 += dx;
@@ -13792,7 +13839,7 @@ centercommand(void)
 	    hw->y += dy;
 	    hw = hw->next;
 	}
-	vw = gg.vwbase[gg.curpage - 1];
+	vw = gg.vwbase[pg];
 	while (vw != NULL)
 	{
 	    vw->x += dx;
@@ -13800,21 +13847,21 @@ centercommand(void)
 	    vw->y2 += dy;
 	    vw = vw->next;
 	}
-	s = gg.sbase[gg.curpage - 1];
+	s = gg.sbase[pg];
 	while (s != NULL)
 	{
 	    s->x += dx;
 	    s->y += dy;
 	    s = s->next;
 	}
-	l = gg.lbase[gg.curpage - 1];
+	l = gg.lbase[pg];
 	while (l != NULL)
 	{
 	    l->x += dx;
 	    l->y += dy;
 	    l = l->next;
 	}
-	b = gg.bbase[gg.curpage - 1];
+	b = gg.bbase[pg];
 	while (b != NULL)
 	{
 	    b->x1 += dx;
@@ -13853,22 +13900,22 @@ showcatalog(void)
 
     clearscreen();
     gg.showpage = log_page_cat;
-    for (i = 1; i <= maxkinds; i++)
+    for (i = 0; i < maxkinds; i++)
     {
-	if (kind[i - 1] != NULL)
+	if (kind[i] != NULL)
 	{
-	    udrawgatec((int)(((i - 1) % catwidth * 2 + 1) * gridcen),
-		       (int)(((i - 1) / catwidth * 2 + 1) * gridcen), i,
+	    udrawgatec((int)((i % catwidth * 2 + 1) * gridcen),
+		       (int)((i / catwidth * 2 + 1) * gridcen), i + 1,
 		       gg.color.catgate);
 	}
     }
     cb = catboxes;
     while (cb != NULL)
     {
-	x1 = (cb->pos - 1) % catwidth * gridcen * 2;
-	y1 = (cb->pos - 1) / catwidth * gridcen * 2;
-	x2 = ((cb->pos + cb->count - 2) % catwidth + 1) * gridcen * 2;
-	y2 = ((cb->pos + cb->count - 2) / catwidth + 1) * gridcen * 2;
+	x1 = cb->pos % catwidth * gridcen * 2;
+	y1 = cb->pos / catwidth * gridcen * 2;
+	x2 = ((cb->pos + cb->count - 1) % catwidth + 1) * gridcen * 2;
+	y2 = ((cb->pos + cb->count - 1) / catwidth + 1) * gridcen * 2;
 	m_color((long)catboxcolor);
 	m_linestyle(2L);
 	m_drawline((long)x1, (long)y1, (long)x2, (long)y1);
@@ -13976,7 +14023,7 @@ readint(struct readlibrary_at_ctx *ctx)
 {
     if (ctx->p >= 64)
     {
-	readrecord(libf1[ctx->f - 1]->f, &libf1[ctx->f - 1]->rec);
+	readrecord(libf1[ctx->f]->f, &libf1[ctx->f]->rec);
 	ctx->p = 0;
     }
 }
@@ -13994,10 +14041,10 @@ readnum(struct readlibrary_at_ctx *ctx)
 
     if (ctx->p >= 256)
     {
-	readrecord(libf1[ctx->f - 1]->f, &libf1[ctx->f - 1]->rec);
+	readrecord(libf1[ctx->f]->f, &libf1[ctx->f]->rec);
 	ctx->p = 0;
     }
-    Result = libf1[ctx->f - 1]->rec.b[ctx->p];
+    Result = libf1[ctx->f]->rec.b[ctx->p];
     ctx->p++;
     ctx->dist++;
     return Result;
@@ -14074,7 +14121,6 @@ readlibrary_at(char *n_, short where, boolean loadit)
     log_vectorrec *tempvects;
     char text[256];
     short numvects, numpins, numpnums;
-    long TEMP;
     log_krec *krec;
     descrec desc;
     log_vectorrec *vec;
@@ -14085,17 +14131,17 @@ readlibrary_at(char *n_, short where, boolean loadit)
     strtrim(n);
     found = false;
     count = 0;
-    for (i0 = 1; i0 <= idxsize; i0++)
+    for (i0 = 0; i0 < idxsize; i0++)
     {
-	if (comparestr(index_[i0 - 1], indexgroup[i0 - 1], n))
+	if (comparestr(index_[i0], indexgroup[i0], n))
 	{
 	    found = true;
-	    if (loadedgates[i0 - 1])
+	    if (loadedgates[i0])
 	    {
-		i = 0;
-		for (j = 1; j <= maxkinds; j++)
+		i = -1;
+		for (j = 0; j < maxkinds; j++)
 		{
-		    if (kind[j - 1] != NULL && kind[j - 1]->code == i0)
+		    if (kind[j] != NULL && kind[j]->code == i0)
 			i = j;
 		}
 		goto _L1;
@@ -14106,56 +14152,56 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		goto _L1;
 	    }
 	    i = where;
-	    while (i <= maxkinds && kind[i - 1] != NULL)
+	    while (i < maxkinds && kind[i] != NULL)
 		i++;
-	    if (i > maxkinds)
+	    if (i >= maxkinds)
 	    {
-		i = 1;
-		while (i <= maxkinds && kind[i - 1] != NULL)
+		i = 0;
+		while (i < maxkinds && kind[i] != NULL)
 		    i++;
 	    }
-	    if (i > maxkinds)
+	    if (i >= maxkinds)
 	    { /*garbage collection*/
 		i = libptr;
 		do
 		{
+		    i++;
 		    if (i >= maxkinds)
 			i = 0;
-		    i++;
 		    flag = false;
 		    for (j = 0; j < gg.numpages; j++)
 		    {
 			g = gg.gbase[j];
 			while (g != NULL)
 			{
-			    flag = (flag || (g->g & (log_kindoffset - 1)) == i);
+			    flag = (flag ||
+				    (g->g & (log_kindoffset - 1)) == i + 1);
 			    g = g->next;
 			}
 		    }
 		    for (j = 0; j < kindgroupsize; j++)
 			flag = (flag ||
-				(kindgroup[j] & (log_kindoffset - 1)) == i);
+				(kindgroup[j] & (log_kindoffset - 1)) == i + 1);
 		} while (flag && i != libptr);
 		if (flag)
 		{
 		    beginerror();
 		    printf("Maximum of %d gate types are in use.\n", maxkinds);
 		    enderror();
-		    i = 0;
+		    i = -1;
 		    goto _L1;
 		}
 		libptr = i;
 		clipoff();
 		if (gg.showpage == log_page_cat)
 		{
-		    udrawgatec((int)(((i - 1) % catwidth * 2 + 1) * gridcen),
-			       (int)(((i - 1) / catwidth * 2 + 1) * gridcen), i,
+		    udrawgatec((int)((i % catwidth * 2 + 1) * gridcen),
+			       (int)((i / catwidth * 2 + 1) * gridcen), i + 1,
 			       gg.color.backgr);
 		}
-		TEMP = kind[i - 1]->code - 1;
-		loadedgates[TEMP] = false;
-		krec = kind[i - 1];
-		calltoolkind(kind[i - 1], act_disposekind);
+		loadedgates[kind[i]->code] = false;
+		krec = kind[i];
+		calltoolkind(kind[i], act_disposekind);
 		if (krec->proc != NULL)
 		    Free(krec->proc);
 		if (krec->lbl != NULL)
@@ -14168,47 +14214,44 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    Free(krec->pin);
 		if (krec->pnum != NULL)
 		    Free(krec->pnum);
-		Free(kind[i - 1]);
-		kind[i - 1] = NULL;
+		Free(kind[i]);
+		kind[i] = NULL;
 	    }
-	    ctx.f = indexfile[i0 - 1];
+	    ctx.f = indexfile[i0];
 	    TRY(try15);
-		i00 = indexoffset[i0 - 1];
-		fseek(libf1[ctx.f - 1]->f,
-		      (libfstart[ctx.f - 1] + (i00 - 1L) / 16 - 1) *
-			      sizeof(filerec),
-		      0);
-		readrecord(libf1[ctx.f - 1]->f, &libf1[ctx.f - 1]->rec);
-		desc = readdesc(
-			&libf1[ctx.f - 1]->rec.b[16 * ((i00 - 1) & 15)]);
-		kind[i - 1] = (log_krec *)Malloc(sizeof(log_krec));
-		kind[i - 1]->simtype = findsimtype(desc.simtype);
-		kind[i - 1]->numvects = desc.numvects;
-		kind[i - 1]->numpins = desc.numpins;
-		kind[i - 1]->flags = desc.flags;
-		if (kind[i - 1]->flags & EXPANDED)
+		i00 = indexoffset[i0];
+		fseek(libf1[ctx.f]->f,
+		      (libfstart[ctx.f] + i00 / 16 - 1) * sizeof(filerec), 0);
+		readrecord(libf1[ctx.f]->f, &libf1[ctx.f]->rec);
+		desc = readdesc(&libf1[ctx.f]->rec.b[16 * (i00 & 15)]);
+		kind[i] = (log_krec *)Malloc(sizeof(log_krec));
+		kind[i]->simtype = findsimtype(desc.simtype);
+		kind[i]->numvects = desc.numvects;
+		kind[i]->numpins = desc.numpins;
+		kind[i]->flags = desc.flags;
+		if (kind[i]->flags & EXPANDED)
 		{
-		    kind[i - 1]->bigprocsize = uncompress((long)desc.procsize);
-		    kind[i - 1]->biglblsize = uncompress((long)desc.lblsize);
-		    kind[i - 1]->numpnums = 0;
-		    kind[i - 1]->bigvectsize = uncompress((long)desc.numpnums);
+		    kind[i]->bigprocsize = uncompress((long)desc.procsize);
+		    kind[i]->biglblsize = uncompress((long)desc.lblsize);
+		    kind[i]->numpnums = 0;
+		    kind[i]->bigvectsize = uncompress((long)desc.numpnums);
 		}
 		else
 		{
-		    kind[i - 1]->bigprocsize = desc.procsize * 4;
-		    kind[i - 1]->biglblsize = desc.lblsize * 4;
-		    kind[i - 1]->numpnums = desc.numpnums;
+		    kind[i]->bigprocsize = desc.procsize * 4;
+		    kind[i]->biglblsize = desc.lblsize * 4;
+		    kind[i]->numpnums = desc.numpnums;
 		}
-		kind[i - 1]->x1 = desc.xx1;
-		kind[i - 1]->y1 = desc.yy1;
-		kind[i - 1]->x2 = desc.xx2;
-		kind[i - 1]->y2 = desc.yy2;
+		kind[i]->x1 = desc.xx1;
+		kind[i]->y1 = desc.yy1;
+		kind[i]->x2 = desc.xx2;
+		kind[i]->y2 = desc.yy2;
 		j1 = desc.ptr;
-		fseek(libf1[ctx.f - 1]->f, j1 / 64 * sizeof(filerec), 0);
-		readrecord(libf1[ctx.f - 1]->f, &libf1[ctx.f - 1]->rec);
-		krec = kind[i - 1];
+		fseek(libf1[ctx.f]->f, j1 / 64 * sizeof(filerec), 0);
+		readrecord(libf1[ctx.f]->f, &libf1[ctx.f]->rec);
+		krec = kind[i];
 		krec->code = i0;
-		strcpy(krec->name, index_[i0 - 1]);
+		strcpy(krec->name, index_[i0]);
 		krec->proc = NULL;
 		krec->lbl = NULL;
 		krec->attr = NULL;
@@ -14222,8 +14265,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		krec->bby1 = -log_scale0;
 		krec->bbx2 = log_scale0;
 		krec->bby2 = log_scale0;
-		bound(kind[i - 1], (long)krec->x1, (long)krec->y1);
-		bound(kind[i - 1], (long)krec->x2, (long)krec->y2);
+		bound(kind[i], (long)krec->x1, (long)krec->y1);
+		bound(kind[i], (long)krec->x2, (long)krec->y2);
 		if (krec->numvects != 0)
 		{
 		    if (krec->flags & EXPANDED)
@@ -14235,7 +14278,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			ctx.dist = 0;
 			ctx.p *= 4;
 			numvects = krec->numvects;
-			for (j0 = 1; j0 <= numvects; j0++)
+			for (j0 = 0; j0 < numvects; j0++)
 			{
 			    ch = (char)readnum(&ctx);
 			    if (ch >= '1' && ch <= '7')
@@ -14247,14 +14290,14 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				} while (ch >= '1' && ch <= '7');
 				if (ch2 != curcol)
 				{
+				    tempvects[j].vkind = ch2;
+				    tempvects[j].numcoords = 0;
 				    j++;
-				    tempvects[j - 1].vkind = ch2;
-				    tempvects[j - 1].numcoords = 0;
 				    curcol = ch2;
 				}
 			    }
+			    vec = &tempvects[j];
 			    j++;
-			    vec = &tempvects[j - 1];
 			    vec->vkind = ch;
 			    switch (ch)
 			    {
@@ -14267,9 +14310,9 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->x2 = readcoord(&ctx);
 				    vec->y2 = readcoord(&ctx);
 				    vec->numcoords = 2;
-				    bound(kind[i - 1], (long)vec->x1,
+				    bound(kind[i], (long)vec->x1,
 					  (long)vec->y1);
-				    bound(kind[i - 1], (long)vec->x2,
+				    bound(kind[i], (long)vec->x2,
 					  (long)vec->y2);
 				    break;
 
@@ -14280,9 +14323,9 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->y2 = readcoord(&ctx);
 				    vec->num = readcoord(&ctx);
 				    vec->numcoords = 2;
-				    bound(kind[i - 1], (long)vec->x1,
+				    bound(kind[i], (long)vec->x1,
 					  (long)vec->y1);
-				    bound(kind[i - 1], (long)vec->x2,
+				    bound(kind[i], (long)vec->x2,
 					  (long)vec->y2);
 				    break;
 
@@ -14297,13 +14340,13 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->x4 = readcoord(&ctx);
 				    vec->y4 = readcoord(&ctx);
 				    vec->numcoords = 4;
-				    bound(kind[i - 1], (long)vec->x1,
+				    bound(kind[i], (long)vec->x1,
 					  (long)vec->y1);
-				    bound(kind[i - 1], (long)vec->x2,
+				    bound(kind[i], (long)vec->x2,
 					  (long)vec->y2);
-				    bound(kind[i - 1], (long)vec->x3,
+				    bound(kind[i], (long)vec->x3,
 					  (long)vec->y3);
-				    bound(kind[i - 1], (long)vec->x4,
+				    bound(kind[i], (long)vec->x4,
 					  (long)vec->y4);
 				    break;
 
@@ -14312,7 +14355,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->x1 = readcoord(&ctx);
 				    vec->y1 = readcoord(&ctx);
 				    vec->numcoords = 1;
-				    bound(kind[i - 1], (long)vec->x1,
+				    bound(kind[i], (long)vec->x1,
 					  (long)vec->y1);
 				    break;
 
@@ -14323,9 +14366,9 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->x2 = readcoord(&ctx);
 				    vec->y2 = readcoord(&ctx);
 				    vec->numcoords = 2;
-				    bound(kind[i - 1], (long)vec->x1,
+				    bound(kind[i], (long)vec->x1,
 					  (long)vec->y1);
-				    bound(kind[i - 1], (long)vec->x2,
+				    bound(kind[i], (long)vec->x2,
 					  (long)vec->y2);
 				    break;
 
@@ -14335,7 +14378,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				    vec->x1 = readcoord(&ctx);
 				    vec->y1 = readcoord(&ctx);
 				    vec->numcoords = 1;
-				    bound(kind[i - 1], (long)vec->x1,
+				    bound(kind[i], (long)vec->x1,
 					  (long)vec->y1);
 				    j000 = readnum(&ctx);
 				    buf[j000] = '\0';
@@ -14370,16 +14413,16 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			    krec->vector[j].vkind = 'v';
 			    krec->vector[j].numcoords = 2;
 			    krec->vector[j].x1 =
-				    libf1[ctx.f - 1]->rec.vec[ctx.p].x1;
+				    libf1[ctx.f]->rec.vec[ctx.p].x1;
 			    krec->vector[j].y1 =
-				    libf1[ctx.f - 1]->rec.vec[ctx.p].y1;
+				    libf1[ctx.f]->rec.vec[ctx.p].y1;
 			    krec->vector[j].x2 =
-				    libf1[ctx.f - 1]->rec.vec[ctx.p].x2;
+				    libf1[ctx.f]->rec.vec[ctx.p].x2;
 			    krec->vector[j].y2 =
-				    libf1[ctx.f - 1]->rec.vec[ctx.p].y2;
-			    bound(kind[i - 1], (long)krec->vector[j].x1,
+				    libf1[ctx.f]->rec.vec[ctx.p].y2;
+			    bound(kind[i], (long)krec->vector[j].x1,
 				  (long)krec->vector[j].y1);
-			    bound(kind[i - 1], (long)krec->vector[j].x2,
+			    bound(kind[i], (long)krec->vector[j].x2,
 				  (long)krec->vector[j].y2);
 			    ctx.p++;
 			}
@@ -14396,12 +14439,12 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    {
 			readint(&ctx);
 			krec->pin[j].x =
-				libf1[ctx.f - 1]->rec.pin[ctx.p].x / log_scale0;
+				libf1[ctx.f]->rec.pin[ctx.p].x / log_scale0;
 			krec->pin[j].y =
-				libf1[ctx.f - 1]->rec.pin[ctx.p].y / log_scale0;
-			krec->pin[j].s = libf1[ctx.f - 1]->rec.pin[ctx.p].s;
-			krec->pin[j].c = libf1[ctx.f - 1]->rec.pin[ctx.p].c;
-			bound(kind[i - 1], (long)(krec->pin[j].x * log_scale0),
+				libf1[ctx.f]->rec.pin[ctx.p].y / log_scale0;
+			krec->pin[j].s = libf1[ctx.f]->rec.pin[ctx.p].s;
+			krec->pin[j].c = libf1[ctx.f]->rec.pin[ctx.p].c;
+			bound(kind[i], (long)(krec->pin[j].x * log_scale0),
 			      (long)(krec->pin[j].y * log_scale0));
 			krec->pinnames[j] = NULL;
 			ctx.p++;
@@ -14416,8 +14459,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    {
 			readint(&ctx);
 			krec->pnum[j] =
-				readpnum(&libf1[ctx.f - 1]->rec.b[4 * ctx.p]);
-			bound(kind[i - 1], (long)krec->pnum[j].x,
+				readpnum(&libf1[ctx.f]->rec.b[4 * ctx.p]);
+			bound(kind[i], (long)krec->pnum[j].x,
 			      (long)krec->pnum[j].y);
 			ctx.p++;
 		    }
@@ -14429,19 +14472,19 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    *buf = '\0';
 		    ch = '\001';
 		    limit = krec->biglblsize / 4;
-		    for (j1 = 1; j1 <= limit; j1++)
+		    for (j1 = 0; j1 < limit; j1++)
 		    {
 			readint(&ctx);
-			for (j = 0; j <= 3; j++)
+			for (j = 0; j < 4; j++)
 			{
 			    if (ch != '\0')
 			    {
-				ch = libf1[ctx.f - 1]->rec.text[ctx.p][j];
+				ch = libf1[ctx.f]->rec.text[ctx.p][j];
 				if (ch == '\001')
 				{
 				    if (*buf == '\002')
 				    {
-					j0 = 0;
+					j0 = -1;
 					while (*buf != '\0')
 					{
 					    if (buf[0] == '\002')
@@ -14457,16 +14500,16 @@ readlibrary_at(char *n_, short where, boolean loadit)
 							  (long)j000);
 					    if (j00 > 1)
 					    {
-						if (j0 <= krec->numpins)
+						if (j0 >= 0 &&
+						    j0 < krec->numpins)
 						{
 						    sprintf(text, "%.*s",
 							    j00 - 1, buf);
 						    l2 = strlist_append(
-							    &krec->pinnames[j0 -
-									    1],
+							    &krec->pinnames[j0],
 							    text);
 						    l2->value =
-							    (na_long)((long)j0);
+							    (na_long)(j0 + 1L);
 						}
 					    }
 					    strcpy(buf, buf + j00 - 1);
@@ -14489,12 +14532,12 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		{
 		    krec->proc = (uchar *)Malloc(krec->bigprocsize);
 		    limit = krec->bigprocsize / 4;
-		    for (j1 = 1; j1 <= limit; j1++)
+		    for (j1 = 0; j1 < limit; j1++)
 		    {
 			readint(&ctx);
-			for (j0 = 0; j0 <= 3; j0++)
-			    krec->proc[j1 * 4 + j0 - 4] =
-				    libf1[ctx.f - 1]->rec.b[ctx.p * 4 + j0];
+			for (j0 = 0; j0 < 4; j0++)
+			    krec->proc[j1 * 4 + j0] =
+				    libf1[ctx.f]->rec.b[ctx.p * 4 + j0];
 			ctx.p++;
 		    }
 		}
@@ -14510,10 +14553,10 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		krec->bbmax =
 			P_imax2(P_imax2((long)(-krec->bbx1), (long)krec->bbx2),
 				P_imax2((long)(-krec->bby1), (long)krec->bby2));
-		calltoolkind(kind[i - 1], act_newkind);
-		loadedgates[i0 - 1] = true;
+		calltoolkind(kind[i], act_newkind);
+		loadedgates[i0] = true;
 	    RECOVER(try15);
-		kind[i - 1] = NULL;
+		kind[i] = NULL;
 		if (P_escapecode == -20)
 		    _Escape(P_escapecode);
 		else
@@ -14521,24 +14564,24 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		    if (P_escapecode != 0)
 		    {
 			beginerror();
-			printf("%d/%d/%ld: ", P_escapecode, i, EXCP_LINE);
+			printf("%d/%d/%ld: ", P_escapecode, i + 1, EXCP_LINE);
 			printf("Unable to read file \"%s\"\n",
-			       gatesname[ctx.f - 1]);
+			       gatesname[ctx.f]);
 			enderror();
 		    }
-		    i = 0;
+		    i = -1;
 		    goto _L1;
 		}
 	    ENDTRY(try15);
 	    clipoff();
 	    if (gg.showpage == log_page_cat)
 	    {
-		udrawgatec((int)(((i - 1) % catwidth * 2 + 1) * gridcen),
-			   (int)(((i - 1) / catwidth * 2 + 1) * gridcen), i,
+		udrawgatec((int)((i % catwidth * 2 + 1) * gridcen),
+			   (int)((i / catwidth * 2 + 1) * gridcen), i + 1,
 			   gg.color.catgate);
 	    }
 	_L1:
-	    Result = i;
+	    Result = i + 1; /* kinds are numbered from 1 */
 	}
     }
     if (!loadit)
@@ -14566,7 +14609,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 static short
 readlibrary(char *n)
 {
-    return (readlibrary_at(n, 1, true));
+    return (readlibrary_at(n, 0, true));
 }
 
 
@@ -14601,29 +14644,29 @@ getgategroup(na_strlist *grp)
     count = 0;
     while (l1 != NULL)
     {
-	count += readlibrary_at(l1->s, 1, false);
+	count += readlibrary_at(l1->s, 0, false);
 	l1 = l1->next;
     }
     if (count != 0)
     {
 	if (count > maxkinds)
 	    count = maxkinds;
-	pos = 0;
+	pos = -1;
 	do
 	{
 	    pos++;
 	    if (count > catwidth)
 	    {
-		done = ((pos - 1) % catwidth == 0);
+		done = (pos % catwidth == 0);
 	    }
 	    else
-		done = ((pos - 1) / catwidth == (pos + count - 2) / catwidth);
-	    for (i = pos - 1; i <= pos + count - 2; i++)
+		done = (pos / catwidth == (pos + count - 1) / catwidth);
+	    for (i = pos; i < pos + count; i++)
 	    {
 		if (kind[i] != NULL)
 		    done = false;
 	    }
-	} while (!(done || pos + count > maxkinds));
+	} while (!(done || pos + count >= maxkinds));
 	if (done)
 	{
 	    if (count <= catwidth)
@@ -14636,10 +14679,10 @@ getgategroup(na_strlist *grp)
 	    }
 	}
 	else
-	    pos = 1;
+	    pos = 0;
     }
     else
-	pos = 1;
+	pos = 0;
     l1 = grp;
     while (l1 != NULL)
     {
@@ -16954,16 +16997,16 @@ setgattr(log_grec *g, short num, char *value_)
     {
 	stamp(&gg.gattrstamp);
 	g1 = NULL;
-	pg = gg.numpages + 1;
-	while (pg > 1 && g1 != NULL)
+	pg = gg.numpages;
+	while (pg > 0 && g1 != NULL)
 	{
 	    pg--;
-	    g1 = gg.gbase[pg - 1];
+	    g1 = gg.gbase[pg];
 	    while (g1 != NULL && g1 != g)
 		g1 = g1->next;
 	}
 	if (g1 != NULL)
-	    chpage(pg);
+	    chpage(pg + 1);
     }
     gg.acttool = saveacttool;
 }
@@ -20033,7 +20076,9 @@ savepage(short pgnum, char *filename_)
     short i, j, count, numvw, numnodes;
     char text[9];
     char msg[256];
+    long pg;
 
+    pg = pgnum - 1;
     strcpy(filename, filename_);
     f = NULL;
     newci_fixfname(filename, "lgf", "");
@@ -20070,19 +20115,19 @@ savepage(short pgnum, char *filename_)
 	    n1->flag = false;
 	    n1 = n1->next;
 	}
-	hw = gg.hwbase[pgnum - 1];
+	hw = gg.hwbase[pg];
 	while (hw != NULL)
 	{
 	    hw->node->flag = true;
 	    hw = hw->next;
 	}
-	vw = gg.vwbase[pgnum - 1];
+	vw = gg.vwbase[pg];
 	while (vw != NULL)
 	{
 	    vw->node->flag = true;
 	    vw = vw->next;
 	}
-	g = gg.gbase[pgnum - 1];
+	g = gg.gbase[pg];
 	while (g != NULL)
 	{
 	    for (i = 0; i < g->kind->numpins; i++)
@@ -20130,7 +20175,7 @@ savepage(short pgnum, char *filename_)
 	for (i = 0; i < gg.lastsignal; i++)
 	    gg.signaltab[i].inuse = false;
 
-	g = gg.gbase[pgnum - 1];
+	g = gg.gbase[pg];
 	while (g != NULL)
 	{
 	    if (g->sig > 0 && g->sig <= gg.lastsignal &&
@@ -20154,7 +20199,7 @@ savepage(short pgnum, char *filename_)
 			gg.signaltab[i].name);
 	}
 	ctx.numhw = 0;
-	hw = gg.hwbase[pgnum - 1];
+	hw = gg.hwbase[pg];
 	ctx.firsthwire = NULL;
 	while (hw != NULL)
 	{
@@ -20164,7 +20209,7 @@ savepage(short pgnum, char *filename_)
 	    hw = hw->next;
 	}
 	numvw = 0;
-	vw = gg.vwbase[pgnum - 1];
+	vw = gg.vwbase[pg];
 	ctx.firstvwire = NULL;
 	while (vw != NULL)
 	{
@@ -20189,7 +20234,7 @@ savepage(short pgnum, char *filename_)
 	    vw = (log_vwrec *)vw->temp;
 	}
 	count = 0;
-	s = gg.sbase[pgnum - 1];
+	s = gg.sbase[pg];
 	firstsolder = NULL;
 	while (s != NULL)
 	{
@@ -20215,7 +20260,7 @@ savepage(short pgnum, char *filename_)
 	    s = (log_srec *)s->temp;
 	}
 	count = 0;
-	l = gg.lbase[pgnum - 1];
+	l = gg.lbase[pg];
 	firstlabel = NULL;
 	while (l != NULL)
 	{
@@ -20233,7 +20278,7 @@ savepage(short pgnum, char *filename_)
 	    l = (log_lrec *)l->temp;
 	}
 	count = 0;
-	b = gg.bbase[pgnum - 1];
+	b = gg.bbase[pg];
 	firstbox = NULL;
 	while (b != NULL)
 	{
@@ -20250,14 +20295,14 @@ savepage(short pgnum, char *filename_)
 	    b = (log_brec *)b->temp;
 	}
 	count = 0;
-	g = gg.gbase[pgnum - 1];
+	g = gg.gbase[pg];
 	while (g != NULL)
 	{
 	    count++;
 	    g = g->next;
 	}
 	fprintf(f, "g %d\n", count);
-	g = gg.gbase[pgnum - 1];
+	g = gg.gbase[pg];
 	while (g != NULL)
 	{
 	    k = g->kind;
@@ -20275,11 +20320,11 @@ savepage(short pgnum, char *filename_)
 	    fprintf(f, "%d %ld %d ", g->gc, (long)g->vars, i);
 	    fprintf(f, "%d\n",
 		    countattrs(g->attr, k->numattrs, k->attr, k->lbl, &ctx));
-	    for (i = 1; i <= k->numpins; i++)
+	    for (i = 0; i < k->numpins; i++)
 	    {
-		if (i != 1)
+		if (i != 0)
 		    putc(' ', f);
-		fprintf(f, "%d", countnode(g->pin[i - 1], &ctx));
+		fprintf(f, "%d", countnode(g->pin[i], &ctx));
 	    }
 	    putc('\n', f);
 	    writeattrs(&f, g->attr, k->numattrs, k->attr, k->lbl, &ctx);
@@ -20307,10 +20352,10 @@ savepage(short pgnum, char *filename_)
 	if (f != NULL)
 	    fclose(f);
 	f = NULL;
-	gg.pagechanged[pgnum - 1] = false;
-	if (curfilename[pgnum - 1] == NULL)
-	    curfilename[pgnum - 1] = (char *)Malloc(256);
-	strcpy(curfilename[pgnum - 1], filename);
+	gg.pagechanged[pg] = false;
+	if (curfilename[pg] == NULL)
+	    curfilename[pg] = (char *)Malloc(256);
+	strcpy(curfilename[pg], filename);
     }
     if (f != NULL)
 	fclose(f);
@@ -20385,7 +20430,7 @@ safesavepage(short pgnum, char *fn)
 static void
 savecommand(void)
 {
-    short pgnum;
+    short pg;
     char filename[256];
     short numpages;
     char msg[256];
@@ -20395,23 +20440,23 @@ savecommand(void)
     if (*gg.funcarg == '\0')
     {
 	numpages = gg.numpages;
-	for (pgnum = 1; pgnum <= numpages; pgnum++)
+	for (pg = 0; pg < numpages; pg++)
 	{
-	    if (!pagechanged(pgnum))
+	    if (!pagechanged(pg + 1))
 	    {
-		sprintf(msg2, "No changes to page %d", pgnum);
+		sprintf(msg2, "No changes to page %d", pg + 1);
 		message(msg2);
 	    }
-	    else if (curfilename[pgnum - 1] == NULL)
+	    else if (curfilename[pg] == NULL)
 	    {
-		sprintf(msg2, "Page %d: no file name!", pgnum);
+		sprintf(msg2, "Page %d: no file name!", pg + 1);
 		message(msg2);
 	    }
 	    else
 	    {
-		sprintf(msg, "Saving page %d", pgnum);
+		sprintf(msg, "Saving page %d", pg + 1);
 		message(msg);
-		safesavepage(pgnum, curfilename[pgnum - 1]);
+		safesavepage(pg + 1, curfilename[pg]);
 	    }
 	}
     }
@@ -20445,13 +20490,15 @@ namecommand(void)
 {
     char filename[256];
     char msg[256];
+    long pg;
 
+    pg = gg.curpage - 1;
     if (*gg.funcarg == '\0')
     {
 	beginbottom();
 	printf("File name for page %ld", gg.curpage);
-	if (curfilename[gg.curpage - 1] != NULL)
-	    printf(" [%s]", curfilename[gg.curpage - 1]);
+	if (curfilename[pg] != NULL)
+	    printf(" [%s]", curfilename[pg]);
 	printf(": ");
 	readlnpass(filename, 0);
 	endbottom();
@@ -20463,23 +20510,23 @@ namecommand(void)
     if (*filename != '\0')
     {
 	if (!strcmp(filename, "\"\"") || *strltrim(filename) == '\0')
-	    Free(curfilename[gg.curpage - 1]);
+	    Free(curfilename[pg]);
 	else
 	{
 	    newci_fixfname(filename, "lgf", "");
-	    if (curfilename[gg.curpage - 1] == NULL)
-		curfilename[gg.curpage - 1] = (char *)Malloc(256);
-	    strcpy(curfilename[gg.curpage - 1], filename);
+	    if (curfilename[pg] == NULL)
+		curfilename[pg] = (char *)Malloc(256);
+	    strcpy(curfilename[pg], filename);
 	}
     }
-    if (curfilename[gg.curpage - 1] == NULL)
+    if (curfilename[pg] == NULL)
     {
 	sprintf(msg, "No file name for page %ld", gg.curpage);
 	message(msg);
     }
     else
     {
-	sprintf(msg, "Current file name is %s", curfilename[gg.curpage - 1]);
+	sprintf(msg, "Current file name is %s", curfilename[pg]);
 	message(msg);
     }
     clearfunc();
@@ -20898,7 +20945,7 @@ countnode_(short i, struct loadpage_ctx *ctx)
 {
     char msg[256];
 
-    if (i >= 1 && i <= ctx->numnodes)
+    if (i >= 1 && i <= ctx->numnodes) /* numbered from 1 */
 	return (refnode(ctx->np[i - 1]));
     sprintf(msg, "Bad node number: %d", i);
     loadfail(msg, ctx);
@@ -21005,6 +21052,7 @@ loadpage(char *filename_, char *reason_)
     char msg2[18];
     short numnodes;
     char *TEMP;
+    long pg;
 
     strcpy(filename, filename_);
     ctx.reason = reason_;
@@ -21023,60 +21071,61 @@ loadpage(char *filename_, char *reason_)
 	    _EscIO(FileNotFound);
 	fscanf(ctx.f, "%hd", &ver);
 	ver = -ver;
+	pg = gg.curpage - 1;
 	gg.actx = gg.curpage;
 	calltools(act_clear);
-	hw = gg.hwbase[gg.curpage - 1];
+	hw = gg.hwbase[pg];
 	while (hw != NULL)
 	{
-	    gg.hwbase[gg.curpage - 1] = hw->next;
+	    gg.hwbase[pg] = hw->next;
 	    stamp(&hw->node->simtype->netstamp);
 	    Free(hw);
-	    hw = gg.hwbase[gg.curpage - 1];
+	    hw = gg.hwbase[pg];
 	}
-	vw = gg.vwbase[gg.curpage - 1];
+	vw = gg.vwbase[pg];
 	while (vw != NULL)
 	{
-	    gg.vwbase[gg.curpage - 1] = vw->next;
+	    gg.vwbase[pg] = vw->next;
 	    stamp(&vw->node->simtype->netstamp);
 	    Free(vw);
-	    vw = gg.vwbase[gg.curpage - 1];
+	    vw = gg.vwbase[pg];
 	}
-	s = gg.sbase[gg.curpage - 1];
+	s = gg.sbase[pg];
 	while (s != NULL)
 	{
-	    gg.sbase[gg.curpage - 1] = s->next;
+	    gg.sbase[pg] = s->next;
 	    Free(s);
-	    s = gg.sbase[gg.curpage - 1];
+	    s = gg.sbase[pg];
 	}
-	g = gg.gbase[gg.curpage - 1];
+	g = gg.gbase[pg];
 	while (g != NULL)
 	{
-	    gg.gbase[gg.curpage - 1] = g->next;
+	    gg.gbase[pg] = g->next;
 	    stamp(&g->kind->simtype->netstamp);
 	    disposegate(&g);
-	    g = gg.gbase[gg.curpage - 1];
+	    g = gg.gbase[pg];
 	}
-	l = gg.lbase[gg.curpage - 1];
+	l = gg.lbase[pg];
 	if (l != NULL)
 	    stamp(&gg.labelstamp);
 	while (l != NULL)
 	{
-	    gg.lbase[gg.curpage - 1] = l->next;
+	    gg.lbase[pg] = l->next;
 	    Free(l);
-	    l = gg.lbase[gg.curpage - 1];
+	    l = gg.lbase[pg];
 	}
-	b = gg.bbase[gg.curpage - 1];
+	b = gg.bbase[pg];
 	if (b != NULL)
 	    stamp(&gg.boxstamp);
 	while (b != NULL)
 	{
-	    gg.bbase[gg.curpage - 1] = b->next;
+	    gg.bbase[pg] = b->next;
 	    Free(b);
-	    b = gg.bbase[gg.curpage - 1];
+	    b = gg.bbase[pg];
 	}
 	garbagecoll();
 	stamp(&gg.loadstamp);
-	stamp(&gg.pagestamp[gg.curpage - 1]);
+	stamp(&gg.pagestamp[pg]);
 	if (ver < 5)
 	    loadlog30(&ctx.f, ver);
 	else
@@ -21156,7 +21205,6 @@ loadpage(char *filename_, char *reason_)
 		TEMP = (char *)strchr(tempname, '\n');
 		if (TEMP != NULL)
 		    *TEMP = 0;
-		n = ctx.np[j - 1];
 		x = getsignal(0, tempname);
 		if (x == 0)
 		    loadfail(NULL, &ctx);
@@ -21239,7 +21287,7 @@ loadpage(char *filename_, char *reason_)
 		ch = ' ';
 	    if (tolower(ch) != 'p')
 		loadfail("No solder-count line", &ctx);
-	    for (i = 1; i <= count; i++)
+	    for (i = 0; i < count; i++)
 	    {
 		fscanf(ctx.f, "%hd%hd", &x, &y);
 		newsolder(&s);
@@ -21248,19 +21296,20 @@ loadpage(char *filename_, char *reason_)
 		while (!P_eoln(ctx.f))
 		{
 		    fscanf(ctx.f, "%hd", &j);
-		    if (wp[j - 1].horiz)
+		    j--; /* wires are numbered from 1 */
+		    if (wp[j].horiz)
 		    {
 			if (s->hwire == NULL)
-			    s->hwire = wp[j - 1].hw;
+			    s->hwire = wp[j].hw;
 			else
-			    s->hwire2 = wp[j - 1].hw;
+			    s->hwire2 = wp[j].hw;
 		    }
 		    else
 		    {
 			if (s->vwire == NULL)
-			    s->vwire = wp[j - 1].vw;
+			    s->vwire = wp[j].vw;
 			else
-			    s->vwire2 = wp[j - 1].vw;
+			    s->vwire2 = wp[j].vw;
 		    }
 		}
 		fscanf(ctx.f, "%*[^\n]");
@@ -21274,7 +21323,7 @@ loadpage(char *filename_, char *reason_)
 		loadfail("No label-count line", &ctx);
 	    if (count > 0)
 		stamp(&gg.labelstamp);
-	    for (i = 1; i <= count; i++)
+	    for (i = 0; i < count; i++)
 	    {
 		fscanf(ctx.f, "%hd%hd%hd%c", &x, &y, &j, &ch);
 		if (ch == '\n')
@@ -21299,7 +21348,7 @@ loadpage(char *filename_, char *reason_)
 		loadfail("No box-count line", &ctx);
 	    if (count > 0)
 		stamp(&gg.boxstamp);
-	    for (i = 1; i <= count; i++)
+	    for (i = 0; i < count; i++)
 	    {
 		fscanf(ctx.f, "%hd%hd%hd%hd%*[^\n]", &x1, &y1, &x2, &y2);
 		getc(ctx.f);
@@ -21316,7 +21365,7 @@ loadpage(char *filename_, char *reason_)
 	    if (tolower(ch) != 'g')
 		loadfail("No gate-count line", &ctx);
 	    g = NULL;
-	    for (i = 1; i <= count; i++)
+	    for (i = 0; i < count; i++)
 	    {
 		fgets(tempname, 256, ctx.f);
 		TEMP = (char *)strchr(tempname, '\n');
@@ -21331,7 +21380,7 @@ loadpage(char *filename_, char *reason_)
 		    g1 = g;
 		    newgate(&g, j + x1 * log_kindoffset);
 		    if (g1 == NULL)
-			gg.gbase[gg.curpage - 1] = g;
+			gg.gbase[pg] = g;
 		    else
 			g1->next = g;
 		    g->next = NULL;
@@ -21345,16 +21394,16 @@ loadpage(char *filename_, char *reason_)
 		    else
 			g->sig = ctx.ip[x2 - 1];
 		    stamp(&g->kind->simtype->netstamp);
-		    j = 1;
-		    while (j <= g->kind->numpins && !P_eoln(ctx.f))
+		    j = 0;
+		    while (j < g->kind->numpins && !P_eoln(ctx.f))
 		    {
 			fscanf(ctx.f, "%hd", &k);
-			g->pin[j - 1] = countnode_(k, &ctx);
+			g->pin[j] = countnode_(k, &ctx);
 			j++;
 		    }
-		    while (j <= g->kind->numpins)
+		    while (j < g->kind->numpins)
 		    {
-			newnode(&g->pin[j - 1], g->kind->pin[j - 1].s);
+			newnode(&g->pin[j], g->kind->pin[j].s);
 			j++;
 		    }
 		    fscanf(ctx.f, "%*[^\n]");
@@ -21390,7 +21439,7 @@ loadpage(char *filename_, char *reason_)
 		fscanf(ctx.f, "%hd%*[^\n]", &count);
 		getc(ctx.f);
 		histdelsignals();
-		for (i = 1; i <= count; i++)
+		for (i = 0; i < count; i++)
 		{
 		    fscanf(ctx.f, "%hd%hd%c", &y, &x1, &ch);
 		    if (ch == '\n')
@@ -21420,10 +21469,10 @@ loadpage(char *filename_, char *reason_)
 	if (ctx.ip != NULL)
 	    Free(ctx.ip);
 	chpage((int)gg.curpage);
-	gg.pagechanged[gg.curpage - 1] = false;
-	if (curfilename[gg.curpage - 1] == NULL)
-	    curfilename[gg.curpage - 1] = (char *)Malloc(256);
-	strcpy(curfilename[gg.curpage - 1], filename);
+	gg.pagechanged[pg] = false;
+	if (curfilename[pg] == NULL)
+	    curfilename[pg] = (char *)Malloc(256);
+	strcpy(curfilename[pg], filename);
     }
 }
 
@@ -24526,7 +24575,7 @@ initialize(void)
     gg.curstamp = 0;
     initscreen2();
     initcolormap();
-    libptr = 0;
+    libptr = -1;
     helpptr = 0;
     cursortype = normal;
     oldcursortype = normal;
@@ -24825,10 +24874,10 @@ initialize(void)
     loadedgates = (boolean *)Malloc(idxsize * sizeof(boolean));
     for (i = 0; i < idxsize; i++)
 	loadedgates[i] = false;
-    curgate = 1;
+    curgate = 0;
     do
     {
-	k = 0;
+	k = -1;
 	strcpy(s, "\177");
 	for (i = 0; i < maxgatesfiles; i++)
 	{
@@ -24842,13 +24891,13 @@ initialize(void)
 		    strmove(8, libf1[i]->rec.name[gptr[i] & 31], 1, gname[i],
 			    1);
 		    ggroup[i] = 0;
-		    for (ctx.j = 1; ctx.j <= 8; ctx.j++)
+		    for (ctx.j = 0; ctx.j < 8; ctx.j++)
 		    {
-			if ((gname[i][ctx.j - 1] & (~127)) != 0)
+			if ((gname[i][ctx.j] & (~127)) != 0)
 			{
-			    ggroup[i] = ctx.j;
-			    gname[i][ctx.j - 1] =
-				    (char)((uchar)gname[i][ctx.j - 1] - 128);
+			    ggroup[i] = ctx.j + 1;
+			    gname[i][ctx.j] =
+				    (char)((uchar)gname[i][ctx.j] - 128);
 			}
 		    }
 		RECOVER(try38);
@@ -24862,24 +24911,24 @@ initialize(void)
 	    if (strcmp(gname[i], s) < 0 && *gname[i] != '\0')
 	    {
 		strcpy(s, gname[i]);
-		k = i + 1;
+		k = i;
 	    }
 	}
-	indexfile[curgate - 1] = k;
-	indexoffset[curgate - 1] = gptr[k - 1];
-	indexgroup[curgate - 1] = ggroup[k - 1];
-	strcpy(index_[curgate - 1], strrtrim(strcpy(text, s)));
-	for (i = 1; i <= maxgatesfiles; i++)
+	indexfile[curgate] = k;
+	indexoffset[curgate] = gptr[k] - 1;
+	indexgroup[curgate] = ggroup[k];
+	strcpy(index_[curgate], strrtrim(strcpy(text, s)));
+	for (i = 0; i < maxgatesfiles; i++)
 	{
-	    if (!strcmp(gname[i - 1], s))
+	    if (!strcmp(gname[i], s))
 	    {
-		*gname[i - 1] = '\0';
+		*gname[i] = '\0';
 		if (i != k)
 		    idxsize--;
 	    }
 	}
 	curgate++;
-    } while (curgate <= idxsize);
+    } while (curgate < idxsize);
     if (m_across >= 1023)
     {
 	maxkinds = P_imin2(280L, (long)maxmaxkinds);
@@ -25134,8 +25183,8 @@ main(int argc, char *argv[])
     gg.dumpopen = false;
     gg.runstamp = timers_sysclock();
     excpline = -1;
-    for (temp1 = 1; temp1 <= maxgatesfiles; temp1++)
-	libf1[temp1 - 1] = NULL;
+    for (temp1 = 0; temp1 < maxgatesfiles; temp1++)
+	libf1[temp1] = NULL;
     TRY(try40);
 	initialize();
 	printf("\210\f Starting\201\210 LOG\f\200");
@@ -25402,13 +25451,13 @@ main(int argc, char *argv[])
 	    temp2 = P_escapecode;
 	    if (excpline == -1)
 		excpline = EXCP_LINE;
-	    for (temp4 = 1; temp4 <= maxgatesfiles; temp4++)
+	    for (temp4 = 0; temp4 < maxgatesfiles; temp4++)
 	    {
-		if (libf1[temp4 - 1] != NULL)
+		if (libf1[temp4] != NULL)
 		{
-		    if (libf1[temp4 - 1]->f != NULL)
-			fclose(libf1[temp4 - 1]->f);
-		    libf1[temp4 - 1]->f = NULL;
+		    if (libf1[temp4]->f != NULL)
+			fclose(libf1[temp4]->f);
+		    libf1[temp4]->f = NULL;
 		}
 	    }
 	    nk_setcapslock(entrycapslock);
@@ -25497,9 +25546,9 @@ main(int argc, char *argv[])
 		    putchar('\n');
 		}
 		numpages = gg.numpages;
-		for (temp1 = 1; temp1 <= numpages; temp1++)
+		for (temp1 = 0; temp1 < numpages; temp1++)
 		{
-		    printf("Try to save page %ld? ", temp1);
+		    printf("Try to save page %ld? ", temp1 + 1);
 		    do
 		    {
 			tempch = nk_getkey();
@@ -25507,7 +25556,7 @@ main(int argc, char *argv[])
 			     tempch != 'Y');
 		    printf("%c\n", tempch);
 		    if (tempch == 'y' || tempch == 'Y')
-			emergencysave((int)temp1);
+			emergencysave((int)(temp1 + 1));
 		}
 	    }
 	RECOVER(try42);
