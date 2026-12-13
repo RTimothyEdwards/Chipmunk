@@ -438,8 +438,7 @@ initlib_Vswitch(Analog_action *act)
     NewCell->simulatable = true;
     NewCell->intr_cell = 0;
     NewCell->phase = Anacomplex;
-    NewCell->plist_cell =
-	    (Anapinrec *)Malloc(sizeof(Anapinrec) * act->kind->numpins);
+    NewCell->plist_cell = AnaNewpinlist(act->kind->numpins);
     NewCell->plist_cell[0].standalone = false;
     NewCell->plist_cell[0].active = true;
     NewIC = (ICVswitch *)Malloc(sizeof(ICVswitch));

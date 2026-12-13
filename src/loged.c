@@ -811,6 +811,7 @@ addkind(char *n_)
     else
     {
 	k = (krec *)Malloc(sizeof(krec));
+	memset(k, 0, sizeof(krec));
 	strcpy(k->name, n);
 	if (k1 == NULL)
 	{
@@ -1533,8 +1534,8 @@ roshapes(char *s_, char *gname_)
 	}
 	while (fread(&rec, sizeof(rec), 1, f) == 1)
 	{
+	    memcpy(name, rec.name, 8);
 	    name[8] = '\0';
-	    strmove(8, rec.name, 1, name, 1);
 	    strrtrim(name);
 	    useit = false;
 	    if (comparestr(name, gname))
@@ -1827,8 +1828,8 @@ readgates(struct rshapes_ctx *ctx, char *gname, char *ggroup, boolean verify)
 		return GATES_UNREADABLE;
 	    ctx->p = 0;
 	}
+	memcpy(name, ctx->rec.name[ctx->p], 8);
 	name[8] = '\0';
-	strmove(8, ctx->rec.name[ctx->p], 1, name, 1);
 	gr = 0;
 	for (ctx->j = 0; ctx->j < 8; ctx->j++)
 	{

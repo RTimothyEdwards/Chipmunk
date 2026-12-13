@@ -586,8 +586,7 @@ initlib_PFET4(Analog_action *act)
     NewCell->simulatable = true;
     NewCell->intr_cell = 0;
     NewCell->phase = Anasimple;
-    NewCell->plist_cell =
-	    (Anapinrec *)Malloc(sizeof(Anapinrec) * act->kind->numpins);
+    NewCell->plist_cell = AnaNewpinlist(act->kind->numpins);
     NewCell->plist_cell[0].standalone = false;
     NewCell->plist_cell[0].active = true;
     NewCell->plist_cell[1].standalone = false;

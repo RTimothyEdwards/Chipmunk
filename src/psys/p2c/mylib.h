@@ -121,10 +121,6 @@ extern void m_drawstr(int, int, char *, char *);
 extern void m_centerstr(int, int, char *, char *);
 extern void m_rightstr(int, int, char *, char *);
 extern long m_strwidth(char *, char *);
-extern void m_setfont(m_chpicrec **f);
-#define m_choosefont(x)
-/*  extern void m_choosefont();  */
-extern void m_seefont(m_chpicrec ***f);
 extern void m_makechar(void **, long, long, long, long, long, long);
 extern void m_changechar(void **, long, long, long, long, long);
 extern void m_graphics_on(void);

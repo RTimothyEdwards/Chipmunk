@@ -519,7 +519,7 @@ Log_7_time(log_action *act)
 			m_centerstr((long)ctx.x, (long)(ctx.y + timeinfo[i].y),
 				    NULL, timeattr[i].disp);
 		}
-		if (old3simstate != oldoldsimstate || refr)
+		if (old3simstate != oldoldsimstate || refrtime)
 		    displaystate(oldoldsimstate, &ctx);
 		(*ctx.act->hook.unhidecursor)();
 	    }

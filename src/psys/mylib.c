@@ -370,7 +370,7 @@ DisplayInitialize(void)
     int gritems, gritems_list, grcolorCount;
 #define visual_table_len 7
     int visual_table[visual_table_len];
-    char *log_color;
+    char *log_color = NULL;
     char *ep;
     extern int nc_text_in_window;
 

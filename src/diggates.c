@@ -28,7 +28,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 static short crtcolor;
-static m_chpicrec **crtfont;
 
 
 #define ramsize 8191
@@ -242,6 +241,7 @@ Log_mygates_sram8k(log_dig_action *act)
     {
 	case act_dig_new:
 	    ram = (uchar *)Malloc(sizeof(ramarray));
+	    memset(ram, 0, sizeof(ramarray));
 	    actgate->info = (void *)ram;
 	    break;
 
@@ -483,7 +483,7 @@ refrdisp(log_dig_action *act, dispinfo *dip)
 	    if (dip->scrn[y][x] != ' ')
 	    {
 		sprintf(text, "%c", dip->scrn[y][x]);
-		m_drawstr(xorg + x * xspc, yy, (char *)crtfont, text);
+		m_drawstr(xorg + x * xspc, yy, NULL, text);
 	    }
 	}
     }
@@ -658,7 +658,6 @@ Log_mygates_ascdisp(log_dig_action *act)
 { /*ascdisp*/
     dispinfo *dip;
     dispinfo *dip2;
-    m_chpicrec **savef;
     log_action *lact;
     log_grec *actgate;
 
@@ -668,15 +667,12 @@ Log_mygates_ascdisp(log_dig_action *act)
     {
 	case act_dig_new:
 	    (*lact->hook.getcolor)("CRT", &crtcolor, log_green);
-	    m_seefont(&savef);
-	    m_choosefont(0L);
-	    m_seefont(&crtfont);
-	    m_setfont(savef);
 	    dip = (dispinfo *)Malloc(sizeof(dispinfo));
 	    actgate->info = (void *)dip;
 	    cleardisp(dip);
 	    dip->savetrig = true;
 	    dip->saveclr = true;
+	    dip->chgflag = true;
 	    break;
 
 	case act_dig_copy:

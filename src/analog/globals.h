@@ -620,6 +620,7 @@ extern void AnaDummyInit(log_krec *dummykindptr);
 extern void AnaGetcommand(char *Keyword, char *Arg, boolean *Found);
 extern double AnaCnfReal(char *Keyword, char *Arg, double Default);
 extern long AnaCnfLong(char *Keyword, char *Arg, long Default);
+extern Anapinrec *AnaNewpinlist(long numpins);
 extern boolean AnaReadstate(double *Value);
 extern void AnaCheckstate(void);
 extern void AnaMatdump(void);

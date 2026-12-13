@@ -620,7 +620,6 @@ initscreen(void)
     m_upside_down();
     m_setlinestyle(1L, 0xf0f0L);
     m_setlinestyle(2L, 0xaaaaL);
-    m_setfont(logfont_lfont);
     init_X_screen();
     onescreen = nc_alphashared();
     eightcolors = (m_maxcolor <= 7);
@@ -2252,6 +2251,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 	l1 = l1->next;
     }
     *attr = (log_kattrrec *)Malloc(*numattrs * kattrrecsize);
+    memset(*attr, 0, *numattrs * kattrrecsize);
     maxx = 0;
     l1 = *lbl;
     j = 0;
@@ -15273,6 +15273,7 @@ gatecatalog(boolean librmode)
     librstrrec *lsp;
 
     clearfunc();
+    ch = ' ';
     done = false;
     do
     {
@@ -17122,6 +17123,7 @@ adjustsignal(log_grec *g)
     boolean savecaps, rightface;
     char text[256], text2[256];
 
+    ch = ' ';
     alert();
     savecaps = nk_setcapslock(signalcaps);
     rightface = (((g->kind->flags & NRIGHT) != 0) != (g->rot == 0));
@@ -17626,6 +17628,7 @@ editlabel(log_lrec *l)
     remcursor();
     alert();
     savecaps = nk_setcapslock(labelcaps);
+    ch = ' ';
     touching = (l != NULL && l == gg.nearlabel);
     if (l == NULL)
 	addlabel(&l, "");
@@ -18598,7 +18601,7 @@ static void
 drawhistory(struct historycommand_ctx *outer)
 {
     struct drawhistory_ctx ctx;
-    short i, gridi;
+    short i, gridi = 0;
     log_hnrec *hn;
     log_htrec *ht1;
 
@@ -24554,8 +24557,8 @@ initialize(void)
 			     gatesname[i]);
 		    startfailed(msg);
 		}
-		strcpy(gname[i], "        ");
-		strmove(8, libf1[i]->rec.name[gptr[i] & 31], 1, gname[i], 1);
+		memcpy(gname[i], libf1[i]->rec.name[gptr[i] & 31], 8);
+		gname[i][8] = '\0';
 		ggroup[i] = 0;
 		for (ctx.j = 0; ctx.j < 8; ctx.j++)
 		{
@@ -24686,8 +24689,7 @@ initialize(void)
     for (i = 0; i < gg.maxsignal; i++)
     {
 	sig = &gg.signaltab[i];
-	sig->name = NULL;
-	sig->np = NULL;
+	memset(sig, 0, sizeof(*sig));
     }
     gg.lastsignal = 0;
     gg.hnbase = NULL;

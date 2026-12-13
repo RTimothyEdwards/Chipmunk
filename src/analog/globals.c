@@ -285,8 +285,7 @@ AnaDummyInit(log_krec *dummykindptr)
     NewCell->proc_cell = AnaDummyGate;
     NewCell->intr_cell = 0;
     NewCell->phase = Anasimple;
-    NewCell->plist_cell =
-	    (Anapinrec *)Malloc(sizeof(Anapinrec) * dummykindptr->numpins);
+    NewCell->plist_cell = AnaNewpinlist(dummykindptr->numpins);
     for (Index = 0; Index < dummykindptr->numpins; Index++)
     {
 	NewCell->plist_cell[Index].standalone = false;
@@ -1033,6 +1032,25 @@ AnaCapattrwrite(log_grec *inst)
     }
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * AnaNewpinlist --
+ *
+ *	Make the list of pins for a kind of gate.  They are not active until
+ *	the caller says so.
+ *---------------------------------------------------------------------
+ */
+
+Anapinrec *
+AnaNewpinlist(long numpins)
+{
+    Anapinrec *list;
+
+    list = (Anapinrec *)Malloc(sizeof(Anapinrec) * numpins);
+    memset(list, 0, sizeof(Anapinrec) * numpins);
+    return list;
+}
 
 /*
  *---------------------------------------------------------------------

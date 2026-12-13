@@ -229,8 +229,7 @@ INITLIB_GANGLION(Analog_action *act)
     NewCell->simulatable = true;
     NewCell->intr_cell = 0;
     NewCell->phase = Anacomplex;
-    NewCell->plist_cell =
-	    (Anapinrec *)Malloc(sizeof(Anapinrec) * act->kind->numpins);
+    NewCell->plist_cell = AnaNewpinlist(act->kind->numpins);
     NewCell->plist_cell[G_Vin].standalone = false;
     NewCell->plist_cell[G_Vin].active = true;
     NewCell->plist_cell[G_Vout].standalone = false;
