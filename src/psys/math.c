@@ -352,8 +352,8 @@ ma_ytoi(double y, long i)
 
     if (y == 0.0)
     {
-	if (i <= 0) /*"divide by zero"*/
-	    _Escape(-5);
+	if (i <= 0) /* divide by zero */
+	    return HUGE_VAL;
 	else
 	    return 0.0;
     }

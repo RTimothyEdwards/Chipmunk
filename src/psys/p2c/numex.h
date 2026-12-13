@@ -10,8 +10,6 @@
 
 #define ne_badvalue 1.2345678e277 /*not likely to occur in nature*/
 
-#define ne_badescape (-50)
-
 
 typedef enum
 {
@@ -245,18 +243,13 @@ extern void ne_dispose(ne_nexrec **nex);
 extern void ne_constantlist(ne_nexrec **nex, ne_desc *desc, na_strlist *which);
 extern ne_nexrec *ne_makeerror(ne_errorkind err);
 extern ne_nexrec *ne_typecast(ne_nexrec *nex, ne_datatype typ);
-extern double ne_revaluate(ne_nexrec *nex, ne_desc *desc);
-extern double ne_revalexpr(char *ex, ne_desc *desc);
+extern boolean ne_revaluate(ne_nexrec *nex, ne_desc *desc, double *r);
+extern boolean ne_revalexpr(char *ex, ne_desc *desc, double *r);
 
 extern void ne_makerealvar(na_strlist *sym, double *r);
 extern void ne_disposesym(na_strlist *sym);
 
 extern void ne_disposesymtab(na_strlist **symtab);
-extern boolean ne_condeval(ne_nexrec *nex);
-extern long ne_ieval(ne_nexrec *nex);
-extern double ne_reval(ne_nexrec *nex);
-
-extern char *ne_seval(char *Result, ne_nexrec *nex);
 
 
 #endif /* NUMEX_H */

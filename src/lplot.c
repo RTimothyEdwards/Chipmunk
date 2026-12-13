@@ -2441,47 +2441,7 @@ neerror(char *Result, ne_errorkind err)
 	    break;
 
 	default:
-	    sprintf(Result, "Error (%d)", P_escapecode);
-	    break;
-    }
-    return Result;
-}
-
-/*
- *---------------------------------------------------------------------
- * whicherror --
- *---------------------------------------------------------------------
- */
-
-static ne_errorkind
-whicherror(void)
-{
-    ne_errorkind Result;
-
-    if ((ne_errorkind)nedesc.error != ne_noerror)
-	return ((ne_errorkind)nedesc.error);
-    switch (P_escapecode)
-    {
-	case -4:
-	case -6:
-	case -15:
-	case -16:
-	case -17:
-	case -18:
-	case -19:
-	    Result = ne_overflow;
-	    break;
-
-	case -7:
-	    Result = ne_underflow;
-	    break;
-
-	case -5:
-	    Result = ne_divzero;
-	    break;
-
-	default:
-	    Result = ne_noerror;
+	    strcpy(Result, "Error");
 	    break;
     }
     return Result;
@@ -2500,6 +2460,19 @@ printnex(char *Result, ne_nexrec *nex)
 
     ne_uncompile(nex, buf, &nedesc);
     return strcpy(Result, buf);
+}
+
+/*
+ *---------------------------------------------------------------------
+ * disposedata --
+ *---------------------------------------------------------------------
+ */
+
+static void
+disposedata(struct doplotdata_ctx *ctx)
+{
+    Free(ctx->xvec);
+    Free(ctx->yvec);
 }
 
 /*
@@ -2528,151 +2501,118 @@ computedata(struct doplotdata_ctx *ctx)
     ctx->yvec = NULL;
     ctx->size = 0;
     ctx->finalsize = 0;
-    TRY(try6);
-	for (i = 0; i < numuvars; i++)
+    for (i = 0; i < numuvars; i++)
+	ctx->vars[i] = 0.0;
+    for (i = 0; i < numuvars; i++)
+    {
+	if (!ne_revalexpr(varsgattr[uservar1 + i].c, &nedesc, &ctx->vars[i]))
+	{
 	    ctx->vars[i] = 0.0;
-	for (i = 0; i < numuvars; i++)
-	{
-	    TRY(try7);
-		ctx->vars[i] = ne_revalexpr(varsgattr[uservar1 + i].c, &nedesc);
-	    RECOVER(try7);
-		sprintf(msg2, "%s while computing %c",
-			neerror(msg, (ne_errorkind)nedesc.error),
-			(char)('A' + i));
-		(*lp_gg->hook.message)(msg2);
-		nogood = true;
-		if (P_escapecode == -20)
-		    goto _Ltry6;
-	    ENDTRY(try7);
+	    sprintf(msg2, "%s while computing %c",
+		    neerror(msg, (ne_errorkind)nedesc.error), (char)('A' + i));
+	    (*lp_gg->hook.message)(msg2);
+	    nogood = true;
 	}
-	if (*datagattr[x_func].c == '\0')
+    }
+    if (*datagattr[x_func].c == '\0')
+    {
+	(*lp_gg->hook.message)("No X-axis function to plot");
+	nofuncs = true;
+    }
+    if (*datagattr[y_func].c == '\0')
+    {
+	(*lp_gg->hook.message)("No Y-axis function to plot");
+	nofuncs = true;
+    }
+    if (!nofuncs)
+    {
+	ne_compile(datagattr[x_func].c, &xnex, &nedesc);
+	ne_compile(datagattr[y_func].c, &ynex, &nedesc);
+	ne_constantlist(&xnex, &nedesc, ctx->constants);
+	ne_constantlist(&ynex, &nedesc, ctx->constants);
+	if ((ne_opkind)xnex->op == ne_error)
 	{
-	    (*lp_gg->hook.message)("No X-axis function to plot");
-	    nofuncs = true;
+	    sprintf(msg2, "%s in X-axis function",
+		    neerror(msg, (ne_errorkind)xnex->err));
+	    (*lp_gg->hook.message)(msg2);
+	    nogood = true;
 	}
-	if (*datagattr[y_func].c == '\0')
+	else if (xnex->op == ne_ic || xnex->op == ne_rc)
 	{
-	    (*lp_gg->hook.message)("No Y-axis function to plot");
-	    nofuncs = true;
+	    sprintf(msg2, "X-axis function is constant: %s",
+		    printnex(msg, xnex));
+	    (*lp_gg->hook.message)(msg2);
+	    nogood = true;
 	}
-	if (!nofuncs)
+	if ((ne_opkind)ynex->op == ne_error)
 	{
-	    ne_compile(datagattr[x_func].c, &xnex, &nedesc);
-	    ne_compile(datagattr[y_func].c, &ynex, &nedesc);
-	    ne_constantlist(&xnex, &nedesc, ctx->constants);
-	    ne_constantlist(&ynex, &nedesc, ctx->constants);
-	    if ((ne_opkind)xnex->op == ne_error)
-	    {
-		sprintf(msg2, "%s in X-axis function",
-			neerror(msg, (ne_errorkind)xnex->err));
-		(*lp_gg->hook.message)(msg2);
-		nogood = true;
-	    }
-	    else if (xnex->op == ne_ic || xnex->op == ne_rc)
-	    {
-		sprintf(msg2, "X-axis function is constant: %s",
-			printnex(msg, xnex));
-		(*lp_gg->hook.message)(msg2);
-		nogood = true;
-	    }
-	    if ((ne_opkind)ynex->op == ne_error)
-	    {
-		sprintf(msg2, "%s in Y-axis function",
-			neerror(msg, (ne_errorkind)ynex->err));
-		(*lp_gg->hook.message)(msg2);
-		nogood = true;
-	    }
-	    else if (ynex->op == ne_ic || ynex->op == ne_rc)
-	    {
-		sprintf(msg2, "Y-axis function is constant: %s",
-			printnex(msg, ynex));
-		(*lp_gg->hook.message)(msg2);
-		nogood = true;
-	    }
+	    sprintf(msg2, "%s in Y-axis function",
+		    neerror(msg, (ne_errorkind)ynex->err));
+	    (*lp_gg->hook.message)(msg2);
+	    nogood = true;
 	}
-	if (nogood || nofuncs)
+	else if (ynex->op == ne_ic || ynex->op == ne_rc)
 	{
-	    P_escapecode = 1;
-	    goto _Ltry6;
+	    sprintf(msg2, "Y-axis function is constant: %s",
+		    printnex(msg, ynex));
+	    (*lp_gg->hook.message)(msg2);
+	    nogood = true;
 	}
-	ht = lp_gg->htbase;
-	while (ht != NULL)
-	{
-	    ctx->size++;
-	    ht = ht->next;
-	}
-	ctx->xvec = (double *)Malloc(ctx->size * sizeof(double));
-	ctx->yvec = (double *)Malloc(ctx->size * sizeof(double));
-	p = 0;
-	ht = lp_gg->htbase;
-	xerr = 0;
-	yerr = 0;
-	while (ht != NULL)
-	{
-	    ctx->time = ht->time;
-	    for (i = 0; i < ctx->numsigs; i++)
-		ctx->sigs[i] = na_srtor(ht->val[i]);
-	    TRY(try8);
-		xval = ne_revaluate(xnex, &nedesc);
-		TRY(try9);
-		    yval = ne_revaluate(ynex, &nedesc);
-		    ctx->xvec[p] = xval;
-		    ctx->yvec[p] = yval;
-		    p++;
-		RECOVER(try9);
-		    if (P_escapecode == -20)
-			goto _Ltry8;
-		    yerr |= 1L << whicherror();
-		ENDTRY(try9);
-	    RECOVER2(try8, _Ltry8);
-		if (P_escapecode == -20)
-		    goto _Ltry6;
-		xerr |= 1L << whicherror();
-	    ENDTRY(try8);
-	    ht = ht->next;
-	}
-	for (err = ne_noerror; (long)err <= (long)ne_undef;
-	     err = (ne_errorkind)((long)err + 1))
-	{
-	    if (((1L << err) & xerr) != 0)
-	    {
-		sprintf(msg2, "%s while computing X-axis", neerror(msg, err));
-		(*lp_gg->hook.message)(msg2);
-	    }
-	    if (((1L << err) & yerr) != 0)
-	    {
-		sprintf(msg2, "%s while computing Y-axis", neerror(msg, err));
-		(*lp_gg->hook.message)(msg2);
-	    }
-	}
-	ctx->finalsize = p;
-    RECOVER2(try6, _Ltry6);
-	i = P_escapecode;
-	Free(ctx->xvec);
-	Free(ctx->yvec);
+    }
+    if (nogood || nofuncs)
+    {
 	ne_dispose(&xnex);
 	ne_dispose(&ynex);
-	if (i == -20)
-	    _Escape((int)i);
-	if (i != 1)
+	return;
+    }
+    ht = lp_gg->htbase;
+    while (ht != NULL)
+    {
+	ctx->size++;
+	ht = ht->next;
+    }
+    ctx->xvec = (double *)Malloc(ctx->size * sizeof(double));
+    ctx->yvec = (double *)Malloc(ctx->size * sizeof(double));
+    p = 0;
+    ht = lp_gg->htbase;
+    xerr = 0;
+    yerr = 0;
+    while (ht != NULL)
+    {
+	ctx->time = ht->time;
+	for (i = 0; i < ctx->numsigs; i++)
+	    ctx->sigs[i] = na_srtor(ht->val[i]);
+	if (!ne_revaluate(xnex, &nedesc, &xval))
+	    xerr |= 1L << nedesc.error;
+	else if (!ne_revaluate(ynex, &nedesc, &yval))
+	    yerr |= 1L << nedesc.error;
+	else
 	{
-	    sprintf(msg, "Error %ld while computing data", i);
-	    (*lp_gg->hook.message)(msg);
+	    ctx->xvec[p] = xval;
+	    ctx->yvec[p] = yval;
+	    p++;
 	}
-    ENDTRY(try6);
-}
-
-/*
- *---------------------------------------------------------------------
- * disposedata --
- *---------------------------------------------------------------------
- */
-
-static void
-disposedata(struct doplotdata_ctx *ctx)
-{
-    Free(ctx->xvec);
-    Free(ctx->yvec);
+	ht = ht->next;
+    }
+    for (err = ne_noerror; (long)err <= (long)ne_undef;
+	 err = (ne_errorkind)((long)err + 1))
+    {
+	if (((1L << err) & xerr) != 0)
+	{
+	    sprintf(msg2, "%s while computing X-axis", neerror(msg, err));
+	    (*lp_gg->hook.message)(msg2);
+	}
+	if (((1L << err) & yerr) != 0)
+	{
+	    sprintf(msg2, "%s while computing Y-axis", neerror(msg, err));
+	    (*lp_gg->hook.message)(msg2);
+	}
+    }
+    ctx->finalsize = p;
+    if (p == 0) /* there is nothing for disposedata() later */
+	disposedata(ctx);
+    ne_dispose(&xnex);
+    ne_dispose(&ynex);
 }
 
 /*
@@ -2972,9 +2912,7 @@ static void
 doit(char *args_, struct Log_lplot_proc_ctx *ctx)
 {
     char args[256], cmd[256], cmd2[256];
-    long esc, ior;
     log_action *act;
-    char msg[256];
 
     strcpy(args, args_);
     ctx->plotdev = lplot_nodev;
@@ -2982,32 +2920,16 @@ doit(char *args_, struct Log_lplot_proc_ctx *ctx)
     {
 	act = lp_gg;
 	(*act->hook.getword)(args, cmd);
-	TRY(try10);
-	    if (!strcmp(cmd, "CIRCUIT") || *cmd == '\0')
-		doplotfile(ctx);
-	    else if (!strcmp(cmd, "SCOPE"))
-	    {
-		strword(args, cmd);
-		strword(args, cmd2);
-		doplotdata(cmd, cmd2, ctx);
-	    }
-	    finish(ctx);
-	    (*lp_gg->hook.redrawscreen)();
-	RECOVER(try10);
-	    esc = P_escapecode;
-	    ior = P_ioresult;
-	    finish(ctx);
-	    (*lp_gg->hook.redrawscreen)();
-	    if (esc == -20)
-		(*act->hook.message)("LPLOT was stopped prematurely");
-	    else if (esc == -1)
-		(*act->hook.message)("LPLOT halted unsuccessfully");
-	    else if (esc != 0)
-	    {
-		sprintf(msg, "LPLOT crashed with %ld/%ld", esc, ior);
-		(*act->hook.message)(msg);
-	    }
-	ENDTRY(try10);
+	if (!strcmp(cmd, "CIRCUIT") || *cmd == '\0')
+	    doplotfile(ctx);
+	else if (!strcmp(cmd, "SCOPE"))
+	{
+	    strword(args, cmd);
+	    strword(args, cmd2);
+	    doplotdata(cmd, cmd2, ctx);
+	}
+	finish(ctx);
+	(*lp_gg->hook.redrawscreen)();
 	return;
     }
     (*lp_gg->hook.beginerror)();

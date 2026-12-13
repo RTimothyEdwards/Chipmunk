@@ -158,7 +158,6 @@ extern void strtriml(char *);
 extern void strtrim(char *);
 extern boolean P_scanreal(char *, char **, double *);
 extern boolean P_scanint(char *, char **, int, long *);
-extern long P_div(long, long);
 extern long P_mod(long, long);
 extern int strpos2(char *, char *, int);
 extern long memavail(void);
