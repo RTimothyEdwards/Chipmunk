@@ -73,10 +73,8 @@ typedef struct
 #endif
 
 
-extern void PASCAL_MAIN(int, char **);
 extern char **P_argv;
 extern int P_argc;
-extern int bigendian;
 
 /* p2c-generated code relies heavily on overlapping string copies such as
    strcpy(s, s + 1) to delete leading characters.  That is undefined
@@ -117,7 +115,6 @@ extern boolean P_scanreal(char *, char **, double *);
 extern boolean P_scanint(char *, char **, int, long *);
 extern long P_mod(long, long);
 extern int strpos2(char *, char *, int);
-extern long memavail(void);
 extern int P_eof(FILE *);
 extern int P_eoln(FILE *);
 extern long *P_setunion(long *, long *, long *);

@@ -14,47 +14,6 @@
 
 
 /*
- *---------------------------------------------------------------------
- * newci_loadprogram --
- *---------------------------------------------------------------------
- */
-
-void
-newci_loadprogram(char *name)
-{
-    return;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * newci_markprogram --
- *---------------------------------------------------------------------
- */
-
-void
-newci_markprogram(long *id)
-{
-    *id = 0;
-    return;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * newci_releaseprogram --
- *---------------------------------------------------------------------
- */
-
-void
-newci_releaseprogram(long *id)
-{
-    *id = 0;
-    return;
-}
-
-
-/*
    procedure inputstring(var s : string; mode : newci_imode;
                          possterm : newci_argstr; var term : char;
                          echoterm : boolean; var pos : integer);

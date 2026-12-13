@@ -100,42 +100,20 @@ typedef struct chardesc
     ptarr v;
 } chardesc;
 
-typedef union swap2
-{
-    short ival;
-    unsigned char c[2];
-} swap2;
-
-typedef union swap4
-{
-    int32 ival;
-    unsigned char c[4];
-} swap4;
-
-
 /*
  *---------------------------------------------------------------------
  * getshortsw --
+ *
+ *	Numbers in font files have the most significant byte first.
  *---------------------------------------------------------------------
  */
 
 static short
 getshortsw(char *c)
 {
-    swap2 s;
+    uchar *b = (uchar *)c;
 
-    if (bigendian)
-    {
-	s.c[1] = c[1];
-	s.c[0] = c[0];
-    }
-    else
-    {
-	s.c[0] = c[1];
-	s.c[1] = c[0];
-    }
-
-    return s.ival;
+    return (short)(b[0] << 8 | b[1]);
 }
 
 /*
@@ -147,24 +125,9 @@ getshortsw(char *c)
 static long
 getintsw(char *c)
 {
-    swap4 s;
+    uchar *b = (uchar *)c;
 
-    if (bigendian)
-    {
-	s.c[0] = c[0];
-	s.c[1] = c[1];
-	s.c[2] = c[2];
-	s.c[3] = c[3];
-    }
-    else
-    {
-	s.c[0] = c[3];
-	s.c[1] = c[2];
-	s.c[2] = c[1];
-	s.c[3] = c[0];
-    }
-
-    return (long)s.ival;
+    return (int32)((uint32_t)b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]);
 }
 
 
@@ -2685,29 +2648,16 @@ plot_loadfonts(long *which_)
 	fread(msg, 2, 1, f);
 	nf = getshortsw(msg);
 	fft = (fontdesc *)Malloc(nf * sizeof(fontdesc));
-	if (bigendian)
+	for (i = 0; i < nf; i++)
 	{
-	    for (i = 0; i < nf; i++)
-	    {
-		fread(&(fft[i].ptr), 4, 1, f);
-		fread(&(fft[i].num), 1, 1, f);
-		fread(&(fft[i].height), 1, 1, f);
-		fread(&(fft[i].attr), 1, 1, f);
-		fread(&(fft[i].numchrs), 1, 1, f);
-	    }
+	    fread(msg, 4, 1, f);
+	    fft[i].ptr = getintsw(msg);
+	    fread(&(fft[i].num), 1, 1, f);
+	    fread(&(fft[i].height), 1, 1, f);
+	    fread(&(fft[i].attr), 1, 1, f);
+	    fread(&(fft[i].numchrs), 1, 1, f);
 	}
-	else
-	{
-	    for (i = 0; i < nf; i++)
-	    {
-		fread(msg, 4, 1, f);
-		fft[i].ptr = getintsw(msg);
-		fread(&(fft[i].num), 1, 1, f);
-		fread(&(fft[i].height), 1, 1, f);
-		fread(&(fft[i].attr), 1, 1, f);
-		fread(&(fft[i].numchrs), 1, 1, f);
-	    }
-	}
+
 	for (i = 0; i < nf; i++)
 	{
 	    if (all || P_inset(fft[i].num, which))

@@ -19,44 +19,8 @@
 int P_argc;
 char **P_argv;
 
-int bigendian;
-
 /* What fatalerror() does before the program ends */
 void (*fatalerror_hook)(char *msg) = NULL;
-
-
-/* determines endian-ness of machine */
-/* contributed by Marwan Jabri, U Sydney */
-
-/*
- *---------------------------------------------------------------------
- * isbigendian --
- *---------------------------------------------------------------------
- */
-
-static int
-isbigendian(void)
-{
-    short d = 0x1234;
-    char *p = (char *)&d;
-
-    return *p == 0x12;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * PASCAL_MAIN --
- *---------------------------------------------------------------------
- */
-
-void
-PASCAL_MAIN(int argc, char **argv)
-{
-    P_argc = argc;
-    P_argv = argv;
-    bigendian = isbigendian();
-}
 
 
 /* Common string functions: */
@@ -414,22 +378,6 @@ P_eoln(FILE *f)
 	return 1;
     ungetc(ch, f);
     return (ch == '\n');
-}
-
-
-/* Pascal's "memavail" doesn't make much sense in Unix with virtual memory.
-   We fix memory size as 10Meg as a reasonable compromise. */
-
-/*
- *---------------------------------------------------------------------
- * memavail --
- *---------------------------------------------------------------------
- */
-
-long
-memavail(void)
-{
-    return 10000000; /* worry about this later! */
 }
 
 

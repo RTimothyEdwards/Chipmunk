@@ -207,21 +207,6 @@ typedef struct log_gattrrec
 } log_gattrrec; /* Gate attribute entry */
 
 
-/* Pointer to globals */
-/* Pointer to gate-kind */
-/* Pointer to tool record */
-/* Pointer to history timestep */
-/* Pointer to history name */
-/* Pointer to node */
-/* Pointer to signal name */
-/* Pointer to horizontal wire */
-/* Pointer to vertical wire */
-/* Pointer to solder point */
-/* Pointer to gate */
-/* Pointer to label */
-/* Pointer to dashed box */
-/* Pointer to sensitive region */
-
 typedef struct log_krec
 {
     na_long info;

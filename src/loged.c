@@ -7043,20 +7043,6 @@ helpcmd(void)
 }
 
 
-/*
- *---------------------------------------------------------------------
- * memorycmd --
- *---------------------------------------------------------------------
- */
-
-static void
-memorycmd(void)
-{
-    nc_gotoXY(0, (int)(scrheight - 5));
-    printf("Memory available: %ld bytes.\n", memavail());
-}
-
-
 static void docommand(char *command);
 
 /*
@@ -7224,11 +7210,6 @@ docommand(char *command_)
 	connectcmd();
 	return;
     }
-    if (strbegins("MEMORY", command))
-    {
-	memorycmd();
-	return;
-    }
     if (strbegins("DO", command))
     {
 	docmd();
@@ -7284,7 +7265,8 @@ main(int argc, char *argv[])
     char text2[256];
 
     nc_text_in_window = 1;
-    PASCAL_MAIN(argc, argv);
+    P_argc = argc;
+    P_argv = argv;
 
     if (P_argc > 1 && !strcmp(P_argv[1], "-p"))
     { /* piped mode */

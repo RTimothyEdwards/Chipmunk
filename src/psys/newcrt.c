@@ -12,7 +12,7 @@ Window nc_window;
 int nc_initialized;
 GC nc_gc;
 short nc_highlight;
-nc_crtword *nc_screen;
+short *nc_screen;
 
 #include <p2c/mylib.h>
 #include <p2c/sysdevs.h>
@@ -235,9 +235,9 @@ nc_initialize(void)
 
     XQueryTextExtents(m_display, fontnum, "X", 1, &dir, &ascent, &des, &cs);
 
-    nc_screen = (nc_crtword *)malloc(TextW * TextH * sizeof(nc_crtword));
+    nc_screen = (short *)malloc(TextW * TextH * sizeof(short));
     for (i = 0; i < TextW * TextH; i++)
-	NC_SCREEN(i).i = 32;
+	NC_SCREEN(i) = 32;
     XPOS = YPOS = 0;
     nc_initialized = 1;
 }
@@ -259,7 +259,7 @@ nc_putChar(int x, int y, uchar c)
     CheckRefresh();
     if (x >= 0 && x < nc_curWindow->width && y >= 0 && y < nc_curWindow->height)
     {
-	NC_SCREEN(y * TextW + x).i = nc_highlight + c;
+	NC_SCREEN(y * TextW + x) = nc_highlight + c;
 	XDrawImageString(m_display, nc_window, nc_gc,
 			 nc_curWindow->gleft + x * nc_fontwidth,
 			 nc_curWindow->top + y * nc_fontheight + ascent,
@@ -333,7 +333,7 @@ nc_putChars(int x, int y, int len, char *cp) /* daveg, 10/6/89 */
     {
 	int i;
 	for (i = 0; i < len; i++)
-	    NC_SCREEN(y * TextW + x + i).i = nc_highlight + cp[i];
+	    NC_SCREEN(y * TextW + x + i) = nc_highlight + cp[i];
 	XDrawImageString(m_display, nc_window, nc_gc,
 			 nc_curWindow->gleft + x * nc_fontwidth,
 			 nc_curWindow->top + y * nc_fontheight + ascent, cp,
@@ -359,7 +359,7 @@ nc_putChars(int x, int y, int len, char *cp) /* daveg, 10/6/89 */
 static void
 refresh_area(int x1, int y1, int x2, int y2)
 {
-    nc_crtword *p;
+    short *p;
     int i, j, len;
     short savehighlight = nc_highlight;
     char linebuf[TextW];
@@ -369,17 +369,10 @@ refresh_area(int x1, int y1, int x2, int y2)
 	for (j = y1; j <= y2; j++)
 	    for (i = x1, p = nc_screen + j * TextW; i <= x2; i += len, p += len)
 	    {
-		nc_setHighlight(p->i & ~0377);
-		if (bigendian)
-		{
-		    for (len = 0; len + i <= x2 && p[len].h == p->h; len++)
-			linebuf[len] = p[len].c;
-		}
-		else
-		{
-		    for (len = 0; len + i <= x2 && p[len].c == p->c; len++)
-			linebuf[len] = p[len].h;
-		}
+		nc_setHighlight(*p & ~0377);
+		for (len = 0; len + i <= x2 && (p[len] & ~0377) == (*p & ~0377);
+		     len++)
+		    linebuf[len] = p[len] & 0377;
 		XDrawImageString(m_display, nc_window, nc_gc, i * nc_fontwidth,
 				 j * nc_fontheight + ascent, linebuf, len);
 		if (nc_highlight & nc_under)
@@ -509,7 +502,7 @@ nc_putStr(int x, int y, char *str)
 		if (++y == nc_curWindow->height)
 		    break;
 	    }
-	    NC_SCREEN(y * TextW + x).i = nc_highlight + *str;
+	    NC_SCREEN(y * TextW + x) = nc_highlight + *str;
 	    XDrawImageString(m_display, nc_window, nc_gc,
 			     nc_curWindow->gleft + nc_fontwidth * x,
 			     nc_curWindow->gtop + nc_fontheight * y + ascent,
@@ -687,8 +680,7 @@ nc_writeStr(int x, int y, char *str_)
 	    len = 0;
 	    do
 	    {
-		NC_SCREEN(YPOS * TextW + XPOS + len).i =
-			nc_highlight + str[len];
+		NC_SCREEN(YPOS * TextW + XPOS + len) = nc_highlight + str[len];
 		len++;
 	    } while (str[len] >= ' ' && str[len] < 128 &&
 		     XPOS + len < nc_curWindow->width);
@@ -789,10 +781,10 @@ nc_scrollUp(void)
 	XClearArea(m_display, nc_window, nc_curWindow->gleft,
 		   nc_curWindow->gheight - nc_fontheight, nc_curWindow->gwidth,
 		   nc_fontheight, False);
-	memcpy((char *)nc_screen, (char *)&NC_SCREEN(TextW),
-	       TextW * (TextH - 1) * 2);
+	memmove((char *)nc_screen, (char *)&NC_SCREEN(TextW),
+		TextW * (TextH - 1) * 2);
 	for (i = TextW * (TextH - 1); i < TextW * TextH; i++)
-	    NC_SCREEN(i).i = 32;
+	    NC_SCREEN(i) = 32;
 	Handle_Graphics_Exposures();
 	/*    getchar();
     XNoOp(m_display);
@@ -829,7 +821,7 @@ nc_clearXY(int x, int y, int dx, int dy)
 	    XFlush(m_display);
 	    for (j = y; j < y + dy; j++)
 		for (i = x; i < x + dx; i++)
-		    NC_SCREEN(j * TextW + i).i = 32;
+		    NC_SCREEN(j * TextW + i) = 32;
 	}
 	/*    getchar();
     XNoOp(m_display);

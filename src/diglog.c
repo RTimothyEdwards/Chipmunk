@@ -89,7 +89,6 @@ extern boolean findprocedure(char *name, void (**start)());
 
 #define gridcen 25 /* Center of "grid" used while drawing gates */
 
-#define memtolerance 20000 /* Minimum "safe" amount of free memory */
 
 #define charheight 8 /* Height of text characters */
 
@@ -473,7 +472,6 @@ static log_tool *simtype_ignore; /* Non-simulated type */
 static log_tool *simtype_common; /* Common-pin type */
 
 static double status_oldtime, status_oldtstep;
-static long status_oldmem;
 
 static rablistrec rabtable[rabtabsize]; /* Positions of rabbits */
 static short rabstate;                  /* Rabbit recognizer state */
@@ -497,7 +495,6 @@ static long tabletaddr;
 static char *dumpfname, *tracefname;
 static FILE *dumpfile, *tracefile;
 
-static long programmark;
 
 static char pushedbackkey, realkey;
 
@@ -2606,17 +2603,6 @@ findtool(char *name_)
 	if (gg.traceflag)
 	    fprintf(tracefile, "Findtool to load: %s -  %s.\n", suffix,
 		    lp->fname);
-	if (!ready && lp->fname != NULL)
-	{
-	    newci_fixfname(lp->fname, "code", "");
-	    if (gg.traceflag)
-		fprintf(tracefile, "Findtool, loading %s\n", lp->fname);
-	    newci_loadprogram(lp->fname);
-	    ready = newci_findprocedure2(suffix, (void (**)(void))(&proc));
-	    if (gg.traceflag)
-		fprintf(tracefile, "Findtool, ready=%s\n",
-			ready ? " TRUE" : "FALSE");
-	}
 	if (ready)
 	{
 	    lp->proc = proc;
@@ -5164,8 +5150,6 @@ refresh(void)
     working();
     if (gg.markers)
 	drawmarkersc(gg.color.marker);
-    if (memavail() < memtolerance)
-	message("Low on memory!");
     clipoff();
     restorecursor();
 }
@@ -21346,10 +21330,6 @@ loadpage(char *filename_, char *reason)
 #define maxdircol 8
 
 
-typedef misc_catentry catarray[catsize];
-typedef char dirarray[maxdirmax + 1][fidleng + 1];
-
-
 /*
  *---------------------------------------------------------------------
  * loaderror --
@@ -21402,14 +21382,12 @@ loadcommand(void)
     char filename[256];
     char ch;
     char name[fidleng + 1];
-    misc_catentry *cat;
     char(*dirs[maxdircol + 1])[fidleng + 1];
     char text[256];
     loadresult result;
 
     dircol = P_imin2((txacross - 14L) / 15, (long)maxdircol);
     dirmax = -1;
-    cat = NULL;
     for (i = 0; i <= dircol; i++)
 	dirs[i] = NULL;
     if (!strcmp(gg.funcarg, "*"))
@@ -21422,8 +21400,6 @@ loadcommand(void)
     else if (*gg.funcarg == '\0')
     {
 	clearshowalpha();
-	if (cat != NULL)
-	    Free(cat);
 	nk_gotoxy(5, txdown - 1);
 	printf("Press ENTER alone to abort command.\n");
 	nk_gotoxy(2, txdown - 2);
@@ -22155,7 +22131,7 @@ status_log(void)
 	sysdate(&date);
 	printf("   Date %2d-%.3s-%02d   Time\n", date.day,
 	       months + date.month * 3L - 3, date.year);
-	printf("   Available memory:   \n\n");
+	printf("\n\n");
 	printf("   Simulation time:    \n");
 	printf("   Simulation timestep:\n");
 	printf("   Simulation status:  \n\n\n");
@@ -22173,7 +22149,6 @@ status_log(void)
 	       "to quit.\n");
 	status_oldtime = -1.0;
 	status_oldtstep = -1.0;
-	status_oldmem = -1;
     }
     if (labs(timers_sysclock() - gg.actx) > 50)
     {
@@ -22182,12 +22157,6 @@ status_log(void)
 	printf("%2d:%02d:%02ld", time.hour, time.minute,
 	       time.centisecond / 100L);
 	gg.actx = timers_sysclock();
-    }
-    if (memavail() != status_oldmem)
-    {
-	nk_gotoxy(23, 5);
-	printf("%ld", memavail());
-	status_oldmem = memavail();
     }
     if (gg.time != status_oldtime)
     {
@@ -24983,10 +24952,10 @@ main(int argc, char *argv[])
     long i;
 
     nc_text_in_window = 1;
-    PASCAL_MAIN(argc, argv);
+    P_argc = argc;
+    P_argv = argv;
     tracefile = NULL;
     dumpfile = NULL;
-    newci_markprogram(&programmark); /*NEWCI*/
     gg.initdone = false;
     entrycapslock = nk_capslock;
     nk_settransarray(nk_ktcurrent, &curkeytrans);
@@ -25216,7 +25185,6 @@ main(int argc, char *argv[])
     }
     closetools();
     closedumpfiles();
-    newci_releaseprogram(&programmark); /*NEWCI*/
     nk_setcapslock(entrycapslock);
     nk_settransarray(nk_ktstandard, &curkeytrans);
     showalpha();

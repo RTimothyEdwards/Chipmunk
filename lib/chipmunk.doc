@@ -363,7 +363,7 @@ MORE ABOUT EDITING
   14.  If you select Status from the Misc menu, you get a set of screens
        describing various aspects of the LOG system.  Move from screen to
        screen with the arrow keys.  The first screen includes the date and
-       time, amount of memory free (approx.), plus various other stuff.
+       time, plus various other stuff.
        Later screens display the status of the LOG editing buffers and
        keyboard mappings, then there is a screen for the LPLOT program
        (that handles the PLOT command described below), and for the analog

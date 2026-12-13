@@ -2,14 +2,6 @@
 #define NEWASM_H
 
 
-#define na_scale 65536L
-
-#define na_rbias 1023
-
-
-/* 32 bits */
-
-
 typedef union na_word
 {
     short i;
@@ -184,43 +176,20 @@ typedef struct na_strlistrec
 } na_strlistrec;
 
 
-extern void **P_nil2;
-
-
 typedef na_strlistrec na_strlist;
 
-extern void na_fillbyte(long *d, long w, long n);
-extern void na_fillp(void *d, long w, long n);
-extern void na_move(long *s, long *d, long size);
-extern void na_movep(void *s, void *d, long size);
 extern void na_exch(long *s, long *d, long size);
-extern void na_exchp(void *s, void *d, long size);
-extern long na_comp(long *a, long *b, long size);
-extern long na_compp(void *a, void *b, long size);
-extern long na_scaneqp(void *s, long what, long size);
 
-extern long na_scannep(void *s, long what, long size);
-extern void na_new(void **p, long s);
-extern void na_dispose(void **p, long s);
 extern void na_alloc(void **p, long s);
 extern void na_outeralloc(void **p, long s, long parframe);
 extern void na_free(void **p);
 
-extern long na_memavail(void);
-extern long na_and(long x, long y);
-extern long na_bic(long x, long y);
-extern long na_or(long x, long y);
-extern long na_xor(long x, long y);
-extern long na_not(long x);
-extern boolean na_mask(long x, long y);
 extern long na_log2(long n);
 extern long na_po2(long n);
 
 
 extern long na_setcard(long *s);
 
-extern long P_imax(long a, long b);
-extern long P_imin(long a, long b);
 
 extern long P_imax2(long a, long b);
 extern long P_imin2(long a, long b);
@@ -230,60 +199,23 @@ extern boolean P_ibetween(long min, long i, long max);
 extern boolean P_ibetweenm(long min, long i, long max, long margin);
 
 
-extern long na_add(long a, long b);
-extern long na_sub(long a, long b);
-extern void na_udiv64(na_quadword *q, long *r, na_quadword a, long b);
-
-extern void na_sdiv64(na_quadword *q, long *r, na_quadword a, long b);
-extern void P_return(void);
-extern void P_returnb(int b);
-extern void P_returnc(int c);
-extern void P_returni(long i);
-extern void P_returnp(void *p);
-
-extern void P_returnr(double r);
 extern void *na_rtosr(double r);
 
 extern double na_srtor(void *sr);
-extern double na_stor(long s);
-extern long na_rtos(double r);
-extern long na_sm(long a, long b);
-extern long na_sd(long a, long b);
-extern long na_strunc(long s);
-extern long na_sround(long s);
-extern long na_sint(long s);
-extern long na_sfrac(long s);
-extern long na_itos(long s);
-
-extern long na_ssqrt(long s);
-extern void na_compint(na_long a, na_long b, long *res);
-extern void na_compstr(na_long a, na_long b, long *res);
 
 
 extern void strsafeappend(char *s, char *s2);
-extern void strappendc(char *s, int ch);
 extern char *strupper(char *Result, char *s);
 extern char *strlower(char *Result, char *s);
-extern char charupper(int ch);
-extern char charlower(int ch);
 extern char *substring(char *dst, char *src, int first, int end);
 extern char *strpart(char *Result, char *s, long first, long last);
-extern char *strljust(char *Result, char *s, long wid);
-extern char *strrjust(char *Result, char *s, long wid);
 extern char *strcjust(char *Result, char *s, long wid);
 extern boolean strbegins(char *s1, char *s2);
 extern boolean strends(char *s1, char *s2);
 extern boolean strciends(char *s1, char *s2);
-extern boolean strequal(char *s1, char *s2);
-extern char *strint(char *Result, long i);
-extern char *strreal(char *Result, double r);
-extern char *strchar(char *Result, int ch);
-extern long strreadint(char *s);
-extern double strreadreal(char *s);
 extern long strposb(char *s1, char *s2, long i);
 extern long strposc(register char *s1, register char ch, register long i);
 extern long strcipos2(char *s1, char *s2, long i);
-extern boolean strcontains(char *s1, char *s2);
 extern boolean strsubset(char *s1, char *s2);
 extern char *strhex(char *Result, long i, long w);
 extern char *strdate(char *Result, char *opts);
@@ -302,7 +234,6 @@ extern void strlist_delete(na_strlistrec **base, na_strlistrec *ptr);
 extern void strlist_empty(na_strlistrec **base);
 extern void strlist_copy(na_strlistrec **dest, na_strlistrec *src);
 
-extern char *strnew(char *s);
 extern na_strlist *strlist_add(na_strlist **base, char *s);
 extern na_strlist *strlist_append(na_strlist **base, char *s);
 extern na_strlist *strlist_insert(na_strlist **base, char *s);

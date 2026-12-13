@@ -207,7 +207,6 @@ randomcommand(void)
 				    "flag",
 				    "flag nof",
 				    "group 3",
-				    "memory",
 				    "simtype",
 				    "connect",
 				    "write",

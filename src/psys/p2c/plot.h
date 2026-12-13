@@ -8,9 +8,6 @@
 #define plot_numscreenpens 8
 
 
-/* unused */
-
-
 typedef struct plot_namerec
 {
     char s[9];

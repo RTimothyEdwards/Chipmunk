@@ -11,7 +11,7 @@
 #include <p2c/newci.h>
 
 
-extern void Log_pwl_initlib_32(Analog_action *act);
+extern void Log_PWL_INITLIB_32(Analog_action *act);
 
 
 #endif /*PWL_H*/

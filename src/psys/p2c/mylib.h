@@ -46,49 +46,17 @@ typedef struct m_tablet_info
 #define m_purple 5
 #define m_cyan 6
 #define m_white 7
-#define m_xblack 16
-#define m_xred 17
-#define m_xgreen 18
-#define m_xyellow 19
-#define m_xblue 20
-#define m_xpurple 21
-#define m_xcyan 22
-#define m_xwhite 23
 #define m_normal 0
 #define m_xor 16
 #define m_over 32
 #define m_mask 48
-#define m_add 64
-#define m_sub 80
-#define m_user 96
 
-#define m_scan 0xf8f8L
 #define m_erase 0xf9f9L
 #define m_hitdet 0xfafaL
-#define m_chg 0xfbfbL
-#define m_chgtab 0xfcfcL
-#define m_pat 0xfdfdL
-#define m_fastu 0xfefeL
 #define m_trans 0xffffL
-
-#define m_mode 256
-#define m_rule_erase 0
-#define m_rule_and 1
-#define m_rule_normal 3
-#define m_rule_mask 4
-#define m_rule_trans 5
-#define m_rule_xor 6
-#define m_rule_over 7
-#define m_rule_not 10
-#define m_rule_inv 12
-#define m_rule_ones 15
-#define m_pie 1
-#define m_chord 2
-#define m_extarc 3
 
 
 extern long m_hitcount, m_across, m_down;
-#define m_machine "X"
 /*   extern uchar m_machine[20];  */
 extern long m_maxcolor;
 extern Display *m_display;
