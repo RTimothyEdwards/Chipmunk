@@ -21,9 +21,7 @@ along with this program; see the file COPYING.  If not, write to
 the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
-/* caged_process='newcom $B$M' */
 /*
-
 
 
         Logic Simulator      Gate Editor
@@ -608,9 +606,6 @@ diamond(short x, short y)
     m_draw((long)x, y + 3L);
     m_draw(x - 3L, (long)y);
 }
-
-
-/*$ if debugloged $ $ debug $ $ end $*/
 
 
 /*
@@ -3140,9 +3135,6 @@ refresh(void)
 }
 
 
-/*$ if debugloged $ $ debug $ $ end $*/
-
-
 /*
  *---------------------------------------------------------------------
  * gatecmd --
@@ -4455,7 +4447,7 @@ drawcmd(void)
 			shadowfunc();
 			break;
 
-		    case 'X': /*destroy (obsolete) pin-number annotations*/
+		    case 'X': /* remove pin numbers (in old gates) */
 			kind.numpnums = 0;
 			needrefr = true;
 			break;
@@ -5761,7 +5753,6 @@ dumpcmd(void)
 	fprintf(f, "/BOX { 2 copy M 3 index exch L 3 -1 roll 2 index L exch "
 		   "L CP } def\n");
 	fprintf(f, "%%%%EndProlog\n");
-	/*$if false$ writeln(f, '{/TeX-MBB [20 20 576 756] def} Not-In-TeX'); $end$*/
 	fprintf(f, "{/TeX-MBB [0 0 612 792] def} Not-In-TeX\n");
 	fprintf(f, "[ 0 0 8.5 11 ] TeX-do-square-scale\n");
 	fprintf(f, "0 11 translate -90 rotate FILLSTROKE\n");

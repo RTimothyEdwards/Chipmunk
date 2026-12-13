@@ -24,7 +24,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 /*
 
 
-
           Logic Simulator   Version 4.1
                   For HP 9836C
 
@@ -55,7 +54,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/sysdevs.h>
 #include <p2c/rnd.h>
 
-/*homeless orphans*/
 
 #include <p2c/misc.h>
 #include "help.h"
@@ -533,17 +531,6 @@ static boolean steppingoff;      /* Single-step is turning simulation off */
 static boolean suppressdots;     /* Temporarily suppressing red dots */
 static boolean glowsolder;       /* Display solder dots in Glow mode */
 static boolean vlsi;             /* Current page is VLSI mode */
-
-
-/*$ if debugging or debuglog $
-   $ debug on $                 { Emit debugging information }
-$ end $*/
-
-/*$ if not checking $
-   $ ovflcheck off $            { Ignore arithmetic overflows }
-   $ range off $                { Ignore values out of range }
-   $ stackcheck off $           { Ignore stack overflows }
-$ end $*/
 
 
 extern void m_saveclip(void);
@@ -7303,7 +7290,6 @@ newnode(log_nrec **n, uchar st)
 static void
 dumpconflicts(void)
 {
-    /*no longer needed (I hope!)*/
     log_grec *g;
     log_nrec *n;
 
@@ -8988,7 +8974,7 @@ closerwire(short x, short y)
 }
 
 
-/*assumes hw <> nil if hw2 <> nil*/
+/*assumes hw != NULL if hw2 != NULL*/
 
 #define rtn "ADDSOLDER"
 
@@ -9462,13 +9448,6 @@ wantsolder(log_srec *s)
 static void
 delgetnode(log_nrec **save, log_nrec **old, log_nrec **n)
 {
-    /*     if save <> nil then
-          begin
-             n := save;            --> Not safe! <--
-             save := nil;
-          end
-       else
-  */
     copynode(*old, n);
 }
 
@@ -10007,7 +9986,7 @@ combinenodes(log_nrec **n2, log_nrec **n1, cnrec *cnbase)
 #undef rtn
 
 
-/* N is one of the nodes to be merged into N2, later.  If N is nil, says
+/* N is one of the nodes to be merged into N2, later.  If N is NULL, says
    that N2 must be assigned a node, but we don't have anything to connect
    to it yet. */
 
@@ -15499,36 +15478,6 @@ setvlsimode(boolean flag)
 	flag = false;
     }
 
-    /*$if false$
-   var
-      i, j : log_shortint;
-   begin
-      remcursor;
-      if flag and (ptrans = nil) then
-         begin
-
-            i := readlibrary('P');
-            if i <> 0 then
-               j := readlibrary('N');
-            if (i = 0) or (j = 0) then
-               flag := false
-            else
-               begin
-                  new(ptrans);
-                  ptrans^.g := i;
-                  ptrans^.info.proc := kind[ptrans^.g]^.proc;
-                  ptrans^.numpins := kind[ptrans^.g]^.numpins;
-                  for i := 1 to ptrans^.numpins do
-                     ptrans^.pin^[i] := nullnode;
-                  new(ntrans);
-                  ntrans^.g := j;
-                  ntrans^.info.proc := kind[ntrans^.g]^.proc;
-                  ntrans^.numpins := kind[ntrans^.g]^.numpins;
-                  for i := 1 to ntrans^.numpins do
-                     ntrans^.pin^[i] := nullnode;
-               end;
-         end;
-$end$*/
 
     if (flag)
 	curwcolor = log_wcol_blue;
@@ -15850,7 +15799,6 @@ drawvalue(short i, boolean highlight, struct editattrs_ctx *ctx)
     if (kattr->x == XPOS)
 	putchar(' ');
     ctx->gattr[i].x2 = XPOS - 1; /*from CRT*/
-    /*prob. no longer used*/
     printf("\t\200");
     ctx->gattr[i].changed = false;
 }
@@ -22773,9 +22721,6 @@ popupmenu(short num)
     popup_grid = (cursortype == grid);
     remcursor();
     clipoff();
-    /*  if menupicture <> nil then
-       m_disposepicture(menupicture);
-    m_getcpicture(kindgroupleft+1, baseline, kindgroupright-1, down, menupicture);  */
     m_color((long)gg.color.backgr);
     m_fillrect(kindgroupleft + 1L, (long)baseline, kindgroupright - 1L,
 	       (long)down);
@@ -24428,8 +24373,6 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
     }
     if (tx != NULL)
 	fclose(tx);
-
-    /*obsolete*/
 }
 
 
@@ -24525,8 +24468,6 @@ initialize(void)
     oldcursortype = normal;
     cursorflag = false;
     setscale(0);
-    /*  menupicture := nil;
-  {  errorpicture := nil;  */
     curlistgroup = 0;
     messagepos = topmessagepos;
     resetmessages();

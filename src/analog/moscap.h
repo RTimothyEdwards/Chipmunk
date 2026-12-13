@@ -13,11 +13,6 @@
 #include <p2c/newci.h>
 
 
-/*$If Float$
-  $float_hdw on$
-  $End$*/
-
-
 extern void Log_moscap_initlib_32(Analog_action *act);
 
 

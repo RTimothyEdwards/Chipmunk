@@ -28,7 +28,6 @@
 /* Initialization & exit */
 
 
-/* obsolete */
 /* The axes of a plot */
 #define XAXIS 0
 #define YAXIS 1

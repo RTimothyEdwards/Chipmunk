@@ -1,6 +1,3 @@
-/* caged_process='cc -c $F$M'  caged_tabs=4 */
-
-
 /* C version of the Caltech NEWASM library */
 /* Dave Gillespie, 2-14-88 */
 

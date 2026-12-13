@@ -797,7 +797,7 @@ _ShowEscape(char *buf, int code, int ior, char *prefix)
 		strcat(buf, " (out of memory)");
 		break;
 	    case -3:
-		strcat(buf, " (reference to NIL pointer)");
+		strcat(buf, " (reference to NULL pointer)");
 		break;
 	    case -4:
 		strcat(buf, " (integer overflow)");

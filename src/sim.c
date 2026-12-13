@@ -31,9 +31,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 */
 
 
-/* $debug$ {*/
-
-
 #include <p2c/p2c.h>
 
 
@@ -42,11 +39,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #define newci_findprocedure findprocedure
 extern boolean findprocedure(char *name, void (**start)());
-
-
-/*$ if debugging $
-   $ debug on $
-$ end $*/
 
 
 #define traceactions false

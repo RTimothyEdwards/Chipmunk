@@ -3,7 +3,6 @@
 #include <X11/Xlib.h>
 
 
-/* Caged_date="r      nc_revision='V1.01: $X';" */
 #define nc_revision "V1.01: Dec 17, 1988 11:00 pm"
 
 
@@ -14,7 +13,6 @@
 /* Offsets to add for gLine */
 /* Saved values of xpos, ypos */
 /* Number of bytes needed to save window */
-/* NIL or pointer to save area */
 
 typedef struct nc_windowRec
 {
@@ -35,8 +33,6 @@ typedef struct nc_windowRec
 /* Character re-mapping stuff */
 
 
-/* newCrt-22  NOT USED ANY MORE */
-/* newCrt-26  NOT USED ANY MORE */
 /* newCrt-28 */
 /* newCrt-30 */
 /* Font information */

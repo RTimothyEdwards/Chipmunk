@@ -11,14 +11,6 @@
 #include <p2c/mylib.h>
 
 
-/*$If Float$
-$float_hdw on$
-$End$*/
-/*$If Debugflag$
-$Debug$
-$End$*/
-
-
 extern void Analog_Cleanup(void);
 extern void Analog_GlobalCommand(boolean *Found, boolean *Accepted);
 extern void Analog_InitVar(void);

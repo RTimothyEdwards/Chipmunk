@@ -6,14 +6,6 @@
 #include "logdef.h"
 
 
-/*$If Float$
- $float_hdw on$
- $End$*/
-/*$If Debugflag$
- $Debug$
- $End$*/
-
-
 extern void Solve(void);
 
 

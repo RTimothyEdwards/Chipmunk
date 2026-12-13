@@ -13,11 +13,6 @@
 #include <p2c/newci.h>
 
 
-/*$If Float$
-  $float_hdw on$
-  $End$*/
-
-
 extern void Log_NPN2_INITLIB_32(Analog_action *act);
 
 

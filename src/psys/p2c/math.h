@@ -23,7 +23,6 @@
 #define ma_fmt_useparen 8
 
 
-/* obsolete -- use initrandom/seedrandom */
 extern double ma_rtrunc(double r);
 extern double ma_max2(double a, double b);
 extern char *ma_strfmtreal(char *ma_Result, double r, long wid, long prec);

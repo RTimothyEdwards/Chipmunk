@@ -1,6 +1,3 @@
-/* shouldn't this be the FIRST line in the file? - DAVE */
-
-/*caged_date='I{ Last edit by $U on $X (Various fixes) $]'*/
 /* Last edit by dave on Mar 5, 1989 5:13 pm (Various fixes) */
 /* Last edit by dave on Mar 5, 1989 5:12 pm (Various fixes) */
 /* Last edit by dave on Mar 5, 1989 4:55 pm (Various fixes) */
@@ -50,9 +47,6 @@
     * added username to mam_date display
     * added mam_drawborder and mam_drawaxes
 */
-
-
-/*$debug on${*/
 
 
 #include <p2c/p2c.h>
@@ -502,15 +496,6 @@ mam_init_generic(void)
 
     plot_getwindow(&PLOTLIMIT[0].titlemin, &PLOTLIMIT[1].titlemin,
 		   &PLOTLIMIT[0].titlemax, &PLOTLIMIT[1].titlemax);
-
-    /*$if false$
-   plot_nrwindow (0,0, 10000, 8000);
-   PLOTLIMIT[2].titlemin := 1;
-   {PLOTLIMIT[1].titlemin := 1;    old MAS }
-   PLOTLIMIT[1].titlemin := 600;
-   {PLOTLIMIT[1].titlemax := 10500;}
-   PLOTLIMIT[1].titlemax := 10000;  {quick fix for small plotter}
-$end$*/
 
 
     plot_ctrlchars("$", "XF\001S\001BPUO");

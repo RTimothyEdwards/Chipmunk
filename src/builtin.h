@@ -12,7 +12,7 @@
 
 extern void Log_0_proc(log_action *act);
 extern void Log_1_proc(log_action *act);
-/* obsolete */
+/* the OLDTIME gate; TIME gates use Log_7_time() */
 extern void Log_2_proc(log_action *act);
 extern void Log_7_proc(log_action *act);
 

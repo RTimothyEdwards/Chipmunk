@@ -7,8 +7,6 @@
 #include <p2c/misc.h>
 
 
-#define nk_newkbddatestamp "Version of Jan 15, 1985 6:12 pm"
-
 /* What nk_getkey(), m_inkey() etc. give for some keys */
 #define KEY_SELECT '\003' /* Select, or Ctrl-C */
 #define KEY_LEFT '\b'     /* also Backspace */
@@ -16,9 +14,6 @@
 #define KEY_RETURN '\015'
 #define KEY_RIGHT '\034'
 #define KEY_UP '\037'
-
-
-/* caged stuff has been removed */
 
 
 #define nk_keylow (-2)
@@ -36,7 +31,6 @@
 #define nk_kkproc 5
 #define nk_ktcurrent 0
 #define nk_ktstandard 1
-#define nk_ktcaged 2
 #define nk_ktsupplied (-1)
 
 

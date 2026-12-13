@@ -2,7 +2,6 @@
 #define MISC_H
 
 
-/* homeless orphans */
 #include <p2c/sysglobals.h>
 
 

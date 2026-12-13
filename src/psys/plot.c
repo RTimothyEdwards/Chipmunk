@@ -1,6 +1,5 @@
 /* Chipmunk plotting library.  David Gillespie  12/27/85 */
 
-/*caged_date='I{ Last edit by $U on $X (To add things for lplot) $]'*/
 /* Last edit by dave on Mar 5, 1989 9:06 pm (To add things for lplot) */
 /* Last edit by dave on Jan 6, 1989 11:14 pm (To add things for lplot) */
 /* Last edit by dave on Nov 27, 1988 6:46 pm (To add things for lplot) */
@@ -14,8 +13,6 @@
 /* Last edit by dave on Nov 15, 1986 2:04 am (To add this line) */
 /* Last edit by dave on Nov 5, 1986 12:23 pm (To add this line) */
 
-
-/*$debug${*/
 
 extern char *GetChipmunkPath(char *ev, char *deft);
 
@@ -201,12 +198,6 @@ static char fontfn[256], headerfn[256] = PSLIB "/texstuff.ps";
 static boolean headerincflag;
 static FILE **outf;
 static double ps_linewidth = 7.0;
-
-
-/*$if false$
-procedure graphics_crt_zlptn(c1, c2 : char; n : shortint);
-   external;
-$end$*/
 
 
 /*
@@ -1175,67 +1166,6 @@ ff_proc(plot_devrec *rec)
 }
 
 
-/*$if false$
-procedure graphics_proc(var rec : plot_devrec);
-   var
-      i : integer;
-   begin
-      with rec do
-         case rec.act of
-            plot_act_clip:
-               begin
-                  crt_zdlim(x1, x2, y1, y2);
-               end;
-            plot_act_move:
-               begin
-                  crt_zdmov(x1, y1);
-                  if x1 < plot_bx1 then plot_bx1 := x1;
-                  if x1 > plot_bx2 then plot_bx2 := x1;
-                  if y1 < plot_by1 then plot_by1 := y1;
-                  if y1 > plot_by2 then plot_by2 := y1;
-               end;
-            plot_act_draw:
-               begin
-                  crt_zddrw(x1, y1);
-                  if x1 < plot_bx1 then plot_bx1 := x1;
-                  if x1 > plot_bx2 then plot_bx2 := x1;
-                  if y1 < plot_by1 then plot_by1 := y1;
-                  if y1 > plot_by2 then plot_by2 := y1;
-               end;
-            plot_act_color:
-               begin
-                  if (x1 >= 1) and (x1 <= plot_numscreenpens) then
-                     i := plot_screenpen[x1]
-                  else
-                     i := x1;
-                  crt_zcolr(i);
-               end;
-            plot_act_style:
-               begin
-                  case x1 of
-                     1: i := hex('8000');       {#               }
-                     2: i := hex('FF00');       {########        }
-                     3: i := hex('FFF0');       {############    }
-                     4: i := hex('FFFA');       {############# # }
-                     5: i := hex('FFF6');       {############ ## }
-                     6: i := hex('FFD6');       {######### ## ## }
-                     otherwise
-                        i := 0;
-                  end;
-                  if i = 0 then
-                     crt_zlstl(0)
-                  else
-                     begin
-                        graphics_crt_zlptn(chr(i div 256), chr(i mod 256), 15);
-                        crt_zlstl(15);
-                     end;
-               end;
-            otherwise ;
-         end;
-   end;
-$end$*/
-
-
 /*
  *---------------------------------------------------------------------
  * graphics_proc --
@@ -1561,11 +1491,6 @@ plot_warminitscreen(long x1, long y1, long x2, long y2)
     pp1y = y1;
     pp2x = x2;
     pp2y = y2;
-    /*$if false$
-      crt_zlstl(0);
-      crt_zcolr(1);
-      crt_zdlim(pp1x, pp2x, pp1y, pp2y);
-$end$*/
     m_nolinestyle();
     m_nolinewidth();
     m_colormode((long)m_normal);

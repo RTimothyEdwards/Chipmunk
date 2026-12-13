@@ -21,8 +21,7 @@ along with this program; see the file COPYING.  If not, write to
 the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
-/* caged_process='newcom -g $B$M'
-
+/*
       LOG 4.1   Hierarchical digital logic simulation routines
 
       David Gillespie  7/18/88
@@ -41,8 +40,6 @@ char *my_strdup(char *s);
 #undef strdup
 #define strdup my_strdup
 
-
-/* caged_date="R   lastmoddate = '$X by $U';" */
 
 #define lastmoddate "Apr 21, 1989 5:23 pm by dave"
 
@@ -2079,25 +2076,6 @@ treerefers(instrrec *ip, long num, struct compilepage_ctx *ctx)
 	    Result = (num == ip->ival + ctx->thingnodes);
 	    break;
 
-	/*$if false$
-               op_pin:
-                  if (num = ip^.ival + thingnodes) then
-                     treerefers := true
-                  else
-                     begin
-                        treerefers := false;
-                        with things^[ip^.ival + thingnodes] do
-                           if hasstats and (defn <> nil) and
-                              optdelay and (wasdef = 1) and
-                              (defn^.opcode = op_pineq) then
-                              begin
-                                 wasdef := 2;   {avoid recursion}
-                                 if treerefers(defn^.arg1, num) then
-                                    treerefers := true;
-                                 wasdef := 1;
-                              end;
-                     end;
-$end$*/
 	case op_var:
 	case op_vareq:
 	    Result = (num == ip->ival + ctx->thingvars);
@@ -5473,7 +5451,7 @@ check(char *dir, long conn, long port, log_grec *g, instinfo *ii, long lastwest)
 	sprintf(buf + strlen(buf), " but %ld %s port", port, dir);
 	if (port != 1)
 	    strcat(buf, "s");
-	showerrormsg(NULL, buf); /*nil to prevent flashing message in hdef*/
+	showerrormsg(NULL, buf); /*NULL to prevent flashing message in hdef*/
     }
     /*no message if totally unconnected*/
     ii->okay = false;

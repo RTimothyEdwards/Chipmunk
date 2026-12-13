@@ -72,9 +72,7 @@ extern void plot_lwindow(long x1, long y1, long x2, long y2);
 extern void plot_getwindow(long *x1, long *y1, long *x2, long *y2);
 extern void plot_out(char *s);
 
-/* no longer supported */
 
-/* no longer supported */
 extern void plot_lift(void);
 extern void plot_view(void);
 extern void plot_finish(void);

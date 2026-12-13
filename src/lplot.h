@@ -10,7 +10,6 @@
 #include <p2c/newcrt.h>
 #include <p2c/mylib.h>
 
-/*homeless orphans*/
 
 #include <p2c/filepack.h>
 #include <p2c/numex.h>

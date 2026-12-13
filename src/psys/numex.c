@@ -1,6 +1,3 @@
-/* $debug$ {*/
-
-
 #include <p2c/p2c.h>
 
 

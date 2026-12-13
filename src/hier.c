@@ -21,8 +21,6 @@ along with this program; see the file COPYING.  If not, write to
 the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
-/*caged_process='newcom -g $F$M'*/
-
 /* LOG hierarchy module           David Gillespie 1/7/89 */
 /* version for LOG 4.1 */
 

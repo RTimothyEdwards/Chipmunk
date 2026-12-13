@@ -557,38 +557,6 @@ AnaAddcommand(char *Keyword, char *Arg)
 /*       The following procedures handle the watchdog timer  (new)              */
 /*==============================================================================*/
 
-/*$if UsingAlarm$
-
-{****************************************************************************}
-{                       The watchdog timer                                     }
-{****************************************************************************}
-
-
-   Procedure Watchdog(T:Timers_ptr);
-
-    Begin
-     Quit:=True;
-     Timers_Remove(T^);
-    End;
-
-{******************************************************************************}
-{               Procedure For resetting watchdog count                         }
-{******************************************************************************}
-
-
-  Procedure Timeinit;
-
-
-   Begin
-    Logglobals^.acttool^.nexttstep:=0;
-    Quit:=False;
-    T1.rate:=Logglobals^.fastspeed;        {Used to be Simtime}
-    T1.count:=T1.rate;
-    T1.proc:=watchdog;
-    timers_add(T1);
-   End;
-
-$end$*/
 
 /*=============================================================================*/
 /*   Mathmatical library of transcendental functions for cell library          */

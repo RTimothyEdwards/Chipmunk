@@ -4,7 +4,6 @@
 
 #include <p2c/sysglobals.h>
 
-/* homeless orphans */
 
 #include <p2c/misc.h>
 

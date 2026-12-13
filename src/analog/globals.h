@@ -8,27 +8,6 @@
 #include <p2c/newasm.h>
 
 
-/*T*/
-
-
-#define AnaUsingAlarm false
-
-/*Floating point hardware flag*/
-
-#define AnaFloat false
-#define AnaDebugflag false
-
-/*Initialize floating point*/
-
-
-/*$If Float$
-$float_hdw on$
-$End$*/
-
-/*$If Debugflag$
-$Debug$
-$End$*/
-
 /*Things nobody would ever change*/
 
 
@@ -263,7 +242,6 @@ typedef struct Analog_action
                           checking of other gates.
 
 
-
  {*****************************************************************************/
 
 typedef struct Anapinrec
@@ -275,7 +253,7 @@ typedef struct Anapinrec
 /******************************************************************************/
 /* After a successful simulation, all cells that store energy must be allowed
    to update its state. Thus each cell has an procedure pointer for update,
-   which may be set to nil for memoryless procedures. This is how cells like
+   which may be set to NULL for memoryless procedures. This is how cells like
    scopes will communicate its information back to LOG in the final version
    The parameters are the same as for ex_proc. Update phase takes into account
    the ordering of updates; first-phase updates are non-destructive, i.e current
@@ -574,13 +552,6 @@ extern Anatimetype AnaTimestate; /*Present time state of system*/
 
 
 /*******************************************************************************/
-/*internal variable for doing watchdog timing*/
-
-/*$if UsingAlarm$
-    T1:Timers_desc;            {Variable for watchdog}
-    Quit:Boolean;              {Variable for watchdog}
-$end$*/
-
 extern long AnaStoptime; /*Variable for 'slow' watchdog*/
 /*******************************************************************************/
 

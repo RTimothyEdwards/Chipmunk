@@ -30,9 +30,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 /* 7/12/88 -- Changed newasm_ to na_ -- DAVE */
 
 
-/*$debug${*/
-
-
 #include <p2c/p2c.h>
 
 
@@ -1429,19 +1426,6 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 	{
 	    n->temp = (na_long)ctx.i;
 	    ctx.i++;
-	    /*$if false$
-                              i := strlen(name) + 1;
-                              repeat
-                                 i := i - 1;
-                              until (i < 1) or (name[i] < 'Z');
-                              if i < 1 then
-                                 strappendc(name, 'A')
-                              else
-                                 name[i] := succ(name[i]);
-                              for j := i+1 to strlen(name) do
-                                 name[j] := 'A';
-                              n^.temp.str := name;
-$end$*/
 	    n = n->next;
 	}
 	g = act->gbase[act->curpage - 1];

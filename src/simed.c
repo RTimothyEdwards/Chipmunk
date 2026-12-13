@@ -31,9 +31,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 */
 
 
-/* $debug$ {*/
-
-
 #include <p2c/p2c.h>
 
 
@@ -607,8 +604,8 @@ dasmop(struct dasm_dig_ctx *outer)
          10101011   * ppin             Input from pseudo-pin
          10101100   * pvar             Value of pseudo-variable
          10101101   * FIX     x        Fix (NONE => ZERO, others stay same)
-         10101110   * AMP     x          (obsolete, copies x)
-         10101111   *                    (obsolete, same as ONE)
+         10101110   * AMP     x          copies x (old definitions)
+         10101111   *                    same as ONE (old definitions)
          10110000   * pin              Input high-numbered pin
          10110001   * STRONG  p        Value of pin, NONE if weakly driven
          1011001x                        (unused)

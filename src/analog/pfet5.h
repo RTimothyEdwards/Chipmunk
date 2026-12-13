@@ -11,14 +11,6 @@
 #include <p2c/newci.h>
 
 
-/*$If Float$
-$float_hdw on$
-$End$*/
-/*$If Debugflag$
-$Debug$
-$End$*/
-
-
 extern void Log_PFET5_INITLIB_32(Analog_action *act);
 
 

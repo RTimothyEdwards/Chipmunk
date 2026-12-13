@@ -15,14 +15,6 @@
 #include <p2c/newci.h>
 
 
-/*$If Float$
-$float_hdw on$
-$End$*/
-/*$If Debugflag$
-$Debug$
-$End$*/
-
-
 extern void Log_32_proc(log_action *act);
 
 

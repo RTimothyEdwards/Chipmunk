@@ -1,4 +1,3 @@
-
 /* logspc.c -- logntk.c modified by Harold Levy to write spice3e2 decks */
 
 /* "LOG", a circuit editing and simulation system,
@@ -694,7 +693,7 @@ docommand(char *buf1_, char *buf_, boolean complain,
     }
     if (!strcmp(buf1, "DIGITAL"))
 	return;
-    /* ignore -- obsolete */
+    /* from old configuration files; has no effect */
     if (!strcmp(buf1, "TOP"))
     {
 	topness = top_yes;
@@ -1012,7 +1011,6 @@ prolog(char *args_, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
     if (gtempl != NULL && ports == NULL)
     {
 	vmessage("Warning: Template gate has no connections", ctx);
-	/*  gtempl := nil;  */
     }
     if (maincell && ports != NULL)
     {

@@ -21,11 +21,6 @@ along with this program; see the file COPYING.  If not, write to
 the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
-/* Pascal module for SRAM8K and other gates */
-
-/*$debug${*/
-
-
 #include <p2c/p2c.h>
 
 
