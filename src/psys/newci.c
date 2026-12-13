@@ -183,10 +183,14 @@ newci_fullshellescape(char *args, char *opts)
 	args++;
     if (fork())
 	wait(NULL);
-    else if (*args)
-	execlp("/bin/csh", "xterm", "-e", args, 0);
     else
-	execlp("/bin/csh", "xterm", 0);
+    {
+	if (*args)
+	    execlp("/bin/csh", "xterm", "-e", args, (char *)NULL);
+	else
+	    execlp("/bin/csh", "xterm", (char *)NULL);
+	_exit(127); /* it could not be started */
+    }
 }
 
 /*
@@ -213,7 +217,10 @@ newci_fulleditescape(char *fn, char *opts, long ln, long pos)
     if (fork())
 	wait(NULL);
     else
-	execlp("emacs", "emacs", fn, 0);
+    {
+	execlp("emacs", "emacs", fn, (char *)NULL);
+	_exit(127); /* it could not be started */
+    }
 }
 
 

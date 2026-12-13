@@ -187,7 +187,7 @@ static boolean show_preview = false; /* toggle: false=grid, true=small */
 static m_chpicrec *chair;
 static m_tablet_info pen;
 
-static long scrwidth, scrheight, chx, chy, esc, iores;
+static long scrwidth, scrheight, chx, chy;
 
 static long helpdsc;
 
@@ -228,7 +228,6 @@ loglibdir(void)
 
 static boolean firsttime, menuflag, refrkind, needrefr, firsthelp, savedflag,
 	errorflag, exitflag;
-static log_pnumrec pn;
 
 
 /*
@@ -754,6 +753,38 @@ before(char *n1, char *n2)
 }
 
 
+static void reallocproc(krec *k, long size);
+static void realloclbl(krec *k, long size);
+
+/*
+ *---------------------------------------------------------------------
+ * emptykind --
+ *
+ *	Make a gate without a picture, pins, labels and definition.
+ *---------------------------------------------------------------------
+ */
+
+static void
+emptykind(krec *k)
+{
+    reallocproc(k, 1L);
+    k->proc[0] = '\0';
+    realloclbl(k, 1L);
+    k->lbl[0] = '\0';
+    strlist_empty(&k->pinnames);
+    k->numpins = 0;
+    k->numpnums = 0;
+    k->numvects = 0;
+    k->group = 0;
+    k->simtype = newsimtype;
+    k->flags = 0;
+    k->xx1 = -25;
+    k->yy1 = -25;
+    k->xx2 = 25;
+    k->yy2 = 25;
+}
+
+
 /*
  *---------------------------------------------------------------------
  * addkind --
@@ -797,6 +828,8 @@ addkind(char *n_)
 	k->lbllen = 0;
 	k->allocvects = 0;
 	k->pinnames = NULL;
+	k->address = 0;
+	emptykind(k);
 	Result = true;
     }
     curkind = k;
@@ -937,22 +970,6 @@ makekind(char *n)
 	autoscale(1L);
 	return;
     }
-    reallocproc(curkind, 1L);
-    curkind->proc[0] = '\0';
-    realloclbl(curkind, 1L);
-    curkind->lbl[0] = '\0';
-    curkind->numpins = 0;
-    curkind->numpnums = 0;
-    curkind->numvects = 0;
-    curkind->vector = NULL;
-    curkind->pinnames = NULL;
-    curkind->group = 0;
-    curkind->simtype = newsimtype;
-    curkind->flags = 0;
-    curkind->xx1 = -25;
-    curkind->yy1 = -25;
-    curkind->xx2 = 25;
-    curkind->yy2 = 25;
     savedflag = false;
     kind = *curkind;
 }
@@ -1031,7 +1048,346 @@ writechar(long val, struct wshapes_ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
+ * writegates --
+ *
+ *	Write all gates to a .gate file.
+ *---------------------------------------------------------------------
+ */
+
+static void
+writegates(struct wshapes_ctx *ctx)
+{
+    krec *k;
+    short ng, ii;
+    int i, j;
+    na_strlist *l1;
+    short len2;
+    vectorrec *vec;
+    short len;
+    descrec desc;
+
+    ng = 0;
+    k = kbase;
+    while (k != NULL)
+    {
+	ng++;
+	k = k->next;
+    }
+    memset(&ctx->rec, 0, 4); /* version number */
+    ctx->rec.b[4] = ng >> 8;
+    ctx->rec.b[5] = ng;
+    ctx->rec.b[6] = ng / 32 + 1;
+    ctx->rec.b[7] = 0; /*reserved*/
+    ctx->p = 1;
+    k = kbase;
+    while (k != NULL)
+    {
+	if (ctx->p == 32)
+	{
+	    writerecord(ctx->f, &ctx->rec);
+	    ctx->p = 0;
+	}
+	memcpy(ctx->rec.name[ctx->p], "        ", 8);
+	memcpy(ctx->rec.name[ctx->p], k->name, strlen(k->name));
+	if (k->group != 0)
+	    ctx->rec.name[ctx->p][k->group - 1] += 128;
+	ctx->p++;
+	k = k->next;
+    }
+    while (ctx->p < 32)
+    {
+	memset(ctx->rec.name[ctx->p], 0, 8);
+	ctx->p++;
+    }
+    writerecord(ctx->f, &ctx->rec);
+
+    ctx->r = ng / 32 + (ng + 15) / 16 + 1;
+    fseek(ctx->f, ctx->r * sizeof(filerec), 0);
+    ctx->p = 0;
+    k = kbase;
+    while (k != NULL)
+    {
+	k->address = ctx->p + ctx->r * 64;
+	i = strlen(k->lbl);
+	l1 = k->pinnames;
+	j = 0;
+	while (l1 != NULL)
+	{
+	    if ((long)l1->value > j)
+		i += (long)l1->value - j - 1;
+	    j = (long)l1->value;
+	    i += strlen(l1->s) + 1;
+	    l1 = l1->next;
+	}
+	if (i != 0)
+	    i++; /* the terminator */
+	k->sizelbl = i + (k->pinnames != NULL);
+	i = strlen((char *)k->proc);
+	if (i != 0)
+	    i++;
+	k->sizeproc = i;
+	if (k->sizelbl > 1020 || k->sizeproc > 1020)
+	    k->flags |= EXPANDED;
+	else
+	    k->flags &= ~EXPANDED;
+	for (i = 0; i < k->numvects; i++)
+	{
+	    vec = &k->vector[i];
+	    if (vec->kind != 'v' || vec->col != 1)
+		k->flags |= EXPANDED;
+	}
+	if (k->flags & EXPANDED)
+	{
+	    k->sizelbl = uncompress(compress(k->sizelbl));
+	    k->sizeproc = uncompress(compress(k->sizeproc));
+	    if (k->numvects > 0)
+	    {
+		ctx->vsize = 0;
+		ctx->p *= 4;
+		j = 1;
+		for (i = 0; i < k->numvects; i++)
+		{
+		    vec = &k->vector[i];
+		    if (vec->col != j &&
+			(vec->kind == 't' || vec->kind == 'c' ||
+			 vec->kind == 'r' || vec->kind == 'E' ||
+			 vec->kind == 'e' || vec->kind == 'F' ||
+			 vec->kind == 'C' || vec->kind == 'v'))
+		    {
+			writechar(vec->col + 48L, ctx);
+			j = vec->col;
+		    }
+		    writechar((long)vec->kind, ctx);
+		    switch (vec->kind)
+		    {
+			case 'v':
+			case 'C':
+			case 'e':
+			case 'E':
+			    writechar((long)vec->x1, ctx);
+			    writechar((long)vec->y1, ctx);
+			    writechar((long)vec->x2, ctx);
+			    writechar((long)vec->y2, ctx);
+			    break;
+
+			case 'r':
+			    writechar((long)vec->x1, ctx);
+			    writechar((long)vec->y1, ctx);
+			    writechar((long)vec->x2, ctx);
+			    writechar((long)vec->y2, ctx);
+			    writechar((long)vec->num, ctx);
+			    break;
+
+			case 'F':
+			case 'c':
+			    writechar((long)vec->x1, ctx);
+			    writechar((long)vec->y1, ctx);
+			    writechar((long)vec->x2, ctx);
+			    writechar((long)vec->y2, ctx);
+			    writechar((long)vec->x3, ctx);
+			    writechar((long)vec->y3, ctx);
+			    writechar((long)vec->x4, ctx);
+			    writechar((long)vec->y4, ctx);
+			    break;
+
+			case 'p':
+			    writechar((long)vec->num, ctx);
+			    writechar((long)vec->x1, ctx);
+			    writechar((long)vec->y1, ctx);
+			    break;
+
+			case 'b':
+			    writechar((long)vec->num, ctx);
+			    writechar((long)vec->x1, ctx);
+			    writechar((long)vec->y1, ctx);
+			    writechar((long)vec->x2, ctx);
+			    writechar((long)vec->y2, ctx);
+			    break;
+
+			case 't':
+			    writechar((long)vec->tsize, ctx);
+			    writechar(vec->torg + 1L, ctx);
+			    writechar((long)vec->x1, ctx);
+			    writechar((long)vec->y1, ctx);
+			    writechar((long)strlen(vec->sp), ctx);
+			    len = strlen(vec->sp);
+			    for (ii = 0; ii < len; ii++)
+				writechar((long)vec->sp[ii], ctx);
+			    break;
+		    }
+		}
+		k->sizevects = uncompress(compress(ctx->vsize + 1));
+		while (ctx->vsize < k->sizevects)
+		    writechar(LONG_MAX, ctx);
+		ctx->p /= 4;
+	    }
+	    else
+		k->sizevects = 0;
+	}
+	else
+	{
+	    k->sizelbl = (k->sizelbl + 3) / 4 * 4;
+	    k->sizeproc = (k->sizeproc + 3) / 4 * 4;
+	    k->sizevects = k->numvects * 4;
+	    for (i = 0; i < k->numvects; i++)
+	    {
+		writeint(ctx);
+		ctx->rec.vec[ctx->p].x1 = k->vector[i].x1;
+		ctx->rec.vec[ctx->p].y1 = k->vector[i].y1;
+		ctx->rec.vec[ctx->p].x2 = k->vector[i].x2;
+		ctx->rec.vec[ctx->p].y2 = k->vector[i].y2;
+		ctx->p++;
+	    }
+	}
+	for (i = 0; i < k->numpins; i++)
+	{
+	    writeint(ctx);
+	    if (k->pinsim[i] == nopin)
+	    {
+		ctx->rec.pin[ctx->p].x = 0;
+		ctx->rec.pin[ctx->p].y = 0;
+		ctx->rec.pin[ctx->p].s = 0;
+		ctx->rec.pin[ctx->p].c = 0;
+		printf("Warning: missing pin %d of %s\n", i + 1, k->name);
+	    }
+	    else
+	    {
+		ctx->rec.pin[ctx->p].x = k->pin[i].x;
+		ctx->rec.pin[ctx->p].y = k->pin[i].y;
+		ctx->rec.pin[ctx->p].s = k->pinsim[i];
+		ctx->rec.pin[ctx->p].c = k->pincon[i];
+	    }
+	    ctx->p++;
+	}
+	if (!(k->flags & EXPANDED))
+	{
+	    for (i = 0; i < k->numpnums; i++)
+	    {
+		writeint(ctx);
+		writepnum(&ctx->rec.b[ctx->p * 4], k->pinoff[i].x,
+			  k->pinoff[i].y, k->pinnum[i]);
+		ctx->p++;
+	    }
+	}
+	if (k->sizelbl != 0)
+	{
+	    ctx->vsize = 0;
+	    ctx->p *= 4;
+	    i = 0;
+	    l1 = k->pinnames;
+	    while (l1 != NULL)
+	    {
+		if ((long)l1->value == i)
+		    writechar(3L, ctx);
+		while ((long)l1->value > i)
+		{
+		    writechar(2L, ctx);
+		    i++;
+		}
+		len2 = strlen(l1->s);
+		for (j = 0; j < len2; j++)
+		    writechar((long)l1->s[j], ctx);
+		l1 = l1->next;
+	    }
+	    if (k->pinnames != NULL)
+		writechar(1L, ctx);
+	    for (i = 0; k->lbl[i] != '\0'; i++)
+		writechar((long)k->lbl[i], ctx);
+	    while (ctx->vsize < k->sizelbl)
+		writechar(LONG_MAX, ctx);
+	    ctx->p /= 4;
+	}
+	if (k->proc[0] != '\0')
+	{
+	    writeint(ctx);
+	    j = 0;
+	    i = 0;
+	    do
+	    {
+		if (j == 4)
+		{
+		    ctx->p++;
+		    writeint(ctx);
+		    j = 0;
+		}
+		ctx->rec.b[ctx->p * 4 + j] = k->proc[i];
+		j++;
+	    } while (k->proc[i++] != '\0');
+	    while (j < 4)
+	    {
+		i++;
+		ctx->rec.b[ctx->p * 4 + j] = 0;
+		j++;
+	    }
+	    ctx->p++;
+	    while (i < k->sizeproc)
+	    {
+		i += 4;
+		writeint(ctx);
+		memset(&ctx->rec.b[ctx->p * 4], 0, 4);
+		ctx->p++;
+	    }
+	}
+	k = k->next;
+    }
+    while (ctx->p < 64)
+    {
+	memset(&ctx->rec.b[ctx->p * 4], 0, 4);
+	ctx->p++;
+    }
+    writerecord(ctx->f, &ctx->rec);
+
+    fseek(ctx->f, (ng / 32L + 1) * sizeof(filerec), 0);
+    ctx->p = 0;
+    k = kbase;
+    while (k != NULL)
+    {
+	if (ctx->p == 16)
+	{
+	    writerecord(ctx->f, &ctx->rec);
+	    ctx->p = 0;
+	}
+	desc.ptr = k->address;
+	desc.numpins = k->numpins;
+	desc.simtype = k->simtype;
+	desc.flags = k->flags;
+	if (k->flags & EXPANDED)
+	{
+	    desc.numvects = k->numvects;
+	    desc.numpnums = compress(k->sizevects);
+	    desc.lblsize = compress(k->sizelbl);
+	    desc.procsize = compress(k->sizeproc);
+	}
+	else
+	{
+	    desc.numvects = k->numvects;
+	    desc.numpnums = k->numpnums;
+	    desc.lblsize = k->sizelbl / 4;
+	    desc.procsize = k->sizeproc / 4;
+	}
+	desc.xx1 = k->xx1;
+	desc.yy1 = k->yy1;
+	desc.xx2 = k->xx2;
+	desc.yy2 = k->yy2;
+	writedesc(&ctx->rec.b[16 * (ctx->p & 15)], &desc);
+	ctx->p++;
+	k = k->next;
+    }
+    while (ctx->p < 16)
+    {
+	memset(&ctx->rec.b[ctx->p * 16], 0, 16);
+	ctx->p++;
+    }
+    writerecord(ctx->f, &ctx->rec);
+}
+
+
+/*
+ *---------------------------------------------------------------------
  * wshapes --
+ *
+ *	Save all gates in a .gate file.  If this fails, ask for another name; "$"
+ *	tries the same name again, and an empty name gives up.
  *---------------------------------------------------------------------
  */
 
@@ -1040,419 +1396,52 @@ wshapes(char *s_)
 {
     struct wshapes_ctx ctx;
     char s[256], s1[256];
-    krec *k;
-    short ng, ii;
-    int i, j;
-    na_strlist *l1;
+    int i;
     boolean success;
-    short len2;
-    vectorrec *vec;
-    short len;
-    char text[256];
-    char text2[256];
-    descrec desc;
 
     strcpy(s, s_);
-    ctx.f = NULL;
     do
     {
-	TRY(try1);
-	    if (*s != '\0' && kbase != NULL)
-	    {
-		flushcurkind();
-		i = strcipos2(s, ".gate", 1L);
-		if (i != 0)
-		{
-		    TRY(try2);
-			strcpy(s1, s);
-			s1[i] = 'o';
-			s1[i + 1] = 'g';
-			if (ctx.f != NULL)
-			    ctx.f = freopen(s, "r", ctx.f);
-			else
-			    ctx.f = fopen(s, "r");
-			if (ctx.f == NULL)
-			{
-			    P_escapecode = -10;
-			    P_ioresult = FileNotFound;
-			    goto _Ltry2;
-			}
-			if (ctx.f != NULL)
-			    fclose(ctx.f);
-			ctx.f = NULL;
-			TRY(try3);
-			    fp_remove(s1);
-			RECOVER(try3);
-			    ;
-			ENDTRY(try3);
-			fp_change(s, s1);
-		    RECOVER2(try2, _Ltry2);
-			;
-		    ENDTRY(try2);
-		}
-		else
-		{
-		    TRY(try4);
-			fp_remove(s);
-		    RECOVER(try4);
-			;
-		    ENDTRY(try4);
-		}
-		if (ctx.f != NULL)
-		    ctx.f = freopen(s, "wb", ctx.f);
-		else
-		    ctx.f = fopen(s, "wb");
-		if (ctx.f == NULL)
-		{
-		    P_escapecode = -10;
-		    P_ioresult = FileNotFound;
-		    goto _Ltry1;
-		}
-		ng = 0;
-		k = kbase;
-		while (k != NULL)
-		{
-		    ng++;
-		    k = k->next;
-		}
-		memset(&ctx.rec, 0, 4); /* version number */
-		ctx.rec.b[4] = ng >> 8;
-		ctx.rec.b[5] = ng;
-		ctx.rec.b[6] = ng / 32 + 1;
-		ctx.rec.b[7] = 0; /*reserved*/
-		ctx.p = 1;
-		k = kbase;
-		while (k != NULL)
-		{
-		    if (ctx.p == 32)
-		    {
-			writerecord(ctx.f, &ctx.rec);
-			ctx.p = 0;
-		    }
-		    memcpy(ctx.rec.name[ctx.p], "        ", 8);
-		    strmove(strlen(k->name), k->name, 1, ctx.rec.name[ctx.p],
-			    1);
-		    if (k->group != 0)
-			ctx.rec.name[ctx.p][k->group - 1] += 128;
-		    ctx.p++;
-		    k = k->next;
-		}
-		while (ctx.p < 32)
-		{
-		    memset(ctx.rec.name[ctx.p], 0, 8);
-		    ctx.p++;
-		}
-		writerecord(ctx.f, &ctx.rec);
-
-		ctx.r = ng / 32 + (ng + 15) / 16 + 1;
-		fseek(ctx.f, ctx.r * sizeof(filerec), 0);
-		ctx.p = 0;
-		k = kbase;
-		while (k != NULL)
-		{
-		    k->address = ctx.p + ctx.r * 64;
-		    i = strlen(k->lbl);
-		    l1 = k->pinnames;
-		    j = 0;
-		    while (l1 != NULL)
-		    {
-			if ((long)l1->value > j)
-			    i += (long)l1->value - j - 1;
-			j = (long)l1->value;
-			i += strlen(l1->s) + 1;
-			l1 = l1->next;
-		    }
-		    if (i != 0)
-			i++; /* the terminator */
-		    k->sizelbl = i + (k->pinnames != NULL);
-		    i = strlen((char *)k->proc);
-		    if (i != 0)
-			i++;
-		    k->sizeproc = i;
-		    if (k->sizelbl > 1020 || k->sizeproc > 1020)
-			k->flags |= EXPANDED;
-		    else
-			k->flags &= ~EXPANDED;
-		    for (i = 0; i < k->numvects; i++)
-		    {
-			vec = &k->vector[i];
-			if (vec->kind != 'v' || vec->col != 1)
-			    k->flags |= EXPANDED;
-		    }
-		    if (k->flags & EXPANDED)
-		    {
-			k->sizelbl = uncompress(compress(k->sizelbl));
-			k->sizeproc = uncompress(compress(k->sizeproc));
-			if (k->numvects > 0)
-			{
-			    ctx.vsize = 0;
-			    ctx.p *= 4;
-			    j = 1;
-			    for (i = 0; i < k->numvects; i++)
-			    {
-				vec = &k->vector[i];
-				if (vec->col != j &&
-				    (vec->kind == 't' || vec->kind == 'c' ||
-				     vec->kind == 'r' || vec->kind == 'E' ||
-				     vec->kind == 'e' || vec->kind == 'F' ||
-				     vec->kind == 'C' || vec->kind == 'v'))
-				{
-				    writechar(vec->col + 48L, &ctx);
-				    j = vec->col;
-				}
-				writechar((long)vec->kind, &ctx);
-				switch (vec->kind)
-				{
-				    case 'v':
-				    case 'C':
-				    case 'e':
-				    case 'E':
-					writechar((long)vec->x1, &ctx);
-					writechar((long)vec->y1, &ctx);
-					writechar((long)vec->x2, &ctx);
-					writechar((long)vec->y2, &ctx);
-					break;
-
-				    case 'r':
-					writechar((long)vec->x1, &ctx);
-					writechar((long)vec->y1, &ctx);
-					writechar((long)vec->x2, &ctx);
-					writechar((long)vec->y2, &ctx);
-					writechar((long)vec->num, &ctx);
-					break;
-
-				    case 'F':
-				    case 'c':
-					writechar((long)vec->x1, &ctx);
-					writechar((long)vec->y1, &ctx);
-					writechar((long)vec->x2, &ctx);
-					writechar((long)vec->y2, &ctx);
-					writechar((long)vec->x3, &ctx);
-					writechar((long)vec->y3, &ctx);
-					writechar((long)vec->x4, &ctx);
-					writechar((long)vec->y4, &ctx);
-					break;
-
-				    case 'p':
-					writechar((long)vec->num, &ctx);
-					writechar((long)vec->x1, &ctx);
-					writechar((long)vec->y1, &ctx);
-					break;
-
-				    case 'b':
-					writechar((long)vec->num, &ctx);
-					writechar((long)vec->x1, &ctx);
-					writechar((long)vec->y1, &ctx);
-					writechar((long)vec->x2, &ctx);
-					writechar((long)vec->y2, &ctx);
-					break;
-
-				    case 't':
-					writechar((long)vec->tsize, &ctx);
-					writechar(vec->torg + 1L, &ctx);
-					writechar((long)vec->x1, &ctx);
-					writechar((long)vec->y1, &ctx);
-					writechar((long)strlen(vec->sp), &ctx);
-					len = strlen(vec->sp);
-					for (ii = 0; ii < len; ii++)
-					    writechar((long)vec->sp[ii], &ctx);
-					break;
-				}
-			    }
-			    k->sizevects = uncompress(compress(ctx.vsize + 1));
-			    while (ctx.vsize < k->sizevects)
-				writechar(LONG_MAX, &ctx);
-			    ctx.p /= 4;
-			}
-			else
-			    k->sizevects = 0;
-		    }
-		    else
-		    {
-			k->sizelbl = (k->sizelbl + 3) / 4 * 4;
-			k->sizeproc = (k->sizeproc + 3) / 4 * 4;
-			k->sizevects = k->numvects * 4;
-			for (i = 0; i < k->numvects; i++)
-			{
-			    writeint(&ctx);
-			    ctx.rec.vec[ctx.p].x1 = k->vector[i].x1;
-			    ctx.rec.vec[ctx.p].y1 = k->vector[i].y1;
-			    ctx.rec.vec[ctx.p].x2 = k->vector[i].x2;
-			    ctx.rec.vec[ctx.p].y2 = k->vector[i].y2;
-			    ctx.p++;
-			}
-		    }
-		    for (i = 0; i < k->numpins; i++)
-		    {
-			writeint(&ctx);
-			if (k->pinsim[i] == nopin)
-			{
-			    ctx.rec.pin[ctx.p].x = 0;
-			    ctx.rec.pin[ctx.p].y = 0;
-			    ctx.rec.pin[ctx.p].s = 0;
-			    ctx.rec.pin[ctx.p].c = 0;
-			    printf("Warning: missing pin %d of %s\n", i + 1,
-				   k->name);
-			}
-			else
-			{
-			    ctx.rec.pin[ctx.p].x = k->pin[i].x;
-			    ctx.rec.pin[ctx.p].y = k->pin[i].y;
-			    ctx.rec.pin[ctx.p].s = k->pinsim[i];
-			    ctx.rec.pin[ctx.p].c = k->pincon[i];
-			}
-			ctx.p++;
-		    }
-		    if (!(k->flags & EXPANDED))
-		    {
-			for (i = 0; i < k->numpnums; i++)
-			{
-			    writeint(&ctx);
-			    writepnum(&ctx.rec.b[ctx.p * 4], k->pinoff[i].x,
-				      k->pinoff[i].y, k->pinnum[i]);
-			    ctx.p++;
-			}
-		    }
-		    if (k->sizelbl != 0)
-		    {
-			ctx.vsize = 0;
-			ctx.p *= 4;
-			i = 0;
-			l1 = k->pinnames;
-			while (l1 != NULL)
-			{
-			    if ((long)l1->value == i)
-				writechar(3L, &ctx);
-			    while ((long)l1->value > i)
-			    {
-				writechar(2L, &ctx);
-				i++;
-			    }
-			    len2 = strlen(l1->s);
-			    for (j = 0; j < len2; j++)
-				writechar((long)l1->s[j], &ctx);
-			    l1 = l1->next;
-			}
-			if (k->pinnames != NULL)
-			    writechar(1L, &ctx);
-			for (i = 0; k->lbl[i] != '\0'; i++)
-			    writechar((long)k->lbl[i], &ctx);
-			while (ctx.vsize < k->sizelbl)
-			    writechar(LONG_MAX, &ctx);
-			ctx.p /= 4;
-		    }
-		    if (k->proc[0] != '\0')
-		    {
-			writeint(&ctx);
-			j = 0;
-			i = 0;
-			do
-			{
-			    if (j == 4)
-			    {
-				ctx.p++;
-				writeint(&ctx);
-				j = 0;
-			    }
-			    ctx.rec.b[ctx.p * 4 + j] = k->proc[i];
-			    j++;
-			} while (k->proc[i++] != '\0');
-			while (j < 4)
-			{
-			    i++;
-			    ctx.rec.b[ctx.p * 4 + j] = 0;
-			    j++;
-			}
-			ctx.p++;
-			while (i < k->sizeproc)
-			{
-			    i += 4;
-			    writeint(&ctx);
-			    memset(&ctx.rec.b[ctx.p * 4], 0, 4);
-			    ctx.p++;
-			}
-		    }
-		    k = k->next;
-		}
-		while (ctx.p < 64)
-		{
-		    memset(&ctx.rec.b[ctx.p * 4], 0, 4);
-		    ctx.p++;
-		}
-		writerecord(ctx.f, &ctx.rec);
-
-		fseek(ctx.f, (ng / 32L + 1) * sizeof(filerec), 0);
-		ctx.p = 0;
-		k = kbase;
-		while (k != NULL)
-		{
-		    if (ctx.p == 16)
-		    {
-			writerecord(ctx.f, &ctx.rec);
-			ctx.p = 0;
-		    }
-		    desc.ptr = k->address;
-		    desc.numpins = k->numpins;
-		    desc.simtype = k->simtype;
-		    desc.flags = k->flags;
-		    if (k->flags & EXPANDED)
-		    {
-			desc.numvects = k->numvects;
-			desc.numpnums = compress(k->sizevects);
-			desc.lblsize = compress(k->sizelbl);
-			desc.procsize = compress(k->sizeproc);
-		    }
-		    else
-		    {
-			desc.numvects = k->numvects;
-			desc.numpnums = k->numpnums;
-			desc.lblsize = k->sizelbl / 4;
-			desc.procsize = k->sizeproc / 4;
-		    }
-		    desc.xx1 = k->xx1;
-		    desc.yy1 = k->yy1;
-		    desc.xx2 = k->xx2;
-		    desc.yy2 = k->yy2;
-		    writedesc(&ctx.rec.b[16 * (ctx.p & 15)], &desc);
-		    ctx.p++;
-		    k = k->next;
-		}
-		while (ctx.p < 16)
-		{
-		    memset(&ctx.rec.b[ctx.p * 16], 0, 16);
-		    ctx.p++;
-		}
-		writerecord(ctx.f, &ctx.rec);
-		if (ctx.f != NULL)
-		    fclose(ctx.f);
-		ctx.f = NULL;
-		savedflag = true;
+	success = true;
+	if (*s != '\0' && kbase != NULL)
+	{
+	    flushcurkind();
+	    i = strcipos2(s, ".gate", 1L);
+	    if (i == 0)
+		fp_remove(s);
+	    else if (access(s, F_OK) == 0)
+	    { /* keep the old file as .ogte */
+		strcpy(s1, s);
+		s1[i] = 'o';
+		s1[i + 1] = 'g';
+		fp_change(s, s1);
 	    }
-	    success = true;
-	RECOVER2(try1, _Ltry1);
-	    j = P_ioresult;
-	    nc_gotoXY(0, (int)(scrheight - 5));
-	    putchar('\t');
-	    if (j == 41)
-		printf("\007File %s is in use", s);
+	    ctx.f = fopen(s, "wb");
+	    if (ctx.f == NULL)
+		success = false;
 	    else
 	    {
-		sprintf(text, "Unable to save file %s", s);
-		printf("\007%s", _ShowEscape(text2, P_escapecode, j, text));
+		writegates(&ctx);
+		success = !ferror(ctx.f);
+		if (fclose(ctx.f) != 0)
+		    success = false;
 	    }
-	    printf("; new file name: ");
+	    if (success)
+		savedflag = true;
+	}
+	if (!success)
+	{
+	    nc_gotoXY(0, (int)(scrheight - 5));
+	    printf("\t\007Unable to save file %s; new file name: ", s);
 	    gets(s1);
 	    nc_gotoXY(0, (int)(scrheight - 3));
 	    putchar('\t');
-	    success = false;
 	    if (*s1 == '\0')
 		success = true;
 	    else if (strcmp(s1, "$"))
 		strcpy(s, s1);
-	ENDTRY(try1);
+	}
     } while (!success);
-    if (ctx.f != NULL)
-	fclose(ctx.f);
 }
 
 
@@ -1524,120 +1513,88 @@ roshapes(char *s_, char *gname_)
 
     strcpy(s, s_);
     strcpy(gname, gname_);
-    f = NULL;
     wildcards(gname, ggroup, &verify);
     if (*s != '\0')
     {
-	TRY(try5);
-	    newci_fixfname(s, "gate", loglibdir());
-	    k1 = curkind;
-	    TRY(try6);
-		if (f != NULL)
-		    f = freopen(s, "r", f);
-		else
-		    f = fopen(s, "r");
-		if (f == NULL)
-		{
-		    P_escapecode = -10;
-		    P_ioresult = FileNotFound;
-		    goto _Ltry6;
-		}
-	    RECOVER2(try6, _Ltry6);
-		if (f != NULL)
-		{
-		    sprintf(msg, "%s%s", loglibdir(), s);
-		    f = freopen(msg, "r", f);
-		}
-		else
-		{
-		    sprintf(msg, "%s%s", loglibdir(), s);
-		    f = fopen(msg, "r");
-		}
-		if (f == NULL)
-		{
-		    P_escapecode = -10;
-		    P_ioresult = FileNotFound;
-		    goto _Ltry5;
-		}
-		nc_gotoXY(0, (int)(scrheight - 5));
-		printf("Using file name %s\n", msg);
-		nc_gotoXY(0, (int)(scrheight - 3));
-	    ENDTRY(try6);
-	    while (fread(&rec, sizeof(rec), 1, f) == 1)
+	newci_fixfname(s, "gate", loglibdir());
+	k1 = curkind;
+	f = fopen(s, "r");
+	if (f == NULL)
+	{
+	    sprintf(msg, "%s%s", loglibdir(), s);
+	    f = fopen(msg, "r");
+	    if (f == NULL)
 	    {
-		name[8] = '\0';
-		strmove(8, rec.name, 1, name, 1);
-		strrtrim(name);
-		useit = false;
-		if (comparestr(name, gname))
-		{
-		    if (verify)
-		    {
-			printf("Load %s? ", name);
-			do
-			{
-			    ch = nk_getkey();
-			} while (ch != ' ' && ch != 'R' && ch != 'r' &&
-				 ch != 'N' && ch != 'n' && ch != 'Y' &&
-				 ch != 'y');
-			if (ch == ' ')
-			    ch = 'N';
-			if (ch == 'R' || ch == 'r')
-			{
-			    printf("Rename as: ");
-			    fgets(name, 9, stdin);
-			    strip_newline(name);
-			    /*name := strupper(name);*/
-			    if (*name == '\0')
-				ch = 'N';
-			}
-			else
-			    printf("%c\n", ch);
-			useit = (ch == 'R' || ch == 'r' || ch == 'Y' ||
-				 ch == 'y');
-			menuflag = true;
-		    }
-		    else
-			useit = true;
-		}
-		if (useit)
-		{
-		    if (addkind(name))
-		    {
-			if (*gname != '\0' && !verify)
-			{
-			    printf("Loaded: %s\n", name);
-			    menuflag = true;
-			}
-			copykind(curkind, &rec);
-			strcpy(curkind->name, name);
-		    }
-		    else if (verify)
-		    {
-			printf("%s already exists (overwritten)\n", name);
-			copykind(curkind, &rec);
-		    }
-		    else
-		    {
-			printf("%s already exists (not loaded)\n", name);
-			menuflag = true;
-		    }
-		}
-	    }
-	    if (f != NULL)
-		fclose(f);
-	    f = NULL;
-	    curkind = k1;
-	RECOVER2(try5, _Ltry5);
-	    if (P_escapecode != -20)
-	    {
-		sprintf(msg, "Can't find or load file %s", s);
+		snprintf(msg, sizeof(msg), "Can't find file %s", s);
 		wrmsg(msg);
+		return;
 	    }
-	ENDTRY(try5);
-    }
-    if (f != NULL)
+	    nc_gotoXY(0, (int)(scrheight - 5));
+	    printf("Using file name %s\n", msg);
+	    nc_gotoXY(0, (int)(scrheight - 3));
+	}
+	while (fread(&rec, sizeof(rec), 1, f) == 1)
+	{
+	    name[8] = '\0';
+	    strmove(8, rec.name, 1, name, 1);
+	    strrtrim(name);
+	    useit = false;
+	    if (comparestr(name, gname))
+	    {
+		if (verify)
+		{
+		    printf("Load %s? ", name);
+		    do
+		    {
+			ch = nk_getkey();
+		    } while (ch != ' ' && ch != 'R' && ch != 'r' && ch != 'N' &&
+			     ch != 'n' && ch != 'Y' && ch != 'y');
+		    if (ch == ' ')
+			ch = 'N';
+		    if (ch == 'R' || ch == 'r')
+		    {
+			printf("Rename as: ");
+			fgets(name, 9, stdin);
+			strip_newline(name);
+			/*name := strupper(name);*/
+			if (*name == '\0')
+			    ch = 'N';
+		    }
+		    else
+			printf("%c\n", ch);
+		    useit = (ch == 'R' || ch == 'r' || ch == 'Y' || ch == 'y');
+		    menuflag = true;
+		}
+		else
+		    useit = true;
+	    }
+	    if (useit)
+	    {
+		if (addkind(name))
+		{
+		    if (*gname != '\0' && !verify)
+		    {
+			printf("Loaded: %s\n", name);
+			menuflag = true;
+		    }
+		    copykind(curkind, &rec);
+		    strcpy(curkind->name, name);
+		}
+		else if (verify)
+		{
+		    printf("%s already exists (overwritten)\n", name);
+		    copykind(curkind, &rec);
+		}
+		else
+		{
+		    printf("%s already exists (not loaded)\n", name);
+		    menuflag = true;
+		}
+	    }
+	}
 	fclose(f);
+	curkind = k1;
+    }
 }
 
 
@@ -1650,7 +1607,10 @@ struct rshapes_ctx
     FILE *f;
     long j, p;
     uchar *vects;
+    long vsize; /* size of vects */
+    krec **li;  /* the gate for each entry of the file, or NULL */
     filerec rec;
+    boolean failed; /* the file was too short */
 };
 
 /*
@@ -1664,7 +1624,8 @@ readint(struct rshapes_ctx *ctx)
 {
     if (ctx->p == 64)
     {
-	readrecord(ctx->f, &ctx->rec);
+	if (!readrecord(ctx->f, &ctx->rec))
+	    ctx->failed = true;
 	ctx->p = 0;
     }
 }
@@ -1680,6 +1641,11 @@ readnum(struct rshapes_ctx *ctx)
 {
     long Result;
 
+    if (ctx->j >= ctx->vsize)
+    {
+	ctx->failed = true;
+	return 0;
+    }
     Result = ctx->vects[ctx->j];
     ctx->j++;
     return Result;
@@ -1696,6 +1662,11 @@ readcoord(struct rshapes_ctx *ctx)
 {
     long Result;
 
+    if (ctx->j >= ctx->vsize)
+    {
+	ctx->failed = true;
+	return 0;
+    }
     if (ctx->vects[ctx->j] < 128)
     {
 	Result = ctx->vects[ctx->j];
@@ -1725,13 +1696,13 @@ parsepinnames(krec *kind)
 
     num = 0;
     i = 0;
-    while (kind->lbl[i] > '\001')
+    while ((uchar)kind->lbl[i] > '\001')
     {
 	if (kind->lbl[i] == '\002')
 	    num++;
 	i++;
 	*buf = '\0';
-	while (kind->lbl[i] > '\003')
+	while ((uchar)kind->lbl[i] > '\003')
 	{
 	    sprintf(buf + strlen(buf), "%c", kind->lbl[i]);
 	    i++;
@@ -1751,9 +1722,479 @@ parsepinnames(krec *kind)
 }
 
 
+typedef enum
+{
+    GATES_DONE,      /* loaded, or the user knows why not */
+    GATES_TEXT,      /* this is a .text file */
+    GATES_UNREADABLE /* too short, or an error on the disk */
+} gateresult;
+
+/*
+ *---------------------------------------------------------------------
+ * checkconnections --
+ *
+ *	The connected pins of a gate form rings: pincon is the number of the next
+ *	pin.  Disconnect all pins if this is not so, as in a damaged file.
+ *---------------------------------------------------------------------
+ */
+
+static void
+checkconnections(krec *k)
+{
+    boolean used[maxpins];
+    int i, next;
+
+    memset(used, 0, sizeof(used));
+    for (i = 0; i < k->numpins; i++)
+    {
+	next = k->pincon[i]; /* numbered from 1 */
+	if (next == 0)
+	    continue;
+	if (next > k->numpins || used[next - 1] || k->pincon[next - 1] == 0)
+	{
+	    memset(k->pincon, 0, sizeof(k->pincon));
+	    return;
+	}
+	used[next - 1] = true;
+    }
+}
+
+/*
+ *---------------------------------------------------------------------
+ * readgates --
+ *
+ *	Read gates from a .gate file, which is open.
+ *---------------------------------------------------------------------
+ */
+
+static gateresult
+readgates(struct rshapes_ctx *ctx, char *gname, char *ggroup, boolean verify)
+{
+    krec **li;
+    char tbuf[256];
+    char name[9];
+    krec *k, *k0;
+    long i, j0, j1, curcol, r, gr;
+    short ng;
+    char ch;
+    boolean useit, loadany, flag;
+    char msg[32];
+    long limit, numvects, numpins, numpnums;
+    char msg2[40];
+    descrec desc;
+    vectorrec *vec;
+    log_pnumrec pn;
+
+    ctx->failed = false;
+    for (i = 0; i < 4; i++)
+    {
+	fread(&ch, 1, 1, ctx->f);
+	if (ch == '#')
+	{
+	    return GATES_TEXT;
+	}
+	if (ch != '\0')
+	{
+	    wrmsg("Wrong version number, or bad file format!");
+	    return GATES_DONE;
+	}
+    }
+    flag = false;
+    for (i = 0; i < 12; i++)
+    {
+	fread(&ch, 1, 1, ctx->f);
+	if (ch != '\0')
+	    flag = true;
+    }
+    if (!flag)
+    {
+	return GATES_TEXT; /* probably */
+    }
+    rewind(ctx->f);
+    if (!readrecord(ctx->f, &ctx->rec))
+	return GATES_UNREADABLE;
+    ng = ctx->rec.b[4] << 8 | ctx->rec.b[5];
+    ctx->li = li = (krec **)Malloc(ng * sizeof(krec *));
+    for (i = 0; i < ng; i++)
+	li[i] = NULL;
+    loadany = false;
+    ctx->p = 1;
+    r = 0;
+    for (i = 0; i < ng; i++)
+    {
+	if (ctx->p >= 32)
+	{
+	    r += 64;
+	    if (!readrecord(ctx->f, &ctx->rec))
+		return GATES_UNREADABLE;
+	    ctx->p = 0;
+	}
+	name[8] = '\0';
+	strmove(8, ctx->rec.name[ctx->p], 1, name, 1);
+	gr = 0;
+	for (ctx->j = 0; ctx->j < 8; ctx->j++)
+	{
+	    if ((name[ctx->j] & (~127)) != 0)
+	    {
+		gr = ctx->j + 1;
+		name[ctx->j] = (char)((uchar)name[ctx->j] - 128);
+	    }
+	}
+	strrtrim(name);
+	useit = false;
+	if (comparestr(name, gname) && comparegroup((int)gr, ggroup))
+	{
+	    if (verify)
+	    {
+		printf("Load %s? ", name);
+		do
+		{
+		    ch = nk_getkey();
+		} while (ch != ' ' && ch != 'R' && ch != 'r' && ch != 'N' &&
+			 ch != 'n' && ch != 'Y' && ch != 'y');
+		if (ch == ' ')
+		    ch = 'N';
+		if (ch == 'R' || ch == 'r')
+		{
+		    printf("Rename as: ");
+		    fgets(name, 9, stdin);
+		    strip_newline(name);
+		    /*name := strupper(name);*/
+		    if (*name == '\0')
+			ch = 'N';
+		}
+		else
+		    printf("%c\n", ch);
+		useit = (ch == 'R' || ch == 'r' || ch == 'Y' || ch == 'y');
+		menuflag = true;
+	    }
+	    else
+		useit = true;
+	}
+	if (useit)
+	{
+	    if (addkind(name))
+	    {
+		if (*gname != '\0' && !verify)
+		{
+		    printf("Loaded: %s\n", name);
+		    menuflag = true;
+		}
+		li[i] = curkind;
+		curkind->group = gr;
+		loadany = true;
+		strcpy(curkind->name, name);
+	    }
+	    else if (verify)
+	    {
+		printf("%s already exists (overwritten)\n", name);
+		loadany = true;
+		li[i] = curkind;
+		curkind->group = gr;
+	    }
+	    else
+	    {
+		printf("%s already exists (not loaded)\n", name);
+		menuflag = true;
+	    }
+	}
+	ctx->p++;
+    }
+    if (!loadany)
+    {
+	wrmsg("No gates loaded");
+	return GATES_DONE;
+    }
+    k = kbase;
+    while (k != NULL)
+    {
+	k->address = 0;
+	k = k->next;
+    }
+    if (!readrecord(ctx->f, &ctx->rec))
+	return GATES_UNREADABLE;
+    r += 64;
+    ctx->p = 0;
+    for (i = 0; i < ng; i++)
+    {
+	if (ctx->p >= 16)
+	{
+	    if (!readrecord(ctx->f, &ctx->rec))
+		return GATES_UNREADABLE;
+	    r += 64;
+	    ctx->p = 0;
+	}
+	if (li[i] != NULL)
+	{
+	    desc = readdesc(&ctx->rec.b[16 * ((i) & 15)]);
+	    if (desc.numpins > maxpins)
+	    {
+		sprintf(msg, "Gate %s has too many pins", li[i]->name);
+		wrmsg(msg);
+		return GATES_DONE;
+	    }
+	    li[i]->flags = desc.flags;
+	    if (li[i]->flags & EXPANDED)
+	    {
+		li[i]->sizelbl = uncompress((long)desc.lblsize);
+		li[i]->sizeproc = uncompress((long)desc.procsize);
+		li[i]->sizevects = uncompress((long)desc.numpnums);
+		li[i]->numpnums = 0;
+		li[i]->numvects = desc.numvects;
+	    }
+	    else
+	    {
+		if (desc.numpnums > maxpnums)
+		{
+		    sprintf(msg2, "Gate %s has too many pin numbers",
+			    li[i]->name);
+		    wrmsg(msg2);
+		    return GATES_DONE;
+		}
+		li[i]->sizelbl = desc.lblsize * 4;
+		li[i]->sizeproc = desc.procsize * 4;
+		li[i]->numpnums = desc.numpnums;
+		li[i]->numvects = desc.numvects;
+	    }
+	    li[i]->numpins = desc.numpins;
+	    realloclbl(li[i], li[i]->sizelbl + (li[i]->sizelbl == 0));
+	    li[i]->lbl[0] = '\0';
+	    reallocproc(li[i], li[i]->sizeproc + (li[i]->sizeproc == 0));
+	    li[i]->proc[0] = '\0';
+	    reallocvects(li[i], (long)li[i]->numvects);
+	    strlist_empty(&li[i]->pinnames);
+	    li[i]->simtype = desc.simtype;
+	    li[i]->xx1 = desc.xx1;
+	    li[i]->yy1 = desc.yy1;
+	    li[i]->xx2 = desc.xx2;
+	    li[i]->yy2 = desc.yy2;
+	    li[i]->address = desc.ptr;
+	}
+	ctx->p++;
+    }
+    if (!readrecord(ctx->f, &ctx->rec))
+	return GATES_UNREADABLE;
+    r += 64;
+    ctx->p = 0;
+    do
+    {
+	loadany = false;
+	ctx->j = LONG_MAX;
+	k0 = kbase;
+	while (k0 != NULL && !loadany)
+	{
+	    if (k0->address > 0 && k0->address < ctx->j)
+	    {
+		k = k0;
+		ctx->j = k0->address;
+		loadany = true;
+	    }
+	    k0 = k0->next;
+	}
+	if (loadany)
+	{
+	    if (r != ctx->j)
+	    {
+		r = ctx->j;
+		fseek(ctx->f, r / 64 * sizeof(filerec), 0);
+		if (!readrecord(ctx->f, &ctx->rec))
+		    return GATES_UNREADABLE;
+		ctx->p = r & 63;
+	    }
+	    k->address = 0;
+	    if (k->flags & EXPANDED)
+	    {
+		ctx->j = 0;
+		ctx->vsize = k->sizevects;
+		ctx->vects = (uchar *)Malloc(ctx->vsize + 1);
+		ctx->vects[ctx->vsize] = 0;
+		limit = k->sizevects / 4;
+		for (i = 0; i < limit; i++)
+		{
+		    readint(ctx);
+		    for (j0 = 0; j0 < 4; j0++)
+			ctx->vects[ctx->j + j0] = ctx->rec.b[ctx->p * 4 + j0];
+		    ctx->j += 4;
+		    ctx->p++;
+		    r++;
+		}
+		ctx->j = 0;
+		curcol = 1;
+		numvects = k->numvects;
+		for (i = 0; i < numvects; i++)
+		{
+		    vec = &k->vector[i];
+		    while (ctx->vects[ctx->j] >= '1' &&
+			   ctx->vects[ctx->j] <= '7')
+		    {
+			curcol = ctx->vects[ctx->j] - '0';
+			ctx->j++;
+		    }
+		    vec->kind = readnum(ctx);
+		    vec->col = curcol;
+		    switch (vec->kind)
+		    {
+			case 'v':
+			case 'C':
+			case 'e':
+			case 'E':
+			    vec->x1 = readcoord(ctx);
+			    vec->y1 = readcoord(ctx);
+			    vec->x2 = readcoord(ctx);
+			    vec->y2 = readcoord(ctx);
+			    break;
+
+			case 'r':
+			    vec->x1 = readcoord(ctx);
+			    vec->y1 = readcoord(ctx);
+			    vec->x2 = readcoord(ctx);
+			    vec->y2 = readcoord(ctx);
+			    vec->num = readcoord(ctx);
+			    break;
+
+			case 'F':
+			case 'c':
+			    vec->x1 = readcoord(ctx);
+			    vec->y1 = readcoord(ctx);
+			    vec->x2 = readcoord(ctx);
+			    vec->y2 = readcoord(ctx);
+			    vec->x3 = readcoord(ctx);
+			    vec->y3 = readcoord(ctx);
+			    vec->x4 = readcoord(ctx);
+			    vec->y4 = readcoord(ctx);
+			    break;
+
+			case 'p':
+			    vec->num = readnum(ctx);
+			    vec->x1 = readcoord(ctx);
+			    vec->y1 = readcoord(ctx);
+			    break;
+
+			case 'b':
+			    vec->num = readnum(ctx);
+			    vec->x1 = readcoord(ctx);
+			    vec->y1 = readcoord(ctx);
+			    vec->x2 = readcoord(ctx);
+			    vec->y2 = readcoord(ctx);
+			    break;
+
+			case 't':
+			    vec->tsize = readnum(ctx);
+			    vec->torg = readnum(ctx) - 1;
+			    if (vec->torg > 8)
+				vec->torg = 4; /* damaged */
+			    vec->x1 = readcoord(ctx);
+			    vec->y1 = readcoord(ctx);
+			    j1 = readnum(ctx);
+			    tbuf[j1] = '\0';
+			    for (j0 = 0; j0 < j1; j0++)
+				tbuf[j0] = (char)readnum(ctx);
+			    vec->sp = strdup(tbuf);
+			    break;
+
+			default:
+			    printf("Error in annotations section\n");
+			    k->numvects = 0;
+			    break;
+		    }
+		}
+		Free(ctx->vects);
+	    }
+	    else
+	    {
+		numvects = k->numvects;
+		for (i = 0; i < numvects; i++)
+		{
+		    readint(ctx);
+		    k->vector[i].kind = 'v';
+		    k->vector[i].col = 1;
+		    k->vector[i].x1 = ctx->rec.vec[ctx->p].x1;
+		    k->vector[i].y1 = ctx->rec.vec[ctx->p].y1;
+		    k->vector[i].x2 = ctx->rec.vec[ctx->p].x2;
+		    k->vector[i].y2 = ctx->rec.vec[ctx->p].y2;
+		    ctx->p++;
+		    r++;
+		}
+	    }
+	    numpins = k->numpins;
+	    for (i = 0; i < numpins; i++)
+	    {
+		readint(ctx);
+		k->pin[i].x = ctx->rec.pin[ctx->p].x;
+		k->pin[i].y = ctx->rec.pin[ctx->p].y;
+		k->pinsim[i] = ctx->rec.pin[ctx->p].s;
+		k->pincon[i] = ctx->rec.pin[ctx->p].c;
+		ctx->p++;
+		r++;
+	    }
+	    if (!(k->flags & EXPANDED))
+	    {
+		numpnums = k->numpnums;
+		for (i = 0; i < numpnums; i++)
+		{
+		    readint(ctx);
+		    pn = readpnum(&ctx->rec.b[4 * ctx->p]);
+		    k->pinoff[i].x = pn.x;
+		    k->pinoff[i].y = pn.y;
+		    k->pinnum[i] = pn.num;
+		    ctx->p++;
+		    r++;
+		}
+	    }
+	    ctx->j = 0;
+	    limit = k->sizelbl / 4;
+	    for (i = 0; i < limit; i++)
+	    {
+		readint(ctx);
+		memmove((void *)(k->lbl + ctx->j),
+			(const void *)ctx->rec.text[ctx->p], 4);
+		ctx->j += 4;
+		ctx->p++;
+		r++;
+	    }
+	    if (limit > 0)
+		k->lbl[limit * 4 - 1] = '\0';
+	    if (k->lbl[0] == '\002')
+		parsepinnames(k);
+	    ctx->j = 0;
+	    limit = k->sizeproc / 4;
+	    for (i = 0; i < limit; i++)
+	    {
+		readint(ctx);
+		for (j0 = 0; j0 < 4; j0++)
+		    k->proc[ctx->j + j0] = ctx->rec.b[ctx->p * 4 + j0];
+		ctx->j += 4;
+		ctx->p++;
+		r++;
+	    }
+	    if (limit > 0)
+		k->proc[limit * 4 - 1] = '\0';
+	    checkconnections(k);
+	    if (ctx->failed)
+		return GATES_UNREADABLE;
+	}
+    } while (loadany);
+    k = kbase;
+    while (k != NULL)
+    {
+	if (k->address != 0)
+	{
+	    wrmsg("Internal error in gates file");
+	    /*info blocks not sequential*/
+	    return GATES_DONE;
+	}
+	k = k->next;
+    }
+    return GATES_DONE;
+}
+
+
 /*
  *---------------------------------------------------------------------
  * rshapes --
+ *
+ *	Load gates from a .gate file.  Returns false if it is a text file, which
+ *	readfile() can read.
  *---------------------------------------------------------------------
  */
 
@@ -1763,496 +2204,68 @@ rshapes(char *s_, char *gname_)
     struct rshapes_ctx ctx;
     boolean Result;
     char s[256], gname[256];
-    krec **li;
-    char s0[256], s1[256], ggroup[256], tbuf[256];
-    char name[9];
-    krec *k, *k0, *k1;
-    long i, j0, j1, curcol, r, gr;
-    short ng;
-    char ch;
-    boolean verify, useit, loadany, flag;
+    char s1[256], ggroup[256];
+    krec *k, *k1;
+    boolean verify;
     char text[256];
-    char msg[32];
-    long limit, numvects, numpins, numpnums;
-    char msg2[40];
-    descrec desc;
-    vectorrec *vec;
-    char text2[256];
 
     strcpy(s, s_);
     strcpy(gname, gname_);
-    ctx.f = NULL;
-    Result = true;
-    li = NULL;
     wildcards(gname, ggroup, &verify);
-    strcpy(s0, s);
-    if (*s != '\0')
+    if (*s == '\0')
+	return true;
+    flushcurkind();
+    strcpy(s1, s);
+    newci_fixfname(s1, "gate", loglibdir());
+    ctx.f = fopen(s1, "rb");
+    if (ctx.f == NULL)
     {
-	flushcurkind();
-	k1 = curkind;
-	TRY(try7);
-	    newci_fixfname(s, "gate", loglibdir());
-	    strcpy(s1, s);
-	    TRY(try8);
-		if (ctx.f != NULL)
-		    ctx.f = freopen(s1, "rb", ctx.f);
-		else
-		    ctx.f = fopen(s1, "rb");
-		if (ctx.f == NULL)
-		{
-		    P_escapecode = -10;
-		    P_ioresult = FileNotFound;
-		    goto _Ltry8;
-		}
-	    RECOVER2(try8, _Ltry8);
-		sprintf(s1, "%s%s", loglibdir(), s);
-		if (ctx.f != NULL)
-		    ctx.f = freopen(s1, "rb", ctx.f);
-		else
-		    ctx.f = fopen(s1, "rb");
-		if (ctx.f == NULL)
-		{
-		    P_escapecode = -10;
-		    P_ioresult = FileNotFound;
-		    goto _Ltry7;
-		}
-		nc_gotoXY(0, (int)(scrheight - 5));
-		printf("Using file name %s\n", s1);
-		nc_gotoXY(0, (int)(scrheight - 3));
-	    ENDTRY(try8);
-	    for (i = 0; i < 4; i++)
-	    {
-		fread(&ch, 1, 1, ctx.f);
-		if (ch == '#')
-		{
-		    if (ctx.f != NULL)
-			fclose(ctx.f);
-		    ctx.f = NULL;
-		    Result = false; /* It's a textual file */
-		    P_escapecode = 0;
-		    goto _Ltry7;
-		}
-		if (ch != '\0')
-		{
-		    if (ctx.f != NULL)
-			fclose(ctx.f);
-		    ctx.f = NULL;
-		    wrmsg("Wrong version number, or bad file format!");
-		    P_escapecode = 0;
-		    goto _Ltry7;
-		}
-	    }
-	    flag = false;
-	    for (i = 0; i < 12; i++)
-	    {
-		fread(&ch, 1, 1, ctx.f);
-		if (ch != '\0')
-		    flag = true;
-	    }
-	    if (!flag)
-	    {
-		if (ctx.f != NULL)
-		    fclose(ctx.f);
-		ctx.f = NULL;
-		Result = false; /* Probably a textual file */
-		P_escapecode = 0;
-		goto _Ltry7;
-	    }
-	    if (ctx.f != NULL)
-		rewind(ctx.f);
-	    else
-		ctx.f = tmpfile();
-	    if (ctx.f == NULL)
-	    {
-		P_escapecode = -10;
-		P_ioresult = FileNotFound;
-		goto _Ltry7;
-	    }
-	    fseek(ctx.f, 0L, 0);
-	    readrecord(ctx.f, &ctx.rec);
-	    ng = ctx.rec.b[4] << 8 | ctx.rec.b[5];
-	    li = (krec **)Malloc(ng * sizeof(krec *));
-	    for (i = 0; i < ng; i++)
-		li[i] = NULL;
-	    loadany = false;
-	    ctx.p = 1;
-	    r = 0;
-	    for (i = 0; i < ng; i++)
-	    {
-		if (ctx.p >= 32)
-		{
-		    r += 64;
-		    readrecord(ctx.f, &ctx.rec);
-		    ctx.p = 0;
-		}
-		name[8] = '\0';
-		strmove(8, ctx.rec.name[ctx.p], 1, name, 1);
-		gr = 0;
-		for (ctx.j = 0; ctx.j < 8; ctx.j++)
-		{
-		    if ((name[ctx.j] & (~127)) != 0)
-		    {
-			gr = ctx.j + 1;
-			name[ctx.j] = (char)((uchar)name[ctx.j] - 128);
-		    }
-		}
-		strrtrim(name);
-		useit = false;
-		if (comparestr(name, gname) && comparegroup((int)gr, ggroup))
-		{
-		    if (verify)
-		    {
-			printf("Load %s? ", name);
-			do
-			{
-			    ch = nk_getkey();
-			} while (ch != ' ' && ch != 'R' && ch != 'r' &&
-				 ch != 'N' && ch != 'n' && ch != 'Y' &&
-				 ch != 'y');
-			if (ch == ' ')
-			    ch = 'N';
-			if (ch == 'R' || ch == 'r')
-			{
-			    printf("Rename as: ");
-			    fgets(name, 9, stdin);
-			    strip_newline(name);
-			    /*name := strupper(name);*/
-			    if (*name == '\0')
-				ch = 'N';
-			}
-			else
-			    printf("%c\n", ch);
-			useit = (ch == 'R' || ch == 'r' || ch == 'Y' ||
-				 ch == 'y');
-			menuflag = true;
-		    }
-		    else
-			useit = true;
-		}
-		if (useit)
-		{
-		    if (addkind(name))
-		    {
-			if (*gname != '\0' && !verify)
-			{
-			    printf("Loaded: %s\n", name);
-			    menuflag = true;
-			}
-			li[i] = curkind;
-			curkind->group = gr;
-			loadany = true;
-			strcpy(curkind->name, name);
-		    }
-		    else if (verify)
-		    {
-			printf("%s already exists (overwritten)\n", name);
-			loadany = true;
-			li[i] = curkind;
-			curkind->group = gr;
-		    }
-		    else
-		    {
-			printf("%s already exists (not loaded)\n", name);
-			menuflag = true;
-		    }
-		}
-		ctx.p++;
-	    }
-	    if (!loadany)
-	    {
-		wrmsg("No gates loaded");
-		P_escapecode = 0;
-		goto _Ltry7;
-	    }
-	    k = kbase;
-	    while (k != NULL)
-	    {
-		k->address = 0;
-		k = k->next;
-	    }
-	    readrecord(ctx.f, &ctx.rec);
-	    r += 64;
-	    ctx.p = 0;
-	    for (i = 0; i < ng; i++)
-	    {
-		if (ctx.p >= 16)
-		{
-		    readrecord(ctx.f, &ctx.rec);
-		    r += 64;
-		    ctx.p = 0;
-		}
-		if (li[i] != NULL)
-		{
-		    desc = readdesc(&ctx.rec.b[16 * ((i) & 15)]);
-		    if (desc.numpins > maxpins)
-		    {
-			sprintf(msg, "Gate %s has too many pins", li[i]->name);
-			wrmsg(msg);
-			P_escapecode = 0;
-			goto _Ltry7;
-		    }
-		    li[i]->flags = desc.flags;
-		    if (li[i]->flags & EXPANDED)
-		    {
-			li[i]->sizelbl = uncompress((long)desc.lblsize);
-			li[i]->sizeproc = uncompress((long)desc.procsize);
-			li[i]->sizevects = uncompress((long)desc.numpnums);
-			li[i]->numpnums = 0;
-			li[i]->numvects = desc.numvects;
-		    }
-		    else
-		    {
-			if (desc.numpnums > maxpnums)
-			{
-			    sprintf(msg2, "Gate %s has too many pin numbers",
-				    li[i]->name);
-			    wrmsg(msg2);
-			    P_escapecode = 0;
-			    goto _Ltry7;
-			}
-			li[i]->sizelbl = desc.lblsize * 4;
-			li[i]->sizeproc = desc.procsize * 4;
-			li[i]->numpnums = desc.numpnums;
-			li[i]->numvects = desc.numvects;
-		    }
-		    li[i]->numpins = desc.numpins;
-		    realloclbl(li[i], li[i]->sizelbl + (li[i]->sizelbl == 0));
-		    li[i]->lbl[0] = '\0';
-		    reallocproc(li[i],
-				li[i]->sizeproc + (li[i]->sizeproc == 0));
-		    li[i]->proc[0] = '\0';
-		    reallocvects(li[i], (long)li[i]->numvects);
-		    strlist_empty(&li[i]->pinnames);
-		    li[i]->simtype = desc.simtype;
-		    li[i]->xx1 = desc.xx1;
-		    li[i]->yy1 = desc.yy1;
-		    li[i]->xx2 = desc.xx2;
-		    li[i]->yy2 = desc.yy2;
-		    li[i]->address = desc.ptr;
-		}
-		ctx.p++;
-	    }
-	    readrecord(ctx.f, &ctx.rec);
-	    r += 64;
-	    ctx.p = 0;
-	    do
-	    {
-		loadany = false;
-		ctx.j = LONG_MAX;
-		k0 = kbase;
-		while (k0 != NULL && !loadany)
-		{
-		    if (k0->address > 0 && k0->address < ctx.j)
-		    {
-			k = k0;
-			ctx.j = k0->address;
-			loadany = true;
-		    }
-		    k0 = k0->next;
-		}
-		if (loadany)
-		{
-		    if (r != ctx.j)
-		    {
-			r = ctx.j;
-			fseek(ctx.f, r / 64 * sizeof(filerec), 0);
-			readrecord(ctx.f, &ctx.rec);
-			ctx.p = r & 63;
-		    }
-		    k->address = 0;
-		    if (k->flags & EXPANDED)
-		    {
-			ctx.j = 0;
-			ctx.vects = (uchar *)Malloc(k->sizevects);
-			limit = k->sizevects / 4;
-			for (i = 0; i < limit; i++)
-			{
-			    readint(&ctx);
-			    for (j0 = 0; j0 < 4; j0++)
-				ctx.vects[ctx.j + j0] =
-					ctx.rec.b[ctx.p * 4 + j0];
-			    ctx.j += 4;
-			    ctx.p++;
-			    r++;
-			}
-			ctx.j = 0;
-			curcol = 1;
-			numvects = k->numvects;
-			for (i = 0; i < numvects; i++)
-			{
-			    vec = &k->vector[i];
-			    while (ctx.vects[ctx.j] >= '1' &&
-				   ctx.vects[ctx.j] <= '7')
-			    {
-				curcol = ctx.vects[ctx.j] - '0';
-				ctx.j++;
-			    }
-			    vec->kind = ctx.vects[ctx.j];
-			    ctx.j++;
-			    vec->col = curcol;
-			    switch (vec->kind)
-			    {
-				case 'v':
-				case 'C':
-				case 'e':
-				case 'E':
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    vec->x2 = readcoord(&ctx);
-				    vec->y2 = readcoord(&ctx);
-				    break;
-
-				case 'r':
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    vec->x2 = readcoord(&ctx);
-				    vec->y2 = readcoord(&ctx);
-				    vec->num = readcoord(&ctx);
-				    break;
-
-				case 'F':
-				case 'c':
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    vec->x2 = readcoord(&ctx);
-				    vec->y2 = readcoord(&ctx);
-				    vec->x3 = readcoord(&ctx);
-				    vec->y3 = readcoord(&ctx);
-				    vec->x4 = readcoord(&ctx);
-				    vec->y4 = readcoord(&ctx);
-				    break;
-
-				case 'p':
-				    vec->num = readnum(&ctx);
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    break;
-
-				case 'b':
-				    vec->num = readnum(&ctx);
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    vec->x2 = readcoord(&ctx);
-				    vec->y2 = readcoord(&ctx);
-				    break;
-
-				case 't':
-				    vec->tsize = readnum(&ctx);
-				    vec->torg = readnum(&ctx) - 1;
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    j1 = readnum(&ctx);
-				    tbuf[j1] = '\0';
-				    for (j0 = 0; j0 < j1; j0++)
-					tbuf[j0] = (char)readnum(&ctx);
-				    vec->sp = strdup(tbuf);
-				    break;
-
-				default:
-				    printf("Error in annotations section\n");
-				    k->numvects = 0;
-				    break;
-			    }
-			}
-			Free(ctx.vects);
-		    }
-		    else
-		    {
-			numvects = k->numvects;
-			for (i = 0; i < numvects; i++)
-			{
-			    readint(&ctx);
-			    k->vector[i].kind = 'v';
-			    k->vector[i].col = 1;
-			    k->vector[i].x1 = ctx.rec.vec[ctx.p].x1;
-			    k->vector[i].y1 = ctx.rec.vec[ctx.p].y1;
-			    k->vector[i].x2 = ctx.rec.vec[ctx.p].x2;
-			    k->vector[i].y2 = ctx.rec.vec[ctx.p].y2;
-			    ctx.p++;
-			    r++;
-			}
-		    }
-		    numpins = k->numpins;
-		    for (i = 0; i < numpins; i++)
-		    {
-			readint(&ctx);
-			k->pin[i].x = ctx.rec.pin[ctx.p].x;
-			k->pin[i].y = ctx.rec.pin[ctx.p].y;
-			k->pinsim[i] = ctx.rec.pin[ctx.p].s;
-			k->pincon[i] = ctx.rec.pin[ctx.p].c;
-			ctx.p++;
-			r++;
-		    }
-		    if (!(k->flags & EXPANDED))
-		    {
-			numpnums = k->numpnums;
-			for (i = 0; i < numpnums; i++)
-			{
-			    readint(&ctx);
-			    pn = readpnum(&ctx.rec.b[4 * ctx.p]);
-			    k->pinoff[i].x = pn.x;
-			    k->pinoff[i].y = pn.y;
-			    k->pinnum[i] = pn.num;
-			    ctx.p++;
-			    r++;
-			}
-		    }
-		    ctx.j = 0;
-		    limit = k->sizelbl / 4;
-		    for (i = 0; i < limit; i++)
-		    {
-			readint(&ctx);
-			memmove((void *)(k->lbl + ctx.j),
-				(const void *)ctx.rec.text[ctx.p], 4);
-			ctx.j += 4;
-			ctx.p++;
-			r++;
-		    }
-		    if (k->lbl[0] == '\002')
-			parsepinnames(k);
-		    ctx.j = 0;
-		    limit = k->sizeproc / 4;
-		    for (i = 0; i < limit; i++)
-		    {
-			readint(&ctx);
-			for (j0 = 0; j0 < 4; j0++)
-			    k->proc[ctx.j + j0] = ctx.rec.b[ctx.p * 4 + j0];
-			ctx.j += 4;
-			ctx.p++;
-			r++;
-		    }
-		}
-	    } while (loadany);
-	    k = kbase;
-	    while (k != NULL)
-	    {
-		if (k->address != 0)
-		{
-		    wrmsg("Internal error in gates file");
-		    /*info blocks not sequential*/
-		    P_escapecode = 0;
-		    goto _Ltry7;
-		}
-		k = k->next;
-	    }
-	    if (ctx.f != NULL)
-		fclose(ctx.f);
-	    ctx.f = NULL;
-	RECOVER2(try7, _Ltry7);
-	    if (P_escapecode < 0 && P_escapecode != -20)
-	    {
-		sprintf(text, "Can't find or load file %s", s0);
-		wrmsg(_ShowEscape(text2, P_escapecode, P_ioresult, text));
-	    }
-	ENDTRY(try7);
-	curkind = k1; /* addkind() has changed it */
-	if (curkind != NULL)
-	    kind = *curkind;
+	strcpy(text, s1);
+	sprintf(s1, "%s%s", loglibdir(), text);
+	ctx.f = fopen(s1, "rb");
+	if (ctx.f == NULL)
+	{
+	    snprintf(text, sizeof(text), "Can't find file %s", s);
+	    wrmsg(text);
+	    return true;
+	}
+	nc_gotoXY(0, (int)(scrheight - 5));
+	printf("Using file name %s\n", s1);
+	nc_gotoXY(0, (int)(scrheight - 3));
     }
-    if (li != NULL)
-	Free(li);
-    if (ctx.f != NULL)
-	fclose(ctx.f);
+    k1 = curkind;
+    ctx.li = NULL;
+    for (k = kbase; k != NULL; k = k->next)
+	k->address = 0; /* writegates() also uses it */
+    Result = true;
+    switch (readgates(&ctx, gname, ggroup, verify))
+    {
+	case GATES_DONE:
+	    break;
+
+	case GATES_TEXT:
+	    Result = false;
+	    break;
+
+	case GATES_UNREADABLE:
+	    snprintf(text, sizeof(text), "Unable to read file %s", s);
+	    wrmsg(text);
+	    break;
+    }
+    for (k = kbase; k != NULL; k = k->next)
+    { /* not read, as the file ended too early */
+	if (k->address != 0)
+	{
+	    emptykind(k);
+	    k->address = 0;
+	}
+    }
+    fclose(ctx.f);
+    if (ctx.li != NULL)
+	Free(ctx.li);
+    curkind = k1; /* addkind() has changed it */
+    if (curkind != NULL)
+	kind = *curkind;
     return Result;
 } /*rshapes*/
 
@@ -4251,7 +4264,7 @@ addobject(struct drawcmd_ctx *ctx)
 		}
 		if (*buf != '\0' && strsubset(buf, "0123456789"))
 		{
-		    num = P_strtol(buf, NULL, 10);
+		    num = strtol(buf, NULL, 10);
 		    if (P_ibetween(1L, num, 255L))
 		    {
 			vec = addvector(veckind);
@@ -4825,52 +4838,53 @@ simtypecmd(void)
 
     if (curkind != NULL)
     {
-	TRY(try9);
-	    if (*argument != '\0')
+	if (*argument != '\0')
+	{
+	    if (!P_scanint(argument, &end, 10, &i) ||
+		(*end != '\0' && !P_scanint(end, NULL, 10, &k)))
 	    {
-		savedflag = false;
-		i = P_strtol(argument, &end, 10);
-		if (i > 254)
-		    i = 254;
-		else if (i < 0)
-		    i = 0;
-		if (*end != '\0')
-		{
-		    k = P_strtol(end, NULL, 10) - 1;
-		    if (k >= 0 && k < kind.numpins && kind.pinsim[k] != nopin)
-			kind.pinsim[k] = i;
-		    else
-			wrmsg("Pin number out of range");
-		}
+		wrmsg("Bad number format!");
+		return;
+	    }
+	    savedflag = false;
+	    if (i > 254)
+		i = 254;
+	    else if (i < 0)
+		i = 0;
+	    if (*end != '\0')
+	    {
+		k--;
+		if (k >= 0 && k < kind.numpins && kind.pinsim[k] != nopin)
+		    kind.pinsim[k] = i;
 		else
-		{
-		    for (j = 0; j < kind.numpins; j++)
-		    {
-			if (kind.pinsim[j] == kind.simtype)
-			    kind.pinsim[j] = i;
-		    }
-		    kind.simtype = i;
-		    newsimtype = i;
-		}
+		    wrmsg("Pin number out of range");
 	    }
-	    nc_gotoXY(0, (int)(scrheight - 5));
-	    flag = false;
-	    for (i = 0; i < kind.numpins; i++)
+	    else
 	    {
-		if (kind.pinsim[i] != nopin && kind.pinsim[i] != kind.simtype)
+		for (j = 0; j < kind.numpins; j++)
 		{
-		    if (!flag)
-			printf("Main type is %d", kind.simtype);
-		    printf(", pin %ld is %d", i + 1, kind.pinsim[i]);
-		    flag = true;
+		    if (kind.pinsim[j] == kind.simtype)
+			kind.pinsim[j] = i;
 		}
+		kind.simtype = i;
+		newsimtype = i;
 	    }
-	    if (!flag)
-		printf("This gate has simulation type %d", kind.simtype);
-	    printf(".\n");
-	RECOVER(try9);
-	    wrmsg("Bad number format!");
-	ENDTRY(try9);
+	}
+	nc_gotoXY(0, (int)(scrheight - 5));
+	flag = false;
+	for (i = 0; i < kind.numpins; i++)
+	{
+	    if (kind.pinsim[i] != nopin && kind.pinsim[i] != kind.simtype)
+	    {
+		if (!flag)
+		    printf("Main type is %d", kind.simtype);
+		printf(", pin %ld is %d", i + 1, kind.pinsim[i]);
+		flag = true;
+	    }
+	}
+	if (!flag)
+	    printf("This gate has simulation type %d", kind.simtype);
+	printf(".\n");
 	return;
     }
     if (*argument == '\0')
@@ -4878,11 +4892,10 @@ simtypecmd(void)
 	wrmsg("No current gate!");
 	return;
     }
-    TRY(try2);
-	newsimtype = P_ibound(0L, P_strtol(argument, NULL, 10), 254L);
-    RECOVER(try2);
+    if (P_scanint(argument, NULL, 10, &i))
+	newsimtype = P_ibound(0L, i, 254L);
+    else
 	wrmsg("Bad number format!");
-    ENDTRY(try2);
 }
 
 
@@ -4904,88 +4917,94 @@ connectcmd(void)
 	wrmsg("No current gate!");
 	return;
     }
-    TRY(try1);
-	if (*argument != '\0')
+    if (*argument != '\0')
+    {
+	if (!P_scanint(argument, &end, 10, &i))
 	{
-	    i = P_strtol(argument, &end, 10) - 1;
-	    if (*end != '\0')
+	    wrmsg("Bad number format!");
+	    return;
+	}
+	i--;
+	if (*end != '\0')
+	{
+	    while (*end != '\0')
 	    {
-		while (*end != '\0')
+		if (!P_scanint(end, &end, 10, &k))
 		{
-		    k = P_strtol(end, &end, 10) - 1;
-		    if (i == k || i < 0 || i >= kind.numpins || k < 0 ||
-			k >= kind.numpins || kind.pinsim[i] == nopin ||
-			kind.pinsim[k] == nopin)
-			continue;
-		    n = i;
-		    if (kind.pincon[n] != 0)
-		    {
-			do
-			{
-			    n = kind.pincon[n] - 1;
-			} while (n != i && n != k);
-		    }
-		    if (n == k)
-			continue;
-		    savedflag = false;
-		    n = kind.pincon[k];
-		    if (kind.pincon[i] == 0)
-			kind.pincon[k] = i + 1;
-		    else
-			kind.pincon[k] = kind.pincon[i];
-		    if (n == 0)
-			kind.pincon[i] = k + 1;
-		    else
-			kind.pincon[i] = n;
+		    wrmsg("Bad number format!");
+		    return;
 		}
-	    }
-	    else
-	    {
-		if (i >= 0 && i < kind.numpins && kind.pinsim[i] != nopin &&
-		    kind.pincon[i] != 0)
+		k--;
+		if (i == k || i < 0 || i >= kind.numpins || k < 0 ||
+		    k >= kind.numpins || kind.pinsim[i] == nopin ||
+		    kind.pinsim[k] == nopin)
+		    continue;
+		n = i;
+		if (kind.pincon[n] != 0)
 		{
-		    savedflag = false;
-		    n = i;
 		    do
 		    {
-			n0 = n;
 			n = kind.pincon[n] - 1;
-		    } while (n != i);
-		    if (kind.pincon[n] == n0 + 1)
-			kind.pincon[n0] = 0;
-		    else
-			kind.pincon[n0] = kind.pincon[n];
-		    kind.pincon[n] = 0;
+		    } while (n != i && n != k);
 		}
+		if (n == k)
+		    continue;
+		savedflag = false;
+		n = kind.pincon[k];
+		if (kind.pincon[i] == 0)
+		    kind.pincon[k] = i + 1;
+		else
+		    kind.pincon[k] = kind.pincon[i];
+		if (n == 0)
+		    kind.pincon[i] = k + 1;
+		else
+		    kind.pincon[i] = n;
 	    }
 	}
-	nc_gotoXY(0, (int)(scrheight - 5));
-	printf("Connectivity: ");
-	P_expset(st, 0L);
-	for (i = 0; i < kind.numpins; i++)
+	else
 	{
-	    if (kind.pinsim[i] != nopin && kind.pincon[i] != 0 &&
-		!P_inset((int)i, st))
+	    if (i >= 0 && i < kind.numpins && kind.pinsim[i] != nopin &&
+		kind.pincon[i] != 0)
 	    {
-		if (*st != 0L)
-		    printf("; ");
-		printf("%ld", i + 1);
+		savedflag = false;
 		n = i;
 		do
 		{
+		    n0 = n;
 		    n = kind.pincon[n] - 1;
-		    if (n != i)
-			printf(",%ld", n + 1);
-		    P_addset(st, (int)n);
 		} while (n != i);
+		if (kind.pincon[n] == n0 + 1)
+		    kind.pincon[n0] = 0;
+		else
+		    kind.pincon[n0] = kind.pincon[n];
+		kind.pincon[n] = 0;
 	    }
 	}
-	if (*st == 0L)
-	    printf("None");
-	printf(".\n");
-    RECOVER(try1);
-	wrmsg("Bad number format!");
-    ENDTRY(try1);
+    }
+    nc_gotoXY(0, (int)(scrheight - 5));
+    printf("Connectivity: ");
+    P_expset(st, 0L);
+    for (i = 0; i < kind.numpins; i++)
+    {
+	if (kind.pinsim[i] != nopin && kind.pincon[i] != 0 &&
+	    !P_inset((int)i, st))
+	{
+	    if (*st != 0L)
+		printf("; ");
+	    printf("%ld", i + 1);
+	    n = i;
+	    do
+	    {
+		n = kind.pincon[n] - 1;
+		if (n != i)
+		    printf(",%ld", n + 1);
+		P_addset(st, (int)n);
+	    } while (n != i);
+	}
+    }
+    if (*st == 0L)
+	printf("None");
+    printf(".\n");
 }
 
 
@@ -5014,240 +5033,189 @@ labelcmd(void)
 	wrmsg("No current gate");
     else
     {
-	TRY(try10);
-	    nk_settransarray(nk_ktstandard, &keytrans2);
-	    keytrans = (nk_keytransinfo *)Malloc(sizeof(nk_keytransinfo));
-	    *keytrans = *keytrans2;
-	    nk_settransarray(nk_ktsupplied, &keytrans);
-	    keytrans->matrix[40 - nk_keylow][-nk_keymodlow].c = 1; /*ins ln*/
-	    keytrans->matrix[41 - nk_keylow][-nk_keymodlow].c = 2; /*del ln*/
-	    keytrans->matrix[42 - nk_keylow][-nk_keymodlow].c = 4;
-	    /*recall not implemented*/
-	    keytrans->matrix[43 - nk_keylow][-nk_keymodlow].c = 0; /*ins char*/
-	    keytrans->matrix[44 - nk_keylow][-nk_keymodlow].c = 5; /*del char*/
-	    keytrans->matrix[45 - nk_keylow][-nk_keymodlow].c = 6; /*clr end*/
-	    keytrans->matrix[46 - nk_keylow][-nk_keymodlow].c =
-		    7; /*back space*/
-	    keytrans->matrix[40 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
-	    keytrans->matrix[41 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
-	    keytrans->matrix[42 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
-	    keytrans->matrix[43 - nk_keylow][-nk_keymodlow].k = nk_kknone;
-	    keytrans->matrix[44 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
-	    keytrans->matrix[45 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
-	    keytrans->matrix[46 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
-	    len = strlen(kind.lbl);
-	    clearalpha();
-	    p = 0;
-	    refr = true;
-	    do
+	nk_settransarray(nk_ktstandard, &keytrans2);
+	keytrans = (nk_keytransinfo *)Malloc(sizeof(nk_keytransinfo));
+	*keytrans = *keytrans2;
+	nk_settransarray(nk_ktsupplied, &keytrans);
+	keytrans->matrix[40 - nk_keylow][-nk_keymodlow].c = 1; /*ins ln*/
+	keytrans->matrix[41 - nk_keylow][-nk_keymodlow].c = 2; /*del ln*/
+	keytrans->matrix[42 - nk_keylow][-nk_keymodlow].c = 4;
+	/*recall not implemented*/
+	keytrans->matrix[43 - nk_keylow][-nk_keymodlow].c = 0; /*ins char*/
+	keytrans->matrix[44 - nk_keylow][-nk_keymodlow].c = 5; /*del char*/
+	keytrans->matrix[45 - nk_keylow][-nk_keymodlow].c = 6; /*clr end*/
+	keytrans->matrix[46 - nk_keylow][-nk_keymodlow].c = 7; /*back space*/
+	keytrans->matrix[40 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
+	keytrans->matrix[41 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
+	keytrans->matrix[42 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
+	keytrans->matrix[43 - nk_keylow][-nk_keymodlow].k = nk_kknone;
+	keytrans->matrix[44 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
+	keytrans->matrix[45 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
+	keytrans->matrix[46 - nk_keylow][-nk_keymodlow].k = nk_kknormal;
+	len = strlen(kind.lbl);
+	clearalpha();
+	p = 0;
+	refr = true;
+	do
+	{
+	    if (refr)
 	    {
-		if (refr)
+		i = 0;
+		x = 0;
+		y = 0;
+		while (kind.lbl[i] != '\0' && y < scrheight)
 		{
-		    i = 0;
-		    x = 0;
-		    y = 0;
-		    while (kind.lbl[i] != '\0' && y < scrheight)
-		    {
-			if (i == p)
-			{
-			    xx = x;
-			    yy = y;
-			}
-			if (kind.lbl[i] == '\001')
-			{
-			    if (x < scrwidth)
-			    {
-				nc_putChar(x, y, 170);
-				nc_clearXY(x + 1, y, (int)(scrwidth - x - 1),
-					   1);
-			    }
-			    x = 0;
-			    y++;
-			    i++;
-			    continue;
-			}
-			i1 = i;
-			while (kind.lbl[i] > '\001')
-			    i++;
-			nc_putChars(x, y,
-				    (int)P_imin2((long)(i - i1), scrwidth - x),
-				    &kind.lbl[i1]);
-			if (i1 < p && p < i)
-			{
-			    xx = x + p - i1;
-			    yy = y;
-			}
-			x += i - i1;
-		    }
 		    if (i == p)
 		    {
 			xx = x;
 			yy = y;
 		    }
-		    if (y < scrheight)
-			nc_clearXY(x, y, (int)(scrwidth - x), 1);
-		    if (y + 1 < scrheight)
-			nc_clearXY(0, y + 1, (int)scrwidth,
-				   (int)(scrheight - y - 1));
-		    nc_gotoXY(xx, yy);
-		    refr = false;
+		    if (kind.lbl[i] == '\001')
+		    {
+			if (x < scrwidth)
+			{
+			    nc_putChar(x, y, 170);
+			    nc_clearXY(x + 1, y, (int)(scrwidth - x - 1), 1);
+			}
+			x = 0;
+			y++;
+			i++;
+			continue;
+		    }
+		    i1 = i;
+		    while ((uchar)kind.lbl[i] > '\001')
+			i++;
+		    nc_putChars(x, y,
+				(int)P_imin2((long)(i - i1), scrwidth - x),
+				&kind.lbl[i1]);
+		    if (i1 < p && p < i)
+		    {
+			xx = x + p - i1;
+			yy = y;
+		    }
+		    x += i - i1;
 		}
-		ch = m_inkey();
-		if (ch == '\007' && p > 0)
-		{ /*BACKSP*/
-		    p--;
-		    ch = '\005';
-		}
-		if (ch == '\b' && p > 0)
-		{ /*left*/
-		    p--;
-		    if (kind.lbl[p] != '\001')
-			putchar(ch);
-		    else
-			refr = true;
-		}
-		else if (ch == KEY_RIGHT && p < len)
+		if (i == p)
 		{
-		    if (kind.lbl[p] != '\001')
-			putchar(ch);
-		    else
-			refr = true;
+		    xx = x;
+		    yy = y;
+		}
+		if (y < scrheight)
+		    nc_clearXY(x, y, (int)(scrwidth - x), 1);
+		if (y + 1 < scrheight)
+		    nc_clearXY(0, y + 1, (int)scrwidth,
+			       (int)(scrheight - y - 1));
+		nc_gotoXY(xx, yy);
+		refr = false;
+	    }
+	    ch = m_inkey();
+	    if (ch == '\007' && p > 0)
+	    { /*BACKSP*/
+		p--;
+		ch = '\005';
+	    }
+	    if (ch == '\b' && p > 0)
+	    { /*left*/
+		p--;
+		if (kind.lbl[p] != '\001')
+		    putchar(ch);
+		else
+		    refr = true;
+	    }
+	    else if (ch == KEY_RIGHT && p < len)
+	    {
+		if (kind.lbl[p] != '\001')
+		    putchar(ch);
+		else
+		    refr = true;
+		p++;
+	    }
+	    else if (ch == KEY_UP && p > 0)
+	    {
+		p--; /* the end of the line above */
+		while (p > 0 && kind.lbl[p - 1] != '\001')
+		    p--;
+		refr = true;
+	    }
+	    else if (ch == '\n' && p < len)
+	    {
+		while ((uchar)kind.lbl[p] > '\001')
 		    p++;
-		}
-		else if (ch == KEY_UP && p > 0)
-		{
-		    p--; /* the end of the line above */
+		if (p < len)
+		    p++;
+		refr = true;
+	    }
+	    else if ((ch == '\002' || ch == '\006') && len > p)
+	    {
+		if (ch == '\002')
+		{ /*DELLN*/
 		    while (p > 0 && kind.lbl[p - 1] != '\001')
 			p--;
-		    refr = true;
 		}
-		else if (ch == '\n' && p < len)
+		i = p;
+		i1 = p;
+		while ((uchar)kind.lbl[i1] > '\001')
+		    i1++;
+		if (kind.lbl[i1] != '\0')
+		    i1++;
+		do
 		{
-		    while (kind.lbl[p] > '\001')
-			p++;
-		    if (p < len)
-			p++;
-		    refr = true;
-		}
-		else if ((ch == '\002' || ch == '\006') && len > p)
+		    kind.lbl[i] = kind.lbl[i1];
+		    i++;
+		    i1++;
+		} while (kind.lbl[i - 1] != '\0');
+		len = i - 1;
+		refr = true;
+		savedflag = false;
+	    }
+	    else if (ch == '\004')
+	    {
+		strcpy(snail, "__@/");
+		nc_putStr((int)(scrwidth - 4), 0, snail);
+		do
 		{
-		    if (ch == '\002')
-		    { /*DELLN*/
-			while (p > 0 && kind.lbl[p - 1] != '\001')
-			    p--;
-		    }
-		    i = p;
-		    i1 = p;
-		    while (kind.lbl[i1] > '\001')
-			i1++;
-		    if (kind.lbl[i1] != '\0')
-			i1++;
-		    do
-		    {
-			kind.lbl[i] = kind.lbl[i1];
-			i++;
-			i1++;
-		    } while (kind.lbl[i - 1] != '\0');
-		    len = i - 1;
-		    refr = true;
-		    savedflag = false;
-		}
-		else if (ch == '\004')
-		{
-		    strcpy(snail, "__@/");
-		    nc_putStr((int)(scrwidth - 4), 0, snail);
-		    do
-		    {
-		    } while (!m_pollkbd());
-		    if (m_inkeyn() == '\004')
-			ch = m_inkey();
-		    refr = true;
-		}
-		else if (ch == '\005' && len > p)
-		{
-		    for (i = p; i < len; i++)
-			kind.lbl[i] = kind.lbl[i + 1];
-		    len--;
-		    refr = true;
-		    savedflag = false;
-		}
-		else if ((ch == '\001' || ch == '\015') ||
-			 ch >= ' ' && (ch & (~127)) == 0)
-		{
-		    realloclbl(&kind, len + 2L);
-		    for (i = len; i >= p; i--)
-			kind.lbl[i + 1] = kind.lbl[i];
-		    len++;
-		    if (ch == '\015')
-			kind.lbl[p] = '\001'; /*ENTER*/
-		    else
-			kind.lbl[p] = ch;
-		    if (ch != '\001')
-			p++;
-		    if (ch >= ' ' && p == len)
-			putchar(ch);
-		    else
-			refr = true;
-		    savedflag = false;
-		}
-	    } while (ch != '\003');
-	    if (len > 0 && kind.lbl[len - 1] != '\001')
+		} while (!m_pollkbd());
+		if (m_inkeyn() == '\004')
+		    ch = m_inkey();
+		refr = true;
+	    }
+	    else if (ch == '\005' && len > p)
+	    {
+		for (i = p; i < len; i++)
+		    kind.lbl[i] = kind.lbl[i + 1];
+		len--;
+		refr = true;
+		savedflag = false;
+	    }
+	    else if ((ch == '\001' || ch == '\015') ||
+		     ch >= ' ' && (ch & (~127)) == 0)
 	    {
 		realloclbl(&kind, len + 2L);
-		kind.lbl[len] = '\001';
-		kind.lbl[len + 1] = '\0';
+		for (i = len; i >= p; i--)
+		    kind.lbl[i + 1] = kind.lbl[i];
+		len++;
+		if (ch == '\015')
+		    kind.lbl[p] = '\001'; /*ENTER*/
+		else
+		    kind.lbl[p] = ch;
+		if (ch != '\001')
+		    p++;
+		if (ch >= ' ' && p == len)
+		    putchar(ch);
+		else
+		    refr = true;
+		savedflag = false;
 	    }
-	    menuflag = true;
-	    nk_settransarray(nk_ktstandard, &keytrans);
-	RECOVER(try10);
-	    nk_settransarray(nk_ktstandard, &keytrans);
-	    _Escape(P_escapecode);
-	ENDTRY(try10);
-    }
-    i = 0;
-    y = 0;
-    x = 0;
-    if (true || curkind == NULL) /*THIS CODE IS DISABLED!*/
-	return;
-    TRY(try11);
-	while (kind.lbl[i] != '\0')
+	} while (ch != '\003');
+	if (len > 0 && kind.lbl[len - 1] != '\001')
 	{
-	    if (kind.lbl[i] == '\001')
-	    {
-		x = 0;
-		y++;
-		if (y > 23)
-		{
-		    wrmsg("Warning: more than 24 lines!");
-		    P_escapecode = 0;
-		    goto _Ltry11;
-		}
-	    }
-	    else
-	    {
-		x++;
-		if (x >= 80)
-		{
-		    wrmsg("Warning: a line is longer than 80 characters!");
-		    P_escapecode = 0;
-		    goto _Ltry11;
-		}
-	    }
-	    i++;
+	    realloclbl(&kind, len + 2L);
+	    kind.lbl[len] = '\001';
+	    kind.lbl[len + 1] = '\0';
 	}
-    RECOVER2(try11, _Ltry11);
-	if (P_escapecode == -20)
-	    _Escape(-20);
-	menuflag = false;
-    ENDTRY(try11);
-
-    /*right*/
-    /*up*/
-    /*down*/
-    /*DELLN or CLREND*/
-    /*RECALL*/
-    /*DELCH or BACKSP*/
-    /*INSLN, ENTER, or char*/
+	menuflag = true;
+	nk_settransarray(nk_ktstandard, &keytrans);
+    }
 }
 
 
@@ -5261,30 +5229,29 @@ static void
 groupcmd(void)
 {
     long i;
-    char *end;
 
     if (curkind == NULL)
     {
 	wrmsg("No current gate!");
 	return;
     }
-    TRY(try12);
-	if (*argument != '\0')
+    if (*argument != '\0')
+    {
+	if (!P_scanint(argument, NULL, 10, &i))
 	{
-	    i = P_strtol(argument, &end, 10);
-	    if (i > 8)
-		kind.group = 8;
-	    else if (i < 0)
-		kind.group = 0;
-	    else
-		kind.group = i;
-	    savedflag = false;
+	    wrmsg("Bad number format!");
+	    return;
 	}
-	nc_gotoXY(0, (int)(scrheight - 5));
-	printf("This gate is in group %d.\n", kind.group);
-    RECOVER(try12);
-	wrmsg("Bad number format!");
-    ENDTRY(try12);
+	if (i > 8)
+	    kind.group = 8;
+	else if (i < 0)
+	    kind.group = 0;
+	else
+	    kind.group = i;
+	savedflag = false;
+    }
+    nc_gotoXY(0, (int)(scrheight - 5));
+    printf("This gate is in group %d.\n", kind.group);
 }
 
 
@@ -5735,21 +5702,26 @@ dumpcmd(void)
 	}
 	else
 	    newci_fixfname(argument, "ps", "");
-	if (f != NULL)
-	    f = freopen(argument, "w", f);
-	else
-	    f = fopen(argument, "w");
+	f = fopen(argument, "w");
 	if (f == NULL)
-	    _EscIO(FileNotFound);
+	{
+	    snprintf(prefile, sizeof(prefile), "Unable to write file %s",
+		     argument);
+	    wrmsg(prefile);
+	    return;
+	}
 	fprintf(f, "%%!Not-Quite-PS-Adobe-1.0\n"); /*stolen from Until*/
 	fprintf(f, "%%%%Creator: Loged\n");
 	sprintf(prefile, "%s/preamble.ps", LOGLIB);
 	preamble = fopen(prefile, "r");
-	while ((predata = fgetc(preamble)) != EOF)
+	if (preamble == NULL)
+	    fprintf(stderr, "loged: can't open %s\n", prefile);
+	else
 	{
-	    putc(predata, f);
+	    while ((predata = fgetc(preamble)) != EOF)
+		putc(predata, f);
+	    fclose(preamble);
 	}
-	fclose(preamble);
 	fprintf(f, "/BOX { 2 copy M 3 index exch L 3 -1 roll 2 index L exch "
 		   "L CP } def\n");
 	fprintf(f, "%%%%EndProlog\n");
@@ -6030,7 +6002,7 @@ dumpcmd(void)
 	while (kind.lbl[i] != '\0' && y > lblmin)
 	{
 	    *name = '\0';
-	    while (kind.lbl[i] > '\001' && strlen(name) < 255)
+	    while ((uchar)kind.lbl[i] > '\001' && strlen(name) < 255)
 	    {
 		sprintf(name + strlen(name), "%c", kind.lbl[i]);
 		i++;
@@ -6231,6 +6203,284 @@ endkind(struct readfile_ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
+ * readline --
+ *
+ *	Read one line of a .text file.  Returns NULL, or what is wrong with it.
+ *	temp must have room for as many characters as buf.
+ *---------------------------------------------------------------------
+ */
+
+static char *
+readline(char *buf, char *gname, char *temp, struct readfile_ctx *ctx)
+{
+    char wrd[256];
+    long i, num, x, y, sim;
+    char *text2;
+    vectorrec *vec;
+
+    strword(buf, wrd);
+    if (*wrd != '\0' && wrd[0] != '#')
+    {
+	strlower(wrd, wrd);
+	text2 = strdup(buf);
+	strcpy(buf, strrtrim(text2));
+	Free(text2);
+	if (!strcmp(wrd, "kind"))
+	{
+	    if (ctx->defining)
+		endkind(ctx);
+	    strword(buf, wrd);
+	    strupper(wrd, wrd);
+	    if (comparestr(wrd, gname))
+	    {
+		ctx->defining = true;
+		makekind(wrd);
+		kind.simtype = 0;
+		kind.group = 0;
+		kind.flags = 0;
+		kind.numpins = 0;
+		kind.numpnums = 0;
+		kind.numvects = 0;
+		strlist_empty(&kind.pinnames);
+		kind.proc[0] = '\0';
+		kind.lbl[0] = '\0';
+		kind.xx1 = -25;
+		kind.yy1 = -25;
+		kind.xx2 = 25;
+		kind.yy2 = 25;
+		ctx->curcol = 1;
+	    }
+	}
+	else if (!strcmp(wrd, "updatekind"))
+	{
+	    if (curkind != NULL)
+		ctx->defining = true;
+	}
+	else if (ctx->defining)
+	{
+	    if (!strcmp(wrd, "simtype"))
+	    {
+		if (!P_scanint(buf, NULL, 10, &num))
+		    return "bad number format";
+		else
+		{
+		    for (i = 0; i < kind.numpins; i++)
+		    {
+			if (kind.pinsim[i] == kind.simtype)
+			    kind.pinsim[i] = num;
+		    }
+		    kind.simtype = num;
+		}
+	    }
+	    else if (!strcmp(wrd, "group"))
+	    {
+		if (P_scanint(buf, NULL, 10, &num))
+		    kind.group = P_ibound(0L, num, 8L);
+		else
+		    return "bad number format";
+	    }
+	    else if (!strcmp(wrd, "grab"))
+	    {
+		sscanf(buf, "%hhd%hhd%hhd%hhd", &kind.xx1, &kind.yy1, &kind.xx2,
+		       &kind.yy2);
+	    }
+	    else if (!strcmp(wrd, "color"))
+	    {
+		strlower(buf, buf);
+		if (!strcmp(buf, "cyan"))
+		    ctx->curcol = 1;
+		else if (!strcmp(buf, "green"))
+		    ctx->curcol = 2;
+		else if (!strcmp(buf, "yellow"))
+		    ctx->curcol = 3;
+		else if (!strcmp(buf, "red"))
+		    ctx->curcol = 4;
+		else if (!strcmp(buf, "orange"))
+		    ctx->curcol = 5;
+		else if (!strcmp(buf, "black"))
+		    ctx->curcol = 6;
+		else if (!strcmp(buf, "white"))
+		    ctx->curcol = 7;
+		else if (P_scanint(buf, NULL, 10, &num))
+		    ctx->curcol = P_ibound(1L, num, 7L);
+		else
+		    return "bad number format";
+	    }
+	    else if (!strcmp(wrd, "vector"))
+	    {
+		vec = readvector('v', ctx);
+		sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1, &vec->x2,
+		       &vec->y2);
+	    }
+	    else if (!strcmp(wrd, "circle"))
+	    {
+		vec = readvector('C', ctx);
+		sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1, &vec->x2,
+		       &vec->y2);
+	    }
+	    else if (!strcmp(wrd, "fpoly"))
+	    {
+		vec = readvector('F', ctx);
+		sscanf(buf, "%hhd%hhd%hhd%hhd%hhd%hhd%hhd%hhd", &vec->x1,
+		       &vec->y1, &vec->x2, &vec->y2, &vec->x3, &vec->y3,
+		       &vec->x4, &vec->y4);
+	    }
+	    else if (!strcmp(wrd, "ellipse"))
+	    {
+		vec = readvector('e', ctx);
+		sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1, &vec->x2,
+		       &vec->y2);
+	    }
+	    else if (!strcmp(wrd, "fellipse"))
+	    {
+		vec = readvector('E', ctx);
+		sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1, &vec->x2,
+		       &vec->y2);
+	    }
+	    else if (!strcmp(wrd, "roundbox"))
+	    {
+		vec = readvector('r', ctx);
+		sscanf(buf, "%hhd%hhd%hhd%hhd%hhu", &vec->x1, &vec->y1,
+		       &vec->x2, &vec->y2, &vec->num);
+	    }
+	    else if (!strcmp(wrd, "bezier"))
+	    {
+		vec = readvector('c', ctx);
+		sscanf(buf, "%hhd%hhd%hhd%hhd%hhd%hhd%hhd%hhd", &vec->x1,
+		       &vec->y1, &vec->x2, &vec->y2, &vec->x3, &vec->y3,
+		       &vec->x4, &vec->y4);
+	    }
+	    else if (!strcmp(wrd, "marker"))
+	    {
+		vec = readvector('p', ctx);
+		sscanf(buf, "%hhu%hhd%hhd%ln", &vec->num, &vec->x1, &vec->y1,
+		       &i);
+		if (i < strlen(buf))
+		{
+		    vec->kind = 'b';
+		    sscanf(buf + i, "%hhd%hhd", &vec->x2, &vec->y2);
+		}
+	    }
+	    else if (!strcmp(wrd, "text"))
+	    {
+		vec = readvector('t', ctx);
+		strword(buf, wrd);
+		if (!P_scanint(wrd, NULL, 10, &x))
+		    return "bad number format";
+		strword(buf, wrd);
+		if (!P_scanint(wrd, NULL, 10, &y))
+		    return "bad number format";
+		strword(buf, wrd);
+		strlower(wrd, wrd);
+		if (strlen(wrd) == 2)
+		    vec->torg = ((wrd[0] == 'c') + (wrd[0] == 'l') * 2) * 3 +
+				(wrd[1] == 'c') + (wrd[1] == 'r') * 2;
+		else
+		    vec->torg = 4;
+		strword(buf, wrd);
+		if (!P_scanint(wrd, NULL, 10, &num))
+		    return "bad number format";
+		vec->x1 = x;
+		vec->y1 = y;
+		vec->tsize = P_ibound(1L, num, 255L);
+		if (*buf == '"' && strends(buf, "\""))
+		    strcpy(buf, strpart(temp, buf, 2, (int)(strlen(buf) - 1L)));
+		if (*buf == '\0')
+		    kind.numvects--;
+		else
+		    vec->sp = strdup(buf);
+	    }
+	    else if (!strcmp(wrd, "pinnum"))
+	    {
+		long tn, tx, ty;
+		sscanf(buf, "%ld%ld%ld", &tn, &tx, &ty);
+		if (kind.numpnums < maxpnums - 1)
+		{
+		    kind.pinnum[kind.numpnums] = tn;
+		    kind.pinoff[kind.numpnums].x = tx;
+		    kind.pinoff[kind.numpnums].y = ty;
+		    kind.numpnums++;
+		}
+	    }
+	    else if (!strcmp(wrd, "pin"))
+	    {
+		if (*buf == '#')
+		{
+		    strword(buf, wrd);
+		    if (!P_scanint(wrd + 1, NULL, 10, &num))
+			return "bad number format";
+		    num--;
+		}
+		else
+		{
+		    num = 0;
+		    while (num < kind.numpins && kind.pinsim[num] != nopin)
+			num++;
+		}
+		if (num < 0 || num >= maxpins)
+		    return "pin number out of range";
+		while (*buf == '"')
+		{
+		    strword(buf, wrd);
+		    strcpy(wrd, strpart(temp, wrd, 2, (int)(strlen(wrd) - 1L)));
+		    if (*wrd != '\0')
+			addpinname(num, wrd);
+		}
+		sscanf(buf, "%ld%ld%ln", &x, &y, &i);
+		if (i + 1 < strlen(buf))
+		    sim = strtol(buf + i, NULL, 10);
+		else
+		    sim = kind.simtype;
+		fixnumpins(num);
+		kind.pin[num].x = x;
+		kind.pin[num].y = y;
+		kind.pinsim[num] = sim;
+		kind.pincon[num] = 0;
+	    }
+	    else if (!strcmp(wrd, "connect"))
+	    {
+		strcpy(argument, buf);
+		connectcmd();
+	    }
+	    else if (!strcmp(wrd, "flags"))
+	    {
+		while (*buf != '\0')
+		{
+		    strword(buf, wrd);
+		    flagcmd(&kind, wrd, 3L);
+		}
+	    }
+	    else if (!strcmp(wrd, "def"))
+	    {
+		if (*buf == '"' && strends(buf, "\""))
+		    strcpy(buf, strpart(temp, buf, 2, (int)(strlen(buf) - 1L)));
+		strlist_append(&ctx->def, buf);
+		ctx->hasdef = true;
+	    }
+	    else if (!strcmp(wrd, "nodef"))
+		ctx->hasdef = true;
+	    else if (!strcmp(wrd, "label"))
+	    {
+		if (*buf == '"' && strends(buf, "\""))
+		    strcpy(buf, strpart(temp, buf, 2, (int)(strlen(buf) - 1L)));
+		strlist_append(&ctx->labels, buf);
+		ctx->haslabels = true;
+	    }
+	    else if (!strcmp(wrd, "nolabels"))
+		ctx->haslabels = true;
+	    else
+	    {
+		return "unrecognized command";
+	    }
+	}
+    }
+
+    return NULL;
+}
+
+
+/*
+ *---------------------------------------------------------------------
  * readfile --
  *---------------------------------------------------------------------
  */
@@ -6241,48 +6491,31 @@ readfile(char *filename_, char *gname_)
     struct readfile_ctx ctx;
     char filename[256], gname[256];
     FILE *f;
-    char ggroup[256], *buf, wrd[256];
+    char ggroup[256], *buf, *temp, *bad;
     boolean verify;
-    long i, num, x, y, sim, lnum, savenumv;
+    long lnum, savenumv;
     boolean okay, wasempty;
-    char text[256];
     char msg[256];
-    char *text2;
-    char *text3;
-    vectorrec *vec;
-    char text4[256];
     char *holdbuf;
     char *copybuf;
 
     strcpy(filename, filename_);
     strcpy(gname, gname_);
     f = NULL;
-    okay = false;
     newci_fixfname(filename, "gate", "");
     okay = rshapes(filename, gname);
     if (!okay)
     {
 	wasempty = (kbase == NULL);
 	wildcards(gname, ggroup, &verify);
-	TRY(try13);
-	    if (f != NULL)
-		f = freopen(filename, "r", f);
-	    else
-		f = fopen(filename, "r");
-	    if (f == NULL)
-	    {
-		P_escapecode = -10;
-		P_ioresult = FileNotFound;
-		goto _Ltry13;
-	    }
+	f = fopen(filename, "r");
+	if (f == NULL)
+	{
+	    snprintf(msg, sizeof(msg), "Can't find file %s", filename);
+	    wrmsg(msg);
+	}
+	else
 	    okay = true;
-	RECOVER2(try13, _Ltry13);
-	    if (P_escapecode < 0 && P_escapecode != -20)
-	    {
-		sprintf(msg, "Can't find file %s", filename);
-		wrmsg(_ShowEscape(text, P_escapecode, P_ioresult, msg));
-	    }
-	ENDTRY(try13);
 	lnum = 0;
 	ctx.defining = false;
 	ctx.def = NULL;
@@ -6319,270 +6552,19 @@ readfile(char *filename_, char *gname_)
 	    }
 
 	    strip_newline(buf);
-	    text3 = (char *)Malloc(strlen(buf) + 1);
 	    savenumv = kind.numvects;
-	    TRY(try14);
-		strword(buf, wrd);
-		if (*wrd != '\0' && wrd[0] != '#')
-		{
-		    strlower(wrd, wrd);
-		    text2 = strdup(buf);
-		    strcpy(buf, strrtrim(text2));
-		    Free(text2);
-		    if (!strcmp(wrd, "kind"))
-		    {
-			if (ctx.defining)
-			    endkind(&ctx);
-			strword(buf, wrd);
-			strupper(wrd, wrd);
-			if (comparestr(wrd, gname))
-			{
-			    ctx.defining = true;
-			    makekind(wrd);
-			    kind.simtype = 0;
-			    kind.group = 0;
-			    kind.flags = 0;
-			    kind.numpins = 0;
-			    kind.numpnums = 0;
-			    kind.numvects = 0;
-			    strlist_empty(&kind.pinnames);
-			    kind.proc[0] = '\0';
-			    kind.lbl[0] = '\0';
-			    kind.xx1 = -25;
-			    kind.yy1 = -25;
-			    kind.xx2 = 25;
-			    kind.yy2 = 25;
-			    ctx.curcol = 1;
-			}
-		    }
-		    else if (!strcmp(wrd, "updatekind"))
-		    {
-			if (curkind != NULL)
-			    ctx.defining = true;
-		    }
-		    else if (ctx.defining)
-		    {
-			if (!strcmp(wrd, "simtype"))
-			{
-			    num = P_strtol(buf, NULL, 10);
-			    for (i = 0; i < kind.numpins; i++)
-			    {
-				if (kind.pinsim[i] == kind.simtype)
-				    kind.pinsim[i] = num;
-			    }
-			    kind.simtype = num;
-			}
-			else if (!strcmp(wrd, "group"))
-			    kind.group = P_strtol(buf, NULL, 10);
-			else if (!strcmp(wrd, "grab"))
-			{
-			    sscanf(buf, "%hhd%hhd%hhd%hhd", &kind.xx1,
-				   &kind.yy1, &kind.xx2, &kind.yy2);
-			}
-			else if (!strcmp(wrd, "color"))
-			{
-			    strlower(buf, buf);
-			    if (!strcmp(buf, "cyan"))
-				ctx.curcol = 1;
-			    else if (!strcmp(buf, "green"))
-				ctx.curcol = 2;
-			    else if (!strcmp(buf, "yellow"))
-				ctx.curcol = 3;
-			    else if (!strcmp(buf, "red"))
-				ctx.curcol = 4;
-			    else if (!strcmp(buf, "orange"))
-				ctx.curcol = 5;
-			    else if (!strcmp(buf, "black"))
-				ctx.curcol = 6;
-			    else if (!strcmp(buf, "white"))
-				ctx.curcol = 7;
-			    else
-				ctx.curcol = P_ibound(
-					1L, P_strtol(buf, NULL, 10), 7L);
-			}
-			else if (!strcmp(wrd, "vector"))
-			{
-			    vec = readvector('v', &ctx);
-			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
-				   &vec->x2, &vec->y2);
-			}
-			else if (!strcmp(wrd, "circle"))
-			{
-			    vec = readvector('C', &ctx);
-			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
-				   &vec->x2, &vec->y2);
-			}
-			else if (!strcmp(wrd, "fpoly"))
-			{
-			    vec = readvector('F', &ctx);
-			    sscanf(buf, "%hhd%hhd%hhd%hhd%hhd%hhd%hhd%hhd",
-				   &vec->x1, &vec->y1, &vec->x2, &vec->y2,
-				   &vec->x3, &vec->y3, &vec->x4, &vec->y4);
-			}
-			else if (!strcmp(wrd, "ellipse"))
-			{
-			    vec = readvector('e', &ctx);
-			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
-				   &vec->x2, &vec->y2);
-			}
-			else if (!strcmp(wrd, "fellipse"))
-			{
-			    vec = readvector('E', &ctx);
-			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
-				   &vec->x2, &vec->y2);
-			}
-			else if (!strcmp(wrd, "roundbox"))
-			{
-			    vec = readvector('r', &ctx);
-			    sscanf(buf, "%hhd%hhd%hhd%hhd%hhu", &vec->x1,
-				   &vec->y1, &vec->x2, &vec->y2, &vec->num);
-			}
-			else if (!strcmp(wrd, "bezier"))
-			{
-			    vec = readvector('c', &ctx);
-			    sscanf(buf, "%hhd%hhd%hhd%hhd%hhd%hhd%hhd%hhd",
-				   &vec->x1, &vec->y1, &vec->x2, &vec->y2,
-				   &vec->x3, &vec->y3, &vec->x4, &vec->y4);
-			}
-			else if (!strcmp(wrd, "marker"))
-			{
-			    vec = readvector('p', &ctx);
-			    sscanf(buf, "%hhu%hhd%hhd%ln", &vec->num, &vec->x1,
-				   &vec->y1, &i);
-			    if (i < strlen(buf))
-			    {
-				vec->kind = 'b';
-				sscanf(buf + i, "%hhd%hhd", &vec->x2, &vec->y2);
-			    }
-			}
-			else if (!strcmp(wrd, "text"))
-			{
-			    vec = readvector('t', &ctx);
-			    strword(buf, wrd);
-			    vec->x1 = P_strtol(wrd, NULL, 10);
-			    strword(buf, wrd);
-			    vec->y1 = P_strtol(wrd, NULL, 10);
-			    strword(buf, wrd);
-			    strlower(wrd, wrd);
-			    if (strlen(wrd) == 2)
-				vec->torg = ((wrd[0] == 'c') +
-					     (wrd[0] == 'l') * 2) *
-						    3 +
-					    (wrd[1] == 'c') +
-					    (wrd[1] == 'r') * 2;
-			    else
-				vec->torg = 4;
-			    strword(buf, wrd);
-			    vec->tsize =
-				    P_ibound(1L, P_strtol(wrd, NULL, 10), 255L);
-			    if (*buf == '"' && strends(buf, "\""))
-				strcpy(buf, strpart(text3, buf, 2,
-						    (int)(strlen(buf) - 1L)));
-			    if (*buf == '\0')
-				kind.numvects--;
-			    else
-				vec->sp = strdup(buf);
-			}
-			else if (!strcmp(wrd, "pinnum"))
-			{
-			    long tn, tx, ty;
-			    sscanf(buf, "%ld%ld%ld", &tn, &tx, &ty);
-			    if (kind.numpnums < maxpnums - 1)
-			    {
-				kind.pinnum[kind.numpnums] = tn;
-				kind.pinoff[kind.numpnums].x = tx;
-				kind.pinoff[kind.numpnums].y = ty;
-				kind.numpnums++;
-			    }
-			}
-			else if (!strcmp(wrd, "pin"))
-			{
-			    if (*buf == '#')
-			    {
-				strword(buf, wrd);
-				strcpy(wrd, wrd + 1);
-				num = P_strtol(wrd, NULL, 10) - 1;
-			    }
-			    else
-			    {
-				num = 0;
-				while (num < kind.numpins &&
-				       kind.pinsim[num] != nopin)
-				    num++;
-			    }
-			    if (num < 0 || num >= maxpins)
-				_Escape(-8); /* out of range */
-			    while (*buf == '"')
-			    {
-				strword(buf, wrd);
-				strcpy(wrd, strpart(text3, wrd, 2,
-						    (int)(strlen(wrd) - 1L)));
-				if (*wrd != '\0')
-				    addpinname(num, wrd);
-			    }
-			    sscanf(buf, "%ld%ld%ln", &x, &y, &i);
-			    if (i + 1 < strlen(buf))
-				sim = strtol(buf + i, NULL, 10);
-			    else
-				sim = kind.simtype;
-			    fixnumpins(num);
-			    kind.pin[num].x = x;
-			    kind.pin[num].y = y;
-			    kind.pinsim[num] = sim;
-			    kind.pincon[num] = 0;
-			}
-			else if (!strcmp(wrd, "connect"))
-			{
-			    strcpy(argument, buf);
-			    connectcmd();
-			}
-			else if (!strcmp(wrd, "flags"))
-			{
-			    while (*buf != '\0')
-			    {
-				strword(buf, wrd);
-				flagcmd(&kind, wrd, 3L);
-			    }
-			}
-			else if (!strcmp(wrd, "def"))
-			{
-			    if (*buf == '"' && strends(buf, "\""))
-				strcpy(buf, strpart(text3, buf, 2,
-						    (int)(strlen(buf) - 1L)));
-			    strlist_append(&ctx.def, buf);
-			    ctx.hasdef = true;
-			}
-			else if (!strcmp(wrd, "nodef"))
-			    ctx.hasdef = true;
-			else if (!strcmp(wrd, "label"))
-			{
-			    if (*buf == '"' && strends(buf, "\""))
-				strcpy(buf, strpart(text3, buf, 2,
-						    (int)(strlen(buf) - 1L)));
-			    strlist_append(&ctx.labels, buf);
-			    ctx.haslabels = true;
-			}
-			else if (!strcmp(wrd, "nolabels"))
-			    ctx.haslabels = true;
-			else
-			{
-			    sprintf(msg, "%s, line %ld: Unrecognized command",
-				    filename, lnum);
-			    wrmsg(msg);
-			}
-		    }
-		}
-	    RECOVER(try14);
-		if (P_escapecode == -20)
-		    _Escape(P_escapecode);
-		sprintf(text4, "%s, line %ld", filename, lnum);
-		_ShowEscape(text, P_escapecode, P_ioresult, text4);
-		wrmsg(text);
+	    temp = (char *)Malloc(strlen(buf) + 1);
+	    bad = readline(buf, gname, temp, &ctx);
+	    Free(temp);
+	    if (bad != NULL)
+	    {
+		snprintf(msg, sizeof(msg), "%s, line %ld: %s", filename, lnum,
+			 bad);
+		wrmsg(msg);
 		/* The message on the screen is erased by the menu. */
-		fprintf(stderr, "loged: %s\n", text);
+		fprintf(stderr, "loged: %s\n", msg);
 		kind.numvects = savenumv;
-	    ENDTRY(try14);
-	    Free(text3);
+	    }
 	}
 	if (okay && ctx.defining)
 	    endkind(&ctx);
@@ -6772,7 +6754,7 @@ writeit(krec *k, FILE *f)
     while (k->lbl[i] != '\0')
     {
 	*buf = '\0';
-	while (k->lbl[i] > '\001' && strlen(buf) < 255)
+	while ((uchar)k->lbl[i] > '\001' && strlen(buf) < 255)
 	{
 	    sprintf(buf + strlen(buf), "%c", k->lbl[i]);
 	    i++;
@@ -6798,24 +6780,24 @@ writefile(char *filename_, char *gname_)
     FILE *f;
     char filename[256], gname[256], ggroup[256];
     krec *k;
-    boolean verify;
+    boolean verify, okay;
     char text[256];
 
     strcpy(filename, filename_);
     strcpy(gname, gname_);
-    f = NULL;
     newci_fixfname(filename, "gate", "");
     if (strciends(filename, ".gate"))
 	wshapes(filename);
     else
     {
 	wildcards(gname, ggroup, &verify);
-	if (f != NULL)
-	    f = freopen(filename, "w", f);
-	else
-	    f = fopen(filename, "w");
+	f = fopen(filename, "w");
 	if (f == NULL)
-	    _EscIO(FileNotFound);
+	{
+	    snprintf(text, sizeof(text), "Unable to write file %s", filename);
+	    wrmsg(text);
+	    return;
+	}
 	fprintf(f, "# Created by LOGED on %s\n\n\n", strdate(text, ""));
 	flushcurkind();
 	k = kbase;
@@ -6826,14 +6808,18 @@ writefile(char *filename_, char *gname_)
 	    k = k->next;
 	}
 	fprintf(f, "\n# End of file.\n\n");
-	if (f != NULL)
-	    fclose(f);
-	f = NULL;
-	if (*gname == '\0')
+	okay = !ferror(f);
+	if (fclose(f) != 0)
+	    okay = false;
+	if (!okay)
+	{
+	    snprintf(text, sizeof(text), "Unable to write all of file %s",
+		     filename);
+	    wrmsg(text);
+	}
+	else if (*gname == '\0')
 	    savedflag = true;
     }
-    if (f != NULL)
-	fclose(f);
 }
 
 
@@ -7035,13 +7021,9 @@ editcmd(char *argument_)
     if (*argument == '\0' && curkind != NULL)
 	strcpy(argument, kind.name);
     writefile(fn, argument);
-    TRY(try15);
-	newci_fulleditescape(fn, "", 1L, 1L);
-	readfile(fn, "");
-	savedflag = false;
-    RECOVER(try15);
-	newci_nullrecover();
-    ENDTRY(try15);
+    newci_fulleditescape(fn, "", 1L, 1L);
+    readfile(fn, "");
+    savedflag = false;
     unlink(fn);
     menuflag = true;
     needrefr = true;
@@ -7057,16 +7039,12 @@ editcmd(char *argument_)
 static void
 helpcmd(void)
 {
-    TRY(try16);
-	if (helpdsc == 0)
-	{
-	    help_init(helpdsc, helpfile);
-	    help_index(helpdsc, "[loged]");
-	}
-	help_do(helpdsc);
-    RECOVER(try16);
-	wrmsg("Help is not available");
-    ENDTRY(try16);
+    if (helpdsc == 0)
+    {
+	help_init(helpdsc, helpfile);
+	help_index(helpdsc, "[loged]");
+    }
+    help_do(helpdsc);
 }
 
 
@@ -7079,14 +7057,8 @@ helpcmd(void)
 static void
 memorycmd(void)
 {
-    char text[256];
-
     nc_gotoXY(0, (int)(scrheight - 5));
-    TRY(try17);
-	printf("Memory available: %ld bytes.\n", memavail());
-    RECOVER(try17);
-	puts(_ShowEscape(text, P_escapecode, P_ioresult, "na_memavail"));
-    ENDTRY(try17);
+    printf("Memory available: %ld bytes.\n", memavail());
 }
 
 
@@ -7314,7 +7286,6 @@ commandline(void)
 int
 main(int argc, char *argv[])
 { /*main*/
-    char text[256];
     char text2[256];
 
     nc_text_in_window = 1;
@@ -7362,178 +7333,153 @@ main(int argc, char *argv[])
     commandline();
     do
     {
-	TRY(try18);
-	    exitflag = false;
+	exitflag = false;
+	menuflag = false;
+	needrefr = true;
+	do
+	{
+	    clearalpha();
+	    bright();
+	    if (firsttime)
+	    {
+		printf("Welcome to New, Improved LOGED!\n\n");
+		printf("LOGED now works on Bobcats as well as "
+		       "Chipmunks.\n\n");
+		printf("The DRAW command has been totally redone and is "
+		       "now,\n");
+		printf("incredibly enough, \213\202*reasonably nice to "
+		       "use*\200\210!\n");
+		printf("The program now uses LOG-like pen motions to "
+		       "draw,\n");
+		printf("move, and throw away lines and pin numbers.\n");
+		printf("(To create a pin, grab a number from the left "
+		       "edge.)\n");
+		printf("Hit '?' in DRAW for further commands.\n\n");
+		printf("The command OLD switches to old-style DRAW mode, "
+		       "and NEW\n");
+		printf("switches back to the new DRAW editor.  The old "
+		       "version of\n");
+		printf("the program is available as OLOGED.\n\n");
+		printf("Please let me know what you think,\n");
+		printf("                                                   "
+		       "  -- Dave\n");
+	    }
+	    else
+	    {
+		printf("\n\nLIB [gates]          to list all gates\n");
+		printf("GATE name            to choose or make a gate\n");
+		printf("DRAW [name]          to edit a gate's picture\n");
+		printf("DEF [name]           to edit a gate's "
+		       "definition\n");
+		printf("SIMTYPE [num [pin]]  to edit a gate's simulation "
+		       "type (0-255)\n");
+		printf("CONNECT pin1 [pin2]  to edit a gate's "
+		       "connectivity\n");
+		printf("LABEL [name]         to edit a gate's labels\n");
+		printf("GROUP [code]         to edit a gate's group number "
+		       "(0-8)\n");
+		printf("COPY name            to make a copy of this "
+		       "gate\n");
+		printf("RENAME name          to rename this gate\n");
+		printf("DELETE [gates]       to delete a gate (or this "
+		       "gate)\n");
+		printf("NEXT [gates]         to move to the next gate\n");
+		printf("LOAD file [gates]    to load a gates file\n");
+		printf("SAVE [file]          to save the gates\n");
+		printf("DUMP [file.ps]       to print gate info \n");
+		printf("HELP                 to get Help\n");
+		printf("EXIT                 to exit the program\n");
+	    }
+	    refrkind = !firsttime;
 	    menuflag = false;
-	    needrefr = true;
 	    do
 	    {
-		clearalpha();
-		bright();
+		if (needrefr)
+		{
+		    needrefr = false;
+		    if (!onescreen)
+		    {
+			if (curkind != NULL)
+			    refresh();
+			else
+			    grid();
+		    }
+		}
+		m_alpha_on();
+		if (refrkind)
+		{
+		    nc_gotoXY(0, (int)P_imax2(scrheight - 24, 0L));
+		    if (curkind != NULL)
+			printf("Current gate:  %s\t", kind.name);
+		    else
+			printf("No gate selected\t");
+		    refrname();
+		    refrkind = false;
+		}
+		nc_gotoXY(0, (int)(scrheight - 4));
+		printf("-> \013");
+		gets(command);
 		if (firsttime)
 		{
-		    printf("Welcome to New, Improved LOGED!\n\n");
-		    printf("LOGED now works on Bobcats as well as "
-			   "Chipmunks.\n\n");
-		    printf("The DRAW command has been totally redone and is "
-			   "now,\n");
-		    printf("incredibly enough, \213\202*reasonably nice to "
-			   "use*\200\210!\n");
-		    printf("The program now uses LOG-like pen motions to "
-			   "draw,\n");
-		    printf("move, and throw away lines and pin numbers.\n");
-		    printf("(To create a pin, grab a number from the left "
-			   "edge.)\n");
-		    printf("Hit '?' in DRAW for further commands.\n\n");
-		    printf("The command OLD switches to old-style DRAW mode, "
-			   "and NEW\n");
-		    printf("switches back to the new DRAW editor.  The old "
-			   "version of\n");
-		    printf("the program is available as OLOGED.\n\n");
-		    printf("Please let me know what you think,\n");
-		    printf("                                                   "
-			   "  -- Dave\n");
+		    printf("\f");
+		    menuflag = true;
+		    firsttime = false;
+		}
+		nc_gotoXY(0, (int)(scrheight - 5));
+		putchar('\t');
+		nc_gotoXY(0, (int)(scrheight - 3));
+		strtriml(command);
+		if (*command == '\0' && P_eof(stdin))
+		{
+		    rewind(stdin);
+		    strcpy(command, "QUIT");
+		}
+		if (*command == '!')
+		{
+		    newci_fullshellescape(strcpy(text2, strltrim(command)),
+					  "I");
+		    initscreen();
+		    menuflag = true;
+		    needrefr = true;
 		}
 		else
-		{
-		    printf("\n\nLIB [gates]          to list all gates\n");
-		    printf("GATE name            to choose or make a gate\n");
-		    printf("DRAW [name]          to edit a gate's picture\n");
-		    printf("DEF [name]           to edit a gate's "
-			   "definition\n");
-		    printf("SIMTYPE [num [pin]]  to edit a gate's simulation "
-			   "type (0-255)\n");
-		    printf("CONNECT pin1 [pin2]  to edit a gate's "
-			   "connectivity\n");
-		    printf("LABEL [name]         to edit a gate's labels\n");
-		    printf("GROUP [code]         to edit a gate's group number "
-			   "(0-8)\n");
-		    printf("COPY name            to make a copy of this "
-			   "gate\n");
-		    printf("RENAME name          to rename this gate\n");
-		    printf("DELETE [gates]       to delete a gate (or this "
-			   "gate)\n");
-		    printf("NEXT [gates]         to move to the next gate\n");
-		    printf("LOAD file [gates]    to load a gates file\n");
-		    printf("SAVE [file]          to save the gates\n");
-		    printf("DUMP [file.ps]       to print gate info \n");
-		    printf("HELP                 to get Help\n");
-		    printf("EXIT                 to exit the program\n");
-		}
-		refrkind = !firsttime;
-		menuflag = false;
-		do
-		{
-		    if (needrefr)
-		    {
-			needrefr = false;
-			if (!onescreen)
-			{
-			    if (curkind != NULL)
-				refresh();
-			    else
-				grid();
-			}
-		    }
-		    m_alpha_on();
-		    if (refrkind)
-		    {
-			nc_gotoXY(0, (int)P_imax2(scrheight - 24, 0L));
-			if (curkind != NULL)
-			    printf("Current gate:  %s\t", kind.name);
-			else
-			    printf("No gate selected\t");
-			refrname();
-			refrkind = false;
-		    }
-		    nc_gotoXY(0, (int)(scrheight - 4));
-		    printf("-> \013");
-		    gets(command);
-		    if (firsttime)
-		    {
-			printf("\f");
-			menuflag = true;
-			firsttime = false;
-		    }
-		    nc_gotoXY(0, (int)(scrheight - 5));
-		    putchar('\t');
-		    nc_gotoXY(0, (int)(scrheight - 3));
-		    strtriml(command);
-		    TRY(try19);
-			if (*command == '\0' && P_eof(stdin))
-			{
-			    rewind(stdin);
-			    strcpy(command, "QUIT");
-			}
-			if (*command == '!')
-			{
-			    newci_fullshellescape(
-				    strcpy(text2, strltrim(command)), "I");
-			    initscreen();
-			    menuflag = true;
-			    needrefr = true;
-			}
-			else
-			    docommand(command);
-		    RECOVER(try19);
-			if (P_escapecode != -20)
-			    goto _Ltry18;
-			putchar('\007');
-			menuflag = true;
-			needrefr = true;
-		    ENDTRY(try19);
-		} while (!(menuflag || exitflag));
-	    } while (!exitflag);
-	    if (!savedflag)
+		    docommand(command);
+	    } while (!(menuflag || exitflag));
+	} while (!exitflag);
+	if (!savedflag)
+	{
+	    if (*filename == '\0')
 	    {
-		if (*filename == '\0')
+		printf("Save file? ");
+		if (readyn("YNQ") == 'Y')
 		{
-		    printf("Save file? ");
-		    if (readyn("YNQ") == 'Y')
+		    printf("Enter name of file to save: ");
+		    gets(argument);
+		    if (*argument != '\0')
+			writefile(argument, "");
+		    else
 		    {
 			printf("Enter name of file to save: ");
 			gets(argument);
 			if (*argument != '\0')
 			    writefile(argument, "");
 			else
-			{
-			    printf("Enter name of file to save: ");
-			    gets(argument);
-			    if (*argument != '\0')
-				writefile(argument, "");
-			    else
-				savedflag = true;
-			}
+			    savedflag = true;
 		    }
-		    else
-			savedflag = true;
 		}
 		else
-		{
-		    printf("Save file \"%s\"? ", filename);
-		    if (readyn("YNQ") == 'Y')
-			writefile(filename, "");
-		    else
-			savedflag = true;
-		}
-		exitflag = savedflag;
+		    savedflag = true;
 	    }
-	RECOVER2(try18, _Ltry18);
-	    iores = P_ioresult;
-	    esc = P_escapecode;
-	    if (esc != -20)
+	    else
 	    {
-		printf("\007%s\n\n",
-		       _ShowEscape(text, esc, iores, "Internal error"));
-		printf("Press Enter key to continue.");
-		scanf("%*[^\n]");
-		getchar();
+		printf("Save file \"%s\"? ", filename);
+		if (readyn("YNQ") == 'Y')
+		    writefile(filename, "");
+		else
+		    savedflag = true;
 	    }
-	    initscreen();
-	    printf("\f");
-	    if (esc == -20)
-		_Escape((int)esc);
-	ENDTRY(try18);
+	    exitflag = savedflag;
+	}
     } while (!exitflag);
     exit(0);
 }

@@ -621,22 +621,18 @@ GetCnf_PWL(ICPWL *NewIC)
 
 	    if (!strcmp(Keyword, "DATAFILE"))
 	    {
-		TRY(try1);
-		    if (!strcmp(Arg, D_NoDataFile))
-			strcpy(NewIC->ICDataFile, D_NoDataFile);
-		    else
-		    {
-			datafile = fopen(Arg, "r");
-			if (datafile && CheckPWLFile(datafile))
-			{
-			    strcpy(NewIC->ICDataFile, Arg);
-			}
-			if (datafile)
-			    fclose(datafile);
-		    }
-		RECOVER(try1);
+		if (!strcmp(Arg, D_NoDataFile))
 		    strcpy(NewIC->ICDataFile, D_NoDataFile);
-		ENDTRY(try1);
+		else
+		{
+		    datafile = fopen(Arg, "r");
+		    if (datafile && CheckPWLFile(datafile))
+		    {
+			strcpy(NewIC->ICDataFile, Arg);
+		    }
+		    if (datafile)
+			fclose(datafile);
+		}
 	    }
 
 	    if (!strcmp(Keyword, "RADIUS"))

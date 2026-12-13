@@ -232,11 +232,9 @@ tryreset(FILE **f, char *fn)
 	return found;
     }
     if (*f != NULL)
-	*f = freopen(fn, "r", *f);
-    else
-	*f = fopen(fn, "r");
-    _SETIO(*f != NULL, FileNotFound);
-    found = (P_ioresult == 0);
+	fclose(*f);
+    *f = fopen(fn, "r");
+    found = (*f != NULL);
     l1 = libdirs;
     while (!found && l1 != NULL)
     {
@@ -244,12 +242,8 @@ tryreset(FILE **f, char *fn)
 	if (!strends(buf, ":") && !strends(buf, "/"))
 	    strcat(buf, "/");
 	strcat(buf, fn);
+	*f = fopen(buf, "r");
 	if (*f != NULL)
-	    *f = freopen(buf, "r", *f);
-	else
-	    *f = fopen(buf, "r");
-	_SETIO(*f != NULL, FileNotFound);
-	if (P_ioresult == 0)
 	{
 	    found = true;
 	    strcpy(fn, buf);
@@ -1256,18 +1250,22 @@ readcellfile(char *fn, struct readcells_ctx *ctx)
 {
     struct dologspc_ctx *dologspc = ctx->outer;
     boolean done, copying, prewarp;
+    char msg[256];
     char spcstring[256], spcword[256], endsubckt[256];
 
     if (strlist_find(filebase, fn) != NULL)
 	return;
     strlist_add(&filebase, fn);
-    fprintf(dologspc->outf, "* LOGSPC copying from file %s\n\n", fn);
     if (ctx->f2 != NULL)
-	ctx->f2 = freopen(fn, "r", ctx->f2);
-    else
-	ctx->f2 = fopen(fn, "r");
+	fclose(ctx->f2);
+    ctx->f2 = fopen(fn, "r");
     if (ctx->f2 == NULL)
-	_EscIO(FileNotFound);
+    {
+	sprintf(msg, "Can't read file %.200s", fn);
+	emessage(msg, dologspc->outer);
+	return;
+    }
+    fprintf(dologspc->outf, "* LOGSPC copying from file %s\n\n", fn);
     done = false;
     copying = true;
     prewarp = false;
@@ -1275,7 +1273,8 @@ readcellfile(char *fn, struct readcells_ctx *ctx)
     {
 	do
 	{
-	    fgets(ctx->s, 256, ctx->f2);
+	    if (fgets(ctx->s, 256, ctx->f2) == NULL)
+		return; /* only comments were left */
 	    strip_newline(ctx->s);
 	    if ((!prewarp) && (*ctx->s == '*'))
 	    {
@@ -1323,7 +1322,12 @@ readcellfile(char *fn, struct readcells_ctx *ctx)
 
 	do
 	{
-	    fgets(ctx->s, 256, ctx->f2);
+	    if (fgets(ctx->s, 256, ctx->f2) == NULL)
+	    {
+		sprintf(msg, "No %.100s in file %.100s", endsubckt, fn);
+		emessage(msg, dologspc->outer);
+		return;
+	    }
 	    strip_newline(ctx->s);
 	    if (copying)
 	    {
@@ -2307,133 +2311,136 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 			    filename);
 		    vmessage(msg, outer);
 		}
-		if (ctx.outf != NULL)
-		    ctx.outf = freopen(filename, "w", ctx.outf);
-		else
-		    ctx.outf = fopen(filename, "w");
+		ctx.outf = fopen(filename, "w");
 		if (ctx.outf == NULL)
-		    _EscIO(FileNotFound);
-
-		/* PRE goes here */
-		if (strcmp(pre_file, ""))
 		{
-		    strcpy(msg, "./");
-		    strcat(msg, pre_file);
-		    incfp = fopen(msg, "r");
-		    if (incfp)
+		    sprintf(msg, "Can't write file %.200s", filename);
+		    emessage(msg, outer);
+		}
+		else
+		{
+		    /* PRE goes here */
+		    if (strcmp(pre_file, ""))
 		    {
-			/*
+			strcpy(msg, "./");
+			strcat(msg, pre_file);
+			incfp = fopen(msg, "r");
+			if (incfp)
+			{
+			    /*
             fprintf(V.outf, "* LOGSPC pre-include from file %s\n", STR1);
 */
-			while (fgets(msg2, 256, incfp))
-			    fputs(msg2, ctx.outf);
-			fclose(incfp);
-		    }
-		    else
-		    {
-			libpath = libdirs;
-			while (libpath)
+			    while (fgets(msg2, 256, incfp))
+				fputs(msg2, ctx.outf);
+			    fclose(incfp);
+			}
+			else
 			{
-			    strcpy(msg, libpath->s);
-			    if (!strends(msg, ":") && !strends(msg, "/"))
-				strcat(msg, "/");
-			    strcat(msg, pre_file);
-			    incfp = fopen(msg, "r");
-			    if (incfp)
+			    libpath = libdirs;
+			    while (libpath)
 			    {
-				/*
+				strcpy(msg, libpath->s);
+				if (!strends(msg, ":") && !strends(msg, "/"))
+				    strcat(msg, "/");
+				strcat(msg, pre_file);
+				incfp = fopen(msg, "r");
+				if (incfp)
+				{
+				    /*
 	        fprintf(V.outf, "* LOGSPC pre-include from file %s\n", STR1);
 */
-				while (fgets(msg2, 256, incfp))
-				    fputs(msg2, ctx.outf);
-				fprintf(ctx.outf, "\n");
-				fclose(incfp);
-				break;
+				    while (fgets(msg2, 256, incfp))
+					fputs(msg2, ctx.outf);
+				    fprintf(ctx.outf, "\n");
+				    fclose(incfp);
+				    break;
+				}
+				libpath = libpath->next;
 			    }
-			    libpath = libpath->next;
-			}
-			if (!libpath)
-			{
-			    sprintf(msg, "Warning: Cannot find PRE-file \"%s\"",
-				    pre_file);
-			    vmessage(msg, outer);
+			    if (!libpath)
+			    {
+				sprintf(msg,
+					"Warning: Cannot find PRE-file \"%s\"",
+					pre_file);
+				vmessage(msg, outer);
+			    }
 			}
 		    }
-		}
 
-		fprintf(ctx.outf, "* LOGSPC Version %s\n", LOGSPC_VERSION);
-		fprintf(ctx.outf, "* LOGSPC output to file %s on %s \n\n",
-			filename, strdate(text, ""));
+		    fprintf(ctx.outf, "* LOGSPC Version %s\n", LOGSPC_VERSION);
+		    fprintf(ctx.outf, "* LOGSPC output to file %s on %s \n\n",
+			    filename, strdate(text, ""));
 
-		readcells(&ctx);
-		if (gtempl != NULL)
-		    showports(outer);
+		    readcells(&ctx);
+		    if (gtempl != NULL)
+			showports(outer);
 
-		writefile(&ctx);
-		if (outer->errflag)
-		{
-		    vmessage("Warning: Output file may be bad or incomplete",
-			     outer);
-		    fprintf(ctx.outf,
-			    "\n* LOGSPC errors occurred while writing "
-			    "this file\n\n");
-		    outer->errflag = false;
-		}
-
-		/* End of extraction */
-		fprintf(ctx.outf, "\n* LOGSPC end %s\n", filename);
-
-		/* POST goes here */
-		if (strcmp(post_file, ""))
-		{
-		    strcpy(msg, "./");
-		    strcat(msg, post_file);
-		    incfp = fopen(msg, "r");
-		    if (incfp)
+		    writefile(&ctx);
+		    if (outer->errflag)
 		    {
-			/*
+			vmessage(
+				"Warning: Output file may be bad or incomplete",
+				outer);
+			fprintf(ctx.outf,
+				"\n* LOGSPC errors occurred while writing "
+				"this file\n\n");
+			outer->errflag = false;
+		    }
+
+		    /* End of extraction */
+		    fprintf(ctx.outf, "\n* LOGSPC end %s\n", filename);
+
+		    /* POST goes here */
+		    if (strcmp(post_file, ""))
+		    {
+			strcpy(msg, "./");
+			strcat(msg, post_file);
+			incfp = fopen(msg, "r");
+			if (incfp)
+			{
+			    /*
             fprintf(V.outf, "\n* LOGSPC post-include from file %s\n", STR1);
 */
-			while (fgets(msg2, 256, incfp))
-			    fputs(msg2, ctx.outf);
-			fclose(incfp);
-		    }
-		    else
-		    {
-			libpath = libdirs;
-			while (libpath)
+			    while (fgets(msg2, 256, incfp))
+				fputs(msg2, ctx.outf);
+			    fclose(incfp);
+			}
+			else
 			{
-			    strcpy(msg, libpath->s);
-			    if (!strends(msg, ":") && !strends(msg, "/"))
-				strcat(msg, "/");
-			    strcat(msg, post_file);
-			    incfp = fopen(msg, "r");
-			    if (incfp)
+			    libpath = libdirs;
+			    while (libpath)
 			    {
-				/*
+				strcpy(msg, libpath->s);
+				if (!strends(msg, ":") && !strends(msg, "/"))
+				    strcat(msg, "/");
+				strcat(msg, post_file);
+				incfp = fopen(msg, "r");
+				if (incfp)
+				{
+				    /*
 	        fprintf(V.outf,"\n* LOGSPC post-include from file %s\n", STR1);
 */
-				while (fgets(msg2, 256, incfp))
-				    fputs(msg2, ctx.outf);
-				fclose(incfp);
-				break;
+				    while (fgets(msg2, 256, incfp))
+					fputs(msg2, ctx.outf);
+				    fclose(incfp);
+				    break;
+				}
+				libpath = libpath->next;
 			    }
-			    libpath = libpath->next;
-			}
-			if (!libpath)
-			{
-			    sprintf(msg,
-				    "Warning: Cannot find POST-file \"%s\"",
-				    post_file);
-			    vmessage(msg, outer);
+			    if (!libpath)
+			    {
+				sprintf(msg,
+					"Warning: Cannot find POST-file \"%s\"",
+					post_file);
+				vmessage(msg, outer);
+			    }
 			}
 		    }
-		}
 
-		if (ctx.outf != NULL)
 		    fclose(ctx.outf);
-		ctx.outf = NULL;
-		vmessage("Done.", outer);
+		    ctx.outf = NULL;
+		    vmessage("Done.", outer);
+		}
 	    }
 	    epilog(outer);
 	}
@@ -2717,9 +2724,8 @@ void
 Log_logspc_proc(log_action *act_)
 {
     struct Log_logspc_proc_ctx ctx;
-    long esc, ior;
     log_action *act;
-    char text[256];
+
 
     ctx.act = act_;
     act = ctx.act;
@@ -2772,21 +2778,7 @@ Log_logspc_proc(log_action *act_)
 	    if (!strcmp(act->func, "LOGSPC"))
 	    {
 		ctx.errflag = false;
-		TRY(try1);
-		    dologspc(act->funcarg, &ctx);
-		RECOVER(try1);
-		    if (P_escapecode == -20)
-			_Escape(P_escapecode);
-		    if (P_escapecode != 1)
-		    {
-			esc = P_escapecode;
-			ior = P_ioresult;
-			(*act->hook.beginerror)();
-			puts(_ShowEscape(text, esc, ior,
-					 "Error during LOGSPC"));
-			(*act->hook.enderror)();
-		    }
-		ENDTRY(try1);
+		dologspc(act->funcarg, &ctx);
 		(*act->hook.clearfunc)();
 	    }
 	    else if (!strcmp(act->func, "IDENTIFY"))

@@ -237,7 +237,7 @@ dasmop(struct dasm_dig_ctx *outer)
 		    append(outer, "CALL ");
 		    i = outer->proc[*outer->pc + 1];
 		    *outer->pc += 2;
-		    while (i > 128)
+		    while (i > 128 && outer->proc[*outer->pc] != '\0')
 		    {
 			sprintf(text, "%c", outer->proc[*outer->pc]);
 			append(outer, text);
@@ -250,7 +250,7 @@ dasmop(struct dasm_dig_ctx *outer)
 		    append(outer, "# ");
 		    i = outer->proc[*outer->pc];
 		    (*outer->pc)++;
-		    while (i > 32)
+		    while (i > 32 && outer->proc[*outer->pc] != '\0')
 		    {
 			sprintf(text, "%c", outer->proc[*outer->pc]);
 			append(outer, text);
@@ -684,19 +684,13 @@ dasm_dig(uchar *proc, long *pc)
     ctx.proc = proc;
     ctx.pc = pc;
     *ctx.buf = '\0';
-    TRY(try1);
+    dasmop(&ctx);
+    if (ctx.proc[*ctx.pc] == '\026')
+    { /*add comment*/
+	if (*ctx.buf != '\0')
+	    append(&ctx, "  ");
 	dasmop(&ctx);
-	if (ctx.proc[*ctx.pc] == '\026')
-	{ /*add comment*/
-	    if (*ctx.buf != '\0')
-		append(&ctx, "  ");
-	    dasmop(&ctx);
-	}
-    RECOVER(try1);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-	*ctx.buf = '\0';
-    ENDTRY(try1);
+    }
     return ctx.buf;
 }
 

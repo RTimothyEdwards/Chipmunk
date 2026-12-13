@@ -71,28 +71,22 @@ GetCnf_Thermal(ICThermal *NewIC)
 	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	    if (!strcmp(Keyword, "UNITS"))
 	    {
-		TRY(try1);
-		    (*AnaLogglobals->hook.getword)(Arg, Keyword);
-		    if (!strcmp(Keyword, "CELSIUS"))
+		(*AnaLogglobals->hook.getword)(Arg, Keyword);
+		if (!strcmp(Keyword, "CELSIUS"))
+		{
+		    NewIC->InitUnits = Cdisplay;
+		}
+		else
+		{
+		    if (!strcmp(Keyword, "FAHRENHEIT"))
 		    {
-			NewIC->InitUnits = Cdisplay;
+			NewIC->InitUnits = Fdisplay;
 		    }
 		    else
 		    {
-			if (!strcmp(Keyword, "FAHRENHEIT"))
-			{
-			    NewIC->InitUnits = Fdisplay;
-			}
-			else
-			{
-			    NewIC->InitUnits = Kdisplay;
-			}
-		    }
-		RECOVER(try1);
-		    {
 			NewIC->InitUnits = Kdisplay;
 		    }
-		ENDTRY(try1);
+		}
 	    }
 	}
     } while (Found);

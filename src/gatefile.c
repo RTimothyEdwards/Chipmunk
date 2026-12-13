@@ -32,15 +32,18 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
  *---------------------------------------------------------------------
  * readrecord --
  *
- *	Read the next record of the file.
+ *	Read the next record of the file.  At the end of the file, or after an
+ *	error, return false; the record is then empty.
  *---------------------------------------------------------------------
  */
 
-void
+boolean
 readrecord(FILE *f, filerec *rec)
 {
-    if (fread(rec, sizeof(*rec), 1, f) != 1)
-	_EscIO(EndOfFile);
+    if (fread(rec, sizeof(*rec), 1, f) == 1)
+	return true;
+    memset(rec, 0, sizeof(*rec));
+    return false;
 }
 
 
@@ -49,15 +52,15 @@ readrecord(FILE *f, filerec *rec)
  * writerecord --
  *
  *	Write a record.  The contents of *rec do not change, so the caller
- *	can go on filling it.
+ *	can go on filling it.  Use ferror() at the end to find out if all of
+ *	the records have been written.
  *---------------------------------------------------------------------
  */
 
 void
 writerecord(FILE *f, filerec *rec)
 {
-    if (fwrite(rec, sizeof(*rec), 1, f) != 1)
-	_EscIO(FileWriteError);
+    fwrite(rec, sizeof(*rec), 1, f);
 }
 
 

@@ -78,12 +78,7 @@ GetCnf_Numbers(ICNumbers *NewIC)
 	    (*AnaLogglobals->hook.getword)(Arg, Keyword);
 	    if (!strcmp(Keyword, "MESSAGE"))
 	    {
-		TRY(try1);
-		    strcpy(NewIC->InitMessScoreboard, Arg);
-		RECOVER(try1);
-		    /* Strread(Arg,1,Dummy,InitMessScoreboard); */
-		    strcpy(NewIC->InitMessScoreboard, "Welcome To anaLOG");
-		ENDTRY(try1);
+		strcpy(NewIC->InitMessScoreboard, Arg);
 	    }
 	}
     } while (Found);

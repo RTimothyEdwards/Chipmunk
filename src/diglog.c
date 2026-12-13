@@ -1750,10 +1750,13 @@ dounits(char *s, double *r)
 /*
  *---------------------------------------------------------------------
  * readreal --
+ *
+ *	Read a number with a unit.  If there is no number, return false and
+ *	leave *r alone.
  *---------------------------------------------------------------------
  */
 
-static void
+static boolean
 readreal(char *s_, double *r)
 {
     char s[256];
@@ -1762,11 +1765,13 @@ readreal(char *s_, double *r)
     strcpy(s, s_);
     if (!(*s != '\0' &&
 	  (s[0] == '.' || s[0] == '+' || s[0] == '-' || isdigit(s[0]))))
-	return;
-    *r = P_strtod(s, &end); /* raises an error if malformed */
+	return false;
+    if (!P_scanreal(s, &end, r))
+	return false;
     strcpy(s, end);
     strtriml(s);
     dounits(s, r);
+    return true;
 }
 
 
@@ -1881,13 +1886,7 @@ getreal(char *s, double def)
 
     getword(s, w);
     r = def;
-    TRY(try1);
-	readreal(w, &r);
-    RECOVER(try1);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-	r = def;
-    ENDTRY(try1);
+    readreal(w, &r);
     return r;
 }
 
@@ -2362,16 +2361,13 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 		kattr->blnk = true;
 		if (*buf != '\0')
 		{
-		    TRY(try2);
-			readreal(buf, &kattr->r);
-		    RECOVER(try2);
-			if (P_escapecode == -20)
-			    _Escape(P_escapecode);
+		    if (!readreal(buf, &kattr->r))
+		    {
 			sprintf(msg, "Bad default \"%.40s\" in gate label",
 				buf);
 			message(msg);
 			kattr->r = 0.0;
-		    ENDTRY(try2);
+		    }
 		    kattr->blnk = false;
 		}
 		if (!haveprec)
@@ -2614,15 +2610,10 @@ findtool(char *name_)
 		    lp->fname);
 	if (!ready && lp->fname != NULL)
 	{
-	    TRY(try2);
-		newci_fixfname(lp->fname, "code", "");
-		if (gg.traceflag)
-		    fprintf(tracefile, "Findtool, loading %s\n", lp->fname);
-		newci_loadprogram(lp->fname);
-	    RECOVER(try2);
-		if (P_escapecode == -20)
-		    _Escape(P_escapecode);
-	    ENDTRY(try2);
+	    newci_fixfname(lp->fname, "code", "");
+	    if (gg.traceflag)
+		fprintf(tracefile, "Findtool, loading %s\n", lp->fname);
+	    newci_loadprogram(lp->fname);
 	    ready = newci_findprocedure2(suffix, (void (**)(void))(&proc));
 	    if (gg.traceflag)
 		fprintf(tracefile, "Findtool, ready=%s\n",
@@ -3180,19 +3171,11 @@ pen(void)
 
     /* end of idling-improvement section */
 
-    TRY(try3);
-	gg.t0 = gg.t;
-	m_readpen(&gg.t);
-	show_events();
-	gg.stillnear = (gg.stillnear && gg.t.near);
-	gg.incircuit = (gg.t.y < baseline && gg.showpage > 0);
-    RECOVER(try3);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-	printf("Graphics tablet error\n");
-	m_init_pen(tabletaddr);
-	m_alpha_on();
-    ENDTRY(try3);
+    gg.t0 = gg.t;
+    m_readpen(&gg.t);
+    show_events();
+    gg.stillnear = (gg.stillnear && gg.t.near);
+    gg.incircuit = (gg.t.y < baseline && gg.showpage > 0);
     if (snapflag && gg.incircuit)
     {
 	gg.t.x = (gg.t.x + gg.hscale + gg.xoff) / gg.scale * gg.scale - gg.xoff;
@@ -5311,6 +5294,8 @@ vmessageflag(char *msg, boolean b)
 static void
 tracemessage(char *msg)
 {
+    char text[256];
+
     if (!gg.traceflag)
 	return;
     if (!gg.traceopen)
@@ -5329,10 +5314,35 @@ tracemessage(char *msg)
 	else
 	    tracefile = fopen(tracefname, "a");
 	if (tracefile == NULL)
-	    _EscIO(FileNotFound);
+	{
+	    gg.traceflag = false;
+	    sprintf(text, "Can't write trace file %.200s", tracefname);
+	    message(text);
+	    return;
+	}
 	gg.traceopen = true;
     }
     fprintf(tracefile, "%s\n", msg);
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * opendump --
+ *
+ *	Open the dump file, to append to it.  Returns false if it cannot be written.
+ *---------------------------------------------------------------------
+ */
+
+static boolean
+opendump(void)
+{
+    if (!gg.dumpopen)
+    {
+	dumpfile = fopen(dumpfname, "a");
+	gg.dumpopen = (dumpfile != NULL);
+    }
+    return gg.dumpopen;
 }
 
 
@@ -5345,18 +5355,6 @@ tracemessage(char *msg)
 static void
 dumpmessage(char *msg)
 {
-    if (*dumpfname == '\0')
-	return;
-    if (!gg.dumpopen)
-    {
-	if (dumpfile != NULL)
-	    dumpfile = freopen(dumpfname, "a", dumpfile);
-	else
-	    dumpfile = fopen(dumpfname, "a");
-	if (dumpfile == NULL)
-	    _EscIO(FileNotFound);
-	gg.dumpopen = true;
-    }
     fprintf(dumpfile, "%s\n", msg);
 }
 
@@ -5372,14 +5370,9 @@ closedump(void)
 {
     if (gg.dumpopen)
     {
-	TRY(try4);
-	    if (dumpfile != NULL)
-		fclose(dumpfile);
-	    dumpfile = NULL;
-	RECOVER(try4);
-	    if (P_escapecode == -20)
-		_Escape(P_escapecode);
-	ENDTRY(try4);
+	if (dumpfile != NULL)
+	    fclose(dumpfile);
+	dumpfile = NULL;
     }
     gg.dumpopen = false;
 }
@@ -5396,14 +5389,9 @@ closetrace(void)
 {
     if (gg.traceopen)
     {
-	TRY(try5);
-	    if (tracefile != NULL)
-		fclose(tracefile);
-	    tracefile = NULL;
-	RECOVER(try5);
-	    if (P_escapecode == -20)
-		_Escape(P_escapecode);
-	ENDTRY(try5);
+	if (tracefile != NULL)
+	    fclose(tracefile);
+	tracefile = NULL;
     }
     gg.traceopen = false;
 }
@@ -7952,6 +7940,8 @@ dumpnodes(void)
     savebool = gg.traceflag;
     gg.traceflag = true;
     tracemessage("");
+    if (tracefile == NULL)
+	return;
     gg.traceflag = savebool;
     sysdate(&datevar);
     systime(&timevar);
@@ -7964,135 +7954,86 @@ dumpnodes(void)
     fprintf(tracefile, "NODES\n");
     i = 0;
     j = 0;
-    TRY(try6);
-	while (j == i && n != NULL)
+    while (j == i && n != NULL)
+    {
+	i++;
+	fprintf(tracefile, "%12ld  T:%s  Ref:%d", (long)n, n->simtype->name,
+		n->ref);
+	for (j = 0; j < gg.lastsignal; j++)
 	{
-	    i++;
-	    fprintf(tracefile, "%12ld  T:%s  Ref:%d", (long)n, n->simtype->name,
-		    n->ref);
-	    for (j = 0; j < gg.lastsignal; j++)
-	    {
-		if (gg.signaltab[j].np == n)
-		    fprintf(tracefile, "   %s", gg.signaltab[j].name);
-	    }
-	    putc('\n', tracefile);
-	    TRY(try7);
-		gg.actfile = gg.tracefile;
-		gg.actflag = true;
-		calltoolnode(n, act_writenode);
-	    RECOVER(try7);
-		if (P_escapecode == -20)
-		    goto _Ltry6;
-		fprintf(tracefile, "  (Failed to output node value)   %d\n",
-			P_escapecode);
-	    ENDTRY(try7);
-	    n1 = gg.nbase;
-	    j = 1;
-	    while (j < i && n1 != n)
-	    {
-		j++;
-		n1 = n1->next;
-	    }
-	    if (j < i)
-		fprintf(tracefile, "Infinite loop in node list\n");
-	    n = n->next;
+	    if (gg.signaltab[j].np == n)
+		fprintf(tracefile, "   %s", gg.signaltab[j].name);
 	}
-    RECOVER2(try6, _Ltry6);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-	fprintf(tracefile, "  Internal error, %d\n", P_escapecode);
-    ENDTRY(try6);
+	putc('\n', tracefile);
+	gg.actfile = gg.tracefile;
+	gg.actflag = true;
+	calltoolnode(n, act_writenode);
+	n1 = gg.nbase;
+	j = 1;
+	while (j < i && n1 != n)
+	{
+	    j++;
+	    n1 = n1->next;
+	}
+	if (j < i)
+	    fprintf(tracefile, "Infinite loop in node list\n");
+	n = n->next;
+    }
     putc('\n', tracefile);
     hw = gg.hwbase[pg];
     fprintf(tracefile, "HWIRES\n");
-    TRY(try8);
-	while (hw != NULL)
-	{
-	    fprintf(tracefile, "%12ld  X1:%4d X2:%4d  Y:%4d  N:%ld  C:%s\n",
-		    (long)hw, hw->x1, hw->x2, hw->y, (long)hw->node,
-		    colorname(text, hw->wcolr));
-	    hw = hw->next;
-	}
-    RECOVER(try8);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-	fprintf(tracefile, "  Internal error, %d\n", P_escapecode);
-    ENDTRY(try8);
+    while (hw != NULL)
+    {
+	fprintf(tracefile, "%12ld  X1:%4d X2:%4d  Y:%4d  N:%ld  C:%s\n",
+		(long)hw, hw->x1, hw->x2, hw->y, (long)hw->node,
+		colorname(text, hw->wcolr));
+	hw = hw->next;
+    }
     putc('\n', tracefile);
     vw = gg.vwbase[pg];
     fprintf(tracefile, "VWIRES\n");
-    TRY(try9);
-	while (vw != NULL)
-	{
-	    fprintf(tracefile, "%12ld   X:%4d Y1:%4d Y2:%4d  N:%ld  C:%s\n",
-		    (long)vw, vw->x, vw->y1, vw->y2, (long)vw->node,
-		    colorname(text, vw->wcolr));
-	    vw = vw->next;
-	}
-    RECOVER(try9);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-	fprintf(tracefile, "  Internal error, %d\n", P_escapecode);
-    ENDTRY(try9);
+    while (vw != NULL)
+    {
+	fprintf(tracefile, "%12ld   X:%4d Y1:%4d Y2:%4d  N:%ld  C:%s\n",
+		(long)vw, vw->x, vw->y1, vw->y2, (long)vw->node,
+		colorname(text, vw->wcolr));
+	vw = vw->next;
+    }
     putc('\n', tracefile);
     s = gg.sbase[pg];
     fprintf(tracefile, "SOLDER\n");
-    TRY(try10);
-	while (s != NULL)
-	{
-	    fprintf(tracefile, "%12ld   X:%4d  Y:%4d    HW: %ld,%ld", (long)s,
-		    s->x, s->y, (long)s->hwire, (long)s->hwire2);
-	    if (s->hwire == NULL)
-		fprintf(tracefile, "      ");
-	    fprintf(tracefile, "    VW: %ld,%ld\n", (long)s->vwire,
-		    (long)s->vwire2);
-	    s = s->next;
-	}
-    RECOVER(try10);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-	fprintf(tracefile, "  Internal error, %d\n", P_escapecode);
-    ENDTRY(try10);
+    while (s != NULL)
+    {
+	fprintf(tracefile, "%12ld   X:%4d  Y:%4d    HW: %ld,%ld", (long)s, s->x,
+		s->y, (long)s->hwire, (long)s->hwire2);
+	if (s->hwire == NULL)
+	    fprintf(tracefile, "      ");
+	fprintf(tracefile, "    VW: %ld,%ld\n", (long)s->vwire,
+		(long)s->vwire2);
+	s = s->next;
+    }
     putc('\n', tracefile);
     g = gg.gbase[pg];
     fprintf(tracefile, "GATES\n");
-    TRY(try11);
-	while (g != NULL)
+    while (g != NULL)
+    {
+	fprintf(tracefile, "%12ld  G:%3d    X:%4d  Y:%4d  T:%s        %s\n",
+		(long)g, g->g, g->x, g->y, g->kind->simtype->name,
+		g->kind->name);
+	krec = g->kind;
+	for (i = 0; i < krec->numpins; i++)
 	{
-	    fprintf(tracefile, "%12ld  G:%3d    X:%4d  Y:%4d  T:%s        %s\n",
-		    (long)g, g->g, g->x, g->y, g->kind->simtype->name,
-		    g->kind->name);
-	    krec = g->kind;
-	    for (i = 0; i < krec->numpins; i++)
-	    {
-		fprintf(tracefile,
-			"              Pin %2d   X:%4d  Y:%4d  N:%ld", i + 1,
-			g->pinpos[i].x, g->pinpos[i].y, (long)g->pin[i]);
-		TRY(try12);
-		    fprintf(tracefile, " [%d]", g->pin[i]->ref);
-		RECOVER(try12);
-		    if (P_escapecode == -20)
-			goto _Ltry11;
-		ENDTRY(try12);
-		putc('\n', tracefile);
-	    }
-	    TRY(try13);
-		gg.actfile = gg.tracefile;
-		gg.actflag = true;
-		calltoolgate(g, act_writegate);
-	    RECOVER(try13);
-		if (P_escapecode == -20)
-		    goto _Ltry11;
-		fprintf(tracefile, "  (Failed to output gate value)   %d\n",
-			P_escapecode);
-	    ENDTRY(try13);
-	    g = g->next;
+	    fprintf(tracefile, "              Pin %2d   X:%4d  Y:%4d  N:%ld",
+		    i + 1, g->pinpos[i].x, g->pinpos[i].y, (long)g->pin[i]);
+	    if (g->pin[i] != NULL)
+		fprintf(tracefile, " [%d]", g->pin[i]->ref);
+	    putc('\n', tracefile);
 	}
-    RECOVER2(try11, _Ltry11);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-	fprintf(tracefile, "  Internal error, %d\n", P_escapecode);
-    ENDTRY(try11);
+	gg.actfile = gg.tracefile;
+	gg.actflag = true;
+	calltoolgate(g, act_writegate);
+	g = g->next;
+    }
     fprintf(tracefile, "\n\n---------------------------------------------------"
 		       "----------------------\n\n\n");
 }
@@ -13997,6 +13938,7 @@ struct readlibrary_at_ctx
 {
     short p, f;
     long dist;
+    boolean failed; /* the file was too short */
 };
 
 /*
@@ -14010,7 +13952,8 @@ readint(struct readlibrary_at_ctx *ctx)
 {
     if (ctx->p >= 64)
     {
-	readrecord(libf1[ctx->f]->f, &libf1[ctx->f]->rec);
+	if (!readrecord(libf1[ctx->f]->f, &libf1[ctx->f]->rec))
+	    ctx->failed = true;
 	ctx->p = 0;
     }
 }
@@ -14028,7 +13971,8 @@ readnum(struct readlibrary_at_ctx *ctx)
 
     if (ctx->p >= 256)
     {
-	readrecord(libf1[ctx->f]->f, &libf1[ctx->f]->rec);
+	if (!readrecord(libf1[ctx->f]->f, &libf1[ctx->f]->rec))
+	    ctx->failed = true;
 	ctx->p = 0;
     }
     Result = libf1[ctx->f]->rec.b[ctx->p];
@@ -14113,7 +14057,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
     log_vectorrec *vec;
     long limit;
 
-    strcpy(n, n_);
+    sprintf(n, "%.8s", n_);
     working();
     strtrim(n);
     found = false;
@@ -14205,361 +14149,334 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		kind[i] = NULL;
 	    }
 	    ctx.f = indexfile[i0];
-	    TRY(try15);
-		i00 = indexoffset[i0];
-		fseek(libf1[ctx.f]->f,
-		      (libfstart[ctx.f] + i00 / 16 - 1) * sizeof(filerec), 0);
-		readrecord(libf1[ctx.f]->f, &libf1[ctx.f]->rec);
-		desc = readdesc(&libf1[ctx.f]->rec.b[16 * (i00 & 15)]);
-		kind[i] = (log_krec *)Malloc(sizeof(log_krec));
-		kind[i]->simtype = findsimtype(desc.simtype);
-		kind[i]->numvects = desc.numvects;
-		kind[i]->numpins = desc.numpins;
-		kind[i]->flags = desc.flags;
-		if (kind[i]->flags & EXPANDED)
+	    ctx.failed = false;
+	    i00 = indexoffset[i0];
+	    fseek(libf1[ctx.f]->f,
+		  (libfstart[ctx.f] + i00 / 16 - 1) * sizeof(filerec), 0);
+	    if (!readrecord(libf1[ctx.f]->f, &libf1[ctx.f]->rec))
+		ctx.failed = true;
+	    desc = readdesc(&libf1[ctx.f]->rec.b[16 * (i00 & 15)]);
+	    kind[i] = (log_krec *)Malloc(sizeof(log_krec));
+	    kind[i]->simtype = findsimtype(desc.simtype);
+	    kind[i]->numvects = desc.numvects;
+	    kind[i]->numpins = desc.numpins;
+	    kind[i]->flags = desc.flags;
+	    if (kind[i]->flags & EXPANDED)
+	    {
+		kind[i]->bigprocsize = uncompress((long)desc.procsize);
+		kind[i]->biglblsize = uncompress((long)desc.lblsize);
+		kind[i]->numpnums = 0;
+		kind[i]->bigvectsize = uncompress((long)desc.numpnums);
+	    }
+	    else
+	    {
+		kind[i]->bigprocsize = desc.procsize * 4;
+		kind[i]->biglblsize = desc.lblsize * 4;
+		kind[i]->numpnums = desc.numpnums;
+	    }
+	    kind[i]->x1 = desc.xx1;
+	    kind[i]->y1 = desc.yy1;
+	    kind[i]->x2 = desc.xx2;
+	    kind[i]->y2 = desc.yy2;
+	    j1 = desc.ptr;
+	    fseek(libf1[ctx.f]->f, j1 / 64 * sizeof(filerec), 0);
+	    if (!readrecord(libf1[ctx.f]->f, &libf1[ctx.f]->rec))
+		ctx.failed = true;
+	    krec = kind[i];
+	    krec->code = i0;
+	    strcpy(krec->name, gatenames[i0]);
+	    krec->proc = NULL;
+	    krec->lbl = NULL;
+	    krec->attr = NULL;
+	    krec->vector = NULL;
+	    krec->pin = NULL;
+	    krec->pinnames = NULL;
+	    krec->pnum = NULL;
+	    krec->info = (na_long)0;
+	    ctx.p = j1 & 63;
+	    krec->bbx1 = -log_scale0;
+	    krec->bby1 = -log_scale0;
+	    krec->bbx2 = log_scale0;
+	    krec->bby2 = log_scale0;
+	    bound(kind[i], (long)krec->x1, (long)krec->y1);
+	    bound(kind[i], (long)krec->x2, (long)krec->y2);
+	    if (krec->numvects != 0)
+	    {
+		if (krec->flags & EXPANDED)
 		{
-		    kind[i]->bigprocsize = uncompress((long)desc.procsize);
-		    kind[i]->biglblsize = uncompress((long)desc.lblsize);
-		    kind[i]->numpnums = 0;
-		    kind[i]->bigvectsize = uncompress((long)desc.numpnums);
+		    tempvects = (log_vectorrec *)Malloc(
+			    krec->numvects * sizeof(log_vectorrec) * 2);
+		    j = 0;
+		    curcol = '1';
+		    ctx.dist = 0;
+		    ctx.p *= 4;
+		    numvects = krec->numvects;
+		    for (j0 = 0; j0 < numvects; j0++)
+		    {
+			ch = (char)readnum(&ctx);
+			if (ch >= '1' && ch <= '7')
+			{
+			    do
+			    {
+				ch2 = ch;
+				ch = (char)readnum(&ctx);
+			    } while (ch >= '1' && ch <= '7');
+			    if (ch2 != curcol)
+			    {
+				tempvects[j].vkind = ch2;
+				tempvects[j].numcoords = 0;
+				j++;
+				curcol = ch2;
+			    }
+			}
+			vec = &tempvects[j];
+			j++;
+			vec->vkind = ch;
+			switch (ch)
+			{
+			    case 'v':
+			    case 'C':
+			    case 'e':
+			    case 'E':
+				vec->x1 = readcoord(&ctx);
+				vec->y1 = readcoord(&ctx);
+				vec->x2 = readcoord(&ctx);
+				vec->y2 = readcoord(&ctx);
+				vec->numcoords = 2;
+				bound(kind[i], (long)vec->x1, (long)vec->y1);
+				bound(kind[i], (long)vec->x2, (long)vec->y2);
+				break;
+
+			    case 'r':
+				vec->x1 = readcoord(&ctx);
+				vec->y1 = readcoord(&ctx);
+				vec->x2 = readcoord(&ctx);
+				vec->y2 = readcoord(&ctx);
+				vec->num = readcoord(&ctx);
+				vec->numcoords = 2;
+				bound(kind[i], (long)vec->x1, (long)vec->y1);
+				bound(kind[i], (long)vec->x2, (long)vec->y2);
+				break;
+
+			    case 'F':
+			    case 'c':
+				vec->x1 = readcoord(&ctx);
+				vec->y1 = readcoord(&ctx);
+				vec->x2 = readcoord(&ctx);
+				vec->y2 = readcoord(&ctx);
+				vec->x3 = readcoord(&ctx);
+				vec->y3 = readcoord(&ctx);
+				vec->x4 = readcoord(&ctx);
+				vec->y4 = readcoord(&ctx);
+				vec->numcoords = 4;
+				bound(kind[i], (long)vec->x1, (long)vec->y1);
+				bound(kind[i], (long)vec->x2, (long)vec->y2);
+				bound(kind[i], (long)vec->x3, (long)vec->y3);
+				bound(kind[i], (long)vec->x4, (long)vec->y4);
+				break;
+
+			    case 'p':
+				vec->num = readnum(&ctx);
+				vec->x1 = readcoord(&ctx);
+				vec->y1 = readcoord(&ctx);
+				vec->numcoords = 1;
+				bound(kind[i], (long)vec->x1, (long)vec->y1);
+				break;
+
+			    case 'b':
+				vec->num = readnum(&ctx);
+				vec->x1 = readcoord(&ctx);
+				vec->y1 = readcoord(&ctx);
+				vec->x2 = readcoord(&ctx);
+				vec->y2 = readcoord(&ctx);
+				vec->numcoords = 2;
+				bound(kind[i], (long)vec->x1, (long)vec->y1);
+				bound(kind[i], (long)vec->x2, (long)vec->y2);
+				break;
+
+			    case 't':
+				vec->tsize = readnum(&ctx);
+				vec->torg = readnum(&ctx) - 1;
+				vec->x1 = readcoord(&ctx);
+				vec->y1 = readcoord(&ctx);
+				vec->numcoords = 1;
+				bound(kind[i], (long)vec->x1, (long)vec->y1);
+				j000 = readnum(&ctx);
+				buf[j000] = '\0';
+				for (j00 = 0; j00 < j000; j00++)
+				    buf[j00] = (char)readnum(&ctx);
+				vec->sp = strdup(buf);
+				break;
+
+			    default:
+				j--;
+				break;
+			}
+		    }
+		    krec->numvects = j;
+		    krec->vector = (log_vectorrec *)Malloc(
+			    krec->numvects * sizeof(log_vectorrec));
+		    memmove((void *)krec->vector, (void *)tempvects,
+			    krec->numvects * sizeof(log_vectorrec));
+		    while (ctx.dist < krec->bigvectsize)
+			j0 = readnum(&ctx);
+		    ctx.p /= 4;
+		    Free(tempvects);
 		}
 		else
 		{
-		    kind[i]->bigprocsize = desc.procsize * 4;
-		    kind[i]->biglblsize = desc.lblsize * 4;
-		    kind[i]->numpnums = desc.numpnums;
-		}
-		kind[i]->x1 = desc.xx1;
-		kind[i]->y1 = desc.yy1;
-		kind[i]->x2 = desc.xx2;
-		kind[i]->y2 = desc.yy2;
-		j1 = desc.ptr;
-		fseek(libf1[ctx.f]->f, j1 / 64 * sizeof(filerec), 0);
-		readrecord(libf1[ctx.f]->f, &libf1[ctx.f]->rec);
-		krec = kind[i];
-		krec->code = i0;
-		strcpy(krec->name, gatenames[i0]);
-		krec->proc = NULL;
-		krec->lbl = NULL;
-		krec->attr = NULL;
-		krec->vector = NULL;
-		krec->pin = NULL;
-		krec->pinnames = NULL;
-		krec->pnum = NULL;
-		krec->info = (na_long)0;
-		ctx.p = j1 & 63;
-		krec->bbx1 = -log_scale0;
-		krec->bby1 = -log_scale0;
-		krec->bbx2 = log_scale0;
-		krec->bby2 = log_scale0;
-		bound(kind[i], (long)krec->x1, (long)krec->y1);
-		bound(kind[i], (long)krec->x2, (long)krec->y2);
-		if (krec->numvects != 0)
-		{
-		    if (krec->flags & EXPANDED)
-		    {
-			tempvects = (log_vectorrec *)Malloc(
-				krec->numvects * sizeof(log_vectorrec) * 2);
-			j = 0;
-			curcol = '1';
-			ctx.dist = 0;
-			ctx.p *= 4;
-			numvects = krec->numvects;
-			for (j0 = 0; j0 < numvects; j0++)
-			{
-			    ch = (char)readnum(&ctx);
-			    if (ch >= '1' && ch <= '7')
-			    {
-				do
-				{
-				    ch2 = ch;
-				    ch = (char)readnum(&ctx);
-				} while (ch >= '1' && ch <= '7');
-				if (ch2 != curcol)
-				{
-				    tempvects[j].vkind = ch2;
-				    tempvects[j].numcoords = 0;
-				    j++;
-				    curcol = ch2;
-				}
-			    }
-			    vec = &tempvects[j];
-			    j++;
-			    vec->vkind = ch;
-			    switch (ch)
-			    {
-				case 'v':
-				case 'C':
-				case 'e':
-				case 'E':
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    vec->x2 = readcoord(&ctx);
-				    vec->y2 = readcoord(&ctx);
-				    vec->numcoords = 2;
-				    bound(kind[i], (long)vec->x1,
-					  (long)vec->y1);
-				    bound(kind[i], (long)vec->x2,
-					  (long)vec->y2);
-				    break;
-
-				case 'r':
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    vec->x2 = readcoord(&ctx);
-				    vec->y2 = readcoord(&ctx);
-				    vec->num = readcoord(&ctx);
-				    vec->numcoords = 2;
-				    bound(kind[i], (long)vec->x1,
-					  (long)vec->y1);
-				    bound(kind[i], (long)vec->x2,
-					  (long)vec->y2);
-				    break;
-
-				case 'F':
-				case 'c':
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    vec->x2 = readcoord(&ctx);
-				    vec->y2 = readcoord(&ctx);
-				    vec->x3 = readcoord(&ctx);
-				    vec->y3 = readcoord(&ctx);
-				    vec->x4 = readcoord(&ctx);
-				    vec->y4 = readcoord(&ctx);
-				    vec->numcoords = 4;
-				    bound(kind[i], (long)vec->x1,
-					  (long)vec->y1);
-				    bound(kind[i], (long)vec->x2,
-					  (long)vec->y2);
-				    bound(kind[i], (long)vec->x3,
-					  (long)vec->y3);
-				    bound(kind[i], (long)vec->x4,
-					  (long)vec->y4);
-				    break;
-
-				case 'p':
-				    vec->num = readnum(&ctx);
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    vec->numcoords = 1;
-				    bound(kind[i], (long)vec->x1,
-					  (long)vec->y1);
-				    break;
-
-				case 'b':
-				    vec->num = readnum(&ctx);
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    vec->x2 = readcoord(&ctx);
-				    vec->y2 = readcoord(&ctx);
-				    vec->numcoords = 2;
-				    bound(kind[i], (long)vec->x1,
-					  (long)vec->y1);
-				    bound(kind[i], (long)vec->x2,
-					  (long)vec->y2);
-				    break;
-
-				case 't':
-				    vec->tsize = readnum(&ctx);
-				    vec->torg = readnum(&ctx) - 1;
-				    vec->x1 = readcoord(&ctx);
-				    vec->y1 = readcoord(&ctx);
-				    vec->numcoords = 1;
-				    bound(kind[i], (long)vec->x1,
-					  (long)vec->y1);
-				    j000 = readnum(&ctx);
-				    buf[j000] = '\0';
-				    for (j00 = 0; j00 < j000; j00++)
-					buf[j00] = (char)readnum(&ctx);
-				    vec->sp = strdup(buf);
-				    break;
-
-				default:
-				    j--;
-				    break;
-			    }
-			}
-			krec->numvects = j;
-			krec->vector = (log_vectorrec *)Malloc(
-				krec->numvects * sizeof(log_vectorrec));
-			memmove((void *)krec->vector, (void *)tempvects,
-				krec->numvects * sizeof(log_vectorrec));
-			while (ctx.dist < krec->bigvectsize)
-			    j0 = readnum(&ctx);
-			ctx.p /= 4;
-			Free(tempvects);
-		    }
-		    else
-		    {
-			krec->vector = (log_vectorrec *)Malloc(
-				krec->numvects * sizeof(log_vectorrec));
-			numvects = krec->numvects;
-			for (j = 0; j < numvects; j++)
-			{
-			    readint(&ctx);
-			    krec->vector[j].vkind = 'v';
-			    krec->vector[j].numcoords = 2;
-			    krec->vector[j].x1 =
-				    libf1[ctx.f]->rec.vec[ctx.p].x1;
-			    krec->vector[j].y1 =
-				    libf1[ctx.f]->rec.vec[ctx.p].y1;
-			    krec->vector[j].x2 =
-				    libf1[ctx.f]->rec.vec[ctx.p].x2;
-			    krec->vector[j].y2 =
-				    libf1[ctx.f]->rec.vec[ctx.p].y2;
-			    bound(kind[i], (long)krec->vector[j].x1,
-				  (long)krec->vector[j].y1);
-			    bound(kind[i], (long)krec->vector[j].x2,
-				  (long)krec->vector[j].y2);
-			    ctx.p++;
-			}
-		    }
-		}
-		if (krec->numpins != 0)
-		{
-		    krec->pin = (log_pinrec *)Malloc(krec->numpins *
-						     sizeof(log_pinrec));
-		    krec->pinnames = (na_strlist **)Malloc(
-			    krec->numpins * sizeof(na_strlist *));
-		    numpins = krec->numpins;
-		    for (j = 0; j < numpins; j++)
+		    krec->vector = (log_vectorrec *)Malloc(
+			    krec->numvects * sizeof(log_vectorrec));
+		    numvects = krec->numvects;
+		    for (j = 0; j < numvects; j++)
 		    {
 			readint(&ctx);
-			krec->pin[j].x =
-				libf1[ctx.f]->rec.pin[ctx.p].x / log_scale0;
-			krec->pin[j].y =
-				libf1[ctx.f]->rec.pin[ctx.p].y / log_scale0;
-			krec->pin[j].s = libf1[ctx.f]->rec.pin[ctx.p].s;
-			krec->pin[j].c = libf1[ctx.f]->rec.pin[ctx.p].c;
-			bound(kind[i], (long)(krec->pin[j].x * log_scale0),
-			      (long)(krec->pin[j].y * log_scale0));
-			krec->pinnames[j] = NULL;
+			krec->vector[j].vkind = 'v';
+			krec->vector[j].numcoords = 2;
+			krec->vector[j].x1 = libf1[ctx.f]->rec.vec[ctx.p].x1;
+			krec->vector[j].y1 = libf1[ctx.f]->rec.vec[ctx.p].y1;
+			krec->vector[j].x2 = libf1[ctx.f]->rec.vec[ctx.p].x2;
+			krec->vector[j].y2 = libf1[ctx.f]->rec.vec[ctx.p].y2;
+			bound(kind[i], (long)krec->vector[j].x1,
+			      (long)krec->vector[j].y1);
+			bound(kind[i], (long)krec->vector[j].x2,
+			      (long)krec->vector[j].y2);
 			ctx.p++;
 		    }
 		}
-		if (krec->numpnums != 0)
+	    }
+	    if (krec->numpins != 0)
+	    {
+		krec->pin = (log_pinrec *)Malloc(krec->numpins *
+						 sizeof(log_pinrec));
+		krec->pinnames = (na_strlist **)Malloc(krec->numpins *
+						       sizeof(na_strlist *));
+		numpins = krec->numpins;
+		for (j = 0; j < numpins; j++)
 		{
-		    krec->pnum = (log_pnumrec *)Malloc(krec->numpnums *
-						       sizeof(log_pnumrec));
-		    numpnums = krec->numpnums;
-		    for (j = 0; j < numpnums; j++)
-		    {
-			readint(&ctx);
-			krec->pnum[j] =
-				readpnum(&libf1[ctx.f]->rec.b[4 * ctx.p]);
-			bound(kind[i], (long)krec->pnum[j].x,
-			      (long)krec->pnum[j].y);
-			ctx.p++;
-		    }
+		    readint(&ctx);
+		    krec->pin[j].x =
+			    libf1[ctx.f]->rec.pin[ctx.p].x / log_scale0;
+		    krec->pin[j].y =
+			    libf1[ctx.f]->rec.pin[ctx.p].y / log_scale0;
+		    krec->pin[j].s = libf1[ctx.f]->rec.pin[ctx.p].s;
+		    krec->pin[j].c = libf1[ctx.f]->rec.pin[ctx.p].c;
+		    bound(kind[i], (long)(krec->pin[j].x * log_scale0),
+			  (long)(krec->pin[j].y * log_scale0));
+		    krec->pinnames[j] = NULL;
+		    ctx.p++;
 		}
-		krec->numattrs = 0;
-		if (krec->biglblsize != 0)
+	    }
+	    if (krec->numpnums != 0)
+	    {
+		krec->pnum = (log_pnumrec *)Malloc(krec->numpnums *
+						   sizeof(log_pnumrec));
+		numpnums = krec->numpnums;
+		for (j = 0; j < numpnums; j++)
 		{
-		    strlist_init(&krec->lbl);
-		    *buf = '\0';
-		    ch = '\001';
-		    limit = krec->biglblsize / 4;
-		    for (j1 = 0; j1 < limit; j1++)
+		    readint(&ctx);
+		    krec->pnum[j] = readpnum(&libf1[ctx.f]->rec.b[4 * ctx.p]);
+		    bound(kind[i], (long)krec->pnum[j].x,
+			  (long)krec->pnum[j].y);
+		    ctx.p++;
+		}
+	    }
+	    krec->numattrs = 0;
+	    if (krec->biglblsize != 0)
+	    {
+		strlist_init(&krec->lbl);
+		*buf = '\0';
+		ch = '\001';
+		limit = krec->biglblsize / 4;
+		for (j1 = 0; j1 < limit; j1++)
+		{
+		    readint(&ctx);
+		    for (j = 0; j < 4; j++)
 		    {
-			readint(&ctx);
-			for (j = 0; j < 4; j++)
+			if (ch != '\0')
 			{
-			    if (ch != '\0')
+			    ch = libf1[ctx.f]->rec.text[ctx.p][j];
+			    if (ch == '\001')
 			    {
-				ch = libf1[ctx.f]->rec.text[ctx.p][j];
-				if (ch == '\001')
+				if (*buf == '\002')
 				{
-				    if (*buf == '\002')
+				    j0 = -1;
+				    while (*buf != '\0')
 				    {
-					j0 = -1;
-					while (*buf != '\0')
+					if (buf[0] == '\002')
+					    j0++;
+					strcpy(buf, buf + 1);
+					j00 = strposc(buf, '\002', 1L);
+					if (j00 == 0)
+					    j00 = strlen(buf) + 1;
+					j000 = strposc(buf, '\003', 1L);
+					if (j000 == 0)
+					    j000 = strlen(buf) + 1;
+					j00 = P_imin2((long)j00, (long)j000);
+					if (j00 > 1)
 					{
-					    if (buf[0] == '\002')
-						j0++;
-					    strcpy(buf, buf + 1);
-					    j00 = strposc(buf, '\002', 1L);
-					    if (j00 == 0)
-						j00 = strlen(buf) + 1;
-					    j000 = strposc(buf, '\003', 1L);
-					    if (j000 == 0)
-						j000 = strlen(buf) + 1;
-					    j00 = P_imin2((long)j00,
-							  (long)j000);
-					    if (j00 > 1)
+					    if (j0 >= 0 && j0 < krec->numpins)
 					    {
-						if (j0 >= 0 &&
-						    j0 < krec->numpins)
-						{
-						    sprintf(text, "%.*s",
-							    j00 - 1, buf);
-						    l2 = strlist_append(
-							    &krec->pinnames[j0],
-							    text);
-						    l2->value =
-							    (na_long)(j0 + 1L);
-						}
+						sprintf(text, "%.*s", j00 - 1,
+							buf);
+						l2 = strlist_append(
+							&krec->pinnames[j0],
+							text);
+						l2->value = (na_long)(j0 + 1L);
 					    }
-					    strcpy(buf, buf + j00 - 1);
 					}
+					strcpy(buf, buf + j00 - 1);
 				    }
-				    else
-					l2 = strlist_append(&krec->lbl, buf);
-				    *buf = '\0';
 				}
-				else if (ch != '\0')
-				    sprintf(buf + strlen(buf), "%c", ch);
+				else
+				    l2 = strlist_append(&krec->lbl, buf);
+				*buf = '\0';
 			    }
+			    else if (ch != '\0')
+				sprintf(buf + strlen(buf), "%c", ch);
 			}
-			ctx.p++;
 		    }
-		    parselabel(&krec->lbl, &j, &krec->attr);
-		    krec->numattrs = j;
+		    ctx.p++;
 		}
-		if (krec->bigprocsize != 0)
+		parselabel(&krec->lbl, &j, &krec->attr);
+		krec->numattrs = j;
+	    }
+	    if (krec->bigprocsize != 0)
+	    {
+		krec->proc = (uchar *)Malloc(krec->bigprocsize);
+		limit = krec->bigprocsize / 4;
+		for (j1 = 0; j1 < limit; j1++)
 		{
-		    krec->proc = (uchar *)Malloc(krec->bigprocsize);
-		    limit = krec->bigprocsize / 4;
-		    for (j1 = 0; j1 < limit; j1++)
-		    {
-			readint(&ctx);
-			for (j0 = 0; j0 < 4; j0++)
-			    krec->proc[j1 * 4 + j0] =
-				    libf1[ctx.f]->rec.b[ctx.p * 4 + j0];
-			ctx.p++;
-		    }
+		    readint(&ctx);
+		    for (j0 = 0; j0 < 4; j0++)
+			krec->proc[j1 * 4 + j0] =
+				libf1[ctx.f]->rec.b[ctx.p * 4 + j0];
+		    ctx.p++;
 		}
-		else
-		{
-		    krec->proc = (uchar *)Malloc(4L);
-		    krec->proc[0] = '\0';
-		}
-		krec->bbx1 = -((log_scale0 - krec->bbx1 - 1) / log_scale0);
-		krec->bby1 = -((log_scale0 - krec->bby1 - 1) / log_scale0);
-		krec->bbx2 = (log_scale0 + krec->bbx2 - 1) / log_scale0;
-		krec->bby2 = (log_scale0 + krec->bby2 - 1) / log_scale0;
-		krec->bbmax =
-			P_imax2(P_imax2((long)(-krec->bbx1), (long)krec->bbx2),
-				P_imax2((long)(-krec->bby1), (long)krec->bby2));
-		calltoolkind(kind[i], act_newkind);
-		loadedgates[i0] = true;
-	    RECOVER(try15);
+	    }
+	    else
+	    {
+		krec->proc = (uchar *)Malloc(4L);
+		krec->proc[0] = '\0';
+	    }
+	    krec->bbx1 = -((log_scale0 - krec->bbx1 - 1) / log_scale0);
+	    krec->bby1 = -((log_scale0 - krec->bby1 - 1) / log_scale0);
+	    krec->bbx2 = (log_scale0 + krec->bbx2 - 1) / log_scale0;
+	    krec->bby2 = (log_scale0 + krec->bby2 - 1) / log_scale0;
+	    krec->bbmax =
+		    P_imax2(P_imax2((long)(-krec->bbx1), (long)krec->bbx2),
+			    P_imax2((long)(-krec->bby1), (long)krec->bby2));
+	    if (ctx.failed)
+	    {
 		kind[i] = NULL;
-		if (P_escapecode == -20)
-		    _Escape(P_escapecode);
-		else
-		{
-		    if (P_escapecode != 0)
-		    {
-			beginerror();
-			printf("%d/%d/%ld: ", P_escapecode, i + 1, EXCP_LINE);
-			printf("Unable to read file \"%s\"\n",
-			       gatesname[ctx.f]);
-			enderror();
-		    }
-		    i = -1;
-		    goto _L1;
-		}
-	    ENDTRY(try15);
+		beginerror();
+		printf("Unable to read file \"%s\"\n", gatesname[ctx.f]);
+		enderror();
+		i = -1;
+		goto _L1;
+	    }
+	    calltoolkind(kind[i], act_newkind);
+	    loadedgates[i0] = true;
 	    clipoff();
 	    if (gg.showpage == log_page_cat)
 	    {
@@ -16314,16 +16231,14 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			}
 			else
 			{
-			    TRY(try16);
-				readreal(buf, &r1);
+			    if (readreal(buf, &r1))
+			    {
 				gattr->r = r1;
 				gattr->blnk = false;
 				touched = true;
-			    RECOVER(try16);
-				if (P_escapecode == -20)
-				    _Escape(P_escapecode);
+			    }
+			    else
 				warning();
-			    ENDTRY(try16);
 			}
 			if (!tryconfig(&ctx))
 			{
@@ -16353,16 +16268,14 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			}
 			else
 			{
-			    TRY(try17);
-				j1 = P_strtol(buf, NULL, 10);
+			    if (P_scanint(buf, NULL, 10, &j1))
+			    {
 				gattr->i1 = j1;
 				gattr->blnk = false;
 				touched = true;
-			    RECOVER(try17);
-				if (P_escapecode == -20)
-				    _Escape(P_escapecode);
+			    }
+			    else
 				warning();
-			    ENDTRY(try17);
 			}
 			if (!tryconfig(&ctx))
 			{
@@ -16393,15 +16306,14 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			}
 			else
 			{
-			    TRY(try18);
-				gattr->i1 = strtol(buf, NULL, 16);
+			    if (P_scanint(buf, NULL, 16, &j1))
+			    {
+				gattr->i1 = j1;
 				gattr->blnk = false;
 				touched = true;
-			    RECOVER(try18);
-				if (P_escapecode == -20)
-				    _Escape(P_escapecode);
+			    }
+			    else
 				warning();
-			    ENDTRY(try18);
 			}
 			if (!tryconfig(&ctx))
 			{
@@ -16740,15 +16652,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 	    }
 	    else
 	    {
-		TRY(try19);
-		    readreal(buf, &r1);
+		if (readreal(buf, &r1))
+		{
 		    gattr->r = r1;
 		    gattr->blnk = false;
 		    touched = true;
-		RECOVER(try19);
-		    if (P_escapecode == -20)
-			_Escape(P_escapecode);
-		ENDTRY(try19);
+		}
 	    }
 	    if (!tryconfigattr(&ctx))
 	    {
@@ -16777,15 +16686,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 	    }
 	    else
 	    {
-		TRY(try20);
-		    j1 = P_strtol(buf, NULL, 10);
+		if (P_scanint(buf, NULL, 10, &j1))
+		{
 		    gattr->i1 = j1;
 		    gattr->blnk = false;
 		    touched = true;
-		RECOVER(try20);
-		    if (P_escapecode == -20)
-			_Escape(P_escapecode);
-		ENDTRY(try20);
+		}
 	    }
 	    if (!tryconfigattr(&ctx))
 	    {
@@ -16815,14 +16721,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 	    }
 	    else
 	    {
-		TRY(try21);
-		    gattr->i1 = strtol(buf, NULL, 16);
+		if (P_scanint(buf, NULL, 16, &j1))
+		{
+		    gattr->i1 = j1;
 		    gattr->blnk = false;
 		    touched = true;
-		RECOVER(try21);
-		    if (P_escapecode == -20)
-			_Escape(P_escapecode);
-		ENDTRY(try21);
+		}
 	    }
 	    if (!tryconfigattr(&ctx))
 	    {
@@ -17944,29 +17848,16 @@ doshellescape(char *arg)
 {
     long oldc;
     nk_keytransinfo *ktemp;
-    long i, j;
-    char text[256];
 
     m_graphics_off();
     m_alpha_on();
     oldc = m_maxcolor;
-    TRY(try22);
-	closedumpfiles();
-	nk_settransarray(nk_ktstandard, &ktemp);
-	m_alpha_off();
-	m_graphics_on();
-	recov(oldc);
-    RECOVER(try22);
-	i = P_escapecode;
-	j = P_ioresult;
-	recov(oldc);
-	if (i != -20)
-	{
-	    beginerror();
-	    puts(_ShowEscape(text, i, j, "During shell escape"));
-	    enderror();
-	}
-    ENDTRY(try22);
+    closedumpfiles();
+    nk_settransarray(nk_ktstandard, &ktemp);
+    m_alpha_off();
+    m_graphics_on();
+    recov(oldc);
+    tracemessage(""); /* open the trace file again */
 }
 
 
@@ -18843,7 +18734,6 @@ dumpcmd(struct historycommand_ctx *ctx)
     log_htrec *ht;
     log_hnrec *hn;
     short i;
-    long j;
     char msg[256], msg2[256];
 
     if (gg.htbase == NULL)
@@ -18864,11 +18754,15 @@ dumpcmd(struct historycommand_ctx *ctx)
 	setdumpname(fn);
     else
 	printf("Dump file is %s\n", dumpfname);
-    if (*dumpfname != '\0')
+    if (*dumpfname != '\0' && !opendump())
     {
-	TRY(try23);
-
-	    /* Procedure to write the scope data to the dump file.
+	beginerror();
+	printf("Unable to write dump file \"%s\"\n", dumpfname);
+	enderror();
+    }
+    else if (*dumpfname != '\0')
+    {
+	/* Procedure to write the scope data to the dump file.
 
          GG.HNBASE points to a linked list of History Names.  HN is a temp. variable.
          HNCOUNT is a count of the number of things in this list.
@@ -18878,52 +18772,41 @@ dumpcmd(struct historycommand_ctx *ctx)
          For each entry, the time is stored in:  ht^.time
          and the value of the I'th history trace is:  na_srtor(ht^.val[i])
        */
-	    dumpmessage("");
-	    sprintf(msg, "%s (", dumpfname);
-	    dumpmessage(msg); /*file name in header*/
-	    dumpmessage("(DATA:");
-	    dumpmessage("(TITLE: TIME )");
+	dumpmessage("");
+	sprintf(msg, "%s (", dumpfname);
+	dumpmessage(msg); /*file name in header*/
+	dumpmessage("(DATA:");
+	dumpmessage("(TITLE: TIME )");
+	dumpmessage("(POINTS:");
+	ht = gg.htbase;
+	while (ht != NULL)
+	{ /*list of time values*/
+	    sprintf(msg, "%g", ht->time);
+	    dumpmessage(msg);
+	    ht = ht->next;
+	}
+	dumpmessage("))");
+	hn = gg.hnbase;
+	for (i = 0; i < hncount; i++)
+	{                          /*for each trace...*/
+	    dumpmessage("(DATA:"); /*write its name*/
+	    sprintf(msg2, "(TITLE: \\\\%s\\)", sigbynum(hn->sig)->name);
+	    dumpmessage(msg2);
 	    dumpmessage("(POINTS:");
 	    ht = gg.htbase;
 	    while (ht != NULL)
-	    { /*list of time values*/
-		sprintf(msg, "%g", ht->time);
-		dumpmessage(msg);
+	    { /*and list of values*/
+		sprintf(msg2, "%g", na_srtor(ht->val[i]));
+		dumpmessage(msg2);
 		ht = ht->next;
 	    }
 	    dumpmessage("))");
-	    hn = gg.hnbase;
-	    for (i = 0; i < hncount; i++)
-	    {                          /*for each trace...*/
-		dumpmessage("(DATA:"); /*write its name*/
-		sprintf(msg2, "(TITLE: \\\\%s\\)", sigbynum(hn->sig)->name);
-		dumpmessage(msg2);
-		dumpmessage("(POINTS:");
-		ht = gg.htbase;
-		while (ht != NULL)
-		{ /*and list of values*/
-		    sprintf(msg2, "%g", na_srtor(ht->val[i]));
-		    dumpmessage(msg2);
-		    ht = ht->next;
-		}
-		dumpmessage("))");
-		hn = hn->next;
-	    }
-	    dumpmessage(")");
-	    /* End of Dump routine.*/
+	    hn = hn->next;
+	}
+	dumpmessage(")");
+	/* End of Dump routine.*/
 
-	    closedump();
-	RECOVER(try23);
-	    if (P_escapecode == -20)
-		_Escape(P_escapecode);
-	    i = P_ioresult;
-	    j = P_escapecode;
-	    beginerror();
-	    if (Debugging || debugprint)
-		printf("%ld/%d/%ld   ", j, i, EXCP_LINE);
-	    printf("Unable to write dump file \"%s\"\n", dumpfname);
-	    enderror();
-	ENDTRY(try23);
+	closedump();
     }
     endbottom();
     ctx->rflag = true;
@@ -19986,10 +19869,12 @@ writeattrs(FILE **f, log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
 /*
  *---------------------------------------------------------------------
  * savepage --
+ *
+ *	Save a page.  Returns false if the file could not be written.
  *---------------------------------------------------------------------
  */
 
-static void
+static boolean
 savepage(short pgnum, char *filename_)
 {
     struct savepage_ctx ctx;
@@ -20009,10 +19894,10 @@ savepage(short pgnum, char *filename_)
     char text[9];
     char msg[256];
     long pg;
+    boolean okay;
 
     pg = pgnum - 1;
     strcpy(filename, filename_);
-    f = NULL;
     newci_fixfname(filename, "lgf", "");
     if (*filename != '\0' && pageempty(pgnum) && access(filename, F_OK) == 0)
     {
@@ -20022,20 +19907,12 @@ savepage(short pgnum, char *filename_)
     }
     if (*filename != '\0')
     {
-	TRY(try24);
-	    strcpy(buf, filename);
-	    newci_forcefname(buf, "lfo", "");
-	    fp_change(filename, buf);
-	RECOVER(try24);
-	    if (P_escapecode == -20)
-		_Escape(P_escapecode);
-	ENDTRY(try24);
-	if (f != NULL)
-	    f = freopen(filename, "w", f);
-	else
-	    f = fopen(filename, "w");
+	strcpy(buf, filename);
+	newci_forcefname(buf, "lfo", "");
+	fp_change(filename, buf);
+	f = fopen(filename, "w");
 	if (f == NULL)
-	    _EscIO(FileNotFound);
+	    return false;
 	fprintf(f, "-5\n");
 	/* if vlsi then
         writeln(f, 'f v')
@@ -20281,16 +20158,17 @@ savepage(short pgnum, char *filename_)
 	    hn = hn->next;
 	}
 	fprintf(f, ".\n");
-	if (f != NULL)
-	    fclose(f);
-	f = NULL;
+	okay = !ferror(f);
+	if (fclose(f) != 0) /* this can also be the first sign of a full disk */
+	    okay = false;
+	if (!okay)
+	    return false;
 	gg.pagechanged[pg] = false;
 	if (curfilename[pg] == NULL)
 	    curfilename[pg] = (char *)Malloc(256);
 	strcpy(curfilename[pg], filename);
     }
-    if (f != NULL)
-	fclose(f);
+    return true;
 }
 
 
@@ -20305,19 +20183,13 @@ emergencysave(short pgnum)
 {
     char filename[256];
 
-    TRY(try25);
-	printf("File name");
-	if (curfilename[pgnum - 1] != NULL)
-	    printf("(was %s)", curfilename[pgnum - 1]);
-	printf(": ");
-	gets(filename);
-	if (*filename != '\0')
-	    savepage(pgnum, filename);
-    RECOVER(try25);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
+    printf("File name");
+    if (curfilename[pgnum - 1] != NULL)
+	printf("(was %s)", curfilename[pgnum - 1]);
+    printf(": ");
+    gets(filename);
+    if (*filename != '\0' && !savepage(pgnum, filename))
 	printf("Saving page %d failed.\n", pgnum);
-    ENDTRY(try25);
 }
 
 
@@ -20330,26 +20202,21 @@ emergencysave(short pgnum)
 static void
 safesavepage(short pgnum, char *fn)
 {
-    long i, j;
+    boolean okay;
 
     if (*fn == '\0')
 	return;
     beginbottom();
-    TRY(try26);
-	printf("Saving file %s\n", fn);
-	m_alpha_on();
-	savepage(pgnum, fn);
-	endbottom();
-    RECOVER(try26);
-	i = P_escapecode;
-	j = P_ioresult;
-	endbottom();
+    printf("Saving file %s\n", fn);
+    m_alpha_on();
+    okay = savepage(pgnum, fn);
+    endbottom();
+    if (!okay)
+    {
 	beginerror();
-	if (Debugging || debugprint || gg.traceflag)
-	    printf("%ld/%ld/%ld   ", i, j, EXCP_LINE);
 	printf("Unable to save file %s\n", fn);
 	enderror();
-    ENDTRY(try26);
+    }
 }
 
 
@@ -20471,7 +20338,7 @@ namecommand(void)
  *---------------------------------------------------------------------
  */
 
-static void
+static boolean
 loadlog30(FILE **f, short ver)
 {
     short i, j, x, y, x1, y1, x2, y2;
@@ -20514,6 +20381,8 @@ loadlog30(FILE **f, short ver)
     }
     while (x1 != -9999)
     {
+	if (feof(*f))
+	    return false;
 	addhwire(x1, x2, y, log_wcol_normal);
 	if (vlsi)
 	{
@@ -20538,6 +20407,8 @@ loadlog30(FILE **f, short ver)
     }
     while (x != -9999)
     {
+	if (feof(*f))
+	    return false;
 	addvwire(x, y1, y2, log_wcol_normal);
 	if (vlsi)
 	{
@@ -20554,6 +20425,8 @@ loadlog30(FILE **f, short ver)
     getc(*f);
     while (x != -9999)
     {
+	if (feof(*f))
+	    return false;
 	closerwire(x, y);
 	if (gg.nearhw != NULL && gg.nearvw != NULL)
 	{
@@ -20587,6 +20460,8 @@ loadlog30(FILE **f, short ver)
     }
     while (x != -9999)
     {
+	if (feof(*f))
+	    return false;
 	newlabel(&l);
 	l->x = x;
 	l->y = y;
@@ -20609,12 +20484,14 @@ loadlog30(FILE **f, short ver)
 	    strip_newline(nam);
 	}
 	if (ch != ':')
-	    _Escape(0);
+	    return false;
     }
     fscanf(*f, "%hd%hd%hd%hd%*[^\n]", &x, &y, &x1, &y1);
     getc(*f);
     while (x != -9999)
     {
+	if (feof(*f))
+	    return false;
 	newbox(&b);
 	b->x1 = x;
 	b->y1 = y;
@@ -20630,6 +20507,8 @@ loadlog30(FILE **f, short ver)
     strip_newline(nam);
     while (i != -9999)
     {
+	if (feof(*f))
+	    return false;
 	if ((i & 127) == 11 || (i & 127) == 12)
 	{
 	    if (i == 11)
@@ -20657,6 +20536,7 @@ loadlog30(FILE **f, short ver)
 	strip_newline(nam);
     }
     chpage((int)gg.curpage);
+    return true;
 }
 
 
@@ -20824,6 +20704,16 @@ typedef wirerec wirearray[log_million];
 typedef long intarray[log_million];
 
 
+/* What loadpage() and readpage() return */
+typedef enum
+{
+    LOAD_OK,
+    LOAD_NOFILE,    /* there is no such file */
+    LOAD_BADFORMAT, /* "reason" says what is wrong with it */
+    LOAD_FAILED
+} loadresult;
+
+
 /* Context shared by loadpage() and its nested helper functions */
 struct loadpage_ctx
 {
@@ -20837,10 +20727,13 @@ struct loadpage_ctx
 /*
  *---------------------------------------------------------------------
  * loadfail --
+ *
+ *	Clean up after an error.  The message, if there is one, is the reason
+ *	for LOAD_BADFORMAT.
  *---------------------------------------------------------------------
  */
 
-static void
+static loadresult
 loadfail(char *msg, struct loadpage_ctx *ctx)
 {
     if (ctx->f)
@@ -20848,26 +20741,25 @@ loadfail(char *msg, struct loadpage_ctx *ctx)
     if (ctx->ip)
 	Free(ctx->ip);
     if (msg == NULL)
-	_Escape(0);
+	return LOAD_FAILED;
     strcpy(ctx->reason, msg);
-    _Escape(1);
+    return LOAD_BADFORMAT;
 }
 
 /*
  *---------------------------------------------------------------------
  * numberednode --
+ *
+ *	Find a node by its number in the file, or return NULL.
  *---------------------------------------------------------------------
  */
 
 static log_nrec *
 numberednode(short i, struct loadpage_ctx *ctx)
 {
-    char msg[256];
-
     if (i >= 1 && i <= ctx->numnodes) /* numbered from 1 */
 	return (refnode(ctx->np[i - 1]));
-    sprintf(msg, "Bad node number: %d", i);
-    loadfail(msg, ctx);
+    return NULL;
 }
 
 /* Defined with initialize() below; used by the file-search helpers. */
@@ -20882,46 +20774,30 @@ struct initialize_ctx;
 static boolean
 tryfindfile(char *name, char *path)
 {
-    boolean Result;
     char fname[256];
     FILE *f;
     char *ep;
 
-    f = NULL;
-    Result = false;
     if (*name != '\0' && (*path == '\0' || (name[0] != '*' && name[0] != '/' &&
 					    name[0] != '%' && name[0] != '~')))
     {
-	TRY(try31);
-	    if (name[0] == '~')
-	    {
-		ep = tilde_expand(name);
-		strncpy(fname, ep, 256);
-		Free(ep);
-	    }
-	    else
-		sprintf(fname, "%s%s", path, name);
-	    /*  writeln('Looking for "', fname, '"');  */
-	    if (f != NULL)
-		f = freopen(fname, "r", f);
-	    else
-		f = fopen(fname, "r");
-	    if (f == NULL)
-	    {
-		P_escapecode = -10;
-		P_ioresult = FileNotFound;
-		goto _Ltry31;
-	    }
+	if (name[0] == '~')
+	{
+	    ep = tilde_expand(name);
+	    sprintf(fname, "%.255s", ep);
+	    Free(ep);
+	}
+	else
+	    snprintf(fname, sizeof(fname), "%s%s", path, name);
+	f = fopen(fname, "r");
+	if (f != NULL)
+	{
+	    fclose(f);
 	    strcpy(name, fname);
-	    Result = true;
-	RECOVER2(try31, _Ltry31);
-	    if (P_escapecode == -20)
-		_Escape(P_escapecode);
-	ENDTRY(try31);
+	    return true;
+	}
     }
-    if (f != NULL)
-	fclose(f);
-    return Result;
+    return false;
 }
 
 /*
@@ -20947,7 +20823,7 @@ locatefile(char *name)
  *---------------------------------------------------------------------
  */
 
-static void
+static loadresult
 loadpage(char *filename_, char *reason)
 {
     struct loadpage_ctx ctx;
@@ -20967,9 +20843,9 @@ loadpage(char *filename_, char *reason)
     char labelname[log_lablen + 1];
     char ch, ch1, ch2;
     wirerec *wp;
-    char msg[20];
+    char msg[30];
     char msg2[18];
-    short numnodes;
+    short numnodes, numsignals;
     long pg;
 
     strcpy(filename, filename_);
@@ -20981,12 +20857,9 @@ loadpage(char *filename_, char *reason)
     {
 	newci_fixfname(filename, "lgf", "");
 	locatefile(filename);
-	if (ctx.f != NULL)
-	    ctx.f = freopen(filename, "r", ctx.f);
-	else
-	    ctx.f = fopen(filename, "r");
+	ctx.f = fopen(filename, "r");
 	if (ctx.f == NULL)
-	    _EscIO(FileNotFound);
+	    return LOAD_NOFILE;
 	fscanf(ctx.f, "%hd", &ver);
 	ver = -ver;
 	pg = gg.curpage - 1;
@@ -21046,7 +20919,10 @@ loadpage(char *filename_, char *reason)
 	stamp(&gg.loadstamp);
 	stamp(&gg.pagestamp[pg]);
 	if (ver < 5)
-	    loadlog30(&ctx.f, ver);
+	{
+	    if (!loadlog30(&ctx.f, ver))
+		return loadfail(NULL, &ctx);
+	}
 	else
 	{
 	    cnbase = NULL;
@@ -21061,11 +20937,11 @@ loadpage(char *filename_, char *reason)
 	    if (ch2 == '\n')
 		ch2 = ' ';
 	    if (tolower(ch) != 'f' || ch1 != ' ')
-		loadfail("Bad format line", &ctx);
+		return loadfail("Bad format line", &ctx);
 	    if (tolower(ch2) != 's')
 	    {
 		sprintf(msg, "Bad format name: %c", ch2);
-		loadfail(msg, &ctx);
+		return loadfail(msg, &ctx);
 	    }
 	    vlsi = false;
 	    setvlsimode(vlsi);
@@ -21074,7 +20950,7 @@ loadpage(char *filename_, char *reason)
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'n')
-		loadfail("No node-count line", &ctx);
+		return loadfail("No node-count line", &ctx);
 	    ctx.np = (log_nrec **)Malloc(ctx.numnodes * sizeof(log_nrec *));
 	    n = gg.nbase;
 	    while (n != NULL && n->next != NULL)
@@ -21104,7 +20980,7 @@ loadpage(char *filename_, char *reason)
 		    getc(ctx.f);
 		}
 		if (P_eof(ctx.f))
-		    loadfail("End-of-file while reading nodes", &ctx);
+		    return loadfail("End-of-file while reading nodes", &ctx);
 		fscanf(ctx.f, "%*[^\n]");
 		getc(ctx.f);
 	    }
@@ -21113,7 +20989,8 @@ loadpage(char *filename_, char *reason)
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 's')
-		loadfail("No signal-count line", &ctx);
+		return loadfail("No signal-count line", &ctx);
+	    numsignals = count;
 	    ctx.ip = (long *)Malloc(count * sizeof(long));
 	    for (i = 0; i < count; i++)
 	    {
@@ -21124,7 +21001,12 @@ loadpage(char *filename_, char *reason)
 		strip_newline(tempname);
 		x = getsignal(0, tempname);
 		if (x == 0)
-		    loadfail(NULL, &ctx);
+		    return loadfail(NULL, &ctx);
+		if (j < 1 || j > ctx.numnodes)
+		{
+		    sprintf(msg, "Bad node number: %d", j);
+		    return loadfail(msg, &ctx);
+		}
 		ctx.ip[i] = x;
 		queuecombine(&cnbase, &ctx.np[j - 1], &sigbynum(x)->np);
 	    }
@@ -21133,7 +21015,7 @@ loadpage(char *filename_, char *reason)
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'w')
-		loadfail("No wire-count line", &ctx);
+		return loadfail("No wire-count line", &ctx);
 	    numwires = count;
 	    wp = (wirerec *)Malloc(numwires * sizeof(wirerec));
 	    for (i = 0; i < numwires; i++)
@@ -21169,10 +21051,14 @@ loadpage(char *filename_, char *reason)
 
 		    default:
 			sprintf(msg2, "Bad color name: %c", ch1);
-			loadfail(msg2, &ctx);
-			break;
+			return loadfail(msg2, &ctx);
 		}
 		n = numberednode(j, &ctx);
+		if (n == NULL)
+		{
+		    sprintf(msg, "Bad node number: %d", j);
+		    return loadfail(msg, &ctx);
+		}
 		if (y1 == y2)
 		{
 		    newhw(&hw);
@@ -21196,14 +21082,14 @@ loadpage(char *filename_, char *reason)
 		    wp[i].vw = vw;
 		}
 		else
-		    loadfail("Wire is not horizontal or vertical", &ctx);
+		    return loadfail("Wire is not horizontal or vertical", &ctx);
 	    }
 	    fscanf(ctx.f, "%c%hd%*[^\n]", &ch, &count);
 	    getc(ctx.f);
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'p')
-		loadfail("No solder-count line", &ctx);
+		return loadfail("No solder-count line", &ctx);
 	    for (i = 0; i < count; i++)
 	    {
 		fscanf(ctx.f, "%hd%hd", &x, &y);
@@ -21212,7 +21098,8 @@ loadpage(char *filename_, char *reason)
 		s->y = y;
 		while (!P_eoln(ctx.f))
 		{
-		    fscanf(ctx.f, "%hd", &j);
+		    if (fscanf(ctx.f, "%hd", &j) != 1 || j < 1 || j > numwires)
+			return loadfail("Bad wire number", &ctx);
 		    j--; /* wires are numbered from 1 */
 		    if (wp[j].horiz)
 		    {
@@ -21237,7 +21124,7 @@ loadpage(char *filename_, char *reason)
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'l')
-		loadfail("No label-count line", &ctx);
+		return loadfail("No label-count line", &ctx);
 	    if (count > 0)
 		stamp(&gg.labelstamp);
 	    for (i = 0; i < count; i++)
@@ -21248,7 +21135,7 @@ loadpage(char *filename_, char *reason)
 		fgets(labelname, log_lablen + 1, ctx.f);
 		strip_newline(labelname);
 		if (ch != ' ')
-		    loadfail("Bad label name", &ctx);
+		    return loadfail("Bad label name", &ctx);
 		newlabel(&l);
 		l->x = x;
 		l->y = y;
@@ -21260,7 +21147,7 @@ loadpage(char *filename_, char *reason)
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'b')
-		loadfail("No box-count line", &ctx);
+		return loadfail("No box-count line", &ctx);
 	    if (count > 0)
 		stamp(&gg.boxstamp);
 	    for (i = 0; i < count; i++)
@@ -21278,7 +21165,7 @@ loadpage(char *filename_, char *reason)
 	    if (ch == '\n')
 		ch = ' ';
 	    if (tolower(ch) != 'g')
-		loadfail("No gate-count line", &ctx);
+		return loadfail("No gate-count line", &ctx);
 	    g = NULL;
 	    for (i = 0; i < count; i++)
 	    {
@@ -21302,22 +21189,33 @@ loadpage(char *filename_, char *reason)
 		    g->y = y;
 		    g->gc = y1;
 		    g->vars = ii;
+		    if (x2 < 0 || x2 > numsignals)
+			return loadfail("Bad signal number", &ctx);
 		    if (x2 == 0)
 			g->sig = 0;
 		    else
 			g->sig = ctx.ip[x2 - 1];
 		    stamp(&g->kind->simtype->netstamp);
+		    n = gg.nbase; /* NULL after a bad number */
 		    j = 0;
 		    while (j < g->kind->numpins && !P_eoln(ctx.f))
 		    {
 			fscanf(ctx.f, "%hd", &k);
-			g->pin[j] = numberednode(k, &ctx);
+			n = numberednode(k, &ctx);
+			if (n == NULL)
+			    break;
+			g->pin[j] = n;
 			j++;
 		    }
 		    while (j < g->kind->numpins)
 		    {
 			newnode(&g->pin[j], g->kind->pin[j].s);
 			j++;
+		    }
+		    if (n == NULL)
+		    {
+			sprintf(msg, "Bad node number: %d", k);
+			return loadfail(msg, &ctx);
 		    }
 		    fscanf(ctx.f, "%*[^\n]");
 		    getc(ctx.f);
@@ -21338,12 +21236,12 @@ loadpage(char *filename_, char *reason)
 		    getc(ctx.f);
 		}
 		if (P_eof(ctx.f))
-		    loadfail("End-of-file while reading gates", &ctx);
+		    return loadfail("End-of-file while reading gates", &ctx);
 		fscanf(ctx.f, "%*[^\n]");
 		getc(ctx.f);
 	    }
 	    if (!checkcombine(&cnbase))
-		loadfail("Simtype collision on signal names", &ctx);
+		return loadfail("Simtype collision on signal names", &ctx);
 	    ch = getc(ctx.f);
 	    if (ch == '\n')
 		ch = ' ';
@@ -21361,7 +21259,7 @@ loadpage(char *filename_, char *reason)
 		    strip_newline(tempname);
 		    x = getsignal(0, tempname);
 		    if (x == 0)
-			loadfail(NULL, &ctx);
+			return loadfail(NULL, &ctx);
 		    n = sigbynum(x)->np;
 		    histaddsignal(&hn, x, y);
 		    readattrs(&ctx.f, &hn->attr, n->simtype->hnumattrs,
@@ -21372,11 +21270,9 @@ loadpage(char *filename_, char *reason)
 		    ch = ' ';
 	    }
 	    if (tolower(ch) != '.')
-		loadfail("No end line in file", &ctx);
+		return loadfail("No end line in file", &ctx);
 	}
-	if (ctx.f != NULL)
-	    fclose(ctx.f);
-	ctx.f = NULL;
+	fclose(ctx.f);
 	if (ctx.ip != NULL)
 	    Free(ctx.ip);
 	chpage((int)gg.curpage);
@@ -21385,6 +21281,7 @@ loadpage(char *filename_, char *reason)
 	    curfilename[pg] = (char *)Malloc(256);
 	strcpy(curfilename[pg], filename);
     }
+    return LOAD_OK;
 }
 
 #undef rtn
@@ -21397,6 +21294,38 @@ loadpage(char *filename_, char *reason)
 
 typedef misc_catentry catarray[catsize];
 typedef char dirarray[maxdirmax + 1][fidleng + 1];
+
+
+/*
+ *---------------------------------------------------------------------
+ * loaderror --
+ *
+ *	Tell the user why loadpage() or readpage() failed.
+ *---------------------------------------------------------------------
+ */
+
+static void
+loaderror(loadresult result, char *filename, char *reason)
+{
+    if (result == LOAD_OK)
+	return;
+    beginerror();
+    switch (result)
+    {
+	case LOAD_NOFILE:
+	    printf("Can't find file \"%s\"\n", filename);
+	    break;
+
+	case LOAD_BADFORMAT:
+	    printf("Format error in file \"%s\" (%s)\n", filename, reason);
+	    break;
+
+	default:
+	    printf("Unable to load file \"%s\"\n", filename);
+	    break;
+    }
+    enderror();
+}
 
 
 /*=================  LOADCOMMAND  ================*/
@@ -21415,13 +21344,14 @@ typedef char dirarray[maxdirmax + 1][fidleng + 1];
 static void
 loadcommand(void)
 {
-    short i, j, x, y, x1, y1, dirmax, dircol;
+    short i, x, y, x1, y1, dirmax, dircol;
     char filename[256];
     char ch;
     char name[fidleng + 1];
     misc_catentry *cat;
     char(*dirs[maxdircol + 1])[fidleng + 1];
     char text[256];
+    loadresult result;
 
     dircol = P_imin2((txacross - 14L) / 15, (long)maxdircol);
     dirmax = -1;
@@ -21538,28 +21468,11 @@ loadcommand(void)
     if (*filename != '\0')
     {
 	beginbottom();
-	TRY(try27);
-	    printf("Loading file %s\n", filename);
-	    m_alpha_on();
-	    loadpage(filename, name);
-	    endbottom();
-	RECOVER(try27);
-	    i = P_escapecode;
-	    j = P_ioresult;
-	    endbottom();
-	    beginerror();
-	    if (Debugging || debugprint || gg.traceflag)
-		printf("%d/%d/%ld  ", i, j, EXCP_LINE);
-	    if (i == -10 && (j == 9 || j == 10))
-		printf("Can't find file \"%s\"\n", filename);
-	    else if (i == -20)
-		printf("STOP key pressed while loading file.\n");
-	    else if (i > 0)
-		printf("Format error in file \"%s\" (%s)\n", filename, name);
-	    else
-		printf("Unable to load file \"%s\"\n", filename);
-	    enderror();
-	ENDTRY(try27);
+	printf("Loading file %s\n", filename);
+	m_alpha_on();
+	result = loadpage(filename, name);
+	endbottom();
+	loaderror(result, filename, name);
     }
     clearfunc();
     refrscreen();
@@ -21579,17 +21492,15 @@ typedef long intarray_[log_million];
  *---------------------------------------------------------------------
  */
 
-static void
-readlgffail(char *msg, char *reason, FILE **f, long *ip)
+static loadresult
+readlgffail(char *msg, char *reason, long *ip)
 {
-    if (*f)
-	fclose(*f);
     if (ip)
 	Free(ip);
     if (msg == NULL)
-	_Escape(0);
+	return LOAD_FAILED;
     strcpy(reason, msg);
-    _Escape(1);
+    return LOAD_BADFORMAT;
 }
 
 
@@ -21599,13 +21510,13 @@ readlgffail(char *msg, char *reason, FILE **f, long *ip)
  *---------------------------------------------------------------------
  */
 
-static void
+static loadresult
 readlgf(FILE **f, char *reason)
 {
     long *ip;
     char buf[256];
     char ch;
-    long i, j, k, m, n, ii;
+    long i, j, k, m, n, ii, numsignals;
     short x1, y1, x2, y2;
     log_grec *g;
     log_hnrec *hn;
@@ -21613,10 +21524,11 @@ readlgf(FILE **f, char *reason)
     char msg[38];
 
     ip = NULL;
+    numsignals = 0;
     fgets(buf, 256, *f);
     strip_newline(buf);
     if (strcmp(buf, "f s"))
-	readlgffail("Not an LGF file", reason, f, ip);
+	return readlgffail("Not an LGF file", reason, ip);
     do
     {
 	while (P_eoln(*f) && !P_eof(*f))
@@ -21665,6 +21577,7 @@ readlgf(FILE **f, char *reason)
 	    case 's': /*signal names*/
 		fscanf(*f, "%ld%*[^\n]", &i);
 		getc(*f);
+		numsignals = i;
 		ip = (long *)Malloc(i * sizeof(long));
 		for (j = 0; j < i; j++)
 		{
@@ -21675,7 +21588,7 @@ readlgf(FILE **f, char *reason)
 		    strip_newline(buf);
 		    ip[j] = getsignal(0, buf);
 		    if (ip[j] == 0)
-			readlgffail(NULL, reason, f, ip);
+			return readlgffail(NULL, reason, ip);
 		}
 		break;
 
@@ -21715,7 +21628,7 @@ readlgf(FILE **f, char *reason)
 		    fgets(buf, 256, *f);
 		    strip_newline(buf);
 		    if (ch != ' ')
-			readlgffail("Bad label name", reason, f, ip);
+			return readlgffail("Bad label name", reason, ip);
 		    addlabelat(x1, y1, buf);
 		}
 		break;
@@ -21750,6 +21663,9 @@ readlgf(FILE **f, char *reason)
 			    g = gg.neargate;
 			    g->gc = y2;
 			    g->vars = ii;
+			    if (m < 0 || m > numsignals)
+				return readlgffail("Bad signal number", reason,
+						   ip);
 			    if (m != 0)
 				settofrom(&g, sigbynum(ip[m - 1])->name);
 			    fscanf(*f, "%*[^\n]"); /*ignore pins*/
@@ -21767,8 +21683,8 @@ readlgf(FILE **f, char *reason)
 			getc(*f);
 		    }
 		    if (P_eof(*f))
-			readlgffail("End-of-file while reading gates", reason,
-				    f, ip);
+			return readlgffail("End-of-file while reading gates",
+					   reason, ip);
 		    fscanf(*f, "%*[^\n]");
 		    getc(*f);
 		}
@@ -21787,7 +21703,7 @@ readlgf(FILE **f, char *reason)
 		    strip_newline(buf);
 		    x2 = getsignal(0, buf);
 		    if (x2 == 0)
-			readlgffail(NULL, reason, f, ip);
+			return readlgffail(NULL, reason, ip);
 		    n1 = sigbynum(x2)->np;
 		    histaddsignal(&hn, x2, y1);
 		    readattrs(f, &hn->attr, n1->simtype->hnumattrs,
@@ -21801,26 +21717,12 @@ readlgf(FILE **f, char *reason)
 
 	    default:
 		sprintf(msg, "Don't understand header character: %c", ch);
-		readlgffail(msg, reason, f, ip);
-		break;
+		return readlgffail(msg, reason, ip);
 	}
     } while (ch != '.');
     if (ip != NULL)
 	Free(ip);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * readpagefail --
- *---------------------------------------------------------------------
- */
-
-static void
-readpagefail(char *msg, char *reason)
-{
-    strcpy(reason, msg);
-    _Escape(1);
+    return LOAD_OK;
 }
 
 
@@ -21830,41 +21732,38 @@ readpagefail(char *msg, char *reason)
  *---------------------------------------------------------------------
  */
 
-static void
+static loadresult
 readpage(char *filename_, char *reason)
 {
     char filename[256];
     FILE *f;
+    loadresult result;
     char buf[256];
 
     strcpy(filename, filename_);
-    f = NULL;
     *reason = '\0';
     newci_fixfname(filename, "lgf", "");
-    if (f != NULL)
-	f = freopen(filename, "r", f);
-    else
-	f = fopen(filename, "r");
+    f = fopen(filename, "r");
     if (f == NULL)
-	_EscIO(FileNotFound);
+	return LOAD_NOFILE;
     fgets(buf, 256, f);
     strip_newline(buf);
+    result = LOAD_BADFORMAT;
     if (!strcmp(buf, "-5"))
-	readlgf(&f, reason);
+	result = readlgf(&f, reason);
     else if (*buf == '-')
-	readpagefail("Unable to read old-format files", reason);
+	strcpy(reason, "Unable to read old-format files");
     else
-	readpagefail("Not an LGF file", reason);
-    if (f != NULL)
-	fclose(f);
-    f = NULL;
+	strcpy(reason, "Not an LGF file");
+    fclose(f);
+    if (result != LOAD_OK)
+	return result;
     chpage((int)gg.curpage);
     gg.pagechanged[gg.curpage - 1] = false;
     if (curfilename[gg.curpage - 1] == NULL)
 	curfilename[gg.curpage - 1] = (char *)Malloc(256);
     strcpy(curfilename[gg.curpage - 1], filename);
-    if (f != NULL)
-	fclose(f);
+    return LOAD_OK;
 }
 
 
@@ -21878,7 +21777,7 @@ static void
 readcommand(void)
 {
     char filename[256], reason[256];
-    long i, j;
+    loadresult result;
 
     if (*gg.funcarg == '\0' || !strcmp(gg.funcarg, "*"))
     {
@@ -21895,27 +21794,10 @@ readcommand(void)
 	printf("Reading file %s\n", filename);
 	deleverything();
 	garbagecoll();
-	TRY(try28);
-	    m_alpha_on();
-	    readpage(filename, reason);
-	    endbottom();
-	RECOVER(try28);
-	    i = P_escapecode;
-	    j = P_ioresult;
-	    endbottom();
-	    beginerror();
-	    if (Debugging || debugprint || gg.traceflag)
-		printf("%ld/%ld/%ld  ", i, j, EXCP_LINE);
-	    if (i == -10 && (j == 9 || j == 10))
-		printf("Can't find file \"%s\"\n", filename);
-	    else if (i == -20)
-		printf("STOP key pressed while reading file.\n");
-	    else if (i > 0)
-		printf("Format error in file \"%s\" (%s)\n", filename, reason);
-	    else
-		printf("Unable to read file \"%s\"\n", filename);
-	    enderror();
-	ENDTRY(try28);
+	m_alpha_on();
+	result = readpage(filename, reason);
+	endbottom();
+	loaderror(result, filename, reason);
     }
     clearfunc();
 }
@@ -23187,18 +23069,11 @@ getcolorname(char *w_)
 	i--;
     if (i >= 0)
 	return i;
-    TRY(try29);
-	i = getint(w, -1L);
-	if ((unsigned int)i > 15)
-	    Result = -1;
-	else
-	    Result = i;
-    RECOVER(try29);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-	else
-	    return -1;
-    ENDTRY(try29);
+    i = getint(w, -1L);
+    if ((unsigned int)i > 15)
+	Result = -1;
+    else
+	Result = i;
     return Result;
 }
 
@@ -23988,8 +23863,6 @@ struct initialize_ctx
 static void
 beginfatal(void)
 {
-    if (P_escapecode == -20)
-	_Escape(P_escapecode);
     clearshowalpha();
     warning();
     printf("\n\n%c", chryellow);
@@ -24069,6 +23942,20 @@ removepath(char *name)
 
 /*
  *---------------------------------------------------------------------
+ * cnferror --
+ *---------------------------------------------------------------------
+ */
+
+static void
+cnferror(long line, char *filename)
+{
+    beginfatal();
+    printf("Error in line %ld of configuration file \"%s\"\n", line, filename);
+    endfatal();
+}
+
+/*
+ *---------------------------------------------------------------------
  * readcnf --
  *---------------------------------------------------------------------
  */
@@ -24077,7 +23964,6 @@ static void
 readcnf(char *fn_, struct initialize_ctx *ctx)
 {
     char fn[256];
-    boolean flag;
     long cnflin;
     FILE *tx;
     char txbuf[256], txarg[256], txarg2[256];
@@ -24091,7 +23977,6 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
     erasegates = true;
     eraseload = true;
     erasemenu = true;
-    flag = false;
     if (!strcmp(fn, "*"))
     {
 	strcpy(fn, P_argv[0]);
@@ -24116,261 +24001,260 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
     }
     if (*fn != '\0')
     {
-	TRY(try32);
-	    if (tx != NULL)
-		tx = freopen(fn, "r", tx);
-	    else
-		tx = fopen(fn, "r");
-	    if (tx == NULL)
-	    {
-		P_escapecode = -10;
-		P_ioresult = FileNotFound;
-		goto _Ltry32;
-	    }
-	    flag = true;
-	RECOVER2(try32, _Ltry32);
-	    if (P_escapecode == -20)
-		_Escape(P_escapecode);
-	ENDTRY(try32);
+	tx = fopen(fn, "r");
     }
     cnflin = 0;
-    if (flag)
+    if (tx != NULL)
     {
-	TRY(try33);
-	    while (!P_eof(tx))
+	while (!P_eof(tx))
+	{
+	    cnflin++;
+	    fgets(txbuf, 256, tx);
+	    strip_newline(txbuf);
+	    strcomment(txbuf, "{}");
+	    getword(txbuf, ctx->cmdbuf);
+	    if (!strcmp(ctx->cmdbuf, "BOBCAT"))
 	    {
-		cnflin++;
-		fgets(txbuf, 256, tx);
-		strip_newline(txbuf);
-		strcomment(txbuf, "{}");
+		if (nc_gType() != nc_g300)
+		    *txbuf = '\0';
 		getword(txbuf, ctx->cmdbuf);
-		if (!strcmp(ctx->cmdbuf, "BOBCAT"))
-		{
-		    if (nc_gType() != nc_g300)
-			*txbuf = '\0';
-		    getword(txbuf, ctx->cmdbuf);
-		}
-		else if (!strcmp(ctx->cmdbuf, "CHIPMUNK"))
-		{
-		    if (nc_gType() == nc_g300)
-			*txbuf = '\0';
-		    getword(txbuf, ctx->cmdbuf);
-		}
-		if (!strcmp(ctx->cmdbuf, "LOG:"))
-		    getword(txbuf, ctx->cmdbuf);
-		strcpy(gg.func, ctx->cmdbuf);
-		strcpy(gg.funcarg, txbuf);
-		if (*ctx->cmdbuf != '\0')
-		{
-		    doimmedcnffunction();
-		    docnffunction();
-		}
-		if (*ctx->cmdbuf == '\0' || strcmp(gg.func, ctx->cmdbuf))
+	    }
+	    else if (!strcmp(ctx->cmdbuf, "CHIPMUNK"))
+	    {
+		if (nc_gType() == nc_g300)
+		    *txbuf = '\0';
+		getword(txbuf, ctx->cmdbuf);
+	    }
+	    if (!strcmp(ctx->cmdbuf, "LOG:"))
+		getword(txbuf, ctx->cmdbuf);
+	    strcpy(gg.func, ctx->cmdbuf);
+	    strcpy(gg.funcarg, txbuf);
+	    if (*ctx->cmdbuf != '\0')
+	    {
+		doimmedcnffunction();
+		docnffunction();
+	    }
+	    if (*ctx->cmdbuf == '\0' || strcmp(gg.func, ctx->cmdbuf))
+		continue;
+	    if (strends(ctx->cmdbuf, ":") && strlen(ctx->cmdbuf) > 1)
+	    {
+		if (*txbuf == '\0')
 		    continue;
-		if (strends(ctx->cmdbuf, ":") && strlen(ctx->cmdbuf) > 1)
+		ctx->cmdbuf[strlen(ctx->cmdbuf) - 1] = '\0';
+		cnfp = (cnfrec *)Malloc(sizeof(cnfrec));
+		cnfp->next = NULL;
+		if (ctx->cnflast == NULL)
+		    cnfbase = cnfp;
+		else
+		    ctx->cnflast->next = cnfp;
+		cnfp->next = NULL;
+		strcpy(cnfp->tool, ctx->cmdbuf);
+		strcpy(cnfp->s, txbuf);
+		ctx->cnflast = cnfp;
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "INCLUDE"))
+	    {
+		do
 		{
-		    if (*txbuf == '\0')
-			continue;
-		    ctx->cmdbuf[strlen(ctx->cmdbuf) - 1] = '\0';
-		    cnfp = (cnfrec *)Malloc(sizeof(cnfrec));
-		    cnfp->next = NULL;
-		    if (ctx->cnflast == NULL)
-			cnfbase = cnfp;
-		    else
-			ctx->cnflast->next = cnfp;
-		    cnfp->next = NULL;
-		    strcpy(cnfp->tool, ctx->cmdbuf);
-		    strcpy(cnfp->s, txbuf);
-		    ctx->cnflast = cnfp;
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "INCLUDE"))
-		{
-		    do
-		    {
-			strwordx(txbuf, txarg);
-			if (*txarg != '\0')
-			    readcnf(txarg, ctx);
-		    } while (*txarg != '\0');
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "HOME"))
-		{
-		    sethomedirname(txbuf);
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "GATES"))
-		{
-		    strwordx(txbuf, txarg);
-		    if (!strcmp(txarg, "+"))
-			strwordx(txbuf, txarg);
-		    else
-		    {
-			if (erasegates)
-			    strlist_empty(&gatefilenames);
-		    }
-		    erasegates = false;
-		    while (*txarg != '\0')
-		    {
-			addgatesfile(txarg);
-			strwordx(txbuf, txarg);
-		    }
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "HELP"))
-		{
-		    if (locatefile(txbuf))
-			strcpy(loghelpname, txbuf);
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "NEWS"))
-		{
-		    if (locatefile(txbuf))
-			strcpy(lognewsname, txbuf);
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "TABLET"))
-		{
-		    tabletaddr = getint(txbuf, tabletaddr);
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "MENU"))
-		{
-		    getword(txbuf, txarg);
-		    if (!strcmp(txarg, "+"))
-			getword(txbuf, txarg);
-		    else
-		    {
-			if (erasemenu)
-			    strlist_empty(&ctx->logmenu);
-		    }
-		    erasemenu = false;
-		    while (*txarg != '\0')
-		    {
-			l1 = strlist_append(&ctx->logmenu, txarg);
-			getword(txbuf, txarg);
-		    }
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "GET") || !strcmp(ctx->cmdbuf, "LOAD"))
-		{
-		    getword(txbuf, txarg);
-		    if (!strcmp(txarg, "+"))
-			getword(txbuf, txarg);
-		    else
-		    {
-			if (eraseload)
-			    strlist_empty(&ctx->loadgates);
-		    }
-		    eraseload = false;
-		    while (*txarg != '\0')
-		    {
-			l1 = strlist_append(&ctx->loadgates, txarg);
-			getword(txbuf, txarg);
-		    }
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "GETGROUP"))
-		{
-		    getword(txbuf, txarg);
-		    if (!strcmp(txarg, "+"))
-			getword(txbuf, txarg);
-		    else
-		    {
-			if (eraseload)
-			    strlist_empty(&ctx->loadgates);
-		    }
-		    eraseload = false;
-		    l1 = strlist_append(&ctx->loadgates, "");
-		    l1->value = (na_long)NULL;
-		    while (*txarg != '\0')
-		    {
-			strlist_append((na_strlistrec **)(&l1->value), txarg);
-			getword(txbuf, txarg);
-		    }
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "TOOL"))
-		{
-		    getword(txbuf, txarg);
-		    if (*txarg == '\0')
-			continue;
-		    tp = gg.toolbase;
-		    while (tp != NULL && strcmp(tp->name, txarg))
-			tp = tp->next;
-		    if (tp != NULL)
-			continue;
-		    newtool(&tp, txarg);
 		    strwordx(txbuf, txarg);
 		    if (*txarg != '\0')
-			strcpy(tp->comment, txarg);
-		    getword(txbuf, txarg);
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "COMMAND"))
-		{
-		    getword(txbuf, txarg2);
-		    if (*txarg2 == '\0')
-			continue;
-		    do
-		    {
-			getword(txbuf, txarg);
-			if (*txarg != '\0')
-			{
-			    l1 = strlist_add(&commandlist, txarg);
-			    *(char **)((char **)(&l1->value)) = strdup(txarg2);
-			}
-		    } while (*txarg != '\0');
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "SIGNALS") ||
-		    !strcmp(ctx->cmdbuf, "NODES"))
-		{
-		    ctx->j = getint(txbuf, 0L);
-		    if (ctx->j < 1)
-		    {
-			P_escapecode = -1;
-			goto _Ltry33;
-		    }
-		    gg.maxsignal = ctx->j;
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "DO"))
-		{
-		    strlist_append(&thingstodo, gg.funcarg);
-		    continue;
-		}
-		if (!strcmp(ctx->cmdbuf, "UNDO"))
-		    strlist_empty(&thingstodo);
-		else if (strcmp(ctx->cmdbuf, "CTOLERANCE") &&
-			 strcmp(ctx->cmdbuf, "CLOCK") &&
-			 strcmp(ctx->cmdbuf, "SCOPE") &&
-			 strcmp(ctx->cmdbuf, "AUTO") &&
-			 strcmp(ctx->cmdbuf, "POST") &&
-			 strcmp(ctx->cmdbuf, "PRINTER") &&
-			 strcmp(ctx->cmdbuf, "HELPIX") &&
-			 strcmp(ctx->cmdbuf, "GATESIX") &&
-			 strcmp(ctx->cmdbuf, "PLOTTER") &&
-			 strcmp(ctx->cmdbuf, "SIMMODE"))
-		{
-		    P_escapecode = -1;
-		    goto _Ltry33;
-		}
+			readcnf(txarg, ctx);
+		} while (*txarg != '\0');
+		continue;
 	    }
-	RECOVER2(try33, _Ltry33);
-	    if (P_escapecode == -20)
-		_Escape(P_escapecode);
-	    if (P_escapecode != 0)
+	    if (!strcmp(ctx->cmdbuf, "HOME"))
 	    {
-		beginfatal();
-		printf("Error in line %ld of configuration file \"%s\"\n",
-		       cnflin, fn);
-		endfatal();
+		sethomedirname(txbuf);
+		continue;
 	    }
-	ENDTRY(try33);
-    }
-    if (tx != NULL)
+	    if (!strcmp(ctx->cmdbuf, "GATES"))
+	    {
+		strwordx(txbuf, txarg);
+		if (!strcmp(txarg, "+"))
+		    strwordx(txbuf, txarg);
+		else
+		{
+		    if (erasegates)
+			strlist_empty(&gatefilenames);
+		}
+		erasegates = false;
+		while (*txarg != '\0')
+		{
+		    addgatesfile(txarg);
+		    strwordx(txbuf, txarg);
+		}
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "HELP"))
+	    {
+		if (locatefile(txbuf))
+		    strcpy(loghelpname, txbuf);
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "NEWS"))
+	    {
+		if (locatefile(txbuf))
+		    strcpy(lognewsname, txbuf);
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "TABLET"))
+	    {
+		tabletaddr = getint(txbuf, tabletaddr);
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "MENU"))
+	    {
+		getword(txbuf, txarg);
+		if (!strcmp(txarg, "+"))
+		    getword(txbuf, txarg);
+		else
+		{
+		    if (erasemenu)
+			strlist_empty(&ctx->logmenu);
+		}
+		erasemenu = false;
+		while (*txarg != '\0')
+		{
+		    l1 = strlist_append(&ctx->logmenu, txarg);
+		    getword(txbuf, txarg);
+		}
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "GET") || !strcmp(ctx->cmdbuf, "LOAD"))
+	    {
+		getword(txbuf, txarg);
+		if (!strcmp(txarg, "+"))
+		    getword(txbuf, txarg);
+		else
+		{
+		    if (eraseload)
+			strlist_empty(&ctx->loadgates);
+		}
+		eraseload = false;
+		while (*txarg != '\0')
+		{
+		    l1 = strlist_append(&ctx->loadgates, txarg);
+		    getword(txbuf, txarg);
+		}
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "GETGROUP"))
+	    {
+		getword(txbuf, txarg);
+		if (!strcmp(txarg, "+"))
+		    getword(txbuf, txarg);
+		else
+		{
+		    if (eraseload)
+			strlist_empty(&ctx->loadgates);
+		}
+		eraseload = false;
+		l1 = strlist_append(&ctx->loadgates, "");
+		l1->value = (na_long)NULL;
+		while (*txarg != '\0')
+		{
+		    strlist_append((na_strlistrec **)(&l1->value), txarg);
+		    getword(txbuf, txarg);
+		}
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "TOOL"))
+	    {
+		getword(txbuf, txarg);
+		if (*txarg == '\0')
+		    continue;
+		tp = gg.toolbase;
+		while (tp != NULL && strcmp(tp->name, txarg))
+		    tp = tp->next;
+		if (tp != NULL)
+		    continue;
+		newtool(&tp, txarg);
+		strwordx(txbuf, txarg);
+		if (*txarg != '\0')
+		    strcpy(tp->comment, txarg);
+		getword(txbuf, txarg);
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "COMMAND"))
+	    {
+		getword(txbuf, txarg2);
+		if (*txarg2 == '\0')
+		    continue;
+		do
+		{
+		    getword(txbuf, txarg);
+		    if (*txarg != '\0')
+		    {
+			l1 = strlist_add(&commandlist, txarg);
+			*(char **)((char **)(&l1->value)) = strdup(txarg2);
+		    }
+		} while (*txarg != '\0');
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "SIGNALS") ||
+		!strcmp(ctx->cmdbuf, "NODES"))
+	    {
+		ctx->j = getint(txbuf, 0L);
+		if (ctx->j < 1)
+		{
+		    cnferror(cnflin, fn);
+		}
+		gg.maxsignal = ctx->j;
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "DO"))
+	    {
+		strlist_append(&thingstodo, gg.funcarg);
+		continue;
+	    }
+	    if (!strcmp(ctx->cmdbuf, "UNDO"))
+		strlist_empty(&thingstodo);
+	    else if (strcmp(ctx->cmdbuf, "CTOLERANCE") &&
+		     strcmp(ctx->cmdbuf, "CLOCK") &&
+		     strcmp(ctx->cmdbuf, "SCOPE") &&
+		     strcmp(ctx->cmdbuf, "AUTO") &&
+		     strcmp(ctx->cmdbuf, "POST") &&
+		     strcmp(ctx->cmdbuf, "PRINTER") &&
+		     strcmp(ctx->cmdbuf, "HELPIX") &&
+		     strcmp(ctx->cmdbuf, "GATESIX") &&
+		     strcmp(ctx->cmdbuf, "PLOTTER") &&
+		     strcmp(ctx->cmdbuf, "SIMMODE"))
+	    {
+		cnferror(cnflin, fn);
+	    }
+	}
 	fclose(tx);
+    }
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * opengatesfile --
+ *
+ *	Open a gates file, here or in the library.  The name is changed to where
+ *	it was found.
+ *---------------------------------------------------------------------
+ */
+
+static FILE *
+opengatesfile(char *name)
+{
+    char path[256];
+    FILE *f;
+
+    newci_fixfname(name, "gate", "");
+    f = fopen(name, "r");
+    if (f == NULL)
+    {
+	snprintf(path, sizeof(path), "%s/%s", GetChipmunkPath("LOGLIB", LOGLIB),
+		 name);
+	f = fopen(path, "r");
+	if (f != NULL)
+	    strcpy(name, path);
+    }
+    return f;
 }
 
 
@@ -24398,7 +24282,6 @@ initialize(void)
     char gname[maxgatesfiles][9];
     na_strlist *l1;
     char s[256];
-    boolean flag;
     char cnfname[256];
     nk_keytransinfo *keytrans;
     char path[256], text[256];
@@ -24603,7 +24486,6 @@ initialize(void)
     nexttodo = NULL;
     messages = NULL;
     *cnfname = '\0';
-    flag = false;
 
     if (swtab[0].used > 0)
 	strcpy(cnfname, swtab[0].s);
@@ -24640,15 +24522,7 @@ initialize(void)
     }
     else
 	justonecommand = false;
-    TRY(try34);
-	m_init_pen(tabletaddr);
-    RECOVER(try34);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-	beginfatal();
-	printf("Can't find graphics tablet!\n");
-	endfatal();
-    ENDTRY(try34);
+    m_init_pen(tabletaddr);
     if (gatefilenames == NULL)
 	addgatesfile("log");
     idxsize = 0;
@@ -24657,91 +24531,30 @@ initialize(void)
 	*gname[k] = '\0';
 	if (gatefilenames != NULL)
 	{
-	    TRY(try35);
-		gatesname[k] = (char *)Malloc(256);
-		strcpy(gatesname[k], gatefilenames->s);
-		gatefilenames = gatefilenames->next;
-		libf1[k] = (libraryfile *)Malloc(sizeof(libraryfile));
-		libf1[k]->f = NULL;
-		newci_fixfname(gatesname[k], "gate", "");
-		flag = false;
-		TRY(try36);
-		    if (libf1[k]->f != NULL)
-			libf1[k]->f = freopen(gatesname[k], "r", libf1[k]->f);
-		    else
-			libf1[k]->f = fopen(gatesname[k], "r");
-		    if (libf1[k]->f == NULL)
-		    {
-			P_escapecode = -10;
-			P_ioresult = FileNotFound;
-			goto _Ltry36;
-		    }
-		    flag = true;
-		RECOVER2(try36, _Ltry36);
-		    if (P_escapecode == -20)
-			goto _Ltry35;
-		    TRY(try37);
-			if (libf1[k]->f != NULL)
-			{
-			    sprintf(path, "%s/%s",
-				    GetChipmunkPath("LOGLIB", LOGLIB),
-				    gatesname[k]);
-			    libf1[k]->f = freopen(path, "r", libf1[k]->f);
-			}
-			else
-			{
-			    sprintf(path, "%s/%s",
-				    GetChipmunkPath("LOGLIB", LOGLIB),
-				    gatesname[k]);
-			    libf1[k]->f = fopen(path, "r");
-			}
-			if (libf1[k]->f == NULL)
-			{
-			    P_escapecode = -10;
-			    P_ioresult = FileNotFound;
-			    goto _Ltry37;
-			}
-			sprintf(path, "%s/%s",
-				GetChipmunkPath("LOGLIB", LOGLIB),
-				gatesname[k]);
-			strcpy(gatesname[k], path);
-			flag = true;
-		    RECOVER2(try37, _Ltry37);
-			if (P_escapecode == -20)
-			    goto _Ltry35;
-		    ENDTRY(try37);
-		ENDTRY(try36);
-		if (flag)
-		{
-		    if (libf1[k]->f != NULL)
-			rewind(libf1[k]->f);
-		    else
-			libf1[k]->f = tmpfile();
-		    if (libf1[k]->f == NULL)
-		    {
-			P_escapecode = -10;
-			P_ioresult = FileNotFound;
-			goto _Ltry35;
-		    }
-		    fseek(libf1[k]->f, 0L, 0);
-		    readrecord(libf1[k]->f, &libf1[k]->rec);
-		    gsize[k] = libf1[k]->rec.b[4] << 8 | libf1[k]->rec.b[5];
-		    idxsize += gsize[k];
-		    libfstart[k] = libf1[k]->rec.b[6] + 1;
-		    gptr[k] = 0;
-		}
-		else
-		{
-		    Free(libf1[k]);
-		    gatesname[k] = NULL;
-		}
-	    RECOVER2(try35, _Ltry35);
-		if (P_escapecode == -20)
-		    _Escape(P_escapecode);
+	    gatesname[k] = (char *)Malloc(256);
+	    strcpy(gatesname[k], gatefilenames->s);
+	    gatefilenames = gatefilenames->next;
+	    libf1[k] = (libraryfile *)Malloc(sizeof(libraryfile));
+	    libf1[k]->f = opengatesfile(gatesname[k]);
+	    if (libf1[k]->f == NULL)
+	    {
+		Free(libf1[k]);
+		libf1[k] = NULL;
+		gatesname[k] = NULL;
+	    }
+	    else if (!readrecord(libf1[k]->f, &libf1[k]->rec))
+	    {
 		beginfatal();
-		printf("Can't open gates file \"%s\"\n", gatesname[k]);
+		printf("Can't read gates file \"%s\"\n", gatesname[k]);
 		endfatal();
-	    ENDTRY(try35);
+	    }
+	    else
+	    {
+		gsize[k] = libf1[k]->rec.b[4] << 8 | libf1[k]->rec.b[5];
+		idxsize += gsize[k];
+		libfstart[k] = libf1[k]->rec.b[6] + 1;
+		gptr[k] = 0;
+	    }
 	}
     }
     if (idxsize == 0)
@@ -24766,30 +24579,25 @@ initialize(void)
 	{
 	    if (gatesname[i] != NULL && *gname[i] == '\0' && gptr[i] < gsize[i])
 	    {
-		TRY(try38);
-		    gptr[i]++;
-		    if ((gptr[i] & 31) == 0)
-			readrecord(libf1[i]->f, &libf1[i]->rec);
-		    strcpy(gname[i], "        ");
-		    strmove(8, libf1[i]->rec.name[gptr[i] & 31], 1, gname[i],
-			    1);
-		    ggroup[i] = 0;
-		    for (ctx.j = 0; ctx.j < 8; ctx.j++)
-		    {
-			if ((gname[i][ctx.j] & (~127)) != 0)
-			{
-			    ggroup[i] = ctx.j + 1;
-			    gname[i][ctx.j] =
-				    (char)((uchar)gname[i][ctx.j] - 128);
-			}
-		    }
-		RECOVER(try38);
-		    if (P_escapecode == -20)
-			_Escape(P_escapecode);
+		gptr[i]++;
+		if ((gptr[i] & 31) == 0 &&
+		    !readrecord(libf1[i]->f, &libf1[i]->rec))
+		{
 		    beginfatal();
 		    printf("Can't read gates file \"%s\"\n", gatesname[i]);
 		    endfatal();
-		ENDTRY(try38);
+		}
+		strcpy(gname[i], "        ");
+		strmove(8, libf1[i]->rec.name[gptr[i] & 31], 1, gname[i], 1);
+		ggroup[i] = 0;
+		for (ctx.j = 0; ctx.j < 8; ctx.j++)
+		{
+		    if ((gname[i][ctx.j] & (~127)) != 0)
+		    {
+			ggroup[i] = ctx.j + 1;
+			gname[i][ctx.j] = (char)((uchar)gname[i][ctx.j] - 128);
+		    }
+		}
 	    }
 	    if (strcmp(gname[i], s) < 0 && *gname[i] != '\0')
 	    {
@@ -25000,32 +24808,18 @@ shownews(void)
     FILE *f;
     char s[256];
 
-    f = NULL;
-    TRY(try39);
-	if (f != NULL)
-	    f = freopen(lognewsname, "r", f);
-	else
-	    f = fopen(lognewsname, "r");
-	if (f == NULL)
-	{
-	    P_escapecode = -10;
-	    P_ioresult = FileNotFound;
-	    goto _Ltry39;
-	}
-	clearalpha();
-	while (fgets(s, 256, f) != NULL)
-	{
-	    strip_newline(s);
-	    puts(s);
-	}
-	m_alpha_on();
-	noblink();
-    RECOVER2(try39, _Ltry39);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-    ENDTRY(try39);
-    if (f != NULL)
-	fclose(f);
+    f = fopen(lognewsname, "r");
+    if (f == NULL)
+	return;
+    clearalpha();
+    while (fgets(s, 256, f) != NULL)
+    {
+	strip_newline(s);
+	puts(s);
+    }
+    m_alpha_on();
+    noblink();
+    fclose(f);
 }
 
 
@@ -25410,18 +25204,19 @@ main(int argc, char *argv[])
 		    printf("%c\n", tempch);
 		    if (tempch == 'y' || tempch == 'Y')
 		    {
-			TRY(try43);
-			    gg.traceflag = true;
-			    tracemessage("");
+			gg.traceflag = true;
+			tracemessage("");
+			if (tracefile == NULL)
+			    printf("Debugging printout failed.\n");
+			else
+			{
 			    fprintf(tracefile, "ESCAPECODE %ld\n", temp2);
 			    fprintf(tracefile, "IORESULT   %ld\n", temp1);
 			    fprintf(tracefile, "LINE       %ld\n\n", excpline);
 			    fprintf(tracefile, "Current page: %ld\n",
 				    gg.curpage);
 			    dumpnodes();
-			RECOVER(try43);
-			    printf("Debugging printout failed.\n");
-			ENDTRY(try43);
+			}
 		    }
 		    putchar('\n');
 		}

@@ -148,7 +148,6 @@ p2c_strcat_ovl(char *d, const char *s)
 extern int _OutMem(void);
 extern char *_ShowEscape(char *, int, int, char *);
 extern int _Escape(int);
-extern int _EscIO(int);
 
 extern int microsleep(long);
 extern char *strsub(char *, char *, int, int);
@@ -158,8 +157,7 @@ extern void strip_newline(char *);
 extern void strtriml(char *);
 extern void strtrim(char *);
 extern boolean P_scanreal(char *, char **, double *);
-extern double P_strtod(char *, char **);
-extern long P_strtol(char *, char **, int);
+extern boolean P_scanint(char *, char **, int, long *);
 extern long P_div(long, long);
 extern long P_mod(long, long);
 extern int strpos2(char *, char *, int);
@@ -180,9 +178,6 @@ extern void strmove(int, char *, int, char *, int);
 
 
 /* I/O error handling */
-#define _CHKIO(cond, ior, val, def) \
-    ((cond) ? P_ioresult = 0, (val) : P_ioresult = (ior), (def))
-#define _SETIO(cond, ior) (P_ioresult = (cond) ? 0 : (ior))
 
 /* Following defines are suitable for the HP Pascal operating system */
 #define FileNotFound 10

@@ -207,26 +207,11 @@ copyfile(char *fn)
 {
     FILE *f;
     char buf[256];
-    boolean okay;
 
-    f = NULL;
-    TRY(try1);
-	if (f != NULL)
-	    f = freopen(fn, "r", f);
-	else
-	    f = fopen(fn, "r");
-	if (f == NULL)
-	{
-	    P_escapecode = -10;
-	    P_ioresult = FileNotFound;
-	    goto _Ltry1;
-	}
-	okay = true;
-    RECOVER2(try1, _Ltry1);
-	okay = false;
+    f = fopen(fn, "r");
+    if (f == NULL)
 	printf("Unable to open %s\n", fn);
-    ENDTRY(try1);
-    if (okay)
+    else
     {
 	while (fgets(buf, 256, f) != NULL)
 	{
@@ -1386,9 +1371,8 @@ setsize(char sizecode)
 	    break;
 
 	default:
-	    printf("Error in PLOT_INIT: Size code %c not supported\n",
-		   sizecode);
-	    _Escape(-1);
+	    printf("Paper size %c is not supported; using A\n", sizecode);
+	    setsize('A');
 	    break;
     }
 }
@@ -1511,8 +1495,9 @@ plot_initfile(FILE **f, char sizecode, boolean hascircles)
     outmode = out_hpgl;
     if (sizecode == 'x' || sizecode == 'X')
     {
-	printf("\007Error in PLOT_INIT: Auto-sizing not available for files\n");
-	_Escape(-1);
+	printf("\007Automatic paper size is not available for files; using "
+	       "A\n");
+	sizecode = 'A';
     }
     setsize(sizecode);
     initplot();
@@ -2633,7 +2618,7 @@ plot_loadfonts(long *which_)
     short oldnc, newnc, nn, nf;
     chardesc *loadme;
     char fn[256], fn2[256];
-    boolean all, warned, failed;
+    boolean all, warned;
     char msg[256];
     point *pp1;
     chardesc *cd1;
@@ -2647,39 +2632,13 @@ plot_loadfonts(long *which_)
     {
 	strword(fn, fn2);
 	newci_fixfname(fn2, "font", "");
-	failed = true;
-	TRY(try3);
-	    if (f != NULL)
-		f = freopen(fn2, "r", f);
-	    else
-		f = fopen(fn2, "r");
-	    if (f == NULL)
-	    {
-		P_escapecode = -10;
-		P_ioresult = FileNotFound;
-		goto _Ltry3;
-	    }
-	    if (f != NULL)
-	    {
-		rewind(f);
-	    }
-	    else
-		f = tmpfile();
-	    if (f == NULL)
-	    {
-		P_escapecode = -10;
-		P_ioresult = FileNotFound;
-		goto _Ltry3;
-	    }
-	    failed = false;
-	RECOVER2(try3, _Ltry3);
-	    if (P_escapecode != -10)
-		_Escape(P_escapecode);
-	    sprintf(msg, "Warning:  Unable to open font file %s", fn2);
+	f = fopen(fn2, "r");
+	if (f == NULL)
+	{
+	    sprintf(msg, "Warning:  Unable to open font file %.200s", fn2);
 	    warning(msg);
-	ENDTRY(try3);
-	if (failed)
 	    continue;
+	}
 	loadme = (chardesc *)Malloc(4L); /*dummy address*/
 	fread(msg, sizeof(int32), 1, f);
 	ver = (long)getintsw(msg);
@@ -2692,7 +2651,10 @@ plot_loadfonts(long *which_)
 	if (ver != 1)
 	{
 	    printf("Font file %s is incorrect version\n", fn2);
-	    _Escape(-1);
+	    Free(loadme);
+	    fclose(f);
+	    f = NULL;
+	    continue;
 	}
 	fseek(f, ixp - 1, 0);
 	oldnc = plot_lastchar;
@@ -2973,7 +2935,7 @@ void
 plot_charsize(long num, long den, long scale)
 {
     if (den == 0)
-	_Escape(-5);
+	return; /* there is no font */
     csnum = num;
     csden = den;
     if (scale != 0)
@@ -3342,20 +3304,14 @@ plotstring(long *x, long *y, char *s, boolean plotit)
     ctx.plotit = plotit;
     if (csd == 0)
 	plotsize();
-    TRY(try4);
-	if (curft != NULL)
+    if (curft != NULL)
+    {
+	ctx.i = 0;
+	do
 	{
-	    ctx.i = 0;
-	    do
-	    {
-		plotsubstr(&ctx);
-	    } while (ctx.s[ctx.i] != '\0');
-	}
-    RECOVER(try4);
-	if (P_escapecode == -20)
-	    _Escape(P_escapecode);
-	printf("\007Error %d in PLOT_STRING\n", P_escapecode);
-    ENDTRY(try4);
+	    plotsubstr(&ctx);
+	} while (ctx.s[ctx.i] != '\0');
+    }
 }
 
 

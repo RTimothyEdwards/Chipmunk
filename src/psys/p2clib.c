@@ -297,34 +297,14 @@ P_scanreal(char *s, char **end, double *r)
 
 /*
  *---------------------------------------------------------------------
- * P_strtod --
+ * P_scanint --
  *
- * Like strtod(), but raise an I/O error (BadInputFormat) if the string does
- * not start with a number, as reading a number did in Pascal.
+ *	Like P_scanreal(), for an integer in the given base.
  *---------------------------------------------------------------------
  */
 
-double
-P_strtod(char *s, char **end)
-{
-    double value = 0.0;
-
-    if (!P_scanreal(s, end, &value))
-	_EscIO(BadInputFormat);
-    return value;
-}
-
-/*
- *---------------------------------------------------------------------
- * P_strtol --
- *
- * Like strtol(), but raise an I/O error (BadInputFormat) if the string does
- * not start with a number in the given base, or it is out of range.
- *---------------------------------------------------------------------
- */
-
-long
-P_strtol(char *s, char **end, int base)
+boolean
+P_scanint(char *s, char **end, int base, long *i)
 {
     char *stop;
     long value;
@@ -334,8 +314,9 @@ P_strtol(char *s, char **end, int base)
     if (end != NULL)
 	*end = stop;
     if (stop == s || errno == ERANGE)
-	_EscIO(BadInputFormat);
-    return value;
+	return false;
+    *i = value;
+    return true;
 }
 
 /*
@@ -852,18 +833,6 @@ _Escape(int code)
     exit(1);
 }
 
-/*
- *---------------------------------------------------------------------
- * _EscIO --
- *---------------------------------------------------------------------
- */
-
-int
-_EscIO(int code)
-{
-    P_ioresult = code;
-    return _Escape(-10);
-}
 
 /* the following functions were contributed by Marwan Jabri for Ultrix port */
 /* added Sun Jul 26 14:43:44 PDT 1992 */

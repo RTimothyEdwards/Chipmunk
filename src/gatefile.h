@@ -299,7 +299,7 @@ typedef union filerec
     log_pinrec pin[64]; /* pins */
 } filerec;
 
-extern void readrecord(FILE *f, filerec *rec);
+extern boolean readrecord(FILE *f, filerec *rec);
 extern void writerecord(FILE *f, filerec *rec);
 extern descrec readdesc(uchar *b);
 extern void writedesc(uchar *b, descrec *d);

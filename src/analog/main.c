@@ -764,11 +764,7 @@ Analog_TechnologyCnf(void)
 
 	    if (!strcmp(Keyword, "PROCESS"))
 	    {
-		TRY(try1);
-		    strcpy(AnaGenFab.process, Arg);
-		RECOVER(try1);
-		    strcpy(AnaGenFab.process, "PROCESS NAME LOADING ERROR");
-		ENDTRY(try1);
+		strcpy(AnaGenFab.process, Arg);
 	    }
 
 	    if (!strcmp(Keyword, "LAMBDA"))
@@ -894,11 +890,7 @@ Analog_TechnologyCnf(void)
 
 	    if (!strcmp(Keyword, "PROCESS"))
 	    {
-		TRY(try1);
-		    strcpy(AnaGenFab.process, Arg);
-		RECOVER(try1);
-		    strcpy(AnaGenFab.process, "PROCESS NAME LOADING ERROR");
-		ENDTRY(try1);
+		strcpy(AnaGenFab.process, Arg);
 	    }
 
 	    if (!strcmp(Keyword, "LAMBDA"))
@@ -1024,11 +1016,7 @@ Analog_TechnologyCnf(void)
 
 	    if (!strcmp(Keyword, "FABRUN"))
 	    {
-		TRY(try1);
-		    strcpy(AnaGenFab.fabrun, Arg);
-		RECOVER(try1);
-		    strcpy(AnaGenFab.fabrun, "FAB RUN NAME LOADING ERROR");
-		ENDTRY(try1);
+		strcpy(AnaGenFab.fabrun, Arg);
 	    }
 
 	    if (!strcmp(Keyword, "QSS"))
@@ -1067,11 +1055,7 @@ Analog_TechnologyCnf(void)
 
 	    if (!strcmp(Keyword, "FABRUN"))
 	    {
-		TRY(try1);
-		    strcpy(AnaGenFab.fabrun, Arg);
-		RECOVER(try1);
-		    strcpy(AnaGenFab.fabrun, "FAB RUN NAME LOADING ERROR");
-		ENDTRY(try1);
+		strcpy(AnaGenFab.fabrun, Arg);
 	    }
 
 	    if (!strcmp(Keyword, "QSS"))

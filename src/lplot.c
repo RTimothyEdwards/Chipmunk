@@ -659,10 +659,13 @@ getcolor(char *name_, char *def)
 /*
  *---------------------------------------------------------------------
  * initplot --
+ *
+ *	Start to draw on the screen or in a file.  Returns false if the file
+ *	cannot be written.
  *---------------------------------------------------------------------
  */
 
-static void
+static boolean
 initplot(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 {
     long addr, i;
@@ -714,45 +717,32 @@ initplot(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 		sprintf(msg, "%s%s", fn, ctx->pspipe + i - 1);
 		strcpy(ctx->pspipe + i - 1, msg);
 	    }
-	    TRY(try2);
-		if (ctx->outf != NULL)
-		    ctx->outf = freopen(fn, "w", ctx->outf);
-		else
-		    ctx->outf = fopen(fn, "w");
-		if (ctx->outf == NULL)
-		{
-		    P_escapecode = -10;
-		    P_ioresult = FileNotFound;
-		    goto _Ltry2;
-		}
-		if (strlen(lplotgattr[sizecode].c) == 1)
-		    size = lplotgattr[sizecode].c[0];
-		else
-		    size = defsizecode;
-		ctx->psfile = (lplotgattr[plotfiletype].nv == 0);
-		switch (lplotgattr[plotfiletype].nv)
-		{
-		    case 0:
-			plot_initps(&ctx->outf);
-			break;
+	    ctx->outf = fopen(fn, "w");
+	    if (ctx->outf == NULL)
+	    {
+		sprintf(msg, "LPLOT:  Unable to open output file %.200s", fn);
+		(*act->hook.message)(msg);
+		return false;
+	    }
+	    if (strlen(lplotgattr[sizecode].c) == 1)
+		size = lplotgattr[sizecode].c[0];
+	    else
+		size = defsizecode;
+	    ctx->psfile = (lplotgattr[plotfiletype].nv == 0);
+	    switch (lplotgattr[plotfiletype].nv)
+	    {
+		case 0:
+		    plot_initps(&ctx->outf);
+		    break;
 
-		    case 1:
-			plot_initfile(&ctx->outf, size, false);
-			break;
+		case 1:
+		    plot_initfile(&ctx->outf, size, false);
+		    break;
 
-		    case 2:
-			plot_initff(&ctx->outf);
-			break;
-		}
-	    RECOVER2(try2, _Ltry2);
-		i = P_escapecode;
-		if (i != -20)
-		{
-		    sprintf(msg, "LPLOT:  Unable to open output file %s", fn);
-		    (*act->hook.message)(msg);
-		}
-		_Escape((int)i);
-	    ENDTRY(try2);
+		case 2:
+		    plot_initff(&ctx->outf);
+		    break;
+	    }
 	    break;
     }
     ctx->plotdev = device;
@@ -772,6 +762,7 @@ initplot(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 	    plot_quality();
 	    break;
     }
+    return true;
 }
 
 #undef baselineoff
@@ -836,14 +827,12 @@ setwindow(long x1, long y1, long x2, long y2, struct Log_lplot_proc_ctx *ctx)
 static void
 finish(struct Log_lplot_proc_ctx *ctx)
 {
+    boolean failed;
+
     if (ctx->plotdev == lplot_nodev)
 	return;
-    TRY(try3);
-	plot_view();
-	plot_finish();
-    RECOVER(try3);
-	;
-    ENDTRY(try3);
+    plot_view();
+    plot_finish();
     switch (ctx->plotdev)
     {
 	case lplot_screen:
@@ -851,21 +840,17 @@ finish(struct Log_lplot_proc_ctx *ctx)
 	    break;
 
 	case lplot_file:
-	    TRY(try4);
-		if (ctx->outf != NULL)
-		    fclose(ctx->outf);
-		ctx->outf = NULL;
-	    RECOVER(try4);
-		;
-	    ENDTRY(try4);
+	    failed = ferror(ctx->outf);
+	    if (fclose(ctx->outf) != 0)
+		failed = true;
+	    ctx->outf = NULL;
+	    if (failed)
+		(*lp_gg->hook.message)(
+			"LPLOT:  Unable to write all of the file");
 	    if (*ctx->pspipe != '\0')
 	    {
 		system(ctx->pspipe);
-		TRY(try5);
-		    fp_remove(ctx->psfilenm);
-		RECOVER(try5);
-		    ;
-		ENDTRY(try5);
+		fp_remove(ctx->psfilenm);
 	    }
 	    break;
     }
@@ -1353,7 +1338,8 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 
     ctx.outer = outer;
     act = lp_gg;
-    initplot(device, outer);
+    if (!initplot(device, outer))
+	return;
     g = act->gbase[act->curpage - 1];
     while (g != NULL)
     {
@@ -2723,7 +2709,8 @@ plotdata(lplot_dev device, struct doplotdata_ctx *ctx)
     log_gattrrec *gattr;
     double mintmp, maxtmp, inttmp;
 
-    initplot(device, lplot);
+    if (!initplot(device, lplot))
+	return;
     initsymtab(ctx);
     computedata(ctx);
     if (ctx->finalsize != 0)

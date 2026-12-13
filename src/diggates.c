@@ -123,6 +123,7 @@ static void
 configchgate(log_dig_action *act)
 {
     long ramaddr, attrnum;
+    char msg[256];
     boolean lineflag;
     char buf[256];
     FILE *textfile;
@@ -156,77 +157,58 @@ configchgate(log_dig_action *act)
 	case attr_savename:
 	    strcpy(buf, gattr->c);
 	    newci_fixfname(buf, "ram", "");
-	    TRY(try1);
-		if (textfile != NULL)
-		    textfile = freopen(buf, "w", textfile);
-		else
-		    textfile = fopen(buf, "w");
-		if (textfile == NULL)
+	    textfile = fopen(buf, "w");
+	    if (textfile == NULL)
+	    {
+		sprintf(msg, "Can't write file %.200s", buf);
+		(*act->lact->hook.message)(msg);
+		*gattr->c = '\0';
+		break;
+	    }
+	    lineflag = true;
+	    for (ramaddr = actgate->attr[attr_savemin].i1;
+		 ramaddr <= actgate->attr[attr_savemax].i1; ramaddr++)
+	    {
+		if (lineflag)
+		    fprintf(textfile, "%.4lX:", ramaddr & 0xffffL);
+		lineflag = false;
+		fprintf(textfile, "%.2X", ram[ramaddr] & 0xff);
+		if ((ramaddr & 15) == 15)
 		{
-		    P_escapecode = -10;
-		    P_ioresult = FileNotFound;
-		    goto _Ltry1;
-		}
-		lineflag = true;
-		for (ramaddr = actgate->attr[attr_savemin].i1;
-		     ramaddr <= actgate->attr[attr_savemax].i1; ramaddr++)
-		{
-		    if (lineflag)
-			fprintf(textfile, "%.4lX:", ramaddr & 0xffffL);
-		    lineflag = false;
-		    fprintf(textfile, "%.2X", ram[ramaddr] & 0xff);
-		    if ((ramaddr & 15) == 15)
-		    {
-			putc('\n', textfile);
-			lineflag = true;
-		    }
-		}
-		if (!lineflag)
 		    putc('\n', textfile);
-		if (textfile != NULL)
-		    fclose(textfile);
-		textfile = NULL;
-	    RECOVER2(try1, _Ltry1);
-		if (P_escapecode == -20)
-		    _Escape(P_escapecode);
-	    ENDTRY(try1);
+		    lineflag = true;
+		}
+	    }
+	    if (!lineflag)
+		putc('\n', textfile);
+	    fclose(textfile);
 	    *gattr->c = '\0';
 	    break;
 
 	case attr_loadname:
 	    strcpy(buf, gattr->c);
 	    newci_fixfname(buf, "ram", "");
-	    TRY(try2);
-		if (textfile != NULL)
-		    textfile = freopen(buf, "r", textfile);
-		else
-		    textfile = fopen(buf, "r");
-		if (textfile == NULL)
+	    textfile = fopen(buf, "r");
+	    if (textfile == NULL)
+	    {
+		sprintf(msg, "Can't read file %.200s", buf);
+		(*act->lact->hook.message)(msg);
+		*gattr->c = '\0';
+		break;
+	    }
+	    while (fgets(buf, 256, textfile) != NULL)
+	    {
+		strip_newline(buf);
+		sprintf(text, "%.4s", buf);
+		ramaddr = P_mod(strtol(text, NULL, 16), ramsize + 1L);
+		while (strlen(buf) > 6)
 		{
-		    P_escapecode = -10;
-		    P_ioresult = FileNotFound;
-		    goto _Ltry2;
+		    ram[ramaddr] = strtol(strpart(text, buf, 6, 7), NULL, 16);
+		    strcpy(buf, buf + 2);
+		    ramaddr = (ramaddr + 1) % (ramsize + 1);
 		}
-		while (fgets(buf, 256, textfile) != NULL)
-		{
-		    strip_newline(buf);
-		    sprintf(text, "%.4s", buf);
-		    ramaddr = P_mod(strtol(text, NULL, 16), ramsize + 1L);
-		    while (strlen(buf) > 6)
-		    {
-			ram[ramaddr] =
-				strtol(strpart(text, buf, 6, 7), NULL, 16);
-			strcpy(buf, buf + 2);
-			ramaddr = (ramaddr + 1) % (ramsize + 1);
-		    }
-		}
-		if (textfile != NULL)
-		    fclose(textfile);
-		textfile = NULL;
-	    RECOVER2(try2, _Ltry2);
-		if (P_escapecode == -20)
-		    _Escape(P_escapecode);
-	    ENDTRY(try2);
+	    }
+	    fclose(textfile);
 	    *gattr->c = '\0';
 	    peek(actgate->attr[attr_addrdec].i1, act);
 	    break;

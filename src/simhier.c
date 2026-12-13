@@ -4583,16 +4583,16 @@ dodump(struct compilepage_ctx *ctx)
     char buf[256];
     char msg[256];
 
-    f = NULL;
-    sprintf(buf, "/spool/apple.text/dig%ld", ma_rand2(1000L, 9999L));
+    sprintf(buf, "/tmp/dig%ld", ma_rand2(1000L, 9999L));
     sprintf(msg, "Writing to dump file %s", buf);
     (*logsima_action.lact->hook.vmessage)(msg);
-    if (f != NULL)
-	f = freopen(buf, "w", f);
-    else
-	f = fopen(buf, "w");
+    f = fopen(buf, "w");
     if (f == NULL)
-	_EscIO(FileNotFound);
+    {
+	sprintf(msg, "Can't write file %.200s", buf);
+	(*logsima_action.lact->hook.message)(msg);
+	return;
+    }
     writestats(f, "", ctx);
     fprintf(f, "\n\n");
     if (ctx->bigdump)
@@ -4601,11 +4601,7 @@ dodump(struct compilepage_ctx *ctx)
 	putc('\n', f);
     }
     dasmhdef(f, ctx->hdef, false);
-    if (f != NULL)
-	fclose(f);
-    f = NULL;
-    if (f != NULL)
-	fclose(f);
+    fclose(f);
 }
 
 
@@ -4623,25 +4619,21 @@ dowritefile(char *fn_, struct compilepage_ctx *ctx)
     char msg[256];
 
     strcpy(fn, fn_);
-    f = NULL;
     sprintf(msg, "Writing definition to file %s", fn);
     (*logsima_action.lact->hook.vmessage)(msg);
-    if (f != NULL)
-	f = freopen(fn, "w", f);
-    else
-	f = fopen(fn, "w");
+    f = fopen(fn, "w");
     if (f == NULL)
-	_EscIO(FileNotFound);
+    {
+	sprintf(msg, "Can't write file %.200s", fn);
+	(*logsima_action.lact->hook.message)(msg);
+	return;
+    }
     writestats(f, "# ", ctx);
     fprintf(f, "\nUPDATEKIND\n");
     fprintf(f, "SIMTYPE 16\n\n");
     dasmhdef(f, ctx->hdef, true);
     putc('\n', f);
-    if (f != NULL)
-	fclose(f);
-    f = NULL;
-    if (f != NULL)
-	fclose(f);
+    fclose(f);
 }
 
 
