@@ -18,6 +18,9 @@ AM_CPPFLAGS = \
 	-DCHIPMUNK_VERSION=\"`cat $(srcdir)/VERSION`\" \
 	$(X11_CFLAGS)
 
+# Compiler flags that the code needs; see configure.ac
+AM_CFLAGS = $(SAFE_CFLAGS)
+
 # The program shows the version number; compile it again when that changes
 src/diglog.$(OBJEXT): $(srcdir)/VERSION
 

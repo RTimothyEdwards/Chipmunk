@@ -58,15 +58,17 @@ lib=$here/../lib; lib=`cd "$lib" && pwd`
 
 # programs NAME TREE: build random-diglog and random-loged from a tree
 programs() {
-    local name=$1 tree=$2 dir=$tmp/$1 prog skip
+    local name=$1 tree=$2 dir=$tmp/$1 prog skip flags
     mkdir "$dir"
     [ -f "$tree/src/psys/libp2c.a" ] || { echo "$tree has not been built"; exit 2; }
     python3 -I "$here/random-stubs.py" "$tree" "$dir" || exit 2
+    # compile like the rest of the program
+    flags=$(sed -n 's/^\(SAFE_\|\)CFLAGS = //p' "$tree/Makefile" | tr '\n' ' ')
     for prog in diglog loged; do
 	if [ $prog = diglog ]; then skip='diglog|loged|simdir'
 	else skip='diglog|loged|tooldir|lplot|spc|spice|def|logdef'; fi
 	# the first definition of a function is used: ours, not the library's
-	${CC:-cc} $CFLAGS -g -w -I"$tree/src" -I"$tree/src/psys" -I"$here" \
+	${CC:-cc} $flags $CFLAGS -g -w -I"$tree/src" -I"$tree/src/psys" -I"$here" \
 	    -DPROGRAM="\"$tree/src/$prog.c\"" -DLOGLIB="\"$lib\"" \
 	    -DCHIPLIB="\"$lib\"" -DCHIPMUNK_VERSION='"test"' \
 	    -o "$dir/random-$prog" "$here/random-$prog.c" "$dir/stubs.c" \

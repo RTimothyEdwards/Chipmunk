@@ -78,6 +78,7 @@ with open(outdir + '/stubs.c', 'w') as f:
     for h in headers:
         f.write('#include <p2c/%s.h>\n' % h)
     f.write('#undef printf\n#undef putchar\n')
+    f.write('#ifdef QUIET\n#define printf(...) 0\n#endif\n')
     f.write('extern void drawn(const char *name);\n\n')
     for name in sorted(used - byhand):
         m = re.search(r'extern\s+([\w \*]+?)\b%s\s*\(([^;]*)\);' % name, text)

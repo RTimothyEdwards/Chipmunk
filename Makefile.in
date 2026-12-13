@@ -381,6 +381,7 @@ PKG_CONFIG = @PKG_CONFIG@
 PKG_CONFIG_LIBDIR = @PKG_CONFIG_LIBDIR@
 PKG_CONFIG_PATH = @PKG_CONFIG_PATH@
 RANLIB = @RANLIB@
+SAFE_CFLAGS = @SAFE_CFLAGS@
 SET_MAKE = @SET_MAKE@
 SHELL = @SHELL@
 STRIP = @STRIP@
@@ -439,6 +440,9 @@ AM_CPPFLAGS = \
 	-DCHIPMUNK_VERSION=\"`cat $(srcdir)/VERSION`\" \
 	$(X11_CFLAGS)
 
+
+# Compiler flags that the code needs; see configure.ac
+AM_CFLAGS = $(SAFE_CFLAGS)
 
 # ---------------------------------------------------------------------
 # psys: the Pascal run-time and system emulation library

@@ -41,6 +41,9 @@ Ubuntu).
     make
     sudo make install
 
+The programs are built with `-g -O2`.  To build without optimization, for
+example to use a debugger, run `./configure CFLAGS=-g`.
+
 This installs, under the prefix (default `/usr/local`):
 
 * `bin/diglog`: the schematic editor with the digital simulator

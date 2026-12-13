@@ -25,6 +25,17 @@
 #include <time.h>
 #include <p2c/sysdevs.h>
 
+#ifdef QUIET /* for speed-diglog.c */
+#define printf(...) 0
+#define vprintf(...) 0
+#define puts(s) 0
+#define putchar(c) 0
+#define TICK (++clockcalls % 5000 == 0) /* as on a fast computer */
+static long clockcalls;
+#else
+#define TICK (1 + pick(3))
+#endif
+
 #define COUNT(array) ((long)(sizeof(array) / sizeof(array[0])))
 
 static unsigned long seed_;
@@ -111,7 +122,7 @@ static long now;
 long
 timers_sysclock(void)
 {
-    now += 1 + pick(3);
+    now += TICK;
     return now;
 }
 
