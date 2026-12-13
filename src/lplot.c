@@ -1120,6 +1120,7 @@ addtempsolder(struct plotfile_ctx *ctx)
     long vx1, vy1, vx2, vy2;
     short rxx, rxy, ryx, ryy;
     long i, j, x0, y0;
+    long px, py; /* the pin, in units of the lines of a gate */
     log_action *act;
     long numpins, numvects;
     log_vectorrec *vec;
@@ -1167,6 +1168,8 @@ addtempsolder(struct plotfile_ctx *ctx)
 			}
 			vw = vw->next;
 		    }
+		    px = x0 * 5;
+		    py = y0 * 5;
 		    g1 = g;
 		    while (g1 != NULL)
 		    {
@@ -1196,25 +1199,25 @@ addtempsolder(struct plotfile_ctx *ctx)
 					  vec->y2 * ryx;
 				    vy2 = g1->y * 5 + vec->x2 * rxy +
 					  vec->y2 * ryy;
-				    if (vy1 == vec->y3 && vy2 == vec->y3)
+				    if (vy1 == py && vy2 == py)
 				    {
 					sortints(&vx1, &vx2);
-					if (vx1 <= vec->x3 && vec->x3 <= vx2)
+					if (vx1 <= px && px <= vx2)
 					{
-					    if (vx1 < vec->x3)
+					    if (vx1 < px)
 						dirs |= 1L << west;
-					    if (vx2 > vec->x3)
+					    if (vx2 > px)
 						dirs |= 1L << east;
 					}
 				    }
-				    else if (vx1 == vec->x3 && vx2 == vec->x3)
+				    else if (vx1 == px && vx2 == px)
 				    {
 					sortints(&vy1, &vy2);
-					if (vy1 <= vec->y3 && vec->y3 <= vy2)
+					if (vy1 <= py && py <= vy2)
 					{
-					    if (vy1 < vec->y3)
+					    if (vy1 < py)
 						dirs |= 1L << north;
-					    if (vy2 > vec->y3)
+					    if (vy2 > py)
 						dirs |= 1L << south;
 					}
 				    }
@@ -1233,6 +1236,7 @@ addtempsolder(struct plotfile_ctx *ctx)
 		    if (j > 2)
 		    {
 			s = (log_srec *)Malloc(sizeof(log_srec));
+			memset(s, 0, sizeof(*s));
 			s->next = ctx->mysbase;
 			ctx->mysbase = s;
 			s->x = x0;
