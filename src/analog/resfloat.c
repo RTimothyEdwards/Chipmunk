@@ -144,8 +144,7 @@ Iin_Resfloat(Analog_action *act)
 	    break;
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_Resfloat: no such pin");
 	    break;
     }
 } /*Iin_Resfloat*/

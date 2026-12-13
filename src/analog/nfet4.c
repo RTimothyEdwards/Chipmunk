@@ -500,8 +500,7 @@ Iin_NFET4(Analog_action *act)
 	    break;
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_NFET4: no such pin");
 	    break;
     }
 } /*Iin_NFET4*/

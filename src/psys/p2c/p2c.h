@@ -18,49 +18,9 @@
 #include <unistd.h>
 #include <ctype.h>
 #include <math.h>
-#include <setjmp.h>
 #include <assert.h>
 
 #define __CAT__(a, b) a##b
-
-typedef struct __p2c_jmp_buf
-{
-    struct __p2c_jmp_buf *next;
-    jmp_buf jbuf;
-} __p2c_jmp_buf;
-
-
-/* Warning: The following will not work if setjmp is used simultaneously.
-   This also violates the ANSI restriction about using vars after longjmp,
-   but a typical implementation of longjmp will get it right anyway. */
-
-#define TRY(x)                                     \
-    do                                             \
-    {                                              \
-	__p2c_jmp_buf __try_jb;                    \
-	__try_jb.next = __top_jb;                  \
-	if (!setjmp((__top_jb = &__try_jb)->jbuf)) \
-	{
-#define RECOVER(x)            \
-    __top_jb = __try_jb.next; \
-    }                         \
-    else                      \
-    {
-#define RECOVER2(x, L)                \
-    __top_jb = __try_jb.next;         \
-    }                                 \
-    else                              \
-    {                                 \
-	if (0)                        \
-	{                             \
-	L:                            \
-	    __top_jb = __try_jb.next; \
-	}
-#define ENDTRY(x) \
-    }             \
-    }             \
-    while (0)
-
 
 /* The following definitions work only on twos-complement machines */
 #ifndef SHORT_MAX
@@ -116,9 +76,6 @@ typedef struct
 extern void PASCAL_MAIN(int, char **);
 extern char **P_argv;
 extern int P_argc;
-extern short P_escapecode;
-extern int P_ioresult;
-extern __p2c_jmp_buf *__top_jb;
 extern int bigendian;
 
 /* p2c-generated code relies heavily on overlapping string copies such as
@@ -145,9 +102,9 @@ p2c_strcat_ovl(char *d, const char *s)
 #define strcat(d, s) p2c_strcat_ovl((d), (s))
 
 
-extern int _OutMem(void);
-extern char *_ShowEscape(char *, int, int, char *);
-extern int _Escape(int);
+extern void (*fatalerror_hook)(char *msg);
+extern void fatalerror(char *msg);
+extern void *outofmemory(void);
 
 extern int microsleep(long);
 extern char *strsub(char *, char *, int, int);
@@ -176,20 +133,8 @@ extern int strcicmp(char *, char *);
 extern void strmove(int, char *, int, char *, int);
 
 
-/* I/O error handling */
-
-/* Following defines are suitable for the HP Pascal operating system */
-#define FileNotFound 10
-#define FileNotOpen 13
-#define FileWriteError 38
-#define BadInputFormat 14
-#define EndOfFile 30
-
 /* Memory allocation */
-// extern Anyptr __MallocTemp__;
-// # define Malloc(n)  ((__MallocTemp__ = malloc((n) ? (n) : 1)) ? __MallocTemp__ : (Anyptr)_OutMem())
-// #define Malloc(n)  malloc(n)
-#define Malloc(n) (malloc((n > 0) ? (n) : 1) ?: (void *)(long)_OutMem())
+#define Malloc(n) (malloc((n > 0) ? (n) : 1) ?: outofmemory())
 #define FreeR(p) (free((void *)(p))) /* used if arg is an rvalue */
 #define Free(p) (free((void *)(p)), (p) = NULL)
 

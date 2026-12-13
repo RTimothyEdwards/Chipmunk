@@ -116,15 +116,11 @@ finish(void)
 	exit(3);
     finishing = true;
     printf("\n{end}\n");
-    TRY(try1);
 	for (pg = 1; pg <= gg.numpages; pg++)
 	{
 	    sprintf(name, "final%ld.lgf", pg);
 	    savepage(pg, name);
 	}
-    RECOVER(try1);
-	printf("{escape %d}\n", P_escapecode);
-    ENDTRY(try1);
     fflush(NULL);
     _exit(0);
 }

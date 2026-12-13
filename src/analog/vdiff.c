@@ -398,8 +398,7 @@ Iin_Vdiff(Analog_action *act)
 	    break;
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_Vdiff: no such pin");
 	    break;
     }
 } /*Iin_Vdiff*/

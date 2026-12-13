@@ -211,8 +211,14 @@ AnaTimeReset(void)
                                  Dtmax
                                  Timerelax
                                  Timefactor                                  */
-    if (AnaDtmax <= AnaTimerelax || AnaTimefactor <= 1)
-	_Escape(1001);
+    if (!(AnaDtmax > AnaTimerelax && AnaTimerelax > 0 && AnaTimefactor > 1))
+    { /* from a configuration file or circuit; use the default values */
+	(*AnaLogglobals->hook.message)("Bad time step values: using DTMAX "
+				       "1e-4, TIMERELAX 1e-20, TIMEFACTOR 2");
+	AnaDtmax = 1e-4;
+	AnaTimerelax = 1e-20;
+	AnaTimefactor = 2.0;
+    }
     AnaRelaxcount = 0;
     AnaDt = AnaDtmax;
     while (AnaDt > AnaTimerelax)

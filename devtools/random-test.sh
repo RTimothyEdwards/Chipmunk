@@ -17,6 +17,10 @@
 #		mkdir /tmp/old; git archive main | tar xf - -C /tmp/old
 #		(cd /tmp/old; ./configure; make)
 #
+#	    The time is simulated: it goes on a little whenever the program
+#	    asks for it.  If one version calls timers_sysclock() more often than
+#	    the other, all sessions are different; make the calls equal first.
+#
 #   Options:
 #	-s FIRST    number of the first session (1).  A session with the same
 #		    number does the same every time.
@@ -33,7 +37,7 @@
 #   and without one of the example circuits.
 
 first=1; count=40; events=20000; jobs=`nproc`; keep=
-usage() { sed -n '3,34s/^# \{0,1\}//p' "$0"; exit 2; }
+usage() { sed -n '3,38s/^# \{0,1\}//p' "$0"; exit 2; }
 while getopts s:n:e:j:k opt; do
     case $opt in
 	s) first=$OPTARG;;
@@ -94,7 +98,7 @@ session() {
     # fill new memory, and use the same addresses every time
     ulimit -c 0
     {
-	LOGLIB=$lib MALLOC_PERTURB_=85 ASAN_OPTIONS=detect_leaks=0 timeout 200 \
+	LOGLIB=$lib MALLOC_PERTURB_=85 ASAN_OPTIONS=detect_leaks=0:handle_segv=2:handle_sigbus=2:handle_sigfpe=2:handle_abort=2 timeout 200 \
 	    setarch -R "$bin/$1" "${@:2}" >out 2>err </dev/null
 	echo $? >status
     } 2>/dev/null

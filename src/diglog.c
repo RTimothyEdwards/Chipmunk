@@ -39,6 +39,9 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <signal.h>
+#include <sys/resource.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <time.h>
 
@@ -136,7 +139,6 @@ extern boolean findprocedure(char *name, void (**start)());
 #define hfastscrollspd 10 /* Menu-box-scrolling speed */
 #define vfastscrollspd 10
 
-#define watchdogtime 500 /* Time limit for CLR I/O "watchdog" timer */
 
 #define refrdelay 70 /* Delay before refreshing screen */
 
@@ -152,7 +154,6 @@ extern boolean findprocedure(char *name, void (**start)());
 #define menux3 (-69)
 #define menux4 (-27)
 
-#define pigsfly false /*  */
 
 #define gattrrecsize (sizeof(log_gattrrec) + ((sizeof(log_gattrrec)) & 1))
 #define kattrrecsize (sizeof(log_kattrrec) + ((sizeof(log_kattrrec)) & 1))
@@ -385,8 +386,6 @@ static librstrrec *librstrs;
 static char *gatesname[maxgatesfiles];
 static char *loghelpname, *lognewsname; /* Names of system files */
 
-static long temp1, temp2, temp4; /* For use by main program */
-static char tempch;
 
 static short zoom;          /* Zooming level */
 static boolean ospointflag; /* Starting point was touched */
@@ -468,7 +467,7 @@ static short messageright; /* Maximum width of messages */
 
 static long fastsavetime;
 
-static long watchdog, rabtime; /* Miscellaneous timers */
+static long rabtime; /* Miscellaneous timers */
 
 static log_tool *simtype_ignore; /* Non-simulated type */
 static log_tool *simtype_common; /* Common-pin type */
@@ -502,14 +501,13 @@ static long programmark;
 
 static char pushedbackkey, realkey;
 
-extern long EXCP_LINE; /* Line number of last error */
-static long excpline;
 
 static short conflictdelay;
 
 static boolean eightcolors;      /* Has only 8 colors */
 static boolean onescreen;        /* Has only one screen */
 static boolean doingcnffunction; /* This is an ACT_CNF, not an ACT_FUNC */
+static boolean quitting;         /* The EXIT command was given */
 static boolean justonecommand;   /* LOG -R mode, so exit after first cmd */
 static boolean displaynews;      /* LOGNEWS has not yet been displayed */
 static boolean immedscroll;      /* Don't need to defer 'REFR' function */
@@ -544,6 +542,22 @@ extern void nc_cursor_off(void);
 /*=     low-level flags & variables              =*/
 /*=                                              =*/
 /*================================================*/
+
+/*
+ *---------------------------------------------------------------------
+ * startfailed --
+ *
+ *	End the program because of an error before the window is in use.
+ *---------------------------------------------------------------------
+ */
+
+static void
+startfailed(char *msg)
+{
+    fprintf(stderr, "%s: %s\n", P_argv[0], msg);
+    exit(1);
+}
+
 
 /*
  *---------------------------------------------------------------------
@@ -650,22 +664,6 @@ initscreen2(void)
     initscreen();
     m_clear();
     m_graphics_on();
-}
-
-
-/*
- *---------------------------------------------------------------------
- * ioresult_message --
- *---------------------------------------------------------------------
- */
-
-static char *
-ioresult_message(char *Result, long iores)
-{
-    char s[81];
-
-    misc_getioerrmsg(s, iores); /* MISC */
-    return strcpy(Result, s);
 }
 
 
@@ -5950,7 +5948,6 @@ pass(void)
     log_vwrec *vw2;
     log_srec *sr;
 
-    watchdog = timers_sysclock();
     gg.busyflag = false;
     gg.oldsimstate = gg.simstate;
     gg.oldsimstatetool = gg.simstatetool;
@@ -11201,25 +11198,52 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
 
 /*
  *---------------------------------------------------------------------
- * checkabort --
+ * cancelled --
+ *
+ *	Has the user cancelled the command, by taking the pen away, going to the
+ *	menu or giving another command?
+ *---------------------------------------------------------------------
+ */
+
+static boolean
+cancelled(void)
+{
+    return (!gg.stillnear || gg.t.dn && !gg.incircuit || *gg.func != '\0');
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * cancelcommand --
+ *
+ *	Back to normal after a command was cancelled.
  *---------------------------------------------------------------------
  */
 
 static void
-checkabort(void)
+cancelcommand(void)
 {
-    if (!gg.stillnear || gg.t.dn && !gg.incircuit || *gg.func != '\0')
-	_Escape(5);
+    remcursor();
+    gg.startpoint = false;
+    log_setmode("");
+    if (gg.t.dn && !gg.incircuit)
+    {
+	gg.t.dn = false;
+	gg.t.depressed = false;
+    }
+    cursortype = normal;
 }
 
 
 /*
  *---------------------------------------------------------------------
  * waitnear --
+ *
+ *	Wait for the pen.  Returns false if the user cancels the command.
  *---------------------------------------------------------------------
  */
 
-static void
+static boolean
 waitnear(void)
 {
     do
@@ -11229,46 +11253,56 @@ waitnear(void)
 	trykbdscroll();
 	pen();
     } while (!(gg.stillnear || *gg.func != '\0'));
-    checkabort();
+    return !cancelled();
 }
 
 
 /*
  *---------------------------------------------------------------------
  * getfirstpoint --
+ *
+ *	Wait until the pen is pressed.  Returns false if the user cancels the
+ *	command.
  *---------------------------------------------------------------------
  */
 
-static void
+static boolean
 getfirstpoint(void)
 {
-    checkabort();
+    if (cancelled())
+	return false;
     do
     {
 	pass();
 	trykbdscroll();
 	pen();
-	checkabort();
+	if (cancelled())
+	    return false;
     } while (!gg.t.dn);
     gg.posx = gg.gridx;
     gg.posy = gg.gridy;
+    return true;
 }
 
 
 /*
  *---------------------------------------------------------------------
  * getrectangle --
+ *
+ *	Let the user draw a rectangle; *tap is true if it was only a tap.
+ *	Returns false if the user cancels the command.
  *---------------------------------------------------------------------
  */
 
 static boolean
-getrectangle(short *x1, short *y1, short *x2, short *y2, boolean first)
+getrectangle(short *x1, short *y1, short *x2, short *y2, boolean *tap,
+	     boolean first)
 {
     boolean flag;
     long time;
 
-    if (first)
-	getfirstpoint();
+    if (first && !getfirstpoint())
+	return false;
     *x1 = gg.posx;
     *y1 = gg.posy;
     time = timers_sysclock();
@@ -11297,13 +11331,15 @@ getrectangle(short *x1, short *y1, short *x2, short *y2, boolean first)
 	m_colormode((long)m_normal);
 	scroll();
 	gg.stillnear = true;
-	checkabort();
+	if (cancelled())
+	    return false;
     } while (gg.t.depressed);
     remcursor();
     if (!gg.incircuit)
-	_Escape(5);
-    return (abs(*x1 - *x2) < 2 && abs(*y1 - *y2) < 2 &&
+	return false;
+    *tap = (abs(*x1 - *x2) < 2 && abs(*y1 - *y2) < 2 &&
 	    timers_sysclock() - time < tapdelay);
+    return true;
 }
 
 
@@ -11329,12 +11365,12 @@ delcommand(void)
     log_setmode("DEL");
     clearfunc();
     cursortype = deletecursor;
-    waitnear();
-    do
+    if (waitnear())
     {
-	flag = getrectangle(&x1, &y1, &x2, &y2, true);
-	cutcopy(&copybuf, x1, y1, x2, y2, true, flag);
-    } while (true);
+	while (getrectangle(&x1, &y1, &x2, &y2, &flag, true))
+	    cutcopy(&copybuf, x1, y1, x2, y2, true, flag);
+    }
+    cancelcommand();
 }
 
 
@@ -11598,8 +11634,11 @@ yardstickcommand(void)
     log_setmode("YARD");
     clearfunc();
     cursortype = copycursor;
-    getfirstpoint();
-    waitnear();
+    if (!getfirstpoint() || !waitnear())
+    {
+	cancelcommand();
+	return;
+    }
     yardstick();
     cursortype = normal;
     log_setmode("");
@@ -12097,21 +12136,23 @@ xororiginal(void)
 /*
  *---------------------------------------------------------------------
  * pastecommand --
+ *
+ *	Returns false if the user cancels the command.
  *---------------------------------------------------------------------
  */
 
-static void
+static boolean
 pastecommand(long movemode)
 {
     short thepage;
     long max;
     baseptrs deleted;
     long time;
-    boolean smallbuf;
+    boolean smallbuf, okay;
 
     clearfunc();
     if (!copybuf.valid)
-	return;
+	return true;
     log_setmode("PASTE");
     smallbuf = (bufissmall(&copybuf) && !bufempty(&copybuf));
     if (smallbuf)
@@ -12119,8 +12160,13 @@ pastecommand(long movemode)
     else
 	cursortype = paste;
     xororiginal();
-    waitnear();
-    xororiginal();
+    okay = waitnear();
+    xororiginal(); /* this removes it again */
+    if (!okay)
+    {
+	cancelcommand();
+	return false;
+    }
     do
     {
 	do
@@ -12128,7 +12174,11 @@ pastecommand(long movemode)
 	    if (smallbuf)
 	    {
 		pen();
-		checkabort();
+		if (cancelled())
+		{
+		    cancelcommand();
+		    return false;
+		}
 		if (!gg.t.dn)
 		{
 		    xororiginal();
@@ -12165,7 +12215,11 @@ pastecommand(long movemode)
 			 gg.stillnear && *gg.func == '\0');
 		xororiginal();
 		scroll();
-		checkabort();
+		if (cancelled())
+		{
+		    cancelcommand();
+		    return false;
+		}
 		if (gg.posx == gg.gridx && gg.posy == gg.gridy && !gg.t.dn)
 		{
 		    xororiginal();
@@ -12183,7 +12237,11 @@ pastecommand(long movemode)
 		}
 	    }
 	    scroll();
-	    checkabort();
+	    if (cancelled())
+	    {
+		cancelcommand();
+		return false;
+	    }
 	} while (!gg.t.dn);
 	remcursor();
 	if (movemode >= 1)
@@ -12217,6 +12275,7 @@ pastecommand(long movemode)
     } while (movemode != 1);
     cursortype = normal;
     log_setmode("");
+    return true;
 }
 
 
@@ -12264,14 +12323,16 @@ copycommand(void)
     log_setmode("COPY");
     clearfunc();
     cursortype = copycursor;
-    waitnear();
-    do
+    if (waitnear())
     {
-	flag = getrectangle(&x1, &y1, &x2, &y2, true);
-	cutcopy(&copybuf, x1, y1, x2, y2, false, flag);
-	if (!bufempty(&copybuf))
-	    pastecommand(0L);
-    } while (true);
+	while (getrectangle(&x1, &y1, &x2, &y2, &flag, true))
+	{
+	    cutcopy(&copybuf, x1, y1, x2, y2, false, flag);
+	    if (!bufempty(&copybuf) && !pastecommand(0L))
+		return;
+	}
+    }
+    cancelcommand();
 }
 
 
@@ -12298,21 +12359,18 @@ movecommand(boolean waitflag)
     log_setmode("MOVE");
     clearfunc();
     cursortype = copycursor;
-    if (waitflag)
-	waitnear();
-    do
+    if (!waitflag || waitnear())
     {
-	flag = getrectangle(&x1, &y1, &x2, &y2, waitflag);
-	cutcopy(&copybuf, x1, y1, x2, y2, false, flag);
-	if (!bufempty(&copybuf))
+	while (getrectangle(&x1, &y1, &x2, &y2, &flag, waitflag))
 	{
-	    if (waitflag)
-		pastecommand(1L);
-	    else
-		pastecommand(2L);
+	    cutcopy(&copybuf, x1, y1, x2, y2, false, flag);
+	    if (!bufempty(&copybuf) && !pastecommand(waitflag ? 1L : 2L))
+		return;
+	    if (!waitflag)
+		break;
 	}
-    } while (waitflag);
-    _Escape(5);
+    }
+    cancelcommand();
 }
 
 
@@ -12936,7 +12994,11 @@ openhoriz(void)
     log_setmode("OPNH");
     clearfunc();
     cursortype = copycursor;
-    waitnear();
+    if (!waitnear())
+    {
+	cancelcommand();
+	return;
+    }
     do
     {
 	do
@@ -13116,7 +13178,11 @@ openvert(void)
     log_setmode("OPNV");
     clearfunc();
     cursortype = copycursor;
-    waitnear();
+    if (!waitnear())
+    {
+	cancelcommand();
+	return;
+    }
     do
     {
 	do
@@ -13295,7 +13361,11 @@ closehoriz(void)
     log_setmode("CLSH");
     clearfunc();
     cursortype = copycursor;
-    waitnear();
+    if (!waitnear())
+    {
+	cancelcommand();
+	return;
+    }
     do
     {
 	do
@@ -13538,7 +13608,11 @@ closevert(void)
     log_setmode("CLSV");
     clearfunc();
     cursortype = copycursor;
-    waitnear();
+    if (!waitnear())
+    {
+	cancelcommand();
+	return;
+    }
     do
     {
 	do
@@ -14495,10 +14569,12 @@ readlibrary_at(char *n_, short where, boolean loadit)
     beginerror();
     printf("Can't find gate \"%s\"\n", n);
     enderror();
-    Result = 0;
     if (!gg.initdone)
-	_Escape(0);
-    return Result;
+    {
+	sprintf(text, "Can't find gate \"%s\"", n);
+	startfailed(text);
+    }
+    return 0;
 }
 
 #undef maxvars
@@ -17756,7 +17832,11 @@ addbox(void)
     log_setmode("BOX");
     clearfunc();
     cursortype = boxcursor;
-    waitnear();
+    if (!waitnear())
+    {
+	cancelcommand();
+	return;
+    }
     do
     {
 	do
@@ -20169,27 +20249,6 @@ savepage(short pgnum, char *filename_)
 	strcpy(curfilename[pg], filename);
     }
     return true;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * emergencysave --
- *---------------------------------------------------------------------
- */
-
-static void
-emergencysave(short pgnum)
-{
-    char filename[256];
-
-    printf("File name");
-    if (curfilename[pgnum - 1] != NULL)
-	printf("(was %s)", curfilename[pgnum - 1]);
-    printf(": ");
-    gets(filename);
-    if (*filename != '\0' && !savepage(pgnum, filename))
-	printf("Saving page %d failed.\n", pgnum);
 }
 
 
@@ -23258,174 +23317,173 @@ dofunction(void)
     char text[256];
     uchar answer;
 
-    TRY(try30);
-	remcursor();
-	doimmedfunction();
-	if (*gg.func != '\0')
+    remcursor();
+    doimmedfunction();
+    if (*gg.func != '\0')
+    {
+	strcpy(cmd, gg.func);
+	tp = gg.toolbase;
+	while (tp != NULL && !strcmp(gg.func, cmd))
 	{
-	    strcpy(cmd, gg.func);
-	    tp = gg.toolbase;
-	    while (tp != NULL && !strcmp(gg.func, cmd))
+	    if (tp->ready)
+		calltool(tp, act_func);
+	    tp = tp->next;
+	}
+    }
+    docnffunction();
+    if (*gg.func != '\0')
+    {
+	if (!strcmp(gg.func, "DEL"))
+	    delcommand();
+	else if (!strcmp(gg.func, "COPY"))
+	    copycommand();
+	else if (!strcmp(gg.func, "CLEAR"))
+	{
+	    clearfunc();
+	    deleverything();
+	    histdelsignals();
+	}
+	else if (!strcmp(gg.func, "PASTE"))
+	    pastecommand(0L);
+	else if (!strcmp(gg.func, "EXTRACT"))
+	    extract();
+	else if (!strcmp(gg.func, "MOVE"))
+	    movecommand(strcmp(gg.funcarg, "*") != 0);
+	else if (!strcmp(gg.func, "OPENH"))
+	    openhoriz();
+	else if (!strcmp(gg.func, "OPENV"))
+	    openvert();
+	else if (!strcmp(gg.func, "CLOSEH"))
+	    closehoriz();
+	else if (!strcmp(gg.func, "CLOSEV"))
+	    closevert();
+	else if (!strcmp(gg.func, "CENTER"))
+	    centercommand();
+	else if (!strcmp(gg.func, "YARDSTICK"))
+	    yardstickcommand();
+	else if (!strcmp(gg.func, "DEFINE"))
+	    gatedefinitioncommand();
+	else if (!strcmp(gg.func, "TOOL"))
+	{
+	    toolcommand();
+	    clearfunc();
+	}
+	else if (!strcmp(gg.func, "LABEL"))
+	{
+	    clearfunc();
+	    if (!gg.textinvisible)
 	    {
-		if (tp->ready)
-		    calltool(tp, act_func);
-		tp = tp->next;
+		if (*gg.funcarg == '\0')
+		    editlabel(NULL);
+		else
+		    addlabel(&gg.nearlabel, gg.funcarg);
 	    }
 	}
-	docnffunction();
-	if (*gg.func != '\0')
+	else if (!strcmp(gg.func, "BOX"))
 	{
-	    if (!strcmp(gg.func, "DEL"))
-		delcommand();
-	    else if (!strcmp(gg.func, "COPY"))
-		copycommand();
-	    else if (!strcmp(gg.func, "CLEAR"))
-	    {
+	    if (!gg.textinvisible)
+		addbox();
+	    else
 		clearfunc();
-		deleverything();
-		histdelsignals();
-	    }
-	    else if (!strcmp(gg.func, "PASTE"))
-		pastecommand(0L);
-	    else if (!strcmp(gg.func, "EXTRACT"))
-		extract();
-	    else if (!strcmp(gg.func, "MOVE"))
-		movecommand(strcmp(gg.funcarg, "*") != 0);
-	    else if (!strcmp(gg.func, "OPENH"))
-		openhoriz();
-	    else if (!strcmp(gg.func, "OPENV"))
-		openvert();
-	    else if (!strcmp(gg.func, "CLOSEH"))
-		closehoriz();
-	    else if (!strcmp(gg.func, "CLOSEV"))
-		closevert();
-	    else if (!strcmp(gg.func, "CENTER"))
-		centercommand();
-	    else if (!strcmp(gg.func, "YARDSTICK"))
-		yardstickcommand();
-	    else if (!strcmp(gg.func, "DEFINE"))
-		gatedefinitioncommand();
-	    else if (!strcmp(gg.func, "TOOL"))
-	    {
-		toolcommand();
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "LABEL"))
-	    {
-		clearfunc();
-		if (!gg.textinvisible)
-		{
-		    if (*gg.funcarg == '\0')
-			editlabel(NULL);
-		    else
-			addlabel(&gg.nearlabel, gg.funcarg);
-		}
-	    }
-	    else if (!strcmp(gg.func, "BOX"))
-	    {
-		if (!gg.textinvisible)
-		    addbox();
-		else
-		    clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "VLSI"))
-	    {
-		clearfunc();
-		if (gg.gbase[gg.curpage - 1] != NULL ||
-		    gg.hwbase[gg.curpage - 1] != NULL ||
-		    gg.vwbase[gg.curpage - 1] != NULL)
-		    warning();
-		else
-		    setvlsimode(!vlsi);
-	    }
-	    else if (!strcmp(gg.func, "FAST"))
-	    {
-		clearfunc();
-		message("FAST mode enabled.");
-		gg.fastspeed = gg.fastmax;
-	    }
-	    else if (!strcmp(gg.func, "SCOPE"))
-	    {
-		clearfunc();
-		historycommand();
-	    }
-	    else if (!strcmp(gg.func, "DUMPSCOPE"))
-	    {
-		clearfunc();
-		dumphistory();
-	    }
-	    else if (!strcmp(gg.func, "STEP"))
-	    {
-		singlestep();
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "TAPMODE"))
-	    {
-		clearfunc();
-		if (cureditmode == maxeditmodes)
-		    cureditmode = 1;
-		else
-		    cureditmode++;
-		refreditmode();
-	    }
-	    else if (!strcmp(gg.func, "ROT"))
-	    {
-		clearfunc();
+	}
+	else if (!strcmp(gg.func, "VLSI"))
+	{
+	    clearfunc();
+	    if (gg.gbase[gg.curpage - 1] != NULL ||
+		gg.hwbase[gg.curpage - 1] != NULL ||
+		gg.vwbase[gg.curpage - 1] != NULL)
+		warning();
+	    else
+		setvlsimode(!vlsi);
+	}
+	else if (!strcmp(gg.func, "FAST"))
+	{
+	    clearfunc();
+	    message("FAST mode enabled.");
+	    gg.fastspeed = gg.fastmax;
+	}
+	else if (!strcmp(gg.func, "SCOPE"))
+	{
+	    clearfunc();
+	    historycommand();
+	}
+	else if (!strcmp(gg.func, "DUMPSCOPE"))
+	{
+	    clearfunc();
+	    dumphistory();
+	}
+	else if (!strcmp(gg.func, "STEP"))
+	{
+	    singlestep();
+	    clearfunc();
+	}
+	else if (!strcmp(gg.func, "TAPMODE"))
+	{
+	    clearfunc();
+	    if (cureditmode == maxeditmodes)
 		cureditmode = 1;
-		refreditmode();
-	    }
-	    else if (!strcmp(gg.func, "MIRX"))
-	    {
-		clearfunc();
-		cureditmode = 2;
-		refreditmode();
-	    }
-	    else if (!strcmp(gg.func, "MIRY"))
-	    {
-		clearfunc();
-		cureditmode = 3;
-		refreditmode();
-	    }
-	    else if (!strcmp(gg.func, "CNFG"))
-	    {
-		clearfunc();
-		cureditmode = 4;
-		refreditmode();
-	    }
-	    else if (!strcmp(gg.func, "CAT"))
-		gatecatalog(false);
-	    else if (!strcmp(gg.func, "LIBRARY"))
-		gatecatalog(true);
-	    else if (!strcmp(gg.func, "MAKE"))
-		makegatecmd();
-	    else if (!strcmp(gg.func, "GET"))
-		getgatecmd();
-	    else if (!strcmp(gg.func, "NAME"))
-		namecommand();
-	    else if (!strcmp(gg.func, "SAVE"))
-		savecommand();
-	    else if (!strcmp(gg.func, "LOAD"))
-		loadcommand();
-	    else if (!strcmp(gg.func, "READ"))
-		readcommand();
-	    else if (!strcmp(gg.func, "MESSAGE"))
-	    {
-		message(gg.funcarg);
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "VMESSAGE"))
-	    {
-		vmessage(gg.funcarg);
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "DUMPCONFLICTS"))
-	    {
-		dumpconflicts();
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "TRAIN"))
-	    {
-		/*  training := not training;
+	    else
+		cureditmode++;
+	    refreditmode();
+	}
+	else if (!strcmp(gg.func, "ROT"))
+	{
+	    clearfunc();
+	    cureditmode = 1;
+	    refreditmode();
+	}
+	else if (!strcmp(gg.func, "MIRX"))
+	{
+	    clearfunc();
+	    cureditmode = 2;
+	    refreditmode();
+	}
+	else if (!strcmp(gg.func, "MIRY"))
+	{
+	    clearfunc();
+	    cureditmode = 3;
+	    refreditmode();
+	}
+	else if (!strcmp(gg.func, "CNFG"))
+	{
+	    clearfunc();
+	    cureditmode = 4;
+	    refreditmode();
+	}
+	else if (!strcmp(gg.func, "CAT"))
+	    gatecatalog(false);
+	else if (!strcmp(gg.func, "LIBRARY"))
+	    gatecatalog(true);
+	else if (!strcmp(gg.func, "MAKE"))
+	    makegatecmd();
+	else if (!strcmp(gg.func, "GET"))
+	    getgatecmd();
+	else if (!strcmp(gg.func, "NAME"))
+	    namecommand();
+	else if (!strcmp(gg.func, "SAVE"))
+	    savecommand();
+	else if (!strcmp(gg.func, "LOAD"))
+	    loadcommand();
+	else if (!strcmp(gg.func, "READ"))
+	    readcommand();
+	else if (!strcmp(gg.func, "MESSAGE"))
+	{
+	    message(gg.funcarg);
+	    clearfunc();
+	}
+	else if (!strcmp(gg.func, "VMESSAGE"))
+	{
+	    vmessage(gg.funcarg);
+	    clearfunc();
+	}
+	else if (!strcmp(gg.func, "DUMPCONFLICTS"))
+	{
+	    dumpconflicts();
+	    clearfunc();
+	}
+	else if (!strcmp(gg.func, "TRAIN"))
+	{
+	    /*  training := not training;
 	  if training and firsttraining then
 	     begin
 	        gethelp('[Tutorial]');
@@ -23434,138 +23492,119 @@ dofunction(void)
 	  if not training then
 	     m_graphics_on;
 	  clearalpha;  */
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "STATUS"))
-	    {
-		statusdisplay(gg.funcarg);
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "MARKER"))
-	    {
-		oflag = gg.markers;
-		getbool(gg.funcarg, &gg.markers);
-		if (gg.markers != oflag)
-		{
-		    if (gg.markers)
-		    {
-			gg.markerx1 = (gg.xoff + 30) / gg.scale;
-			gg.markery1 = (gg.yoff + 30) / gg.scale;
-			gg.markerx2 = (gg.xoff + across - 30) / gg.scale;
-			gg.markery2 = (gg.yoff + baseline - 30) / gg.scale;
-			drawmarkersc(gg.color.marker);
-		    }
-		    else
-			drawmarkersc(gg.color.backgr);
-		    stamp(&gg.markerstamp);
-		}
-		vmessageflag("Markers are ", gg.markers);
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "TRAIN+"))
-	    {
-		if (training)
-		{
-		    help_show(helpptr, "+Q");
-		}
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "TRAIN-"))
-	    {
-		if (training)
-		{
-		    help_show(helpptr, "-Q");
-		}
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "REFRESH"))
-	    {
-		clearfunc();
-		refrscreen();
-	    }
-	    else if (!strcmp(gg.func, "RESIZE"))
-	    {
-		clearfunc();
-		resize_screen();
-	    }
-	    else if (!strcmp(gg.func, "REFR"))
-		scroll();
-	    else if (!strcmp(gg.func, "SHELL"))
-	    {
-		doshellescape(gg.funcarg);
-		clearfunc();
-	    }
-	    else if (*gg.func == '!')
-	    {
-		sprintf(text, "%s %s", gg.func, gg.funcarg);
-		doshellescape(text);
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "EXIT"))
-	    {
-		if (strcmp(gg.funcarg, "*") && !anychanged())
-		{
-		    P_escapecode = 20;
-		    goto _Ltry30;
-		}
-		clearshowalpha();
-		putchar('\n');
-		if (anychanged())
-		{
-		    printf("The following page(s) have not been saved: ");
-		    for (i = 0; i < gg.numpages; i++)
-		    {
-			if (pagechanged(i + 1))
-			    printf("%d ", i + 1);
-		    }
-		    putchar('\n');
-		}
-		m_alpha_on();
-		m_graphics_off();
-		nk_gotoxy(31, 10);
-		printf("%c%cExit from program? %c", chryellow, chrplain,
-		       chrgreen);
-		do
-		    answer = nk_getkey();
-		while ((answer == 250) || (answer == 251));
-		if (answer == 'y' || answer == 'Y')
-		{
-		    P_escapecode = 20;
-		    goto _Ltry30;
-		}
-		m_graphics_on();
-		clearalpha();
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "ABORT"))
-	    {
-		remcursor();
-		if (cursortype == grid)
-		    cursortype = normal;
-		gg.probemode = false;
-		clearfunc();
-	    }
-	    else if (!strcmp(gg.func, "X"))
-		clearfunc();
+	    clearfunc();
 	}
-    RECOVER2(try30, _Ltry30);
-	if (excpline == -1)
-	    excpline = EXCP_LINE;
-	if (P_escapecode != 5)
-	    _Escape(P_escapecode);
-	remcursor();
-	gg.startpoint = false;
-	log_setmode("");
-	/* refreshsoon; */
-	if (gg.t.dn && !gg.incircuit)
+	else if (!strcmp(gg.func, "STATUS"))
 	{
-	    gg.t.dn = false;
-	    gg.t.depressed = false;
+	    statusdisplay(gg.funcarg);
+	    clearfunc();
 	}
-	cursortype = normal;
-    ENDTRY(try30);
-
-    /*debugging*/
+	else if (!strcmp(gg.func, "MARKER"))
+	{
+	    oflag = gg.markers;
+	    getbool(gg.funcarg, &gg.markers);
+	    if (gg.markers != oflag)
+	    {
+		if (gg.markers)
+		{
+		    gg.markerx1 = (gg.xoff + 30) / gg.scale;
+		    gg.markery1 = (gg.yoff + 30) / gg.scale;
+		    gg.markerx2 = (gg.xoff + across - 30) / gg.scale;
+		    gg.markery2 = (gg.yoff + baseline - 30) / gg.scale;
+		    drawmarkersc(gg.color.marker);
+		}
+		else
+		    drawmarkersc(gg.color.backgr);
+		stamp(&gg.markerstamp);
+	    }
+	    vmessageflag("Markers are ", gg.markers);
+	    clearfunc();
+	}
+	else if (!strcmp(gg.func, "TRAIN+"))
+	{
+	    if (training)
+	    {
+		help_show(helpptr, "+Q");
+	    }
+	    clearfunc();
+	}
+	else if (!strcmp(gg.func, "TRAIN-"))
+	{
+	    if (training)
+	    {
+		help_show(helpptr, "-Q");
+	    }
+	    clearfunc();
+	}
+	else if (!strcmp(gg.func, "REFRESH"))
+	{
+	    clearfunc();
+	    refrscreen();
+	}
+	else if (!strcmp(gg.func, "RESIZE"))
+	{
+	    clearfunc();
+	    resize_screen();
+	}
+	else if (!strcmp(gg.func, "REFR"))
+	    scroll();
+	else if (!strcmp(gg.func, "SHELL"))
+	{
+	    doshellescape(gg.funcarg);
+	    clearfunc();
+	}
+	else if (*gg.func == '!')
+	{
+	    sprintf(text, "%s %s", gg.func, gg.funcarg);
+	    doshellescape(text);
+	    clearfunc();
+	}
+	else if (!strcmp(gg.func, "EXIT"))
+	{
+	    if (strcmp(gg.funcarg, "*") && !anychanged())
+	    {
+		quitting = true;
+		return;
+	    }
+	    clearshowalpha();
+	    putchar('\n');
+	    if (anychanged())
+	    {
+		printf("The following page(s) have not been saved: ");
+		for (i = 0; i < gg.numpages; i++)
+		{
+		    if (pagechanged(i + 1))
+			printf("%d ", i + 1);
+		}
+		putchar('\n');
+	    }
+	    m_alpha_on();
+	    m_graphics_off();
+	    nk_gotoxy(31, 10);
+	    printf("%c%cExit from program? %c", chryellow, chrplain, chrgreen);
+	    do
+		answer = nk_getkey();
+	    while ((answer == 250) || (answer == 251));
+	    if (answer == 'y' || answer == 'Y')
+	    {
+		quitting = true;
+		return;
+	    }
+	    m_graphics_on();
+	    clearalpha();
+	    clearfunc();
+	}
+	else if (!strcmp(gg.func, "ABORT"))
+	{
+	    remcursor();
+	    if (cursortype == grid)
+		cursortype = normal;
+	    gg.probemode = false;
+	    clearfunc();
+	}
+	else if (!strcmp(gg.func, "X"))
+	    clearfunc();
+    }
 }
 
 
@@ -23848,33 +23887,6 @@ struct initialize_ctx
 
 /*
  *---------------------------------------------------------------------
- * beginfatal --
- *---------------------------------------------------------------------
- */
-
-static void
-beginfatal(void)
-{
-    clearshowalpha();
-    warning();
-    printf("\n\n%c", chryellow);
-}
-
-/*
- *---------------------------------------------------------------------
- * endfatal --
- *---------------------------------------------------------------------
- */
-
-static void
-endfatal(void)
-{
-    printf("%c  Program aborted.\n", chrgreen);
-    _Escape(0);
-}
-
-/*
- *---------------------------------------------------------------------
  * addgatesfile --
  *---------------------------------------------------------------------
  */
@@ -23941,9 +23953,11 @@ removepath(char *name)
 static void
 cnferror(long line, char *filename)
 {
-    beginfatal();
-    printf("Error in line %ld of configuration file \"%s\"\n", line, filename);
-    endfatal();
+    char msg[300];
+
+    snprintf(msg, sizeof(msg), "Error in line %ld of configuration file \"%s\"",
+	     line, filename);
+    startfailed(msg);
 }
 
 /*
@@ -24280,12 +24294,7 @@ initialize(void)
     short limit;
     nk_keytransinfo *kti;
     log_sigrec *sig;
-    FILE *f;
-
-    // TEST!!!
-    f = fopen("diglog.cnf", "r");
-    if (f)
-	fclose(f);
+    char msg[300];
 
     strcpy(swtab[0].letters, "cC"); /* CNF file name */
     swtab[0].kind = 'M';
@@ -24309,18 +24318,13 @@ initialize(void)
 
     newci_parseswitch(swtab, 8L, ctx.cmdbuf);
 
-    // TEST!!!
-    f = fopen("diglog.cnf", "r");
-    if (f)
-	fclose(f);
-
     if (*ctx.cmdbuf != '\0')
     {
-	if (*ctx.cmdbuf != '\0')
-	    printf("Unrecognized option:  -%s\n", ctx.cmdbuf);
-	printf("\nUsage:  LOG [ -v ] [ -c cnffile ] [ -x X_display_name ] [ "
-	       "file ]\n");
-	_Escape(0);
+	snprintf(msg, sizeof(msg),
+		 "Unrecognized option:  -%s\nUsage:  %s [ -v ] [ -c cnffile ] "
+		 "[ -x X_display_name ] [ file ]",
+		 ctx.cmdbuf, P_argv[0]);
+	startfailed(msg);
     }
 
     /* Added X display support.  stafford 7/17/91 */
@@ -24536,9 +24540,9 @@ initialize(void)
 	    }
 	    else if (!readrecord(libf1[k]->f, &libf1[k]->rec))
 	    {
-		beginfatal();
-		printf("Can't read gates file \"%s\"\n", gatesname[k]);
-		endfatal();
+		snprintf(msg, sizeof(msg), "Can't read gates file \"%s\"",
+			 gatesname[k]);
+		startfailed(msg);
 	    }
 	    else
 	    {
@@ -24551,9 +24555,11 @@ initialize(void)
     }
     if (idxsize == 0)
     {
-	beginfatal();
-	printf("No gates files!\n");
-	endfatal();
+	snprintf(msg, sizeof(msg),
+		 "There are no gates files in %s.  Set LOGLIB to the directory "
+		 "of the library.",
+		 GetChipmunkPath("LOGLIB", LOGLIB));
+	startfailed(msg);
     }
     gatenames = (char(*)[9])Malloc(idxsize * 10L);
     indexfile = (uchar *)Malloc(idxsize);
@@ -24575,9 +24581,9 @@ initialize(void)
 		if ((gptr[i] & 31) == 0 &&
 		    !readrecord(libf1[i]->f, &libf1[i]->rec))
 		{
-		    beginfatal();
-		    printf("Can't read gates file \"%s\"\n", gatesname[i]);
-		    endfatal();
+		    snprintf(msg, sizeof(msg), "Can't read gates file \"%s\"",
+			     gatesname[i]);
+		    startfailed(msg);
 		}
 		strcpy(gname[i], "        ");
 		strmove(8, libf1[i]->rec.name[gptr[i] & 31], 1, gname[i], 1);
@@ -24815,6 +24821,146 @@ shownews(void)
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * crashfilename --
+ *
+ *	Make the name of a new file for a page, next to the one it came from:
+ *	name-crash.lgf, name-crash2.lgf etc., or in /tmp if that directory cannot
+ *	be written.  It never replaces a file.
+ *---------------------------------------------------------------------
+ */
+
+static void
+crashfilename(char *name, long pg)
+{
+    char base[200], dir[200], number[12];
+    char *end;
+    long i;
+
+    if (curfilename[pg] == NULL)
+	sprintf(base, "page%ld", pg + 1);
+    else
+    {
+	sprintf(base, "%.199s", curfilename[pg]);
+	if (strciends(base, ".lgf"))
+	    base[strlen(base) - 4] = '\0';
+    }
+    strcpy(dir, base);
+    end = strrchr(dir, '/');
+    if (end != NULL)
+	end[1] = '\0';
+    else
+	strcpy(dir, ".");
+    if (access(dir, W_OK) != 0)
+    {
+	end = strrchr(base, '/');
+	strcpy(dir, end == NULL ? base : end + 1);
+	sprintf(base, "/tmp/%.190s", dir);
+    }
+    *number = '\0';
+    for (i = 2;; i++)
+    {
+	sprintf(name, "%s-crash%s.lgf", base, number);
+	if (access(name, F_OK) != 0)
+	    return;
+	sprintf(number, "%ld", i);
+    }
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * crashed --
+ *
+ *	The program cannot go on.  Save the pages that were changed, each from a
+ *	process of its own: if the data of a page is damaged, so that saving it
+ *	fails or never ends, the other pages can still be saved.
+ *---------------------------------------------------------------------
+ */
+
+static void
+crashed(char *msg)
+{
+    static boolean started = false;
+    char name[256];
+    long pg;
+    pid_t pid;
+    int status;
+    struct rlimit limit;
+
+    if (started)
+	return;
+    started = true;
+    fprintf(stderr, "\n%s: internal error: %s\n", P_argv[0], msg);
+    for (pg = 0; pg < gg.numpages; pg++)
+    {
+	if (!pagechanged(pg + 1))
+	    continue;
+	crashfilename(name, pg);
+	pid = fork();
+	if (pid == 0)
+	{
+	    limit.rlim_cur = limit.rlim_max = 100000000;
+	    setrlimit(RLIMIT_FSIZE, &limit);
+	    alarm(10);
+	    _exit(savepage(pg + 1, name) ? 0 : 1);
+	}
+	if (pid > 0 && waitpid(pid, &status, 0) == pid && status == 0)
+	    fprintf(stderr, "Page %ld was saved as %s\n", pg + 1, name);
+	else
+	    fprintf(stderr, "Page %ld could not be saved completely as %s\n",
+		    pg + 1, name);
+    }
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * crashsignal --
+ *
+ *	Save the changed pages after a memory error or the like; then end as the
+ *	program would have without this, with a core dump if enabled.
+ *---------------------------------------------------------------------
+ */
+
+static void
+crashsignal(int sig)
+{
+    crashed(strsignal(sig));
+    signal(sig, SIG_DFL);
+    raise(sig);
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * installcrashhandler --
+ *---------------------------------------------------------------------
+ */
+
+static void
+installcrashhandler(void)
+{
+    static const int signals[] = { SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGABRT };
+    static char stack[65536]; /* the normal one may have overflowed */
+    struct sigaction sa;
+    stack_t ss;
+    int i;
+
+    fatalerror_hook = crashed;
+    memset(&ss, 0, sizeof(ss));
+    ss.ss_sp = stack;
+    ss.ss_size = sizeof(stack);
+    sigaltstack(&ss, NULL);
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = crashsignal;
+    sa.sa_flags = SA_ONSTACK;
+    for (i = 0; i < 5; i++)
+	sigaction(signals[i], &sa, NULL);
+}
+
+
 /*================  MAIN PROGRAM  ================*/
 /*=                                              =*/
 /*=  Initialize.                                 =*/
@@ -24834,8 +24980,7 @@ shownews(void)
 int
 main(int argc, char *argv[])
 {
-    long numpages;
-    char msg[81];
+    long i;
 
     nc_text_in_window = 1;
     PASCAL_MAIN(argc, argv);
@@ -24848,393 +24993,228 @@ main(int argc, char *argv[])
     gg.traceopen = false;
     gg.dumpopen = false;
     gg.runstamp = timers_sysclock();
-    excpline = -1;
-    for (temp1 = 0; temp1 < maxgatesfiles; temp1++)
-	libf1[temp1] = NULL;
-    TRY(try40);
-	initialize();
-	printf("\210\f Starting\201\210 LOG\f\200");
-	do
+    quitting = false;
+    for (i = 0; i < maxgatesfiles; i++)
+	libf1[i] = NULL;
+    initialize();
+    printf("\210\f Starting\201\210 LOG\f\200");
+    installcrashhandler();
+    gg.initdone = true;
+    gg.fastspeed = gg.fastmin;
+    while (!quitting && !(justonecommand && thingstodo == NULL))
+    {
+	tempverbose = false;
+	suppressdots = false;
+	if (gg.showpage <= 0)
+	    refrscreen();
+	m_graphics_on();
+	nc_cursor_off();
+	while (messages != NULL)
 	{
-	    gg.initdone = true;
-	    gg.fastspeed = gg.fastmin;
-	    TRY(try41);
-		do
-		{
-		    excpline = -1;
-		    tempverbose = false;
-		    suppressdots = false;
-		    if (justonecommand && thingstodo == NULL)
-		    {
-			P_escapecode = 20;
-			goto _Ltry41;
-		    }
-		    if (gg.showpage <= 0)
-			refrscreen();
-		    m_graphics_on();
-		    nc_cursor_off();
-		    while (messages != NULL)
-		    {
-			switch ((long)messages->value)
-			{
-			    case 0:
-				message(messages->s);
-				break;
+	    switch ((long)messages->value)
+	    {
+		case 0:
+		    message(messages->s);
+		    break;
 
-			    case 1:
-				vmessage(messages->s);
-				break;
-			}
-			strlist_delete(&messages, messages);
-		    }
-		    if (gg.startpoint)
-			crosshair(gg.posx, gg.posy);
+		case 1:
+		    vmessage(messages->s);
+		    break;
+	    }
+	    strlist_delete(&messages, messages);
+	}
+	if (gg.startpoint)
+	    crosshair(gg.posx, gg.posy);
+	else
+	    nocrosshair();
+	gg.stillnear = true;
+	rabtime = timers_sysclock();
+	if (displaynews)
+	    shownews();
+	if (*gg.func == '\0')
+	{
+	    do
+	    {
+		if (refrtimer == 0 && !gg.startpoint)
+		{
+		    refresh();
+		    gg.refrflag = true;
+		}
+		if (refrtimer > 0)
+		{
+		    if (gg.t.moving)
+			refrtimer = refrtimer0;
 		    else
-			nocrosshair();
+			refrtimer--;
+		}
+		pass();
+		trykbdscroll();
+		pen();
+		if (!gg.stillnear)
+		{
+		    gg.startpoint = false;
 		    gg.stillnear = true;
-		    rabtime = timers_sysclock();
-		    if (displaynews)
-			shownews();
-		    if (*gg.func == '\0')
-		    {
-			do
-			{
-			    if (refrtimer == 0 && !gg.startpoint)
-			    {
-				refresh();
-				gg.refrflag = true;
-			    }
-			    if (refrtimer > 0)
-			    {
-				if (gg.t.moving)
-				    refrtimer = refrtimer0;
-				else
-				    refrtimer--;
-			    }
-			    pass();
-			    trykbdscroll();
-			    pen();
-			    if (!gg.stillnear)
-			    {
-				gg.startpoint = false;
-				gg.stillnear = true;
-				nocrosshair();
-			    }
-			    if (gg.t.near)
-			    {
-				if (rabflag)
-				    norabbits();
-				rabtime = timers_sysclock();
-			    }
-			    if (timers_sysclock() - rabtime > rabdelay &&
-				!avoidrabbits)
-				addrabbit();
-			} while (!(gg.t.dn || *gg.func != '\0'));
-		    }
-		    if (displaynews)
-		    {
-			clearalpha();
-			displaynews = false;
-		    }
+		    nocrosshair();
+		}
+		if (gg.t.near)
+		{
 		    if (rabflag)
 			norabbits();
-		    nocrosshair();
-		    clipoff();
-		    if (*gg.func != '\0')
-		    {
-			commandfound = false;
-			dofunction();
-			if (!commandfound)
-			{
-			    beginerror();
-			    printf("Can't understand function %s\n", gg.func);
-			    enderror();
-			    clearfunc();
-			}
-		    }
-		    else if (gg.incircuit)
-		    {
-			pass();
-			clipoff();
-			gg.oldx = gg.posx;
-			gg.oldy = gg.posy;
-			ospointflag = gg.startpoint;
-			gg.posx = gg.gridx;
-			gg.posy = gg.gridy;
-			gg.startpoint = true;
-			if (!ospointflag && !justtap() && !gg.invisible &&
-			    !gg.showconflicts)
-			{
-			    if (gg.probemode)
-				yardstick();
-			    else
-			    {
-				moveobject();
-				gg.movinghw = NULL;
-				gg.movingvw = NULL;
-			    }
-			}
-			else
-			{
-			    closergate(gg.posx, gg.posy);
-			    if (gg.nearlabel != NULL && !gg.invisible &&
-				!gg.textinvisible)
-			    {
-				editlabel(gg.nearlabel);
-				gg.startpoint = false;
-			    }
-			    else if (!ospointflag && gg.neargate != NULL)
-			    {
-				if (gg.probemode)
-				{
-				    configgate(gg.neargate);
-				    gg.startpoint = false;
-				}
-				else
-				{
-				    touchgate(gg.neargate);
-				    gg.startpoint = false;
-				}
-			    }
-			    else if (!ospointflag)
-			    {
-				closerwire(gg.posx, gg.posy);
-				if (gg.probemode)
-				{
-				    if (gg.nearhw != NULL)
-					confignode(gg.nearhw->node, "(Node)");
-				    else if (gg.nearvw != NULL)
-					confignode(gg.nearvw->node, "(Node)");
-				    gg.startpoint = false;
-				}
-				else if (gg.nearhw != NULL &&
-					 gg.nearvw != NULL &&
-					 gg.nearhw->x1 != gg.posx &&
-					 gg.nearhw->x2 != gg.posx &&
-					 gg.nearvw->y1 != gg.posy &&
-					 gg.nearvw->y2 != gg.posy)
-				{
-				    if (findsolder(gg.posx, gg.posy) != NULL)
-				    {
-					unsoldernear();
-					pen(); /* Restore cursor */
-					gg.startpoint = false;
-				    }
-				    else if (!vlsi ||
-					     gg.nearhw->wcolr ==
-						     log_wcol_blue ||
-					     gg.nearvw->wcolr == log_wcol_blue)
-				    {
-					soldernear();
-					gg.startpoint = false;
-				    }
-				}
-			    }
-			    else
-			    {
-				if (hvline(gg.oldx, gg.oldy, &gg.posx,
-					   &gg.posy))
-				{
-				    if (gg.posx != gg.oldx)
-					addhwire(gg.posx, gg.oldx, gg.posy,
-						 curwcolor);
-				    if (gg.posy != gg.oldy)
-					addvwire(gg.posx, gg.oldy, gg.posy,
-						 curwcolor);
-				}
-			    }
-			    if (gg.invisible || gg.probemode ||
-				gg.showconflicts)
-				gg.startpoint = false;
-			}
-		    }
-		    else if (inbox((int)(menux1 - 4), line1 - 5, 34, 20))
-			popupmenu(1);
-		    else if (inbox((int)(menux1 - 4), line2 - 5, 34, 20))
-			assertfunc("HELP");
-		    else if (inbox((int)(menux2 - 4), line1 - 5, 34, 20))
-			popupmenu(2);
-		    else if (inbox((int)(menux2 - 4), line2 - 5, 34, 20))
-			assertfunc("CAT");
-		    else if (inbox((int)(across + menux3 - 4), line1 - 5, 34,
-				   20))
-			popupmenu(3);
-		    else if (inbox((int)(across + menux4 - 4), line1 - 5, 34,
-				   20))
-			popupmenu(4);
-		    else if (inbox((int)(across + menux4 - 4), line2 - 5, 34,
-				   20))
-			assertfunc("TAPMODE");
-		    else
-		    {
-			if (kindgroupleft <= gg.t.x &&
-			    gg.t.x < kindgroupright && gg.t.y < down)
-			{
-			    temp1 = (gg.t.x - kindgroupleft) / kindgroupspacing;
-			    if (gg.probemode)
-				configkind((int)temp1);
-			    else if (justtap())
-				flipkind();
-			    else if (!gg.invisible && !gg.probemode &&
-				     !gg.showconflicts)
-			    {
-				if (addgate(kindgroup[temp1], kindsig[temp1],
-					    kindattr[temp1]))
-				    nextkindsig((int)temp1);
-			    }
-			}
-			gg.startpoint = false;
-		    }
-		    /*        sleep(2);zfprintf(stdout, "z"); fflush(stdout);  **MDG** test */
-		} while (!pigsfly);
-	    RECOVER2(try41, _Ltry41);
-		gg.curpage = realcurpage;
-		*gg.func = '\0';
-		if (excpline == -1)
-		    excpline = EXCP_LINE;
-		if (P_escapecode == 20)
-		{
-		    working();
-		    P_escapecode = -20;
-		    goto _Ltry40;
+		    rabtime = timers_sysclock();
 		}
-		if (P_escapecode != -20)
-		    goto _Ltry40;
-		clearshowalpha();
-		printf("\n\n%c%cPress CLR I/O again to exit, any other key to "
-		       "continue.%c\n\n",
-		       chryellow, chrplain, chrgreen);
-		nk_keybufclear();
-		waitforkey();
-		m_graphics_on();
-		clearalpha();
-	    ENDTRY(try41);
-	    refrscreen();
-	} while (!pigsfly);
-    RECOVER2(try40, _Ltry40);
-	TRY(try42);
-	    temp1 = P_ioresult;
-	    temp2 = P_escapecode;
-	    if (excpline == -1)
-		excpline = EXCP_LINE;
-	    for (temp4 = 0; temp4 < maxgatesfiles; temp4++)
+		if (timers_sysclock() - rabtime > rabdelay && !avoidrabbits)
+		    addrabbit();
+	    } while (!(gg.t.dn || *gg.func != '\0'));
+	}
+	if (displaynews)
+	{
+	    clearalpha();
+	    displaynews = false;
+	}
+	if (rabflag)
+	    norabbits();
+	nocrosshair();
+	clipoff();
+	if (*gg.func != '\0')
+	{
+	    commandfound = false;
+	    dofunction();
+	    if (!commandfound && !quitting)
 	    {
-		if (libf1[temp4] != NULL)
-		{
-		    if (libf1[temp4]->f != NULL)
-			fclose(libf1[temp4]->f);
-		    libf1[temp4]->f = NULL;
-		}
+		beginerror();
+		printf("Can't understand function %s\n", gg.func);
+		enderror();
+		clearfunc();
 	    }
-	    nk_setcapslock(entrycapslock);
-	    if (temp2 == 0)
-		showalpha();
-	    else if (temp2 == -20 &&
-		     timers_sysclock() < watchdog + watchdogtime)
+	}
+	else if (gg.incircuit)
+	{
+	    pass();
+	    clipoff();
+	    gg.oldx = gg.posx;
+	    gg.oldy = gg.posy;
+	    ospointflag = gg.startpoint;
+	    gg.posx = gg.gridx;
+	    gg.posy = gg.gridy;
+	    gg.startpoint = true;
+	    if (!ospointflag && !justtap() && !gg.invisible &&
+		!gg.showconflicts)
 	    {
-		clearshowalpha();
-		printf("%c%c\n\n", chrgreen, chrplain);
+		if (gg.probemode)
+		    yardstick();
+		else
+		{
+		    moveobject();
+		    gg.movinghw = NULL;
+		    gg.movingvw = NULL;
+		}
 	    }
 	    else
 	    {
-		clearshowalpha();
-		printf("\n\n%c%cUnexpected runtime error%c%c\n\n", chryellow,
-		       chrunderl, chrplain, chrgreen);
-		printf("    Escapecode =  %ld\n", temp2);
-		if (temp2 == -10)
-		    printf("    Ioresult   =  %ld = %s\n", temp1,
-			   ioresult_message(msg, temp1));
-		if (excpline != -1)
-		    printf("    Line num   =  %ld\n", excpline);
-		printf("\n Probable cause:  ");
-		switch (-temp2)
+		closergate(gg.posx, gg.posy);
+		if (gg.nearlabel != NULL && !gg.invisible && !gg.textinvisible)
 		{
-		    case 2:
-			printf("Not enough memory\n");
-			break;
-
-		    case 4:
-		    case 5:
-		    case 6:
-		    case 7:
-		    case 15:
-		    case 16:
-		    case 17:
-		    case 18:
-		    case 19:
-			printf("Arithmetic overflow\n");
-			break;
-
-		    case 20:
-			printf("Unexpected user termination\n");
-			break;
-
-		    case 10:
-			printf("I/O problem\n");
-			break;
-
-		    case 26:
-			printf("Low-level I/O\n");
-			break;
-
-		    default:
-			putchar('\n');
-			misc_printerror(temp2, temp1);
-			break;
+		    editlabel(gg.nearlabel);
+		    gg.startpoint = false;
 		}
-		putchar('\n');
-		warning();
-		nk_keybufclear();
-		if (gg.initdone)
+		else if (!ospointflag && gg.neargate != NULL)
 		{
-		    printf("Want debugging printout? ");
-		    do
+		    if (gg.probemode)
 		    {
-			tempch = nk_getkey();
-		    } while (tempch != 'n' && tempch != 'N' && tempch != 'y' &&
-			     tempch != 'Y');
-		    printf("%c\n", tempch);
-		    if (tempch == 'y' || tempch == 'Y')
+			configgate(gg.neargate);
+			gg.startpoint = false;
+		    }
+		    else
 		    {
-			gg.traceflag = true;
-			tracemessage("");
-			if (tracefile == NULL)
-			    printf("Debugging printout failed.\n");
-			else
+			touchgate(gg.neargate);
+			gg.startpoint = false;
+		    }
+		}
+		else if (!ospointflag)
+		{
+		    closerwire(gg.posx, gg.posy);
+		    if (gg.probemode)
+		    {
+			if (gg.nearhw != NULL)
+			    confignode(gg.nearhw->node, "(Node)");
+			else if (gg.nearvw != NULL)
+			    confignode(gg.nearvw->node, "(Node)");
+			gg.startpoint = false;
+		    }
+		    else if (gg.nearhw != NULL && gg.nearvw != NULL &&
+			     gg.nearhw->x1 != gg.posx &&
+			     gg.nearhw->x2 != gg.posx &&
+			     gg.nearvw->y1 != gg.posy &&
+			     gg.nearvw->y2 != gg.posy)
+		    {
+			if (findsolder(gg.posx, gg.posy) != NULL)
 			{
-			    fprintf(tracefile, "ESCAPECODE %ld\n", temp2);
-			    fprintf(tracefile, "IORESULT   %ld\n", temp1);
-			    fprintf(tracefile, "LINE       %ld\n\n", excpline);
-			    fprintf(tracefile, "Current page: %ld\n",
-				    gg.curpage);
-			    dumpnodes();
+			    unsoldernear();
+			    pen(); /* Restore cursor */
+			    gg.startpoint = false;
+			}
+			else if (!vlsi || gg.nearhw->wcolr == log_wcol_blue ||
+				 gg.nearvw->wcolr == log_wcol_blue)
+			{
+			    soldernear();
+			    gg.startpoint = false;
 			}
 		    }
-		    putchar('\n');
 		}
-		numpages = gg.numpages;
-		for (temp1 = 0; temp1 < numpages; temp1++)
+		else
 		{
-		    printf("Try to save page %ld? ", temp1 + 1);
-		    do
+		    if (hvline(gg.oldx, gg.oldy, &gg.posx, &gg.posy))
 		    {
-			tempch = nk_getkey();
-		    } while (tempch != 'n' && tempch != 'N' && tempch != 'y' &&
-			     tempch != 'Y');
-		    printf("%c\n", tempch);
-		    if (tempch == 'y' || tempch == 'Y')
-			emergencysave((int)(temp1 + 1));
+			if (gg.posx != gg.oldx)
+			    addhwire(gg.posx, gg.oldx, gg.posy, curwcolor);
+			if (gg.posy != gg.oldy)
+			    addvwire(gg.posx, gg.oldy, gg.posy, curwcolor);
+		    }
+		}
+		if (gg.invisible || gg.probemode || gg.showconflicts)
+		    gg.startpoint = false;
+	    }
+	}
+	else if (inbox((int)(menux1 - 4), line1 - 5, 34, 20))
+	    popupmenu(1);
+	else if (inbox((int)(menux1 - 4), line2 - 5, 34, 20))
+	    assertfunc("HELP");
+	else if (inbox((int)(menux2 - 4), line1 - 5, 34, 20))
+	    popupmenu(2);
+	else if (inbox((int)(menux2 - 4), line2 - 5, 34, 20))
+	    assertfunc("CAT");
+	else if (inbox((int)(across + menux3 - 4), line1 - 5, 34, 20))
+	    popupmenu(3);
+	else if (inbox((int)(across + menux4 - 4), line1 - 5, 34, 20))
+	    popupmenu(4);
+	else if (inbox((int)(across + menux4 - 4), line2 - 5, 34, 20))
+	    assertfunc("TAPMODE");
+	else
+	{
+	    if (kindgroupleft <= gg.t.x && gg.t.x < kindgroupright &&
+		gg.t.y < down)
+	    {
+		i = (gg.t.x - kindgroupleft) / kindgroupspacing;
+		if (gg.probemode)
+		    configkind((int)i);
+		else if (justtap())
+		    flipkind();
+		else if (!gg.invisible && !gg.probemode && !gg.showconflicts)
+		{
+		    if (addgate(kindgroup[i], kindsig[i], kindattr[i]))
+			nextkindsig((int)i);
 		}
 	    }
-	RECOVER(try42);
-	    printf("Error %d in outer TRY-RECOVER\n", P_escapecode);
-	ENDTRY(try42);
-    ENDTRY(try40);
-    TRY(try44);
-	closetools();
-    RECOVER(try44);
-	;
-    ENDTRY(try44);
+	    gg.startpoint = false;
+	}
+	/*        sleep(2);zfprintf(stdout, "z"); fflush(stdout);  **MDG** test */
+    }
+    for (i = 0; i < maxgatesfiles; i++)
+    {
+	if (libf1[i] != NULL && libf1[i]->f != NULL)
+	    fclose(libf1[i]->f);
+    }
+    closetools();
     closedumpfiles();
     newci_releaseprogram(&programmark); /*NEWCI*/
     nk_setcapslock(entrycapslock);

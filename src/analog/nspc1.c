@@ -596,8 +596,7 @@ Iin_NSPC1(Analog_action *act)
 	    AnaCapIin(act);
 	    break;
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_NSPC1: no such pin");
 	    break;
     }
 } /*Iin_NSPC1*/

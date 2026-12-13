@@ -505,7 +505,7 @@ typedef struct log_hooks
     void (*addhw)(short x1, short x2, short y);
     void (*addvw)(short x, short y1, short y2);
     void (*connectgate)(log_grec *g, boolean *success);
-    void (*waitnear)(void);
+    boolean (*waitnear)(void);
     void (*addgate)(short x, short y, short gtype);
     void (*uaddgate)(short x, short y, short gtype);
     void (*getgate)(char *name, short *gtype);

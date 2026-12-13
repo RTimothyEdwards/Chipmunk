@@ -455,8 +455,7 @@ Iin_RTD(Analog_action *act)
 	    break;
 
 	default:
-	    fprintf(stderr, "Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_RTD: no such pin");
 	    break;
     }
 } /*Iin_RTD*/

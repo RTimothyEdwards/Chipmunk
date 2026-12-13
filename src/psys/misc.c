@@ -8,30 +8,6 @@
 #include <pwd.h>
 
 
-/*
- *---------------------------------------------------------------------
- * misc_getioerrmsg --
- *---------------------------------------------------------------------
- */
-
-void
-misc_getioerrmsg(char *s, long i)
-{
-    sprintf(s, "misc_getioerrmsg Error number %ld", i);
-}
-
-/*
- *---------------------------------------------------------------------
- * misc_printerror --
- *---------------------------------------------------------------------
- */
-
-void
-misc_printerror(long esc, long ior)
-{
-}
-
-
 /* tilde-expansion for platforms with passwd mechanisms.
  * this replaces a leading ~/ with the user's home directory,
  * or, ~foo with foo's home directory, if foo is a recognised user.

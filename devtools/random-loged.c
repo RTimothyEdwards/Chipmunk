@@ -180,11 +180,7 @@ runcommand(const char *s)
     errorflag = false;
     drawmode = 0;
     labeling = (strncmp(cmd, "label", 5) == 0);
-    TRY(try1);
 	docommand(cmd);
-    RECOVER(try1);
-	printf("{escape %d}\n", P_escapecode);
-    ENDTRY(try1);
     if (curkind != NULL)
     {
 	printf("\n");

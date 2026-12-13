@@ -19,14 +19,10 @@
 int P_argc;
 char **P_argv;
 
-short P_escapecode;
-int P_ioresult;
 int bigendian;
 
-long EXCP_LINE; /* Used by Pascal workstation system */
-
-
-__p2c_jmp_buf *__top_jb;
+/* What fatalerror() does before the program ends */
+void (*fatalerror_hook)(char *msg) = NULL;
 
 
 /* determines endian-ness of machine */
@@ -59,7 +55,6 @@ PASCAL_MAIN(int argc, char **argv)
 {
     P_argc = argc;
     P_argv = argv;
-    __top_jb = NULL;
     bigendian = isbigendian();
 }
 
@@ -674,143 +669,37 @@ P_expset(register long *d, register long s) /* d := s */
 
 /*
  *---------------------------------------------------------------------
- * _OutMem --
+ * fatalerror --
+ *
+ *	End the program because of an error that should not be possible, or that
+ *	nothing can be done about.
  *---------------------------------------------------------------------
  */
 
-int
-_OutMem(void)
+void
+fatalerror(char *msg)
 {
-    return _Escape(-2);
-}
-
-
-/* The following is suitable for the HP Pascal operating system.
-   It might want to be revised when emulating another system. */
-
-/*
- *---------------------------------------------------------------------
- * _ShowEscape --
- *---------------------------------------------------------------------
- */
-
-char *
-_ShowEscape(char *buf, int code, int ior, char *prefix)
-{
-    char *bufp;
-
-    if (prefix && *prefix)
-    {
-	strcpy(buf, prefix);
-	strcat(buf, ": ");
-	bufp = buf + strlen(buf);
-    }
+    if (fatalerror_hook != NULL)
+	(*fatalerror_hook)(msg);
     else
-    {
-	bufp = buf;
-    }
-    if (code == -10)
-    {
-	sprintf(bufp, "Pascal system I/O error %d", ior);
-	switch (ior)
-	{
-	    case 3:
-		strcat(buf, " (illegal I/O request)");
-		break;
-	    case 7:
-		strcat(buf, " (bad file name)");
-		break;
-	    case FileNotFound: /*10*/
-		strcat(buf, " (file not found)");
-		break;
-	    case FileNotOpen: /*13*/
-		strcat(buf, " (file not open)");
-		break;
-	    case BadInputFormat: /*14*/
-		strcat(buf, " (bad input format)");
-		break;
-	    case 24:
-		strcat(buf, " (not open for reading)");
-		break;
-	    case 25:
-		strcat(buf, " (not open for writing)");
-		break;
-	    case 26:
-		strcat(buf, " (not open for direct access)");
-		break;
-	    case 28:
-		strcat(buf, " (string subscript out of range)");
-		break;
-	    case EndOfFile: /*30*/
-		strcat(buf, " (end-of-file)");
-		break;
-	    case FileWriteError: /*38*/
-		strcat(buf, " (file write error)");
-		break;
-	}
-    }
-    else
-    {
-	sprintf(bufp, "Pascal system error %d", code);
-	switch (code)
-	{
-	    case -2:
-		strcat(buf, " (out of memory)");
-		break;
-	    case -3:
-		strcat(buf, " (reference to NULL pointer)");
-		break;
-	    case -4:
-		strcat(buf, " (integer overflow)");
-		break;
-	    case -5:
-		strcat(buf, " (divide by zero)");
-		break;
-	    case -6:
-		strcat(buf, " (real math overflow)");
-		break;
-	    case -8:
-		strcat(buf, " (value range error)");
-		break;
-	    case -9:
-		strcat(buf, " (CASE value range error)");
-		break;
-	    case -12:
-		strcat(buf, " (bus error)");
-		break;
-	    case -20:
-		strcat(buf, " (stopped by user)");
-		break;
-	}
-    }
-    return buf;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * _Escape --
- *---------------------------------------------------------------------
- */
-
-int
-_Escape(int code)
-{
-    char buf[100];
-
-    P_escapecode = code;
-    if (__top_jb)
-    {
-	__p2c_jmp_buf *jb = __top_jb;
-	__top_jb = jb->next;
-	longjmp(jb->jbuf, 1);
-    }
-    if (code == 0)
-	exit(0);
-    if (code == -1)
-	exit(1);
-    fprintf(stderr, "%s\n", _ShowEscape(buf, P_escapecode, P_ioresult, ""));
+	fprintf(stderr, "%s: internal error: %s\n", P_argv[0], msg);
     exit(1);
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * outofmemory --
+ *
+ *	Used by Malloc().
+ *---------------------------------------------------------------------
+ */
+
+void *
+outofmemory(void)
+{
+    fatalerror("out of memory");
+    return NULL;
 }
 
 

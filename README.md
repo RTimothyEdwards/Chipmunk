@@ -71,6 +71,10 @@ Two windows appear, "mylib" (the editor) and "newcrt" (a text window).
 To leave analog or diglog, select Exit from the Misc menu (or type
 `:exit`); type `exit` in the newcrt window to leave loged.
 
+If analog or diglog crashes, it saves every page that has changed as
+`NAME-crash.lgf`, next to the file that the page came from, and prints the
+names in the terminal.  It never overwrites an existing file this way.
+
 ### Regenerating the build system
 
 The generated files `configure`, `Makefile.in`, `aclocal.m4`, and the

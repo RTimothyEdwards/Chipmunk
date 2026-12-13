@@ -151,8 +151,7 @@ Iin_Capfloat(Analog_action *act)
 	    break;
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_Capfloat: no such pin");
 	    break;
     }
 } /*Iin_Capfloat*/

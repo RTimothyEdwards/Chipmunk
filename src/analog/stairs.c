@@ -318,8 +318,7 @@ Iin_Stairs(Analog_action *act)
 	    break;
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_Stairs: no such pin");
 	    break;
     }
 } /*Iin_Stairs*/

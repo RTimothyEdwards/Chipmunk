@@ -12,9 +12,8 @@ dnl --enable-maintainer-mode.  After editing configure.ac or Makefile.am,
 dnl run ./autogen.sh.
 AM_MAINTAINER_MODE
 
-dnl The p2c-generated code is not yet safe to optimize (it relies on
-dnl setjmp/longjmp with non-volatile locals), so build with -g only
-dnl unless the user asks otherwise.
+dnl Build with -g only unless the user asks otherwise; the programs have not
+dnl been tested with optimization yet.
 : ${CFLAGS="-g"}
 
 AC_PROG_CC

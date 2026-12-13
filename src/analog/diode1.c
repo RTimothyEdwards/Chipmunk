@@ -219,8 +219,7 @@ Iin_Diode1(Analog_action *act)
 	    break;
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_Diode1: no such pin");
 	    break;
     }
 } /*Iin_Diode1*/

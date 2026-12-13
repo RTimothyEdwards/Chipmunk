@@ -399,8 +399,7 @@ Iin_PWL(Analog_action *act)
 	    break;
 
 	default:
-	    fprintf(stderr, "Iin_PWL: Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_PWL: no such pin");
 	    break;
     }
 } /*Iin_PWL*/

@@ -94,7 +94,6 @@ extern void newci_fescape(long esc, long ior, char *msg);
 extern void newci_mescape(char *s, long esc, long ior, char *msg);
 extern char *newci_showescape(char *newci_Result, long esc, long ior,
 			      char *msg);
-extern void newci_nullrecover(void);
 extern void newci_reescape(void);
 extern void newci_checkior(void);
 extern void newci_iorecover(void);

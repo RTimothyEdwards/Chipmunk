@@ -646,8 +646,7 @@ Iin_PFET7F(Analog_action *act)
 	    break;
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_PFET7F: no such pin");
 	    break;
     }
 } /*Iin_PFET7F*/

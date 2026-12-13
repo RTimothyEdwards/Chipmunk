@@ -1334,8 +1334,7 @@ Iin_Hres(Analog_action *act)
 	    /*Allows internal variable access*/
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(0);
+	    fatalerror("Iin_Hres: no such pin");
 	    break;
     }
 } /*Iin_Hres*/

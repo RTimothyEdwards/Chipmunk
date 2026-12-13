@@ -445,10 +445,7 @@ Node_remove(AnaInt_rec *oldnode)
 	Done = true;
     }
     if (!Done)
-    {
-	printf("Corrupted Internal Node List\n");
-	_Escape(7);
-    }
+	fatalerror("Node_remove: no such node");
 }
 
 

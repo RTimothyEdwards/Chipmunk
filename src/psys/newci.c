@@ -332,16 +332,3 @@ timers_sysclock(void)
     }
     return ticks + offset;
 }
-
-
-/*
- *---------------------------------------------------------------------
- * newci_nullrecover --
- *---------------------------------------------------------------------
- */
-
-void
-newci_nullrecover(void)
-{
-    _Escape(P_escapecode);
-}

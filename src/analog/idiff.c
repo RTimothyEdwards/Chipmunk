@@ -425,8 +425,7 @@ Iin_IDiff(Analog_action *act)
 	    break;
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_IDiff: no such pin");
 	    break;
     }
 } /*Iin_IDiff*/

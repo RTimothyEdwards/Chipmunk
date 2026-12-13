@@ -1755,7 +1755,7 @@ Analog_Guess(void)
 	Pages++;
     }
     if (Anynil())
-	_Escape(10);
+	fatalerror("Analog_Guess: a node has no voltage");
 }
 
 

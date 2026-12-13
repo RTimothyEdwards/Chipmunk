@@ -96,8 +96,6 @@ typedef struct misc_passentry
 
 
 /* idle character -- 3.0 bug jws 3/20/84 */
-extern void misc_getioerrmsg(char *s, long lastior);
-extern void misc_printerror(long errorcode, long lastior);
 extern long misc_ueovbytes(int unit);
 extern void misc_unblockeddam(fib *f, int unum, int request);
 extern void misc_initfilekinds(void);

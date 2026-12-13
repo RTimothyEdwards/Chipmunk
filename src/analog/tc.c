@@ -1916,8 +1916,7 @@ Iin_TCAmp(Analog_action *act)
 	    /*Allows internal variable access*/
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_TCAmp: no such pin");
 	    break;
     }
 } /*Iin_TCAmp*/
@@ -2630,8 +2629,7 @@ Iin_Abs(Analog_action *act)
 	    /*Allows internal variable access*/
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(1002);
+	    fatalerror("Iin_Abs: no such pin");
 	    break;
     }
 } /*Iin_Abs*/

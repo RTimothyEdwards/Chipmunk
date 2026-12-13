@@ -174,8 +174,7 @@ Iin_Moscap(Analog_action *act)
 	    /*Allows internal variable access*/
 
 	default:
-	    printf("Data Structure Corruption\n");
-	    _Escape(0);
+	    fatalerror("Iin_Moscap: no such pin");
 	    break;
     }
 } /*Iin_Moscap*/
