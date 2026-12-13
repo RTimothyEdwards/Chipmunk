@@ -1223,16 +1223,16 @@ addrabbit(void)
 
     clipoff();
     j = -1;
-    for (i = 1; i <= rabtabsize; i++)
+    for (i = 0; i < rabtabsize; i++)
     {
-	if (rabtable[i - 1].next == 0)
+	if (rabtable[i].next == 0)
 	    j = i;
     }
     if (j == -1)
     {
-	j = P_rand(&gg.rndseed, (long)rabtabsize) + 1;
-	m_bunny((long)rabtable[j - 1].x, (long)rabtable[j - 1].y);
-	rabtable[j - 1].next = 0;
+	j = P_rand(&gg.rndseed, (long)rabtabsize);
+	m_bunny((long)rabtable[j].x, (long)rabtable[j].y);
+	rabtable[j].next = 0;
     }
     do
     {
@@ -1250,9 +1250,9 @@ addrabbit(void)
 	    }
 	}
     } while (nogood);
-    rabtable[j - 1].next = 1;
-    rabtable[j - 1].x = rx;
-    rabtable[j - 1].y = ry;
+    rabtable[j].next = 1;
+    rabtable[j].x = rx;
+    rabtable[j].y = ry;
     m_bunny((long)rx, (long)ry);
     rabflag = true;
     rabtime = timers_sysclock();
@@ -3246,12 +3246,12 @@ pen(void)
 		    rabbits = !rabbits;
 		    if (rabbits && !gg.quiet)
 		    {
-			i = 1;
+			i = 0;
 			x = timers_sysclock();
 			do
 			{
-			    y = discomadness[i - 1].time;
-			    BEEPER(discomadness[i - 1].note, (int)y);
+			    y = discomadness[i].time;
+			    BEEPER(discomadness[i].note, (int)y);
 			    do
 			    {
 			    } while (timers_sysclock() <= x + y);
@@ -3697,19 +3697,19 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 	     (v->torg / 3 - 1) * log_rotyx[rot];
 	ty = (v->torg % 3 - 1) * log_rotxy[rot] +
 	     (v->torg / 3 - 1) * log_rotyy[rot];
-	i = strposc(v->sp, '$', 1L);
-	if (i > 0 && i < strlen(v->sp))
+	i = strposc(v->sp, '$', 1L) - 1; /* -1 if there is none */
+	if (i >= 0 && v->sp[i + 1] != '\0')
 	{
 	    strcpy(buf, v->sp);
 	    mode = 'X';
-	    while (i <= strlen(buf))
+	    while (buf[i] != '\0')
 	    {
-		if (buf[i - 1] == '$' && i < strlen(buf))
+		if (buf[i] == '$' && buf[i + 1] != '\0')
 		{
-		    switch (toupper(buf[i]))
+		    switch (toupper(buf[i + 1]))
 		    {
 			case '$':
-			    strcpy(buf + i - 1, buf + i);
+			    strcpy(buf + i, buf + i + 1);
 			    i++;
 			    break;
 
@@ -3717,8 +3717,8 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 			case 'B':
 			case 'O':
 			case 'X':
-			    mode = toupper(buf[i]); /*close enough*/
-			    strcpy(buf + i - 1, buf + i + 1);
+			    mode = toupper(buf[i + 1]); /*close enough*/
+			    strcpy(buf + i, buf + i + 2);
 			    break;
 
 			default:
@@ -3730,26 +3730,26 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 		switch (mode)
 		{
 		    case 'P':
-			j = strposc("0.,+123-456*789/E()^", buf[i - 1], 1L);
+			j = strposc("0.,+123-456*789/E()^", buf[i], 1L);
 			if (j > 0)
-			    buf[i - 1] = (char)(j + 147);
+			    buf[i] = (char)(j + 147);
 			break;
 
 		    case 'B':
 			j = strposc("0.,+123-456*789/"
 				    "\0()^ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-				    toupper(buf[i - 1]), 1L);
+				    toupper(buf[i]), 1L);
 			if (j > 20)
-			    buf[i - 1] = (char)(j + 147);
+			    buf[i] = (char)(j + 147);
 			else if (j > 0)
-			    buf[i - 1] = (char)(j + 127);
+			    buf[i] = (char)(j + 127);
 			break;
 
 		    case 'O':
 			j = strposc("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
-				    toupper(buf[i - 1]), 1L);
+				    toupper(buf[i]), 1L);
 			if (j > 0)
-			    buf[i - 1] = (char)(j + 213);
+			    buf[i] = (char)(j + 213);
 			break;
 		}
 		i++;
@@ -5789,10 +5789,10 @@ anychanged(void)
 {
     short i;
 
-    i = 1;
-    while (i <= gg.numpages && !pagechanged(i))
+    i = 0;
+    while (i < gg.numpages && !pagechanged(i + 1))
 	i++;
-    return (i <= gg.numpages);
+    return (i < gg.numpages);
 }
 
 
@@ -6213,8 +6213,8 @@ pass(void)
 			gg.actx = hn->sig;
 			gg.actgattr = hn->attr;
 			calltoolnode(sigbynum(gg.actx)->np, act_history);
+			ht->val[i1] = na_rtosr(gg.actval);
 			i1++;
-			ht->val[i1 - 1] = na_rtosr(gg.actval);
 			hn = hn->next;
 		    }
 		    if (gg.showpage == log_page_history && gg.htlast != NULL)
@@ -7815,6 +7815,7 @@ static void
 newpage(short p)
 {
     short i;
+    long pg;
 
     garbagecoll();
     for (i = gg.numpages; i < p; i++)
@@ -7839,9 +7840,10 @@ newpage(short p)
     {
 	xoffp[gg.curpage - 1] = gg.xoff;
 	yoffp[gg.curpage - 1] = gg.yoff;
-	gg.xoff = xoffp[p - 1];
-	gg.yoff = yoffp[p - 1];
-	vlsi = vlsimode[p - 1];
+	pg = p - 1;
+	gg.xoff = xoffp[pg];
+	gg.yoff = yoffp[pg];
+	vlsi = vlsimode[pg];
 	curwcolor = log_wcol_normal;
 	gg.numpages = P_imax2((long)p, gg.numpages);
 	gg.curpage = p;
@@ -7861,17 +7863,18 @@ newpage(short p)
 static void
 setupregion(log_regrec **r, short pagenum)
 {
-    log_regrec *r2;
+    log_regrec *r2, **first;
 
     if (pagenum < 1 || pagenum > gg.numpages)
     {
 	if (*r != NULL)
 	{
-	    if (*r == gg.pageregions[(*r)->pagenum - 1])
-		gg.pageregions[(*r)->pagenum - 1] = (*r)->next;
+	    first = &gg.pageregions[(*r)->pagenum - 1];
+	    if (*r == *first)
+		*first = (*r)->next;
 	    else
 	    {
-		r2 = gg.pageregions[(*r)->pagenum - 1];
+		r2 = *first;
 		while (r2 != NULL && r2->next != *r)
 		    r2 = r2->next;
 		if (r2 != NULL)
@@ -7891,8 +7894,9 @@ setupregion(log_regrec **r, short pagenum)
     (*r)->y2 = 32767;
     stamp(&(*r)->regstamp);
     (*r)->info = (na_long)0;
-    (*r)->next = gg.pageregions[pagenum - 1];
-    gg.pageregions[pagenum - 1] = *r;
+    first = &gg.pageregions[pagenum - 1];
+    (*r)->next = *first;
+    *first = *r;
 }
 
 
@@ -8170,19 +8174,19 @@ readlnpass(char *s, short mode)
 	*s = '\0';
     /*mode 2: exit on knob up/dn*/
     nk_getxy(&x, &y); /*mode 3: 2 + keep default*/
-    oxleft = 1;
-    xleft = 1;
-    i = 1;
+    oxleft = 0;
+    xleft = 0;
+    i = 0;
     starting = true;
     redraw = true;
     do
     {
-	xleft = P_imax2(1L, x + i - txacross + 1);
+	xleft = P_imax2(0L, x + i - txacross + 1);
 	if (redraw || xleft != oxleft)
 	{
 	    hidecursor();
 	    nk_gotoxy((int)x, (int)y);
-	    printf("%s\t", strsub(text, s, xleft, (int)(txacross - x)));
+	    printf("%s\t", strsub(text, s, xleft + 1, (int)(txacross - x)));
 	    hidecursor();
 	    oxleft = xleft;
 	    redraw = false;
@@ -8202,28 +8206,28 @@ readlnpass(char *s, short mode)
 	    ch = KEY_RETURN;
 	else
 	    ch = inkey2();
-	if (ch == '\b' && i > 1)
+	if (ch == '\b' && i > 0)
 	    i--;
-	else if (ch == KEY_RIGHT && i <= strlen(s))
+	else if (ch == KEY_RIGHT && s[i] != '\0')
 	    i++;
-	else if (ch == '\007' && i > 1)
+	else if (ch == '\007' && i > 0)
 	{
 	    i--;
-	    strcpy(s + i - 1, s + i);
+	    strcpy(s + i, s + i + 1);
 	    redraw = true;
 	}
 	else if (ch == '\177')
 	{
 	    *s = '\0';
-	    i = 1;
+	    i = 0;
 	    redraw = true;
 	}
 	else if (ch >= ' ' && ch != 250 && ch != 251 && strlen(s) < 255)
 	{
 	    if (starting)
 		*s = '\0';
-	    sprintf(text, "%c%s", ch, s + i - 1);
-	    strcpy(s + i - 1, text);
+	    sprintf(text, "%c%s", ch, s + i);
+	    strcpy(s + i, text);
 	    i++;
 	    redraw = true;
 	}
@@ -15040,12 +15044,12 @@ kfunc(short *i, short *j, short maxi, short maxj,
 {
     /* K for Kludge */
     *i = (gg.t.ax - 2) / 10;
-    *j = gg.t.ay - 1;
+    *j = gg.t.ay - 2;
     if (!gg.t.near_)
 	return -1;
-    else if (*j <= 0 || (unsigned int)(*i) > maxi)
+    else if (*j < 0 || (unsigned int)(*i) > maxi)
 	return -2;
-    else if (*j > maxj)
+    else if (*j >= maxj)
     {
 	if (*i < 1)
 	    return -3;
@@ -15054,10 +15058,10 @@ kfunc(short *i, short *j, short maxi, short maxj,
 	else
 	    return -2;
     }
-    else if (karr[*i][*j - 1] == 0)
+    else if (karr[*i][*j] == 0)
 	return (huge_ + *j * 8 + *i);
     else
-	return (karr[*i][*j - 1]);
+	return (karr[*i][*j]);
 }
 
 
@@ -15081,7 +15085,7 @@ listlibrary(void)
 
     maxi = P_imin2((txacross - 9L) / 10, (long)maxmaxi);
     maxj = P_imin2(txdown - 3L, (long)maxmaxj);
-    nn0 = 1;
+    nn0 = 0;
     exitflag = false;
     do
     {
@@ -15100,49 +15104,50 @@ listlibrary(void)
 		karr[i][j] = 0;
 	}
 	i = 0;
-	j = 1;
+	j = 0;
 	nn = nn0;
 	do
 	{
-	    if (indexgroup[nn - 1] == curlistgroup)
+	    if (indexgroup[nn] == curlistgroup)
 	    {
-		karr[i][j - 1] = nn;
-		nk_gotoxy(i * 10 + 2, j + 1);
-		if (loadedgates[nn - 1])
+		karr[i][j] = nn + 1; /* 0 if there is no gate here */
+		nk_gotoxy(i * 10 + 2, j + 2);
+		if (loadedgates[nn])
 		    putchar(chryellow);
-		printf("%s%c", index_[nn - 1], chrgreen);
+		printf("%s%c", index_[nn], chrgreen);
 		j++;
-		if (j > maxj)
+		if (j >= maxj)
 		{
-		    j = 1;
+		    j = 0;
 		    i++;
 		}
 	    }
 	    nn++;
-	} while (i <= maxi && nn <= idxsize);
+	} while (i <= maxi && nn < idxsize);
 	nk_gotoxy(0, txdown);
 	printf("+ for next group, - for last group, space bar to quit.");
 	do
 	{
 	    k = kfunc(&i, &j, maxi, maxj, karr);
+	    nn = k - 1; /* the gate, if 0 < k < huge_ */
 	    lsp = NULL;
 	    if (k > 0)
 	    {
 		if (k < huge_)
 		{
-		    lsp = findlibrstr(index_[k - 1]);
+		    lsp = findlibrstr(index_[nn]);
 		    if (lsp != NULL)
 		    {
 			nk_gotoxy(0, txdown - 1);
 			printf("%.*s", txacross, lsp->str);
 		    }
 		}
-		nk_gotoxy(i * 10 + 2, j + 1);
+		nk_gotoxy(i * 10 + 2, j + 2);
 		if (k < huge_)
 		{
-		    if (loadedgates[k - 1])
+		    if (loadedgates[nn])
 			putchar(chryellow);
-		    printf("%c%s%c%c", chrinverse, index_[k - 1], chrgreen,
+		    printf("%c%s%c%c", chrinverse, index_[nn], chrgreen,
 			   chrplain);
 		}
 	    }
@@ -15190,10 +15195,10 @@ listlibrary(void)
 			nk_gotoxy(0, txdown - 1);
 			putchar('\t');
 		    }
-		    nk_gotoxy(i * 10 + 2, j + 1);
-		    if (loadedgates[k - 1])
+		    nk_gotoxy(i * 10 + 2, j + 2);
+		    if (loadedgates[nn])
 			putchar(chryellow);
-		    printf("%s%c", index_[k - 1], chrgreen);
+		    printf("%s%c", index_[nn], chrgreen);
 		}
 	    }
 	    else
@@ -15230,11 +15235,11 @@ listlibrary(void)
 		ch = KEY_SELECT;
 	    else if (k > 0)
 	    {
-		if (readlibrary(index_[k - 1]) != 0)
+		if (readlibrary(index_[nn]) != 0)
 		{
 		    remcursor();
-		    nk_gotoxy(i * 10 + 2, j + 1);
-		    printf("%c%s%c", chryellow, index_[k - 1], chrgreen);
+		    nk_gotoxy(i * 10 + 2, j + 2);
+		    printf("%c%s%c", chryellow, index_[nn], chrgreen);
 		}
 	    }
 	    else
@@ -15711,7 +15716,7 @@ drawlabelline(long i, struct editattrs_ctx *ctx)
     l1 = ctx->lbl;
     while (l1 != NULL && l1->kind != '\0')
 	l1 = l1->next;
-    for (j = 1; j <= i + ctx->ybase; j++)
+    for (j = 0; j < i + ctx->ybase; j++)
     {
 	if (l1 != NULL)
 	    l1 = l1->next;
@@ -17724,13 +17729,14 @@ editlabel(log_lrec *l)
 	addlabel(&l, "");
     x1 = l->x * gg.scale - gg.xoff;
     y1 = l->y * gg.scale - gg.yoff + 2;
-    i = 1;
+    i = 0;
     strcpy(name, l->name);
     if (touching)
     {
-	while (i <= strlen(name) &&
-	       gg.t.x - x1 > m_strwidth(logfont_lfont,
-					(sprintf(text, "%.*s", i, name), text)))
+	while (name[i] != '\0' &&
+	       gg.t.x - x1 >
+		       m_strwidth(logfont_lfont,
+				  (sprintf(text, "%.*s", i + 1, name), text)))
 	{
 	    i++;
 	}
@@ -17743,13 +17749,13 @@ editlabel(log_lrec *l)
 	    clipon();
 	    m_colormode((long)m_xor);
 	    m_color((long)gg.color.labeltext);
-	    sprintf(text, "%.*s", i - 1, name);
+	    sprintf(text, "%.*s", i, name);
 	    m_move(x1 + m_strwidth(logfont_lfont, text) - 1, y1 + 8L);
-	    if (i > strlen(name))
+	    if (name[i] == '\0')
 		m_drawrel(6L, 0L);
 	    else
 	    {
-		sprintf(text, "%.1s", name + i - 1);
+		sprintf(text, "%.1s", name + i);
 		m_drawrel(m_strwidth(logfont_lfont, text), 0L);
 	    }
 	    m_colormode((long)m_normal);
@@ -17767,13 +17773,13 @@ editlabel(log_lrec *l)
 	    clipon();
 	    m_colormode((long)m_xor);
 	    m_color((long)gg.color.labeltext);
-	    sprintf(text, "%.*s", i - 1, name);
+	    sprintf(text, "%.*s", i, name);
 	    m_move(x1 + m_strwidth(logfont_lfont, text) - 1, y1 + 8L);
-	    if (i > strlen(name))
+	    if (name[i] == '\0')
 		m_drawrel(6L, 0L);
 	    else
 	    {
-		sprintf(text, "%.1s", name + i - 1);
+		sprintf(text, "%.1s", name + i);
 		m_drawrel(m_strwidth(logfont_lfont, text), 0L);
 	    }
 	    m_colormode((long)m_normal);
@@ -17804,38 +17810,38 @@ editlabel(log_lrec *l)
 	    if (ch >= ' ' && ch != 250 && ch != 251 &&
 		strlen(name) < log_lablen)
 	    {
-		if (i <= strlen(name))
+		if (name[i] != '\0')
 		{
-		    sprintf(text, " %s", name + i - 1);
-		    strcpy(name + i - 1, text);
+		    sprintf(text, " %s", name + i);
+		    strcpy(name + i, text);
 		}
 		else
 		    strcat(name, " ");
-		name[i - 1] = ch;
+		name[i] = ch;
 		i++;
 	    }
-	    else if (ch == '\007' && i > 1)
+	    else if (ch == '\007' && i > 0)
 	    {
 		i--;
-		strcpy(name + i - 1, name + i);
+		strcpy(name + i, name + i + 1);
 	    }
-	    else if (ch == '\030' && i <= strlen(name))
-		strcpy(name + i - 1, name + i);
-	    else if (ch == '\b' && i > 1)
+	    else if (ch == '\030' && name[i] != '\0')
+		strcpy(name + i, name + i + 1);
+	    else if (ch == '\b' && i > 0)
 		i--;
-	    else if (ch == KEY_RIGHT && i <= strlen(name))
+	    else if (ch == KEY_RIGHT && name[i] != '\0')
 		i++;
 	    else if (ch == '\031')
-		i = 1;
+		i = 0;
 	    else if (ch == '\032')
-		i = strlen(name) + 1;
+		i = strlen(name);
 	    else if (ch == '\n' && strlen(name) < log_lablen)
 	    {
-		sprintf(text, " %s", name + i - 1);
-		strcpy(name + i - 1, text);
+		sprintf(text, " %s", name + i);
+		strcpy(name + i, text);
 	    }
-	    else if (ch == KEY_UP && i <= strlen(name) && strlen(name) > 1)
-		strcpy(name + i - 1, name + i);
+	    else if (ch == KEY_UP && name[i] != '\0' && strlen(name) > 1)
+		strcpy(name + i, name + i + 1);
 	    if (redraw)
 	    {
 		remcursor();
@@ -20723,7 +20729,7 @@ loadlog30(FILE **f, short ver)
 	    j = readlibrary(nam);
 	    addgate1(x, y, j + i / 128 * 128);
 	}
-	for (i = 1; i <= y2 + x2; i++)
+	for (i = 0; i < y2 + x2; i++)
 	{ /*ignore all pins, attributes!*/
 	    fscanf(*f, "%*[^\n]");
 	    getc(*f);
@@ -21739,11 +21745,11 @@ readlgf(FILE **f, char *reason_)
 	    case 'n': /*nodes*/
 		fscanf(*f, "%ld%*[^\n]", &i);
 		getc(*f);
-		for (j = 1; j <= i; j++)
+		for (j = 0; j < i; j++)
 		{
 		    fscanf(*f, "%ld%ld%*[^\n]", &m, &n);
 		    getc(*f); /*simtype, num attrs*/
-		    for (m = 1; m <= n; m++)
+		    for (m = 0; m < n; m++)
 		    { /*skip attributes*/
 			fscanf(*f, "%*[^\n]");
 			getc(*f);
@@ -21778,7 +21784,7 @@ readlgf(FILE **f, char *reason_)
 	    case 'w': /*wires*/
 		fscanf(*f, "%ld%*[^\n]", &i);
 		getc(*f);
-		for (j = 1; j <= i; j++)
+		for (j = 0; j < i; j++)
 		{
 		    fscanf(*f, "%hd%hd%hd%hd%*[^\n]", &x1, &y1, &x2, &y2);
 		    getc(*f); /*skip node & color info*/
@@ -21792,7 +21798,7 @@ readlgf(FILE **f, char *reason_)
 	    case 'p': /*solder*/
 		fscanf(*f, "%ld%*[^\n]", &i);
 		getc(*f);
-		for (j = 1; j <= i; j++)
+		for (j = 0; j < i; j++)
 		{
 		    fscanf(*f, "%hd%hd%*[^\n]", &x1, &y1);
 		    getc(*f); /*skip over wire numbers*/
@@ -21803,7 +21809,7 @@ readlgf(FILE **f, char *reason_)
 	    case 'l': /*labels*/
 		fscanf(*f, "%ld%*[^\n]", &i);
 		getc(*f);
-		for (j = 1; j <= i; j++)
+		for (j = 0; j < i; j++)
 		{
 		    fscanf(*f, "%hd%hd%ld%c", &x1, &y1, &k, &ch);
 		    if (ch == '\n')
@@ -21821,7 +21827,7 @@ readlgf(FILE **f, char *reason_)
 	    case 'b': /*boxes*/
 		fscanf(*f, "%ld%*[^\n]", &i);
 		getc(*f);
-		for (j = 1; j <= i; j++)
+		for (j = 0; j < i; j++)
 		{
 		    fscanf(*f, "%hd%hd%hd%hd%*[^\n]", &x1, &y1, &x2, &y2);
 		    getc(*f);
@@ -21832,7 +21838,7 @@ readlgf(FILE **f, char *reason_)
 	    case 'g': /*gates*/
 		fscanf(*f, "%ld%*[^\n]", &i);
 		getc(*f);
-		for (j = 1; j <= i; j++)
+		for (j = 0; j < i; j++)
 		{
 		    fgets(buf, 256, *f);
 		    TEMP = (char *)strchr(buf, '\n');
@@ -21851,7 +21857,7 @@ readlgf(FILE **f, char *reason_)
 			    g->gc = y2;
 			    g->vars = ii;
 			    if (m != 0)
-				settofrom(&g, gg.signaltab[ip[m - 1] - 1].name);
+				settofrom(&g, sigbynum(ip[m - 1])->name);
 			    fscanf(*f, "%*[^\n]"); /*ignore pins*/
 			    getc(*f);
 			    readattrs(f, &g->attr, g->kind->numattrs,
@@ -21878,7 +21884,7 @@ readlgf(FILE **f, char *reason_)
 		fscanf(*f, "%ld%*[^\n]", &i);
 		getc(*f);
 		histdelsignals();
-		for (j = 1; j <= i; j++)
+		for (j = 0; j < i; j++)
 		{
 		    fscanf(*f, "%hd%hd%c", &y1, &x1, &ch);
 		    if (ch == '\n')
@@ -22822,7 +22828,7 @@ popupmenu(short num)
     logmenurec *menu;
     char text[256];
 
-    menu = popupmenus[num - 1];
+    menu = popupmenus[num - 1]; /* menus are numbered from 1 */
     popup_grid = (cursortype == grid);
     remcursor();
     clipoff();
@@ -22840,10 +22846,10 @@ popupmenu(short num)
     xx = (kindgroupsize * kindgroupspacing - 10) / (cols + 1);
     x = across / 2 - xx * (cols - 1) / 2;
     x0 = x;
-    for (i = 1; i <= 4; i++)
+    for (i = 0; i < 4; i++)
     {
 	y = line1 + 2;
-	for (j = i * 2 - 2; j < i * 2; j++)
+	for (j = i * 2; j < i * 2 + 2; j++)
 	{
 	    if (*menu[j].name != '\0')
 	    {
@@ -22911,13 +22917,13 @@ popupmenu(short num)
     refrmenu();
     if (x0 == -1)
 	return;
-    i = x0 * 2 + 1;
+    i = x0 * 2;
     if (y0 != 0)
 	i++;
-    if (*menu[i - 1].name == '\0')
+    if (*menu[i].name == '\0')
 	return;
     immedscroll = true;
-    assertfunc(menu[i - 1].cmd);
+    assertfunc(menu[i].cmd);
     immedscroll = false;
     scroll();
 }
@@ -23217,51 +23223,51 @@ definemacro(char key, char *name)
 static void
 definemenu(short num, short part, char *name, char *cmd, short flagnum)
 {
-    logmenurec *menu;
+    logmenurec *item;
 
-    menu = popupmenus[num - 1];
-    strcpy(menu[part - 1].name, name);
-    strcpy(menu[part - 1].cmd, cmd);
+    item = &popupmenus[num - 1][part - 1]; /* both are numbered from 1 */
+    strcpy(item->name, name);
+    strcpy(item->cmd, cmd);
     switch (flagnum)
     {
 	case 1:
-	    menu[part - 1].flag = &gg.invisible;
+	    item->flag = &gg.invisible;
 	    break;
 
 	case 2:
-	    menu[part - 1].flag = &gg.textinvisible;
+	    item->flag = &gg.textinvisible;
 	    break;
 
 	case 3:
-	    menu[part - 1].flag = &gg.markers;
+	    item->flag = &gg.markers;
 	    break;
 
 	case 4:
-	    menu[part - 1].flag = &vlsi;
+	    item->flag = &vlsi;
 	    break;
 
 	case 5:
-	    menu[part - 1].flag = &popup_grid;
+	    item->flag = &popup_grid;
 	    break;
 
 	case 6:
-	    menu[part - 1].flag = &gg.probemode;
+	    item->flag = &gg.probemode;
 	    break;
 
 	case 7:
-	    menu[part - 1].flag = &gg.glowmode;
+	    item->flag = &gg.glowmode;
 	    break;
 
 	case 8:
-	    menu[part - 1].flag = &snapflag;
+	    item->flag = &snapflag;
 	    break;
 
 	case 9:
-	    menu[part - 1].flag = &gg.pwrflag;
+	    item->flag = &gg.pwrflag;
 	    break;
 
 	default:
-	    menu[part - 1].flag = NULL;
+	    item->flag = NULL;
 	    break;
     }
 }
@@ -23340,13 +23346,13 @@ docnffunction(void)
 	if (k >= 0)
 	{
 	    flag = true;
-	    for (i = 1; i <= 3; i++)
+	    for (i = 0; i < 3; i++)
 	    {
 		j = getint(gg.funcarg, -1L);
 		if ((unsigned long)j > 255)
 		    flag = false;
 		else
-		    clrarr[i - 1] = j;
+		    clrarr[i] = j;
 	    }
 	    if (flag)
 	    {
@@ -23756,10 +23762,10 @@ dofunction(void)
 		if (anychanged())
 		{
 		    printf("The following page(s) have not been saved: ");
-		    for (i = 1; i <= gg.numpages; i++)
+		    for (i = 0; i < gg.numpages; i++)
 		    {
-			if (pagechanged(i))
-			    printf("%d ", i);
+			if (pagechanged(i + 1))
+			    printf("%d ", i + 1);
 		    }
 		    putchar('\n');
 		}
