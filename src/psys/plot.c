@@ -100,8 +100,6 @@ typedef struct chardesc
     ptarr v;
 } chardesc;
 
-typedef chardesc *indexarr[1000000L];
-
 typedef union swap2
 {
     short ival;
@@ -2568,15 +2566,11 @@ typedef struct findexrec
     short siz;
 } findexrec;
 
-typedef findexrec findexarr[1000000L];
-
 typedef struct fontdesc
 {
     long ptr;
     uchar num, height, attr, numchrs;
 } fontdesc;
-
-typedef fontdesc ffontarr[1000000L];
 
 typedef struct fchardesc
 {
@@ -2590,8 +2584,6 @@ typedef struct fname
     pac8 nam;
     short num;
 } fname;
-
-typedef fname fnamearr[1000000L];
 
 
 /*

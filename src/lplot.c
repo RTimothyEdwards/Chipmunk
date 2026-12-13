@@ -568,9 +568,6 @@ typedef enum
 #define next2pos (varspos + 50)
 
 
-typedef double realarray[log_million];
-
-
 static char *log_actionkinds_NAMES[] = {
     "ACT_INIT",          "ACT_ENDINIT",
     "ACT_EXIT",          "ACT_CLEARMSG",

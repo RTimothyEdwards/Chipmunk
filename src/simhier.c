@@ -88,8 +88,6 @@ typedef struct pdrec
     boolean isinput, isoutput;
 } pdrec;
 
-typedef pdrec pdarray[log_million];
-
 typedef struct hdefrec
 {
     char *name;
@@ -788,8 +786,6 @@ typedef struct noderec
     short truenum;
 } noderec;
 
-typedef noderec nodearr[log_million + 1];
-
 typedef struct trailrec
 {
     struct trailrec *next;
@@ -820,8 +816,6 @@ typedef struct gaterec
     short numpins;
     long *ins, *outs;
 } gaterec;
-
-typedef gaterec gatearray[log_million];
 
 
 /* Context shared by compilepage() and its nested helper functions */

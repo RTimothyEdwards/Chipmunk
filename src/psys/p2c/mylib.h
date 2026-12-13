@@ -4,11 +4,6 @@
 #include <X11/Xlib.h>
 
 
-typedef uchar m_colorarray[17];
-
-typedef uchar m_vcolorarray[1000001L];
-
-
 typedef long m_chpicarr[32];
 
 typedef struct m_chpicrec
@@ -128,8 +123,8 @@ extern void m_colormode(int c);
 extern long m_curcolor(void);
 extern long m_curcolormode(void);
 extern void m_setcolor(int c, int r, int g, int b);
-extern void m_vsetcolors(int, int, m_vcolorarray, m_vcolorarray, m_vcolorarray);
-extern void m_vseecolors(int, int, m_vcolorarray, m_vcolorarray, m_vcolorarray);
+extern void m_vsetcolors(int first, int num, uchar *r, uchar *g, uchar *b);
+extern void m_vseecolors(int first, int num, uchar *r, uchar *g, uchar *b);
 extern void m_choosecolors(int);
 extern void m_linestyle(int);
 extern void m_nolinestyle(void);

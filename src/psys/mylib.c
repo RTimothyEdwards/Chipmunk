@@ -1954,8 +1954,7 @@ m_setcolor(int c, int r, int g, int b)
  */
 
 void
-m_vsetcolors(int first, int num, m_vcolorarray r, m_vcolorarray g,
-	     m_vcolorarray b)
+m_vsetcolors(int first, int num, uchar *r, uchar *g, uchar *b)
 {
     int i;
     unsigned char *d;
@@ -2054,7 +2053,7 @@ m_vsetcolors(int first, int num, m_vcolorarray r, m_vcolorarray g,
  */
 
 void
-m_vseecolors(int first, int num, m_colorarray r, m_colorarray g, m_colorarray b)
+m_vseecolors(int first, int num, uchar *r, uchar *g, uchar *b)
 {
     int i;
 

@@ -20688,8 +20688,6 @@ readattrs(FILE **f, log_gattrrec **gattr, short numattrs, log_kattrrec *kattr,
 #define rtn "LOADPAGE"
 
 
-typedef log_nrec *nodearray[log_million];
-
 typedef struct wirerec
 {
     boolean horiz;
@@ -20699,9 +20697,6 @@ typedef struct wirerec
 	log_vwrec *vw;
     };
 } wirerec;
-
-typedef wirerec wirearray[log_million];
-typedef long intarray[log_million];
 
 
 /* What loadpage() and readpage() return */
@@ -21481,9 +21476,6 @@ loadcommand(void)
 #undef catsize
 #undef maxdirmax
 #undef maxdircol
-
-
-typedef long intarray_[log_million];
 
 
 /*

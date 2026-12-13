@@ -28,8 +28,6 @@ typedef struct newci_parserec
     };
 } newci_parserec;
 
-typedef newci_parserec newci_parsetab[1000000L];
-
 typedef struct newci_fshandle
 {
     long a, b;

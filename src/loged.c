@@ -147,8 +147,6 @@ typedef struct oldrec
 } oldrec;
 
 
-typedef char lblarray[log_million];
-
 typedef struct krec
 {
     char name[9];
@@ -3446,9 +3444,6 @@ shadowfunc(void)
     grid();
     refresh1();
 }
-
-
-typedef short shortarray[1000000L];
 
 
 /* Context shared by drawcmd() and its nested helper functions */

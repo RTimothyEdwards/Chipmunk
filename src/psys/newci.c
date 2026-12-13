@@ -247,7 +247,7 @@ newci_eatargument(void)
  */
 
 void
-newci_parseswitch(newci_parsetab tab, long size, char *bad)
+newci_parseswitch(newci_parserec *tab, long size, char *bad)
 {
     int i, j, found, pos = 1;
 
