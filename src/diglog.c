@@ -1991,6 +1991,38 @@ sortshints(short *x, short *y)
 
 /*
  *---------------------------------------------------------------------
+ * sigbynum --
+ *
+ *	The signal with the given number, as found by getsignal().  The first
+ *	one is number 1; 0 means no signal, and must not be given.
+ *---------------------------------------------------------------------
+ */
+
+static log_sigrec *
+sigbynum(long sig)
+{
+    return &gg.signaltab[sig - 1];
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * gatekind --
+ *
+ *	The kind of gate for a gate type: the number of a kind, from 1, plus
+ *	the rotation.  This is NULL if the kind is not loaded.
+ *---------------------------------------------------------------------
+ */
+
+static log_krec *
+gatekind(long gtype)
+{
+    return kind[(gtype & (log_kindoffset - 1)) - 1];
+}
+
+
+/*
+ *---------------------------------------------------------------------
  * insidegate --
  *---------------------------------------------------------------------
  */
@@ -2014,9 +2046,8 @@ insidegate(log_grec *g, short x, short y)
     {
 	char text[256];
 	short xwid =
-		m_strwidth(
-			NULL,
-			strrtrim(strcpy(text, gg.signaltab[g->sig - 1].name))) -
+		m_strwidth(NULL,
+			   strrtrim(strcpy(text, sigbynum(g->sig)->name))) -
 		NAMEGAP;
 
 	if (krec->flags & NRIGHT)
@@ -2093,7 +2124,7 @@ peninkind(short xx, short yy)
 	return Result;
     i = kindgroup[(xx - kindgroupleft) / kindgroupspacing];
     if (i > 0)
-	return (kind[(i & (log_kindoffset - 1)) - 1]);
+	return (gatekind(i));
     return Result;
 }
 
@@ -2131,14 +2162,13 @@ testprobe(short xx, short yy)
 			gg.probegate = g;
 		    else if (g->kind->simtype->simtype >= 8)
 		    {
-			for (i = 1; i <= g->kind->numpins; i++)
+			for (i = 0; i < g->kind->numpins; i++)
 			{
-			    if (x == g->pinpos[i - 1].x &&
-				y == g->pinpos[i - 1].y)
+			    if (x == g->pinpos[i].x && y == g->pinpos[i].y)
 			    {
 				gg.probegate = g;
-				gg.probenode = g->pin[i - 1];
-				gg.probepin = i;
+				gg.probenode = g->pin[i];
+				gg.probepin = i + 1;
 			    }
 			}
 		    }
@@ -3845,7 +3875,7 @@ plaindrawgatec(short x, short y, short g, short c)
     short numvects;
     log_vectorrec *vec;
 
-    k = kind[(g & (log_kindoffset - 1)) - 1];
+    k = gatekind(g);
     z = log_scale0 * k->bbmax + 2;
     if (x < -z || x > across + z || y < -z || y > down + z)
 	return;
@@ -4029,7 +4059,7 @@ udrawgatec(short x, short y, short g, short c)
 	hidecursor();
 	return;
     }
-    k = kind[(g & (log_kindoffset - 1)) - 1];
+    k = gatekind(g);
     if (k->bbmax <= maxsafescale)
     {
 	plaindrawgatec(x, y, g, c);
@@ -4148,13 +4178,13 @@ drawgatedotsc(short x, short y, short g, short c)
 	rxy = log_rotxy[z];
 	ryx = log_rotyx[z];
 	ryy = log_rotyy[z];
-	krec = kind[(g & (log_kindoffset - 1)) - 1];
+	krec = gatekind(g);
 	for (i = 0; i < krec->numpins; i++)
 	    point(x + krec->pin[i].x * rxx + krec->pin[i].y * ryx,
 		  y + krec->pin[i].x * rxy + krec->pin[i].y * ryy);
 	return;
     }
-    krec = kind[(g & (log_kindoffset - 1)) - 1];
+    krec = gatekind(g);
     for (i = 0; i < krec->numpins; i++)
 	point(x + krec->pin[i].x, y + krec->pin[i].y);
 }
@@ -4191,7 +4221,7 @@ drawgatec(short x, short y, short g, short c)
 	hidecursor();
 	m_color((long)c);
 	hascolor = (c != gg.color.backgr && c != gg.color.conflict);
-	krec = kind[(g & (log_kindoffset - 1)) - 1];
+	krec = gatekind(g);
 	numvects = krec->numvects;
 	for (i = 0; i < numvects; i++)
 	{
@@ -4344,7 +4374,7 @@ signallabel(short x, short y, short gtype, short sig, short c)
     log_krec *k;
     char text[256];
 
-    k = kind[(gtype & (log_kindoffset - 1)) - 1];
+    k = gatekind(gtype);
     if (!(sig != 0 && (k->flags & NAMED)))
 	return;
     remcursor();
@@ -4352,12 +4382,11 @@ signallabel(short x, short y, short gtype, short sig, short c)
     if (((k->flags & NRIGHT) != 0) != (gtype / log_kindoffset == 0))
 	drawstr2((int)(x -
 		       m_strwidth(NULL,
-				  strrtrim(strcpy(
-					  text, gg.signaltab[sig - 1].name))) +
+				  strrtrim(strcpy(text, sigbynum(sig)->name))) +
 		       NAMEGAP),
-		 y - 3, gg.signaltab[sig - 1].name);
+		 y - 3, sigbynum(sig)->name);
     else
-	drawstr2(x - NAMEGAP, y - 3, gg.signaltab[sig - 1].name);
+	drawstr2(x - NAMEGAP, y - 3, sigbynum(sig)->name);
 }
 
 
@@ -4485,12 +4514,12 @@ kdrawgatec(short i, short c)
     short x, y;
     short ozoom = zoom;
 
-    x = (i - 1) * kindgroupspacing + kindgroupstart;
+    x = i * kindgroupspacing + kindgroupstart;
     y = (down + baseline) / 2;
-    udrawgatec(x, y, kindgroup[i - 1], c);
+    udrawgatec(x, y, kindgroup[i], c);
     setscale(0);
-    if (kindgroup[i - 1] != 0)
-	signallabel(x, y, kindgroup[i - 1], kindsig[i - 1], c);
+    if (kindgroup[i] != 0)
+	signallabel(x, y, kindgroup[i], kindsig[i], c);
     setscale(ozoom);
 }
 
@@ -5485,7 +5514,7 @@ refrmenu(void)
     else
 	log_setmode("");
     limit = kindgroupsize;
-    for (i = 1; i <= limit; i++)
+    for (i = 0; i < limit; i++)
 	kdrawgatec(i, gg.color.kindgate);
 }
 
@@ -5867,7 +5896,7 @@ historyvaluey(log_hnrec *hn, double value, double *outval, short *y)
     gg.actx = hn->sig;
     gg.actgattr = hn->attr;
     gg.acty = gg.color.chart;
-    calltoolnode(gg.signaltab[gg.actx - 1].np, act_histval);
+    calltoolnode(sigbynum(gg.actx)->np, act_histval);
     *outval = gg.actval;
     if (gg.actval < -histvalrange)
 	gg.actval = -histvalrange;
@@ -5888,7 +5917,7 @@ historypointy(log_hnrec *hn, log_htrec *ht, short *y)
 {
     double r;
 
-    historyvaluey(hn, na_srtor(ht->val[hn->num - 1]), &r, y);
+    historyvaluey(hn, na_srtor(ht->val[hn->num]), &r, y);
 }
 
 
@@ -5989,7 +6018,7 @@ pass(void)
     {
 	gg.actflag = false;
 	gg.actx = histtrig;
-	calltoolnode(gg.signaltab[gg.actx - 1].np, act_trigger);
+	calltoolnode(sigbynum(gg.actx)->np, act_trigger);
 	if (gg.actflag)
 	{
 	    histreset = true;
@@ -6174,7 +6203,7 @@ pass(void)
 			gg.actval = 0.0;
 			gg.actx = hn->sig;
 			gg.actgattr = hn->attr;
-			calltoolnode(gg.signaltab[gg.actx - 1].np, act_history);
+			calltoolnode(sigbynum(gg.actx)->np, act_history);
 			i1++;
 			ht->val[i1 - 1] = na_rtosr(gg.actval);
 			hn = hn->next;
@@ -6798,13 +6827,12 @@ newgptr(log_grec **g)
 static void
 newgate2(log_grec **g, short gt, short sig, log_gattrrec *attrs)
 {
-    short i;
     char name[256];
 
     newgptr(g);
     (*g)->g = gt;
     (*g)->rot = gt / log_kindoffset;
-    (*g)->kind = kind[(gt & (log_kindoffset - 1)) - 1];
+    (*g)->kind = gatekind(gt);
     (*g)->vars = 0;
     (*g)->conflict = false;
     (*g)->conflict1 = false;
@@ -6822,13 +6850,7 @@ newgate2(log_grec **g, short gt, short sig, log_gattrrec *attrs)
 	(*g)->sig = sig;
     else if ((*g)->kind->simtype == simtype_common)
     {
-	*name = '\0';
-	i = 1;
-	while ((*g)->kind->proc[i - 1] != '\0')
-	{
-	    sprintf(name + strlen(name), "%c", (*g)->kind->proc[i - 1]);
-	    i++;
-	}
+	strcpy(name, (char *)(*g)->kind->proc);
 	(*g)->sig = getsignal(0, name);
     }
     else
@@ -7521,7 +7543,6 @@ static void
 purgesignaltab(void)
 {
     short i, pg;
-    log_nrec *n1;
     log_hnrec *hn;
     log_grec *g;
     short maxsignal;
@@ -7536,7 +7557,7 @@ purgesignaltab(void)
 	while (g != NULL)
 	{
 	    if (g->sig != 0)
-		gg.signaltab[g->sig - 1].inuse = true;
+		sigbynum(g->sig)->inuse = true;
 	    g = g->next;
 	}
     }
@@ -7547,51 +7568,49 @@ purgesignaltab(void)
 	while (g != NULL)
 	{
 	    if (g->sig != 0)
-		gg.signaltab[g->sig - 1].inuse = true;
+		sigbynum(g->sig)->inuse = true;
 	    g = g->next;
 	}
     }
 
     if (histtrig != 0)
-	gg.signaltab[histtrig - 1].inuse = true;
+	sigbynum(histtrig)->inuse = true;
 
     hn = gg.hnbase;
     while (hn != NULL)
     {
-	gg.signaltab[hn->sig - 1].inuse = true;
+	sigbynum(hn->sig)->inuse = true;
 	hn = hn->next;
     }
 
     for (i = 0; i < kindgroupsize; i++)
     {
 	if (kindsig[i] != 0)
-	    gg.signaltab[kindsig[i] - 1].inuse = true;
+	    sigbynum(kindsig[i])->inuse = true;
     }
 
     g = gg.neargate;
     if (g != NULL && g->sig != 0)
-	gg.signaltab[g->sig - 1].inuse = true;
+	sigbynum(g->sig)->inuse = true;
 
     gg.lastsignal = 0;
     maxsignal = gg.maxsignal;
-    for (i = 1; i <= maxsignal; i++)
+    for (i = 0; i < maxsignal; i++)
     {
-	if (!gg.signaltab[i - 1].inuse)
+	sig = &gg.signaltab[i];
+	if (!sig->inuse)
 	{
-	    if (gg.signaltab[i - 1].name && gg.signaltab[i - 1].np)
+	    if (sig->name && sig->np)
 	    {
-		sig = &gg.signaltab[i - 1];
-		if (sig->name != NULL)
-		    strdispose(&sig->name);
-		n1 = gg.signaltab[i - 1].np;
-		if (n1 && nodeexists(n1))
-		    unrefnode(&gg.signaltab[i - 1].np);
-		gg.signaltab[i - 1].np = NULL;
+		strdispose(&sig->name);
+		if (nodeexists(sig->np))
+		    unrefnode(&sig->np);
+		sig->np = NULL;
 	    }
 	}
 	else
 	{
-	    gg.lastsignal = i;
+	    gg.lastsignal = i + 1;
 	}
     }
 }
@@ -7696,33 +7715,31 @@ getsignal(short d, char *n_)
 	i = d;
     else
     {
-	i = 1;
-	while (i <= gg.lastsignal && (gg.signaltab[i - 1].name == NULL ||
-				      strcmp(gg.signaltab[i - 1].name, n)))
+	i = 0;
+	while (i < gg.lastsignal && (gg.signaltab[i].name == NULL ||
+				     strcmp(gg.signaltab[i].name, n)))
 	    i++;
-	if (i > gg.lastsignal)
+	if (i >= gg.lastsignal)
 	{
 	    stamp(&gg.sigstamp);
-	    i = 1;
-	    while (i <= gg.maxsignal && gg.signaltab[i - 1].name != NULL)
+	    i = 0;
+	    while (i < gg.maxsignal && gg.signaltab[i].name != NULL)
 		i++;
-	    if (i > gg.maxsignal)
+	    if (i >= gg.maxsignal)
 	    {
 		beginerror();
 		printf("Only %d distinct signal names are allowed!\n",
 		       gg.maxsignal);
 		enderror();
-		i = 0;
+		return 0;
 	    }
-	    if (i != 0)
-	    {
-		sig = &gg.signaltab[i - 1];
-		sig->name = strdup(n);
-		sig->keep = false;
-		newnoderef(&sig->np, 0, 1L);
-		sig->temp = (na_long)0;
-	    }
+	    sig = &gg.signaltab[i];
+	    sig->name = strdup(n);
+	    sig->keep = false;
+	    newnoderef(&sig->np, 0, 1L);
+	    sig->temp = (na_long)0;
 	}
+	i++; /* signals are numbered from 1 */
     }
     if (i > gg.lastsignal)
 	gg.lastsignal = i;
@@ -7744,7 +7761,7 @@ getsigname(char *name, log_sigrec **sig)
     i = getsignal(0, name);
     if (i != 0)
     {
-	*sig = &gg.signaltab[i - 1];
+	*sig = sigbynum(i);
 	(*sig)->keep = true;
     }
     else
@@ -9138,11 +9155,11 @@ chghw(log_hwrec *hw, log_nrec *oldnode, log_nrec *n)
 			(long)g->kind->bbmax))
 	{
 	    numpins = g->kind->numpins;
-	    for (i = 1; i <= numpins; i++)
+	    for (i = 0; i < numpins; i++)
 	    {
-		px = g->pinpos[i - 1].x;
-		if (hw->x1 <= px && px <= hw->x2 &&
-		    g->pinpos[i - 1].y == hw->y && g->pin[i - 1] == oldnode)
+		px = g->pinpos[i].x;
+		if (hw->x1 <= px && px <= hw->x2 && g->pinpos[i].y == hw->y &&
+		    g->pin[i] == oldnode)
 		    chggate(g, i, oldnode, n);
 	    }
 	}
@@ -9213,11 +9230,11 @@ chgvw(log_vwrec *vw, log_nrec *oldnode, log_nrec *n)
 			(long)g->kind->bbmax))
 	{
 	    numpins = g->kind->numpins;
-	    for (i = 1; i <= numpins; i++)
+	    for (i = 0; i < numpins; i++)
 	    {
-		py = g->pinpos[i - 1].y;
-		if (vw->y1 <= py && py <= vw->y2 &&
-		    g->pinpos[i - 1].x == vw->x && g->pin[i - 1] == oldnode)
+		py = g->pinpos[i].y;
+		if (vw->y1 <= py && py <= vw->y2 && g->pinpos[i].x == vw->x &&
+		    g->pin[i] == oldnode)
 		    chggate(g, i, oldnode, n);
 	    }
 	}
@@ -9275,18 +9292,18 @@ chggate(log_grec *g, short i, log_nrec *oldnode, log_nrec *n)
     short j, k, savepg, pg, x, y, numpins, numpages;
 
     if (gg.traceflag)
-	fprintf(tracefile, "Change gate %ld pin %d to node %ld\n", (long)g, i,
-		(long)n);
+	fprintf(tracefile, "Change gate %ld pin %d to node %ld\n", (long)g,
+		i + 1, (long)n);
     j = i;
     do
     {
-	if (g->pin[j - 1] == oldnode)
+	if (g->pin[j] == oldnode)
 	{
-	    switchnode(&g->pin[j - 1], n);
+	    switchnode(&g->pin[j], n);
 	    /* if (j <> i) then  */
 	    /*unsafe optimization*/
-	    x = g->pinpos[j - 1].x;
-	    y = g->pinpos[j - 1].y;
+	    x = g->pinpos[j].x;
+	    y = g->pinpos[j].y;
 	    hw = gg.hwbase[gg.curpage - 1];
 	    while (hw != NULL)
 	    {
@@ -9310,34 +9327,33 @@ chggate(log_grec *g, short i, log_nrec *oldnode, log_nrec *n)
 				       (long)abs(g1->y - y)) <= g1->kind->bbmax)
 		{
 		    numpins = g1->kind->numpins;
-		    for (k = 1; k <= numpins; k++)
+		    for (k = 0; k < numpins; k++)
 		    {
-			if (x == g1->pinpos[k - 1].x &&
-			    y == g1->pinpos[k - 1].y &&
-			    g1->pin[k - 1] == oldnode)
+			if (x == g1->pinpos[k].x && y == g1->pinpos[k].y &&
+			    g1->pin[k] == oldnode)
 			    chggate(g1, k, oldnode, n);
 		    }
 		}
 		g1 = g1->next;
 	    }
 	}
-	j = g->kind->pin[j - 1].c;
-    } while (j != i && j != 0);
-    if (i != 1 || g->kind->simtype != simtype_common || g->sig == 0 ||
-	gg.signaltab[g->sig - 1].np != oldnode)
+	j = g->kind->pin[j].c - 1;
+    } while (j != i && j >= 0);
+    if (i != 0 || g->kind->simtype != simtype_common || g->sig == 0 ||
+	sigbynum(g->sig)->np != oldnode)
 	return;
-    switchnode(&gg.signaltab[g->sig - 1].np, n);
+    switchnode(&sigbynum(g->sig)->np, n);
     savepg = gg.curpage;
     numpages = gg.numpages;
-    for (pg = 1; pg <= numpages; pg++)
+    for (pg = 0; pg < numpages; pg++)
     {
-	gg.curpage = pg;
-	g1 = gg.gbase[gg.curpage - 1];
+	gg.curpage = pg + 1;
+	g1 = gg.gbase[pg];
 	while (g1 != NULL)
 	{
 	    if (g1->kind->simtype == simtype_common && g1->sig == g->sig &&
 		g1->pin[0] == oldnode)
-		chggate(g1, 1, oldnode, n);
+		chggate(g1, 0, oldnode, n);
 	    g1 = g1->next;
 	}
     }
@@ -9515,12 +9531,12 @@ delhwire(log_hwrec *hw)
 			(long)g->kind->bbmax))
 	{
 	    numpins = g->kind->numpins;
-	    for (i = 1; i <= numpins; i++)
+	    for (i = 0; i < numpins; i++)
 	    {
-		if (g->pin[i - 1] == oldnode)
+		if (g->pin[i] == oldnode)
 		{
-		    x = g->pinpos[i - 1].x;
-		    y = g->pinpos[i - 1].y;
+		    x = g->pinpos[i].x;
+		    y = g->pinpos[i].y;
 		    if (hw->x1 <= x && x <= hw->x2 && y == hw->y)
 		    {
 			delgetnode(&savenode, &oldnode, &n);
@@ -9617,12 +9633,12 @@ delvwire(log_vwrec *vw)
 			(long)g->kind->bbmax))
 	{
 	    numpins = g->kind->numpins;
-	    for (i = 1; i <= numpins; i++)
+	    for (i = 0; i < numpins; i++)
 	    {
-		if (g->pin[i - 1] == oldnode)
+		if (g->pin[i] == oldnode)
 		{
-		    x = g->pinpos[i - 1].x;
-		    y = g->pinpos[i - 1].y;
+		    x = g->pinpos[i].x;
+		    y = g->pinpos[i].y;
 		    if (vw->y1 <= y && y <= vw->y2 && x == vw->x)
 		    {
 			delgetnode(&savenode, &oldnode, &n);
@@ -9656,10 +9672,10 @@ chggatepin(log_grec *g, short i, log_nrec **oldnode, log_nrec **savenode)
     short j, x, y, numpins;
 
     if (gg.traceflag)
-	fprintf(tracefile, "Change gate %ld pin %d from node %ld\n", (long)g, i,
-		(long)(*oldnode));
-    x = g->pinpos[i - 1].x;
-    y = g->pinpos[i - 1].y;
+	fprintf(tracefile, "Change gate %ld pin %d from node %ld\n", (long)g,
+		i + 1, (long)(*oldnode));
+    x = g->pinpos[i].x;
+    y = g->pinpos[i].y;
     hw = gg.hwbase[gg.curpage - 1];
     while (hw != NULL)
     {
@@ -9689,10 +9705,10 @@ chggatepin(log_grec *g, short i, log_nrec **oldnode, log_nrec **savenode)
 			       g1->kind->bbmax)
 	{
 	    numpins = g1->kind->numpins;
-	    for (j = 1; j <= numpins; j++)
+	    for (j = 0; j < numpins; j++)
 	    {
-		if (x == g1->pinpos[j - 1].x && y == g1->pinpos[j - 1].y &&
-		    g1->pin[j - 1] == *oldnode)
+		if (x == g1->pinpos[j].x && y == g1->pinpos[j].y &&
+		    g1->pin[j] == *oldnode)
 		{
 		    delgetnode(savenode, oldnode, &n);
 		    if (n != *oldnode)
@@ -9734,21 +9750,21 @@ disconnectgate(log_grec *g)
     }
     P_expset(done, 0L);
     numpins = g->kind->numpins;
-    for (i = 1; i <= numpins; i++)
+    for (i = 0; i < numpins; i++)
     {
 	if (!P_inset(i, done))
 	{
 	    j = i;
-	    if (i == 1 && g->kind->simtype == simtype_common && g->sig != 0)
+	    if (i == 0 && g->kind->simtype == simtype_common && g->sig != 0)
 		savenode = NULL;
 	    else
-		savenode = oldnode[i - 1];
+		savenode = oldnode[i];
 	    do
 	    {
-		chggatepin(g, j, &oldnode[i - 1], &savenode);
+		chggatepin(g, j, &oldnode[i], &savenode);
 		P_addset(done, j);
-		j = g->kind->pin[j - 1].c;
-	    } while (j != i && j != 0);
+		j = g->kind->pin[j].c - 1;
+	    } while (j != i && j >= 0);
 	}
     }
     unlkgate(&g);
@@ -9816,7 +9832,7 @@ confirmsimtype(log_nrec *n)
     hn = gg.hnbase;
     while (hn != NULL)
     {
-	if (gg.signaltab[hn->sig - 1].np == n)
+	if (sigbynum(hn->sig)->np == n)
 	    disposeattrs(&hn->attr, n->simtype->hnumattrs, n->simtype->hattr);
 	hn = hn->next;
     }
@@ -9925,17 +9941,17 @@ combinenodes(log_nrec **n2, log_nrec **n1, cnrec *cnbase)
 		}
 	    }
 	    lastsignal = gg.lastsignal;
-	    for (i = 1; i <= lastsignal; i++)
+	    for (i = 0; i < lastsignal; i++)
 	    {
-		if (gg.signaltab[i - 1].np == nn1)
+		if (gg.signaltab[i].np == nn1)
 		{
-		    switchnode(&gg.signaltab[i - 1].np, nn2);
+		    switchnode(&gg.signaltab[i].np, nn2);
 		    if (oldsimtype->simtype < 8 && newsimtype->simtype >= 8)
 		    {
 			hn = gg.hnbase;
 			while (hn != NULL)
 			{
-			    if (hn->sig == i)
+			    if (hn->sig == i + 1)
 				newattrs(&hn->attr, newsimtype->hnumattrs,
 					 newsimtype->hattr);
 			    hn = hn->next;
@@ -10727,7 +10743,7 @@ connectgate(log_grec *g)
     log_vwrec *vw;
     log_nrec **n1;
     log_grec *g1;
-    short ptrs[log_maxpins];
+    short ptrs[log_maxpins]; /* first of the pins connected to this one */
     boolean success;
     short numpins;
 
@@ -10739,16 +10755,16 @@ connectgate(log_grec *g)
     initpinpos(g);
     for (i = 0; i < g->kind->numpins; i++)
     {
-	ptrs[i] = 0;
+	ptrs[i] = -1;
 	g->pin[i] = NULL;
     }
     numpins = g->kind->numpins;
-    for (i = 1; i <= numpins; i++)
+    for (i = 0; i < numpins; i++)
     {
-	if (ptrs[i - 1] == 0)
+	if (ptrs[i] < 0)
 	{
-	    newnoderef(&g->pin[i - 1], g->kind->pin[i - 1].s, 1L);
-	    if (g->pin[i - 1] == NULL)
+	    newnoderef(&g->pin[i], g->kind->pin[i].s, 1L);
+	    if (g->pin[i] == NULL)
 	    {
 		Result = false;
 		goto _L1; /*return*/
@@ -10756,9 +10772,9 @@ connectgate(log_grec *g)
 	    j = i;
 	    do
 	    {
-		ptrs[j - 1] = i;
-		j = g->kind->pin[j - 1].c;
-	    } while (j != i && j != 0);
+		ptrs[j] = i;
+		j = g->kind->pin[j].c - 1;
+	    } while (j != i && j >= 0);
 	}
     }
     cnbase = NULL;
@@ -10797,10 +10813,10 @@ connectgate(log_grec *g)
 	    g1 = g1->next;
 	}
 	if (n1 != NULL)
-	    queuecombine(&cnbase, &g->pin[ptrs[i] - 1], n1);
+	    queuecombine(&cnbase, &g->pin[ptrs[i]], n1);
     }
     if (g->kind->simtype == simtype_common && g->sig != 0)
-	queuecombine(&cnbase, &gg.signaltab[g->sig - 1].np, g->pin);
+	queuecombine(&cnbase, &sigbynum(g->sig)->np, g->pin);
     gg.actflag = true;
     calltoolgate(g, act_connectgate);
     success = gg.actflag;
@@ -10808,8 +10824,8 @@ connectgate(log_grec *g)
     {
 	for (i = 0; i < g->kind->numpins; i++)
 	{
-	    if (ptrs[i] != i + 1)
-		g->pin[i] = refnode(g->pin[ptrs[i] - 1]);
+	    if (ptrs[i] != i)
+		g->pin[i] = refnode(g->pin[ptrs[i]]);
 	}
 	Result = true;
     }
@@ -10819,10 +10835,10 @@ connectgate(log_grec *g)
     {
 	Result = false;
 	numpins = g->kind->numpins;
-	for (i = 1; i <= numpins; i++)
+	for (i = 0; i < numpins; i++)
 	{
-	    if (ptrs[i - 1] == i)
-		unrefnode(&g->pin[i - 1]);
+	    if (ptrs[i] == i)
+		unrefnode(&g->pin[i]);
 	}
 	unlkgate(&g);
     }
@@ -11493,19 +11509,19 @@ changekind2(short i, short gtype, short sig, log_gattrrec *attrs)
 
     clipoff();
     kdrawgatec(i, gg.color.backgr);
-    if (kindattr[i - 1] != NULL)
+    if (kindattr[i] != NULL)
     {
-	k = kind[(kindgroup[i - 1] & (log_kindoffset - 1)) - 1];
-	disposeattrs(&kindattr[i - 1], k->numattrs, k->attr);
-	kindattr[i - 1] = NULL;
+	k = gatekind(kindgroup[i]);
+	disposeattrs(&kindattr[i], k->numattrs, k->attr);
+	kindattr[i] = NULL;
     }
-    k = kind[(gtype & (log_kindoffset - 1)) - 1];
+    k = gatekind(gtype);
     if (!(k->flags & NAMED))
 	sig = 0;
-    kindgroup[i - 1] = gtype;
-    kindsig[i - 1] = sig;
+    kindgroup[i] = gtype;
+    kindsig[i] = sig;
     if (attrs != NULL)
-	copyattrs(&kindattr[i - 1], attrs, k->numattrs, k->attr);
+	copyattrs(&kindattr[i], attrs, k->numattrs, k->attr);
     kdrawgatec(i, gg.color.kindgate);
 }
 
@@ -11523,7 +11539,7 @@ changekind(short gtype, short sig, log_gattrrec *attrs)
 
     if (kindgroupleft <= gg.t.x && gg.t.x < kindgroupright)
     {
-	i = (gg.t.x - kindgroupleft) / kindgroupspacing + 1;
+	i = (gg.t.x - kindgroupleft) / kindgroupspacing;
 	changekind2(i, gtype, sig, attrs);
     }
 }
@@ -11713,7 +11729,7 @@ uaddgate(short x, short y, short gtype)
     x = P_imin2(P_imax2((long)x, gridcen * 3L / 2), across - gridcen * 3L / 2);
     y = P_imin2(P_imax2((long)y, gridcen * 3L / 2),
 		baseline - gridcen * 3L / 2);
-    k = kind[(gtype & (log_kindoffset - 1)) - 1];
+    k = gatekind(gtype);
     do
     {
 	xx = (x + gg.xoff) / gg.scale;
@@ -11765,8 +11781,7 @@ movexorgate(short x, short y, short g, short sig, short yy)
     {
 	udrawgatec((int)(x * gg.scale - gg.xoff), (int)(y * gg.scale - gg.yoff),
 		   g, gg.color.gate);
-	if (zoom == 0 &&
-	    kind[(g & (log_kindoffset - 1)) - 1]->bbmax <= maxsafescale)
+	if (zoom == 0 && gatekind(g)->bbmax <= maxsafescale)
 	    drawgatedotsc(x, y, g, gg.color.gatepin);
     }
     m_colormode((long)m_normal);
@@ -11790,7 +11805,7 @@ addgate(short gtype, short sig, log_gattrrec *attrs)
     Result = false;
     if (gtype != 0 && (gtype & (log_kindoffset - 1)) <= maxkinds)
     {
-	k = kind[(gtype & (log_kindoffset - 1)) - 1];
+	k = gatekind(gtype);
 	if (k != NULL)
 	{
 	    do
@@ -11840,26 +11855,26 @@ nextkindsig(short i)
     short j;
     char text[256];
 
-    if (kindsig[i - 1] == 0)
+    if (kindsig[i] == 0)
 	return;
-    strcpy(buf, gg.signaltab[kindsig[i - 1] - 1].name);
-    j = strlen(buf);
-    if (!(j > 0 && isdigit(buf[j - 1])))
+    strcpy(buf, sigbynum(kindsig[i])->name);
+    j = strlen(buf) - 1;
+    if (!(j >= 0 && isdigit(buf[j])))
 	return;
-    while (j > 0 && buf[j - 1] == '9')
+    while (j >= 0 && buf[j] == '9')
     {
-	buf[j - 1] = '0';
+	buf[j] = '0';
 	j--;
     }
-    if (j > 0 && isdigit(buf[j - 1]))
-	buf[j - 1]++;
+    if (j >= 0 && isdigit(buf[j]))
+	buf[j]++;
     else
     {
-	sprintf(text, "1%s", buf + j);
-	strcpy(buf + j, text);
+	sprintf(text, "1%s", buf + j + 1);
+	strcpy(buf + j + 1, text);
     }
     kdrawgatec(i, gg.color.backgr);
-    kindsig[i - 1] = getsignal(0, buf);
+    kindsig[i] = getsignal(0, buf);
     kdrawgatec(i, gg.color.kindgate);
 }
 
@@ -14652,6 +14667,7 @@ showpinname(log_grec *g, short i, short c, char *name)
     char buf[256];
     short len;
 
+    i--; /* pins are numbered from 1 */
     if (zoom < 2)
     {
 	*buf = '\0';
@@ -14683,8 +14699,8 @@ showpinname(log_grec *g, short i, short c, char *name)
 	y2 = 4;
 	strcpy(buf, name);
     }
-    x = g->pinpos[i - 1].x * gg.scale - gg.xoff;
-    y = g->pinpos[i - 1].y * gg.scale - gg.yoff;
+    x = g->pinpos[i].x * gg.scale - gg.xoff;
+    y = g->pinpos[i].y * gg.scale - gg.yoff;
     w = m_strwidth(logfont_lfont, buf);
     m_color((long)c);
     if (c == gg.color.backgr)
@@ -14905,7 +14921,7 @@ gatedefinitioncommand(void)
     i = readlibrary(strupper(text, gg.funcarg));
     clearfunc();
     if (i != 0)
-	showgatedef(kind[i - 1], NULL);
+	showgatedef(gatekind(i), NULL);
 }
 
 
@@ -16648,19 +16664,19 @@ configkind(short i)
     log_krec *k;
     log_grec *g;
 
-    if (kindgroup[i - 1] == 0)
+    if (kindgroup[i] == 0)
 	return;
-    k = kind[(kindgroup[i - 1] & (log_kindoffset - 1)) - 1];
-    newgate(&g, kindgroup[i - 1]);
-    if (kindattr[i - 1] != NULL)
+    k = gatekind(kindgroup[i]);
+    newgate(&g, kindgroup[i]);
+    if (kindattr[i] != NULL)
     {
 	disposeattrs(&g->attr, k->numattrs, k->attr);
-	copyattrs(&g->attr, kindattr[i - 1], k->numattrs, k->attr);
+	copyattrs(&g->attr, kindattr[i], k->numattrs, k->attr);
     }
     configgate(g);
-    if (kindattr[i - 1] != NULL)
-	disposeattrs(&kindattr[i - 1], k->numattrs, k->attr);
-    copyattrs(&kindattr[i - 1], g->attr, k->numattrs, k->attr);
+    if (kindattr[i] != NULL)
+	disposeattrs(&kindattr[i], k->numattrs, k->attr);
+    copyattrs(&kindattr[i], g->attr, k->numattrs, k->attr);
     disposegate(&g);
 }
 
@@ -17076,14 +17092,14 @@ flipkind(void)
     short i, z, k;
 
     remcursor();
-    i = (gg.t.x - kindgroupleft) / kindgroupspacing + 1;
-    k = kindgroup[i - 1] & (log_kindoffset - 1);
-    if (kindgroup[i - 1] != 0 && !(kind[k - 1]->flags & NOFLIP))
+    i = (gg.t.x - kindgroupleft) / kindgroupspacing;
+    k = kindgroup[i] & (log_kindoffset - 1);
+    if (k != 0 && !(gatekind(k)->flags & NOFLIP))
     {
 	clipoff();
 	kdrawgatec(i, gg.color.backgr);
-	z = kindgroup[i - 1] / log_kindoffset;
-	if (kind[k - 1]->flags & NAMED)
+	z = kindgroup[i] / log_kindoffset;
+	if (gatekind(k)->flags & NAMED)
 	    z = doflip(z, 2);
 	else
 	{
@@ -17100,7 +17116,7 @@ flipkind(void)
 		    break;
 	    }
 	}
-	kindgroup[i - 1] = z * log_kindoffset + k;
+	kindgroup[i] = z * log_kindoffset + k;
 	kdrawgatec(i, gg.color.kindgate);
     }
     restorecursor();
@@ -17463,6 +17479,7 @@ static void
 findpinnum(log_krec *k, char *name_, short *num)
 {
     char name[256];
+    short i;
 
     strcpy(name, name_);
     if (*name == '#')
@@ -17479,11 +17496,12 @@ findpinnum(log_krec *k, char *name_, short *num)
 	    *num = 0;
 	return;
     }
-    *num = 1;
-    while (*num <= k->numpins &&
-	   strlist_find(k->pinnames[*num - 1], name) == NULL)
-	(*num)++;
-    if (*num > k->numpins)
+    i = 0;
+    while (i < k->numpins && strlist_find(k->pinnames[i], name) == NULL)
+	i++;
+    if (i < k->numpins)
+	*num = i + 1;
+    else
 	*num = 0;
 }
 
@@ -17520,14 +17538,13 @@ findpointmarker(log_krec *k, short num, short *x, short *y)
 {
     long i;
 
-    i = k->numvects;
-    while (i >= 1 &&
-	   (k->vector[i - 1].vkind != 'p' || k->vector[i - 1].num != num))
+    i = k->numvects - 1;
+    while (i >= 0 && (k->vector[i].vkind != 'p' || k->vector[i].num != num))
 	i--;
-    if (i >= 1)
+    if (i >= 0)
     {
-	*x = k->vector[i - 1].x1;
-	*y = k->vector[i - 1].y1;
+	*x = k->vector[i].x1;
+	*y = k->vector[i].y1;
     }
 }
 
@@ -17544,16 +17561,15 @@ findboxmarker(log_krec *k, short num, short *x1, short *y1, short *x2,
 {
     long i;
 
-    i = k->numvects;
-    while (i >= 1 &&
-	   (k->vector[i - 1].vkind != 'b' || k->vector[i - 1].num != num))
+    i = k->numvects - 1;
+    while (i >= 0 && (k->vector[i].vkind != 'b' || k->vector[i].num != num))
 	i--;
-    if (i < 1)
+    if (i < 0)
 	return;
-    k->x1 = k->vector[i - 1].x1;
-    k->y1 = k->vector[i - 1].y1;
-    k->x2 = k->vector[i - 1].x2;
-    k->y2 = k->vector[i - 1].y2;
+    k->x1 = k->vector[i].x1;
+    k->y1 = k->vector[i].y1;
+    k->x2 = k->vector[i].x2;
+    k->y2 = k->vector[i].y2;
 }
 
 
@@ -17988,8 +18004,8 @@ dumphistory(void)
     printf("Time               ");
     while (hn != NULL)
     {
-	printf("%s%*c", gg.signaltab[hn->sig - 1].name,
-	       (int)(15 - strlen(gg.signaltab[hn->sig - 1].name)), ' ');
+	printf("%s%*c", sigbynum(hn->sig)->name,
+	       (int)(15 - strlen(sigbynum(hn->sig)->name)), ' ');
 	hn = hn->next;
 	i++;
     }
@@ -18032,8 +18048,8 @@ reshuffle(void)
     hn = gg.hnbase;
     while (hn != NULL)
     {
-	i++;
 	hn->num = i;
+	i++;
 	hn = hn->next;
     }
     hncount = i;
@@ -18055,7 +18071,7 @@ histdelsignals(void)
 
     while (gg.hnbase != NULL)
     {
-	tool = gg.signaltab[gg.hnbase->sig - 1].np->simtype;
+	tool = sigbynum(gg.hnbase->sig)->np->simtype;
 	disposeattrs(&gg.hnbase->attr, tool->hnumattrs, tool->hattr);
 	hn = gg.hnbase->next;
 	Free(gg.hnbase);
@@ -18128,7 +18144,7 @@ histaddsignal(log_hnrec **hn, short sig, short y)
     *hn = (log_hnrec *)Malloc(sizeof(log_hnrec));
     (*hn)->y = y;
     (*hn)->sig = sig;
-    tool = gg.signaltab[sig - 1].np->simtype;
+    tool = sigbynum(sig)->np->simtype;
     newattrs(&(*hn)->attr, tool->hnumattrs, tool->hattr);
     if (gg.traceflag)
 	fprintf(tracefile, "Histaddsignal: %ld, %d\n", (long)(*hn)->attr,
@@ -18363,8 +18379,8 @@ valueattime(log_hnrec *hn, double time)
 	return 0.0;
     else
     {
-	v1 = na_srtor(ht0->val[hn->num - 1]);
-	v2 = na_srtor(ht->val[hn->num - 1]);
+	v1 = na_srtor(ht0->val[hn->num]);
+	v2 = na_srtor(ht->val[hn->num]);
 	alpha = (time - ht0->time) / (ht->time - ht0->time);
 	return (v1 + (v2 - v1) * alpha);
     }
@@ -18402,8 +18418,8 @@ findtrace(short x, short y)
 	besty = 9999;
 	while (hn != NULL)
 	{
-	    v1 = na_srtor(ht0->val[hn->num - 1]);
-	    v2 = na_srtor(ht->val[hn->num - 1]);
+	    v1 = na_srtor(ht0->val[hn->num]);
+	    v2 = na_srtor(ht->val[hn->num]);
 	    value = v1 + (v2 - v1) * alpha;
 	    historyvaluey(hn, value, &v1, &yy);
 	    if (abs(yy - y) < besty)
@@ -18593,7 +18609,7 @@ drawsigname(log_hnrec *hn, short opt)
 	m_color((long)gg.color.selword);
     else
 	m_color((long)gg.color.signal);
-    drawstr2(0, hn->y - 4, gg.signaltab[hn->sig - 1].name);
+    drawstr2(0, hn->y - 4, sigbynum(hn->sig)->name);
     m_colormode((long)m_normal);
 }
 
@@ -18618,16 +18634,16 @@ drawtrace(log_hnrec *hn, short i, struct drawhistory_ctx *ctx)
     historypointy(hn, ctx->ht, &ctx->y);
     if ((unsigned long)gg.acty > 15)
     {
-	ctx->ar[i - 1] = log_maxshint;
+	ctx->ar[i] = log_maxshint;
 	return;
     }
     m_color(gg.acty);
-    if (ctx->ar[i - 1] != log_maxshint)
+    if (ctx->ar[i] != log_maxshint)
     {
-	m_move((long)ctx->oldx, (long)ctx->ar[i - 1]);
+	m_move((long)ctx->oldx, (long)ctx->ar[i]);
 	m_draw((long)ctx->x, (long)ctx->y);
     }
-    ctx->ar[i - 1] = ctx->y;
+    ctx->ar[i] = ctx->y;
 }
 
 /*
@@ -18674,11 +18690,11 @@ drawhistory(struct historycommand_ctx *outer)
 	i = 0;
 	while (hn != NULL)
 	{
-	    i++;
 	    if (histgridhn != hn)
 		drawtrace(hn, i, &ctx);
 	    else
 		gridi = i;
+	    i++;
 	    hn = hn->next;
 	}
 	if (histgridhn != NULL)
@@ -18899,8 +18915,7 @@ dumpcmd(struct historycommand_ctx *ctx)
 	    for (i = 0; i < hncount; i++)
 	    {                          /*for each trace...*/
 		dumpmessage("(DATA:"); /*write its name*/
-		sprintf(msg2, "(TITLE: \\\\%s\\)",
-			gg.signaltab[hn->sig - 1].name);
+		sprintf(msg2, "(TITLE: \\\\%s\\)", sigbynum(hn->sig)->name);
 		dumpmessage(msg2);
 		dumpmessage("(POINTS:");
 		ht = gg.htbase;
@@ -19119,7 +19134,7 @@ measurecmd(struct historycommand_ctx *ctx)
 		gg.actval2 = (double)ctx->gridy1 / histdivision;
 		gg.actval3 = (double)ctx->gridy2 / histdivision;
 		gg.actval = fabs(gg.actval3 - gg.actval2);
-		calltoolnode(gg.signaltab[gg.actx - 1].np, act_histstr);
+		calltoolnode(sigbynum(gg.actx)->np, act_histstr);
 		if (*gg.actstr == '\0')
 		    realunit(ctx->gridstr, gg.actval, 4, "", true);
 		else
@@ -19131,7 +19146,7 @@ measurecmd(struct historycommand_ctx *ctx)
 			   (long)ctx->gridy2);
 		gg.actval =
 			(double)(histgridhn->y - ctx->gridy2) / histdivision;
-		calltoolnode(gg.signaltab[gg.actx - 1].np, act_histstr);
+		calltoolnode(sigbynum(gg.actx)->np, act_histstr);
 		if (*gg.actstr == '\0')
 		    realunit(ctx->gridstr, gg.actval, 4, "", true);
 		else
@@ -19156,7 +19171,7 @@ measurecmd(struct historycommand_ctx *ctx)
 		gg.acty = histgridmode;
 		gg.actx = histgridhn->sig;
 		gg.actgattr = histgridhn->attr;
-		calltoolnode(gg.signaltab[gg.actx - 1].np, act_histstr);
+		calltoolnode(sigbynum(gg.actx)->np, act_histstr);
 		if (*gg.actstr == '\0')
 		    strcpy(gg.actstr, realunit(text, gg.actval, 4, "", true));
 		sprintf(ctx->gridstr, "%s  ->  %s",
@@ -19173,7 +19188,7 @@ measurecmd(struct historycommand_ctx *ctx)
 		    gg.actval = (ctx->gridy1 - ctx->gridy2) / gg.actval2;
 		    gg.actval2 /= histdivision;
 		    gg.actval3 = (double)ctx->gridy1 / histdivision;
-		    calltoolnode(gg.signaltab[gg.actx - 1].np, act_histstr);
+		    calltoolnode(sigbynum(gg.actx)->np, act_histstr);
 		    if (*gg.actstr == '\0')
 			realunit(ctx->gridstr, gg.actval, 4, "", true);
 		    else
@@ -19485,7 +19500,7 @@ historycommand(void)
 			case 0:
 			    if (justtap())
 			    {
-				gg.actnode = gg.signaltab[hn->sig - 1].np;
+				gg.actnode = sigbynum(hn->sig)->np;
 				gg.acty = hn->sig;
 				gg.acttool = gg.actnode->simtype;
 				TEMP = hnproc1;
@@ -19493,8 +19508,8 @@ historycommand(void)
 				TEMP6 = hnproc3;
 				editattrs(hn->attr, gg.acttool->hnumattrs,
 					  gg.acttool->hattr, gg.acttool->hlbl,
-					  gg.signaltab[hn->sig - 1].name, TEMP,
-					  TEMP5, TEMP6, &ctx.stamp);
+					  sigbynum(hn->sig)->name, TEMP, TEMP5,
+					  TEMP6, &ctx.stamp);
 				ctx.rflag = true;
 			    }
 			    else
@@ -19528,8 +19543,7 @@ historycommand(void)
 					histgridwhich = 0;
 					histgridhn = NULL;
 				    }
-				    tool = gg.signaltab[hn->sig - 1]
-						   .np->simtype;
+				    tool = sigbynum(hn->sig)->np->simtype;
 				    disposeattrs(&hn->attr, tool->hnumattrs,
 						 tool->hattr);
 				    if (hn0 == NULL)
@@ -19544,7 +19558,7 @@ historycommand(void)
 			    break;
 
 			case 1:
-			    setaxis(gg.signaltab[hn->sig - 1].name, &ctx);
+			    setaxis(sigbynum(hn->sig)->name, &ctx);
 			    break;
 		    }
 		}
@@ -19567,7 +19581,7 @@ historycommand(void)
 		    case 1:
 			hn = findtrace((int)gg.t.x, (int)gg.t.y);
 			if (hn != NULL)
-			    setaxis(gg.signaltab[hn->sig - 1].name, &ctx);
+			    setaxis(sigbynum(hn->sig)->name, &ctx);
 			break;
 		}
 	    }
@@ -20120,9 +20134,8 @@ savepage(short pgnum, char *filename_)
 	while (g != NULL)
 	{
 	    if (g->sig > 0 && g->sig <= gg.lastsignal &&
-		gg.signaltab[g->sig - 1].np != NULL &&
-		gg.signaltab[g->sig - 1].np->flag)
-		gg.signaltab[g->sig - 1].inuse = true;
+		sigbynum(g->sig)->np != NULL && sigbynum(g->sig)->np->flag)
+		sigbynum(g->sig)->inuse = true;
 	    g = g->next;
 	}
 
@@ -20280,12 +20293,12 @@ savepage(short pgnum, char *filename_)
 	hn = gg.hnbase;
 	while (hn != NULL)
 	{
-	    n1 = gg.signaltab[hn->sig - 1].np;
+	    n1 = sigbynum(hn->sig)->np;
 	    fprintf(f, "%d ", hn->y);
 	    fprintf(f, "%d",
 		    countattrs(hn->attr, n1->simtype->hnumattrs,
 			       n1->simtype->hattr, n1->simtype->hlbl, &ctx));
-	    fprintf(f, " %s\n", gg.signaltab[hn->sig - 1].name);
+	    fprintf(f, " %s\n", sigbynum(hn->sig)->name);
 	    writeattrs(&f, hn->attr, n1->simtype->hnumattrs, n1->simtype->hattr,
 		       n1->simtype->hlbl, &ctx);
 	    hn = hn->next;
@@ -21148,7 +21161,7 @@ loadpage(char *filename_, char *reason_)
 		if (x == 0)
 		    loadfail(NULL, &ctx);
 		ctx.ip[i] = x;
-		queuecombine(&cnbase, &ctx.np[j - 1], &gg.signaltab[x - 1].np);
+		queuecombine(&cnbase, &ctx.np[j - 1], &sigbynum(x)->np);
 	    }
 	    fscanf(ctx.f, "%c%hd%*[^\n]", &ch, &count);
 	    getc(ctx.f);
@@ -21389,7 +21402,7 @@ loadpage(char *filename_, char *reason_)
 		    x = getsignal(0, tempname);
 		    if (x == 0)
 			loadfail(NULL, &ctx);
-		    n = gg.signaltab[x - 1].np;
+		    n = sigbynum(x)->np;
 		    histaddsignal(&hn, x, y);
 		    readattrs(&ctx.f, &hn->attr, n->simtype->hnumattrs,
 			      n->simtype->hattr, n->simtype->hlbl, x1);
@@ -21828,7 +21841,7 @@ readlgf(FILE **f, char *reason_)
 		    x2 = getsignal(0, buf);
 		    if (x2 == 0)
 			loadfail_(NULL, reason, f, ip);
-		    n1 = gg.signaltab[x2 - 1].np;
+		    n1 = sigbynum(x2)->np;
 		    histaddsignal(&hn, x2, y1);
 		    readattrs(f, &hn->attr, n1->simtype->hnumattrs,
 			      n1->simtype->hattr, n1->simtype->hlbl, x1);
@@ -25342,9 +25355,7 @@ main(int argc, char *argv[])
 			if (kindgroupleft <= gg.t.x &&
 			    gg.t.x < kindgroupright && gg.t.y < down)
 			{
-			    temp1 = (gg.t.x - kindgroupleft) /
-					    kindgroupspacing +
-				    1;
+			    temp1 = (gg.t.x - kindgroupleft) / kindgroupspacing;
 			    if (gg.probemode)
 				configkind((int)temp1);
 			    else if (justtap())
@@ -25352,9 +25363,8 @@ main(int argc, char *argv[])
 			    else if (!gg.invisible && !gg.probemode &&
 				     !gg.showconflicts)
 			    {
-				if (addgate(kindgroup[temp1 - 1],
-					    kindsig[temp1 - 1],
-					    kindattr[temp1 - 1]))
+				if (addgate(kindgroup[temp1], kindsig[temp1],
+					    kindattr[temp1]))
 				    nextkindsig((int)temp1);
 			    }
 			}
