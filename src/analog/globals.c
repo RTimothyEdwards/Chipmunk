@@ -1193,6 +1193,36 @@ NodevalSet(log_nrec *Setnode, double Value, boolean ResetVal)
 
 /*
  *---------------------------------------------------------------------
+ * setpinval --
+ *
+ *	Set the voltage of a pin, or its voltage after a reset.  The gate is
+ *	not in a circuit, and has no nodes, if it is being configured in the
+ *	menu at the bottom of the screen.
+ *---------------------------------------------------------------------
+ */
+
+static void
+setpinval(log_grec *inst, long pin, double value, boolean reset)
+{
+    AnaInstpinrec *ipin;
+
+    if (inst->pin[pin] != NULL)
+    {
+	NodevalSet(inst->pin[pin], value, reset);
+	if (!reset)
+	    ((AnaExt_rec *)inst->pin[pin]->info)->ltimestep = value;
+	return;
+    }
+    ipin = &((Anainstlist *)inst->info)->Pininfo[pin];
+    if (reset)
+	ipin->Vreset = value;
+    else
+	ipin->Vmem = value;
+}
+
+
+/*
+ *---------------------------------------------------------------------
  * AnaCapattrinsert --
  *---------------------------------------------------------------------
  */
@@ -1202,7 +1232,6 @@ AnaCapattrinsert(long base, long attrnum, log_grec *inst, boolean *Ok)
 {
     Anainstlist *A_Gate;
     long Nodenum, Param;
-    AnaExt_rec *CapNodeptr;
 
 
     *Ok = true;
@@ -1218,18 +1247,10 @@ AnaCapattrinsert(long base, long attrnum, log_grec *inst, boolean *Ok)
 		*Ok = false;
 	    else
 	    {
-		CapNodeptr = (AnaExt_rec *)inst->pin[Nodenum]->info;
 		if (inst->attr[attrnum].blnk)
-		{
-		    NodevalSet(inst->pin[Nodenum], (double)AnaNotyet, false);
-		    CapNodeptr->ltimestep = AnaNotyet;
-		}
+		    setpinval(inst, Nodenum, (double)AnaNotyet, false);
 		else
-		{
-		    NodevalSet(inst->pin[Nodenum], inst->attr[attrnum].r,
-			       false);
-		    CapNodeptr->ltimestep = inst->attr[attrnum].r;
-		}
+		    setpinval(inst, Nodenum, inst->attr[attrnum].r, false);
 		AnaCapattrload(base, inst, true);
 	    }
 	    break;
@@ -1242,10 +1263,10 @@ AnaCapattrinsert(long base, long attrnum, log_grec *inst, boolean *Ok)
 	    else
 	    {
 		if (inst->attr[attrnum].blnk)
-		    NodevalSet(inst->pin[Nodenum], (double)AnaNotyet, true);
+		    setpinval(inst, Nodenum, (double)AnaNotyet, true);
 		else
 		{
-		    NodevalSet(inst->pin[Nodenum], inst->attr[attrnum].r, true);
+		    setpinval(inst, Nodenum, inst->attr[attrnum].r, true);
 		    AnaErase = false;
 		    AnaScoreboard("#", (long)AnaMessFlags);
 		}

@@ -2295,7 +2295,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 	    {
 		j2 = strposc(l1->s, ']', 1L);
 		if (j2 < 3)
-		    continue;
+		    break;
 		l2 = strlist_append(&attrnames,
 				    strpart(text, l1->s, 2, j2 - 1));
 		l2->value = (na_long)(j + 1L); /* attribute number */
@@ -3737,7 +3737,7 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 
 		    case 'B':
 			j = strposc("0.,+123-456*789/"
-				    "\0()^ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+				    "\001()^ABCDEFGHIJKLMNOPQRSTUVWXYZ",
 				    toupper(buf[i]), 1L);
 			if (j > 20)
 			    buf[i] = (char)(j + 147);
@@ -6068,11 +6068,11 @@ pass(void)
 	else
 	    histtime = gg.time - gattr->r;
     }
+    mintimetool = NULL;
     if (gg.histactive && !histgattr[histmaxstep].blnk)
     {
 	mintime = histgattr[histmaxstep].r;
 	havetime = (mintime > 0);
-	mintimetool = NULL;
     }
     else
 	havetime = false;
@@ -6530,6 +6530,8 @@ disphw(log_hwrec **hw)
 	    hw1->next = (*hw)->next;
     }
     chpageplace((int)gg.curpage, (*hw)->x1, (*hw)->y, (*hw)->x2, (*hw)->y);
+    if (*hw == gg.probehwire)
+	unprobe();
     Free(*hw);
 }
 
@@ -6595,6 +6597,8 @@ dispvw(log_vwrec **vw)
 	    vw1->next = (*vw)->next;
     }
     chpageplace((int)gg.curpage, (*vw)->x, (*vw)->y1, (*vw)->x, (*vw)->y2);
+    if (*vw == gg.probevwire)
+	unprobe();
     Free(*vw);
 }
 
@@ -6837,6 +6841,7 @@ static void
 newgate2(log_grec **g, short gt, short sig, log_gattrrec *attrs)
 {
     char name[256];
+    short i;
 
     newgptr(g);
     (*g)->g = gt;
@@ -6849,6 +6854,8 @@ newgate2(log_grec **g, short gt, short sig, log_gattrrec *attrs)
     (*g)->oconflict = false;
     (*g)->dimcolor = false;
     (*g)->pin = (log_nrec **)Malloc((*g)->kind->numpins * sizeof(log_nrec *));
+    for (i = 0; i < (*g)->kind->numpins; i++)
+	(*g)->pin[i] = NULL; /* not connected yet */
     (*g)->pinpos = (log_pinposrec *)Malloc((*g)->kind->numpins *
 					   sizeof(log_pinposrec));
     if (attrs != NULL)
@@ -11168,6 +11175,9 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
 			addhwire(x2, xx2, yy1, hw2->wcolr);
 		    doblobs(blbase);
 		    dispblobs(&blbase);
+		    /* adding a wire may have merged it with the next one */
+		    if (xx1 < x1 || xx2 > x2)
+			hw1 = gg.hwbase[pg];
 		}
 	    }
 	}
@@ -11211,6 +11221,9 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
 			addvwire(xx1, y2, yy2, vw2->wcolr);
 		    doblobs(blbase);
 		    dispblobs(&blbase);
+		    /* adding a wire may have merged it with the next one */
+		    if (yy1 < y1 || yy2 > y2)
+			vw1 = gg.vwbase[pg];
 		}
 	    }
 	}
@@ -11543,22 +11556,27 @@ static void
 changekind2(short i, short gtype, short sig, log_gattrrec *attrs)
 {
     log_krec *k;
+    log_gattrrec *newattr;
 
+    /* "attrs" may be the ones that are replaced here */
+    k = gatekind(gtype);
+    if (attrs != NULL)
+	copyattrs(&newattr, attrs, k->numattrs, k->attr);
+    else
+	newattr = NULL;
     clipoff();
     kdrawgatec(i, gg.color.backgr);
     if (kindattr[i] != NULL)
     {
 	k = gatekind(kindgroup[i]);
 	disposeattrs(&kindattr[i], k->numattrs, k->attr);
-	kindattr[i] = NULL;
     }
     k = gatekind(gtype);
     if (!(k->flags & NAMED))
 	sig = 0;
     kindgroup[i] = gtype;
     kindsig[i] = sig;
-    if (attrs != NULL)
-	copyattrs(&kindattr[i], attrs, k->numattrs, k->attr);
+    kindattr[i] = newattr;
     kdrawgatec(i, gg.color.kindgate);
 }
 
@@ -13529,9 +13547,7 @@ closehoriz(void)
 			l1 = l->next;
 			if (gg.posy <= l->y && l->y <= y1 && l->x >= gg.posx)
 			{
-			    if (l->x + strlen(gg.nearlabel->name) * 7 /
-						gg.scale <=
-				x1)
+			    if (l->x + strlen(l->name) * 7 / gg.scale <= x1)
 				displabel(&l);
 			    else
 				l->x += gg.posx - x1;
@@ -13773,8 +13789,7 @@ closevert(void)
 		    {
 			l1 = l->next;
 			if (gg.posx <= l->x && l->y >= gg.posy &&
-			    l->x + strlen(gg.nearlabel->name) * 7 / gg.scale <=
-				    x1)
+			    l->x + strlen(l->name) * 7 / gg.scale <= x1)
 			{
 			    if (l->y <= y1)
 				displabel(&l);
@@ -17003,7 +17018,7 @@ setgattr(log_grec *g, short num, char *value_)
 	stamp(&gg.gattrstamp);
 	g1 = NULL;
 	pg = gg.numpages;
-	while (pg > 0 && g1 != NULL)
+	while (pg > 0 && g1 == NULL)
 	{
 	    pg--;
 	    g1 = gg.gbase[pg];
@@ -21080,6 +21095,7 @@ loadpage(char *filename_, char *reason_)
 	pg = gg.curpage - 1;
 	gg.actx = gg.curpage;
 	calltools(act_clear);
+	unprobe();
 	hw = gg.hwbase[pg];
 	while (hw != NULL)
 	{
@@ -24581,7 +24597,7 @@ initialize(void)
     gg.curstamp = 0;
     initscreen2();
     initcolormap();
-    libptr = -1;
+    libptr = 0;
     helpptr = 0;
     cursortype = normal;
     oldcursortype = normal;
