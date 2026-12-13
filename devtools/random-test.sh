@@ -60,7 +60,7 @@ programs() {
     python3 -I "$here/random-stubs.py" "$tree" "$dir" || exit 2
     for prog in diglog loged; do
 	if [ $prog = diglog ]; then skip='diglog|loged|simdir'
-	else skip='diglog|loged|tooldir|lplot|spc|def'; fi
+	else skip='diglog|loged|tooldir|lplot|spc|spice|def|logdef'; fi
 	# the first definition of a function is used: ours, not the library's
 	${CC:-cc} $CFLAGS -g -w -I"$tree/src" -I"$tree/src/psys" -I"$here" \
 	    -DPROGRAM="\"$tree/src/$prog.c\"" -DLOGLIB="\"$lib\"" \
@@ -106,6 +106,8 @@ check() {
     local n=$1 status
     if [ $compare = 1 ]; then
 	session $n 1; session $n 2
+	# dumpconflicts() prints addresses, which depend on the program
+	sed -i 's/Conflict node [0-9]*/Conflict node/' $n.1/out $n.2/out
 	if ! diff -rq $n.1 $n.2 >/dev/null; then
 	    echo "session $n: DIFFERENT: `diff -rq $n.1 $n.2 | head -3 |
 		sed 's/^Files [0-9]*\.1.\(.*\) and .*/\1/' | tr '\n' ' '`"

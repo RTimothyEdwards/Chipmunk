@@ -136,12 +136,12 @@ am_src_psys_libp2c_a_OBJECTS = src/psys/sysdevs.$(OBJEXT) \
 	src/psys/newasmlib.$(OBJEXT) src/psys/newcrt.$(OBJEXT) \
 	src/psys/math.$(OBJEXT) src/psys/rnd.$(OBJEXT) \
 	src/psys/regex.$(OBJEXT) src/psys/numex.$(OBJEXT) \
-	src/psys/p2clib.$(OBJEXT) src/psys/loc.p2clib.$(OBJEXT)
+	src/psys/p2clib.$(OBJEXT)
 src_psys_libp2c_a_OBJECTS = $(am_src_psys_libp2c_a_OBJECTS)
-am__objects_1 = src/sim.$(OBJEXT) src/dig.$(OBJEXT) \
+am__objects_1 = src/sim.$(OBJEXT) src/logdig.$(OBJEXT) \
 	src/simasm.$(OBJEXT) src/simed.$(OBJEXT) \
-	src/diggates.$(OBJEXT) src/hier.$(OBJEXT) src/simh.$(OBJEXT) \
-	src/gatefile.$(OBJEXT)
+	src/diggates.$(OBJEXT) src/hier.$(OBJEXT) \
+	src/simhier.$(OBJEXT) src/gatefile.$(OBJEXT)
 am__objects_2 = src/analog/globals.$(OBJEXT) \
 	src/analog/nsolver.$(OBJEXT) src/analog/main.$(OBJEXT) \
 	src/analog/inter.$(OBJEXT) src/analog/numbers.$(OBJEXT) \
@@ -164,17 +164,19 @@ am__objects_2 = src/analog/globals.$(OBJEXT) \
 	src/analog/npn2.$(OBJEXT) src/analog/pnp2.$(OBJEXT) \
 	src/analog/diode1.$(OBJEXT) src/analog/pwl.$(OBJEXT) \
 	src/analog/rtd.$(OBJEXT)
-am__objects_3 = src/com.$(OBJEXT) $(am__objects_1) $(am__objects_2)
-am__objects_4 = $(am__objects_3) src/lplot.$(OBJEXT) src/spc.$(OBJEXT)
+am__objects_3 = src/builtin.$(OBJEXT) $(am__objects_1) \
+	$(am__objects_2)
+am__objects_4 = $(am__objects_3) src/lplot.$(OBJEXT) \
+	src/spice.$(OBJEXT)
 am_diglog_OBJECTS = src/diglog.$(OBJEXT) $(am__objects_4) \
-	src/stuff.$(OBJEXT) src/def.$(OBJEXT)
+	src/xsupport.$(OBJEXT) src/logdef.$(OBJEXT)
 nodist_diglog_OBJECTS = src/tooldir.$(OBJEXT)
 diglog_OBJECTS = $(am_diglog_OBJECTS) $(nodist_diglog_OBJECTS)
 diglog_LDADD = $(LDADD)
 am__DEPENDENCIES_1 =
 diglog_DEPENDENCIES = src/psys/libp2c.a $(am__DEPENDENCIES_1)
 am_loged_OBJECTS = src/loged.$(OBJEXT) $(am__objects_3) \
-	src/stuff.$(OBJEXT)
+	src/xsupport.$(OBJEXT)
 nodist_loged_OBJECTS = src/simdir.$(OBJEXT)
 loged_OBJECTS = $(am_loged_OBJECTS) $(nodist_loged_OBJECTS)
 loged_LDADD = $(LDADD)
@@ -222,15 +224,16 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.@am__isrc@
 depcomp = $(SHELL) $(top_srcdir)/build-aux/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = src/$(DEPDIR)/com.Po src/$(DEPDIR)/def.Po \
-	src/$(DEPDIR)/dig.Po src/$(DEPDIR)/diggates.Po \
-	src/$(DEPDIR)/diglog.Po src/$(DEPDIR)/gatefile.Po \
-	src/$(DEPDIR)/hier.Po src/$(DEPDIR)/loged.Po \
-	src/$(DEPDIR)/lplot.Po src/$(DEPDIR)/sim.Po \
-	src/$(DEPDIR)/simasm.Po src/$(DEPDIR)/simdir.Po \
-	src/$(DEPDIR)/simed.Po src/$(DEPDIR)/simh.Po \
-	src/$(DEPDIR)/spc.Po src/$(DEPDIR)/stuff.Po \
-	src/$(DEPDIR)/tooldir.Po src/analog/$(DEPDIR)/capfloat.Po \
+am__depfiles_remade = src/$(DEPDIR)/builtin.Po \
+	src/$(DEPDIR)/diggates.Po src/$(DEPDIR)/diglog.Po \
+	src/$(DEPDIR)/gatefile.Po src/$(DEPDIR)/hier.Po \
+	src/$(DEPDIR)/logdef.Po src/$(DEPDIR)/logdig.Po \
+	src/$(DEPDIR)/loged.Po src/$(DEPDIR)/lplot.Po \
+	src/$(DEPDIR)/sim.Po src/$(DEPDIR)/simasm.Po \
+	src/$(DEPDIR)/simdir.Po src/$(DEPDIR)/simed.Po \
+	src/$(DEPDIR)/simhier.Po src/$(DEPDIR)/spice.Po \
+	src/$(DEPDIR)/tooldir.Po src/$(DEPDIR)/xsupport.Po \
+	src/analog/$(DEPDIR)/capfloat.Po \
 	src/analog/$(DEPDIR)/devtechn.Po \
 	src/analog/$(DEPDIR)/devtechp.Po \
 	src/analog/$(DEPDIR)/diode1.Po \
@@ -257,14 +260,13 @@ am__depfiles_remade = src/$(DEPDIR)/com.Po src/$(DEPDIR)/def.Po \
 	src/analog/$(DEPDIR)/vswitch.Po src/psys/$(DEPDIR)/filepack.Po \
 	src/psys/$(DEPDIR)/general_1.Po \
 	src/psys/$(DEPDIR)/general_2.Po src/psys/$(DEPDIR)/hpib_2.Po \
-	src/psys/$(DEPDIR)/loc.p2clib.Po src/psys/$(DEPDIR)/mamplot.Po \
-	src/psys/$(DEPDIR)/math.Po src/psys/$(DEPDIR)/misc.Po \
-	src/psys/$(DEPDIR)/mylib.Po src/psys/$(DEPDIR)/newasmlib.Po \
-	src/psys/$(DEPDIR)/newci.Po src/psys/$(DEPDIR)/newcrt.Po \
-	src/psys/$(DEPDIR)/newkbd.Po src/psys/$(DEPDIR)/numex.Po \
-	src/psys/$(DEPDIR)/p2clib.Po src/psys/$(DEPDIR)/plot.Po \
-	src/psys/$(DEPDIR)/regex.Po src/psys/$(DEPDIR)/rnd.Po \
-	src/psys/$(DEPDIR)/sysdevs.Po
+	src/psys/$(DEPDIR)/mamplot.Po src/psys/$(DEPDIR)/math.Po \
+	src/psys/$(DEPDIR)/misc.Po src/psys/$(DEPDIR)/mylib.Po \
+	src/psys/$(DEPDIR)/newasmlib.Po src/psys/$(DEPDIR)/newci.Po \
+	src/psys/$(DEPDIR)/newcrt.Po src/psys/$(DEPDIR)/newkbd.Po \
+	src/psys/$(DEPDIR)/numex.Po src/psys/$(DEPDIR)/p2clib.Po \
+	src/psys/$(DEPDIR)/plot.Po src/psys/$(DEPDIR)/regex.Po \
+	src/psys/$(DEPDIR)/rnd.Po src/psys/$(DEPDIR)/sysdevs.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -463,20 +465,19 @@ src_psys_libp2c_a_SOURCES = \
 	src/psys/rnd.c \
 	src/psys/regex.c \
 	src/psys/numex.c \
-	src/psys/p2clib.c \
-	src/psys/loc.p2clib.c
+	src/psys/p2clib.c
 
 
 # ---------------------------------------------------------------------
 # diglog/analog and loged
 dig_sources = \
 	src/sim.c \
-	src/dig.c \
+	src/logdig.c \
 	src/simasm.c \
 	src/simed.c \
 	src/diggates.c \
 	src/hier.c \
-	src/simh.c \
+	src/simhier.c \
 	src/gatefile.c
 
 analog_sources = \
@@ -525,24 +526,24 @@ analog_sources = \
 
 
 # Simulator code, shared by diglog and loged
-sim_sources = src/com.c $(dig_sources) $(analog_sources)
+sim_sources = src/builtin.c $(dig_sources) $(analog_sources)
 
 # Tools in diglog (simulators, plotter, netlisters)
 tool_sources = $(sim_sources) \
 	src/lplot.c \
-	src/spc.c
+	src/spice.c
 
 diglog_SOURCES = \
 	src/diglog.c \
 	$(tool_sources) \
-	src/stuff.c \
-	src/def.c
+	src/xsupport.c \
+	src/logdef.c
 
 nodist_diglog_SOURCES = src/tooldir.c
 loged_SOURCES = \
 	src/loged.c \
 	$(sim_sources) \
-	src/stuff.c
+	src/xsupport.c
 
 nodist_loged_SOURCES = src/simdir.c
 LDADD = src/psys/libp2c.a $(X11_LIBS)
@@ -596,21 +597,20 @@ noinst_HEADERS = \
 	src/analog/thermal.h \
 	src/analog/vdiff.h \
 	src/analog/vswitch.h \
-	src/com.h \
+	src/builtin.h \
 	src/curs_arr.h \
 	src/curs_box.h \
 	src/curs_cpy.h \
 	src/curs_del.h \
 	src/curs_prb.h \
-	src/def.h \
-	src/dig.h \
+	src/logdef.h \
+	src/logdig.h \
 	src/font.h \
 	src/help.h \
 	src/gatefile.h \
 	src/hier.h \
 	src/lplot.h \
-	src/mygates.h \
-	src/psys/p2c/citinfomod.h \
+	src/diggates.h \
 	src/psys/p2c/filepack.h \
 	src/psys/p2c/general_1.h \
 	src/psys/p2c/general_2.h \
@@ -631,11 +631,11 @@ noinst_HEADERS = \
 	src/psys/p2c/sysdevs.h \
 	src/psys/p2c/sysglobals.h \
 	src/sim.h \
-	src/sima.h \
+	src/simasm.h \
 	src/simed.h \
-	src/simh.h \
-	src/spc.h \
-	src/stuff.h
+	src/simhier.h \
+	src/spice.h \
+	src/xsupport.h
 
 
 # ---------------------------------------------------------------------
@@ -831,8 +831,6 @@ src/psys/numex.$(OBJEXT): src/psys/$(am__dirstamp) \
 	src/psys/$(DEPDIR)/$(am__dirstamp)
 src/psys/p2clib.$(OBJEXT): src/psys/$(am__dirstamp) \
 	src/psys/$(DEPDIR)/$(am__dirstamp)
-src/psys/loc.p2clib.$(OBJEXT): src/psys/$(am__dirstamp) \
-	src/psys/$(DEPDIR)/$(am__dirstamp)
 
 src/psys/libp2c.a: $(src_psys_libp2c_a_OBJECTS) $(src_psys_libp2c_a_DEPENDENCIES) $(EXTRA_src_psys_libp2c_a_DEPENDENCIES) src/psys/$(am__dirstamp)
 	$(AM_V_at)-rm -f src/psys/libp2c.a
@@ -846,16 +844,19 @@ src/$(DEPDIR)/$(am__dirstamp):
 	@: > src/$(DEPDIR)/$(am__dirstamp)
 src/diglog.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
-src/com.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/builtin.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
 src/sim.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
-src/dig.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/logdig.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
 src/simasm.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/simed.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
 src/diggates.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/hier.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
-src/simh.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/simhier.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
 src/gatefile.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/analog/$(am__dirstamp):
@@ -949,9 +950,11 @@ src/analog/pwl.$(OBJEXT): src/analog/$(am__dirstamp) \
 src/analog/rtd.$(OBJEXT): src/analog/$(am__dirstamp) \
 	src/analog/$(DEPDIR)/$(am__dirstamp)
 src/lplot.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
-src/spc.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
-src/stuff.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
-src/def.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/spice.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+src/xsupport.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
+src/logdef.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
 src/tooldir.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 
@@ -1010,23 +1013,23 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
-@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/com.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/def.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/dig.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/builtin.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/diggates.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/diglog.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/gatefile.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/hier.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/logdef.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/logdig.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/loged.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/lplot.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/sim.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simasm.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simdir.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simed.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simh.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/spc.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/stuff.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/simhier.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/spice.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/tooldir.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/xsupport.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/capfloat.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/devtechn.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/devtechp.Po@am__quote@ # am--include-marker
@@ -1073,7 +1076,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/general_1.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/general_2.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/hpib_2.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/loc.p2clib.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/mamplot.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/math.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/misc.Po@am__quote@ # am--include-marker
@@ -1414,23 +1416,23 @@ clean-am: clean-binPROGRAMS clean-generic clean-noinstLIBRARIES \
 
 distclean: distclean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
-		-rm -f src/$(DEPDIR)/com.Po
-	-rm -f src/$(DEPDIR)/def.Po
-	-rm -f src/$(DEPDIR)/dig.Po
+		-rm -f src/$(DEPDIR)/builtin.Po
 	-rm -f src/$(DEPDIR)/diggates.Po
 	-rm -f src/$(DEPDIR)/diglog.Po
 	-rm -f src/$(DEPDIR)/gatefile.Po
 	-rm -f src/$(DEPDIR)/hier.Po
+	-rm -f src/$(DEPDIR)/logdef.Po
+	-rm -f src/$(DEPDIR)/logdig.Po
 	-rm -f src/$(DEPDIR)/loged.Po
 	-rm -f src/$(DEPDIR)/lplot.Po
 	-rm -f src/$(DEPDIR)/sim.Po
 	-rm -f src/$(DEPDIR)/simasm.Po
 	-rm -f src/$(DEPDIR)/simdir.Po
 	-rm -f src/$(DEPDIR)/simed.Po
-	-rm -f src/$(DEPDIR)/simh.Po
-	-rm -f src/$(DEPDIR)/spc.Po
-	-rm -f src/$(DEPDIR)/stuff.Po
+	-rm -f src/$(DEPDIR)/simhier.Po
+	-rm -f src/$(DEPDIR)/spice.Po
 	-rm -f src/$(DEPDIR)/tooldir.Po
+	-rm -f src/$(DEPDIR)/xsupport.Po
 	-rm -f src/analog/$(DEPDIR)/capfloat.Po
 	-rm -f src/analog/$(DEPDIR)/devtechn.Po
 	-rm -f src/analog/$(DEPDIR)/devtechp.Po
@@ -1477,7 +1479,6 @@ distclean: distclean-am
 	-rm -f src/psys/$(DEPDIR)/general_1.Po
 	-rm -f src/psys/$(DEPDIR)/general_2.Po
 	-rm -f src/psys/$(DEPDIR)/hpib_2.Po
-	-rm -f src/psys/$(DEPDIR)/loc.p2clib.Po
 	-rm -f src/psys/$(DEPDIR)/mamplot.Po
 	-rm -f src/psys/$(DEPDIR)/math.Po
 	-rm -f src/psys/$(DEPDIR)/misc.Po
@@ -1540,23 +1541,23 @@ installcheck-am:
 maintainer-clean: maintainer-clean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
 	-rm -rf $(top_srcdir)/autom4te.cache
-		-rm -f src/$(DEPDIR)/com.Po
-	-rm -f src/$(DEPDIR)/def.Po
-	-rm -f src/$(DEPDIR)/dig.Po
+		-rm -f src/$(DEPDIR)/builtin.Po
 	-rm -f src/$(DEPDIR)/diggates.Po
 	-rm -f src/$(DEPDIR)/diglog.Po
 	-rm -f src/$(DEPDIR)/gatefile.Po
 	-rm -f src/$(DEPDIR)/hier.Po
+	-rm -f src/$(DEPDIR)/logdef.Po
+	-rm -f src/$(DEPDIR)/logdig.Po
 	-rm -f src/$(DEPDIR)/loged.Po
 	-rm -f src/$(DEPDIR)/lplot.Po
 	-rm -f src/$(DEPDIR)/sim.Po
 	-rm -f src/$(DEPDIR)/simasm.Po
 	-rm -f src/$(DEPDIR)/simdir.Po
 	-rm -f src/$(DEPDIR)/simed.Po
-	-rm -f src/$(DEPDIR)/simh.Po
-	-rm -f src/$(DEPDIR)/spc.Po
-	-rm -f src/$(DEPDIR)/stuff.Po
+	-rm -f src/$(DEPDIR)/simhier.Po
+	-rm -f src/$(DEPDIR)/spice.Po
 	-rm -f src/$(DEPDIR)/tooldir.Po
+	-rm -f src/$(DEPDIR)/xsupport.Po
 	-rm -f src/analog/$(DEPDIR)/capfloat.Po
 	-rm -f src/analog/$(DEPDIR)/devtechn.Po
 	-rm -f src/analog/$(DEPDIR)/devtechp.Po
@@ -1603,7 +1604,6 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/psys/$(DEPDIR)/general_1.Po
 	-rm -f src/psys/$(DEPDIR)/general_2.Po
 	-rm -f src/psys/$(DEPDIR)/hpib_2.Po
-	-rm -f src/psys/$(DEPDIR)/loc.p2clib.Po
 	-rm -f src/psys/$(DEPDIR)/mamplot.Po
 	-rm -f src/psys/$(DEPDIR)/math.Po
 	-rm -f src/psys/$(DEPDIR)/misc.Po

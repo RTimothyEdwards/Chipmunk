@@ -1,7 +1,3 @@
-/* Output from p2c, the Pascal-to-C translator */
-/* From input file "loged.text" */
-
-
 /* "LOG", the circuit editing and simulation system,
    "DigLOG", the digital simulator for LOG.
    Copyright (C) 1985, 1990 David Gillespie.
@@ -53,7 +49,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/p2c.h>
 
 
-#include "def.h"
+#include "logdef.h"
 #include "gatefile.h"
 #include <p2c/mylib.h>
 #include <p2c/newci.h>
@@ -166,7 +162,7 @@ typedef struct krec
     long sizelbl;         /*only load/save*/
     long sizeproc;        /*only load/save*/
     long sizevects;       /*only load/save*/
-    unsigned short flags; /* NOFLIP etc.; see def.h */
+    unsigned short flags; /* NOFLIP etc.; see logdef.h */
     pinpos pin[maxpins];
     pinpos pinoff[maxpnums];
     uchar pinsim[maxpins];

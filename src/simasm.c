@@ -27,9 +27,9 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #include <p2c/p2c.h>
 
-#include "sima.h"
+#include "simasm.h"
 
-/* Global variables declared in sima.h */
+/* Global variables declared in simasm.h */
 log_tool *logsima_tool_16;
 log_16_action logsima_action;
 

@@ -1,7 +1,3 @@
-/* Output from p2c, the Pascal-to-C translator */
-/* From input file "regex.text" */
-
-
 /* Regular expression search & replace */
 
 

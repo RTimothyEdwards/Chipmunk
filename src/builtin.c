@@ -1,7 +1,3 @@
-/* Output from p2c, the Pascal-to-C translator */
-/* From input file "logcom.text" */
-
-
 /* "LOG", the circuit editing and simulation system,
    "DigLOG", the digital simulator for LOG.
    Copyright (C) 1985, 1990 David Gillespie.
@@ -36,14 +32,13 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #include <p2c/p2c.h>
 
-#include "def.h"
+#include "logdef.h"
 #include <p2c/sysglobals.h>
 #include <p2c/sysdevs.h>
 #include <p2c/rnd.h>
 #include <p2c/misc.h>
 #include <p2c/newci.h>
 #include <p2c/filepack.h>
-#include <p2c/citinfomod.h>
 #include <p2c/general_1.h>
 #include <p2c/general_2.h>
 #include <p2c/mylib.h>
@@ -56,7 +51,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/newcrt.h>
 
 
-#include "com.h"
+#include "builtin.h"
 
 
 #define newci_findprocedure findprocedure

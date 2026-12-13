@@ -1,7 +1,3 @@
-/* Output from p2c, the Pascal-to-C translator */
-/* From input file "lplot.text" */
-
-
 /* "LOG", the circuit editing and simulation system,
    "DigLOG", the digital simulator for LOG.
    Copyright (C) 1985, 1990 David Gillespie.
@@ -739,8 +735,8 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 	    if (i != 0 && strpos2(fn, "*:", 1) != i)
 	    {
 		strcpy(fn + i - 1, fn + i);
-		sprintf(msg, "%s%ld%s", P_citinfo->username,
-			timers_sysclock() % 10000, fn + i - 1);
+		sprintf(msg, "%s%ld%s", user_name(), timers_sysclock() % 10000,
+			fn + i - 1);
 		strcpy(fn + i - 1, msg);
 	    }
 	    strcpy(ctx->psfilenm, fn);

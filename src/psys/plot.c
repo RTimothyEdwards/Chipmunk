@@ -1,7 +1,3 @@
-/* Output from p2c, the Pascal-to-C translator */
-/* From input file "plot.text" */
-
-
 /* Chipmunk plotting library.  David Gillespie  12/27/85 */
 
 /*caged_date='I{ Last edit by $U on $X (To add things for lplot) $]'*/

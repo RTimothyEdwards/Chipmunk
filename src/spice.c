@@ -134,7 +134,7 @@ char pre_file[256] = "", post_file[256] = ""; /* for #include-esque stuff */
 
 #include <p2c/p2c.h>
 
-#include "spc.h"
+#include "spice.h"
 
 extern double AnaVdd;
 

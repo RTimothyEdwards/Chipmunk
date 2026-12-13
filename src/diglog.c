@@ -1,7 +1,3 @@
-/* Output from p2c, the Pascal-to-C translator */
-/* From input file "log.text" */
-
-
 /* "LOG", the circuit editing and simulation system,
    "DigLOG", the digital simulator for LOG.
    Copyright (C) 1985, 1990 David Gillespie.
@@ -50,10 +46,10 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #include <stdint.h>
 #include <p2c/p2c.h>
-#include "stuff.h"
+#include "xsupport.h"
 
 
-#include "def.h"
+#include "logdef.h"
 #include "gatefile.h"
 #include <p2c/sysglobals.h>
 #include <p2c/sysdevs.h>
@@ -66,7 +62,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #include <p2c/newci.h>
 #include <p2c/filepack.h>
-#include <p2c/citinfomod.h>
 #include <p2c/general_1.h>
 #include <p2c/general_2.h>
 #include <p2c/mylib.h>
@@ -5339,9 +5334,8 @@ tracemessage(char *msg)
 	{
 	    do
 	    {
-		sprintf(tracefname, "/tmp/%.10s%03ld",
-			/* P_citinfo->username, P_rand(&gg.rndseed, 1000L)); */
-			P_citinfo->username, P_rand(&gg.rndseed, 1000L));
+		sprintf(tracefname, "/tmp/%.10s%03ld", user_name(),
+			P_rand(&gg.rndseed, 1000L));
 
 	    } while (access(tracefname, F_OK) == 0);
 	}

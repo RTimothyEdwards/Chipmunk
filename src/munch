@@ -10,7 +10,7 @@ shift
 syms=`${NM:-nm} "$@"` || exit 1
 
 echo '#include <p2c/p2c.h>'
-echo '#include "stuff.h"'
+echo '#include "xsupport.h"'
 echo ''
 echo '/* Do not modify this file.  It is created automatically by "munch". */'
 echo ''

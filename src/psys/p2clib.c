@@ -61,9 +61,6 @@ PASCAL_MAIN(int argc, char **argv)
     P_argv = argv;
     __top_jb = NULL;
     bigendian = isbigendian();
-
-    extern void _local_p2c_init(void);
-    _local_p2c_init();
 }
 
 

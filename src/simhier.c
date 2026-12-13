@@ -1,7 +1,3 @@
-/* Output from p2c, the Pascal-to-C translator */
-/* From input file "logsimh.text" */
-
-
 /* "LOG", the circuit editing and simulation system,
    "DigLOG", the digital simulator for LOG.
    Copyright (C) 1985, 1990 David Gillespie.
@@ -38,7 +34,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/p2c.h>
 
 
-#include "simh.h"
+#include "simhier.h"
 
 
 char *my_strdup(char *s);
@@ -4551,7 +4547,7 @@ writestats(FILE *f, char *pref, struct compilepage_ctx *ctx)
     char text[256];
 
     fprintf(f, "%sDump of %s on %s by %s\n", pref, ctx->hdef->name,
-	    strdate(text, "$X"), P_citinfo->username);
+	    strdate(text, "$X"), user_name());
     fprintf(f, "%sLOG digital hierarchy compiler version of %s\n\n", pref,
 	    lastmoddate);
     fprintf(f, "%sCompilation time:     %1.2f sec\n", pref,

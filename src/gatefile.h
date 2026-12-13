@@ -24,7 +24,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #ifndef GATEFILE_H
 #define GATEFILE_H
 
-#include "def.h"
+#include "logdef.h"
 
 /* GATE file format:
 
@@ -71,7 +71,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
       8  >  Gate's simulation type, 0..254
       9  >  Total length of gate definition, in multiples of 4 bytes, 0..255
      10  \  Flags describing special attributes of the gate
-     11  /          (NOFLIP etc. in def.h; bit 0 is
+     11  /          (NOFLIP etc. in logdef.h; bit 0 is
                       the top bit of byte 10)
      12  >  X1
      13  >  Y1  Dimensions of bounding box, -127..127.
@@ -280,7 +280,7 @@ typedef struct descrec
 {
     long ptr;
     uchar numvects, numpins, numpnums, lblsize, simtype, procsize;
-    unsigned short flags; /* NOFLIP etc.; see def.h */
+    unsigned short flags; /* NOFLIP etc.; see logdef.h */
     schar xx1, yy1, xx2, yy2;
 } descrec;
 

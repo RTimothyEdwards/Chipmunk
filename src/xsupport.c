@@ -25,9 +25,9 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #include <p2c/mylib.h>
 
-#include "stuff.h"
+#include "xsupport.h"
 
-#include "def.h"
+#include "logdef.h"
 
 
 #include "curs_arr.h"

@@ -3,7 +3,7 @@
 #define NSPC1_H
 
 
-#include "def.h"
+#include "logdef.h"
 
 
 #include "nsolver.h"

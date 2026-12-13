@@ -1,7 +1,3 @@
-/* Output from p2c, the Pascal-to-C translator */
-/* From input file "mamplot.text" */
-
-
 /* shouldn't this be the FIRST line in the file? - DAVE */
 
 /*caged_date='I{ Last edit by $U on $X (Various fixes) $]'*/
@@ -69,7 +65,6 @@ long lowerfudge;
 
 /*file support*/
 
-#include <p2c/citinfomod.h>
 #include <p2c/sysdevs.h>
 #include <p2c/math.h>
 

@@ -3,7 +3,7 @@
 #define PSPC1_H
 
 
-#include "def.h"
+#include "logdef.h"
 
 
 #include "nsolver.h"

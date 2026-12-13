@@ -1,7 +1,3 @@
-/* Output from P2C, the Pascal-to-C translator */
-/* From input file "math.text" */
-
-
 #include <p2c/p2c.h>
 
 

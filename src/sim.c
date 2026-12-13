@@ -1,7 +1,3 @@
-/* Output from p2c, the Pascal-to-C translator */
-/* From input file "logsim.text" */
-
-
 /* "LOG", the circuit editing and simulation system,
    "DigLOG", the digital simulator for LOG.
    Copyright (C) 1985, 1990 David Gillespie.
@@ -252,7 +248,7 @@ log_16_plotled(log_action *lact, short x, short y, log_16_value v)
 
 
 /* The following routines control LOG's standard non-GDL gates.  They keep
-   their state in the gate's registers (REG_A to REG_P in def.h), where
+   their state in the gate's registers (REG_A to REG_P in logdef.h), where
    the gate's definition in chipmunk.text can also use it. */
 
 

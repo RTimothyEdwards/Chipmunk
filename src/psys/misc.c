@@ -79,3 +79,22 @@ tilde_expand(char *s)
 	ret = strdup(s);
     return ret;
 }
+
+
+/*
+ *---------------------------------------------------------------------
+ * user_name --
+ *
+ *	Return the login name of the user, or "" if there is none.
+ *---------------------------------------------------------------------
+ */
+
+char *
+user_name(void)
+{
+    static char name[31];
+    struct passwd *pw = getpwuid(geteuid());
+
+    sprintf(name, "%.30s", pw ? pw->pw_name : "");
+    return name;
+}

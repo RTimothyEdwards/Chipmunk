@@ -44,20 +44,19 @@ src_psys_libp2c_a_SOURCES = \
 	src/psys/rnd.c \
 	src/psys/regex.c \
 	src/psys/numex.c \
-	src/psys/p2clib.c \
-	src/psys/loc.p2clib.c
+	src/psys/p2clib.c
 
 # ---------------------------------------------------------------------
 # diglog/analog and loged
 
 dig_sources = \
 	src/sim.c \
-	src/dig.c \
+	src/logdig.c \
 	src/simasm.c \
 	src/simed.c \
 	src/diggates.c \
 	src/hier.c \
-	src/simh.c \
+	src/simhier.c \
 	src/gatefile.c
 
 analog_sources = \
@@ -105,26 +104,26 @@ analog_sources = \
 	src/analog/rtd.c
 
 # Simulator code, shared by diglog and loged
-sim_sources = src/com.c $(dig_sources) $(analog_sources)
+sim_sources = src/builtin.c $(dig_sources) $(analog_sources)
 
 # Tools in diglog (simulators, plotter, netlisters)
 tool_sources = $(sim_sources) \
 	src/lplot.c \
-	src/spc.c
+	src/spice.c
 
 bin_PROGRAMS = diglog loged
 
 diglog_SOURCES = \
 	src/diglog.c \
 	$(tool_sources) \
-	src/stuff.c \
-	src/def.c
+	src/xsupport.c \
+	src/logdef.c
 nodist_diglog_SOURCES = src/tooldir.c
 
 loged_SOURCES = \
 	src/loged.c \
 	$(sim_sources) \
-	src/stuff.c
+	src/xsupport.c
 nodist_loged_SOURCES = src/simdir.c
 
 LDADD = src/psys/libp2c.a $(X11_LIBS)
@@ -198,21 +197,20 @@ noinst_HEADERS = \
 	src/analog/thermal.h \
 	src/analog/vdiff.h \
 	src/analog/vswitch.h \
-	src/com.h \
+	src/builtin.h \
 	src/curs_arr.h \
 	src/curs_box.h \
 	src/curs_cpy.h \
 	src/curs_del.h \
 	src/curs_prb.h \
-	src/def.h \
-	src/dig.h \
+	src/logdef.h \
+	src/logdig.h \
 	src/font.h \
 	src/help.h \
 	src/gatefile.h \
 	src/hier.h \
 	src/lplot.h \
-	src/mygates.h \
-	src/psys/p2c/citinfomod.h \
+	src/diggates.h \
 	src/psys/p2c/filepack.h \
 	src/psys/p2c/general_1.h \
 	src/psys/p2c/general_2.h \
@@ -233,11 +231,11 @@ noinst_HEADERS = \
 	src/psys/p2c/sysdevs.h \
 	src/psys/p2c/sysglobals.h \
 	src/sim.h \
-	src/sima.h \
+	src/simasm.h \
 	src/simed.h \
-	src/simh.h \
-	src/spc.h \
-	src/stuff.h
+	src/simhier.h \
+	src/spice.h \
+	src/xsupport.h
 
 # ---------------------------------------------------------------------
 # Run-time library
