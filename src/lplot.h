@@ -21,6 +21,6 @@
 extern void Log_lplot_proc(log_action *lact);
 
 
-#endif /*LPLOT_H*/
+#endif /* LPLOT_H */
 
 /* End. */

@@ -13,6 +13,6 @@ extern void P_writeword(int select_code, long value);
 extern void set_timeout(int select_code, double time);
 
 
-#endif /*GENERAL_1_H*/
+#endif /* GENERAL_1_H */
 
 /* End. */

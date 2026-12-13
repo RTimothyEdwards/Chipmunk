@@ -31,6 +31,6 @@ extern long length_16(uchar *proc, long pc);
 extern long assem_16(char *buf, uchar *proc, long *pc);
 
 
-#endif /*LOGSIMED_H*/
+#endif /* LOGSIMED_H */
 
 /* End. */

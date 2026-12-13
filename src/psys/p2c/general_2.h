@@ -14,6 +14,6 @@ extern void P_readuntil(int term, long device);
 extern void P_skipfor(long count, long device);
 
 
-#endif /*GENERAL_2_H*/
+#endif /* GENERAL_2_H */
 
 /* End. */

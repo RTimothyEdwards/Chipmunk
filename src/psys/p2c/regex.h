@@ -17,6 +17,6 @@ extern boolean re_compare(char *s, char *rex);
 extern void re_replace(char *s, char *rex, char *rpl, long *pos, long *last);
 
 
-#endif /*REGEX_H*/
+#endif /* REGEX_H */
 
 /* End. */

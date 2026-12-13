@@ -72,6 +72,6 @@ extern const log_16_vbarr log_16_vb;
 extern const log_16_bvarr log_16_bv;
 
 
-#endif /*LOGDIG_H*/
+#endif /* LOGDIG_H */
 
 /* End. */

@@ -27,6 +27,6 @@ extern P_citinforec *P_citinfo;
 extern _PROCEDURE P_changeCitInfoHook;
 
 
-#endif /*CITINFOMOD_H*/
+#endif /* CITINFOMOD_H */
 
 /* End. */

@@ -9,7 +9,7 @@
 #define plot_numscreenpens 8
 
 
-/*unused*/
+/* unused */
 
 
 typedef struct plot_namerec
@@ -73,9 +73,9 @@ extern void plot_lwindow(long x1, long y1, long x2, long y2);
 extern void plot_getwindow(long *x1, long *y1, long *x2, long *y2);
 extern void plot_out(char *s);
 
-/*no longer supported*/
+/* no longer supported */
 
-/*no longer supported*/
+/* no longer supported */
 extern void plot_lift(void);
 extern void plot_view(void);
 extern void plot_finish(void);
@@ -127,6 +127,6 @@ extern long plot_stringwidth(char *s);
 extern void plot_headerfile(char *fn, boolean incflag);
 
 
-#endif /*PLOT_H*/
+#endif /* PLOT_H */
 
 /* End. */

@@ -29,6 +29,6 @@ extern void P_unlisten(int select_code);
 extern void P_untalk(int select_code);
 
 
-#endif /*HPIB_2_H*/
+#endif /* HPIB_2_H */
 
 /* End. */

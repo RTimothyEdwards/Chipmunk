@@ -14,8 +14,8 @@
 /* Clip region */
 /* Offsets to add for gLine */
 /* Saved values of xpos, ypos */
-/*Number of bytes needed to save window*/
-/*NIL or pointer to save area*/
+/* Number of bytes needed to save window */
+/* NIL or pointer to save area */
 
 typedef struct nc_windowRec
 {
@@ -44,7 +44,7 @@ typedef struct nc_windowRec
 #define nc_maxFonts 4
 
 
-/*nc_windows : array[0..nc_maxWindows] of nc_windowRec;*/
+/* nc_windows : array[0..nc_maxWindows] of nc_windowRec; */
 /* Exciting colors */
 #define nc_green 0
 #define nc_yellow 4096
@@ -210,6 +210,6 @@ char *nc_gets(char *s);
 #define fgets nc_fgets
 
 
-#endif /*NEWCRT_H*/
+#endif /* NEWCRT_H */
 
 /* End. */

@@ -5,7 +5,7 @@
 
 #include <p2c/sysglobals.h>
 
-/*homeless orphans*/
+/* homeless orphans */
 
 #include <p2c/misc.h>
 
@@ -56,6 +56,6 @@ extern long fp_uwrite(fib *f, char *buffer, long request);
 extern long fp_uread(fib *f, char *buffer, long request);
 
 
-#endif /*FILEPACK_H*/
+#endif /* FILEPACK_H */
 
 /* End. */

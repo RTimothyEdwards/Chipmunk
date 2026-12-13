@@ -13,7 +13,7 @@
 
 extern void Log_0_proc(log_action *act);
 extern void Log_1_proc(log_action *act);
-/*obsolete*/
+/* obsolete */
 extern void Log_2_proc(log_action *act);
 extern void Log_7_proc(log_action *act);
 
@@ -23,6 +23,6 @@ extern void Log_17_proc(log_action *act);
 extern void Log_7_time(log_action *act);
 
 
-#endif /*LOGCOM_H*/
+#endif /* LOGCOM_H */
 
 /* End. */

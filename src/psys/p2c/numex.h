@@ -183,7 +183,7 @@ typedef struct ne_nexrec
 	struct
 	{
 	    struct ne_nexrec **ep;
-	    /*!*/
+	    /* ! */
 	    na_strlist *eps;
 	};
 	struct
@@ -211,7 +211,7 @@ typedef struct ne_desc
 } ne_desc;
 
 
-#define ne_kind_intconst 'A' /*for symbol table entries*/
+#define ne_kind_intconst 'A' /* for symbol table entries */
 #define ne_kind_intvalue 'B'
 #define ne_kind_intptr 'C'
 #define ne_kind_intfunc 'D'
@@ -260,6 +260,6 @@ extern double ne_reval(ne_nexrec *nex);
 extern char *ne_seval(char *Result, ne_nexrec *nex);
 
 
-#endif /*NUMEX_H*/
+#endif /* NUMEX_H */
 
 /* End. */

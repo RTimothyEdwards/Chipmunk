@@ -180,6 +180,6 @@ extern uchar m_inkeyn(void);
 extern uchar m_testkey(void);
 
 
-#endif /*MYLIB_H*/
+#endif /* MYLIB_H */
 
 /* End. */

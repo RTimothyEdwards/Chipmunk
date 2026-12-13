@@ -14,7 +14,7 @@
 
 /* 3/25/85 */
 /* 3/25/85 */
-/*built in crt*/
+/* built in crt */
 /* CRT CONTROL CHARS */
 /* CRT INFO & INPUT CHARS */
 
@@ -75,7 +75,7 @@ typedef enum
 #define SET_KBDLANG 7
 
 
-/*ADDED FOR 3.1--SFB-5/22/85*/
+/* ADDED FOR 3.1--SFB-5/22/85 */
 
 typedef enum
 {
@@ -151,7 +151,7 @@ typedef enum
 
 
 /** CLOCK ************************************************/
-/*CUPDATE ADDED FOR BOBCAT 4/11/85 SFB*/
+/* CUPDATE ADDED FOR BOBCAT 4/11/85 SFB */
 
 
 typedef enum
@@ -207,11 +207,11 @@ typedef enum
 } KOPTYPE;
 
 
-/*0  s or f = STEP/FLASH IN PROGRESS (WAITING FOR TRAP #0)*/
-/*1..5  last executed/current line number */
-/*6  S=SYSTEM  U=USER  DEFINITION FOR ITF SOFT KEYS*/
+/* 0  s or f = STEP/FLASH IN PROGRESS (WAITING FOR TRAP #0) */
+/* 1..5  last executed/current line number */
+/* 6  S=SYSTEM  U=USER  DEFINITION FOR ITF SOFT KEYS */
 /*   BLANK FOR NON ITF KEYBOARDS */
-/*7  RUNLIGHT */
+/* 7  RUNLIGHT */
 /** KEY TRANSLATION SERVICES *********************************/
 /* ADDED NONA_ALPHA_KEY 5/9/84 RQ/SFB */
 
@@ -233,7 +233,7 @@ typedef enum
 
 
 /** HPHIL ************************************************/
-/*MOVED INTO SYSDEVS 4/6/84 SFB*/
+/* MOVED INTO SYSDEVS 4/6/84 SFB */
 #define le_configured 0x80
 #define le_error 0x81
 #define le_timeout 0x82
@@ -241,16 +241,16 @@ typedef enum
 #define lmaxdevices 7
 
 
-/*UNINIT ADDED 4/8/85 SFB*/
-/*HPHILOP DEFINED AS NEW TYPE 4/6/84 SFB*/
-/*5 PROCEDURES HOOKED AS TYPE HPHILCMDPROC 4/6/84 SFB*/
+/* UNINIT ADDED 4/8/85 SFB */
+/* HPHILOP DEFINED AS NEW TYPE 4/6/84 SFB */
+/* 5 PROCEDURES HOOKED AS TYPE HPHILCMDPROC 4/6/84 SFB */
 /* DEVICE DESCRIBE RECORD */
-/* reserved : 0..3;        {DELETED 3/25/85 SFB*/
-/*3/27/85 SFB*/
-/*3/26/85 SFB*/
-/*ADDED 3/15/85 SFB*/
-/*ADDED 3/15/85 SFB*/
-/*REDEFINED AS RECORD - 4/6/84 SFB*/
+/* reserved : 0..3;        {DELETED 3/25/85 SFB */
+/* 3/27/85 SFB */
+/* 3/26/85 SFB */
+/* ADDED 3/15/85 SFB */
+/* ADDED 3/15/85 SFB */
+/* REDEFINED AS RECORD - 4/6/84 SFB */
 /* last loop command sent */
 /* data bye in / out */
 /* error occured on last operation */
@@ -278,41 +278,41 @@ typedef enum
 } HPHILOP;
 
 
-/*NEW TO END OF HPHIL_COMM_REC TYPE 3/26/85 SFB*/
-/*DRIVER TYPES*/
+/* NEW TO END OF HPHIL_COMM_REC TYPE 3/26/85 SFB */
+/* DRIVER TYPES */
 #define NODRIVER 0
 #define ABSLOCATOR 1
 
-/*range 1..15 reserved for DGL*/
-/*CODETYPES FROM POLLBLOCK (OR OTHER HPHIL OPCODE)*/
+/* range 1..15 reserved for DGL */
+/* CODETYPES FROM POLLBLOCK (OR OTHER HPHIL OPCODE) */
 #define NOCODES 0
 #define ASCIICODES 1
 #define SET1CODES 2
 #define SET2CODES 3
 
 
-/*3/25/85 SFB*/
-/*3/25/85 SFB*/
-/*stop updating data after button press/event*/
-/*capture data in ISR*/
-/*dvr_comm_rec busy, delay update from ISR*/
-/*bit/loopaddress that driver should service */
+/* 3/25/85 SFB */
+/* 3/25/85 SFB */
+/* stop updating data after button press/event */
+/* capture data in ISR */
+/* dvr_comm_rec busy, delay update from ISR */
+/* bit/loopaddress that driver should service */
 /*                                    put 0 where driver should NOT service device */
 /*                                    with this dvr_comm_rec !*/
-/*call update to flush delayed poll data update*/
-/*next comm record*/
-/*for extensibility use as pointer/datarec*/
-/*HPHIL intrinsic data types from poll/command*/
-/*describes content of codes*/
-/*extensible for variant*/
+/* call update to flush delayed poll data update */
+/* next comm record */
+/* for extensibility use as pointer/datarec */
+/* HPHIL intrinsic data types from poll/command */
+/* describes content of codes */
+/* extensible for variant */
 
 
 extern short XPOS, YPOS;
 
 
-/*4/6/84 SFB*/
-/*4/6/84 SFB*/
-/*3/13/85 SFB*/
+/* 4/6/84 SFB */
+/* 4/6/84 SFB */
+/* 3/13/85 SFB */
 /*-----------------------------------------------------------------------------*/
 extern void SYSDEV_INIT(void);
 
@@ -356,6 +356,6 @@ extern char RUNLIGHT(void);
 extern void SETRUNLIGHT(char c);
 
 
-#endif /*SYSDEVS_H*/
+#endif /* SYSDEVS_H */
 
 /* End. */

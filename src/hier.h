@@ -28,6 +28,6 @@ extern void examinetemplate(log_grec *g, log_nrec **pp, long ppsize,
 extern void Log_7_ginst(log_action *act);
 
 
-#endif /*LOGHIER_H*/
+#endif /* LOGHIER_H */
 
 /* End. */

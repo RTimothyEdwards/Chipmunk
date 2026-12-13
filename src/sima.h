@@ -44,6 +44,6 @@ extern void copynodes(log_nrec *n, boolean *stable);
 extern void callgate(log_16_actionkinds action);
 
 
-#endif /*LOGSIMA_H*/
+#endif /* LOGSIMA_H */
 
 /* End. */

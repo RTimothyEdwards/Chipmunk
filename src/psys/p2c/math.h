@@ -37,13 +37,13 @@ extern double ma_tan(double r);
 
 /* = arctan(r1/r2) */
 
-/*a >= b*/
+/* a >= b */
 extern long ma_rand2(long min, long max);
 extern double ma_urandom(void *s);
 extern long ma_irandom(void *s, long min, long max);
 extern double ma_rrandom(void *s, double min, double max);
 
 
-#endif /*MATH_H*/
+#endif /* MATH_H */
 
 /* End. */

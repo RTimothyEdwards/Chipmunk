@@ -121,12 +121,12 @@ extern int P_ioresult;
 extern __p2c_jmp_buf *__top_jb;
 extern int bigendian;
 
-
 /* p2c-generated code relies heavily on overlapping string copies such as
    strcpy(s, s + 1) to delete leading characters.  That is undefined
    behavior in ANSI C, and modern (vectorized) C libraries really do
    corrupt the result.  Route strcpy/strcat through memmove so that
    overlapping copies are safe. */
+
 #include <string.h>
 static inline char *
 p2c_strcpy_ovl(char *d, const char *s)

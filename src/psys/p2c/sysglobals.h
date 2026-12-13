@@ -5,53 +5,53 @@
 
 #define fsidc "Rev.  3.1  18-Jul-85"
 
-/*20 CHARS: VERSION,DATE,TIME OF FILE SYS*/
+/* 20 CHARS: VERSION,DATE,TIME OF FILE SYS */
 #define mminint (-32768L)
 
-/*MINIMUM SHORT INTEGER VALUE*/
+/* MINIMUM SHORT INTEGER VALUE */
 #define mmaxint 32767
 
-/*MAXIMUM SHORT INTEGER VALUE*/
+/* MAXIMUM SHORT INTEGER VALUE */
 #define maxunit 50
 
-/*MAXIMUM PHYSICAL UNIT NUMBER*/
+/* MAXIMUM PHYSICAL UNIT NUMBER */
 #define passleng 16
 
-/*NUMBER OF CHARS IN A PASSWORD*/
+/* NUMBER OF CHARS IN A PASSWORD */
 #define vidleng 16
 
-/*NUMBER OF CHARS IN A VOLUME NAME*/
+/* NUMBER OF CHARS IN A VOLUME NAME */
 #define tidleng 16
 
-/*NUMBER OF CHARS IN A FILE TITLE*/
+/* NUMBER OF CHARS IN A FILE TITLE */
 #define fidleng 120
 
-/*NUMBER OF CHARS IN FILE NAME*/
+/* NUMBER OF CHARS IN FILE NAME */
 #define fblksize 512
 
-/*STANDARD FILE BUFFER LENGTH*/
+/* STANDARD FILE BUFFER LENGTH */
 #define maxsc 63
 
-/*LARGEST SELECT CODE */
+/* LARGEST SELECT CODE */
 #define minlevel 1
 
-/*LOWEST INTERRUPT LEVEL*/
+/* LOWEST INTERRUPT LEVEL */
 #define maxlevel 6
 
 
-/*LARGEST MASKABLE INTERRUPT LEVEL*/
-/*directory entry*/
-/*bad blocks*/
-/*executable or linkable*/
-/*UCSD format text with editor environment*/
-/*L.I.F. ASCII format text strings*/
-/*file of  <data type, e.g. char, integer,etc.>*/
-/*system (BOOT) file*/
-/*reserved for future expansion*/
-/*FILE INFORMATION*/
-/*BUFFER VARIABLE...F^ */
+/* LARGEST MASKABLE INTERRUPT LEVEL*/
+/* directory entry*/
+/* bad blocks*/
+/* executable or linkable*/
+/* UCSD format text with editor environment*/
+/* L.I.F. ASCII format text strings*/
+/* file of  <data type, e.g. char, integer,etc.>*/
+/* system (BOOT) file*/
+/* reserved for future expansion*/
+/* FILE INFORMATION*/
+/* BUFFER VARIABLE...F^ */
 /* LIST OF OPEN FILES */
-/*declaration and type information*/
+/* declaration and type information*/
 /* SIZE OF ONE LOGICAL RECORD */
 /* EXTERNAL FILE TYPE */
 /* FILE KIND */
@@ -60,88 +60,88 @@
 /* FILE HAS NO NAME */
 /* WAS CREATED THIS ASSOCIATION */
 /* FILE ACCESS RIGHTS */
-/*state information*/
-/*F^ AND LOOKAHEAD STATES */
+/* state information*/
+/* F^ AND LOOKAHEAD STATES */
 /* F^ IS AN END OF LINE */
 /* TRIED TO READ PAST END OF FILE */
 /* FILE HAS CHANGED SIZE */
 /* BUFFER NEEDS TO BE WRITTEN */
-/*file size and position*/
+/* file size and position*/
 /* FILE POINTER, CURRENT FILE POSITION */
-/*LOGICAL END OF FILE, CURRENT FILE SIZE */
-/*PHYSICAL END OF FILE, MAXIMUM FILE SIZE */
-/*buffering and low level formatting information*/
+/* LOGICAL END OF FILE, CURRENT FILE SIZE */
+/* PHYSICAL END OF FILE, MAXIMUM FILE SIZE */
+/* buffering and low level formatting information*/
 /* FILE POSITION OF BUFFER */
 /* SPACE COMPRESSION COUNT */
-/*BUFFER METHOD MODULE */
-/*file association info*/
-/*EXECUTION ADDRESS IN BOOT FILE */
+/* BUFFER METHOD MODULE */
+/* file association info*/
+/* EXECUTION ADDRESS IN BOOT FILE */
 /* VOLUME NAME */
 /* FILE PASSWORD */
 /* FILE NAME */
 /* ADDITIONAL SYSTEM DEPENDENT INFORMATION */
 /* TEMP FILE IDENTIFIER */
 /* OPTIONAL STRING PARAM */
-/*byte block transfer information*/
+/* byte block transfer information*/
 /* START BYTE OF FILE, OR OTHER IDENTIFICATION */
 /* FOR FUTURE EXPANSION */
-/*TRUE IF NO SRM TEMP FILE CREATED */
-/*TRUE IF SRM SHOULD WAIT FOR LOCK */
-/*TRUE IF OLD SRM LINK IS TO BE PURGED */
-/*TRUE IF OPENED WITH OVERWRITE */
-/*TRUE IF PATHID NOT UNIQUE TO FILEID */
-/*TRUE IF FILE OPENED AS LOCKABLE */
-/*TRUE IF FILE IS LOCKED */
-/*TRUE IF DRIVER IS ACTIVE */
-/*PHYSICAL UNIT NUMBER */
-/*CALLED WHEN TRANSFER COMPLETES */
+/* TRUE IF NO SRM TEMP FILE CREATED */
+/* TRUE IF SRM SHOULD WAIT FOR LOCK */
+/* TRUE IF OLD SRM LINK IS TO BE PURGED */
+/* TRUE IF OPENED WITH OVERWRITE */
+/* TRUE IF PATHID NOT UNIQUE TO FILEID */
+/* TRUE IF FILE OPENED AS LOCKABLE */
+/* TRUE IF FILE IS LOCKED */
+/* TRUE IF DRIVER IS ACTIVE */
+/* PHYSICAL UNIT NUMBER */
+/* CALLED WHEN TRANSFER COMPLETES */
 /* X POSITION FOR  GOTOXY */
 /* Y POSITION FOR  GOTOXY */
 /* FILEID FOR OLD SRM FILE ON REWRITE */
-/*for future expansion*/
-/*large miscellaneous fields sometimes present*/
-/*minimal FIB ends here*/
+/* for future expansion */
+/* large miscellaneous fields sometimes present */
+/* minimal FIB ends here */
 /* FILE NAME, EXCEPT VOLUME AND SIZE */
-/*FIB*/
-/*unitable entry definition*/
-/*directory access method*/
-/*byte block transfer method*/
-/*select code*/
-/*bus address*/
-/*disc unit*/
-/*disc volume*/
-/*physical starting byte of volume*/
-/*identifier (Amigo identify sequence)*/
-/*volume id*/
-/*temp for driver use only; init to 0!*/
-/*temp for driver use only; init to 0!*/
-/*device specifier letter*/
-/*unit absent or down flag*/
-/*user can edit input*/
-/*medium not changed since last access*/
-/*volume name must be uppercased*/
-/*fixed/removeable media flag*/
-/*driver mode: report/ignore media change*/
+/* FIB */
+/* unitable entry definition */
+/* directory access method */
+/* byte block transfer method */
+/* select code */
+/* bus address */
+/* disc unit */
+/* disc volume */
+/* physical starting byte of volume */
+/* identifier (Amigo identify sequence) */
+/* volume id */
+/* temp for driver use only; init to 0! */
+/* temp for driver use only; init to 0! */
+/* device specifier letter */
+/* unit absent or down flag */
+/* user can edit input */
+/* medium not changed since last access */
+/* volume name must be uppercased */
+/* fixed/removeable media flag */
+/* driver mode: report/ignore media change */
 /*   (bit not used yet)  */
-/*blocked volume flag*/
-/*volume size in bytes */
-/*unitentry*/
-/*0 NOT USED*/
+/* blocked volume flag */
+/* volume size in bytes */
+/* unitentry */
+/* 0 NOT USED */
 /* *note* the ioresult enumerations have been partitioned into two */
 /*               mutually-exclusive groups: those beginning with 'z' are reserved */
 /*               for the low-level drivers , and those beginning */
-/*               with 'i' are reserved for the higher-level routines.*/
-/*end marker*/
-/*isr information block*/
-/*interrupt register address*/
-/*interrupt register mask*/
-/*interrupt register target value after masking*/
-/*chaining flag*/
-/*isr*/
-/*pointer to next isrib in linked list*/
-/*100 IS TEMP DISK FLAG*/
-/*DAY OF MONTH*/
-/*0 ==> DATE NOT MEANINGFUL*/
+/*               with 'i' are reserved for the higher-level routines. */
+/* end marker */
+/* isr information block */
+/* interrupt register address */
+/* interrupt register mask */
+/* interrupt register target value after masking */
+/* chaining flag */
+/* isr */
+/* pointer to next isrib in linked list */
+/* 100 IS TEMP DISK FLAG */
+/* DAY OF MONTH */
+/* 0 ==> DATE NOT MEANINGFUL */
 
 typedef enum
 {
@@ -416,6 +416,6 @@ extern struct sysflag2_rec
 extern short endsysvars;
 
 
-#endif /*SYSGLOBALS_H*/
+#endif /* SYSGLOBALS_H */
 
 /* End. */

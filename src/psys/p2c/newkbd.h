@@ -19,7 +19,7 @@
 #define KEY_UP '\037'
 
 
-/*caged stuff has been removed*/
+/* caged stuff has been removed */
 
 
 #define nk_keylow (-2)
@@ -108,6 +108,6 @@ extern void nk_newkbdinstall(void);
 extern void nk_newkbdremove(void);
 
 
-#endif /*NEWKBD_H*/
+#endif /* NEWKBD_H */
 
 /* End. */

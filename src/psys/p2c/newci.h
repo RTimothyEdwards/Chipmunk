@@ -5,13 +5,13 @@
 
 #define timers_userphase 0
 
-/*must be zero*/
+/* must be zero */
 #define timers_idlephase 1
 #define timers_sysphase 2
 #define timers_diskphase 3
 
 
-/*user defined*/
+/* user defined */
 
 
 typedef struct newci_parserec
@@ -103,7 +103,7 @@ extern void newci_checkior(void);
 extern void newci_iorecover(void);
 extern void **newci_findsymbol(char *name);
 
-/*case sensitive*/
+/* case sensitive */
 extern void newci_initfindsymbol2(newci_fshandle *handle);
 extern void **newci_findsymbol2(char *suffix, newci_fshandle *handle,
 				char *name);
@@ -113,13 +113,13 @@ extern void newci_findabove(long *addr, char *name);
 extern void newci_findbelow(long *addr, char *name);
 extern void push_var(long *v);
 
-/*also records, arrays*/
+/* also records, arrays */
 extern void push_varstr(char *s);
 extern void push_boolean(int b);
 extern void push_char(int c);
 extern void push_shortint(long i);
 
-/*also enumerated types, with ord()*/
+/* also enumerated types, with ord() */
 extern void push_ptr(void **p);
 extern void push_integer(long i);
 extern void push_real(double r);
@@ -148,6 +148,6 @@ extern void newci_fulltime(long *sec, long *csec);
 extern long newci_dayofweek(void);
 
 
-#endif /*NEWCI_H*/
+#endif /* NEWCI_H */
 
 /* End. */

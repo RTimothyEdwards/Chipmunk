@@ -3,7 +3,7 @@
 #define MISC_H
 
 
-/*homeless orphans*/
+/* homeless orphans */
 #include <p2c/sysglobals.h>
 
 
@@ -109,6 +109,6 @@ extern void misc_lockdown(void);
 extern char *tilde_expand(char *s);
 
 
-#endif /*MISC_H*/
+#endif /* MISC_H */
 
 /* End. */

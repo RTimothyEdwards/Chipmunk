@@ -8,7 +8,7 @@
 #define na_rbias 1023
 
 
-/*32 bits*/
+/* 32 bits */
 
 
 typedef union na_word
@@ -309,6 +309,6 @@ extern na_strlist *strlist_append(na_strlist **base, char *s);
 extern na_strlist *strlist_insert(na_strlist **base, char *s);
 
 
-#endif /*NEWASM_H*/
+#endif /* NEWASM_H */
 
 /* End. */

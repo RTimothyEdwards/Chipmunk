@@ -16,6 +16,6 @@
 extern void Log_logspc_proc(log_action *act);
 
 
-#endif /*LOGSPC_H*/
+#endif /* LOGSPC_H */
 
 /* End. */

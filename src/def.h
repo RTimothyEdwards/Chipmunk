@@ -732,6 +732,6 @@ typedef struct log_tool
 } log_tool;
 
 
-#endif /*LOGDEF_H*/
+#endif /* LOGDEF_H */
 
 /* End. */

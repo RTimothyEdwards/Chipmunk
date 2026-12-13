@@ -35,6 +35,6 @@ extern void Log_16_switch(log_16_action *act);
 extern void log_16_noprog(log_16_action *act);
 
 
-#endif /*LOGSIM_H*/
+#endif /* LOGSIM_H */
 
 /* End. */
