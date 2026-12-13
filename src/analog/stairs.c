@@ -544,6 +544,7 @@ Newgate_Stairs(Analog_32_action *act)
     ICptr = (ICStairs *)Cellptr->Ainfo;
     StairsVar = (StairsConst *)Malloc(sizeof(StairsConst));
     StairsVar->Conductance = 1 / ICptr->ICRes;
+    StairsVar->Videal = 0.0;
     StairsVar->Reset_Time = 0.0;
     StairsVar->Reset_First = true;
     StairsVar->Reset_Freeze = ICptr->ICFreeze;

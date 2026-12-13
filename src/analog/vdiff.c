@@ -724,6 +724,7 @@ Newgate_Vdiff(Analog_32_action *act)
     ICptr = (ICVdiff *)Cellptr->Ainfo;
     VdiffVar = (VdiffConst *)Malloc(sizeof(VdiffConst));
     VdiffVar->Conductance = 1 / ICptr->ICRes;
+    VdiffVar->Videal = 0.0;
     VdiffVar->Reset_Time = 0.0;
     VdiffVar->Reset_First = true;
     VdiffVar->Reset_Freeze = ICptr->ICFreeze;
