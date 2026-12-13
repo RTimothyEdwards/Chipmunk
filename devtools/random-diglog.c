@@ -383,8 +383,8 @@ m_readpen(m_tablet_info *pen)
     pen->depressed = pendown;
     pen->dn = (pendown && !wasdown);
     pen->up = (wasdown && !pendown);
-    pen->near_ = (pick(300) != 0);
-    pen->off = !pen->near_;
+    pen->near = (pick(300) != 0);
+    pen->off = !pen->near;
     pen->moving = pick(2);
 }
 

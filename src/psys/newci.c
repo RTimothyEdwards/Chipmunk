@@ -253,8 +253,8 @@ newci_parseswitch(newci_parsetab tab, long size, char *bad)
 	found = 0;
 	for (i = 0; (i < size) && (!found); i++)
 	{
-	    for (j = 0; (tab[i].switch_[j] != '\0') && (!found); j++)
-		if (tab[i].switch_[j] == P_argv[1][1])
+	    for (j = 0; (tab[i].letters[j] != '\0') && (!found); j++)
+		if (tab[i].letters[j] == P_argv[1][1])
 		    found = 1;
 	    if (found)
 		break;

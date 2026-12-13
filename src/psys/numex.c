@@ -716,7 +716,7 @@ foldfunction(ne_nexrec **nexp)
     ne_nexrec *nex;
 
     nex = *nexp;
-    if (!nex->fp->static_ || nex->fp->subnex)
+    if (!nex->fp->is_static || nex->fp->subnex)
 	return false;
     Result = true;
     for (i1 = 0; i1 < nex->nargs; i1++)
@@ -1301,13 +1301,13 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
  */
 
 static void
-optimize(ne_nexrec **nex, ne_desc *desc_, na_strlist *which_, long mode_)
+optimize(ne_nexrec **nex, ne_desc *desc, na_strlist *which, long mode)
 {
     struct optimize_ctx ctx;
 
-    ctx.desc = desc_;
-    ctx.which = which_;
-    ctx.mode = mode_;
+    ctx.desc = desc;
+    ctx.which = which;
+    ctx.mode = mode;
     ctx.err = ne_noerror;
     TRY(try1);
 	*nex = opt(nex, &ctx);
@@ -1474,13 +1474,13 @@ seterror(ne_errorkind errk, struct ne_intcompile_ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
- * error_ --
+ * compile_error --
  *---------------------------------------------------------------------
  */
 
 static void
-error_(ne_errorkind errk, ne_nexrec **nex1, ne_nexrec *nex2,
-       struct ne_intcompile_ctx *ctx)
+compile_error(ne_errorkind errk, ne_nexrec **nex1, ne_nexrec *nex2,
+	      struct ne_intcompile_ctx *ctx)
 {
     ne_dispose(nex1);
     ne_dispose(&nex2);
@@ -1517,7 +1517,7 @@ parexp(struct ne_intcompile_ctx *ctx)
     ch = skipspc(ctx);
     if (ch != '(' && ch != '[')
     {
-	error_(ne_syntax, &nex, NULL, ctx);
+	compile_error(ne_syntax, &nex, NULL, ctx);
 	return nex;
     }
     ctx->p++;
@@ -1526,7 +1526,7 @@ parexp(struct ne_intcompile_ctx *ctx)
     if (ch == '(' && ch2 == ')' || ch == '[' && ch2 == ']')
 	ctx->p++;
     else
-	error_(ne_syntax, &nex, NULL, ctx);
+	compile_error(ne_syntax, &nex, NULL, ctx);
     return nex;
 }
 
@@ -1677,8 +1677,8 @@ factor(struct ne_intcompile_ctx *ctx)
 			    else
 				args[i] = expr(0L, ctx);
 			    if ((ne_opkind)args[i]->op == ne_error)
-				error_((ne_errorkind)args[i]->err, &args[i],
-				       NULL, ctx);
+				compile_error((ne_errorkind)args[i]->err,
+					      &args[i], NULL, ctx);
 			    i++;
 			    if (skipspc(ctx) == ',')
 				ctx->p++;
@@ -1736,7 +1736,7 @@ factor(struct ne_intcompile_ctx *ctx)
 
 	    case ne_kind_nex:
 		if (value == NULL)
-		    error_(ne_undef, &nex, NULL, ctx);
+		    compile_error(ne_undef, &nex, NULL, ctx);
 		else
 		    ne_copy((ne_nexrec *)value, &nex);
 		break;
@@ -1759,13 +1759,14 @@ factor(struct ne_intcompile_ctx *ctx)
 			    if (realp(nex))
 				nex = make2(builtins[i].op, nex, NULL);
 			    else if (!integerp(nex))
-				error_(ne_badtypes, &nex, NULL, ctx);
+				compile_error(ne_badtypes, &nex, NULL, ctx);
 			    break;
 
 			case 'B':
 			    nex = ne_typecast(parexp(ctx), ne_real);
 			    if ((ne_opkind)nex->op == ne_error)
-				error_((ne_errorkind)nex->err, &nex, NULL, ctx);
+				compile_error((ne_errorkind)nex->err, &nex,
+					      NULL, ctx);
 			    nex = make2(builtins[i].op, nex, NULL);
 			    break;
 
@@ -1778,7 +1779,7 @@ factor(struct ne_intcompile_ctx *ctx)
 					(ne_opkind)((long)builtins[i].op + 1),
 					nex, NULL);
 			    else
-				error_(ne_badtypes, &nex, NULL, ctx);
+				compile_error(ne_badtypes, &nex, NULL, ctx);
 			    break;
 
 			case 'P':
@@ -1788,7 +1789,7 @@ factor(struct ne_intcompile_ctx *ctx)
 		    }
 		}
 		else
-		    error_(ne_undef, &nex, NULL, ctx);
+		    compile_error(ne_undef, &nex, NULL, ctx);
 		break;
 	}
 	if (allocdone)
@@ -1817,7 +1818,7 @@ factor(struct ne_intcompile_ctx *ctx)
 	if (integerp(nex))
 	    nex = make2(ne_ineg, nex, NULL);
 	else
-	    error_(ne_badtypes, &nex, NULL, ctx);
+	    compile_error(ne_badtypes, &nex, NULL, ctx);
 	if (allocdone)
 	    na_free((void *)&args);
 	return nex;
@@ -1840,7 +1841,7 @@ factor(struct ne_intcompile_ctx *ctx)
 	if (integerp(nex))
 	    nex = make2(ne_not, nex, NULL);
 	else
-	    error_(ne_badtypes, &nex, NULL, ctx);
+	    compile_error(ne_badtypes, &nex, NULL, ctx);
 	if (allocdone)
 	    na_free((void *)&args);
 	return nex;
@@ -1917,7 +1918,7 @@ factor(struct ne_intcompile_ctx *ctx)
     }
     if (!(ch == '.' || isdigit(ch)))
     {
-	error_(ne_syntax, &nex, NULL, ctx);
+	compile_error(ne_syntax, &nex, NULL, ctx);
 	if (allocdone)
 	    na_free((void *)&args);
 	return nex;
@@ -1947,7 +1948,7 @@ factor(struct ne_intcompile_ctx *ctx)
 	nex->r = r;
     }
     else
-	error_(ne_syntax, &nex, NULL, ctx);
+	compile_error(ne_syntax, &nex, NULL, ctx);
     if (allocdone)
 	na_free((void *)&args);
     return nex;
@@ -2052,11 +2053,11 @@ expr(long prec, struct ne_intcompile_ctx *outer)
 		    else
 		    {
 			ne_dispose(&nex3);
-			error_(ne_badtypes, &nex, nex2, outer);
+			compile_error(ne_badtypes, &nex, nex2, outer);
 		    }
 		}
 		else
-		    error_(ne_syntax, &nex, nex2, outer);
+		    compile_error(ne_syntax, &nex, nex2, outer);
 	    }
 	    else
 	    {
@@ -2066,7 +2067,7 @@ expr(long prec, struct ne_intcompile_ctx *outer)
 		    (ne_opkind)opers[opn].sop != ne_error)
 		    nex = make2((ne_opkind)opers[opn].sop, nex, nex2);
 		else if (stringp(nex) || stringp(nex2))
-		    error_(ne_badtypes, &nex, nex2, outer);
+		    compile_error(ne_badtypes, &nex, nex2, outer);
 		else if (integerp(nex) && integerp(nex2) &&
 			 (ne_opkind)opers[opn].iop != ne_error)
 		    nex = make2((ne_opkind)opers[opn].iop, nex, nex2);
@@ -2100,13 +2101,13 @@ expr(long prec, struct ne_intcompile_ctx *outer)
  */
 
 void
-ne_intcompile(char *ex_, long *endp, ne_nexrec **nex, ne_desc *desc_)
+ne_intcompile(char *ex, long *endp, ne_nexrec **nex, ne_desc *desc)
 {
     struct ne_intcompile_ctx ctx;
     long startp;
 
-    ctx.ex = ex_;
-    ctx.desc = desc_;
+    ctx.ex = ex;
+    ctx.desc = desc;
     *nex = NULL;
     ctx.desc->error = (unsigned int)ne_noerror;
     ctx.p = *endp;
@@ -2529,12 +2530,12 @@ uncompile(ne_nexrec *nex_, short prec, struct ne_uncompile_ctx *outer)
  */
 
 void
-ne_uncompile(ne_nexrec *nex, char *ex_, ne_desc *desc_)
+ne_uncompile(ne_nexrec *nex, char *ex, ne_desc *desc)
 {
     struct ne_uncompile_ctx ctx;
 
-    ctx.ex = ex_;
-    ctx.desc = desc_;
+    ctx.ex = ex;
+    ctx.desc = desc;
     ctx.desc->error = (unsigned int)ne_noerror;
     *ctx.ex = '\0';
     if (nex == NULL)

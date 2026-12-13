@@ -2509,7 +2509,7 @@ probecommand(struct Log_logspc_proc_ctx *ctx)
 	    m_alpha_on();
 	    probegate = NULL;
 	    probenode = NULL;
-	    if (ctx->act->t.near_)
+	    if (ctx->act->t.near)
 	    {
 		if (curdef == NULL ||
 		    !pointinbox(curbox, ctx->act->gridx, ctx->act->gridy))

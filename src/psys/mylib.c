@@ -3727,23 +3727,23 @@ m_readpen(m_tablet_info *pen)
 	    pen->dn = (event.xbutton.button == Button1);
 	    pen->depressed = (event.xbutton.state & Button1Mask) || pen->dn;
 	    pen->up = 0;
-	    pen->near_ = !(event.xbutton.state & Button3Mask) &&
-			 !(event.xbutton.button == Button3);
+	    pen->near = !(event.xbutton.state & Button3Mask) &&
+			!(event.xbutton.button == Button3);
 	}
 	else if (event.type == ButtonRelease)
 	{
 	    pen->dn = 0;
 	    pen->up = (event.xbutton.button == Button1);
 	    pen->depressed = (event.xbutton.state & Button1Mask) && (!pen->up);
-	    pen->near_ = !(event.xbutton.state & Button3Mask) ||
-			 (event.xbutton.button == Button3);
+	    pen->near = !(event.xbutton.state & Button3Mask) ||
+			(event.xbutton.button == Button3);
 	}
 	else
 	{
 	    pen->dn = 0;
 	    pen->up = 0;
 	    pen->depressed = ((event.xmotion.state & Button1Mask) != 0);
-	    pen->near_ = !(event.xmotion.state & Button3Mask);
+	    pen->near = !(event.xmotion.state & Button3Mask);
 	}
 
 	if (event.xany.window == m_window)
@@ -3776,7 +3776,7 @@ m_readpen(m_tablet_info *pen)
 	pen->dn = 0;
 	pen->up = 0;
 	pen->depressed = mouse.depressed;
-	pen->near_ = mouse.near_;
+	pen->near = mouse.near;
 	pen->x = mouse.x;
 	pen->y = mouse.y;
 	pen->ax = mouse.ax;
@@ -3784,8 +3784,7 @@ m_readpen(m_tablet_info *pen)
     }
 
     pen->moving = pen->x != mouse.x || pen->y != mouse.y ||
-		  pen->depressed != mouse.depressed ||
-		  pen->near_ != mouse.near_;
+		  pen->depressed != mouse.depressed || pen->near != mouse.near;
     pen->inalpha = mouse.inalpha;
 
     mouse.x = pen->x;
@@ -3793,7 +3792,7 @@ m_readpen(m_tablet_info *pen)
     mouse.ax = pen->ax;
     mouse.ay = pen->ay;
     mouse.depressed = pen->depressed;
-    mouse.near_ = pen->near_;
+    mouse.near = pen->near;
 }
 
 /*

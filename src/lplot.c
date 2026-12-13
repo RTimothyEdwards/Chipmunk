@@ -385,12 +385,12 @@ changeyfunc(void)
 
 /*
  *---------------------------------------------------------------------
- * swap_ --
+ * swaplimits --
  *---------------------------------------------------------------------
  */
 
 static void
-swap_(long i, long j)
+swaplimits(long i, long j)
 {
     double r;
 
@@ -430,7 +430,7 @@ dataproc2(void)
 		if (gattr->r == datagattr[x_max].r)
 		    act->actflag = false;
 		else if (gattr->r > datagattr[x_max].r)
-		    swap_((long)x_min, (long)x_max);
+		    swaplimits((long)x_min, (long)x_max);
 	    }
 	    break;
 
@@ -440,7 +440,7 @@ dataproc2(void)
 		if (gattr->r == datagattr[x_min].r)
 		    act->actflag = false;
 		else if (gattr->r < datagattr[x_min].r)
-		    swap_((long)x_min, (long)x_max);
+		    swaplimits((long)x_min, (long)x_max);
 	    }
 	    break;
 
@@ -454,7 +454,7 @@ dataproc2(void)
 		if (gattr->r == datagattr[y_max].r)
 		    act->actflag = false;
 		else if (gattr->r > datagattr[y_max].r)
-		    swap_((long)y_min, (long)y_max);
+		    swaplimits((long)y_min, (long)y_max);
 	    }
 	    break;
 
@@ -464,7 +464,7 @@ dataproc2(void)
 		if (gattr->r == datagattr[y_min].r)
 		    act->actflag = false;
 		else if (gattr->r < datagattr[y_min].r)
-		    swap_((long)y_min, (long)y_max);
+		    swaplimits((long)y_min, (long)y_max);
 	    }
 	    break;
     }
@@ -565,9 +565,7 @@ configvars(void)
 #define second " \002 \013       \001   \f\020\021\022\023"
 
 
-#define sc0 1
-
-#define sc_ (sc0 * 5)
+#define PLOTSCALE 5 /* plot units in a grid step of a gate */
 
 
 typedef enum
@@ -992,7 +990,7 @@ modestr(char *s1, struct munchlabel_ctx *ctx)
  */
 
 static void
-munchlabel(char *s_, struct Log_lplot_proc_ctx *outer)
+munchlabel(char *s, struct Log_lplot_proc_ctx *outer)
 {
     struct munchlabel_ctx ctx;
     uchar ch;
@@ -1000,7 +998,7 @@ munchlabel(char *s_, struct Log_lplot_proc_ctx *outer)
     char text2[8];
 
     ctx.outer = outer;
-    ctx.s = s_;
+    ctx.s = s;
     ctx.i = 0;
     *ctx.mode = '\0';
     while (ctx.s[ctx.i] != '\0')
@@ -1336,12 +1334,12 @@ plottext(log_vectorrec *v, struct plotfile_ctx *ctx)
 	return;
 
     plot_selfont(lplotgattr[sigfontnum].i1);
-    plot_charsize(sc_ * filegattr[gate_font_size].i1 * v->tsize / dft_siz,
+    plot_charsize(PLOTSCALE * filegattr[gate_font_size].i1 * v->tsize / dft_siz,
 		  com_den, 2L);
     plot_charorient(0.0, false);
-    xx = ctx->g1->x * sc_ + v->x1 * log_rotxx[ctx->g1->rot] +
+    xx = ctx->g1->x * PLOTSCALE + v->x1 * log_rotxx[ctx->g1->rot] +
 	 v->y1 * log_rotyx[ctx->g1->rot];
-    yy = -ctx->g1->y * sc_ - v->x1 * log_rotxy[ctx->g1->rot] -
+    yy = -ctx->g1->y * PLOTSCALE - v->x1 * log_rotxy[ctx->g1->rot] -
 	 v->y1 * log_rotyy[ctx->g1->rot];
     tx = (v->torg % 3 - 1) * log_rotxx[ctx->g1->rot] +
 	 (v->torg / 3 - 1) * log_rotyx[ctx->g1->rot];
@@ -1496,8 +1494,8 @@ $end$*/
     if (ctx.xx1 < ctx.xx2)
     {
 	addtempsolder(&ctx);
-	setwindow(ctx.xx1 * sc_, -ctx.yy1 * sc_, ctx.xx2 * sc_, -ctx.yy2 * sc_,
-		  outer);
+	setwindow(ctx.xx1 * PLOTSCALE, -ctx.yy1 * PLOTSCALE,
+		  ctx.xx2 * PLOTSCALE, -ctx.yy2 * PLOTSCALE, outer);
 	ctx.xx1 -= 2;
 	ctx.yy1 -= 2;
 	ctx.xx2 += 2;
@@ -1600,45 +1598,49 @@ $end$*/
 			    switch (vec->vkind)
 			    {
 				case 'v':
-				    plot_move(ctx.g1->x * sc_ + vec->x1 * rxx +
+				    plot_move(ctx.g1->x * PLOTSCALE +
+						      vec->x1 * rxx +
 						      vec->y1 * ryx,
-					      -ctx.g1->y * sc_ - vec->x1 * rxy -
+					      -ctx.g1->y * PLOTSCALE -
+						      vec->x1 * rxy -
 						      vec->y1 * ryy);
-				    plot_draw(ctx.g1->x * sc_ + vec->x2 * rxx +
+				    plot_draw(ctx.g1->x * PLOTSCALE +
+						      vec->x2 * rxx +
 						      vec->y2 * ryx,
-					      -ctx.g1->y * sc_ - vec->x2 * rxy -
+					      -ctx.g1->y * PLOTSCALE -
+						      vec->x2 * rxy -
 						      vec->y2 * ryy);
 				    break;
 
 				case 'F':
-				    xarr[0] = ctx.g1->x * sc_ + vec->x1 * rxx +
-					      vec->y1 * ryx;
-				    yarr[0] = -ctx.g1->y * sc_ - vec->x1 * rxy -
-					      vec->y1 * ryy;
-				    xarr[1] = ctx.g1->x * sc_ + vec->x2 * rxx +
-					      vec->y2 * ryx;
-				    yarr[1] = -ctx.g1->y * sc_ - vec->x2 * rxy -
-					      vec->y2 * ryy;
-				    xarr[2] = ctx.g1->x * sc_ + vec->x3 * rxx +
-					      vec->y3 * ryx;
-				    yarr[2] = -ctx.g1->y * sc_ - vec->x3 * rxy -
-					      vec->y3 * ryy;
-				    xarr[3] = ctx.g1->x * sc_ + vec->x4 * rxx +
-					      vec->y4 * ryx;
-				    yarr[3] = -ctx.g1->y * sc_ - vec->x4 * rxy -
-					      vec->y4 * ryy;
+				    xarr[0] = ctx.g1->x * PLOTSCALE +
+					      vec->x1 * rxx + vec->y1 * ryx;
+				    yarr[0] = -ctx.g1->y * PLOTSCALE -
+					      vec->x1 * rxy - vec->y1 * ryy;
+				    xarr[1] = ctx.g1->x * PLOTSCALE +
+					      vec->x2 * rxx + vec->y2 * ryx;
+				    yarr[1] = -ctx.g1->y * PLOTSCALE -
+					      vec->x2 * rxy - vec->y2 * ryy;
+				    xarr[2] = ctx.g1->x * PLOTSCALE +
+					      vec->x3 * rxx + vec->y3 * ryx;
+				    yarr[2] = -ctx.g1->y * PLOTSCALE -
+					      vec->x3 * rxy - vec->y3 * ryy;
+				    xarr[3] = ctx.g1->x * PLOTSCALE +
+					      vec->x4 * rxx + vec->y4 * ryx;
+				    yarr[3] = -ctx.g1->y * PLOTSCALE -
+					      vec->x4 * rxy - vec->y4 * ryy;
 				    plot_polygon(4L, xarr, yarr, 1L);
 				    break;
 
 				case 'C':
-				    xarr[0] = ctx.g1->x * sc_ + vec->x1 * rxx +
-					      vec->y1 * ryx;
-				    yarr[0] = -ctx.g1->y * sc_ - vec->x1 * rxy -
-					      vec->y1 * ryy;
-				    xarr[1] = ctx.g1->x * sc_ + vec->x2 * rxx +
-					      vec->y2 * ryx;
-				    yarr[1] = -ctx.g1->y * sc_ - vec->x2 * rxy -
-					      vec->y2 * ryy;
+				    xarr[0] = ctx.g1->x * PLOTSCALE +
+					      vec->x1 * rxx + vec->y1 * ryx;
+				    yarr[0] = -ctx.g1->y * PLOTSCALE -
+					      vec->x1 * rxy - vec->y1 * ryy;
+				    xarr[1] = ctx.g1->x * PLOTSCALE +
+					      vec->x2 * rxx + vec->y2 * ryx;
+				    yarr[1] = -ctx.g1->y * PLOTSCALE -
+					      vec->x2 * rxy - vec->y2 * ryy;
 				    xarr[2] = P_imax2(labs(xarr[0] - xarr[1]),
 						      labs(yarr[0] - yarr[1]));
 				    plot_rrellipse((xarr[0] + xarr[1]) / 2.0,
@@ -1649,14 +1651,14 @@ $end$*/
 
 				case 'e':
 				case 'E':
-				    xarr[0] = ctx.g1->x * sc_ + vec->x1 * rxx +
-					      vec->y1 * ryx;
-				    yarr[0] = -ctx.g1->y * sc_ - vec->x1 * rxy -
-					      vec->y1 * ryy;
-				    xarr[1] = ctx.g1->x * sc_ + vec->x2 * rxx +
-					      vec->y2 * ryx;
-				    yarr[1] = -ctx.g1->y * sc_ - vec->x2 * rxy -
-					      vec->y2 * ryy;
+				    xarr[0] = ctx.g1->x * PLOTSCALE +
+					      vec->x1 * rxx + vec->y1 * ryx;
+				    yarr[0] = -ctx.g1->y * PLOTSCALE -
+					      vec->x1 * rxy - vec->y1 * ryy;
+				    xarr[1] = ctx.g1->x * PLOTSCALE +
+					      vec->x2 * rxx + vec->y2 * ryx;
+				    yarr[1] = -ctx.g1->y * PLOTSCALE -
+					      vec->x2 * rxy - vec->y2 * ryy;
 				    plot_rrellipse(
 					    (xarr[0] + xarr[1]) / 2.0,
 					    (yarr[0] + yarr[1]) / 2.0,
@@ -1666,37 +1668,47 @@ $end$*/
 				    break;
 
 				case 'c':
-				    plot_bezier(
-					    ctx.g1->x * sc_ + vec->x1 * rxx +
-						    vec->y1 * ryx,
-					    -ctx.g1->y * sc_ - vec->x1 * rxy -
-						    vec->y1 * ryy,
-					    ctx.g1->x * sc_ + vec->x2 * rxx +
-						    vec->y2 * ryx,
-					    -ctx.g1->y * sc_ - vec->x2 * rxy -
-						    vec->y2 * ryy,
-					    ctx.g1->x * sc_ + vec->x3 * rxx +
-						    vec->y3 * ryx,
-					    -ctx.g1->y * sc_ - vec->x3 * rxy -
-						    vec->y3 * ryy,
-					    ctx.g1->x * sc_ + vec->x4 * rxx +
-						    vec->y4 * ryx,
-					    -ctx.g1->y * sc_ - vec->x4 * rxy -
-						    vec->y4 * ryy,
-					    0L);
+				    plot_bezier(ctx.g1->x * PLOTSCALE +
+							vec->x1 * rxx +
+							vec->y1 * ryx,
+						-ctx.g1->y * PLOTSCALE -
+							vec->x1 * rxy -
+							vec->y1 * ryy,
+						ctx.g1->x * PLOTSCALE +
+							vec->x2 * rxx +
+							vec->y2 * ryx,
+						-ctx.g1->y * PLOTSCALE -
+							vec->x2 * rxy -
+							vec->y2 * ryy,
+						ctx.g1->x * PLOTSCALE +
+							vec->x3 * rxx +
+							vec->y3 * ryx,
+						-ctx.g1->y * PLOTSCALE -
+							vec->x3 * rxy -
+							vec->y3 * ryy,
+						ctx.g1->x * PLOTSCALE +
+							vec->x4 * rxx +
+							vec->y4 * ryx,
+						-ctx.g1->y * PLOTSCALE -
+							vec->x4 * rxy -
+							vec->y4 * ryy,
+						0L);
 				    break;
 
 				case 'r':
-				    plot_roundbox(
-					    ctx.g1->x * sc_ + vec->x1 * rxx +
-						    vec->y1 * ryx,
-					    -ctx.g1->y * sc_ - vec->x1 * rxy -
-						    vec->y1 * ryy,
-					    ctx.g1->x * sc_ + vec->x2 * rxx +
-						    vec->y2 * ryx,
-					    -ctx.g1->y * sc_ - vec->x2 * rxy -
-						    vec->y2 * ryy,
-					    0L, 0L, 0L);
+				    plot_roundbox(ctx.g1->x * PLOTSCALE +
+							  vec->x1 * rxx +
+							  vec->y1 * ryx,
+						  -ctx.g1->y * PLOTSCALE -
+							  vec->x1 * rxy -
+							  vec->y1 * ryy,
+						  ctx.g1->x * PLOTSCALE +
+							  vec->x2 * rxx +
+							  vec->y2 * ryx,
+						  -ctx.g1->y * PLOTSCALE -
+							  vec->x2 * rxy -
+							  vec->y2 * ryy,
+						  0L, 0L, 0L);
 				    break;
 
 				case 't':
@@ -1707,7 +1719,7 @@ $end$*/
 		    }
 		    else
 		    {
-			plot_charsize(sc_ * filegattr[node_font_size].i1,
+			plot_charsize(PLOTSCALE * filegattr[node_font_size].i1,
 				      com_den, 1L);
 			switch (ctx.g1->rot)
 			{
@@ -1743,8 +1755,8 @@ $end$*/
 				plot_charorient(90.0, true);
 				break;
 			}
-			x2 = ctx.g1->x * sc_;
-			y2 = -ctx.g1->y * sc_;
+			x2 = ctx.g1->x * PLOTSCALE;
+			y2 = -ctx.g1->y * PLOTSCALE;
 			plot_char(x2, y2, ctx.i);
 		    }
 		}
@@ -1835,7 +1847,8 @@ $end$*/
 				strword(sl1->s, name);
 				plot_selfont(lplotgattr[sigfontnum].i1);
 				plot_charsize(
-					sc_ * filegattr[gate_font_size].i1 *
+					PLOTSCALE *
+						filegattr[gate_font_size].i1 *
 						strtol(name, NULL, 10) /
 						dft_siz,
 					com_den, 2L);
@@ -1896,7 +1909,8 @@ $end$*/
 	{
 	    plot_color(getcolor("NODE", "GATE"));
 	    plot_selfont(1L);
-	    plot_charsize(sc_ * filegattr[node_font_size].i1, com_den, 1L);
+	    plot_charsize(PLOTSCALE * filegattr[node_font_size].i1, com_den,
+			  1L);
 	    plot_charorient(0.0, false);
 	    do
 	    {
@@ -1922,9 +1936,9 @@ $end$*/
 		    numpins = k->numpins;
 		    for (ctx.i = 0; ctx.i < numpins; ctx.i++)
 			plot_rightstring(
-				ctx.g1->pinpos[ctx.i].x * sc_ - sc0 * 2L,
-				-ctx.g1->pinpos[ctx.i].y * sc_ -
-					(sc_ + sc0) * 2L / 3,
+				ctx.g1->pinpos[ctx.i].x * PLOTSCALE - 2L,
+				-ctx.g1->pinpos[ctx.i].y * PLOTSCALE -
+					(PLOTSCALE + 1) * 2L / 3,
 				nodename(text, (long)ctx.g1->pin[ctx.i]->temp,
 					 &ctx));
 		    x1 = ctx.g1->x;
@@ -1937,7 +1951,8 @@ $end$*/
 	{
 	    plot_color(getcolor("SIGNAL", "GATE"));
 	    plot_selfont(lplotgattr[sigfontnum].i1);
-	    plot_charsize(sc_ * filegattr[signal_font_size].i1, com_den, 2L);
+	    plot_charsize(PLOTSCALE * filegattr[signal_font_size].i1, com_den,
+			  2L);
 	    plot_charorient(0.0, false);
 	    do
 	    {
@@ -1963,11 +1978,11 @@ $end$*/
 		    munchlabel(name, outer);
 		    if (((ctx.g1->kind->flags & NRIGHT) != 0) ==
 			(ctx.g1->rot == 0))
-			plot_genstring(ctx.g1->x * sc_ - sig_ofs,
-				       -ctx.g1->y * sc_, "cl", name);
+			plot_genstring(ctx.g1->x * PLOTSCALE - sig_ofs,
+				       -ctx.g1->y * PLOTSCALE, "cl", name);
 		    else
-			plot_genstring(ctx.g1->x * sc_ + sig_ofs,
-				       -ctx.g1->y * sc_, "cr", name);
+			plot_genstring(ctx.g1->x * PLOTSCALE + sig_ofs,
+				       -ctx.g1->y * PLOTSCALE, "cr", name);
 		    x1 = ctx.g1->x;
 		    y1 = ctx.g1->y;
 		    setmark(&ctx.g1->temp, NAMEDRAWN, true);
@@ -2033,14 +2048,14 @@ $end$*/
 	    {
 		if (swap)
 		{
-		    plot_move(hw1->x2 * sc_, -hw1->y * sc_);
-		    plot_draw(hw1->x1 * sc_, -hw1->y * sc_);
+		    plot_move(hw1->x2 * PLOTSCALE, -hw1->y * PLOTSCALE);
+		    plot_draw(hw1->x1 * PLOTSCALE, -hw1->y * PLOTSCALE);
 		    x1 = hw1->x1;
 		}
 		else
 		{
-		    plot_move(hw1->x1 * sc_, -hw1->y * sc_);
-		    plot_draw(hw1->x2 * sc_, -hw1->y * sc_);
+		    plot_move(hw1->x1 * PLOTSCALE, -hw1->y * PLOTSCALE);
+		    plot_draw(hw1->x2 * PLOTSCALE, -hw1->y * PLOTSCALE);
 		    x1 = hw1->x2;
 		}
 		y1 = hw1->y;
@@ -2050,14 +2065,14 @@ $end$*/
 	    {
 		if (swap)
 		{
-		    plot_move(vw1->x * sc_, -vw1->y2 * sc_);
-		    plot_draw(vw1->x * sc_, -vw1->y1 * sc_);
+		    plot_move(vw1->x * PLOTSCALE, -vw1->y2 * PLOTSCALE);
+		    plot_draw(vw1->x * PLOTSCALE, -vw1->y1 * PLOTSCALE);
 		    y1 = vw1->y1;
 		}
 		else
 		{
-		    plot_move(vw1->x * sc_, -vw1->y1 * sc_);
-		    plot_draw(vw1->x * sc_, -vw1->y2 * sc_);
+		    plot_move(vw1->x * PLOTSCALE, -vw1->y1 * PLOTSCALE);
+		    plot_draw(vw1->x * PLOTSCALE, -vw1->y2 * PLOTSCALE);
 		    x1 = vw1->x;
 		    y1 = vw1->y2;
 		}
@@ -2090,11 +2105,11 @@ $end$*/
 		if (s1 != NULL)
 		{
 		    if (outer->quality == 2)
-			plot_rellipse(s1->x * sc_, -s1->y * sc_, soldersize,
-				      soldersize, 1L);
+			plot_rellipse(s1->x * PLOTSCALE, -s1->y * PLOTSCALE,
+				      soldersize, soldersize, 1L);
 		    else
-			plot_rellipse(s1->x * sc_, -s1->y * sc_, soldersize,
-				      soldersize, 0L);
+			plot_rellipse(s1->x * PLOTSCALE, -s1->y * PLOTSCALE,
+				      soldersize, soldersize, 0L);
 		    x1 = s1->x;
 		    y1 = s1->y;
 		    setmark(&s1->temp, DRAWN, true);
@@ -2108,11 +2123,11 @@ $end$*/
 	    b = act->bbase[act->curpage - 1];
 	    while (b != NULL)
 	    {
-		plot_move(b->x1 * sc_, -b->y1 * sc_);
-		plot_draw(b->x2 * sc_, -b->y1 * sc_);
-		plot_draw(b->x2 * sc_, -b->y2 * sc_);
-		plot_draw(b->x1 * sc_, -b->y2 * sc_);
-		plot_draw(b->x1 * sc_, -b->y1 * sc_);
+		plot_move(b->x1 * PLOTSCALE, -b->y1 * PLOTSCALE);
+		plot_draw(b->x2 * PLOTSCALE, -b->y1 * PLOTSCALE);
+		plot_draw(b->x2 * PLOTSCALE, -b->y2 * PLOTSCALE);
+		plot_draw(b->x1 * PLOTSCALE, -b->y2 * PLOTSCALE);
+		plot_draw(b->x1 * PLOTSCALE, -b->y1 * PLOTSCALE);
 		x1 = b->x1;
 		y1 = b->y1;
 		setmark(&b->temp, DRAWN, true);
@@ -2121,7 +2136,8 @@ $end$*/
 	    plot_linestyle(0L);
 	    plot_color(getcolor("LABELTEXT", "DASHBOX"));
 	    plot_selfont(lplotgattr[fontnum].i1);
-	    plot_charsize(sc_ * filegattr[label_font_size].i1, com_den, 3L);
+	    plot_charsize(PLOTSCALE * filegattr[label_font_size].i1, com_den,
+			  3L);
 	    plot_charorient(0.0, false);
 	    l = act->lbase[act->curpage - 1];
 	    while (l != NULL)
@@ -2142,15 +2158,18 @@ $end$*/
 		    switch (ch)
 		    {
 			case 'L':
-			    plot_genstring(l->x * sc_, -l->y * sc_, "cl", st);
+			    plot_genstring(l->x * PLOTSCALE, -l->y * PLOTSCALE,
+					   "cl", st);
 			    break;
 
 			case 'C':
-			    plot_genstring(l->x * sc_, -l->y * sc_, "cc", st);
+			    plot_genstring(l->x * PLOTSCALE, -l->y * PLOTSCALE,
+					   "cc", st);
 			    break;
 
 			case 'R':
-			    plot_genstring(l->x * sc_, -l->y * sc_, "cr", st);
+			    plot_genstring(l->x * PLOTSCALE, -l->y * PLOTSCALE,
+					   "cr", st);
 			    break;
 		    }
 		}
@@ -2182,9 +2201,9 @@ zoompoint(long *gridx, long *gridy, long *scrnx, long *scrny)
     long x, y;
 
     plot_unxform(lp_gg->t.x, m_down - lp_gg->t.y, &x, &y);
-    *gridx = (long)floor((double)x / sc_ + 0.5);
-    *gridy = (long)floor((double)y / sc_ + 0.5);
-    plot_xform(*gridx * sc_, *gridy * sc_, scrnx, scrny);
+    *gridx = (long)floor((double)x / PLOTSCALE + 0.5);
+    *gridy = (long)floor((double)y / PLOTSCALE + 0.5);
+    plot_xform(*gridx * PLOTSCALE, *gridy * PLOTSCALE, scrnx, scrny);
     *scrny = m_down - *scrny;
 }
 
@@ -2375,8 +2394,7 @@ doplotfile(struct Log_lplot_proc_ctx *outer)
     } while (!exitflag);
 } /*doplotfile*/
 
-#undef sc0
-#undef sc_
+#undef PLOTSCALE
 
 /* Context shared by doplotdata() and its nested helper functions */
 struct doplotdata_ctx
@@ -2888,12 +2906,12 @@ zoomoutcommand(struct doplotdata_ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
- * refrscreen_ --
+ * refrdatascreen --
  *---------------------------------------------------------------------
  */
 
 static void
-refrscreen_(struct doplotdata_ctx *ctx)
+refrdatascreen(struct doplotdata_ctx *ctx)
 {
     struct Log_lplot_proc_ctx *lplot = ctx->outer;
     m_nocursor();
@@ -2954,7 +2972,7 @@ doplotdata(char *xfunc_, char *yfunc_, struct Log_lplot_proc_ctx *outer)
     do
     {
 	if (ctx.lrefrflag)
-	    refrscreen_(&ctx);
+	    refrdatascreen(&ctx);
 	ctx.lrefrflag = false;
 	ch = '\0';
 	do

@@ -169,8 +169,6 @@ extern void nc_gClipToWindow(int x1, int y1, int x2, int y2);
 extern void nc_gClipToHardware(int x1, int y1, int x2, int y2);
 extern void nc_clearXY(int x, int y, int dx, int dy);
 extern void nc_clear(void);
-extern void nc_scrollUp_(void);
-extern void nc_scrollDown_(void);
 extern void nc_scrollLeft(void);
 extern void nc_scrollRight(void);
 extern void nc_scrollXY(int dx, int dy);

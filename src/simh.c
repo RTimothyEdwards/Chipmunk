@@ -104,7 +104,7 @@ typedef struct hdefrec
     short pgnum;
     long oldlabelstamp, oldboxstamp, oldpagestamp, curstamp, clearstamp,
 	    oldshowstamp;
-    boolean defined_;
+    boolean isdefined;
     log_brec *defbox;
     log_regrec *defreg;
     log_grec *gtempl, *gcontrol;
@@ -320,7 +320,7 @@ refrcontrol(log_grec *g, short force)
     ctl = cip;
     if (ctl->pgnum != lact->showpage)
 	return;
-    if (ctl->hdef == NULL || !ctl->hdef->defined_)
+    if (ctl->hdef == NULL || !ctl->hdef->isdefined)
     {
 	newoptcolor = darkwordcolor;
 	newdumpcolor = darkwordcolor;
@@ -556,7 +556,7 @@ findhdef(char *name, boolean make)
 	hdef->curstamp = 0;
 	hdef->clearstamp = 0;
 	hdef->oldshowstamp = showstamp;
-	hdef->defined_ = false;
+	hdef->isdefined = false;
 	hdef->defreg = NULL;
 	hdef->depends = NULL;
 	hdef->proc = NULL;
@@ -983,14 +983,13 @@ dump(instrrec *ip, long indent, struct dumptree_ctx *ctx)
  */
 
 static void
-dumptree(FILE *f_, instrrec *ip, instrrec *iphigh_,
-	 struct compilepage_ctx *outer)
+dumptree(FILE *f, instrrec *ip, instrrec *iphigh, struct compilepage_ctx *outer)
 {
     struct dumptree_ctx ctx;
 
     ctx.outer = outer;
-    ctx.f = f_;
-    ctx.iphigh = iphigh_;
+    ctx.f = f;
+    ctx.iphigh = iphigh;
     dump(ip, 0L, &ctx);
     putc('\n', ctx.f);
 }
@@ -3507,7 +3506,7 @@ tryfactorif(struct simplstmt_ctx *ctx)
  */
 
 static void
-simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
+simplstmt(instrrec **ipbase, struct simplify_ctx *outer)
 {
     struct compilepage_ctx *comp = outer->outer;
     struct simplstmt_ctx ctx;
@@ -3518,7 +3517,7 @@ simplstmt(instrrec **ipbase_, struct simplify_ctx *outer)
     noderec *node;
 
     ctx.outer = outer;
-    ctx.ipbase = ipbase_;
+    ctx.ipbase = ipbase;
     oldch = comp->changed;
     ctx.ipp = ctx.ipbase;
     while (*ctx.ipp != NULL)
@@ -4507,12 +4506,12 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
  */
 
 static void
-codegen(boolean genflag_, struct compilepage_ctx *outer)
+codegen(boolean genflag, struct compilepage_ctx *outer)
 {
     struct codegen_ctx ctx;
 
     ctx.outer = outer;
-    ctx.genflag = genflag_;
+    ctx.genflag = genflag;
     ctx.proc = outer->hdef->proc;
     if (outer->hdef->numpvars > 0)
     {
@@ -4719,7 +4718,7 @@ showstats(struct compilepage_ctx *ctx)
  */
 
 static void
-compilepage(hdefrec *hdef_)
+compilepage(hdefrec *hdef)
 {
     struct compilepage_ctx ctx;
     controlinfo *cip;
@@ -4742,7 +4741,7 @@ compilepage(hdefrec *hdef_)
 
     ctx.instrcount = 0;
     ctx.pc = 0;
-    ctx.hdef = hdef_;
+    ctx.hdef = hdef;
     lact = logsima_action.lact;
     if (ctx.hdef->gcontrol != NULL)
 	cip = (controlinfo *)ctx.hdef->gcontrol->info;
@@ -5196,7 +5195,7 @@ compilepage(hdefrec *hdef_)
     }
     disposetree(&ctx.ipbase, &ctx);
     strlist_empty(&ctx.inertlist);
-    ctx.hdef->defined_ = ctx.okay;
+    ctx.hdef->isdefined = ctx.okay;
     ctx.hdef->dumphighlight = false;
     if (ctx.optlevel > 0)
     {
@@ -5311,7 +5310,7 @@ updatehdef(hdefrec *hdef)
     if (j == 0)
     {
 	hdef->pgnum = 0;
-	hdef->defined_ = false;
+	hdef->isdefined = false;
 	if (hdef->defreg != NULL)
 	    (*lact->hook.setupregion)(&hdef->defreg, 0);
 	return;
@@ -5330,9 +5329,9 @@ updatehdef(hdefrec *hdef)
     /*depends on an hdef which has changed?*/
     hdef->pgnum = j;
     hdef->oldpagestamp = newstamp;
-    wasdefined = hdef->defined_;
+    wasdefined = hdef->isdefined;
     compilepage(hdef);
-    if (hdef->defined_ || wasdefined)
+    if (hdef->isdefined || wasdefined)
     {
 	lact->curstamp++;
 	hdef->curstamp = lact->curstamp;
@@ -5494,16 +5493,14 @@ check(char *dir, long conn, long port, log_grec *g, instinfo *ii, long lastwest)
  */
 
 static void
-reconnectgate(log_grec *g_)
+reconnectgate(log_grec *g)
 {
-    log_grec *g;
     instinfo *ii;
     long lastwest;
     hdefrec *hdef;
     long lastnorth, lasteast, lastsouth;
     short *pnum;
 
-    g = g_;
     ii = (instinfo *)g->info;
     hdef = ii->hdef;
     if (hdef->gtempl == NULL)
@@ -5577,7 +5574,7 @@ updateinstance(log_grec *g)
     if (hdef != NULL)
     {
 	updatehdef(hdef);
-	if (hdef->defined_)
+	if (hdef->isdefined)
 	{
 	    ii->okay = true;
 	    if (hdef->gtempl != g)
@@ -6054,7 +6051,7 @@ Log_16_digh(log_16_action *act)
 
 	case act_16_draw:
 	    cip = (controlinfo *)actgate->info;
-	    if (cip->hdef != NULL && cip->hdef->defined_)
+	    if (cip->hdef != NULL && cip->hdef->isdefined)
 	    {
 		sprintf(msg, "Definition for %s", cip->hdef->name);
 		strcpy(cip->message, msg);
@@ -6075,7 +6072,7 @@ Log_16_digh(log_16_action *act)
 	    if (lact->actx >= -3 && lact->actx <= 3 && lact->acty >= -2 &&
 		lact->acty <= 2)
 	    {
-		if (cip->hdef != NULL && cip->hdef->defined_)
+		if (cip->hdef != NULL && cip->hdef->isdefined)
 		{
 		    if (lact->acty <= 0)
 		    {

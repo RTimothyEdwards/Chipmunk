@@ -8,7 +8,6 @@
 
 #define ma_maxreal 1.797073134862315e308
 #define ma_eps 1.110765125711e-16
-#define ma_maxreal_ ma_maxreal
 #define ma_minreal (-ma_maxreal)
 #define ma_pi 3.1415926535897932384
 #define ma_2pi 6.2831853071795864768

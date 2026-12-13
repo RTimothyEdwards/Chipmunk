@@ -131,7 +131,7 @@ poke(long n, log_16_action *act)
 static void
 configchgate(log_16_action *act)
 {
-    long index_, attrnum;
+    long ramaddr, attrnum;
     boolean lineflag;
     char buf[256];
     FILE *textfile;
@@ -177,14 +177,14 @@ configchgate(log_16_action *act)
 		    goto _Ltry1;
 		}
 		lineflag = true;
-		for (index_ = actgate->attr[attr_savemin].i1;
-		     index_ <= actgate->attr[attr_savemax].i1; index_++)
+		for (ramaddr = actgate->attr[attr_savemin].i1;
+		     ramaddr <= actgate->attr[attr_savemax].i1; ramaddr++)
 		{
 		    if (lineflag)
-			fprintf(textfile, "%.4lX:", index_ & 0xffffL);
+			fprintf(textfile, "%.4lX:", ramaddr & 0xffffL);
 		    lineflag = false;
-		    fprintf(textfile, "%.2X", ram[index_] & 0xff);
-		    if ((index_ & 15) == 15)
+		    fprintf(textfile, "%.2X", ram[ramaddr] & 0xff);
+		    if ((ramaddr & 15) == 15)
 		    {
 			putc('\n', textfile);
 			lineflag = true;
@@ -220,13 +220,13 @@ configchgate(log_16_action *act)
 		{
 		    strip_newline(buf);
 		    sprintf(text, "%.4s", buf);
-		    index_ = P_mod(strtol(text, NULL, 16), ramsize + 1L);
+		    ramaddr = P_mod(strtol(text, NULL, 16), ramsize + 1L);
 		    while (strlen(buf) > 6)
 		    {
-			ram[index_] =
+			ram[ramaddr] =
 				strtol(strpart(text, buf, 6, 7), NULL, 16);
 			strcpy(buf, buf + 2);
-			index_ = (index_ + 1) % (ramsize + 1);
+			ramaddr = (ramaddr + 1) % (ramsize + 1);
 		    }
 		}
 		if (textfile != NULL)
@@ -400,8 +400,8 @@ byte_reverse(long n)
 }
 
 
-#define width_ 64
-#define height_ 16
+#define SCRNWIDTH 64
+#define SCRNHEIGHT 16
 #define xspc 6
 #define yspc 9
 #define xtoff 0
@@ -412,7 +412,7 @@ typedef struct dispinfo
 {
     long xpos, ypos;
     boolean savetrig, saveclr, chgflag;
-    char scrn[height_][width_];
+    char scrn[SCRNHEIGHT][SCRNWIDTH];
 } dispinfo;
 
 
@@ -433,7 +433,7 @@ findorg(long *xorg, long *yorg, log_16_action *act)
     ty = 0;
     (*lact->hook.xform)(lact->actgate, &tx, &ty);
     *xorg = tx - 21;
-    *yorg = ty - yspc * height_ + 22;
+    *yorg = ty - yspc * SCRNHEIGHT + 22;
 }
 
 /*
@@ -472,8 +472,8 @@ erasedisp(log_16_action *act)
     (*lact->hook.hidecursor)();
     findorg(&xorg, &yorg, act);
     m_color((long)lact->color.backgr);
-    m_fillrect(xorg - 2, yorg - 2, xorg + xspc * width_ + 1,
-	       yorg + yspc * height_ + 1);
+    m_fillrect(xorg - 2, yorg - 2, xorg + xspc * SCRNWIDTH + 1,
+	       yorg + yspc * SCRNHEIGHT + 1);
     (*lact->hook.unhidecursor)();
 }
 
@@ -494,15 +494,15 @@ refrdisp(log_16_action *act, dispinfo *dip)
     (*lact->hook.hidecursor)();
     findorg(&xorg, &yorg, act);
     m_color((long)lact->color.gate);
-    m_drawrect(xorg - 2, yorg - 2, xorg + xspc * width_ + 1,
-	       yorg + yspc * height_ + 1);
-    for (y = 0; y < height_; y++)
+    m_drawrect(xorg - 2, yorg - 2, xorg + xspc * SCRNWIDTH + 1,
+	       yorg + yspc * SCRNHEIGHT + 1);
+    for (y = 0; y < SCRNHEIGHT; y++)
     {
 	yy = yorg + y * yspc;
 	m_color((long)lact->color.backgr);
-	m_fillrect(xorg, yy, xorg + xspc * width_ - 1, yy + yspc - 1);
+	m_fillrect(xorg, yy, xorg + xspc * SCRNWIDTH - 1, yy + yspc - 1);
 	m_color((long)crtcolor);
-	for (x = 0; x < width_; x++)
+	for (x = 0; x < SCRNWIDTH; x++)
 	{
 	    if (dip->scrn[y][x] != ' ')
 	    {
@@ -524,7 +524,7 @@ refrdisp(log_16_action *act, dispinfo *dip)
 static void
 cleardisp(dispinfo *dip)
 {
-    memset((void *)dip->scrn, ' ', (long)(width_ * height_));
+    memset((void *)dip->scrn, ' ', (long)(SCRNWIDTH * SCRNHEIGHT));
     dip->xpos = 0;
     dip->ypos = 0;
     dip->chgflag = true;
@@ -540,8 +540,8 @@ static void
 scrollup(dispinfo *dip)
 {
     memmove((void *)dip->scrn[0], (void *)dip->scrn[1],
-	    width_ * (height_ - 1L));
-    memset((void *)dip->scrn[height_ - 1], ' ', (long)width_);
+	    SCRNWIDTH * (SCRNHEIGHT - 1L));
+    memset((void *)dip->scrn[SCRNHEIGHT - 1], ' ', (long)SCRNWIDTH);
     dip->chgflag = true;
 }
 
@@ -600,12 +600,12 @@ drawchar(char ch, log_16_action *act, dispinfo *dip)
 
 	    case '\t':
 		memset((void *)(&dip->scrn[dip->ypos][dip->xpos]), ' ',
-		       width_ - dip->xpos);
+		       SCRNWIDTH - dip->xpos);
 		dip->chgflag = true;
 		break;
 
 	    case '\n':
-		if (dip->ypos < height_ - 1)
+		if (dip->ypos < SCRNHEIGHT - 1)
 		{
 		    dip->ypos++;
 		    dip->chgflag = true;
@@ -616,7 +616,8 @@ drawchar(char ch, log_16_action *act, dispinfo *dip)
 
 	    case '\013':
 		memset((void *)(&dip->scrn[dip->ypos][dip->xpos]), ' ',
-		       width_ * height_ - dip->ypos * width_ - dip->xpos);
+		       SCRNWIDTH * SCRNHEIGHT - dip->ypos * SCRNWIDTH -
+			       dip->xpos);
 		dip->chgflag = true;
 		break;
 
@@ -632,7 +633,7 @@ drawchar(char ch, log_16_action *act, dispinfo *dip)
 		break;
 
 	    case '\034':
-		if (dip->xpos < width_ - 1)
+		if (dip->xpos < SCRNWIDTH - 1)
 		{
 		    dip->xpos++;
 		    dip->chgflag = true;
@@ -653,12 +654,12 @@ drawchar(char ch, log_16_action *act, dispinfo *dip)
 	return;
     dip->scrn[dip->ypos][dip->xpos] = ch;
     dip->xpos++;
-    if (dip->xpos >= width_)
+    if (dip->xpos >= SCRNWIDTH)
     {
 	if (dispoption(lact, "auto-wrap"))
 	{
 	    dip->xpos = 0;
-	    if (dip->ypos < height_ - 1)
+	    if (dip->ypos < SCRNHEIGHT - 1)
 		dip->ypos++;
 	    else
 		scrollup(dip);
@@ -744,8 +745,8 @@ Log_mygates_ascdisp(log_16_action *act)
     }
 }
 
-#undef width_
-#undef height_
+#undef SCRNWIDTH
+#undef SCRNHEIGHT
 #undef xspc
 #undef yspc
 #undef xtoff

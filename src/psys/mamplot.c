@@ -80,14 +80,14 @@ typedef enum
     pt_linear
 } plottype;
 
-typedef struct _REC_device_limits
+typedef struct devicelimit
 {
     long plotmin, plotmax, titlemax, titlemin;
-} _REC_device_limits;
+} devicelimit;
 
-typedef _REC_device_limits device_limits[2];
+typedef devicelimit device_limits[2];
 
-typedef struct _REC_axis_limits
+typedef struct axislimit
 {
     double absdatamax, absdatamin, datamax, datamin;
     long dpower;
@@ -97,9 +97,9 @@ typedef struct _REC_axis_limits
     plottype dplotype;
     double scale, offset;
     boolean integerlabel, engineering, selfscale, floating, fixed;
-} _REC_axis_limits;
+} axislimit;
 
-typedef _REC_axis_limits axis_limits[3];
+typedef axislimit axis_limits[3];
 
 typedef struct char_limits
 {
@@ -501,7 +501,7 @@ void
 mam_init_generic(void)
 {
     long i;
-    _REC_axis_limits *lim;
+    axislimit *lim;
 
     num_axes = 2;
 
@@ -721,7 +721,7 @@ mam_scale_generic(long axis, double **x, long len)
 {
     double localmax, localmin, localamax, localamin;
     boolean sorted;
-    _REC_axis_limits *lim;
+    axislimit *lim;
 
     lim = &DATALIMIT[axis];
     maxmin(*x, len, &localmax, &localmin, &localamax, &localamin, &sorted);
@@ -963,12 +963,12 @@ clippoint(double x, double y, boolean pendn)
 
 /*
  *---------------------------------------------------------------------
- * move_ --
+ * movepoint --
  *---------------------------------------------------------------------
  */
 
 void
-move_(double xto, double yto, long yaxis)
+movepoint(double xto, double yto, long yaxis)
 {
     clippoint(rtranx(xto), rtrany(yto, yaxis), false);
 }
@@ -1025,7 +1025,7 @@ define_axis(long axis_type)
     char plot_range;
     double diff, rdiv;
     long ndiv;
-    _REC_axis_limits *lim;
+    axislimit *lim;
 
     lim = &DATALIMIT[axis_type]; /* with */
     if (lim->dplotype == pt_log)
@@ -1163,7 +1163,7 @@ tick(double tickpos, long axis_type, long tickstart, long tickstart2,
      long ticklength)
 {
     long ty, tx;
-    _REC_device_limits *dev;
+    devicelimit *dev;
 
     plot_color(tickcolor);
     if (axis_type == YAXIS || axis_type == Y2AXIS)
@@ -1228,7 +1228,7 @@ subtick(double labelpos, long axis_type, long labelstart, long labelstart2)
 {
     long i, j;
     double lpos2;
-    _REC_axis_limits *lim;
+    axislimit *lim;
     long limit;
 
     lim = &DATALIMIT[axis_type];
@@ -1371,7 +1371,7 @@ static long
 needdigits(long axis)
 {
     long ndigs;
-    _REC_axis_limits *lim;
+    axislimit *lim;
 
     lim = &DATALIMIT[axis];
     ndigs = labs(lim->dpower - lim->intpower);
@@ -1394,7 +1394,7 @@ label_axis(plottype plotype, long axis_type, long labelstart, long labelstart2)
     char labelstr[256];
     long ndigs, ilabel;
     double labelpos, labelval;
-    _REC_axis_limits *lim;
+    axislimit *lim;
     long limit;
 
     ndigs = needdigits(axis_type);
@@ -1438,8 +1438,8 @@ static void
 set_axis(void)
 {
     long ndigs, i;
-    _REC_axis_limits *lim;
-    _REC_device_limits *dev;
+    axislimit *lim;
+    devicelimit *dev;
 
 
     TICKFRAC = fraction(ticksize);
@@ -1548,8 +1548,8 @@ mam_drawaxes(void)
 {
     long xmid, ymid;
     char out[256];
-    _REC_device_limits *dev;
-    _REC_axis_limits *lim;
+    devicelimit *dev;
+    axislimit *lim;
     char text[256], text2[256], text3[256];
 
 
@@ -1799,7 +1799,7 @@ mam_plot(double **x, double **y, long len)
 	    xval = mam_log((*x)[0]);
 	else
 	    xval = (*x)[0];
-	move_(xval, yval, (long)YAXIS);
+	movepoint(xval, yval, (long)YAXIS);
 
 
 	for (i = 1; i < len; i++)

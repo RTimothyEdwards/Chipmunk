@@ -115,7 +115,7 @@ m_waitpen(m_tablet_info *p)
 	/* on END, to stop drawing */
 	p->x = msg_end + 2;
 	p->y = msgy + 3;
-	p->near_ = false;
+	p->near = false;
 	p->dn = true;
 	p->depressed = false;
 	return;
@@ -150,7 +150,7 @@ m_waitpen(m_tablet_info *p)
     }
     p->depressed = (pick(4) != 0);
     p->dn = (pick(3) == 0);
-    p->near_ = (pick(60) != 0);
+    p->near = (pick(60) != 0);
 }
 
 void

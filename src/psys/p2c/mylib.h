@@ -34,7 +34,7 @@ typedef struct m_tablet_info
     signed int ay : 8;
     unsigned int menu : 8;
     unsigned int depressed : 1;
-    unsigned int near_ : 1;
+    unsigned int near : 1;
     unsigned int dn : 1;
     unsigned int up : 1;
     unsigned int off : 1;

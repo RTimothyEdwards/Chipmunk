@@ -377,7 +377,7 @@ static boolean entrycapslock; /* Capslock status on entry */
 static boolean signalcaps; /* Capslock flag for signal-name entry */
 static boolean labelcaps;  /* Capslock flag for label entry */
 
-static char (*index_)[9];           /* Index into gate library */
+static char (*gatenames)[9];        /* Index into gate library */
 static short *indexoffset;          /* Offset of each gate */
 static uchar *indexfile;            /* File number of each gate */
 static uchar *indexgroup;           /* Group number of each gate */
@@ -455,8 +455,8 @@ static nk_keytransinfo *curkeytrans; /* Current keyboard definitions */
 static enum {
     normal,
     grid,
-    delete__,
-    copy_,
+    deletecursor,
+    copycursor,
     paste,
     boxcursor
 } cursortype,
@@ -1420,11 +1420,11 @@ xorcursor(void)
 		    m_drawline((long)cx0, 0L, (long)cx0, baseline - 1L);
 		    break;
 
-		case delete__:
+		case deletecursor:
 		    choose_log_cursor(2);
 		    break;
 
-		case copy_:
+		case copycursor:
 		    choose_log_cursor(1);
 		    break;
 
@@ -3204,7 +3204,7 @@ pen(void)
 	gg.t0 = gg.t;
 	m_readpen(&gg.t);
 	show_events();
-	gg.stillnear = (gg.stillnear && gg.t.near_);
+	gg.stillnear = (gg.stillnear && gg.t.near);
 	gg.incircuit = (gg.t.y < baseline && gg.showpage > 0);
     RECOVER(try3);
 	if (P_escapecode == -20)
@@ -3226,7 +3226,7 @@ pen(void)
 	gg.t.y = 0;
     else if (gg.t.y > down)
 	gg.t.y = down;
-    if (gg.t.near_ && !gg.t.depressed)
+    if (gg.t.near && !gg.t.depressed)
     {
 	rx = gg.t.x * 5 / across;
 	ry = gg.t.y * 5 / down;
@@ -3290,7 +3290,7 @@ pen(void)
 		probeflag = true;
 	    }
 	}
-	if (!gg.t.near_ && briefprobe)
+	if (!gg.t.near && briefprobe)
 	{
 	    remcursor();
 	    gg.probemode = false;
@@ -3301,7 +3301,7 @@ pen(void)
 	briefprobe = false;
 	if (gg.probesimtype != NULL)
 	    unprobe();
-	if (gg.t.near_)
+	if (gg.t.near)
 	    drawcursor((int)gg.t.x, (int)gg.t.y);
 	else
 	    remcursor();
@@ -8779,7 +8779,7 @@ trykbd(void)
     na_strlist *todo;
     char key;
 
-    if (gg.t.near_ && !gg.t0.near_ && gg.showpage >= 0)
+    if (gg.t.near && !gg.t0.near && gg.showpage >= 0)
     {
 	m_graphics_on();
 	m_alpha_off();
@@ -10135,12 +10135,12 @@ scancn(cnrec *cn, struct checkcombine_ctx *outer)
  */
 
 static boolean
-checkcombine(cnrec **cnbase_)
+checkcombine(cnrec **cnbase)
 {
     struct checkcombine_ctx ctx;
     cnrec *cn;
 
-    ctx.cnbase = cnbase_;
+    ctx.cnbase = cnbase;
     ctx.passcount = 1;
     do
     {
@@ -11416,7 +11416,7 @@ delcommand(void)
 
     log_setmode("DEL");
     clearfunc();
-    cursortype = delete__;
+    cursortype = deletecursor;
     waitnear();
     do
     {
@@ -11651,7 +11651,7 @@ yardstick(void)
     } while (gg.t.depressed && *gg.func == '\0');
     x1 -= x2;
     y1 -= y2;
-    while (gg.t.near_ && *gg.func == '\0')
+    while (gg.t.near && *gg.func == '\0')
     {
 	remcursor();
 	showstick(x2 + x1, y2 + y1, x2, y2, (long)m_normal);
@@ -11665,11 +11665,11 @@ yardstick(void)
 		pass();
 		trykbd();
 		pen();
-	    } while (gg.gridx == x2 && gg.gridy == y2 && gg.t.near_ &&
+	    } while (gg.gridx == x2 && gg.gridy == y2 && gg.t.near &&
 		     !gg.t.dn && *gg.func == '\0');
 	    showstick(x2 + x1, y2 + y1, x2, y2, (long)m_xor);
 	    scroll();
-	} while (!gg.t.dn && gg.t.near_ && *gg.func == '\0');
+	} while (!gg.t.dn && gg.t.near && *gg.func == '\0');
     }
 }
 
@@ -11685,7 +11685,7 @@ yardstickcommand(void)
 {
     log_setmode("YARD");
     clearfunc();
-    cursortype = copy_;
+    cursortype = copycursor;
     getfirstpoint();
     waitnear();
     yardstick();
@@ -11975,9 +11975,8 @@ abortit(long *count, long max, long time, boolean *aborting)
  */
 
 static void
-xorcopybuf(baseptrs *bases, short x, short y, long *count_)
+xorcopybuf(baseptrs *bases, short x, short y, long *count)
 {
-    long *count;
     long max;
     long time;
     boolean aborting;
@@ -11987,7 +11986,6 @@ xorcopybuf(baseptrs *bases, short x, short y, long *count_)
     log_brec *b;
     log_lrec *l;
 
-    count = count_;
     max = *count;
     *count = 0;
     time = timers_sysclock();
@@ -12353,7 +12351,7 @@ copycommand(void)
 
     log_setmode("COPY");
     clearfunc();
-    cursortype = copy_;
+    cursortype = copycursor;
     waitnear();
     do
     {
@@ -12387,7 +12385,7 @@ movecommand(boolean waitflag)
 
     log_setmode("MOVE");
     clearfunc();
-    cursortype = copy_;
+    cursortype = copycursor;
     if (waitflag)
 	waitnear();
     do
@@ -12408,12 +12406,12 @@ movecommand(boolean waitflag)
 
 /*
  *---------------------------------------------------------------------
- * near_ --
+ * isnear --
  *---------------------------------------------------------------------
  */
 
 static boolean
-near_(short x, short y)
+isnear(short x, short y)
 {
     return (abs(x - y) < 2);
 }
@@ -12608,22 +12606,22 @@ moveobject(void)
 	    drawboxc0(hx1, vy1, hx2, vy2, gg.color.dashbox);
 	    m_colormode((long)m_normal);
 	    clipoff();
-	    if (near_(gg.posx, hx1) && near_(gg.posy, vy1))
+	    if (isnear(gg.posx, hx1) && isnear(gg.posy, vy1))
 	    {
 		hx1 = gg.gridx;
 		vy1 = gg.gridy;
 	    }
-	    else if (near_(gg.posx, hx1) && near_(gg.posy, vy2))
+	    else if (isnear(gg.posx, hx1) && isnear(gg.posy, vy2))
 	    {
 		hx1 = gg.gridx;
 		vy2 = gg.gridy;
 	    }
-	    else if (near_(gg.posx, hx2) && near_(gg.posy, vy1))
+	    else if (isnear(gg.posx, hx2) && isnear(gg.posy, vy1))
 	    {
 		hx2 = gg.gridx;
 		vy1 = gg.gridy;
 	    }
-	    else if (near_(gg.posx, hx2) && near_(gg.posy, vy2))
+	    else if (isnear(gg.posx, hx2) && isnear(gg.posy, vy2))
 	    {
 		hx2 = gg.gridx;
 		vy2 = gg.gridy;
@@ -12976,12 +12974,12 @@ shiftgate(log_grec *g, short dx, short dy)
 
 /*
  *---------------------------------------------------------------------
- * xorrect --
+ * xorrect_right --
  *---------------------------------------------------------------------
  */
 
 static void
-xorrect(short x1, short y1, short x2, short y2)
+xorrect_right(short x1, short y1, short x2, short y2)
 {
     short y3;
 
@@ -13025,7 +13023,7 @@ openhoriz(void)
 
     log_setmode("OPNH");
     clearfunc();
-    cursortype = copy_;
+    cursortype = copycursor;
     waitnear();
     do
     {
@@ -13046,7 +13044,7 @@ openhoriz(void)
 		pen();
 		x1 = gg.gridx;
 		y1 = gg.gridy;
-		xorrect(gg.posx, gg.posy, x1, y1);
+		xorrect_right(gg.posx, gg.posy, x1, y1);
 		do
 		{
 		    pass();
@@ -13054,7 +13052,7 @@ openhoriz(void)
 		    pen();
 		} while (gg.gridx == x1 && gg.gridy == y1 && gg.t.depressed &&
 			 *gg.func == '\0');
-		xorrect(gg.posx, gg.posy, x1, y1);
+		xorrect_right(gg.posx, gg.posy, x1, y1);
 		scroll();
 	    } while ((gg.t.depressed || x1 == gg.posx || y1 == gg.posy) &&
 		     *gg.func == '\0');
@@ -13156,12 +13154,12 @@ openhoriz(void)
 
 /*
  *---------------------------------------------------------------------
- * xorrect_ --
+ * xorrect_down --
  *---------------------------------------------------------------------
  */
 
 static void
-xorrect_(short x1, short y1, short x2, short y2)
+xorrect_down(short x1, short y1, short x2, short y2)
 {
     short x3;
 
@@ -13205,7 +13203,7 @@ openvert(void)
 
     log_setmode("OPNV");
     clearfunc();
-    cursortype = copy_;
+    cursortype = copycursor;
     waitnear();
     do
     {
@@ -13225,7 +13223,7 @@ openvert(void)
 	    {
 		x1 = gg.gridx;
 		y1 = gg.gridy;
-		xorrect_(gg.posx, gg.posy, x1, y1);
+		xorrect_down(gg.posx, gg.posy, x1, y1);
 		do
 		{
 		    pass();
@@ -13233,7 +13231,7 @@ openvert(void)
 		    pen();
 		} while (gg.gridx == x1 && gg.gridy == y1 && gg.t.depressed &&
 			 *gg.func == '\0');
-		xorrect_(gg.posx, gg.posy, x1, y1);
+		xorrect_down(gg.posx, gg.posy, x1, y1);
 		scroll();
 	    } while ((gg.t.depressed || x1 == gg.posx || y1 == gg.posy) &&
 		     *gg.func == '\0');
@@ -13335,12 +13333,12 @@ openvert(void)
 
 /*
  *---------------------------------------------------------------------
- * xorrect__ --
+ * xorrect_left --
  *---------------------------------------------------------------------
  */
 
 static void
-xorrect__(short x1, short y1, short x2, short y2)
+xorrect_left(short x1, short y1, short x2, short y2)
 {
     short y3;
 
@@ -13384,7 +13382,7 @@ closehoriz(void)
 
     log_setmode("CLSH");
     clearfunc();
-    cursortype = copy_;
+    cursortype = copycursor;
     waitnear();
     do
     {
@@ -13404,7 +13402,7 @@ closehoriz(void)
 	    {
 		x1 = gg.gridx;
 		y1 = gg.gridy;
-		xorrect__(gg.posx, gg.posy, x1, y1);
+		xorrect_left(gg.posx, gg.posy, x1, y1);
 		do
 		{
 		    pass();
@@ -13412,7 +13410,7 @@ closehoriz(void)
 		    pen();
 		} while (gg.gridx == x1 && gg.gridy == y1 && gg.t.depressed &&
 			 *gg.func == '\0');
-		xorrect__(gg.posx, gg.posy, x1, y1);
+		xorrect_left(gg.posx, gg.posy, x1, y1);
 		scroll();
 	    } while ((gg.t.depressed || x1 == gg.posx || y1 == gg.posy) &&
 		     *gg.func == '\0');
@@ -13578,12 +13576,12 @@ closehoriz(void)
 
 /*
  *---------------------------------------------------------------------
- * xorrect___ --
+ * xorrect_up --
  *---------------------------------------------------------------------
  */
 
 static void
-xorrect___(short x1, short y1, short x2, short y2)
+xorrect_up(short x1, short y1, short x2, short y2)
 {
     short x3;
 
@@ -13627,7 +13625,7 @@ closevert(void)
 
     log_setmode("CLSV");
     clearfunc();
-    cursortype = copy_;
+    cursortype = copycursor;
     waitnear();
     do
     {
@@ -13647,7 +13645,7 @@ closevert(void)
 	    {
 		x1 = gg.gridx;
 		y1 = gg.gridy;
-		xorrect___(gg.posx, gg.posy, x1, y1);
+		xorrect_up(gg.posx, gg.posy, x1, y1);
 		do
 		{
 		    pass();
@@ -13655,7 +13653,7 @@ closevert(void)
 		    pen();
 		} while (gg.gridx == x1 && gg.gridy == y1 && gg.t.depressed &&
 			 *gg.func == '\0');
-		xorrect___(gg.posx, gg.posy, x1, y1);
+		xorrect_up(gg.posx, gg.posy, x1, y1);
 		scroll();
 	    } while ((gg.t.depressed || x1 == gg.posx || y1 == gg.posy) &&
 		     *gg.func == '\0');
@@ -14151,7 +14149,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
     count = 0;
     for (i0 = 0; i0 < idxsize; i0++)
     {
-	if (comparestr(index_[i0], indexgroup[i0], n))
+	if (comparestr(gatenames[i0], indexgroup[i0], n))
 	{
 	    found = true;
 	    if (loadedgates[i0])
@@ -14269,7 +14267,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		readrecord(libf1[ctx.f]->f, &libf1[ctx.f]->rec);
 		krec = kind[i];
 		krec->code = i0;
-		strcpy(krec->name, index_[i0]);
+		strcpy(krec->name, gatenames[i0]);
 		krec->proc = NULL;
 		krec->lbl = NULL;
 		krec->attr = NULL;
@@ -15043,7 +15041,7 @@ findlibrstr(char *name_)
 
 #define maxmaxi 12
 #define maxmaxj 45
-#define huge_ 30000
+#define nogate 30000
 
 
 /*
@@ -15059,7 +15057,7 @@ kfunc(short *i, short *j, short maxi, short maxj,
     /* K for Kludge */
     *i = (gg.t.ax - 2) / 10;
     *j = gg.t.ay - 2;
-    if (!gg.t.near_)
+    if (!gg.t.near)
 	return -1;
     else if (*j < 0 || (unsigned int)(*i) > maxi)
 	return -2;
@@ -15073,7 +15071,7 @@ kfunc(short *i, short *j, short maxi, short maxj,
 	    return -2;
     }
     else if (karr[*i][*j] == 0)
-	return (huge_ + *j * 8 + *i);
+	return (nogate + *j * 8 + *i);
     else
 	return (karr[*i][*j]);
 }
@@ -15128,7 +15126,7 @@ listlibrary(void)
 		nk_gotoxy(i * 10 + 2, j + 2);
 		if (loadedgates[nn])
 		    putchar(chryellow);
-		printf("%s%c", index_[nn], chrgreen);
+		printf("%s%c", gatenames[nn], chrgreen);
 		j++;
 		if (j >= maxj)
 		{
@@ -15143,13 +15141,13 @@ listlibrary(void)
 	do
 	{
 	    k = kfunc(&i, &j, maxi, maxj, karr);
-	    nn = k - 1; /* the gate, if 0 < k < huge_ */
+	    nn = k - 1; /* the gate, if 0 < k < nogate */
 	    lsp = NULL;
 	    if (k > 0)
 	    {
-		if (k < huge_)
+		if (k < nogate)
 		{
-		    lsp = findlibrstr(index_[nn]);
+		    lsp = findlibrstr(gatenames[nn]);
 		    if (lsp != NULL)
 		    {
 			nk_gotoxy(0, txdown - 1);
@@ -15157,11 +15155,11 @@ listlibrary(void)
 		    }
 		}
 		nk_gotoxy(i * 10 + 2, j + 2);
-		if (k < huge_)
+		if (k < nogate)
 		{
 		    if (loadedgates[nn])
 			putchar(chryellow);
-		    printf("%c%s%c%c", chrinverse, index_[nn], chrgreen,
+		    printf("%c%s%c%c", chrinverse, gatenames[nn], chrgreen,
 			   chrplain);
 		}
 	    }
@@ -15189,7 +15187,7 @@ listlibrary(void)
 			break;
 		}
 	    }
-	    if (gg.t.near_ && gg.t.inalpha)
+	    if (gg.t.near && gg.t.inalpha)
 		nk_gotoxy(gg.t.ax, gg.t.ay);
 	    else
 		noblink();
@@ -15202,7 +15200,7 @@ listlibrary(void)
 	    remcursor();
 	    if (k > 0)
 	    {
-		if (k < huge_)
+		if (k < nogate)
 		{
 		    if (lsp != NULL)
 		    {
@@ -15212,7 +15210,7 @@ listlibrary(void)
 		    nk_gotoxy(i * 10 + 2, j + 2);
 		    if (loadedgates[nn])
 			putchar(chryellow);
-		    printf("%s%c", index_[nn], chrgreen);
+		    printf("%s%c", gatenames[nn], chrgreen);
 		}
 	    }
 	    else
@@ -15245,15 +15243,15 @@ listlibrary(void)
 	    ch = inkey2();
 	if (gg.t.dn)
 	{
-	    if (k >= huge_)
+	    if (k >= nogate)
 		ch = KEY_SELECT;
 	    else if (k > 0)
 	    {
-		if (readlibrary(index_[nn]) != 0)
+		if (readlibrary(gatenames[nn]) != 0)
 		{
 		    remcursor();
 		    nk_gotoxy(i * 10 + 2, j + 2);
-		    printf("%c%s%c", chryellow, index_[nn], chrgreen);
+		    printf("%c%s%c", chryellow, gatenames[nn], chrgreen);
 		}
 	    }
 	    else
@@ -15296,7 +15294,7 @@ listlibrary(void)
 
 #undef maxmaxi
 #undef maxmaxj
-#undef huge_
+#undef nogate
 
 
 /*=================  GATECATALOG  ================*/
@@ -15356,7 +15354,7 @@ gatecatalog(boolean librmode)
 		*bot3 = '\0';
 		botflag = false;
 		if ((unsigned int)x0 < catwidth && y0 >= 0 &&
-		    y0 * catwidth + x0 < maxkinds && gg.t.near_ &&
+		    y0 * catwidth + x0 < maxkinds && gg.t.near &&
 		    kind[y0 * catwidth + x0] != NULL)
 		{
 		    flag = true;
@@ -15425,7 +15423,7 @@ gatecatalog(boolean librmode)
 			ch = inkey2();
 		    x1 = gg.t.x / (gridcen * 2);
 		    y1 = gg.t.y / (gridcen * 2);
-		} while (!gg.t.dn && gg.t.near_ && x0 == x1 && y0 == y1 &&
+		} while (!gg.t.dn && gg.t.near && x0 == x1 && y0 == y1 &&
 			 ch == '\0');
 		if (flag)
 		{
@@ -15466,7 +15464,7 @@ gatecatalog(boolean librmode)
 		else if (ch == 'D' || ch == 'd')
 		{
 		    if ((unsigned int)x0 < catwidth && y0 >= 0 &&
-			y0 * catwidth + x0 < maxkinds && gg.t.near_ &&
+			y0 * catwidth + x0 < maxkinds && gg.t.near &&
 			kind[y0 * catwidth + x0] != NULL)
 			showgatedef(kind[y0 * catwidth + x0], NULL);
 		}
@@ -16000,8 +15998,8 @@ tryconfig(struct editattrs_ctx *ctx)
 
 static void
 editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
-	  na_strlist *lbl_, char *name_, void (*proc)(void),
-	  void (*chproc_)(void), void (*relproc)(void), long *attrstamp)
+	  na_strlist *lbl, char *name_, void (*proc)(void),
+	  void (*chproc)(void), void (*relproc)(void), long *attrstamp)
 {
     struct editattrs_ctx ctx;
     short i, i1, p0, ytotal;
@@ -16017,9 +16015,9 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
     ctx.gattr = gattr_;
     ctx.numattrs = numattrs_;
     ctx.kattr = kattr_;
-    ctx.lbl = lbl_;
+    ctx.lbl = lbl;
     strcpy(ctx.name, name_);
-    ctx.chproc = chproc_;
+    ctx.chproc = chproc;
     ctx.p = 0;
     if (ctx.lbl == NULL)
 	return;
@@ -16739,12 +16737,12 @@ struct setattr_ctx
 
 /*
  *---------------------------------------------------------------------
- * tryconfig_ --
+ * tryconfigattr --
  *---------------------------------------------------------------------
  */
 
 static boolean
-tryconfig_(struct setattr_ctx *ctx)
+tryconfigattr(struct setattr_ctx *ctx)
 {
     gg.actflag = true;
     gg.actx = ctx->p + 1; /* actx counts from 1 */
@@ -16762,7 +16760,7 @@ tryconfig_(struct setattr_ctx *ctx)
  */
 
 static boolean
-setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
+setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 {
     struct setattr_ctx ctx;
     boolean touched;
@@ -16775,8 +16773,8 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
     log_gattrrec *gattr;
 
     ctx.gattr = gattr_;
-    ctx.kattr = kattr_;
-    ctx.p = p_;
+    ctx.kattr = kattr;
+    ctx.p = p;
     touched = false;
     gattr = &ctx.gattr[ctx.p];
     switch (ctx.kattr[ctx.p].dtype)
@@ -16812,7 +16810,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 			_Escape(P_escapecode);
 		ENDTRY(try19);
 	    }
-	    if (!tryconfig_(&ctx))
+	    if (!tryconfigattr(&ctx))
 	    {
 		gattr->r = saver;
 		gattr->blnk = saveb;
@@ -16849,7 +16847,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 			_Escape(P_escapecode);
 		ENDTRY(try20);
 	    }
-	    if (!tryconfig_(&ctx))
+	    if (!tryconfigattr(&ctx))
 	    {
 		gattr->i1 = savei;
 		gattr->blnk = saveb;
@@ -16886,7 +16884,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 			_Escape(P_escapecode);
 		ENDTRY(try21);
 	    }
-	    if (!tryconfig_(&ctx))
+	    if (!tryconfigattr(&ctx))
 	    {
 		gattr->i1 = savei;
 		gattr->blnk = saveb;
@@ -16904,7 +16902,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 		buf[ctx.kattr[ctx.p].prec] = '\0';
 	    }
 	    strcpy(gattr->c, buf);
-	    if (tryconfig_(&ctx))
+	    if (tryconfigattr(&ctx))
 		touched = true;
 	    else
 		strcpy(gattr->c, savebuf);
@@ -16917,7 +16915,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 	    if (*buf == '\0' && !ctx.kattr[ctx.p].opt)
 		strcpy(buf, ctx.kattr[ctx.p].sp);
 	    strchange(&gattr->sp, buf);
-	    if (tryconfig_(&ctx))
+	    if (tryconfigattr(&ctx))
 		touched = true;
 	    else
 		strchange(&gattr->sp, savebuf);
@@ -16949,7 +16947,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 		gattr->b = !gattr->b;
 		gattr->blnk = false;
 	    }
-	    if (tryconfig_(&ctx))
+	    if (tryconfigattr(&ctx))
 		touched = true;
 	    else
 	    {
@@ -16966,7 +16964,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr_, short p_, char *buf)
 		l1 = l1->next;
 	    if (l1 != NULL)
 		gattr->nv = (long)l1->value;
-	    if (tryconfig_(&ctx))
+	    if (tryconfigattr(&ctx))
 		touched = true;
 	    else
 		gattr->nv = savei;
@@ -18888,7 +18886,7 @@ fastmode(struct historycommand_ctx *ctx)
     {
 	gg.fastspeed = gg.fastmax;
 	passetc(ctx);
-    } while (gg.t.near_ && timers_sysclock() <= t0 + 50);
+    } while (gg.t.near && timers_sysclock() <= t0 + 50);
     gg.fastspeed = gg.fastmax;
 }
 
@@ -20917,12 +20915,12 @@ loadfail(char *msg, struct loadpage_ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
- * countnode_ --
+ * numberednode --
  *---------------------------------------------------------------------
  */
 
 static log_nrec *
-countnode_(short i, struct loadpage_ctx *ctx)
+numberednode(short i, struct loadpage_ctx *ctx)
 {
     char msg[256];
 
@@ -21010,7 +21008,7 @@ locatefile(char *name)
  */
 
 static void
-loadpage(char *filename_, char *reason_)
+loadpage(char *filename_, char *reason)
 {
     struct loadpage_ctx ctx;
     char filename[256];
@@ -21035,7 +21033,7 @@ loadpage(char *filename_, char *reason_)
     long pg;
 
     strcpy(filename, filename_);
-    ctx.reason = reason_;
+    ctx.reason = reason;
     ctx.f = NULL;
     ctx.ip = NULL;
     *ctx.reason = '\0';
@@ -21234,7 +21232,7 @@ loadpage(char *filename_, char *reason_)
 			loadfail(msg2, &ctx);
 			break;
 		}
-		n = countnode_(j, &ctx);
+		n = numberednode(j, &ctx);
 		if (y1 == y2)
 		{
 		    newhw(&hw);
@@ -21373,7 +21371,7 @@ loadpage(char *filename_, char *reason_)
 		    while (j < g->kind->numpins && !P_eoln(ctx.f))
 		    {
 			fscanf(ctx.f, "%hd", &k);
-			g->pin[j] = countnode_(k, &ctx);
+			g->pin[j] = numberednode(k, &ctx);
 			j++;
 		    }
 		    while (j < g->kind->numpins)
@@ -21526,7 +21524,7 @@ loadcommand(void)
 		    nk_gotoxy(x * 15 + 2, y + 2);
 		    printf("%c%s%c", chrinverse, dirs[x][y], chrplain);
 		}
-		if (gg.t.near_ && gg.t.inalpha)
+		if (gg.t.near && gg.t.inalpha)
 		    nk_gotoxy(gg.t.ax, gg.t.ay);
 		else
 		    nk_gotoxy((int)(strlen(filename) + 24), txdown - 2);
@@ -21545,7 +21543,7 @@ loadcommand(void)
 			dirs[x1] == NULL || *dirs[x1][y1] == '\0')
 			x1 = -1;
 		} while (!(pollkbd2() || gg.t.dn || x != x1 || y != y1) &&
-			 gg.t.near_);
+			 gg.t.near);
 		nc_cursor_off();
 		remcursor();
 		if (x != -1)
@@ -21637,12 +21635,12 @@ typedef long intarray_[log_million];
 
 /*
  *---------------------------------------------------------------------
- * loadfail_ --
+ * readlgffail --
  *---------------------------------------------------------------------
  */
 
 static void
-loadfail_(char *msg, char *reason, FILE **f, long *ip)
+readlgffail(char *msg, char *reason, FILE **f, long *ip)
 {
     if (*f)
 	fclose(*f);
@@ -21662,9 +21660,8 @@ loadfail_(char *msg, char *reason, FILE **f, long *ip)
  */
 
 static void
-readlgf(FILE **f, char *reason_)
+readlgf(FILE **f, char *reason)
 {
-    char *reason;
     long *ip;
     char buf[256];
     char ch;
@@ -21675,12 +21672,11 @@ readlgf(FILE **f, char *reason_)
     log_nrec *n1;
     char msg[38];
 
-    reason = reason_;
     ip = NULL;
     fgets(buf, 256, *f);
     strip_newline(buf);
     if (strcmp(buf, "f s"))
-	loadfail_("Not an LGF file", reason, f, ip);
+	readlgffail("Not an LGF file", reason, f, ip);
     do
     {
 	while (P_eoln(*f) && !P_eof(*f))
@@ -21739,7 +21735,7 @@ readlgf(FILE **f, char *reason_)
 		    strip_newline(buf);
 		    ip[j] = getsignal(0, buf);
 		    if (ip[j] == 0)
-			loadfail_(NULL, reason, f, ip);
+			readlgffail(NULL, reason, f, ip);
 		}
 		break;
 
@@ -21779,7 +21775,7 @@ readlgf(FILE **f, char *reason_)
 		    fgets(buf, 256, *f);
 		    strip_newline(buf);
 		    if (ch != ' ')
-			loadfail_("Bad label name", reason, f, ip);
+			readlgffail("Bad label name", reason, f, ip);
 		    addlabelat(x1, y1, buf);
 		}
 		break;
@@ -21831,8 +21827,8 @@ readlgf(FILE **f, char *reason_)
 			getc(*f);
 		    }
 		    if (P_eof(*f))
-			loadfail_("End-of-file while reading gates", reason, f,
-				  ip);
+			readlgffail("End-of-file while reading gates", reason,
+				    f, ip);
 		    fscanf(*f, "%*[^\n]");
 		    getc(*f);
 		}
@@ -21851,7 +21847,7 @@ readlgf(FILE **f, char *reason_)
 		    strip_newline(buf);
 		    x2 = getsignal(0, buf);
 		    if (x2 == 0)
-			loadfail_(NULL, reason, f, ip);
+			readlgffail(NULL, reason, f, ip);
 		    n1 = sigbynum(x2)->np;
 		    histaddsignal(&hn, x2, y1);
 		    readattrs(f, &hn->attr, n1->simtype->hnumattrs,
@@ -21865,7 +21861,7 @@ readlgf(FILE **f, char *reason_)
 
 	    default:
 		sprintf(msg, "Don't understand header character: %c", ch);
-		loadfail_(msg, reason, f, ip);
+		readlgffail(msg, reason, f, ip);
 		break;
 	}
     } while (ch != '.');
@@ -21876,12 +21872,12 @@ readlgf(FILE **f, char *reason_)
 
 /*
  *---------------------------------------------------------------------
- * loadfail__ --
+ * readpagefail --
  *---------------------------------------------------------------------
  */
 
 static void
-loadfail__(char *msg, char *reason)
+readpagefail(char *msg, char *reason)
 {
     strcpy(reason, msg);
     _Escape(1);
@@ -21895,15 +21891,13 @@ loadfail__(char *msg, char *reason)
  */
 
 static void
-readpage(char *filename_, char *reason_)
+readpage(char *filename_, char *reason)
 {
-    char *reason;
     char filename[256];
     FILE *f;
     char buf[256];
 
     strcpy(filename, filename_);
-    reason = reason_;
     f = NULL;
     *reason = '\0';
     newci_fixfname(filename, "lgf", "");
@@ -21918,9 +21912,9 @@ readpage(char *filename_, char *reason_)
     if (!strcmp(buf, "-5"))
 	readlgf(&f, reason);
     else if (*buf == '-')
-	loadfail__("Unable to read old-format files", reason);
+	readpagefail("Unable to read old-format files", reason);
     else
-	loadfail__("Not an LGF file", reason);
+	readpagefail("Not an LGF file", reason);
     if (f != NULL)
 	fclose(f);
     f = NULL;
@@ -22082,7 +22076,7 @@ describe(long i, log_tool *ta[maxtools + 1])
 static long
 which(void)
 {
-    if (gg.t.near_ && gg.t.ay >= 1 && gg.t.ay <= maxtools)
+    if (gg.t.near && gg.t.ay >= 1 && gg.t.ay <= maxtools)
 	return (gg.t.ay);
     else
 	return -1;
@@ -22167,7 +22161,7 @@ toolcommand(void)
 			describe(j, ta);
 			putchar(chrplain);
 		    }
-		    if (gg.t.near_ && gg.t.inalpha)
+		    if (gg.t.near && gg.t.inalpha)
 			nk_gotoxy(gg.t.ax, gg.t.ay);
 		    else
 			noblink();
@@ -24483,24 +24477,24 @@ initialize(void)
     if (f)
 	fclose(f);
 
-    strcpy(swtab[0].switch_, "cC"); /* CNF file name */
+    strcpy(swtab[0].letters, "cC"); /* CNF file name */
     swtab[0].kind = 'M';
-    strcpy(swtab[1].switch_, "vV"); /* Vanilla LOG (no CNF) */
+    strcpy(swtab[1].letters, "vV"); /* Vanilla LOG (no CNF) */
     swtab[1].kind = 'B';
-    strcpy(swtab[2].switch_, "zZ"); /* Trace mode initially on */
+    strcpy(swtab[2].letters, "zZ"); /* Trace mode initially on */
     swtab[2].kind = 'S';
-    strcpy(swtab[3].switch_, "dD"); /* Dump file name */
+    strcpy(swtab[3].letters, "dD"); /* Dump file name */
     swtab[3].kind = 'S';
-    strcpy(swtab[4].switch_, "tT"); /* Trace file name */
+    strcpy(swtab[4].letters, "tT"); /* Trace file name */
     swtab[4].kind = 'S';
-    strcpy(swtab[5].switch_, "hH"); /* Home directory name */
+    strcpy(swtab[5].letters, "hH"); /* Home directory name */
     swtab[5].kind = 'S';
-    strcpy(swtab[6].switch_, "rR"); /* Tool to run */
+    strcpy(swtab[6].letters, "rR"); /* Tool to run */
     swtab[6].kind = 'M';
 
     /* Added X display support.  stafford 7/17/91 */
 
-    strcpy(swtab[7].switch_, "xX"); /* XDisplay name */
+    strcpy(swtab[7].letters, "xX"); /* XDisplay name */
     swtab[7].kind = 'M';
 
     newci_parseswitch(swtab, 8L, ctx.cmdbuf);
@@ -24823,7 +24817,7 @@ initialize(void)
 	printf("No gates files!\n");
 	endfatal();
     }
-    index_ = (char(*)[9])Malloc(idxsize * 10L);
+    gatenames = (char(*)[9])Malloc(idxsize * 10L);
     indexfile = (uchar *)Malloc(idxsize);
     indexoffset = (short *)Malloc(idxsize * sizeof(short));
     indexgroup = (uchar *)Malloc(idxsize);
@@ -24873,7 +24867,7 @@ initialize(void)
 	indexfile[curgate] = k;
 	indexoffset[curgate] = gptr[k] - 1;
 	indexgroup[curgate] = ggroup[k];
-	strcpy(index_[curgate], strrtrim(strcpy(text, s)));
+	strcpy(gatenames[curgate], strrtrim(strcpy(text, s)));
 	for (i = 0; i < maxgatesfiles; i++)
 	{
 	    if (!strcmp(gname[i], s))
@@ -25207,7 +25201,7 @@ main(int argc, char *argv[])
 				gg.stillnear = true;
 				nocrosshair();
 			    }
-			    if (gg.t.near_)
+			    if (gg.t.near)
 			    {
 				if (rabflag)
 				    norabbits();

@@ -68,8 +68,6 @@ extern void mam_drawaxes(void);
 /* These names are BAD to export! */
 
 /* -- DAVE 11/10/87 */
-extern void mam_move_(double xto, double yto, long yaxis);
-extern void mam_draw_(double xto, double yto, long yaxis);
 
 /* Plotting the data */
 extern void mam_plot(double **x, double **y, long len);

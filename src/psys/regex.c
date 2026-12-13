@@ -30,35 +30,36 @@
 #define right_paren 13
 #define count 14
 #define close_count 15
-#define continue_ 16
+#define count_range 16
 #define star 17
 #define begword 18
 #define endword 19
 #define charsmax 20 /* how many there are */
 
-#define end_ "\022"
-#define quote_ "\001"
-#define letter_ "\002"
-#define bunch_ "\003"
-#define all_ "\004"
-#define eol_ "\005"
-#define kleene_ "\006"
-#define occur_ "\007"
-#define some_ "\b"
-#define count_ "\t"
-#define not_ "\n"
-#define alternative_ "\013"
-#define lparen_ "\f"
-#define rparen_ "\015"
-#define nparen_ "\016"
-#define begword_ "\017"
-#define endword_ "\020"
-#define ci_ "\021"
+/* Codes in a compiled pattern.  Other characters stand for themselves. */
+#define RX_END '\022'      /* end of a group, or of the pattern */
+#define RX_QUOTE '\001'    /* the next character itself */
+#define RX_LETTER '\002'   /* the next letter, upper or lower case */
+#define RX_SET '\003'      /* [...]: number of ranges, ranges */
+#define RX_ANY '\004'      /* any character */
+#define RX_EOL '\005'      /* end of the line */
+#define RX_STAR '\006'     /* *: any number of times */
+#define RX_OPTIONAL '\007' /* ?: once or not at all */
+#define RX_PLUS '\b'       /* +: at least once */
+#define RX_COUNT '\t'      /* {...}: smallest and largest number */
+#define RX_NOT '\n'        /* ~: if what follows does not match */
+#define RX_OR '\013'       /* | */
+#define RX_LPAREN '\f'     /* (, with its number */
+#define RX_RPAREN '\015'   /* ), with its number */
+#define RX_GROUP '\016'    /* same text as the group with a number */
+#define RX_BEGWORD '\017'  /* beginning of a word */
+#define RX_ENDWORD '\020'  /* end of a word */
+#define RX_NOCASE '\021'   /* upper and lower case are the same */
 
 
 /*
- * In a compiled pattern, the number of ranges in a set (after bunch_), and
- * the smallest and largest number of repeats (after count_), are stored as
+ * In a compiled pattern, the number of ranges in a set (after RX_SET), and
+ * the smallest and largest number of repeats (after RX_COUNT), are stored as
  * a character.  One is added, as 0 would end the string.
  */
 #define MAXCOUNT 254 /* also means "any number" */
@@ -174,8 +175,8 @@ parsecount(char *rval, struct compile_ctx *ctx)
 	    min = strtol(ctx->ex + ctx->i, &end, 10);
 	    ctx->i = end - ctx->ex;
 	}
-	if (ctx->ex[ctx->i] == ctx->chars[continue_] &&
-	    ctx->chars[continue_] != ' ')
+	if (ctx->ex[ctx->i] == ctx->chars[count_range] &&
+	    ctx->chars[count_range] != ' ')
 	{
 	    ctx->i++;
 	    if (isdigit(ctx->ex[ctx->i]))
@@ -193,8 +194,22 @@ parsecount(char *rval, struct compile_ctx *ctx)
 	max = MAXCOUNT;
     if (min > max)
 	min = max;
-    sprintf(rval, "%s%c%c", count_, PUTCOUNT(min), PUTCOUNT(max));
+    sprintf(rval, "%c%c%c", RX_COUNT, PUTCOUNT(min), PUTCOUNT(max));
     return rval;
+}
+
+/*
+ *---------------------------------------------------------------------
+ * addchar --
+ *
+ *	Append a character to a string.
+ *---------------------------------------------------------------------
+ */
+
+static void
+addchar(char *s, char ch)
+{
+    strncat(s, &ch, 1);
 }
 
 /*
@@ -216,61 +231,59 @@ factor(boolean parenflag, struct compile_ctx *ctx)
     ctx->i++;
     if (ch == ' ')
     {
-	sprintf(ctx->rex + strlen(ctx->rex), "%c", ch);
+	addchar(ctx->rex, ch);
 	return;
     }
     if (ch == ctx->chars[quote] && ch != ' ' && ctx->ex[ctx->i] != '\0')
     {
 	if (isalpha(ctx->ex[ctx->i]))
 	{
-	    strcat(ctx->rex, "\002");
-	    sprintf(ctx->rex + strlen(ctx->rex), "%c",
-		    toupper(ctx->ex[ctx->i]));
+	    addchar(ctx->rex, RX_LETTER);
+	    addchar(ctx->rex, toupper(ctx->ex[ctx->i]));
 	    ctx->i++;
 	    return;
 	}
 	if (isdigit(ctx->ex[ctx->i]))
 	{
-	    strcat(ctx->rex, "\016");
+	    addchar(ctx->rex, RX_GROUP);
 	    if (ctx->ex[ctx->i] == '0')
-		strcat(ctx->rex, "\n");
+		strcat(ctx->rex, "\n"); /* group 10 */
 	    else
-		sprintf(ctx->rex + strlen(ctx->rex), "%c",
-			ctx->ex[ctx->i] - 48);
+		addchar(ctx->rex, ctx->ex[ctx->i] - 48);
 	    ctx->i++;
 	    return;
 	}
 	if (ctx->ex[ctx->i] < ' ')
-	    strcat(ctx->rex, "\001");
-	sprintf(ctx->rex + strlen(ctx->rex), "%c", ctx->ex[ctx->i]);
+	    addchar(ctx->rex, RX_QUOTE);
+	addchar(ctx->rex, ctx->ex[ctx->i]);
 	ctx->i++;
 	return;
     }
     if (ch == ctx->chars[bunch] && ctx->ex[ctx->i] != '\0' &&
 	ctx->chars[close_bunch] != ' ')
     {
-	strcat(ctx->rex, "\003");
+	addchar(ctx->rex, RX_SET);
 	strcat(ctx->rex, parsebunch(text, ctx));
 	return;
     }
     if (ch == ctx->chars[all])
     {
-	strcat(ctx->rex, "\004");
+	addchar(ctx->rex, RX_ANY);
 	return;
     }
     if (ch == ctx->chars[eol])
     {
-	strcat(ctx->rex, "\005");
+	addchar(ctx->rex, RX_EOL);
 	return;
     }
     if (ch == ctx->chars[begword])
     {
-	strcat(ctx->rex, "\017");
+	addchar(ctx->rex, RX_BEGWORD);
 	return;
     }
     if (ch == ctx->chars[endword])
     {
-	strcat(ctx->rex, "\020");
+	addchar(ctx->rex, RX_ENDWORD);
 	return;
     }
     if (ch == ctx->chars[left_paren] && ctx->chars[right_paren] != ' ')
@@ -281,11 +294,11 @@ factor(boolean parenflag, struct compile_ctx *ctx)
 	else
 	{
 	    save = ctx->parcnt;
-	    strcat(ctx->rex, "\f");
-	    sprintf(ctx->rex + strlen(ctx->rex), "%c", (char)save);
+	    addchar(ctx->rex, RX_LPAREN);
+	    addchar(ctx->rex, (char)save);
 	    expr(true, ctx);
-	    strcat(ctx->rex, "\015");
-	    sprintf(ctx->rex + strlen(ctx->rex), "%c", (char)save);
+	    addchar(ctx->rex, RX_RPAREN);
+	    addchar(ctx->rex, (char)save);
 	}
 	if (ctx->ex[ctx->i] != '\0' &&
 	    ctx->ex[ctx->i] == ctx->chars[right_paren])
@@ -294,12 +307,12 @@ factor(boolean parenflag, struct compile_ctx *ctx)
     }
     if (ch == ctx->chars[kleene] || ch == ctx->chars[star])
     {
-	sprintf(ctx->rex + strlen(ctx->rex), "%s%s%s", kleene_, all_, end_);
+	sprintf(ctx->rex + strlen(ctx->rex), "%c%c%c", RX_STAR, RX_ANY, RX_END);
 	return;
     }
     if (ch < ' ')
-	strcat(ctx->rex, "\001");
-    sprintf(ctx->rex + strlen(ctx->rex), "%c", ch);
+	addchar(ctx->rex, RX_QUOTE);
+    addchar(ctx->rex, ch);
 
     /*end of line*/
 } /*factor*/
@@ -338,7 +351,7 @@ term(boolean parenflag, struct compile_ctx *outer)
 	    outer->i--;
 	}
 	if (notflag)
-	    strcat(outer->rex, "\n");
+	    addchar(outer->rex, RX_NOT);
 	save = strlen(outer->rex);
 	factor(parenflag, outer);
 	while (outer->ex[outer->i] != '\0' && outer->ex[outer->i] != ' ' &&
@@ -351,17 +364,17 @@ term(boolean parenflag, struct compile_ctx *outer)
 	    outer->i++;
 	    if (ch == outer->chars[kleene])
 	    {
-		sprintf(text, "%s%s", kleene_, outer->rex + save);
+		sprintf(text, "%c%s", RX_STAR, outer->rex + save);
 		strcpy(outer->rex + save, text);
 	    }
 	    else if (ch == outer->chars[occur])
 	    {
-		sprintf(text, "%s%s", occur_, outer->rex + save);
+		sprintf(text, "%c%s", RX_OPTIONAL, outer->rex + save);
 		strcpy(outer->rex + save, text);
 	    }
 	    else if (ch == outer->chars[some])
 	    {
-		sprintf(text, "%s%s", some_, outer->rex + save);
+		sprintf(text, "%c%s", RX_PLUS, outer->rex + save);
 		strcpy(outer->rex + save, text);
 	    }
 	    else
@@ -370,10 +383,10 @@ term(boolean parenflag, struct compile_ctx *outer)
 			outer->rex + save);
 		strcpy(outer->rex + save, text);
 	    }
-	    strcat(outer->rex, "\022");
+	    addchar(outer->rex, RX_END);
 	}
 	if (notflag)
-	    strcat(outer->rex, "\022");
+	    addchar(outer->rex, RX_END);
     }
 
     /*count*/
@@ -397,16 +410,16 @@ expr(boolean parenflag, struct compile_ctx *outer)
 	outer->ex[outer->i] != outer->chars[alternative] ||
 	outer->ex[outer->i] == ' ')
 	return;
-    sprintf(text, "%s%s", alternative_, outer->rex + save);
+    sprintf(text, "%c%s", RX_OR, outer->rex + save);
     strcpy(outer->rex + save, text);
-    strcat(outer->rex, "\022");
+    addchar(outer->rex, RX_END);
     while (outer->ex[outer->i] != '\0' &&
 	   outer->ex[outer->i] == outer->chars[alternative])
     {
 	outer->i++;
-	strcat(outer->rex, "\013");
+	addchar(outer->rex, RX_OR);
 	term(parenflag, outer);
-	strcat(outer->rex, "\022");
+	addchar(outer->rex, RX_END);
     }
 } /*expr*/
 
@@ -418,26 +431,26 @@ expr(boolean parenflag, struct compile_ctx *outer)
  */
 
 static void
-compile(char *ex_, char *rex_, char *chars_, boolean cimode_)
+compile(char *ex, char *rex, char *chars_, boolean cimode)
 {
     struct compile_ctx ctx;
 
-    ctx.ex = ex_;
-    ctx.rex = rex_;
+    ctx.ex = ex;
+    ctx.rex = rex;
     strcpy(ctx.chars, chars_);
-    ctx.cimode = cimode_;
+    ctx.cimode = cimode;
     if (*ctx.chars == '\0')
 	strcpy(ctx.chars, re_defchars);
     while (strlen(ctx.chars) < charsmax)
 	strcat(ctx.chars, " ");
     ctx.parcnt = 0;
     if (ctx.cimode)
-	strcpy(ctx.rex, ci_);
+	sprintf(ctx.rex, "%c", RX_NOCASE);
     else
 	*ctx.rex = '\0';
     ctx.i = 0;
     expr(false, &ctx);
-    strcat(ctx.rex, end_);
+    addchar(ctx.rex, RX_END);
 }
 
 
@@ -498,32 +511,32 @@ static boolean comp(struct compare_ctx *outer);
 static void
 skiprex(char *rex, struct compare_ctx *ctx)
 {
-    while (rex[ctx->i] != *end_)
+    while (rex[ctx->i] != RX_END)
     {
 	switch (rex[ctx->i])
 	{
-	    case '\006':
-	    case '\007':
-	    case '\b':
-	    case '\n':
-	    case '\013':
+	    case RX_STAR:
+	    case RX_OPTIONAL:
+	    case RX_PLUS:
+	    case RX_NOT:
+	    case RX_OR:
 		ctx->i++;
 		skiprex(rex, ctx);
 		break;
 
-	    case '\t':
+	    case RX_COUNT:
 		ctx->i += 3;
 		skiprex(rex, ctx);
 		break;
 
-	    case '\001':
-	    case '\f':
-	    case '\015':
-	    case '\016':
+	    case RX_QUOTE:
+	    case RX_LPAREN:
+	    case RX_RPAREN:
+	    case RX_GROUP:
 		ctx->i += 2;
 		break;
 
-	    case '\003':
+	    case RX_SET:
 		ctx->i += GETCOUNT(rex[ctx->i + 1]) * 2 + 2;
 		break;
 
@@ -543,8 +556,8 @@ struct comp_ctx
     long tempright;
 };
 
-/* Context shared by count__() and its nested helper functions */
-struct count___ctx
+/* Context shared by matchcount() and its nested helper functions */
+struct matchcount_ctx
 {
     struct comp_ctx *outer;
     long min, max, i1;
@@ -558,7 +571,7 @@ struct count___ctx
  */
 
 static boolean
-subcount(long num, struct count___ctx *ctx)
+subcount(long num, struct matchcount_ctx *ctx)
 {
     struct compare_ctx *cmp = ctx->outer->outer;
     long savep, savei;
@@ -589,19 +602,19 @@ subcount(long num, struct count___ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
- * count__ --
+ * matchcount --
  *---------------------------------------------------------------------
  */
 
 static void
-count__(long min_, long max_, struct comp_ctx *outer)
+matchcount(long min, long max, struct comp_ctx *outer)
 {
     struct compare_ctx *cmp = outer->outer;
-    struct count___ctx ctx;
+    struct matchcount_ctx ctx;
 
     ctx.outer = outer;
-    ctx.min = min_;
-    ctx.max = max_;
+    ctx.min = min;
+    ctx.max = max;
     cmp->countleft = *cmp->p;
     outer->tempright = -1;
     ctx.i1 = cmp->i;
@@ -636,7 +649,7 @@ comp(struct compare_ctx *outer)
     ctx.wrong = false;
     savei = outer->i;
     savep = *outer->p;
-    while (outer->rex[outer->i] != *end_ && !ctx.wrong)
+    while (outer->rex[outer->i] != RX_END && !ctx.wrong)
     {
 	ch = outer->rex[outer->i];
 	outer->i++;
@@ -656,7 +669,7 @@ comp(struct compare_ctx *outer)
 	}
 	switch (ch)
 	{
-	    case '\001':
+	    case RX_QUOTE:
 		ch = outer->rex[outer->i];
 		outer->i++;
 		if (outer->s[*outer->p] == '\0')
@@ -668,7 +681,7 @@ comp(struct compare_ctx *outer)
 		}
 		break;
 
-	    case '\002':
+	    case RX_LETTER:
 		ch = outer->rex[outer->i];
 		outer->i++;
 		if (outer->s[*outer->p] == '\0')
@@ -680,7 +693,7 @@ comp(struct compare_ctx *outer)
 		}
 		break;
 
-	    case '\003':
+	    case RX_SET:
 		n = GETCOUNT(outer->rex[outer->i]);
 		outer->i++;
 		if (outer->s[*outer->p] == '\0')
@@ -706,7 +719,7 @@ comp(struct compare_ctx *outer)
 		outer->i += n + n;
 		break;
 
-	    case '\004':
+	    case RX_ANY:
 		if (outer->s[*outer->p] == '\0')
 		    ctx.wrong = true;
 		else
@@ -716,12 +729,12 @@ comp(struct compare_ctx *outer)
 		}
 		break;
 
-	    case '\005':
+	    case RX_EOL:
 		if (*outer->p != 0 && outer->s[*outer->p] != '\0')
 		    ctx.wrong = true;
 		break;
 
-	    case '\017':
+	    case RX_BEGWORD:
 		if ((*outer->p != 0 && (outer->s[*outer->p - 1] == '_' ||
 					isalnum(outer->s[*outer->p - 1]))) ||
 		    (outer->s[*outer->p] != '\0' &&
@@ -730,41 +743,41 @@ comp(struct compare_ctx *outer)
 		    ctx.wrong = true;
 		break;
 
-	    case '\020':
+	    case RX_ENDWORD:
 		if (outer->s[*outer->p] != '\0' &&
 		    (outer->s[*outer->p] == '_' ||
 		     isalnum(outer->s[*outer->p])))
 		    ctx.wrong = true;
 		break;
 
-	    case '\006':
-		count__(0L, (long)MAXCOUNT, &ctx);
+	    case RX_STAR:
+		matchcount(0L, (long)MAXCOUNT, &ctx);
 		break;
 
-	    case '\007':
-		count__(0L, 1L, &ctx);
+	    case RX_OPTIONAL:
+		matchcount(0L, 1L, &ctx);
 		break;
 
-	    case '\b':
-		count__(1L, (long)MAXCOUNT, &ctx);
+	    case RX_PLUS:
+		matchcount(1L, (long)MAXCOUNT, &ctx);
 		break;
 
-	    case '\t':
+	    case RX_COUNT:
 		outer->i += 2;
-		count__(GETCOUNT(outer->rex[outer->i - 2]),
-			GETCOUNT(outer->rex[outer->i - 1]), &ctx);
+		matchcount(GETCOUNT(outer->rex[outer->i - 2]),
+			   GETCOUNT(outer->rex[outer->i - 1]), &ctx);
 		break;
 
-	    case '\n':
+	    case RX_NOT:
 		ctx.wrong = comp(outer);
 		if (!ctx.wrong)
 		    skiprex(outer->rex, outer);
 		break;
 
-	    case '\013':
+	    case RX_OR:
 		flag = false;
 		outer->i--;
-		while (outer->rex[outer->i] == *alternative_)
+		while (outer->rex[outer->i] == RX_OR)
 		{
 		    outer->i++;
 		    if (!flag)
@@ -774,7 +787,7 @@ comp(struct compare_ctx *outer)
 		ctx.wrong = !flag;
 		break;
 
-	    case '\f':
+	    case RX_LPAREN:
 		if (!outer->parflag)
 		{
 		    for (j = 0; j < 10; j++)
@@ -789,13 +802,13 @@ comp(struct compare_ctx *outer)
 		outer->par[0][n - 1] = *outer->p;
 		break;
 
-	    case '\015':
+	    case RX_RPAREN:
 		n = outer->rex[outer->i];
 		outer->i++;
 		outer->par[1][n - 1] = *outer->p;
 		break;
 
-	    case '\016':
+	    case RX_GROUP:
 		n = outer->rex[outer->i];
 		outer->i++;
 		if (outer->parflag && outer->par[1][n - 1] != -1)
@@ -816,7 +829,7 @@ comp(struct compare_ctx *outer)
 		    ctx.wrong = true;
 		break;
 
-	    case '\021':
+	    case RX_NOCASE:
 		outer->cimode = true;
 		break;
 	}
@@ -858,7 +871,7 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
     char ch;
     long j, n;
 
-    while (ctx->rpl[ctx->i] != *end_)
+    while (ctx->rpl[ctx->i] != RX_END)
     {
 	ch = ctx->rpl[ctx->i];
 	ctx->i++;
@@ -869,13 +882,13 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 	}
 	switch (ch)
 	{
-	    case '\001':
-	    case '\002':
+	    case RX_QUOTE:
+	    case RX_LETTER:
 		addrepl(temps, &ctx->rpl[ctx->i], 1L);
 		ctx->i++;
 		break;
 
-	    case '\003':
+	    case RX_SET:
 		n = GETCOUNT(ctx->rpl[ctx->i]);
 		ctx->i++;
 		while (n > 0)
@@ -891,27 +904,27 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 		}
 		break;
 
-	    case '\004':
+	    case RX_ANY:
 		addrepl(temps, &ctx->matchchar, 1L);
 		break;
 
-	    case '\005':
-	    case '\017':
-	    case '\020':
-	    case '\021':
+	    case RX_EOL:
+	    case RX_BEGWORD:
+	    case RX_ENDWORD:
+	    case RX_NOCASE:
 		/* blank case */
 		break;
 
-	    case '\006':
-	    case '\007':
-	    case '\b':
+	    case RX_STAR:
+	    case RX_OPTIONAL:
+	    case RX_PLUS:
 		skiprex(ctx->rpl, ctx);
 		if (ctx->countright >= 0)
 		    addrepl(temps, ctx->s + ctx->countleft,
 			    ctx->countright - ctx->countleft);
 		break;
 
-	    case '\t':
+	    case RX_COUNT:
 		n = GETCOUNT(ctx->rpl[ctx->i]);
 		j = ctx->i + 2;
 		do
@@ -923,19 +936,19 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 		ctx->i++;
 		break;
 
-	    case '\n':
-		if (ctx->rpl[ctx->i] == *nparen_ &&
-		    ctx->rpl[ctx->i + 2] == *end_)
+	    case RX_NOT:
+		if (ctx->rpl[ctx->i] == RX_GROUP &&
+		    ctx->rpl[ctx->i + 2] == RX_END)
 		    *notnum = ctx->rpl[ctx->i + 1];
 		skiprex(ctx->rpl, ctx);
 		break;
 
-	    case '\f':
-	    case '\015':
+	    case RX_LPAREN:
+	    case RX_RPAREN:
 		ctx->i++;
 		break;
 
-	    case '\016':
+	    case RX_GROUP:
 		n = ctx->rpl[ctx->i];
 		ctx->i++;
 		if (ctx->parflag && ctx->par[1][n - 1] != -1)
@@ -943,9 +956,9 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 			    ctx->par[1][n - 1] - ctx->par[0][n - 1]);
 		break;
 
-	    case '\013':
+	    case RX_OR:
 		break;
-		/* process up to end_, ignore other alternatives */
+		/* process up to RX_END, ignore other alternatives */
 	}
     }
 } /*getrepl*/
@@ -994,14 +1007,14 @@ replace(struct compare_ctx *outer)
  */
 
 static void
-compare(char *s_, char *rex_, char *rpl_, long *p_, boolean *found)
+compare(char *s, char *rex, char *rpl, long *p, boolean *found)
 {
     struct compare_ctx ctx;
 
-    ctx.s = s_;
-    ctx.rex = rex_;
-    ctx.rpl = rpl_;
-    ctx.p = p_;
+    ctx.s = s;
+    ctx.rex = rex;
+    ctx.rpl = rpl;
+    ctx.p = p;
     ctx.i = 0;
     ctx.parflag = false;
     ctx.cimode = false;

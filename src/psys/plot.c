@@ -62,7 +62,7 @@ long plot_screenpen[plot_numscreenpens];
 #include <p2c/mylib.h>
 
 
-#define scale_ 200
+#define SCALEONE 200
 
 #define pi 3.14159265
 
@@ -632,14 +632,14 @@ dumpbuf(struct showstr_ctx *ctx)
  */
 
 static void
-showstr(boolean showit_, struct showstring_ctx *outer)
+showstr(boolean showit, struct showstring_ctx *outer)
 {
     /*cheap subset of $ formats*/
     struct showstr_ctx ctx;
     long i;
 
     ctx.outer = outer;
-    ctx.showit = showit_;
+    ctx.showit = showit;
     ctx.where = 0;
     *ctx.buf = '\0';
     i = 0;
@@ -752,7 +752,7 @@ showstring(char *msg_, long x, long y, long mode, long font, long num, long den,
     sprintf(outer->s + strlen(outer->s), "%g", theta - 90);
     strcat(outer->s, " rotate ");
     sprintf(outer->s + strlen(outer->s), "%g",
-	    (double)num / den * 21 * sc / scale_ * sizefudge);
+	    (double)num / den * 21 * sc / SCALEONE * sizefudge);
     strcat(outer->s, " dup scale");
     plot_out(outer->s);
     if (mode != 1)
@@ -1005,12 +1005,12 @@ dofigs(long col, char c1, char c2, char c3)
 
 /*
  *---------------------------------------------------------------------
- * init_ --
+ * ff_begintext --
  *---------------------------------------------------------------------
  */
 
 static void
-init_(void)
+ff_begintext(void)
 {
     char text[256];
 
@@ -1023,15 +1023,15 @@ init_(void)
 
 /*
  *---------------------------------------------------------------------
- * dostroke_ --
+ * ff_dostroke --
  *---------------------------------------------------------------------
  */
 
 static void
-dostroke_(void)
+ff_dostroke(void)
 {
     if (ps_needinit)
-	init_();
+	ff_begintext();
     if (!ps_flag)
 	plot_out(")");
     ps_flag = true;
@@ -1039,12 +1039,12 @@ dostroke_(void)
 
 /*
  *---------------------------------------------------------------------
- * writecoord_ --
+ * ff_writecoord --
  *---------------------------------------------------------------------
  */
 
 static void
-writecoord_(long x, struct ff_proc_ctx *ctx)
+ff_writecoord(long x, struct ff_proc_ctx *ctx)
 {
     sprintf(ctx->s + strlen(ctx->s), "%ld", x);
     strcat(ctx->s, " ");
@@ -1052,14 +1052,14 @@ writecoord_(long x, struct ff_proc_ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
- * writereal_ --
+ * ff_writereal --
  *---------------------------------------------------------------------
  */
 
 static void
-writereal_(double x, struct ff_proc_ctx *ctx)
+ff_writereal(double x, struct ff_proc_ctx *ctx)
 {
-    writecoord_((long)floor(x + 0.5), ctx);
+    ff_writecoord((long)floor(x + 0.5), ctx);
 }
 
 
@@ -1085,12 +1085,12 @@ ff_proc(plot_devrec *rec)
 	    break;
 
 	case plot_act_finish:
-	    dostroke_();
+	    ff_dostroke();
 	    plot_out(")");
 	    break;
 
 	case plot_act_move:
-	    dostroke_();
+	    ff_dostroke();
 	    ps_curx = rec->x1;
 	    ps_cury = rec->y1;
 	    break;
@@ -1100,11 +1100,11 @@ ff_proc(plot_devrec *rec)
 	    if (ps_flag)
 	    {
 		strcpy(ctx.s, "L (");
-		writecoord_(ps_curx, &ctx);
-		writecoord_(ps_cury, &ctx);
+		ff_writecoord(ps_curx, &ctx);
+		ff_writecoord(ps_cury, &ctx);
 	    }
-	    writecoord_(rec->x1, &ctx);
-	    writecoord_(rec->y1, &ctx);
+	    ff_writecoord(rec->x1, &ctx);
+	    ff_writecoord(rec->y1, &ctx);
 	    plot_out(strrtrim(strcpy(text, ctx.s)));
 	    ps_flag = false;
 	    ps_curx = rec->x1;
@@ -1112,44 +1112,44 @@ ff_proc(plot_devrec *rec)
 	    break;
 
 	case plot_act_color:
-	    dostroke_();
+	    ff_dostroke();
 	    strcpy(ctx.s, "O (");
-	    writecoord_(rec->x1, &ctx);
+	    ff_writecoord(rec->x1, &ctx);
 	    strcat(ctx.s, ")");
 	    plot_out(ctx.s);
 	    break;
 
 	case plot_act_ellipse:
-	    dostroke_();
+	    ff_dostroke();
 	    if (rec->q1.r == rec->q2.r)
 	    {
 		strcpy(ctx.s, "C (");
-		writecoord_(rec->x1, &ctx);
-		writecoord_(rec->y1, &ctx);
-		writereal_(rec->q1.r, &ctx);
+		ff_writecoord(rec->x1, &ctx);
+		ff_writecoord(rec->y1, &ctx);
+		ff_writereal(rec->q1.r, &ctx);
 		strcat(ctx.s, ")");
 	    }
 	    else
 	    {
 		strcpy(ctx.s, "E (");
-		writecoord_(rec->x1, &ctx);
-		writecoord_(rec->y1, &ctx);
-		writereal_(rec->q1.r, &ctx);
-		writereal_(rec->q2.r, &ctx);
+		ff_writecoord(rec->x1, &ctx);
+		ff_writecoord(rec->y1, &ctx);
+		ff_writereal(rec->q1.r, &ctx);
+		ff_writereal(rec->q2.r, &ctx);
 		strcat(ctx.s, " 0 360 0)");
 	    }
 	    plot_out(ctx.s);
 	    break;
 
 	case plot_act_text:
-	    dostroke_();
+	    ff_dostroke();
 	    if (rec->y2 == 14 && strlen(rec->q1.sp1) == 1)
 	    { /*ugh!*/
 		strcpy(ctx.s, "i (``");
 		strcat(ctx.s, rec->q1.sp1);
 		strcat(ctx.s, "` 0 ");
-		writecoord_(rec->x1, &ctx);
-		writecoord_(rec->y1, &ctx);
+		ff_writecoord(rec->x1, &ctx);
+		ff_writecoord(rec->y1, &ctx);
 		strcat(ctx.s, "1 1 1 )");
 	    }
 	    else
@@ -1157,19 +1157,19 @@ ff_proc(plot_devrec *rec)
 		strcpy(ctx.s, "T [");
 		if (rec->x2 != 1)
 		{
-		    writecoord_(1L, &ctx);
-		    writecoord_(rec->x2, &ctx);
+		    ff_writecoord(1L, &ctx);
+		    ff_writecoord(rec->x2, &ctx);
 		}
 		if (rec->q2.r != 0)
 		{
-		    writecoord_(4L, &ctx);
-		    writereal_(rec->q2.r, &ctx);
+		    ff_writecoord(4L, &ctx);
+		    ff_writereal(rec->q2.r, &ctx);
 		}
 		strcat(ctx.s, "](``");
 		strcat(ctx.s, rec->q1.sp1);
 		strcat(ctx.s, "` ");
-		writecoord_(rec->x1, &ctx);
-		writecoord_(rec->y1, &ctx);
+		ff_writecoord(rec->x1, &ctx);
+		ff_writecoord(rec->y1, &ctx);
 		strcat(ctx.s, ")");
 	    }
 	    plot_out(ctx.s);
@@ -1382,12 +1382,12 @@ lcase(char *s)
 
 /*
  *---------------------------------------------------------------------
- * init__ --
+ * initplot --
  *---------------------------------------------------------------------
  */
 
 static void
-init__(void)
+initplot(void)
 {
     curft = NULL;
     w1x = pp1x;
@@ -1395,7 +1395,7 @@ init__(void)
     w2x = pp2x;
     w2y = pp2y;
     rotate = false;
-    sc = scale_;
+    sc = SCALEONE;
     p1x = 0;
     p1y = 0;
     orgx = 0;
@@ -1413,7 +1413,7 @@ init__(void)
     cssc = 1;
     cscsc = 1;
     csns = 0;
-    csnc = scale_;
+    csnc = SCALEONE;
     csth = 0.0;
     csah = 1;
     csav = 1;
@@ -1540,7 +1540,7 @@ plot_init(long addr, char sizecode)
     /*   plot_out('OO;');
      readstring(700+plotter, s);   */
     plot_out("PU;SP0;");
-    init__();
+    initplot();
     /*   if (strlen(s) >= 9) and (s[9] = '1') then
         fancy := true;    */
 }
@@ -1578,7 +1578,7 @@ $end$*/
     m_clip(x1, y1, x2, y2);
     for (i = 0; i < plot_numscreenpens; i++)
 	plot_screenpen[i] = i + 1;
-    init__();
+    initplot();
 }
 
 
@@ -1596,7 +1596,7 @@ plot_initps(FILE **f)
     outmode = out_ps;
     plotter = 0;
     plot_p1p2(ps_fudge, ps_fudge, ps_maxx - ps_fudge, ps_maxy - ps_fudge);
-    init__();
+    initplot();
     outf = f;
     fancy = false;
     rec.act = plot_act_init;
@@ -1625,8 +1625,8 @@ plot_initff(FILE **f)
     outmode = out_ff;
     plotter = 0;
     plot_p1p2((long)(-maxz), (long)(-maxz), (long)maxz, (long)maxz);
-    init__();
-    sc = ff_scale * scale_;
+    initplot();
+    sc = ff_scale * SCALEONE;
     outf = f;
     fancy = false;
     rec.act = plot_act_init;
@@ -1659,7 +1659,7 @@ plot_initfile(FILE **f, char sizecode, boolean hascircles)
 	_Escape(-1);
     }
     setsize(sizecode);
-    init__();
+    initplot();
     outf = f;
     fancy = hascircles;
     plot_out("DF;PU;");
@@ -1668,12 +1668,12 @@ plot_initfile(FILE **f, char sizecode, boolean hascircles)
 
 /*
  *---------------------------------------------------------------------
- * window_ --
+ * setwindow --
  *---------------------------------------------------------------------
  */
 
 static void
-window_(long x1, long y1, long x2, long y2, boolean rot)
+setwindow(long x1, long y1, long x2, long y2, boolean rot)
 {
     long sc1, i;
     short tx;
@@ -1711,8 +1711,8 @@ window_(long x1, long y1, long x2, long y2, boolean rot)
     }
     orgx = x1;
     orgy = y1;
-    sc = labs((p2x - p1x) * scale_ / (x2 - x1));
-    sc1 = labs((p2y - p1y) * scale_ / (y2 - y1));
+    sc = labs((p2x - p1x) * SCALEONE / (x2 - x1));
+    sc1 = labs((p2y - p1y) * SCALEONE / (y2 - y1));
     if (sc1 < sc)
     {
 	if (rotate)
@@ -1742,7 +1742,7 @@ window_(long x1, long y1, long x2, long y2, boolean rot)
 void
 plot_window(long x1, long y1, long x2, long y2)
 {
-    window_(x1, y1, x2, y2, labs(x2 - x1) < labs(y2 - y1));
+    setwindow(x1, y1, x2, y2, labs(x2 - x1) < labs(y2 - y1));
 }
 
 
@@ -1755,7 +1755,7 @@ plot_window(long x1, long y1, long x2, long y2)
 void
 plot_pwindow(long x1, long y1, long x2, long y2)
 {
-    window_(x1, y1, x2, y2, pp2x - pp1x >= pp2y - pp1y);
+    setwindow(x1, y1, x2, y2, pp2x - pp1x >= pp2y - pp1y);
 }
 
 
@@ -1768,7 +1768,7 @@ plot_pwindow(long x1, long y1, long x2, long y2)
 void
 plot_lwindow(long x1, long y1, long x2, long y2)
 {
-    window_(x1, y1, x2, y2, pp2x - pp1x < pp2y - pp1y);
+    setwindow(x1, y1, x2, y2, pp2x - pp1x < pp2y - pp1y);
 }
 
 
@@ -2154,10 +2154,10 @@ plot_clip(void)
 {
     long x1, y1, x2, y2;
 
-    x1 = (w1x - orgx) * sc / scale_;
-    x2 = (w2x - orgx) * sc / scale_;
-    y1 = (w1y - orgy) * sc / scale_;
-    y2 = (w2y - orgy) * sc / scale_;
+    x1 = (w1x - orgx) * sc / SCALEONE;
+    x2 = (w2x - orgx) * sc / SCALEONE;
+    y1 = (w1y - orgy) * sc / SCALEONE;
+    y2 = (w2y - orgy) * sc / SCALEONE;
     if (rotate)
     {
 	rec.x1 = p1y + y1;
@@ -2189,8 +2189,8 @@ plot_clip(void)
 void
 plot_xform(long x, long y, long *xx, long *yy)
 {
-    x = (x - orgx) * sc / scale_;
-    y = (y - orgy) * sc / scale_;
+    x = (x - orgx) * sc / SCALEONE;
+    y = (y - orgy) * sc / SCALEONE;
     if (rotate)
     {
 	*xx = p1y + y;
@@ -2215,8 +2215,8 @@ plot_rxform(double x, double y, long *xx, long *yy)
 {
     long ix, iy;
 
-    ix = (long)floor((x - orgx) * sc / scale_ + 0.5);
-    iy = (long)floor((y - orgy) * sc / scale_ + 0.5);
+    ix = (long)floor((x - orgx) * sc / SCALEONE + 0.5);
+    iy = (long)floor((y - orgy) * sc / SCALEONE + 0.5);
     if (rotate)
     {
 	*xx = p1y + iy;
@@ -2249,8 +2249,8 @@ plot_unxform(long xx, long yy, long *x, long *y)
 	*x = xx - p1x;
 	*y = yy - p1y;
     }
-    *x = (*x * scale_ + sc / 2) / sc + orgx;
-    *y = (*y * scale_ + sc / 2) / sc + orgy;
+    *x = (*x * SCALEONE + sc / 2) / sc + orgx;
+    *y = (*y * SCALEONE + sc / 2) / sc + orgy;
 }
 
 
@@ -2263,8 +2263,8 @@ plot_unxform(long xx, long yy, long *x, long *y)
 void
 plot_relxform(long x, long y, long *xx, long *yy)
 {
-    x = x * sc / scale_;
-    y = y * sc / scale_;
+    x = x * sc / SCALEONE;
+    y = y * sc / SCALEONE;
     if (rotate)
     {
 	*xx = y;
@@ -2289,8 +2289,8 @@ plot_rrelxform(double x, double y, long *xx, long *yy)
 {
     long ix, iy;
 
-    ix = (long)floor(x * sc / scale_ + 0.5);
-    iy = (long)floor(y * sc / scale_ + 0.5);
+    ix = (long)floor(x * sc / SCALEONE + 0.5);
+    iy = (long)floor(y * sc / SCALEONE + 0.5);
     if (rotate)
     {
 	*xx = iy;
@@ -2346,7 +2346,7 @@ plot_move(long x, long y)
 {
     xpos = x;
     ypos = y;
-    pmove((x - orgx) * sc / scale_, (y - orgy) * sc / scale_);
+    pmove((x - orgx) * sc / SCALEONE, (y - orgy) * sc / SCALEONE);
 }
 
 
@@ -2361,8 +2361,8 @@ plot_rmove(double x, double y)
 {
     xpos = (long)floor(x + 0.5);
     ypos = (long)floor(y + 0.5);
-    pmove((long)floor((x - orgx) * sc / scale_ + 0.5),
-	  (long)floor((y - orgy) * sc / scale_ + 0.5));
+    pmove((long)floor((x - orgx) * sc / SCALEONE + 0.5),
+	  (long)floor((y - orgy) * sc / SCALEONE + 0.5));
 }
 
 
@@ -2378,7 +2378,7 @@ plot_draw(long x, long y)
     defpen();
     xpos = x;
     ypos = y;
-    pdraw((x - orgx) * sc / scale_, (y - orgy) * sc / scale_);
+    pdraw((x - orgx) * sc / SCALEONE, (y - orgy) * sc / SCALEONE);
 }
 
 
@@ -2394,8 +2394,8 @@ plot_rdraw(double x, double y)
     defpen();
     xpos = (long)floor(x + 0.5);
     ypos = (long)floor(y + 0.5);
-    pdraw((long)floor((x - orgx) * sc / scale_ + 0.5),
-	  (long)floor((y - orgy) * sc / scale_ + 0.5));
+    pdraw((long)floor((x - orgx) * sc / SCALEONE + 0.5),
+	  (long)floor((y - orgy) * sc / SCALEONE + 0.5));
 }
 
 
@@ -2486,8 +2486,8 @@ plot_rellipse(long x1, long y1, double rx, double ry, long pat)
 {
     defpen();
     plot_move(x1, y1);
-    rx = rx * sc / scale_;
-    ry = ry * sc / scale_;
+    rx = rx * sc / SCALEONE;
+    ry = ry * sc / SCALEONE;
     pcircle(pat, rx, ry);
 }
 
@@ -2503,8 +2503,8 @@ plot_rrellipse(double x1, double y1, double rx, double ry, long pat)
 {
     defpen();
     plot_rmove(x1, y1);
-    rx = rx * sc / scale_;
-    ry = ry * sc / scale_;
+    rx = rx * sc / SCALEONE;
+    ry = ry * sc / SCALEONE;
     pcircle(pat, rx, ry);
 }
 
@@ -2584,14 +2584,14 @@ plot_rbezier(double x1, double y1, double x2, double y2, double x3, double y3,
     }
     xpos = (long)floor(x4 + 0.5);
     ypos = (long)floor(y4 + 0.5);
-    ix1 = (long)floor((x1 - orgx) * 16 * sc / scale_ + 0.5) - 8;
-    ix2 = (long)floor((x2 - orgx) * 16 * sc / scale_ + 0.5) - 8;
-    ix3 = (long)floor((x3 - orgx) * 16 * sc / scale_ + 0.5) - 8;
-    ix4 = (long)floor((x4 - orgx) * 16 * sc / scale_ + 0.5) - 8;
-    iy1 = (long)floor((y1 - orgy) * 16 * sc / scale_ + 0.5) - 8;
-    iy2 = (long)floor((y2 - orgy) * 16 * sc / scale_ + 0.5) - 8;
-    iy3 = (long)floor((y3 - orgy) * 16 * sc / scale_ + 0.5) - 8;
-    iy4 = (long)floor((y4 - orgy) * 16 * sc / scale_ + 0.5) - 8;
+    ix1 = (long)floor((x1 - orgx) * 16 * sc / SCALEONE + 0.5) - 8;
+    ix2 = (long)floor((x2 - orgx) * 16 * sc / SCALEONE + 0.5) - 8;
+    ix3 = (long)floor((x3 - orgx) * 16 * sc / SCALEONE + 0.5) - 8;
+    ix4 = (long)floor((x4 - orgx) * 16 * sc / SCALEONE + 0.5) - 8;
+    iy1 = (long)floor((y1 - orgy) * 16 * sc / SCALEONE + 0.5) - 8;
+    iy2 = (long)floor((y2 - orgy) * 16 * sc / SCALEONE + 0.5) - 8;
+    iy3 = (long)floor((y3 - orgy) * 16 * sc / SCALEONE + 0.5) - 8;
+    iy4 = (long)floor((y4 - orgy) * 16 * sc / SCALEONE + 0.5) - 8;
     pmove((ix1 + 8) / 16, (iy1 + 8) / 16);
     /*    smalle := imax(20, (imax4(x1,x2,x3,x4) - imin4(x1,x2,x3,x4) +
                           imax4(y1,y2,y3,y4) - imin4(y1,y2,y3,y4)) div 3200);   */
@@ -2721,13 +2721,13 @@ warning(char *msg)
 }
 
 
-typedef struct _REC_findexarr
+typedef struct findexrec
 {
     long ptr;
     short siz;
-} _REC_findexarr;
+} findexrec;
 
-typedef _REC_findexarr findexarr[1000000L];
+typedef findexrec findexarr[1000000L];
 
 typedef struct fontdesc
 {
@@ -2764,7 +2764,7 @@ plot_loadfonts(long *which_)
 {
     long which[9];
     FILE *f;
-    _REC_findexarr *fix;
+    findexrec *fix;
     fname *fnm;
     fontdesc *fft;
     plot_namerec *nm, *nm1;
@@ -2852,7 +2852,7 @@ plot_loadfonts(long *which_)
 	    Free(oldix);
 	}
 	offset = oldnc;
-	fix = (_REC_findexarr *)Malloc(newnc * sizeof(_REC_findexarr));
+	fix = (findexrec *)Malloc(newnc * sizeof(findexrec));
 	for (i = 0; i < newnc; i++)
 	{
 	    fread(msg, 4, 1, f);
@@ -3099,11 +3099,11 @@ plotsize(void)
 {
     csn = cscsc * csnum;
     csd = cssc * csden;
-    csnyy = csn * csnc * csav / (scale_ * csad);
-    csnxy = csn * csns * csav / (scale_ * csad);
-    csnyx = -(csn * csns * csah / (scale_ * csad));
-    csnxx = csn * csnc * csah / (scale_ * csad);
-    csdsc = csd * scale_;
+    csnyy = csn * csnc * csav / (SCALEONE * csad);
+    csnxy = csn * csns * csav / (SCALEONE * csad);
+    csnyx = -(csn * csns * csah / (SCALEONE * csad));
+    csnxx = csn * csnc * csah / (SCALEONE * csad);
+    csdsc = csd * SCALEONE;
 }
 
 
@@ -3140,28 +3140,28 @@ plot_charorient(double theta, boolean mirrorx)
 {
     if (theta == 0)
     {
-	csnc = scale_;
+	csnc = SCALEONE;
 	csns = 0;
     }
     else if (theta == 90)
     {
 	csnc = 0;
-	csns = scale_;
+	csns = SCALEONE;
     }
     else if (theta == 180)
     {
-	csnc = -scale_;
+	csnc = -SCALEONE;
 	csns = 0;
     }
     else if (theta == 270)
     {
 	csnc = 0;
-	csns = -scale_;
+	csns = -SCALEONE;
     }
     else
     {
-	csnc = (long)(cos(theta * pi / 180) * scale_);
-	csns = (long)(sin(theta * pi / 180) * scale_);
+	csnc = (long)(cos(theta * pi / 180) * SCALEONE);
+	csns = (long)(sin(theta * pi / 180) * SCALEONE);
     }
     if (mirrorx)
 	csah = -1;
@@ -3332,12 +3332,12 @@ strnum(boolean binary, char term, struct plotstring_ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
- * substr_ --
+ * plotsubstr --
  *---------------------------------------------------------------------
  */
 
 static void
-substr_(struct plotstring_ctx *ctx)
+plotsubstr(struct plotstring_ctx *ctx)
 {
     char ch;
     long x0, y0, num;
@@ -3378,7 +3378,7 @@ substr_(struct plotstring_ctx *ctx)
 		num = strnum(ctx->j == 2, ';', ctx);
 		if (!fast)
 		    plot_selfont(num);
-		substr_(ctx);
+		plotsubstr(ctx);
 		curft = orgft;
 		break;
 
@@ -3387,7 +3387,7 @@ substr_(struct plotstring_ctx *ctx)
 		x0 = cscsc;
 		cscsc = strnum(ctx->j == 4, ';', ctx);
 		plotsize();
-		substr_(ctx);
+		plotsubstr(ctx);
 		cscsc = x0;
 		plotsize();
 		break;
@@ -3399,7 +3399,7 @@ substr_(struct plotstring_ctx *ctx)
 		plotsize();
 		*ctx->x -= curft->height * csnyx * sbo / sod;
 		*ctx->y -= curft->height * csnyy * sbo / sod;
-		substr_(ctx);
+		plotsubstr(ctx);
 		*ctx->x += curft->height * csnyx * sbo / sod;
 		*ctx->y += curft->height * csnyy * sbo / sod;
 		if (flag)
@@ -3414,7 +3414,7 @@ substr_(struct plotstring_ctx *ctx)
 		plotsize();
 		*ctx->x += curft->height * csnyx * spo / sod;
 		*ctx->y += curft->height * csnyy * spo / sod;
-		substr_(ctx);
+		plotsubstr(ctx);
 		*ctx->x -= curft->height * csnyx * spo / sod;
 		*ctx->y -= curft->height * csnyy * spo / sod;
 		if (flag)
@@ -3425,7 +3425,7 @@ substr_(struct plotstring_ctx *ctx)
 	    case 7: /*underline*/
 		x0 = *ctx->x;
 		y0 = *ctx->y;
-		substr_(ctx);
+		plotsubstr(ctx);
 		if (ctx->plotit)
 		{
 		    pmove((x0 - curft->height * csnyx / 5) * sc / csdsc,
@@ -3438,7 +3438,7 @@ substr_(struct plotstring_ctx *ctx)
 	    case 8: /*overline*/
 		x0 = *ctx->x;
 		y0 = *ctx->y;
-		substr_(ctx);
+		plotsubstr(ctx);
 		if (ctx->plotit)
 		{
 		    pmove((x0 + curft->height * csnyx * 6 / 5) * sc / csdsc,
@@ -3476,14 +3476,14 @@ substr_(struct plotstring_ctx *ctx)
  */
 
 static void
-plotstring(long *x_, long *y_, char *s_, boolean plotit_)
+plotstring(long *x, long *y, char *s, boolean plotit)
 {
     struct plotstring_ctx ctx;
 
-    ctx.x = x_;
-    ctx.y = y_;
-    ctx.s = s_;
-    ctx.plotit = plotit_;
+    ctx.x = x;
+    ctx.y = y;
+    ctx.s = s;
+    ctx.plotit = plotit;
     if (csd == 0)
 	plotsize();
     TRY(try4);
@@ -3492,7 +3492,7 @@ plotstring(long *x_, long *y_, char *s_, boolean plotit_)
 	    ctx.i = 0;
 	    do
 	    {
-		substr_(&ctx);
+		plotsubstr(&ctx);
 	    } while (ctx.s[ctx.i] != '\0');
 	}
     RECOVER(try4);
@@ -3548,9 +3548,9 @@ candotext(long x, long y, char *s, long mode)
     else
 	rec.y2 = curft->num;
     rec.q1.sp1 = s;
-    rec.q1.i2 = cscsc * scale_ / cssc;
+    rec.q1.i2 = cscsc * SCALEONE / cssc;
     rec.q3.i1 = csnum * sc;
-    rec.q3.i2 = csden * scale_;
+    rec.q3.i2 = csden * SCALEONE;
     if (proc.link != NULL)
 	(*(void (*)(plot_devrec *rec, void *_link))proc.proc)(&rec, proc.link);
     else

@@ -682,14 +682,14 @@ dasmop(struct dasm_16_ctx *outer)
 
 /* the caller must ensure it is freed. */
 char *
-dasm_16(uchar *proc_, long *pc_)
+dasm_16(uchar *proc, long *pc)
 {
     struct dasm_16_ctx ctx;
 
     ctx.bufsiz = 256;
     ctx.buf = (char *)Malloc(ctx.bufsiz);
-    ctx.proc = proc_;
-    ctx.pc = pc_;
+    ctx.proc = proc;
+    ctx.pc = pc;
     *ctx.buf = '\0';
     TRY(try1);
 	dasmop(&ctx);
@@ -887,13 +887,13 @@ instlen(struct length_16_ctx *ctx)
  */
 
 long
-length_16(uchar *proc_, long pc_)
+length_16(uchar *proc, long pc)
 {
     struct length_16_ctx ctx;
     long savepc;
 
-    ctx.proc = proc_;
-    ctx.pc = pc_;
+    ctx.proc = proc;
+    ctx.pc = pc;
     savepc = ctx.pc;
     instlen(&ctx);
     if (ctx.proc[ctx.pc] == '\026') /*comment*/
@@ -1406,7 +1406,7 @@ assem(struct assem_16_ctx *outer)
  */
 
 long
-assem_16(char *buf_, uchar *proc_, long *pc_)
+assem_16(char *buf_, uchar *proc, long *pc)
 {
     struct assem_16_ctx ctx;
     long Result;
@@ -1417,8 +1417,8 @@ assem_16(char *buf_, uchar *proc_, long *pc_)
 
     buf = strdup(buf_);
     ctx.s = strdup(buf_);
-    ctx.proc = proc_;
-    ctx.pc = pc_;
+    ctx.proc = proc;
+    ctx.pc = pc;
     savepc = *ctx.pc;
     *ctx.s = '\0';
     /* copy up to the comment; "#" followed by a digit is a pin */
@@ -1689,7 +1689,7 @@ bogusreadln(char *s, boolean hasdef, struct edit_16_ctx *ctx)
  */
 
 void
-edit_16(uchar **proc_, long *proclen_, char *name_)
+edit_16(uchar **proc, long *proclen, char *name_)
 {
     struct edit_16_ctx ctx;
     long y1, sx, sy;
@@ -1699,8 +1699,8 @@ edit_16(uchar **proc_, long *proclen_, char *name_)
     boolean editing;
     char *text;
 
-    ctx.proc = proc_;
-    ctx.proclen = proclen_;
+    ctx.proc = proc;
+    ctx.proclen = proclen;
     strcpy(ctx.name, name_);
     ctx.height = nc_curWindow->height - 1;
     ctx.pc = 0;

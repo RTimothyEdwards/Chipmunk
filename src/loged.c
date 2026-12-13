@@ -134,10 +134,10 @@ typedef struct vectorrec
 
 typedef vectorrec vectorarray[100000L];
 
-typedef struct _REC_pin
+typedef struct pinpos
 {
     schar x, y;
-} _REC_pin;
+} pinpos;
 
 typedef struct oldrec
 {
@@ -146,7 +146,7 @@ typedef struct oldrec
     short code;
     schar xx1, yy1, xx2, yy2;
     short numpins;
-    _REC_pin pin[32];
+    pinpos pin[32];
     short numvects;
     ovectorrec vector[64];
     int32_t next;
@@ -154,16 +154,6 @@ typedef struct oldrec
 
 
 typedef char lblarray[log_million];
-
-typedef struct _REC_pin_
-{
-    schar x, y;
-} _REC_pin_;
-
-typedef struct _REC_pinoff
-{
-    schar x, y;
-} _REC_pinoff;
 
 typedef struct krec
 {
@@ -177,8 +167,8 @@ typedef struct krec
     long sizeproc;        /*only load/save*/
     long sizevects;       /*only load/save*/
     unsigned short flags; /* NOFLIP etc.; see def.h */
-    _REC_pin_ pin[maxpins];
-    _REC_pinoff pinoff[maxpnums];
+    pinpos pin[maxpins];
+    pinpos pinoff[maxpnums];
     uchar pinsim[maxpins];
     uchar pincon[maxpins];
     short pinnum[maxpnums];
@@ -3398,7 +3388,7 @@ cpyfunc(void)
 	kind.xx2 = k->xx2;
 	kind.yy2 = k->yy2;
 	kind.numpins = k->numpins;
-	memcpy(kind.pin, k->pin, maxpins * sizeof(_REC_pin_));
+	memcpy(kind.pin, k->pin, maxpins * sizeof(pinpos));
 	memcpy(kind.pinsim, k->pinsim, maxpins * sizeof(uchar));
 	for (i = 0; i < kind.numpins; i++)
 	{
@@ -3407,7 +3397,7 @@ cpyfunc(void)
 	}
 	memcpy(kind.pincon, k->pincon, maxpins * sizeof(uchar));
 	kind.numpnums = k->numpnums;
-	memcpy(kind.pinoff, k->pinoff, maxpnums * sizeof(_REC_pinoff));
+	memcpy(kind.pinoff, k->pinoff, maxpnums * sizeof(pinpos));
 	memcpy(kind.pinnum, k->pinnum, maxpnums * sizeof(short));
 	strlist_copy(&kind.pinnames, k->pinnames);
 	kind.numvects = k->numvects;
@@ -3785,7 +3775,7 @@ purgeoutside(struct drawcmd_ctx *ctx)
 static void
 fixpin(long i)
 {
-    _REC_pin_ *pin;
+    pinpos *pin;
 
     pin = &kind.pin[i];
     if (kind.pinsim[i] == nopin)
@@ -3846,8 +3836,8 @@ checkdone(struct movepoint_ctx *ctx)
 	ctx->done = !pen.depressed;
 	return;
     }
-    ctx->done = (pen.dn || !pen.near_);
-    if (!pen.near_)
+    ctx->done = (pen.dn || !pen.near);
+    if (!pen.near)
     {
 	ctx->x1 = ctx->initx;
 	ctx->y1 = ctx->inity;
@@ -3862,14 +3852,14 @@ checkdone(struct movepoint_ctx *ctx)
  */
 
 static void
-movepoint(boolean waitdn_, struct drawcmd_ctx *outer)
+movepoint(boolean waitdn, struct drawcmd_ctx *outer)
 {
     struct movepoint_ctx ctx;
     long i, dx, dy, homexx1, homeyy1, homexx2, homeyy2, numpins;
     vectorrec *vec;
 
     ctx.outer = outer;
-    ctx.waitdn = waitdn_;
+    ctx.waitdn = waitdn;
     homexx1 = kind.xx1 - outer->x;
     homeyy1 = kind.yy1 - outer->y;
     homexx2 = kind.xx2 - outer->x;
@@ -4130,18 +4120,18 @@ addobject(struct drawcmd_ctx *ctx)
 		    {
 			m_waitpen(&pen);
 			getgrid(pen.x, pen.y, &x2, &y2);
-		    } while (!(x1 != x2 || y1 != y2 || pen.dn) && pen.near_);
+		    } while (!(x1 != x2 || y1 != y2 || pen.dn) && pen.near);
 		    if (x1 != -1000)
 			grvector(vec);
-		} while (!pen.dn && pen.near_);
+		} while (!pen.dn && pen.near);
 		m_colormode((long)m_normal);
-		if (!pen.near_ || x1 == -1000)
+		if (!pen.near || x1 == -1000)
 		    kind.numvects--;
 		else
 		    grvector(vec);
 		ctx->x = x1;
 		ctx->y = y1;
-	    } while (pen.near_ && ctx->x != -1000 && veckind == 'v');
+	    } while (pen.near && ctx->x != -1000 && veckind == 'v');
 	    break;
 
 	case 'c':
@@ -4161,13 +4151,13 @@ addobject(struct drawcmd_ctx *ctx)
 		{
 		    m_waitpen(&pen);
 		    getgrid(pen.x, pen.y, &x4, &y4);
-		} while (!(x1 != x4 || y1 != y4 || pen.dn) && pen.near_);
-		if (x1 != -1000 && !pen.dn && pen.near_)
+		} while (!(x1 != x4 || y1 != y4 || pen.dn) && pen.near);
+		if (x1 != -1000 && !pen.dn && pen.near)
 		    m_drawline(gridx + ctx->x * gridspc,
 			       gridy + ctx->y * gridspc, gridx + x1 * gridspc,
 			       gridy + y1 * gridspc);
-	    } while (!pen.dn && pen.near_);
-	    if (pen.near_ && x1 != -1000)
+	    } while (!pen.dn && pen.near);
+	    if (pen.near && x1 != -1000)
 	    {
 		do
 		{
@@ -4179,12 +4169,12 @@ addobject(struct drawcmd_ctx *ctx)
 		    {
 			m_waitpen(&pen);
 			getgrid(pen.x, pen.y, &x4, &y4);
-		    } while (!(x2 != x4 || y2 != y4 || pen.dn) && pen.near_);
-		    if (x2 != -1000 && !pen.dn && pen.near_)
+		    } while (!(x2 != x4 || y2 != y4 || pen.dn) && pen.near);
+		    if (x2 != -1000 && !pen.dn && pen.near)
 			m_drawline(gridx + x1 * gridspc, gridy + y1 * gridspc,
 				   gridx + x2 * gridspc, gridy + y2 * gridspc);
-		} while (!pen.dn && pen.near_);
-		if (pen.near_ && x2 != -1000)
+		} while (!pen.dn && pen.near);
+		if (pen.near && x2 != -1000)
 		{
 		    do
 		    {
@@ -4197,14 +4187,13 @@ addobject(struct drawcmd_ctx *ctx)
 			{
 			    m_waitpen(&pen);
 			    getgrid(pen.x, pen.y, &x4, &y4);
-			} while (!(x3 != x4 || y3 != y4 || pen.dn) &&
-				 pen.near_);
+			} while (!(x3 != x4 || y3 != y4 || pen.dn) && pen.near);
 			if (x3 != -1000)
 			    m_drawline(
 				    gridx + x2 * gridspc, gridy + y2 * gridspc,
 				    gridx + x3 * gridspc, gridy + y3 * gridspc);
-		    } while (!pen.dn && pen.near_);
-		    if (pen.near_ && x3 != -1000)
+		    } while (!pen.dn && pen.near);
+		    if (pen.near && x3 != -1000)
 		    {
 			vec = addvector(veckind);
 			vec->x1 = ctx->x;
@@ -4249,14 +4238,14 @@ addobject(struct drawcmd_ctx *ctx)
 		    {
 			m_waitpen(&pen);
 			getgrid(pen.x, pen.y, &x2, &y2);
-		    } while (!(x1 != x2 || y1 != y2 || pen.dn) && pen.near_);
+		    } while (!(x1 != x2 || y1 != y2 || pen.dn) && pen.near);
 		    if (x1 != -1000)
 			m_drawrect(gridx + ctx->x * gridspc,
 				   gridy + ctx->y * gridspc,
 				   gridx + x1 * gridspc, gridy + y1 * gridspc);
-		} while (!pen.dn && pen.near_);
+		} while (!pen.dn && pen.near);
 		m_colormode((long)m_normal);
-		good = (pen.near_ && x1 != -1000);
+		good = (pen.near && x1 != -1000);
 	    }
 	    else
 		good = true;
@@ -6187,12 +6176,12 @@ struct readfile_ctx
 
 /*
  *---------------------------------------------------------------------
- * addvector_ --
+ * readvector --
  *---------------------------------------------------------------------
  */
 
 static vectorrec *
-addvector_(char knd, struct readfile_ctx *ctx)
+readvector(char knd, struct readfile_ctx *ctx)
 {
     vectorrec *vec;
 
@@ -6426,51 +6415,51 @@ readfile(char *filename_, char *gname_)
 			}
 			else if (!strcmp(wrd, "vector"))
 			{
-			    vec = addvector_('v', &ctx);
+			    vec = readvector('v', &ctx);
 			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
 				   &vec->x2, &vec->y2);
 			}
 			else if (!strcmp(wrd, "circle"))
 			{
-			    vec = addvector_('C', &ctx);
+			    vec = readvector('C', &ctx);
 			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
 				   &vec->x2, &vec->y2);
 			}
 			else if (!strcmp(wrd, "fpoly"))
 			{
-			    vec = addvector_('F', &ctx);
+			    vec = readvector('F', &ctx);
 			    sscanf(buf, "%hhd%hhd%hhd%hhd%hhd%hhd%hhd%hhd",
 				   &vec->x1, &vec->y1, &vec->x2, &vec->y2,
 				   &vec->x3, &vec->y3, &vec->x4, &vec->y4);
 			}
 			else if (!strcmp(wrd, "ellipse"))
 			{
-			    vec = addvector_('e', &ctx);
+			    vec = readvector('e', &ctx);
 			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
 				   &vec->x2, &vec->y2);
 			}
 			else if (!strcmp(wrd, "fellipse"))
 			{
-			    vec = addvector_('E', &ctx);
+			    vec = readvector('E', &ctx);
 			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
 				   &vec->x2, &vec->y2);
 			}
 			else if (!strcmp(wrd, "roundbox"))
 			{
-			    vec = addvector_('r', &ctx);
+			    vec = readvector('r', &ctx);
 			    sscanf(buf, "%hhd%hhd%hhd%hhd%hhu", &vec->x1,
 				   &vec->y1, &vec->x2, &vec->y2, &vec->num);
 			}
 			else if (!strcmp(wrd, "bezier"))
 			{
-			    vec = addvector_('c', &ctx);
+			    vec = readvector('c', &ctx);
 			    sscanf(buf, "%hhd%hhd%hhd%hhd%hhd%hhd%hhd%hhd",
 				   &vec->x1, &vec->y1, &vec->x2, &vec->y2,
 				   &vec->x3, &vec->y3, &vec->x4, &vec->y4);
 			}
 			else if (!strcmp(wrd, "marker"))
 			{
-			    vec = addvector_('p', &ctx);
+			    vec = readvector('p', &ctx);
 			    sscanf(buf, "%hhu%hhd%hhd%ln", &vec->num, &vec->x1,
 				   &vec->y1, &i);
 			    if (i < strlen(buf))
@@ -6481,7 +6470,7 @@ readfile(char *filename_, char *gname_)
 			}
 			else if (!strcmp(wrd, "text"))
 			{
-			    vec = addvector_('t', &ctx);
+			    vec = readvector('t', &ctx);
 			    strword(buf, wrd);
 			    vec->x1 = P_strtol(wrd, NULL, 10);
 			    strword(buf, wrd);

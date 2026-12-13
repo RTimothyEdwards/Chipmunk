@@ -71,12 +71,12 @@ extern boolean findprocedure(char *name, void (**start)());
 #define timeattrs 6
 
 
-typedef struct _REC_timeinfoarr
+typedef struct timeinforec
 {
     short y, y0;
-} _REC_timeinfoarr;
+} timeinforec;
 
-typedef _REC_timeinfoarr timeinfoarr[timeattrs];
+typedef timeinforec timeinfoarr[timeattrs];
 
 typedef struct timeattrrec
 {
@@ -104,7 +104,7 @@ static log_simstatekinds oldoldsimstate, old3simstate;
 static short timecolor;
 static boolean timeexists, timechanged, timeinit;
 static timeattrarr timeattr;
-static _REC_timeinfoarr *timeinfo;
+static timeinforec *timeinfo;
 static long oldperftime, perftime, watchtime;
 static boolean watchflag, drawtime, refrtime;
 
@@ -352,7 +352,7 @@ checkcolors(struct Log_7_time_ctx *ctx)
  */
 
 void
-Log_7_time(log_action *act_)
+Log_7_time(log_action *act)
 {
     struct Log_7_time_ctx ctx;
     short i, i1, i2, i3;
@@ -360,7 +360,7 @@ Log_7_time(log_action *act_)
     char text[256];
     char text2[256], text3[256];
 
-    ctx.act = act_;
+    ctx.act = act;
     switch (ctx.act->action)
     {
 	case act_newkind:
@@ -484,7 +484,7 @@ Log_7_time(log_action *act_)
 	    }
 	    else if (ctx.act->actflag && drawtime)
 	    {
-		timeinfo = (_REC_timeinfoarr *)ctx.act->actgate->info;
+		timeinfo = (timeinforec *)ctx.act->actgate->info;
 		for (i = 0; i < timeattrs; i++)
 		    timeinfo[i].y0 = timeinfo[i].y;
 		if (ctx.act->actgate->vars & TIME_LAYOUT)
@@ -533,7 +533,7 @@ Log_7_time(log_action *act_)
 	    break;
 
 	case act_erasegate:
-	    timeinfo = (_REC_timeinfoarr *)ctx.act->actgate->info;
+	    timeinfo = (timeinforec *)ctx.act->actgate->info;
 	    ctx.x = 0;
 	    ctx.y = 0;
 	    (*ctx.act->hook.xform)(ctx.act->actgate, &ctx.x, &ctx.y);
@@ -549,7 +549,7 @@ Log_7_time(log_action *act_)
 
 	case act_newgate:
 	case act_copygate:
-	    timeinfo = (_REC_timeinfoarr *)Malloc(sizeof(timeinfoarr));
+	    timeinfo = (timeinforec *)Malloc(sizeof(timeinfoarr));
 	    ctx.act->actgate->info = (void *)timeinfo;
 	    for (i = 0; i < timeattrs; i++)
 		timeinfo[i].y = -1;
@@ -563,7 +563,7 @@ Log_7_time(log_action *act_)
 	    break;
 
 	case act_disposegate:
-	    timeinfo = (_REC_timeinfoarr *)ctx.act->actgate->info;
+	    timeinfo = (timeinforec *)ctx.act->actgate->info;
 	    Free(timeinfo);
 	    break;
 

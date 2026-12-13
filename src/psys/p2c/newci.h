@@ -16,7 +16,7 @@
 
 typedef struct newci_parserec
 {
-    char switch_[4];
+    char letters[4];
     uchar used;
     char kind;
     union

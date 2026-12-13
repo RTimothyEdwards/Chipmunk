@@ -121,7 +121,7 @@ typedef enum
 typedef struct ne_functionrec
 {
     uchar nargs, minargs, maxargs;
-    unsigned int static_ : 1;
+    unsigned int is_static : 1;
     unsigned int subnex : 1;
     union
     {
