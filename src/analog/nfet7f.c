@@ -1041,7 +1041,7 @@ Probe_Nfet7F(Analog_32_action *act)
     double Node1, Node2, Node3, Node4, Pin1, Pin2, Pin3, Pin4, d1, d2;
     char Name2[256], Name3[256];
     log_grec *inst;
-    char msg[18];
+    char msg[20];
     char msg2[14];
     char msg3[256];
     char text[256];

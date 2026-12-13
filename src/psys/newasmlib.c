@@ -1155,7 +1155,10 @@ strlist_copy(register na_strlist **dest, register na_strlist *src)
 double
 na_srtor(void *x)
 {
-    return (*((float *)&x));
+    float y;
+
+    memcpy(&y, &x, sizeof(y));
+    return y;
 }
 
 
@@ -1169,8 +1172,10 @@ void *
 na_rtosr(double x)
 {
     float y = x;
+    void *result = NULL; /* longer than a float */
 
-    return (*((void **)&y));
+    memcpy(&result, &y, sizeof(y));
+    return result;
 }
 
 

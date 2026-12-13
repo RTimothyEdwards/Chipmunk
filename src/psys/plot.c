@@ -685,11 +685,7 @@ showstr(boolean showit_, struct showstring_ctx *outer)
 	}
 	else if (outer->msg[i] < ' ' || (outer->msg[i] & 255) >= '\177')
 	{
-	    strcat(ctx.buf, "\\");
-	    sprintf(ctx.buf + strlen(ctx.buf), "%c", outer->msg[i] / 64 + 48);
-	    sprintf(ctx.buf + strlen(ctx.buf), "%c",
-		    ((outer->msg[i] / 8) & 7) + 48);
-	    sprintf(ctx.buf + strlen(ctx.buf), "%c", (outer->msg[i] & 7) + 48);
+	    sprintf(ctx.buf + strlen(ctx.buf), "\\%03o", (uchar)outer->msg[i]);
 	}
 	else
 	    sprintf(ctx.buf + strlen(ctx.buf), "%c", outer->msg[i]);
@@ -3197,7 +3193,7 @@ plot_charnum(char ch)
     if (curft == NULL)
 	return -1;
     else
-	return (curft->arr[ch]);
+	return (curft->arr[(uchar)ch]);
 }
 
 
@@ -3321,7 +3317,7 @@ strnum(boolean binary, char term, struct plotstring_ctx *ctx)
     {
 	if (ctx->s[ctx->i] == '\0')
 	    return 0;
-	Result = ctx->s[ctx->i];
+	Result = (uchar)ctx->s[ctx->i];
 	ctx->i++;
 	return Result;
     }

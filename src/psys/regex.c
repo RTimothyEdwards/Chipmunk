@@ -56,6 +56,16 @@
 #define ci_ "\021"
 
 
+/*
+ * In a compiled pattern, the number of ranges in a set (after bunch_), and
+ * the smallest and largest number of repeats (after count_), are stored as
+ * a character.  One is added, as 0 would end the string.
+ */
+#define MAXCOUNT 254 /* also means "any number" */
+#define PUTCOUNT(n) ((char)((n) + 1))
+#define GETCOUNT(c) ((long)(uchar)(c) - 1)
+
+
 /* Context shared by compile() and its nested helper functions */
 struct compile_ctx
 {
@@ -139,7 +149,7 @@ parsebunch(char *rval, struct compile_ctx *ctx)
     }
     if (flag)
 	strcat(s, "\377");
-    sprintf(rval, "%c%s", (char)(strlen(s) / 2), s);
+    sprintf(rval, "%c%s", PUTCOUNT(strlen(s) / 2), s);
     return rval;
 }
 
@@ -156,7 +166,7 @@ parsecount(char *rval, struct compile_ctx *ctx)
     char *end;
 
     min = 0;
-    max = 255;
+    max = MAXCOUNT;
     if (strchr(ctx->ex + ctx->i, ctx->chars[close_count]) != NULL)
     {
 	if (isdigit(ctx->ex[ctx->i]))
@@ -179,11 +189,11 @@ parsecount(char *rval, struct compile_ctx *ctx)
 	if (ctx->ex[ctx->i] == ctx->chars[close_count])
 	    ctx->i++;
     }
-    if (max > 255)
-	max = 255;
+    if (max > MAXCOUNT)
+	max = MAXCOUNT;
     if (min > max)
 	min = max;
-    sprintf(rval, "%s%c%c", count_, (char)min, (char)max);
+    sprintf(rval, "%s%c%c", count_, PUTCOUNT(min), PUTCOUNT(max));
     return rval;
 }
 
@@ -514,7 +524,7 @@ skiprex(char *rex, struct compare_ctx *ctx)
 		break;
 
 	    case '\003':
-		ctx->i += rex[ctx->i + 1] * 2 + 2;
+		ctx->i += GETCOUNT(rex[ctx->i + 1]) * 2 + 2;
 		break;
 
 	    default:
@@ -671,7 +681,7 @@ comp(struct compare_ctx *outer)
 		break;
 
 	    case '\003':
-		n = outer->rex[outer->i];
+		n = GETCOUNT(outer->rex[outer->i]);
 		outer->i++;
 		if (outer->s[*outer->p] == '\0')
 		    ctx.wrong = true;
@@ -728,7 +738,7 @@ comp(struct compare_ctx *outer)
 		break;
 
 	    case '\006':
-		count__(0L, 255L, &ctx);
+		count__(0L, (long)MAXCOUNT, &ctx);
 		break;
 
 	    case '\007':
@@ -736,13 +746,13 @@ comp(struct compare_ctx *outer)
 		break;
 
 	    case '\b':
-		count__(1L, 255L, &ctx);
+		count__(1L, (long)MAXCOUNT, &ctx);
 		break;
 
 	    case '\t':
 		outer->i += 2;
-		count__((long)outer->rex[outer->i - 2],
-			(long)outer->rex[outer->i - 1], &ctx);
+		count__(GETCOUNT(outer->rex[outer->i - 2]),
+			GETCOUNT(outer->rex[outer->i - 1]), &ctx);
 		break;
 
 	    case '\n':
@@ -821,6 +831,23 @@ comp(struct compare_ctx *outer)
 
 /*
  *---------------------------------------------------------------------
+ * addrepl --
+ *
+ *	Append n characters to the replacement, as far as there is room.
+ *---------------------------------------------------------------------
+ */
+
+static void
+addrepl(char *temps, char *s, long n)
+{
+    long room = 255 - strlen(temps);
+
+    if (n > 0)
+	strncat(temps, s, P_imin2(n, room));
+}
+
+/*
+ *---------------------------------------------------------------------
  * getrepl --
  *---------------------------------------------------------------------
  */
@@ -837,32 +864,35 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 	ctx->i++;
 	if (ch >= ' ')
 	{
-	    sprintf(temps + strlen(temps), "%c", ch);
+	    addrepl(temps, &ch, 1L);
 	    continue;
 	}
 	switch (ch)
 	{
 	    case '\001':
 	    case '\002':
-		sprintf(temps + strlen(temps), "%c", ctx->rpl[ctx->i]);
+		addrepl(temps, &ctx->rpl[ctx->i], 1L);
 		ctx->i++;
 		break;
 
 	    case '\003':
-		n = ctx->rpl[ctx->i];
+		n = GETCOUNT(ctx->rpl[ctx->i]);
 		ctx->i++;
 		while (n > 0)
 		{
-		    for (ch = ctx->rpl[ctx->i]; ch <= ctx->rpl[ctx->i + 1];
-			 ch++)
-			sprintf(temps + strlen(temps), "%c", ch);
+		    for (j = (uchar)ctx->rpl[ctx->i];
+			 j <= (uchar)ctx->rpl[ctx->i + 1]; j++)
+		    {
+			ch = j;
+			addrepl(temps, &ch, 1L);
+		    }
 		    ctx->i += 2;
 		    n--;
 		}
 		break;
 
 	    case '\004':
-		sprintf(temps + strlen(temps), "%c", ctx->matchchar);
+		addrepl(temps, &ctx->matchchar, 1L);
 		break;
 
 	    case '\005':
@@ -877,13 +907,12 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 	    case '\b':
 		skiprex(ctx->rpl, ctx);
 		if (ctx->countright >= 0)
-		    sprintf(temps + strlen(temps), "%.*s",
-			    (int)(ctx->countright - ctx->countleft),
-			    ctx->s + ctx->countleft);
+		    addrepl(temps, ctx->s + ctx->countleft,
+			    ctx->countright - ctx->countleft);
 		break;
 
 	    case '\t':
-		n = ctx->rpl[ctx->i];
+		n = GETCOUNT(ctx->rpl[ctx->i]);
 		j = ctx->i + 2;
 		do
 		{
@@ -910,9 +939,8 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 		n = ctx->rpl[ctx->i];
 		ctx->i++;
 		if (ctx->parflag && ctx->par[1][n - 1] != -1)
-		    sprintf(temps + strlen(temps), "%.*s",
-			    (int)(ctx->par[1][n - 1] - ctx->par[0][n - 1]),
-			    ctx->s + ctx->par[0][n - 1]);
+		    addrepl(temps, ctx->s + ctx->par[0][n - 1],
+			    ctx->par[1][n - 1] - ctx->par[0][n - 1]);
 		break;
 
 	    case '\013':
@@ -932,10 +960,10 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 static void
 replace(struct compare_ctx *outer)
 {
-    char temps[256];
+    char temps[1024];
     long notnum;
     char text[256];
-    char text2[256];
+    char text2[1024];
 
     outer->i = 0;
     *temps = '\0';
@@ -953,8 +981,9 @@ replace(struct compare_ctx *outer)
     }
     strcpy(outer->s + outer->savep, outer->s + *outer->p);
     sprintf(text2, "%s%s", temps, outer->s + outer->savep);
-    strcpy(outer->s + outer->savep, text2);
-    *outer->p = outer->savep + strlen(temps);
+    /* a string has at most 255 characters */
+    sprintf(outer->s + outer->savep, "%.*s", (int)(255 - outer->savep), text2);
+    *outer->p = P_imin2(outer->savep + (long)strlen(temps), 255L);
 } /*replace*/
 
 
