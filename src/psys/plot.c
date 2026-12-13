@@ -565,14 +565,7 @@ writecoord(long x, struct ps_proc_ctx *ctx)
 static void
 writereal(double x, struct ps_proc_ctx *ctx)
 {
-    long i;
-
-    i = strlen(ctx->s) + 1;
-    ctx->s[255] = '\0';
-    sprintf(ctx->s + i - 1, "%1.2f", x);
-    i = strlen(ctx->s);
-    ctx->s[i] = '\0';
-    strcat(ctx->s, " ");
+    sprintf(ctx->s + strlen(ctx->s), "%1.2f ", x);
 }
 
 /* Context shared by showstring() and its nested helper functions */
@@ -652,18 +645,20 @@ showstr(boolean showit_, struct showstring_ctx *outer)
     ctx.showit = showit_;
     ctx.where = 0;
     *ctx.buf = '\0';
-    i = 1;
-    while (i <= strlen(outer->msg))
+    i = 0;
+    while (outer->msg[i] != '\0')
     {
-	if (outer->msg[i - 1] == '$' && outer->hassubscr)
+	if (outer->msg[i] == '$' && outer->hassubscr)
 	{
 	    i++;
-	    if (outer->msg[i - 1] == '$')
+	    if (outer->msg[i] == '\0')
+		break;
+	    if (outer->msg[i] == '$')
 		strcat(ctx.buf, "$");
 	    else
 	    {
 		dumpbuf(&ctx);
-		switch (outer->msg[i - 1])
+		switch (outer->msg[i])
 		{
 		    case 'P':
 		    case 'p':
@@ -682,24 +677,22 @@ showstr(boolean showit_, struct showstring_ctx *outer)
 		}
 	    }
 	}
-	else if (outer->msg[i - 1] == '\\' || outer->msg[i - 1] == ')' ||
-		 outer->msg[i - 1] == '(')
+	else if (outer->msg[i] == '\\' || outer->msg[i] == ')' ||
+		 outer->msg[i] == '(')
 	{
 	    strcat(ctx.buf, "\\");
-	    sprintf(ctx.buf + strlen(ctx.buf), "%c", outer->msg[i - 1]);
+	    sprintf(ctx.buf + strlen(ctx.buf), "%c", outer->msg[i]);
 	}
-	else if (outer->msg[i - 1] < ' ' || (outer->msg[i - 1] & 255) >= '\177')
+	else if (outer->msg[i] < ' ' || (outer->msg[i] & 255) >= '\177')
 	{
 	    strcat(ctx.buf, "\\");
+	    sprintf(ctx.buf + strlen(ctx.buf), "%c", outer->msg[i] / 64 + 48);
 	    sprintf(ctx.buf + strlen(ctx.buf), "%c",
-		    outer->msg[i - 1] / 64 + 48);
-	    sprintf(ctx.buf + strlen(ctx.buf), "%c",
-		    ((outer->msg[i - 1] / 8) & 7) + 48);
-	    sprintf(ctx.buf + strlen(ctx.buf), "%c",
-		    (outer->msg[i - 1] & 7) + 48);
+		    ((outer->msg[i] / 8) & 7) + 48);
+	    sprintf(ctx.buf + strlen(ctx.buf), "%c", (outer->msg[i] & 7) + 48);
 	}
 	else
-	    sprintf(ctx.buf + strlen(ctx.buf), "%c", outer->msg[i - 1]);
+	    sprintf(ctx.buf + strlen(ctx.buf), "%c", outer->msg[i]);
 	i++;
     }
     dumpbuf(&ctx);
@@ -1304,7 +1297,7 @@ graphics_proc(plot_devrec *rec)
 	    break;
 
 	case plot_act_color:
-	    if (rec->x1 >= 1 && rec->x1 <= plot_numscreenpens)
+	    if (rec->x1 >= 1 && rec->x1 <= plot_numscreenpens) /* a pen */
 		i = plot_screenpen[rec->x1 - 1];
 	    else
 		i = rec->x1;
@@ -1590,8 +1583,8 @@ $end$*/
     m_color(1L);
     m_notransform();
     m_clip(x1, y1, x2, y2);
-    for (i = 1; i <= plot_numscreenpens; i++)
-	plot_screenpen[i - 1] = i;
+    for (i = 0; i < plot_numscreenpens; i++)
+	plot_screenpen[i] = i + 1;
     init__();
 }
 
@@ -2113,7 +2106,7 @@ pcircle(long pat, double rx, double ry)
     dth = (pi + pi) / nseg;
     theta = 0.0;
     pmove(cx + (long)rx, cy);
-    for (i = 1; i <= nseg; i++)
+    for (i = 0; i < nseg; i++)
     {
 	theta += dth;
 	pdraw(cx + (long)(cos(theta) * rx), cy + (long)(sin(theta) * ry));
@@ -2931,7 +2924,7 @@ plot_loadfonts(long *which_)
 		    ft->arr[ch] = -1;
 		}
 		fseek(f, fft[i].ptr - 1, 0);
-		for (j = 1; j <= fft[i].numchrs; j++)
+		for (j = 0; j < fft[i].numchrs; j++)
 		{
 		    fread(&(cd.ch), 1, 1, f);
 		    fread(&(cd.reserved), 1, 1, f);
@@ -3326,22 +3319,22 @@ strnum(boolean binary, char term, struct plotstring_ctx *ctx)
 
     if (binary)
     {
-	if (ctx->i > strlen(ctx->s))
+	if (ctx->s[ctx->i] == '\0')
 	    return 0;
-	Result = ctx->s[ctx->i - 1];
+	Result = ctx->s[ctx->i];
 	ctx->i++;
 	return Result;
     }
     else
     {
 	n = 0;
-	while (ctx->i <= strlen(ctx->s) && ctx->s[ctx->i - 1] != term)
+	while (ctx->s[ctx->i] != '\0' && ctx->s[ctx->i] != term)
 	{
-	    if (isdigit(ctx->s[ctx->i - 1]))
-		n = n * 10 + ctx->s[ctx->i - 1] - 48;
+	    if (isdigit(ctx->s[ctx->i]))
+		n = n * 10 + ctx->s[ctx->i] - 48;
 	    ctx->i++;
 	}
-	if (ctx->i <= strlen(ctx->s))
+	if (ctx->s[ctx->i] != '\0')
 	    ctx->i++;
 	return n;
     }
@@ -3364,53 +3357,53 @@ substr_(struct plotstring_ctx *ctx)
     chardesc *cd;
 
     done = false;
-    while (ctx->i <= strlen(ctx->s) && !done)
+    while (ctx->s[ctx->i] != '\0' && !done)
     {
-	ch = ctx->s[ctx->i - 1];
+	ch = ctx->s[ctx->i];
 	ctx->i++;
-	ctx->j = strlen(ctrlchars);
+	ctx->j = strlen(ctrlchars) - 1; /* -1 if it is not a code */
 	if (*prefchar != '\0')
 	{
-	    if (ch == prefchar[0] && ctx->i <= strlen(ctx->s))
+	    if (ch == prefchar[0] && ctx->s[ctx->i] != '\0')
 	    {
-		ch = ctx->s[ctx->i - 1];
+		ch = ctx->s[ctx->i];
 		ctx->i++;
 	    }
 	    else
-		ctx->j = 0;
+		ctx->j = -1;
 	}
-	if (ch == '\0' && ctx->j > 1)
-	    ctx->j = 1;
-	while (ctx->j >= 1 && ch != ctrlchars[ctx->j - 1] &&
-	       ch != ctrllchars[ctx->j - 1])
+	if (ch == '\0' && ctx->j > 0)
+	    ctx->j = 0;
+	while (ctx->j >= 0 && ch != ctrlchars[ctx->j] &&
+	       ch != ctrllchars[ctx->j])
 	    ctx->j--;
 	switch (ctx->j)
 	{
-	    case 1: /*end*/
+	    case 0: /*end*/
 		done = true;
 		break;
 
-	    case 2:
-	    case 3: /*font*/
+	    case 1:
+	    case 2: /*font*/
 		orgft = curft;
-		num = strnum(ctx->j & 1, ';', ctx);
+		num = strnum(ctx->j == 2, ';', ctx);
 		if (!fast)
 		    plot_selfont(num);
 		substr_(ctx);
 		curft = orgft;
 		break;
 
-	    case 4:
-	    case 5: /*scale*/
+	    case 3:
+	    case 4: /*scale*/
 		x0 = cscsc;
-		cscsc = strnum(ctx->j & 1, ';', ctx);
+		cscsc = strnum(ctx->j == 4, ';', ctx);
 		plotsize();
 		substr_(ctx);
 		cscsc = x0;
 		plotsize();
 		break;
 
-	    case 6: /*subscript*/
+	    case 5: /*subscript*/
 		flag = (cscsc > 1);
 		if (flag)
 		    cscsc--;
@@ -3425,7 +3418,7 @@ substr_(struct plotstring_ctx *ctx)
 		plotsize();
 		break;
 
-	    case 7: /*superscript*/
+	    case 6: /*superscript*/
 		flag = (cscsc > 1);
 		if (flag)
 		    cscsc--;
@@ -3440,7 +3433,7 @@ substr_(struct plotstring_ctx *ctx)
 		plotsize();
 		break;
 
-	    case 8: /*underline*/
+	    case 7: /*underline*/
 		x0 = *ctx->x;
 		y0 = *ctx->y;
 		substr_(ctx);
@@ -3453,7 +3446,7 @@ substr_(struct plotstring_ctx *ctx)
 		}
 		break;
 
-	    case 9: /*overline*/
+	    case 8: /*overline*/
 		x0 = *ctx->x;
 		y0 = *ctx->y;
 		substr_(ctx);
@@ -3507,11 +3500,11 @@ plotstring(long *x_, long *y_, char *s_, boolean plotit_)
     TRY(try4);
 	if (curft != NULL)
 	{
-	    ctx.i = 1;
+	    ctx.i = 0;
 	    do
 	    {
 		substr_(&ctx);
-	    } while (ctx.i <= strlen(ctx.s));
+	    } while (ctx.s[ctx.i] != '\0');
 	}
     RECOVER(try4);
 	if (P_escapecode == -20)

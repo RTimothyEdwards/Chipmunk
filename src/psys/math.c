@@ -114,6 +114,7 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 {
     long i, pwid, maxlen, expon;
     boolean nowid, carry, minus;
+    char *exponent;
     char text[256];
 
     buf[0] = '\0';
@@ -218,13 +219,13 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
 	    sprintf(buf, "%50.18f", r);
 	}
     }
-    i = strposc(buf, 'E', 1L);
-    if (i == 0)
+    exponent = strchr(buf, 'E');
+    if (exponent == NULL)
 	expon = LONG_MAX;
     else
     {
-	expon = strtol(buf + i, NULL, 10);
-	buf[i - 1] = '\0';
+	expon = strtol(exponent + 1, NULL, 10);
+	*exponent = '\0';
 	if (expon < 0)
 	    wid--;
 	if (labs(expon) >= 10)
@@ -497,7 +498,7 @@ seedrand(rstaterec *st, long seed)
 
     if (seed <= 0)
 	seed = timers_sysclock() + 1;
-    for (i = 1; i <= 10; i++)
+    for (i = 0; i < 10; i++)
 	P_random(&seed);
     for (i = 0; i < rshufsize; i++)
     {

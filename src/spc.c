@@ -864,7 +864,7 @@ nameprimgates(primrec *p, struct Log_logspc_proc_ctx *ctx)
 		strcpy(buf, g->kind->name);
 		if (*p->cname != '\0')
 		{
-		    pos = 1;
+		    pos = 0;
 		    re_replace(buf, p->name, p->cname, &pos, &last);
 		}
 		p->ccount++;
@@ -2147,7 +2147,7 @@ writefile(struct dologspc_ctx *outer)
 		strcpy(s, g->kind->name);
 		if (*p->cname != '\0')
 		{
-		    i = 1;
+		    i = 0;
 		    re_replace(s, p->name, p->cname, &i, &j);
 		}
 		/*

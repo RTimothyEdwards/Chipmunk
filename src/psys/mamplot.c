@@ -202,10 +202,10 @@ fraction(double frac)
 void
 mam_range(long axis, double min, double max)
 {
-    DATALIMIT[axis - 1].datamin = min;
-    DATALIMIT[axis - 1].datamax = max;
-    DATALIMIT[axis - 1].absdatamin = fabs(min);
-    DATALIMIT[axis - 1].absdatamax = fabs(max);
+    DATALIMIT[axis].datamin = min;
+    DATALIMIT[axis].datamax = max;
+    DATALIMIT[axis].absdatamin = fabs(min);
+    DATALIMIT[axis].absdatamax = fabs(max);
 }
 
 
@@ -218,13 +218,13 @@ mam_range(long axis, double min, double max)
 void
 mam_getrange(long axis, double *min, double *max, double *interval)
 {
-    *min = DATALIMIT[axis - 1].datamin;
-    if (DATALIMIT[axis - 1].dplotype == pt_log) /*from MATH module*/
+    *min = DATALIMIT[axis].datamin;
+    if (DATALIMIT[axis].dplotype == pt_log) /*from MATH module*/
 	*min = ma_tentox(*min);
-    *max = DATALIMIT[axis - 1].datamax;
-    if (DATALIMIT[axis - 1].dplotype == pt_log)
+    *max = DATALIMIT[axis].datamax;
+    if (DATALIMIT[axis].dplotype == pt_log)
 	*max = ma_tentox(*max);
-    *interval = DATALIMIT[axis - 1].plot_interval;
+    *interval = DATALIMIT[axis].plot_interval;
 }
 
 
@@ -522,11 +522,11 @@ $end$*/
 
 
     /*Set up the log constants for labeling the log part*/
-    for (i = 2; i <= 9; i++)
-	logdif[i - 2] = ma_log((double)i) - ma_log(i - 1.0);
+    for (i = 0; i < 8; i++)
+	logdif[i] = ma_log(i + 2.0) - ma_log(i + 1.0);
 
     /*Set up the default values for the datalimits*/
-    for (i = 0; i <= 2; i++)
+    for (i = 0; i < 3; i++)
     {
 	lim = &DATALIMIT[i];
 	lim->selfscale = false;
@@ -595,23 +595,21 @@ maxmin(double *x, long xlen, double *max, double *min, double *amax,
     *min = x[0];
     *amax = fabs(x[0]);
     *amin = fabs(x[0]);
-    i = 1;
-    while (i <= xlen)
+    for (i = 0; i < xlen; i++)
     {
-	if (x[i - 1] >= *max)
-	    *max = x[i - 1];
+	if (x[i] >= *max)
+	    *max = x[i];
 	else
 	{
 	    *sorted = false;
-	    if (x[i - 1] < *min)
-		*min = x[i - 1];
+	    if (x[i] < *min)
+		*min = x[i];
 	}
-	if ((fabs(x[i - 1]) >= *amax || *amax == 0.0) && x[i - 1] != 0.0)
+	if ((fabs(x[i]) >= *amax || *amax == 0.0) && x[i] != 0.0)
 	    /*^^^^^^^^^^^^ added 10/10/86, DAVE */
-	    *amax = fabs(x[i - 1]);
-	else if ((fabs(x[i - 1]) < *amin || *amin == 0.0) && x[i - 1] != 0.0)
-	    *amin = fabs(x[i - 1]);
-	i++;
+	    *amax = fabs(x[i]);
+	else if ((fabs(x[i]) < *amin || *amin == 0.0) && x[i] != 0.0)
+	    *amin = fabs(x[i]);
     }
 } /*maxmin*/
 
@@ -638,6 +636,7 @@ mag(double x)
 	else
 	    return ((long)logval);
     }
+    return 0;
 }
 
 
@@ -659,14 +658,14 @@ expon(double x, long power)
     temp = x;
     if (power > 0)
     {
-	for (i = 1; i <= power; i++)
+	for (i = 0; i < power; i++)
 	    temp *= 10;
 	return temp;
     }
     else
     {
 	power = -power;
-	for (i = 1; i <= power; i++)
+	for (i = 0; i < power; i++)
 	    temp /= 10;
 	return temp;
     }
@@ -689,12 +688,12 @@ normal(double x, long power)
 
     if (power > 0)
     {
-	for (i = 1; i <= power; i++)
+	for (i = 0; i < power; i++)
 	    x /= 10.0;
 	return x;
     }
     power = -power;
-    for (i = 1; i <= power; i++)
+    for (i = 0; i < power; i++)
 	x *= 10.0;
     return x;
 }
@@ -724,7 +723,7 @@ mam_scale_generic(long axis, double **x, long len)
     boolean sorted;
     _REC_axis_limits *lim;
 
-    lim = &DATALIMIT[axis - 1];
+    lim = &DATALIMIT[axis];
     maxmin(*x, len, &localmax, &localmin, &localamax, &localamin, &sorted);
     if (localmax > lim->datamax)
 	lim->datamax = localmax;
@@ -780,7 +779,7 @@ rtranx(double x)
 static double
 rtrany(double y, long yaxis)
 {
-    return (rtran(y, DATALIMIT[yaxis - 1].scale, DATALIMIT[yaxis - 1].offset));
+    return (rtran(y, DATALIMIT[yaxis].scale, DATALIMIT[yaxis].offset));
 }
 
 
@@ -1028,7 +1027,7 @@ define_axis(long axis_type)
     long ndiv;
     _REC_axis_limits *lim;
 
-    lim = &DATALIMIT[axis_type - 1]; /* with */
+    lim = &DATALIMIT[axis_type]; /* with */
     if (lim->dplotype == pt_log)
     {
 	lim->datamin = mam_log(lim->absdatamin);
@@ -1167,17 +1166,17 @@ tick(double tickpos, long axis_type, long tickstart, long tickstart2,
     _REC_device_limits *dev;
 
     plot_color(tickcolor);
-    if (axis_type == 2 || axis_type == 3)
+    if (axis_type == YAXIS || axis_type == Y2AXIS)
     {
 	ty = trany(tickpos, axis_type);
-	if (grid[axis_type - 1])
+	if (grid[axis_type])
 	{
 	    dev = PLOTLIMIT;
 	    movabs(dev->plotmin, ty);
 	    drawabs(dev->plotmax, ty);
 	    return;
 	}
-	if (!mirrored[axis_type - 1])
+	if (!mirrored[axis_type])
 	{
 	    movabs(tickstart - ticklength, ty);
 	    drawabs(tickstart + ticklength, ty);
@@ -1185,7 +1184,7 @@ tick(double tickpos, long axis_type, long tickstart, long tickstart2,
 	}
 	movabs(tickstart - ticklength, ty);
 	drawabs(tickstart + ticklength, ty);
-	if (axis_type == 2)
+	if (axis_type == YAXIS)
 	{
 	    movabs(tickstart2 - ticklength, ty);
 	    drawabs(tickstart2, ty);
@@ -1232,15 +1231,15 @@ subtick(double labelpos, long axis_type, long labelstart, long labelstart2)
     _REC_axis_limits *lim;
     long limit;
 
-    lim = &DATALIMIT[axis_type - 1];
+    lim = &DATALIMIT[axis_type];
     limit = (long)floor(lim->plot_interval + 0.5);
-    for (j = 1; j <= limit; j++)
+    for (j = 0; j < limit; j++)
     {
-	if (j > 1)
+	if (j > 0)
 	    tick(labelpos, axis_type, labelstart, labelstart2,
 		 TICKFRAC * 3 / 4);
 	lpos2 = labelpos;
-	for (i = 0; i <= 7; i++)
+	for (i = 0; i < 8; i++)
 	{
 	    lpos2 += logdif[i]; /**plot_interval*/
 	    tick(lpos2, axis_type, labelstart, labelstart2, TICKFRAC / 2);
@@ -1297,10 +1296,10 @@ plotter_label(double label_pos, long axis_type, long labelstart,
     setupcharlimits(&labelchar);
     switch (axis_type)
     {
-	case 3: /* put numeric labels on right-hand y-axis */
+	case Y2AXIS: /* put numeric labels on right-hand y-axis */
 	    if (plotype == pt_log)
 		plot_genstring(labelstart + TICKFRAC + labelchar.width / 2,
-			       trany(label_pos, 3L), "cl",
+			       trany(label_pos, (long)Y2AXIS), "cl",
 			       superscript(text, "10", label_string));
 	    else
 	    {
@@ -1313,14 +1312,16 @@ plotter_label(double label_pos, long axis_type, long labelstart,
                            label_string)    */
 
 		plot_genstring(labelstart + TICKFRAC + labelchar.width / 2,
-			       trany(label_pos, 3L), "cl", label_string);
+			       trany(label_pos, (long)Y2AXIS), "cl",
+			       label_string);
 	    }
 	    break;
 
-	case 2: /* put numeric labels on left-hand y-axis */
+	case YAXIS: /* put numeric labels on left-hand y-axis */
 	    if (plotype == pt_linear)
 		plot_genstring(labelstart - TICKFRAC - labelchar.width / 2,
-			       trany(label_pos, 2L), "cr", label_string);
+			       trany(label_pos, (long)YAXIS), "cr",
+			       label_string);
 	    else
 	    {
 		/* Used to be this:  (DAVE 5/22/86)
@@ -1331,12 +1332,12 @@ plotter_label(double label_pos, long axis_type, long labelstart,
            trany(label_pos, 2) - labelchar.height div 2,
            superscript('10', label_string))    */
 		plot_genstring(labelstart - TICKFRAC - labelchar.width / 2,
-			       trany(label_pos, 2L), "cr",
+			       trany(label_pos, (long)YAXIS), "cr",
 			       superscript(text, "10", label_string));
 	    }
 	    break;
 
-	case 1: /* put numeric labels on x axis */
+	case XAXIS: /* put numeric labels on x axis */
 	    if (plotype == pt_linear)
 		plot_genstring(tranx(label_pos),
 			       labelstart - TICKFRAC - labelchar.height / 2,
@@ -1372,7 +1373,7 @@ needdigits(long axis)
     long ndigs;
     _REC_axis_limits *lim;
 
-    lim = &DATALIMIT[axis - 1];
+    lim = &DATALIMIT[axis];
     ndigs = labs(lim->dpower - lim->intpower);
     if (fabs(normal(lim->plot_interval, lim->intpower) - 2.5) < 1e-3)
 	ndigs++;
@@ -1397,8 +1398,7 @@ label_axis(plottype plotype, long axis_type, long labelstart, long labelstart2)
     long limit;
 
     ndigs = needdigits(axis_type);
-    ilabel = 1;
-    lim = &DATALIMIT[axis_type - 1];
+    lim = &DATALIMIT[axis_type];
     limit = (long)((lim->datamax - lim->datamin) / lim->plot_interval + 0.001);
     for (ilabel = 0; ilabel <= limit; ilabel++)
     {
@@ -1437,7 +1437,7 @@ label_axis(plottype plotype, long axis_type, long labelstart, long labelstart2)
 static void
 set_axis(void)
 {
-    long ndigs, i, j;
+    long ndigs, i;
     _REC_axis_limits *lim;
     _REC_device_limits *dev;
 
@@ -1455,14 +1455,14 @@ set_axis(void)
     PLOTLIMIT[1].plotmax = PLOTLIMIT[1].titlemax - titlechar.height * 2;
 
 
-    for (i = 1; i <= num_axes; i++)
+    for (i = 0; i < num_axes; i++)
 	define_axis(i);
 
 
     if (num_axes == 3)
     {
 	lim = &DATALIMIT[2];
-	ndigs = needdigits(3L);
+	ndigs = needdigits((long)Y2AXIS);
 
 	PLOTLIMIT[0].plotmax +=
 		-axischar.height * 3 - (ndigs + 4) * labelchar.width - TICKFRAC;
@@ -1471,19 +1471,16 @@ set_axis(void)
 	PLOTLIMIT[0].plotmax -= axischar.width * 3;
 
 
-    ndigs = needdigits(2L);
+    ndigs = needdigits((long)YAXIS);
 
     PLOTLIMIT[0].plotmin +=
 	    axischar.height * 3 + (ndigs + 4) * labelchar.width + TICKFRAC;
 
-    for (i = 1; i <= num_axes; i++)
+    for (i = 0; i < num_axes; i++)
     {
-	lim = &DATALIMIT[i - 1];
-	if (i == 1)
-	    j = 1;
-	else
-	    j = 2;
-	dev = &PLOTLIMIT[j - 1];
+	lim = &DATALIMIT[i];
+	/* both y axes are in the same direction on the paper */
+	dev = &PLOTLIMIT[i == XAXIS ? 0 : 1];
 	transform(lim->datamin, lim->datamax, (double)dev->plotmin,
 		  (double)dev->plotmax, &lim->scale, &lim->offset);
     }
@@ -1568,7 +1565,7 @@ mam_drawaxes(void)
     /*label the x-axis*/
 
     xmid = (PLOTLIMIT[0].plotmax - PLOTLIMIT[0].plotmin) / 2 + dev->plotmin;
-    label_axis(lim->dplotype, 1L, dev->plotmin, dev->plotmax);
+    label_axis(lim->dplotype, (long)XAXIS, dev->plotmin, dev->plotmax);
     setupcharlimits(&axischar);
     if (lim->engineering && *lim->units != '\0')
     { /*DAVE 11/10/87*/
@@ -1606,7 +1603,7 @@ mam_drawaxes(void)
 
     lim = &DATALIMIT[1];
     dev = PLOTLIMIT;
-    label_axis(lim->dplotype, 2L, dev->plotmin, dev->plotmax);
+    label_axis(lim->dplotype, (long)YAXIS, dev->plotmin, dev->plotmax);
     setupcharlimits(&axischar);
     plot_charorient(90.0, false);
 
@@ -1645,7 +1642,7 @@ mam_drawaxes(void)
     if (wallpaper)
 	printf("calling define axis with %s\n",
 	       plottype_NAMES[(long)lim->dplotype]);
-    label_axis(lim->dplotype, 3L, dev->plotmax, dev->plotmin);
+    label_axis(lim->dplotype, (long)Y2AXIS, dev->plotmax, dev->plotmin);
     setupcharlimits(&axischar);
     plot_charorient(90.0, false);
     if (lim->dplotype == pt_linear && lim->dpower != 0 && !lim->integerlabel)
@@ -1802,7 +1799,7 @@ mam_plot(double **x, double **y, long len)
 	    xval = mam_log((*x)[0]);
 	else
 	    xval = (*x)[0];
-	move_(xval, yval, 2L);
+	move_(xval, yval, (long)YAXIS);
 
 
 	for (i = 1; i < len; i++)
@@ -1815,7 +1812,7 @@ mam_plot(double **x, double **y, long len)
 		xval = mam_log((*x)[i]);
 	    else
 		xval = (*x)[i];
-	    draw(xval, yval, 2L);
+	    draw(xval, yval, (long)YAXIS);
 	}
     }
     plot_linestyle(0L);
@@ -1866,7 +1863,8 @@ mam_splot(double **x, double **y, long len, char symbol)
 	    yval >= DATALIMIT[1].datamin && yval <= DATALIMIT[1].datamax)
 	{
 	    sprintf(text, "%c", symbol);
-	    plot_string(tranx(xval) + fudgex, trany(yval, 2L) + fudgey, text);
+	    plot_string(tranx(xval) + fudgex, trany(yval, (long)YAXIS) + fudgey,
+			text);
 	}
     }
 }

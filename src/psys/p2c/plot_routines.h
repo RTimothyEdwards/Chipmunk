@@ -30,6 +30,11 @@
 
 
 /*obsolete*/
+/* The axes of a plot */
+#define XAXIS 0
+#define YAXIS 1
+#define Y2AXIS 2
+
 extern void mam_init_generic(void);
 extern void mam_setup_generic(void);
 extern void mam_close_generic(void);

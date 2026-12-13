@@ -79,7 +79,9 @@ static const char *commands[] = { "BOX",
 				  "LOGSPC",
 				  "SHOWCONFLICTS",
 				  "DUMPCONFLICTS",
-				  "PLOT SCOPE TIME A",
+				  "PLOT SCOPE TIME TIME*TIME",
+				  "PLOT SCOPE TIME SIN(TIME*99)",
+				  "PLOT",
 				  "POPUP 1 8 5 Grid GRID" };
 
 static const char *digitalgates[] = {

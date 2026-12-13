@@ -142,44 +142,43 @@ readreal(char *s, long *i, double *r, ne_desc *desc)
     char *end;
     char text[256];
 
-    while (s[*i - 1] == ' ')
+    while (s[*i] == ' ')
 	(*i)++;
     j = *i;
-    if (s[*i - 1] == '-' || s[*i - 1] == '+')
+    if (s[*i] == '-' || s[*i] == '+')
 	(*i)++;
-    while (isdigit(s[*i - 1]))
+    while (isdigit(s[*i]))
 	(*i)++;
-    if (s[*i - 1] == '.' && isdigit(s[*i]))
+    if (s[*i] == '.' && isdigit(s[*i + 1]))
     {
 	do
 	{
 	    (*i)++;
-	} while (isdigit(s[*i - 1]));
+	} while (isdigit(s[*i]));
     }
-    if ((s[*i - 1] == 'E' || s[*i - 1] == 'e') &&
-	(isdigit(s[*i]) ||
-	 (s[*i] == '-' || s[*i] == '+') && isdigit(s[*i + 1])))
+    if ((s[*i] == 'E' || s[*i] == 'e') &&
+	(isdigit(s[*i + 1]) ||
+	 (s[*i + 1] == '-' || s[*i + 1] == '+') && isdigit(s[*i + 2])))
     {
 	(*i)++;
-	if (s[*i - 1] == '-' || s[*i - 1] == '+')
+	if (s[*i] == '-' || s[*i] == '+')
 	    (*i)++;
-	while (isdigit(s[*i - 1]))
+	while (isdigit(s[*i]))
 	    (*i)++;
     }
     if (*i <= j)
 	return false;
     buf[*i - j] = '\0';
-    memmove((void *)buf, (void *)(&s[j - 1]), *i - j);
+    memmove((void *)buf, (void *)(&s[j]), *i - j);
     *r = strtod(buf, &end);
     j = end - buf + 1;
     Result = true;
-    if (!P_inset(s[*i - 1], desc->startident))
+    if (!P_inset(s[*i], desc->startident))
 	return Result;
     *buf = '\0';
-    while (P_inset(s[*i - 1], desc->ident) ||
-	   P_inset(s[*i - 1], desc->startident))
+    while (P_inset(s[*i], desc->ident) || P_inset(s[*i], desc->startident))
     {
-	sprintf(buf + strlen(buf), "%c", s[*i - 1]);
+	sprintf(buf + strlen(buf), "%c", s[*i]);
 	(*i)++;
     }
     strupper(buf, buf);
@@ -1470,9 +1469,7 @@ seterror(ne_errorkind errk, struct ne_intcompile_ctx *ctx)
 {
     if ((ne_errorkind)ctx->desc->error == ne_noerror)
 	ctx->desc->error = (unsigned int)errk;
-    ctx->p = 0;
-    while (ctx->ex[ctx->p - 1] != '\0')
-	ctx->p++;
+    ctx->p = strlen(ctx->ex);
 }
 
 /*
@@ -1499,9 +1496,9 @@ error_(ne_errorkind errk, ne_nexrec **nex1, ne_nexrec *nex2,
 static char
 skipspc(struct ne_intcompile_ctx *ctx)
 {
-    while (ctx->ex[ctx->p - 1] == ' ')
+    while (ctx->ex[ctx->p] == ' ')
 	ctx->p++;
-    return (ctx->ex[ctx->p - 1]);
+    return (ctx->ex[ctx->p]);
 }
 
 /*
@@ -1564,10 +1561,10 @@ factor(struct ne_intcompile_ctx *ctx)
     if (P_inset(ch, ctx->desc->startident))
     {
 	*name = '\0';
-	while (P_inset(ctx->ex[ctx->p - 1], ctx->desc->ident) ||
-	       P_inset(ctx->ex[ctx->p - 1], ctx->desc->startident))
+	while (P_inset(ctx->ex[ctx->p], ctx->desc->ident) ||
+	       P_inset(ctx->ex[ctx->p], ctx->desc->startident))
 	{
-	    sprintf(name + strlen(name), "%c", ctx->ex[ctx->p - 1]);
+	    sprintf(name + strlen(name), "%c", ctx->ex[ctx->p]);
 	    ctx->p++;
 	}
 	if (!ctx->desc->casesens)
@@ -1670,21 +1667,19 @@ factor(struct ne_intcompile_ctx *ctx)
 			done = false;
 			while (!done && i < fp->maxargs)
 			{
-			    i++;
 			    if (fp->nargs > 0)
 			    {
-				atype = fp->ptypes[P_imin2(i, (long)fp->nargs) -
-						   1];
-				args[i - 1] = ne_typecast(expr(0L, ctx), atype);
+				atype = fp->ptypes[P_imin2(i, fp->nargs - 1L)];
+				args[i] = ne_typecast(expr(0L, ctx), atype);
 			    }
 			    else if (fp->subnex)
-				args[i - 1] =
-					ne_typecast(expr(0L, ctx), ne_real);
+				args[i] = ne_typecast(expr(0L, ctx), ne_real);
 			    else
-				args[i - 1] = expr(0L, ctx);
-			    if ((ne_opkind)args[i - 1]->op == ne_error)
-				error_((ne_errorkind)args[i - 1]->err,
-				       &args[i - 1], NULL, ctx);
+				args[i] = expr(0L, ctx);
+			    if ((ne_opkind)args[i]->op == ne_error)
+				error_((ne_errorkind)args[i]->err, &args[i],
+				       NULL, ctx);
+			    i++;
 			    if (skipspc(ctx) == ',')
 				ctx->p++;
 			    else
@@ -1749,20 +1744,20 @@ factor(struct ne_intcompile_ctx *ctx)
 	    default:
 		if (ctx->desc->builtin)
 		{
-		    i = numbuiltins;
-		    while (i >= 1 && strcmp(builtins[i - 1].name, name))
+		    i = numbuiltins - 1;
+		    while (i >= 0 && strcmp(builtins[i].name, name))
 			i--;
 		}
 		else
-		    i = 0;
-		if (i >= 1)
+		    i = -1;
+		if (i >= 0)
 		{
-		    switch (builtins[i - 1].kind)
+		    switch (builtins[i].kind)
 		    {
 			case 'A':
 			    nex = parexp(ctx);
 			    if (realp(nex))
-				nex = make2(builtins[i - 1].op, nex, NULL);
+				nex = make2(builtins[i].op, nex, NULL);
 			    else if (!integerp(nex))
 				error_(ne_badtypes, &nex, NULL, ctx);
 			    break;
@@ -1771,17 +1766,16 @@ factor(struct ne_intcompile_ctx *ctx)
 			    nex = ne_typecast(parexp(ctx), ne_real);
 			    if ((ne_opkind)nex->op == ne_error)
 				error_((ne_errorkind)nex->err, &nex, NULL, ctx);
-			    nex = make2(builtins[i - 1].op, nex, NULL);
+			    nex = make2(builtins[i].op, nex, NULL);
 			    break;
 
 			case 'C':
 			    nex = parexp(ctx);
 			    if (integerp(nex))
-				nex = make2(builtins[i - 1].op, nex, NULL);
+				nex = make2(builtins[i].op, nex, NULL);
 			    else if (realp(nex))
 				nex = make2(
-					(ne_opkind)((long)builtins[i - 1].op +
-						    1),
+					(ne_opkind)((long)builtins[i].op + 1),
 					nex, NULL);
 			    else
 				error_(ne_badtypes, &nex, NULL, ctx);
@@ -1860,7 +1854,7 @@ factor(struct ne_intcompile_ctx *ctx)
 	    ch = skipspc(ctx);
 	    if (ch == '#')
 	    {
-		ch = toupper(ctx->ex[ctx->p]);
+		ch = toupper(ctx->ex[ctx->p + 1]);
 		if (ch >= '@' && ch <= '_')
 		{
 		    sprintf(name + strlen(name), "%c", ch - 64);
@@ -1870,9 +1864,9 @@ factor(struct ne_intcompile_ctx *ctx)
 		{
 		    i = 0;
 		    ctx->p++;
-		    while (isdigit(ctx->ex[ctx->p - 1]))
+		    while (isdigit(ctx->ex[ctx->p]))
 		    {
-			i = i * 10 + ctx->ex[ctx->p - 1] - 48;
+			i = i * 10 + ctx->ex[ctx->p] - 48;
 			ctx->p++;
 		    }
 		    sprintf(name + strlen(name), "%c", (char)(i & 255));
@@ -1886,9 +1880,9 @@ factor(struct ne_intcompile_ctx *ctx)
 		do
 		{
 		    ctx->p++;
-		    if (ctx->ex[ctx->p - 1] == ch)
+		    if (ctx->ex[ctx->p] == ch)
 		    {
-			if (ctx->ex[ctx->p] == ch)
+			if (ctx->ex[ctx->p + 1] == ch)
 			{
 			    sprintf(name + strlen(name), "%c", ch);
 			    ctx->p++;
@@ -1896,12 +1890,12 @@ factor(struct ne_intcompile_ctx *ctx)
 			else
 			    done = true;
 		    }
-		    else if (ctx->ex[ctx->p - 1] == '\0')
+		    else if (ctx->ex[ctx->p] == '\0')
 			done = true;
 		    else
-			sprintf(name + strlen(name), "%c", ctx->ex[ctx->p - 1]);
+			sprintf(name + strlen(name), "%c", ctx->ex[ctx->p]);
 		} while (!done);
-		if (ctx->ex[ctx->p - 1] == ch)
+		if (ctx->ex[ctx->p] == ch)
 		    ctx->p++;
 		done = false;
 	    }
@@ -1930,11 +1924,11 @@ factor(struct ne_intcompile_ctx *ctx)
     }
     i = 0;
     p0 = ctx->p;
-    while (isdigit(ctx->ex[ctx->p - 1]) && i < 214748364L ||
-	   (i == 214748364L && ctx->ex[ctx->p - 1] >= '0' &&
-	    ctx->ex[ctx->p - 1] <= '7'))
+    while (isdigit(ctx->ex[ctx->p]) && i < 214748364L ||
+	   (i == 214748364L && ctx->ex[ctx->p] >= '0' &&
+	    ctx->ex[ctx->p] <= '7'))
     {
-	i = i * 10 + ctx->ex[ctx->p - 1] - '0';
+	i = i * 10 + ctx->ex[ctx->p] - '0';
 	ctx->p++;
     }
     TEMP = skipspc(ctx);
@@ -1977,26 +1971,26 @@ expr(long prec, struct ne_intcompile_ctx *outer)
     {
 	ch = skipspc(outer);
 	dp = 1;
-	if (ch == '=' && outer->ex[outer->p] == '=')
+	if (ch == '=' && outer->ex[outer->p + 1] == '=')
 	    dp = 2;
-	else if (ch == '!' && outer->ex[outer->p] == '=')
+	else if (ch == '!' && outer->ex[outer->p + 1] == '=')
 	{
 	    ch = '\001'; /*ne*/
 	    dp = 2;
 	}
 	else if (ch == '<')
 	{
-	    if (outer->ex[outer->p] == '>')
+	    if (outer->ex[outer->p + 1] == '>')
 	    {
 		ch = '\001'; /*ne*/
 		dp = 2;
 	    }
-	    else if (outer->ex[outer->p] == '=')
+	    else if (outer->ex[outer->p + 1] == '=')
 	    {
 		ch = '\002'; /*le*/
 		dp = 2;
 	    }
-	    else if (outer->ex[outer->p] == '<')
+	    else if (outer->ex[outer->p + 1] == '<')
 	    {
 		ch = '\006'; /*lsh*/
 		dp = 2;
@@ -2004,36 +1998,36 @@ expr(long prec, struct ne_intcompile_ctx *outer)
 	}
 	else if (ch == '>')
 	{
-	    if (outer->ex[outer->p] == '=')
+	    if (outer->ex[outer->p + 1] == '=')
 	    {
 		ch = '\003'; /*ge*/
 		dp = 2;
 	    }
-	    else if (outer->ex[outer->p] == '>')
+	    else if (outer->ex[outer->p + 1] == '>')
 	    {
 		ch = '\007'; /*rsh*/
 		dp = 2;
 	    }
 	}
-	else if (ch == '&' && outer->ex[outer->p] == '&')
+	else if (ch == '&' && outer->ex[outer->p + 1] == '&')
 	{
 	    ch = '\004'; /*log. and*/
 	    dp = 2;
 	}
-	else if (ch == '|' && outer->ex[outer->p] == '|')
+	else if (ch == '|' && outer->ex[outer->p + 1] == '|')
 	{
 	    ch = '\005'; /*log. or*/
 	    dp = 2;
 	}
-	else if (ch == '!' && outer->ex[outer->p] == '!')
+	else if (ch == '!' && outer->ex[outer->p + 1] == '!')
 	{
 	    ch = '\b'; /*log. X-checking or*/
 	    dp = 2;
 	}
-	opn = numopersyms;
-	while (opn >= 1 && opers[opn - 1].name != ch)
+	opn = numopersyms - 1; /* -1 if it is not an operator */
+	while (opn >= 0 && opers[opn].name != ch)
 	    opn--;
-	if (opn >= 1 && opers[opn - 1].lprec > prec)
+	if (opn >= 0 && opers[opn].lprec > prec)
 	{
 	    if (ch == '?')
 	    {
@@ -2043,7 +2037,7 @@ expr(long prec, struct ne_intcompile_ctx *outer)
 		if (skipspc(outer) == ':')
 		{
 		    outer->p++;
-		    nex3 = expr((long)opers[opn - 1].rprec, outer);
+		    nex3 = expr((long)opers[opn].rprec, outer);
 		    if (stringp(nex2) && stringp(nex3))
 			nex = make3(ne_scond, nex, nex2, nex3);
 		    else if (!stringp(nex2) && !stringp(nex3))
@@ -2067,22 +2061,22 @@ expr(long prec, struct ne_intcompile_ctx *outer)
 	    else
 	    {
 		outer->p += dp;
-		nex2 = expr((long)opers[opn - 1].rprec, outer);
+		nex2 = expr((long)opers[opn].rprec, outer);
 		if (stringp(nex) && stringp(nex2) &&
-		    (ne_opkind)opers[opn - 1].sop != ne_error)
-		    nex = make2((ne_opkind)opers[opn - 1].sop, nex, nex2);
+		    (ne_opkind)opers[opn].sop != ne_error)
+		    nex = make2((ne_opkind)opers[opn].sop, nex, nex2);
 		else if (stringp(nex) || stringp(nex2))
 		    error_(ne_badtypes, &nex, nex2, outer);
 		else if (integerp(nex) && integerp(nex2) &&
-			 (ne_opkind)opers[opn - 1].iop != ne_error)
-		    nex = make2((ne_opkind)opers[opn - 1].iop, nex, nex2);
-		else if ((ne_opkind)opers[opn - 1].rop != ne_error)
+			 (ne_opkind)opers[opn].iop != ne_error)
+		    nex = make2((ne_opkind)opers[opn].iop, nex, nex2);
+		else if ((ne_opkind)opers[opn].rop != ne_error)
 		{
 		    if (integerp(nex))
 			nex = make2(ne_itor, nex, NULL);
 		    if (integerp(nex2))
 			nex2 = make2(ne_itor, nex2, NULL);
-		    nex = make2((ne_opkind)opers[opn - 1].rop, nex, nex2);
+		    nex = make2((ne_opkind)opers[opn].rop, nex, nex2);
 		}
 		else
 		{
@@ -2090,11 +2084,11 @@ expr(long prec, struct ne_intcompile_ctx *outer)
 			nex = make2(ne_round, nex, NULL);
 		    if (realp(nex2))
 			nex2 = make2(ne_round, nex2, NULL);
-		    nex = make2((ne_opkind)opers[opn - 1].iop, nex, nex2);
+		    nex = make2((ne_opkind)opers[opn].iop, nex, nex2);
 		}
 	    }
 	}
-    } while (opn >= 1 && opers[opn - 1].lprec > prec);
+    } while (opn >= 0 && opers[opn].lprec > prec);
     return nex;
 }
 
@@ -2149,9 +2143,9 @@ ne_compile(char *ex_, ne_nexrec **nex, ne_desc *desc)
 	return;
     }
     len = strlen(ex);
-    endp = 1;
+    endp = 0;
     ne_intcompile(ex, &endp, nex, desc);
-    if (endp == len + 1)
+    if (endp == len)
     {
 	if ((ne_errorkind)desc->error == ne_noerror)
 	    optimize(nex, desc, NULL, 0L);
@@ -2242,11 +2236,11 @@ uncompileargs(struct ne_uncompile_ctx *ctx, ne_nexrec *expr)
 	return;
     appendc('(', ctx);
     nargs = expr->nargs;
-    for (i1 = 1; i1 <= nargs; i1++)
+    for (i1 = 0; i1 < nargs; i1++)
     {
-	if (i1 > 1)
+	if (i1 > 0)
 	    appendc(',', ctx);
-	uncompile(expr->pvals[i1 - 1], 0, ctx);
+	uncompile(expr->pvals[i1], 0, ctx);
     }
     appendc(')', ctx);
 }
@@ -2454,19 +2448,18 @@ uncompile(ne_nexrec *nex_, short prec, struct ne_uncompile_ctx *outer)
 	    break;
 
 	default:
-	    j = numopersyms;
-	    while (j >= 1 &&
-		   (ne_opkind)opers[j - 1].iop != (ne_opkind)expr->op &&
-		   (ne_opkind)opers[j - 1].rop != (ne_opkind)expr->op &&
-		   (ne_opkind)opers[j - 1].sop != (ne_opkind)expr->op)
+	    j = numopersyms - 1;
+	    while (j >= 0 && (ne_opkind)opers[j].iop != (ne_opkind)expr->op &&
+		   (ne_opkind)opers[j].rop != (ne_opkind)expr->op &&
+		   (ne_opkind)opers[j].sop != (ne_opkind)expr->op)
 		j--;
-	    if (opers[j - 1].lprec < prec)
+	    if (opers[j].lprec < prec)
 		appendc('(', outer);
-	    if (opers[j - 1].lprec == opers[j - 1].rprec)
-		uncompile(expr->p1, opers[j - 1].lprec, outer);
+	    if (opers[j].lprec == opers[j].rprec)
+		uncompile(expr->p1, opers[j].lprec, outer);
 	    else
-		uncompile(expr->p1, opers[j - 1].lprec + 1, outer);
-	    outer->ch = opers[j - 1].name;
+		uncompile(expr->p1, opers[j].lprec + 1, outer);
+	    outer->ch = opers[j].name;
 	    nex2 = expr->p2;
 	    switch (outer->ch)
 	    {
@@ -2518,11 +2511,11 @@ uncompile(ne_nexrec *nex_, short prec, struct ne_uncompile_ctx *outer)
 		    appendc(outer->ch, outer);
 		    break;
 	    }
-	    if (opers[j - 1].lprec == opers[j - 1].rprec)
-		uncompile(nex2, opers[j - 1].lprec + 1, outer);
+	    if (opers[j].lprec == opers[j].rprec)
+		uncompile(nex2, opers[j].lprec + 1, outer);
 	    else
-		uncompile(nex2, opers[j - 1].lprec, outer);
-	    if (opers[j - 1].lprec < prec)
+		uncompile(nex2, opers[j].lprec, outer);
+	    if (opers[j].lprec < prec)
 		appendc(')', outer);
 	    break;
     }
@@ -2581,7 +2574,7 @@ evalargs(ne_nexrec *nex)
 	    ne_argarray[i].r = ne_reval(nex->pvals[i]);
 	else
 	{
-	    switch (nex->fp->ptypes[P_imin2(i + 1, (long)nex->fp->nargs) - 1])
+	    switch (nex->fp->ptypes[P_imin2(i, nex->fp->nargs - 1L)])
 	    {
 		case ne_integer:
 		case ne_boolean:

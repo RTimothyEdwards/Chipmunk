@@ -228,9 +228,9 @@ newci_eatargument(void)
 {
     int i;
 
-    for (i = 2; i < P_argc; P_argv[i - 1] = P_argv[i++])
-	;
     P_argc--;
+    for (i = 1; i < P_argc; i++)
+	P_argv[i] = P_argv[i + 1];
 }
 
 /*

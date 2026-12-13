@@ -2829,18 +2829,18 @@ plotdata(lplot_dev device, struct doplotdata_ctx *ctx)
 	mam_init_generic();
 	mam_color(getcolor("SCOPE", defcolor));
 	if (datagattr[x_min].blnk || datagattr[x_max].blnk)
-	    mam_scale_generic(1L, &ctx->xvec, ctx->finalsize);
+	    mam_scale_generic((long)XAXIS, &ctx->xvec, ctx->finalsize);
 	else
-	    mam_range(1L, datagattr[x_min].r, datagattr[x_max].r);
+	    mam_range((long)XAXIS, datagattr[x_min].r, datagattr[x_max].r);
 	if (datagattr[y_min].blnk || datagattr[y_max].blnk)
-	    mam_scale_generic(2L, &ctx->yvec, ctx->finalsize);
+	    mam_scale_generic((long)YAXIS, &ctx->yvec, ctx->finalsize);
 	else
-	    mam_range(2L, datagattr[y_min].r, datagattr[y_max].r);
+	    mam_range((long)YAXIS, datagattr[y_min].r, datagattr[y_max].r);
 	mam_axis(datagattr[x_label].c, datagattr[x_units].c,
 		 isitlog(text, (long)x_scale), datagattr[y_label].c,
 		 datagattr[y_units].c, isitlog(text2, (long)y_scale));
-	mam_getrange(1L, &mintmp, &maxtmp, &inttmp);
-	mam_getrange(2L, &mintmp, &maxtmp, &inttmp);
+	mam_getrange((long)XAXIS, &mintmp, &maxtmp, &inttmp);
+	mam_getrange((long)YAXIS, &mintmp, &maxtmp, &inttmp);
 	gattr = &datagattr[datastyle];
 	if (gattr->nv != 0)
 	{
