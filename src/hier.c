@@ -129,8 +129,9 @@ labelbox(log_lrec *lp, short pg)
 	    else if (bp->x1 > bp2->x1 || bp2->x2 > bp->x2 || bp->y1 > bp2->y1 ||
 		     bp2->y2 > bp->y2)
 	    {
-		sprintf(msg, "Warning: Label %s appears in more than one box",
-			lp->name);
+		snprintf(msg, sizeof(msg),
+			 "Warning: Label %s appears in more than one box",
+			 lp->name);
 		(*lact->hook.vmessage)(msg);
 	    }
 	}
@@ -342,7 +343,8 @@ defndirectory(short pg)
 	{
 	    if (strlist_cifind(dir, buf2) != NULL)
 	    {
-		sprintf(msg, "More than one cell-name label for \"%s\"", buf2);
+		snprintf(msg, sizeof(msg),
+			 "More than one cell-name label for \"%s\"", buf2);
 		(*lact->hook.message)(msg);
 		errors = true;
 	    }

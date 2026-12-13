@@ -277,7 +277,7 @@ message(char *s_, struct Log_logspc_proc_ctx *ctx)
     char msg[256];
 
     strcpy(s, s_);
-    sprintf(msg, "LOGSPC:  %s", s);
+    snprintf(msg, sizeof(msg), "LOGSPC:  %s", s);
     (*ctx->act->hook.message)(msg);
 }
 
@@ -295,7 +295,7 @@ emessage(char *s_, struct Log_logspc_proc_ctx *ctx)
     char msg[256];
 
     strcpy(s, s_);
-    sprintf(msg, "LOGSPC:  %s", s);
+    snprintf(msg, sizeof(msg), "LOGSPC:  %s", s);
     (*ctx->act->hook.message)(msg);
     ctx->errflag = true;
 }
@@ -314,7 +314,7 @@ vmessage(char *s_, struct Log_logspc_proc_ctx *ctx)
     char msg[256];
 
     strcpy(s, s_);
-    sprintf(msg, "LOGSPC:  %s", s);
+    snprintf(msg, sizeof(msg), "LOGSPC:  %s", s);
     (*ctx->act->hook.vmessage)(msg);
 }
 
@@ -654,7 +654,7 @@ docommand(char *buf1_, char *buf_, boolean complain,
 	strcpy(t1->name, buf1);
 	t1->kind = buf2[0];
 	/*
-    getint(buf, &i, 0L, LINK);
+    getint(buf, &i, 0, LINK);
     t1->strength = i;
 */
 	t1->strength = buf3[0];
@@ -703,7 +703,7 @@ docommand(char *buf1_, char *buf_, boolean complain,
 	john_L_mode = true;
     else if (complain)
     {
-	sprintf(msg, "Can't understand command: %s", buf1);
+	snprintf(msg, sizeof(msg), "Can't understand command: %s", buf1);
 	message(msg, ctx);
     }
 }
@@ -860,7 +860,7 @@ nameprimgates(primrec *p, struct Log_logspc_proc_ctx *ctx)
 		    re_replace(buf, p->name, p->cname, &pos, &last);
 		}
 		p->ccount++;
-		sprintf(text, "%s_%ld", buf, p->ccount);
+		snprintf(text, sizeof(text), "%s_%ld", buf, p->ccount);
 		*(char **)((char **)(&g->temp)) = strdup(text);
 	    }
 	    numpins = g->kind->numpins;
@@ -1380,7 +1380,8 @@ readcells(struct dologspc_ctx *outer)
 			found = true;
 		    else
 		    {
-			sprintf(msg, "Cell file %s not found", c->fname);
+			snprintf(msg, sizeof(msg), "Cell file %s not found",
+				 c->fname);
 			message(msg, spc);
 		    }
 		}
@@ -1398,8 +1399,9 @@ readcells(struct dologspc_ctx *outer)
 		{
 		    if (c != NULL)
 		    {
-			sprintf(msg, "Using file %s instead of %s", ctx.s,
-				c->fname);
+			snprintf(msg, sizeof(msg),
+				 "Using file %s instead of %s", ctx.s,
+				 c->fname);
 			message(msg, spc);
 			strcpy(c->fname, ctx.s);
 		    }
@@ -1559,9 +1561,9 @@ writefile(struct dologspc_ctx *outer)
 		    g = g->next;
 		if (g == NULL)
 		{
-		    sprintf(msg2,
-			    "Warning: Port %s does not appear in the circuit",
-			    l1->s);
+		    snprintf(msg2, sizeof(msg2),
+			     "Warning: Port %s does not appear in the circuit",
+			     l1->s);
 		    vmessage(msg2, spc);
 		}
 		l1 = l1->next;
@@ -1586,7 +1588,7 @@ writefile(struct dologspc_ctx *outer)
 	    l1 = ports;
 	    while (l1 != NULL)
 	    {
-		sprintf(msg2, " %s", l1->s);
+		snprintf(msg2, sizeof(msg2), " %s", l1->s);
 		strsafeappend(s, msg2);
 		l1 = l1->next;
 	    }
@@ -1629,7 +1631,8 @@ writefile(struct dologspc_ctx *outer)
     {
 	if (strlist_find_r(globals, l1->s) != NULL)
 	{
-	    sprintf(msg, "Warning: Global node %s is not a port", l1->s);
+	    snprintf(msg, sizeof(msg), "Warning: Global node %s is not a port",
+		     l1->s);
 	    vmessage(msg, spc);
 	}
 	/*
@@ -1653,7 +1656,7 @@ writefile(struct dologspc_ctx *outer)
     }
 
     /* Write Voltage source for Vdd */
-    fprintf(outer->outf, "V%d Vdd Gnd %g;\n", v_ctr, AnaVdd);
+    fprintf(outer->outf, "V%ld Vdd Gnd %g;\n", v_ctr, AnaVdd);
     v_ctr++;
 
     g = spc->act->gbase[spc->act->curpage - 1];
@@ -1708,11 +1711,11 @@ writefile(struct dologspc_ctx *outer)
 				switch (g->kind->attr[attrCount].dtype)
 				{
 				    case 'I':
-					fprintf(outer->outf, " %d",
+					fprintf(outer->outf, " %ld",
 						g->attr[attrCount].i1);
 					break;
 				    case 'H':
-					fprintf(outer->outf, " %x",
+					fprintf(outer->outf, " %lx",
 						g->attr[attrCount].i1);
 					break;
 				    case 'R':
@@ -2081,7 +2084,8 @@ writefile(struct dologspc_ctx *outer)
 
 			if (strlist_cifind(ports, l1->s) == NULL)
 			{
-			    sprintf(msg2,
+			    snprintf(
+				    msg2, sizeof(msg2),
 				    "Global signal %s is missing from the port "
 				    "list",
 				    l1->s);
@@ -2170,7 +2174,8 @@ writefile(struct dologspc_ctx *outer)
 	    if (!handled && strlist_find(wignlist, ginstname) == NULL)
 	    {
 		l1 = strlist_add(&wignlist, ginstname);
-		sprintf(msg, "Warning: Gate %s was ignored", ginstname);
+		snprintf(msg, sizeof(msg), "Warning: Gate %s was ignored",
+			 ginstname);
 		vmessage(msg, spc);
 	    }
 	}
@@ -2216,7 +2221,7 @@ showports(struct Log_logspc_proc_ctx *ctx)
     l1 = ports;
     while (l1 != NULL)
     {
-	sprintf(text, " %s", l1->s);
+	snprintf(text, sizeof(text), " %s", l1->s);
 	strsafeappend(buf, text);
 	l1 = l1->next;
     }
@@ -2358,9 +2363,9 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 			    }
 			    if (!libpath)
 			    {
-				sprintf(msg,
-					"Warning: Cannot find PRE-file \"%s\"",
-					pre_file);
+				snprintf(msg, sizeof(msg),
+					 "Warning: Cannot find PRE-file \"%s\"",
+					 pre_file);
 				vmessage(msg, outer);
 			    }
 			}
@@ -2428,7 +2433,8 @@ dologspc(char *args_, struct Log_logspc_proc_ctx *outer)
 			    }
 			    if (!libpath)
 			    {
-				sprintf(msg,
+				snprintf(
+					msg, sizeof(msg),
 					"Warning: Cannot find POST-file \"%s\"",
 					post_file);
 				vmessage(msg, outer);
@@ -2705,7 +2711,8 @@ identifycommand(char *args_, struct Log_logspc_proc_ctx *ctx)
     {
 	if ((long)arglist->value == 0)
 	{
-	    sprintf(msg, "No nodes or gates called %s", arglist->s);
+	    snprintf(msg, sizeof(msg), "No nodes or gates called %s",
+		     arglist->s);
 	    message(msg, ctx);
 	}
 	strlist_delete(&arglist, arglist);

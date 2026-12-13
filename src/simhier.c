@@ -4270,7 +4270,7 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		    store(-ip->ival - 1, ctx);
 		}
 		else
-		    store(31L - ip->ival, ctx);
+		    store(31 - ip->ival, ctx);
 		genlist(ip->arg1, ctx);
 		break;
 
@@ -4287,7 +4287,7 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		    store(-ip->ival - 1, ctx);
 		}
 		else
-		    store(63L - ip->ival, ctx);
+		    store(63 - ip->ival, ctx);
 		genlist(ip->arg1, ctx);
 		break;
 
@@ -4298,14 +4298,14 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		    if (ip->arg1->opcode == op_not &&
 			ip->arg1->arg1->opcode == op_var &&
 			ip->arg1->arg1->ival == ip->ival)
-			store(ip->ival + 112L, ctx);
+			store(ip->ival + 112, ctx);
 		    else if (ip->arg1->opcode == op_zero)
-			store(ip->ival + 128L, ctx);
+			store(ip->ival + 128, ctx);
 		    else if (ip->arg1->opcode == op_one)
-			store(ip->ival + 144L, ctx);
+			store(ip->ival + 144, ctx);
 		    else
 		    {
-			store(ip->ival + 96L, ctx);
+			store(ip->ival + 96, ctx);
 			genlist(ip->arg1, ctx);
 		    }
 		}
@@ -4316,22 +4316,22 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 			ip->arg1->arg1->ival == ip->ival)
 		    {
 			store(25, ctx);
-			storepnum(ip->ival - 16L, false, ctx);
+			storepnum(ip->ival - 16, false, ctx);
 		    }
 		    else if (ip->arg1->opcode == op_zero)
 		    {
 			store(26, ctx);
-			storepnum(ip->ival - 16L, false, ctx);
+			storepnum(ip->ival - 16, false, ctx);
 		    }
 		    else if (ip->arg1->opcode == op_one)
 		    {
 			store(27, ctx);
-			storepnum(ip->ival - 16L, false, ctx);
+			storepnum(ip->ival - 16, false, ctx);
 		    }
 		    else
 		    {
 			store(24, ctx);
-			storepnum(ip->ival - 16L, false, ctx);
+			storepnum(ip->ival - 16, false, ctx);
 			genlist(ip->arg1, ctx);
 		    }
 		}
@@ -4381,7 +4381,7 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 
 	    case op_not:
 		if (ip->arg1->opcode == op_var && ip->arg1->ival < 16)
-		    store(ip->arg1->ival + 240L, ctx);
+		    store(ip->arg1->ival + 240, ctx);
 		else
 		{
 		    store(165, ctx);
@@ -4436,16 +4436,16 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		    store(-ip->ival - 1, ctx);
 		}
 		else
-		    store(191L - ip->ival, ctx);
+		    store(191 - ip->ival, ctx);
 		break;
 
 	    case op_var:
 		if (ip->ival < 16)
-		    store(ip->ival + 224L, ctx);
+		    store(ip->ival + 224, ctx);
 		else
 		{
 		    store(172, ctx);
-		    storepnum(ip->ival - 16L, false, ctx);
+		    storepnum(ip->ival - 16, false, ctx);
 		}
 		break;
 
@@ -4560,7 +4560,7 @@ writestats(FILE *f, char *pref, struct compilepage_ctx *ctx)
     else
 	fprintf(f, "None");
     putc('\n', f);
-    fprintf(f, "%sExternal pins:        %d\n", pref, ctx->numports);
+    fprintf(f, "%sExternal pins:        %ld\n", pref, ctx->numports);
 }
 
 
@@ -4578,7 +4578,7 @@ dodump(struct compilepage_ctx *ctx)
     char msg[256];
 
     sprintf(buf, "/tmp/dig%ld", ma_rand2(1000, 9999));
-    sprintf(msg, "Writing to dump file %s", buf);
+    snprintf(msg, sizeof(msg), "Writing to dump file %s", buf);
     (*logsima_action.lact->hook.vmessage)(msg);
     f = fopen(buf, "w");
     if (f == NULL)
@@ -4613,7 +4613,7 @@ dowritefile(char *fn_, struct compilepage_ctx *ctx)
     char msg[256];
 
     strcpy(fn, fn_);
-    sprintf(msg, "Writing definition to file %s", fn);
+    snprintf(msg, sizeof(msg), "Writing definition to file %s", fn);
     (*logsima_action.lact->hook.vmessage)(msg);
     f = fopen(fn, "w");
     if (f == NULL)
@@ -4651,7 +4651,7 @@ showstats(struct compilepage_ctx *ctx)
     if (ctx->simppasscount > 0)
 	sprintf(buf + strlen(buf), " in %ld optimization steps",
 		ctx->simppasscount);
-    sprintf(msg, "%s.", buf);
+    snprintf(msg, sizeof(msg), "%s.", buf);
     (*lact->hook.message)(msg);
     sprintf(buf, "Gate program is %ld bytes = %ld instructions long", ctx->pc,
 	    ctx->instrcount);
@@ -4662,7 +4662,7 @@ showstats(struct compilepage_ctx *ctx)
     sprintf(buf + strlen(buf), " and %ld internal node", ctx->curppin);
     if (ctx->curppin != 1)
 	strcat(buf, "s");
-    sprintf(msg, "%s.", buf);
+    snprintf(msg, sizeof(msg), "%s.", buf);
     (*lact->hook.message)(msg);
 }
 
@@ -4830,9 +4830,9 @@ compilepage(hdefrec *hdef)
 			    sig->np->temp = (na_long)(-i);
 			else
 			{
-			    sprintf(msg2,
-				    "Node %s appears as more than one port",
-				    wrd);
+			    snprintf(msg2, sizeof(msg2),
+				     "Node %s appears as more than one port",
+				     wrd);
 			    error(msg2, &ctx);
 			}
 		    }
@@ -4875,7 +4875,7 @@ compilepage(hdefrec *hdef)
 			templs[i]->temp = (na_long)(-i - 1);
 		    else
 		    {
-			sprintf(msg2, "Template \"%s\" pin %d is shorted",
+			sprintf(msg2, "Template \"%s\" pin %ld is shorted",
 				ctx.hdef->name, i + 1);
 			error(msg2, &ctx);
 		    }
@@ -5147,7 +5147,7 @@ compilepage(hdefrec *hdef)
 	    dasmhdef(stdout, ctx.hdef, false);
 	if (*writefile != '\0')
 	{
-	    sprintf(msg, "Writing to \"%s\"", writefile);
+	    snprintf(msg, sizeof(msg), "Writing to \"%s\"", writefile);
 	    showcontrol(ctx.hdef, msg);
 	    dowritefile(writefile, &ctx);
 	}
@@ -5205,7 +5205,8 @@ updatehdef(hdefrec *hdef)
 	    while (lp != NULL)
 	    {
 		if (commandlabel(lp, wrd, buf) && !strcmp(wrd, "NAME") &&
-		    strcicmp((sprintf(text2, "\"%s\"", buf), text2),
+		    strcicmp((snprintf(text2, sizeof(text2), "\"%s\"", buf),
+			      text2),
 			     hdef->name) == 0)
 		{
 		    if (j != 0)
@@ -5226,7 +5227,8 @@ updatehdef(hdefrec *hdef)
 	if (j != 0)
 	{
 	    if (commandlabel(mylabel, wrd, buf) &&
-		strcmp((sprintf(text, "\"%s\"", buf), text), hdef->name))
+		strcmp((snprintf(text, sizeof(text), "\"%s\"", buf), text),
+		       hdef->name))
 	    {
 		sprintf(hdef->name, "\"%s\"", buf); /*fix capitalization*/
 		for (i = 0; i < lact->numpages; i++)

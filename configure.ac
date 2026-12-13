@@ -19,10 +19,11 @@ AC_PROG_CC
 dnl Much of the code was converted from Pascal.  Do not let the compiler
 dnl assume that objects are never accessed through pointers to another type,
 dnl or that integers never overflow.  These flags are used in addition to
-dnl CFLAGS.
+dnl CFLAGS.  Also check the arguments of printf().
 SAFE_CFLAGS=
 save_CFLAGS=$CFLAGS
-for flag in -fno-strict-aliasing -fwrapv; do
+for flag in -fno-strict-aliasing -fwrapv -Wformat \
+	-Wno-format-truncation; do
     AC_MSG_CHECKING([whether $CC accepts $flag])
     CFLAGS="$save_CFLAGS $flag"
     AC_COMPILE_IFELSE([AC_LANG_PROGRAM()],

@@ -1296,7 +1296,7 @@ nodename(char *Result, long num, struct plotfile_ctx *ctx)
     }
     else
     {
-	sprintf(Result, "%s%s", nodename(text, num / 26 - 1, ctx),
+	sprintf(Result, "%.200s%.50s", nodename(text, num / 26 - 1, ctx),
 		nodename(text2, num % 26, ctx));
 	return Result;
     }
@@ -2539,8 +2539,8 @@ computedata(struct doplotdata_ctx *ctx)
 	}
 	else if (xnex->op == ne_ic || xnex->op == ne_rc)
 	{
-	    sprintf(msg2, "X-axis function is constant: %s",
-		    printnex(msg, xnex));
+	    snprintf(msg2, sizeof(msg2), "X-axis function is constant: %s",
+		     printnex(msg, xnex));
 	    (*lp_gg->hook.message)(msg2);
 	    nogood = true;
 	}
@@ -2553,8 +2553,8 @@ computedata(struct doplotdata_ctx *ctx)
 	}
 	else if (ynex->op == ne_ic || ynex->op == ne_rc)
 	{
-	    sprintf(msg2, "Y-axis function is constant: %s",
-		    printnex(msg, ynex));
+	    snprintf(msg2, sizeof(msg2), "Y-axis function is constant: %s",
+		     printnex(msg, ynex));
 	    (*lp_gg->hook.message)(msg2);
 	    nogood = true;
 	}
@@ -2969,7 +2969,8 @@ getpenname(char *args, na_strlist **l1)
 	    {
 		if (*word != '\0')
 		{
-		    sprintf(msg, "LPLOT: Can't understand pen name %s", buf);
+		    snprintf(msg, sizeof(msg),
+			     "LPLOT: Can't understand pen name %s", buf);
 		    (*act->hook.message)(msg);
 		}
 		return NULL;
@@ -3049,7 +3050,7 @@ parsecommand(char *cmd_, char *args_)
 	gattr = &lplotgattr[psfilename];
 	if (strcmp(buf, gattr->c))
 	    strcpy(gattr->c, buf);
-	sprintf(msg, "LPLOT:  plotting to %s", buf);
+	snprintf(msg, sizeof(msg), "LPLOT:  plotting to %s", buf);
 	(*act->hook.message)(msg);
     }
     else if (!strcmp(cmd, "COLOR"))
@@ -3072,7 +3073,8 @@ parsecommand(char *cmd_, char *args_)
 	{
 	    if (!isdigit(l1->s[0]))
 	    {
-		sprintf(msg, "Pen color %s = %ld", l1->s, (long)l1->value);
+		snprintf(msg, sizeof(msg), "Pen color %s = %ld", l1->s,
+			 (long)l1->value);
 		(*act->hook.message)(msg);
 	    }
 	    l1 = l1->next;
@@ -3084,7 +3086,7 @@ parsecommand(char *cmd_, char *args_)
 	while (l1 != NULL)
 	{
 	    l2 = (na_strlist *)l1->value;
-	    sprintf(msg, "Color %s = %s", l1->s, l2->s);
+	    snprintf(msg, sizeof(msg), "Color %s = %s", l1->s, l2->s);
 	    (*act->hook.message)(msg);
 	    l1 = l1->next;
 	}
@@ -3182,7 +3184,7 @@ parsecommand(char *cmd_, char *args_)
     }
     else
     {
-	sprintf(msg, "LPLOT:  Can't understand command %s", cmd);
+	snprintf(msg, sizeof(msg), "LPLOT:  Can't understand command %s", cmd);
 	(*act->hook.message)(msg);
     }
     (*act->hook.clearfunc)();

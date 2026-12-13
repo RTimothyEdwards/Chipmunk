@@ -72,8 +72,9 @@ extern void nc_cursXY(int x, int y);
 
 extern void nc_cursor_on(void);
 extern void nc_cursor_off(void);
-extern void nc_fprintf(FILE *outfile, char *fmt, ...);
-extern void nc_printf(char *fmt, ...);
+extern void nc_fprintf(FILE *outfile, char *fmt, ...)
+	__attribute__((format(printf, 2, 3)));
+extern void nc_printf(char *fmt, ...) __attribute__((format(printf, 1, 2)));
 extern void nc_puts(char *s);
 extern void nc_fputs(char *s, FILE *outfile);
 extern void nc_putchar(uchar c);

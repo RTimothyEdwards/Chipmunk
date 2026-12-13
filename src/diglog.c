@@ -1207,8 +1207,8 @@ addrabbit(void)
     }
     do
     {
-	rx = P_rand(&gg.rndseed, across - 24L);
-	ry = P_rand(&gg.rndseed, baseline - 40L) + down - baseline + 30;
+	rx = P_rand(&gg.rndseed, across - 24);
+	ry = P_rand(&gg.rndseed, baseline - 40) + down - baseline + 30;
 	nogood = false;
 	for (i = 0; i < rabtabsize; i++)
 	{
@@ -2089,7 +2089,7 @@ peninkind(short xx, short yy)
     short i;
 
     Result = NULL;
-    if (!(P_ibetween(kindgroupleft, xx, kindgroupright - 1L) &&
+    if (!(P_ibetween(kindgroupleft, xx, kindgroupright - 1) &&
 	  P_ibetween(baseline, yy, down)))
 	return Result;
     i = kindgroup[(xx - kindgroupleft) / kindgroupspacing];
@@ -2415,7 +2415,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 		{
 		    buf[kattr->prec] = '\0';
 		}
-		kattr->c = (char *)Malloc(kattr->prec + 1L);
+		kattr->c = (char *)Malloc(kattr->prec + 1);
 		strcpy(kattr->c, buf);
 		kattr->blnk = (*buf == '\0');
 	    }
@@ -5734,7 +5734,7 @@ reportnodeconflict(log_nrec *n)
 	n->confnext = nodeconflictbase;
 	nodeconflictbase = n;
 	n->conflict1 = (3 - conflictdelay) & 1;
-	n->conflict2 = ((3L - conflictdelay) / 2) & 1;
+	n->conflict2 = ((3 - conflictdelay) / 2) & 1;
     }
     n->conflict = true;
 }
@@ -5756,7 +5756,7 @@ reportgateconflict(log_grec *g)
 	g->confnext = gateconflictbase;
 	gateconflictbase = g;
 	g->conflict1 = (3 - conflictdelay) & 1;
-	g->conflict2 = ((3L - conflictdelay) / 2) & 1;
+	g->conflict2 = ((3 - conflictdelay) / 2) & 1;
     }
     g->conflict = true;
 }
@@ -6644,7 +6644,7 @@ newattrs(log_gattrrec **gattr, short numattrs, log_kattrrec *kattr)
 		break;
 
 	    case 'C':
-		(*gattr)[i].c = (char *)Malloc(kattr[i].prec + 1L);
+		(*gattr)[i].c = (char *)Malloc(kattr[i].prec + 1);
 		strcpy((*gattr)[i].c, kattr[i].c);
 		break;
 
@@ -6713,7 +6713,7 @@ copyattrs(log_gattrrec **gattr, log_gattrrec *oldattr, short numattrs,
 	switch (kattr[i].dtype)
 	{
 	    case 'C':
-		(*gattr)[i].c = (char *)Malloc(kattr[i].prec + 1L);
+		(*gattr)[i].c = (char *)Malloc(kattr[i].prec + 1);
 		strcpy((*gattr)[i].c, oldattr[i].c);
 		break;
 
@@ -11681,8 +11681,8 @@ uaddgate(short x, short y, short gtype)
     log_grec *g;
     log_krec *k;
 
-    x = P_imin2(P_imax2(x, gridcen * 3 / 2), across - gridcen * 3L / 2);
-    y = P_imin2(P_imax2(y, gridcen * 3 / 2), baseline - gridcen * 3L / 2);
+    x = P_imin2(P_imax2(x, gridcen * 3 / 2), across - gridcen * 3 / 2);
+    y = P_imin2(P_imax2(y, gridcen * 3 / 2), baseline - gridcen * 3 / 2);
     k = gatekind(gtype);
     do
     {
@@ -14781,8 +14781,8 @@ showgateinfo(na_strlist *info, log_grec *g)
     }
     if (mx < 0)
     {
-	mx = P_imax2(across * 3L / 5 - width / 2, 0);
-	my = P_imax2(baseline * 3L / 5 - height / 2, 0);
+	mx = P_imax2(across * 3 / 5 - width / 2, 0);
+	my = P_imax2(baseline * 3 / 5 - height / 2, 0);
     }
     m_color(definebackcolor);
     m_fillrect(mx, my, mx + width, my + height);
@@ -14998,8 +14998,8 @@ listlibrary(void)
     boolean exitflag;
     char text[256];
 
-    maxi = P_imin2((txacross - 9L) / 10, maxmaxi);
-    maxj = P_imin2(txdown - 3L, maxmaxj);
+    maxi = P_imin2((txacross - 9) / 10, maxmaxi);
+    maxj = P_imin2(txdown - 3, maxmaxj);
     nn0 = 0;
     exitflag = false;
     do
@@ -15008,7 +15008,7 @@ listlibrary(void)
 	printf("Listing of gates ");
 	if (librgroupnames[curlistgroup] != NULL &&
 	    strlen(librgroupnames[curlistgroup]) <= txacross - 26)
-	    fputs(strcjust(text, librgroupnames[curlistgroup], txacross - 26L),
+	    fputs(strcjust(text, librgroupnames[curlistgroup], txacross - 26),
 		  stdout);
 	else
 	    printf("%*c", txacross - 26, ' ');
@@ -18928,7 +18928,7 @@ plotcmd(struct historycommand_ctx *ctx)
 
     if (*ctx->xexpr == '\0' || *ctx->yexpr == '\0')
 	return;
-    sprintf(text, "PLOT SCOPE %s %s", ctx->xexpr, ctx->yexpr);
+    snprintf(text, sizeof(text), "PLOT SCOPE %s %s", ctx->xexpr, ctx->yexpr);
     assertfunc(text);
     dofunction();
     clearfunc();
@@ -19897,7 +19897,8 @@ savepage(short pgnum, char *filename_)
     newci_fixfname(filename, "lgf", "");
     if (*filename != '\0' && pageempty(pgnum) && access(filename, F_OK) == 0)
     {
-	sprintf(msg, "File %s not overwritten with empty page!", filename);
+	snprintf(msg, sizeof(msg), "File %s not overwritten with empty page!",
+		 filename);
 	message(msg);
 	*filename = '\0';
     }
@@ -21318,7 +21319,7 @@ loadcommand(void)
     char text[256];
     loadresult result;
 
-    dircol = P_imin2((txacross - 14L) / 15, maxdircol);
+    dircol = P_imin2((txacross - 14) / 15, maxdircol);
     dirmax = -1;
     for (i = 0; i <= dircol; i++)
 	dirs[i] = NULL;
@@ -22062,7 +22063,7 @@ status_log(void)
     {
 	sysdate(&date);
 	printf("   Date %2d-%.3s-%02d   Time\n", date.day,
-	       months + date.month * 3L - 3, date.year);
+	       months + date.month * 3 - 3, date.year);
 	printf("\n\n");
 	printf("   Simulation time:    \n");
 	printf("   Simulation timestep:\n");
@@ -22578,7 +22579,7 @@ popupmenu(short num)
 		    m_color(gg.color.popupword);
 		if (menu[j].name[0] == '#' || menu[j].name[0] == '*')
 		{
-		    sprintf(text, "%.*s", (int)(strlen(menu[j].name) - 1L),
+		    sprintf(text, "%.*s", (int)(strlen(menu[j].name) - 1),
 			    menu[j].name + 1);
 		    m_centerstr(x0, y, logfont_lfont, text);
 		}
@@ -22881,12 +22882,12 @@ echomacro(char key)
 	mp = mp->next;
     if (mp == NULL)
     {
-	sprintf(msg, "%s is not defined.", name);
+	snprintf(msg, sizeof(msg), "%s is not defined.", name);
 	message(msg);
     }
     else
     {
-	sprintf(msg, "%s is defined as \"%s\"", name, mp->name);
+	snprintf(msg, sizeof(msg), "%s is defined as \"%s\"", name, mp->name);
 	message(msg);
     }
 }
@@ -24458,7 +24459,7 @@ initialize(void)
 		 GetChipmunkPath("LOGLIB", LOGLIB));
 	startfailed(msg);
     }
-    gatenames = (char(*)[9])Malloc(idxsize * 10L);
+    gatenames = (char(*)[9])Malloc(idxsize * 10);
     indexfile = (uchar *)Malloc(idxsize);
     indexoffset = (short *)Malloc(idxsize * sizeof(short));
     indexgroup = (uchar *)Malloc(idxsize);

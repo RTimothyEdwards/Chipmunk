@@ -394,7 +394,7 @@ init(struct ps_proc_ctx *ctx)
     char text[256], text2[256];
 
     plot_out("save");
-    sprintf(text, "%% $ Include %s", headerfn);
+    snprintf(text, sizeof(text), "%% $ Include %s", headerfn);
     plot_out(text);
     sprintf(ctx->s, "[%ld %ld %ld %ld]", (long)(pp1y / ps_scale),
 	    (long)(pp1x / ps_scale), (long)(pp2y / ps_scale),
@@ -403,7 +403,7 @@ init(struct ps_proc_ctx *ctx)
 	plot_out(ctx->s);
     else
     {
-	sprintf(text2, "{%s} Not-In-TeX", ctx->s);
+	snprintf(text2, sizeof(text2), "{%s} Not-In-TeX", ctx->s);
 	plot_out(text2);
 	sprintf(text, "{[%ld %ld %ld %ld]} In-TeX", (long)(pp1x / ps_scale),
 		(long)(pp1y / ps_scale), (long)(pp2x / ps_scale),
@@ -520,15 +520,15 @@ dumpbuf(struct showstr_ctx *ctx)
 
     if (*ctx->buf == '\0')
 	return;
-    sprintf(ctx->buf, "(%s", strcpy(text, ctx->buf));
+    sprintf(ctx->buf, "(%.254s", strcpy(text, ctx->buf));
     switch (ctx->where)
     {
 	case 1:
-	    sprintf(ctx->buf, "TBP %s", strcpy(text, ctx->buf));
+	    sprintf(ctx->buf, "TBP %.251s", strcpy(text, ctx->buf));
 	    break;
 
 	case -1:
-	    sprintf(ctx->buf, "TBB %s", strcpy(text, ctx->buf));
+	    sprintf(ctx->buf, "TBB %.251s", strcpy(text, ctx->buf));
 	    break;
     }
     strcat(ctx->buf, ")");

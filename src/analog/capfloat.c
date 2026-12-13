@@ -405,12 +405,12 @@ Probe_Capfloat(Analog_action *act)
 	    break;
 
 	case 1:
-	    sprintf(msg2, "%s%s", GateName, Name1);
+	    snprintf(msg2, sizeof(msg2), "%s%s", GateName, Name1);
 	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
 
 	case 2:
-	    sprintf(msg2, "%s%s", GateName, Name2);
+	    snprintf(msg2, sizeof(msg2), "%s%s", GateName, Name2);
 	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
     }

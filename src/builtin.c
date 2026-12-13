@@ -499,7 +499,7 @@ Log_7_time(log_action *act)
 		ctx.y = 0;
 		(*ctx.act->hook.xform)(ctx.act->actgate, &ctx.x, &ctx.y);
 		(*ctx.act->hook.hidecursorrect)(
-			ctx.x - 50L, ctx.y - 3L, ctx.x + 50L,
+			ctx.x - 50, ctx.y - 3, ctx.x + 50,
 			ctx.y + (long)(ctx.act->actgate->vars / 2));
 		m_color(ctx.act->color.backgr);
 		for (i = 0; i < timeattrs; i++)

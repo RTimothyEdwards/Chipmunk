@@ -307,18 +307,17 @@ setscale(long sc)
     gridspc = defgridspc - gridscale;
 
     /* grid is centered between num, msgx, top and bot */
-    w = ((m_across - (defmargin + numright + 4 * gridspc)) / (gridspc * 10L)) *
+    w = ((m_across - (defmargin + numright + 4 * gridspc)) / (gridspc * 10)) *
 	2;
-    h = ((m_down - (defmargin + msgheight + 4 * gridspc)) / (gridspc * 10L)) *
-	2;
+    h = ((m_down - (defmargin + msgheight + 4 * gridspc)) / (gridspc * 10)) * 2;
     if (w > maxgrid)
 	w = maxgrid;
     if (h > maxgrid)
 	h = maxgrid;
     gridx = numright + ((m_across - (defmargin + numright)) / 2);
     gridy = (m_down - msgheight) / 2;
-    gridxmax = 2 + (w * 5L) / 2;
-    gridymax = 2 + (h * 5L) / 2;
+    gridxmax = 2 + (w * 5) / 2;
+    gridymax = 2 + (h * 5) / 2;
     gridxmin = -gridxmax;
     gridymin = -gridymax;
     gridmax = gridxmax > gridymax ? gridxmax : gridymax;
@@ -633,7 +632,7 @@ growkind(krec *k)
 			 P_ibetween(gridymin, vec->y1, gridymax) &&
 			 P_ibetween(gridxmin, vec->x2, gridxmax) &&
 			 P_ibetween(gridymin, vec->y2, gridymax)))
-		    setscale(gridscale + 1L);
+		    setscale(gridscale + 1);
 		break;
 
 	    case 'F':
@@ -647,21 +646,21 @@ growkind(krec *k)
 			 P_ibetween(gridymin, vec->y3, gridymax) &&
 			 P_ibetween(gridxmin, vec->x4, gridxmax) &&
 			 P_ibetween(gridymin, vec->y4, gridymax)))
-		    setscale(gridscale + 1L);
+		    setscale(gridscale + 1);
 		break;
 
 	    case 'p':
 		while (gridscale < maxscale &&
 		       !(P_ibetween(gridxmin, vec->x1, gridxmax) &&
 			 P_ibetween(gridymin, vec->y1, gridymax)))
-		    setscale(gridscale + 1L);
+		    setscale(gridscale + 1);
 		break;
 
 	    case 't':
 		while (gridscale < maxscale &&
 		       !(P_ibetween(gridxmin, vec->x1, gridxmax) &&
 			 P_ibetween(gridymin, vec->y1, gridymax)))
-		    setscale(gridscale + 1L);
+		    setscale(gridscale + 1);
 		break;
 	}
     }
@@ -672,14 +671,14 @@ growkind(krec *k)
 	    while (gridscale < maxscale &&
 		   !(P_ibetween(gridxmin, k->pin[i].x, gridxmax) &&
 		     P_ibetween(gridymin, k->pin[i].y, gridymax)))
-		setscale(gridscale + 1L);
+		setscale(gridscale + 1);
 	}
     }
     while (gridscale < maxscale && !(P_ibetween(gridxmin, k->xx1, gridxmax) &&
 				     P_ibetween(gridymin, k->yy1, gridymax) &&
 				     P_ibetween(gridxmin, k->xx2, gridxmax) &&
 				     P_ibetween(gridymin, k->yy2, gridymax)))
-	setscale(gridscale + 1L);
+	setscale(gridscale + 1);
 }
 
 
@@ -1134,7 +1133,7 @@ writegates(struct wshapes_ctx *ctx)
 			 vec->kind == 'e' || vec->kind == 'F' ||
 			 vec->kind == 'C' || vec->kind == 'v'))
 		    {
-			writechar(vec->col + 48L, ctx);
+			writechar(vec->col + 48, ctx);
 			j = vec->col;
 		    }
 		    writechar(vec->kind, ctx);
@@ -1186,7 +1185,7 @@ writegates(struct wshapes_ctx *ctx)
 
 			case 't':
 			    writechar(vec->tsize, ctx);
-			    writechar(vec->torg + 1L, ctx);
+			    writechar(vec->torg + 1, ctx);
 			    writechar(vec->x1, ctx);
 			    writechar(vec->y1, ctx);
 			    writechar(strlen(vec->sp), ctx);
@@ -2625,7 +2624,8 @@ getpinname(char *Result, long pin)
     while (l1 != NULL)
     {
 	if ((long)l1->value == pin + 1)
-	    sprintf(name + strlen(name), " \"%s\"", l1->s);
+	    snprintf(name + strlen(name), sizeof(name) - strlen(name),
+		     " \"%s\"", l1->s);
 	l1 = l1->next;
     }
     return strcpy(Result, name);
@@ -2676,17 +2676,17 @@ drpin(short x, short y, short pin, boolean visible)
 	m_color(white);
 
     if (p == west)
-	m_rightstr(x - 8, P_imax2(y - 3L, 1), NULL, text);
+	m_rightstr(x - 8, P_imax2(y - 3, 1), NULL, text);
     else if (p == east)
-	m_drawstr(x + 8, P_imax2(y - 3L, 1), NULL, text);
+	m_drawstr(x + 8, P_imax2(y - 3, 1), NULL, text);
     else if (p == north && y >= 15)
-	m_drawstr(x - hw, P_imax2(y - 15L, 1), NULL, text);
+	m_drawstr(x - hw, P_imax2(y - 15, 1), NULL, text);
     else if (p == south)
-	m_drawstr(x - hw, P_imax2(y + 8L, 1), NULL, text);
+	m_drawstr(x - hw, P_imax2(y + 8, 1), NULL, text);
     else if (x < gridx)
-	m_rightstr(x - 8, P_imax2(y - 3L, 1), NULL, text);
+	m_rightstr(x - 8, P_imax2(y - 3, 1), NULL, text);
     else
-	m_drawstr(x + 8, P_imax2(y - 3L, 1), NULL, text);
+	m_drawstr(x + 8, P_imax2(y - 3, 1), NULL, text);
 }
 
 
@@ -3871,30 +3871,30 @@ movepoint(boolean waitdn, struct drawcmd_ctx *outer)
 		if ((1 & outer->nearregion) != 0)
 		{
 		    kind.xx1 = P_ibound(gridxmin, homexx1 + outer->x,
-					gridxmax - 1L);
+					gridxmax - 1);
 		    if ((4 & outer->nearregion) == 0)
-			kind.xx2 = P_imax2(kind.xx2, kind.xx1 + 1L);
+			kind.xx2 = P_imax2(kind.xx2, kind.xx1 + 1);
 		}
 		if ((4 & outer->nearregion) != 0)
 		{
-		    kind.xx2 = P_ibound(gridxmin + 1L, homexx2 + outer->x,
+		    kind.xx2 = P_ibound(gridxmin + 1, homexx2 + outer->x,
 					gridxmax);
 		    if ((1 & outer->nearregion) == 0)
-			kind.xx1 = P_imin2(kind.xx1, kind.xx2 - 1L);
+			kind.xx1 = P_imin2(kind.xx1, kind.xx2 - 1);
 		}
 		if ((2 & outer->nearregion) != 0)
 		{
 		    kind.yy1 = P_ibound(gridymin, homeyy1 + outer->y,
-					gridymax - 1L);
+					gridymax - 1);
 		    if ((8 & outer->nearregion) == 0)
-			kind.yy2 = P_imax2(kind.yy2, kind.yy1 + 1L);
+			kind.yy2 = P_imax2(kind.yy2, kind.yy1 + 1);
 		}
 		if ((8 & outer->nearregion) != 0)
 		{
-		    kind.yy2 = P_ibound(gridymin + 1L, homeyy2 + outer->y,
+		    kind.yy2 = P_ibound(gridymin + 1, homeyy2 + outer->y,
 					gridymax);
 		    if ((2 & outer->nearregion) == 0)
-			kind.yy1 = P_imin2(kind.yy1, kind.yy2 - 1L);
+			kind.yy1 = P_imin2(kind.yy1, kind.yy2 - 1);
 		}
 		kind.xx1 = P_ibound(gridxmin, kind.xx1, kind.xx2);
 		kind.xx2 = P_ibound(kind.xx1, kind.xx2, gridxmax);
@@ -4374,7 +4374,7 @@ drawcmd(void)
 		    case '<':
 			if (gridscale < 4)
 			{
-			    autoscale(gridscale + 1L);
+			    autoscale(gridscale + 1);
 			    needrefr = true;
 			}
 			break;
@@ -4382,7 +4382,7 @@ drawcmd(void)
 		    case '>':
 			if (gridscale > 1)
 			{
-			    autoscale(gridscale - 1L);
+			    autoscale(gridscale - 1);
 			    needrefr = true;
 			}
 			break;
@@ -5124,7 +5124,7 @@ labelcmd(void)
 	    else if ((ch == '\001' || ch == '\015') ||
 		     ch >= ' ' && (ch & (~127)) == 0)
 	    {
-		realloclbl(&kind, len + 2L);
+		realloclbl(&kind, len + 2);
 		for (i = len; i >= p; i--)
 		    kind.lbl[i + 1] = kind.lbl[i];
 		len++;
@@ -5143,7 +5143,7 @@ labelcmd(void)
 	} while (ch != '\003');
 	if (len > 0 && kind.lbl[len - 1] != '\001')
 	{
-	    realloclbl(&kind, len + 2L);
+	    realloclbl(&kind, len + 2);
 	    kind.lbl[len] = '\001';
 	    kind.lbl[len + 1] = '\0';
 	}
@@ -5349,7 +5349,7 @@ renamecmd(void)
     }
     if (k != NULL && !strcmp(k->name, n))
     {
-	sprintf(msg, "\"%s\" already exists", argument);
+	snprintf(msg, sizeof(msg), "\"%s\" already exists", argument);
 	wrmsg(msg);
 	return;
     }
@@ -5847,7 +5847,8 @@ dumpcmd(void)
 		while (l1 != NULL && (long)l1->value <= i + 1)
 		{
 		    if ((long)l1->value == i + 1)
-			sprintf(name + strlen(name), " \"%s\"", l1->s);
+			snprintf(name + strlen(name),
+				 sizeof(name) - strlen(name), " \"%s\"", l1->s);
 		    l1 = l1->next;
 		}
 		writestr(name, f);
@@ -5944,7 +5945,7 @@ dumpcmd(void)
 	y = headery;
 	if (*filename != '\0')
 	{
-	    sprintf(text3, "File: %s", filename);
+	    snprintf(text3, sizeof(text3), "File: %s", filename);
 	    writestr(text3, f);
 	}
 	else
@@ -5990,7 +5991,7 @@ dumpcmd(void)
 	    writestr("Flags: None", f);
 	else
 	{
-	    sprintf(text3, "Flags: %s", name);
+	    snprintf(text3, sizeof(text3), "Flags: %s", name);
 	    writestr(text3, f);
 	}
 	fprintf(f, "%1.2f %1.2f TLL\n", x, y);

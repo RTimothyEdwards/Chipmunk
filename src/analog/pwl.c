@@ -910,12 +910,12 @@ Probe_PWL(Analog_action *act)
 	    break;
 
 	case 1:
-	    sprintf(msg2, "%s%s", Gatename, Name1);
+	    snprintf(msg2, sizeof(msg2), "%s%s", Gatename, Name1);
 	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
 
 	case 2:
-	    sprintf(msg2, "%s%s", Gatename, Name2);
+	    snprintf(msg2, sizeof(msg2), "%s%s", Gatename, Name2);
 	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
     }

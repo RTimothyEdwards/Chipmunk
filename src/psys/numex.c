@@ -320,7 +320,7 @@ realunit(char *Result, double r, char *u)
 	strcpy(s, "f");
 	r *= 1e15;
     }
-    sprintf(s, "%g%s", r, strcpy(text, s));
+    snprintf(s, sizeof(s), "%g%s", r, strcpy(text, s));
     sprintf(Result, "%s%s", s, u);
     return Result;
 }
@@ -991,7 +991,8 @@ opt(ne_nexrec **nex_, struct optimize_ctx *outer)
 		    error(ne_strlong, outer);
 		else
 		{
-		    sprintf(text, "%s%s", nex2->p1->s, nex2->p2->s);
+		    snprintf(text, sizeof(text), "%s%s", nex2->p1->s,
+			     nex2->p2->s);
 		    collapsestr(text, nexp);
 		}
 	    }
@@ -1685,7 +1686,7 @@ factor(struct ne_intcompile_ctx *ctx)
 			{
 			    if (fp->nargs > 0)
 			    {
-				atype = fp->ptypes[P_imin2(i, fp->nargs - 1L)];
+				atype = fp->ptypes[P_imin2(i, fp->nargs - 1)];
 				args[i] = ne_typecast(expr(0, ctx), atype);
 			    }
 			    else if (fp->subnex)
@@ -2636,7 +2637,7 @@ evalargs(ne_nexrec *nex)
 	    ne_argarray[i].r = realvalue(nex->pvals[i]);
 	else
 	{
-	    switch (nex->fp->ptypes[P_imin2(i, nex->fp->nargs - 1L)])
+	    switch (nex->fp->ptypes[P_imin2(i, nex->fp->nargs - 1)])
 	    {
 		case ne_integer:
 		case ne_boolean:

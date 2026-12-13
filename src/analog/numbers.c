@@ -1175,7 +1175,7 @@ Probe_Numbers(Analog_action *act)
 	}
     }
     (*AnaLogglobals->hook.realunit)(AnaDt, 3, "s", dtstr);
-    sprintf(msg, "dt(?) = %s", dtstr);
+    snprintf(msg, sizeof(msg), "dt(?) = %s", dtstr);
     AnaScoreboard(msg, AnaMessGate5);
 }
 

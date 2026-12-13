@@ -1101,12 +1101,12 @@ Probe_Pfet7F(Analog_action *act)
 	    break;
 
 	case 2:
-	    sprintf(msg3, "%s%s", Gatename, Name2);
+	    snprintf(msg3, sizeof(msg3), "%s%s", Gatename, Name2);
 	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
 
 	case 3:
-	    sprintf(msg3, "%s%s", Gatename, Name3);
+	    snprintf(msg3, sizeof(msg3), "%s%s", Gatename, Name3);
 	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
 

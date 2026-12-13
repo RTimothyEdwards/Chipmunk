@@ -173,7 +173,7 @@ static void
 log_dig_led(log_action *lact, short x, short y, log_dig_value v)
 {
     (*lact->hook.xform)(lact->actgate, &x, &y);
-    (*lact->hook.hidecursorrect)(x - 2L, y - 2L, x + 2L, y + 2L);
+    (*lact->hook.hidecursorrect)(x - 2, y - 2, x + 2, y + 2);
     switch (v)
     {
 	case log_none:
@@ -203,7 +203,7 @@ static void
 log_dig_eraled(log_action *lact, short x, short y)
 {
     (*lact->hook.xform)(lact->actgate, &x, &y);
-    (*lact->hook.hidecursorrect)(x - 2L, y - 2L, x + 2L, y + 2L);
+    (*lact->hook.hidecursorrect)(x - 2, y - 2, x + 2, y + 2);
     m_color(lact->color.backgr);
     m_fillrect(x - 2, y - 2, x + 2, y + 2);
     (*lact->hook.unhidecursor)();

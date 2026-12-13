@@ -976,12 +976,12 @@ Probe_Pfet4(Analog_action *act)
 	    break;
 
 	case 2:
-	    sprintf(msg3, "%s%s", GateName, Name2);
+	    snprintf(msg3, sizeof(msg3), "%s%s", GateName, Name2);
 	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
 
 	case 3:
-	    sprintf(msg3, "%s%s", GateName, Name3);
+	    snprintf(msg3, sizeof(msg3), "%s%s", GateName, Name3);
 	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
     }

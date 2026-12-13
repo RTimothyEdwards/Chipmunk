@@ -4272,7 +4272,8 @@ fi
 
 SAFE_CFLAGS=
 save_CFLAGS=$CFLAGS
-for flag in -fno-strict-aliasing -fwrapv; do
+for flag in -fno-strict-aliasing -fwrapv -Wformat \
+	-Wno-format-truncation; do
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether $CC accepts $flag" >&5
 printf %s "checking whether $CC accepts $flag... " >&6; }
     CFLAGS="$save_CFLAGS $flag"

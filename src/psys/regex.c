@@ -146,7 +146,7 @@ parsebunch(char *rval, struct compile_ctx *ctx)
     }
     if (flag)
 	strcat(s, "\377");
-    sprintf(rval, "%c%s", PUTCOUNT(strlen(s) / 2), s);
+    sprintf(rval, "%c%.254s", PUTCOUNT(strlen(s) / 2), s);
     return rval;
 }
 

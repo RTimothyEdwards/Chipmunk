@@ -1547,8 +1547,8 @@ mam_drawaxes(void)
     setupcharlimits(&axischar);
     if (lim->engineering && *lim->units != '\0')
     { /*DAVE 11/10/87*/
-	sprintf(text3, "%s  (%s%s)", lim->title, findstr(text2, lim->dpower),
-		lim->units);
+	snprintf(text3, sizeof(text3), "%s  (%s%s)", lim->title,
+		 findstr(text2, lim->dpower), lim->units);
 
 	plot_genstring(xmid, dev->titlemin + axischar.height * 2, "uc", text3);
     }
@@ -1556,8 +1556,8 @@ mam_drawaxes(void)
 	     !lim->integerlabel)
     {
 	sprintf(out, "%ld", lim->dpower);
-	sprintf(text2, "%s  (%s %s)", lim->title, superscript(text3, "10", out),
-		lim->units);
+	snprintf(text2, sizeof(text2), "%s  (%s %s)", lim->title,
+		 superscript(text3, "10", out), lim->units);
 	plot_genstring(xmid,
 		       dev->titlemin + axischar.height * 2 +
 			       lowerfudge * (axischar.height * 3 / 2),
@@ -1565,7 +1565,7 @@ mam_drawaxes(void)
     }
     else if (*lim->units != '\0')
     {
-	sprintf(text3, "%s  (%s)", lim->title, lim->units);
+	snprintf(text3, sizeof(text3), "%s  (%s)", lim->title, lim->units);
 
 	plot_genstring(xmid, dev->titlemin + axischar.height * 2, "uc", text3);
     }
@@ -1587,8 +1587,8 @@ mam_drawaxes(void)
 
     if (lim->engineering && *lim->units != '\0')
     { /*DAVE 11/10/87*/
-	sprintf(text, "%s  (%s%s)", lim->title, findstr(text2, lim->dpower),
-		lim->units);
+	snprintf(text, sizeof(text), "%s  (%s%s)", lim->title,
+		 findstr(text2, lim->dpower), lim->units);
 
 	plot_centerstring(dev->titlemin + axischar.height * 2, ymid, text);
     }
@@ -1596,13 +1596,13 @@ mam_drawaxes(void)
 	     !lim->integerlabel)
     {
 	sprintf(out, "%ld", lim->dpower);
-	sprintf(text2, "%s  (%s %s)", lim->title, superscript(text, "10", out),
-		lim->units);
+	snprintf(text2, sizeof(text2), "%s  (%s %s)", lim->title,
+		 superscript(text, "10", out), lim->units);
 	plot_centerstring(dev->titlemin + axischar.height * 2, ymid, text2);
     }
     else if (*lim->units != '\0')
     {
-	sprintf(text, "%s  (%s)", lim->title, lim->units);
+	snprintf(text, sizeof(text), "%s  (%s)", lim->title, lim->units);
 	/*The user specified string for units was blank and there is no exponent*/
 	plot_centerstring(dev->titlemin + axischar.height * 2, ymid, text);
     }
@@ -1626,13 +1626,13 @@ mam_drawaxes(void)
     if (lim->dplotype == pt_linear && lim->dpower != 0 && !lim->integerlabel)
     {
 	sprintf(out, "%ld", lim->dpower);
-	sprintf(text2, "%s (%s %s)", lim->title, superscript(text3, "10", out),
-		lim->units);
+	snprintf(text2, sizeof(text2), "%s (%s %s)", lim->title,
+		 superscript(text3, "10", out), lim->units);
 	plot_centerstring(dev->titlemax - axischar.height, ymid, text2);
     }
     else if (*lim->units != '\0')
     {
-	sprintf(text3, "%s (%s)", lim->title, lim->units);
+	snprintf(text3, sizeof(text3), "%s (%s)", lim->title, lim->units);
 	plot_centerstring(dev->titlemax - axischar.height, ymid, text3);
     }
     else
