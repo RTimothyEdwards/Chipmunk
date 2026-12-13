@@ -13,7 +13,7 @@
 #include <p2c/newci.h>
 
 
-extern void Log_stairs_initlib_32(Analog_32_action *act);
+extern void Log_stairs_initlib_32(Analog_action *act);
 
 
 #endif /*STAIRS_H*/

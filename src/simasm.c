@@ -30,29 +30,29 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "simasm.h"
 
 /* Global variables declared in simasm.h */
-log_tool *logsima_tool_16;
-log_16_action logsima_action;
+log_tool *logsima_tool_dig;
+log_dig_action logsima_action;
 
 /* from logsim.c / logsimed.c (their headers pull in newcrt.h) */
-extern void log_16_noprog(log_16_action *act);
-extern char *dasm_16(uchar *proc, long *pc);
+extern void log_dig_noprog(log_dig_action *act);
+extern char *dasm_dig(uchar *proc, long *pc);
 
 
 extern boolean findprocedure(char *name, void (**start)());
 
 
 static int callcache_next;
-static void (*callcache[255 - 32])(log_16_action *); /* first 32 are unused */
+static void (*callcache[255 - 32])(log_dig_action *); /* first 32 are unused */
 
 
 /*
  *---------------------------------------------------------------------
- * nullproc_16 --
+ * nullproc_dig --
  *---------------------------------------------------------------------
  */
 
 static void
-nullproc_16(log_16_action *act)
+nullproc_dig(log_dig_action *act)
 {
     /* do nothing */
 }
@@ -67,7 +67,7 @@ nullproc_16(log_16_action *act)
 void
 logsima_init(void)
 {
-    callcache[0] = nullproc_16;
+    callcache[0] = nullproc_dig;
     callcache_next = 33;
 }
 
@@ -108,7 +108,7 @@ copynodes(register log_nrec *n, boolean *stable)
     register log_tool *tool16 = logsima_action.lact->acttool;
     register nodeinfo *nip;
     register int st = *stable;
-    register log_16_value newv;
+    register log_dig_value newv;
 
     while (n)
     {
@@ -144,12 +144,12 @@ static gateinfo *g_info;
  */
 
 static void
-processcall(log_16_actionkinds action)
+processcall(log_dig_actionkinds action)
 {
     uchar num;
     int len;
     char namebuf[256];
-    void (*myproc)(log_16_action *);
+    void (*myproc)(log_dig_action *);
 
     logsima_action.action = action;
     logsima_action.lact->actkind = logsima_action.lact->actgate->kind;
@@ -176,7 +176,7 @@ processcall(log_16_actionkinds action)
 	{
 	    printf("Could not resolve %s\n", namebuf);
 	    g_proc[-2] = 32;
-	    log_16_noprog(&logsima_action);
+	    log_dig_noprog(&logsima_action);
 	}
     }
 
@@ -192,7 +192,7 @@ processcall(log_16_actionkinds action)
  */
 
 void
-callgate(log_16_actionkinds action)
+callgate(log_dig_actionkinds action)
 {
     uchar *save_proc = g_proc;
     log_krec *kind;
@@ -309,7 +309,7 @@ g_pinnum(void)
  *---------------------------------------------------------------------
  */
 
-static log_16_value
+static log_dig_value
 g_expr(void)
 {
     register uchar ch;
@@ -521,7 +521,7 @@ g_stmts(void)
 	    case 0x12: /* CALL */
 		g_gate->vars = g_vars;
 		logsima_action.lact->actgate = g_gate;
-		processcall(act_16_sim);
+		processcall(act_dig_sim);
 		g_vars = g_gate->vars;
 		break;
 

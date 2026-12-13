@@ -183,7 +183,7 @@ typedef struct instrrec
     };
 } instrrec;
 
-typedef log_16_value unarytype[3];
+typedef log_dig_value unarytype[3];
 
 
 static const unarytype unarynot = { log_none, log_one, log_zero };
@@ -512,7 +512,7 @@ dasmhdef(FILE *f, hdefrec *hdef, boolean incldef)
 	    fprintf(f, "%*s", (int)indent, "");
 	if (isif(hdef->proc[pc]) || hdef->proc[pc] == OP_ELSE)
 	    indent += 3;
-	buf = dasm_16(hdef->proc, &pc);
+	buf = dasm_dig(hdef->proc, &pc);
 	fprintf(f, "%s\n", buf);
 	Free(buf);
     }
@@ -754,7 +754,7 @@ isinstance(log_grec *g)
     char text[12];
 
     /* the program of the gate is a single call of the procedure "want" */
-    if (g->kind->simtype != logsima_tool_16 || g->kind->proc[0] != '\022' ||
+    if (g->kind->simtype != logsima_tool_dig || g->kind->proc[0] != '\022' ||
 	g->kind->proc[2] != strlen(want) + 128 ||
 	strcmp((char *)g->kind->proc + 3, want) != 0)
 	return NULL;
@@ -1636,7 +1636,7 @@ getpindata(pdrec **pindata, long numpins, uchar *proc)
 	    case 22:
 	    case 23:
 	    case 170:
-		pc += length_16(proc, pc);
+		pc += length_dig(proc, pc);
 		break;
 
 	    default:
@@ -1723,7 +1723,7 @@ parsegates(struct compilepage_ctx *outer)
     instinfo *instii;
     dependrec *dep;
     instrrec *ip, **ipp;
-    log_16_kindinfo *ki;
+    log_dig_kindinfo *ki;
     boolean any;
     gaterec *gate;
     char text[256];
@@ -1738,7 +1738,7 @@ parsegates(struct compilepage_ctx *outer)
     {
 	if (gateinbox(outer->mybox, g1) && g1 != outer->gtempl)
 	{
-	    if (g1->kind->simtype == logsima_tool_16)
+	    if (g1->kind->simtype == logsima_tool_dig)
 		i++;
 	    outer->inertcount++;
 	}
@@ -1749,7 +1749,7 @@ parsegates(struct compilepage_ctx *outer)
     g1 = logsima_action.lact->gbase[outer->hdef->pgnum - 1];
     while (g1 != NULL && outer->okay)
     {
-	if (g1 != outer->gtempl && g1->kind->simtype == logsima_tool_16 &&
+	if (g1 != outer->gtempl && g1->kind->simtype == logsima_tool_dig &&
 	    gateinbox(outer->mybox, g1) && !isinert(g1, outer))
 	{
 	    if (isinstance(g1) != NULL)
@@ -1803,7 +1803,7 @@ parsegates(struct compilepage_ctx *outer)
 		gate->numpins = g1->kind->numpins;
 		gate->pins = g1->pin;
 		gate->pproc = g1->kind->proc;
-		ki = (log_16_kindinfo *)g1->kind->info;
+		ki = (log_dig_kindinfo *)g1->kind->info;
 		if (outer->optlevel >= 2)
 		    getpindata((pdrec **)(&ki->info), (long)gate->numpins,
 			       gate->pproc);
@@ -1836,10 +1836,10 @@ parsegates(struct compilepage_ctx *outer)
 	setsize = setbytes(outer->curppin + outer->numports);
 	defs = (long *)Malloc(setsize);
 	P_addsetr(P_expset(defs, 0L), 0, (int)(outer->numports - 1));
-	if (vddsig->np->simtype == logsima_tool_16 &&
+	if (vddsig->np->simtype == logsima_tool_dig &&
 	    (long)vddsig->np->temp != LONG_MIN)
 	    P_addset(defs, (int)((long)vddsig->np->temp + outer->numports));
-	if (gndsig->np->simtype == logsima_tool_16 &&
+	if (gndsig->np->simtype == logsima_tool_dig &&
 	    (long)gndsig->np->temp != LONG_MIN)
 	    P_addset(defs, (int)((long)gndsig->np->temp + outer->numports));
 	tdefs = (long *)Malloc(setsize);
@@ -1948,7 +1948,7 @@ parsegates(struct compilepage_ctx *outer)
     /* Create bogus instrs to handle Vdd and Gnd */
     if (!outer->okay)
 	return;
-    if (vddsig->np->simtype == logsima_tool_16 &&
+    if (vddsig->np->simtype == logsima_tool_dig &&
 	(long)vddsig->np->temp != LONG_MIN)
     {
 	newinstr(&ip);
@@ -1960,7 +1960,7 @@ parsegates(struct compilepage_ctx *outer)
 	outer->ipbase = ip;
 	outer->oldinstrcount++;
     }
-    if (gndsig->np->simtype != logsima_tool_16 ||
+    if (gndsig->np->simtype != logsima_tool_dig ||
 	(long)gndsig->np->temp == LONG_MIN)
 	return;
     newinstr(&ip);
@@ -2552,7 +2552,7 @@ arith(instrrec **ip, instrops ident, struct compilepage_ctx *ctx)
  */
 
 static void
-simplexpr(instrrec **ip, log_16_value nonelike, struct simplify_ctx *ctx)
+simplexpr(instrrec **ip, log_dig_value nonelike, struct simplify_ctx *ctx)
 {
     struct compilepage_ctx *comp = ctx->outer;
     boolean oldch;
@@ -5389,7 +5389,7 @@ reallocgate(log_grec *g, boolean clearit)
 	    numppins = hdef->numppins;
 	    for (i = ii->numppins; i < numppins; i++)
 	    {
-		(*lact->hook.newnode)(&newpins[i], log_16_simtype);
+		(*lact->hook.newnode)(&newpins[i], log_dig_simtype);
 		newpins[i]->ref = 1;
 	    }
 	}
@@ -5585,11 +5585,11 @@ updateinstance(log_grec *g)
 			ii->oldnetstamp = 0;
 		    }
 		}
-		if (ii->oldnetstamp != logsima_tool_16->netstamp && ii->okay)
+		if (ii->oldnetstamp != logsima_tool_dig->netstamp && ii->okay)
 		{
 		    reconnectgate(g);
 		    if (ii->okay)
-			ii->oldnetstamp = logsima_tool_16->netstamp;
+			ii->oldnetstamp = logsima_tool_dig->netstamp;
 		}
 	    }
 	}
@@ -5670,7 +5670,7 @@ showinstpins(log_grec *g)
  */
 
 void
-Log_16_inst(log_16_action *act)
+Log_16_inst(log_dig_action *act)
 {
     log_grec *curgate;
     instinfo *ii, *ii2;
@@ -5692,7 +5692,7 @@ Log_16_inst(log_16_action *act)
     actgate = lact->actgate;
     switch (act->action)
     {
-	case act_16_newkind:
+	case act_dig_newkind:
 	    if (lact->runstamp != currunstamp)
 	    {
 		currunstamp = lact->runstamp;
@@ -5709,8 +5709,8 @@ Log_16_inst(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_new:
-	case act_16_copy:
+	case act_dig_new:
+	case act_dig_copy:
 	    ii = (instinfo *)Malloc(sizeof(instinfo));
 	    ii->attrchg = true;
 	    ii->okay = false;
@@ -5726,7 +5726,7 @@ Log_16_inst(log_16_action *act)
 	    ii->instattr = findattrnum(lact->actgate, "inst-of", "CA");
 	    ii->nameattr = findattrnum(lact->actgate, "gate-name", "CA");
 	    ii->dispattr = findattrnum(lact->actgate, "disp-inst-name", "B");
-	    if (act->action == act_16_copy)
+	    if (act->action == act_dig_copy)
 	    {
 		ii2 = (instinfo *)lact->actgate2->info;
 		ii->numpvars = ii2->numpvars;
@@ -5744,7 +5744,7 @@ Log_16_inst(log_16_action *act)
 	    initcolors_h();
 	    break;
 
-	case act_16_dispose:
+	case act_dig_dispose:
 	    ii = (instinfo *)actgate->info;
 	    if (ii->numppins > 0)
 		Free(ii->ginfo.ppins);
@@ -5755,12 +5755,12 @@ Log_16_inst(log_16_action *act)
 	    Free(ii);
 	    break;
 
-	case act_16_configgate:
+	case act_dig_configgate:
 	    break;
 	    /*first pass only*/
 	    /* update display of attributes */
 
-	case act_16_configchgate:
+	case act_dig_configchgate:
 	    gattr = attrbynum(actgate, lact->actx);
 	    ii = (instinfo *)actgate->info;
 	    ii->attrchg = true;
@@ -5776,12 +5776,12 @@ Log_16_inst(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_configrelgate:
+	case act_dig_configrelgate:
 	    /* blank case */
 	    break;
 
 	/* nothing to do */
-	case act_16_sim:
+	case act_dig_sim:
 	    curgate = lact->actgate; /*save because of reentrancy*/
 	    currecstamp++;
 	    updateinstance(curgate);
@@ -5797,7 +5797,7 @@ Log_16_inst(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_draw:
+	case act_dig_draw:
 	    ii = (instinfo *)actgate->info;
 	    if (ii->instattr > 0 || ii->nameattr > 0)
 	    {
@@ -5880,7 +5880,7 @@ Log_16_inst(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_erase:
+	case act_dig_erase:
 	    ii = (instinfo *)actgate->info;
 	    if (ii->wasdrawn != NULL)
 	    {
@@ -5894,7 +5894,7 @@ Log_16_inst(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_refnodes: /*garbage collection*/
+	case act_dig_refnodes: /*garbage collection*/
 	    ii = (instinfo *)actgate->info;
 	    for (i = 0; i < ii->numppins; i++)
 	    {
@@ -5903,7 +5903,7 @@ Log_16_inst(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_func:
+	case act_dig_func:
 	    if (!strcmp(lact->func, "DS"))
 	    { /*show debugging stuff*/
 		showstamp++;
@@ -5917,7 +5917,7 @@ Log_16_inst(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_gengate:
+	case act_dig_gengate:
 	    if (!strcmp(lact->genfunc, "PLOT"))
 	    {
 		ii = (instinfo *)actgate->info;
@@ -5941,7 +5941,7 @@ Log_16_inst(log_16_action *act)
 			    ii->hdef->name);
 		    sl1 = strlist_append(&lact->actstrlist, text2);
 		    if (ii->okay)
-			dump_16(&ii->hdef->proc, &sl1->next, true);
+			dump_dig(&ii->hdef->proc, &sl1->next, true);
 		    else
 			sl1 = strlist_append(&lact->actstrlist,
 					     "(Definition is not complete)");
@@ -5969,7 +5969,7 @@ Log_16_inst(log_16_action *act)
  */
 
 void
-Log_dig_inst(log_16_action *act)
+Log_dig_inst(log_dig_action *act)
 {
     Log_16_inst(act);
 }
@@ -5982,7 +5982,7 @@ Log_dig_inst(log_16_action *act)
  */
 
 void
-Log_16_digh(log_16_action *act)
+Log_16_digh(log_dig_action *act)
 {
     controlinfo *cip;
     char aname[256];
@@ -5995,12 +5995,12 @@ Log_16_digh(log_16_action *act)
     actgate = lact->actgate;
     switch (act->action)
     {
-	case act_16_newkind:
+	case act_dig_newkind:
 	    hier_init(act->lact);
 	    break;
 
-	case act_16_new:
-	case act_16_copy:
+	case act_dig_new:
+	case act_dig_copy:
 	    cip = (controlinfo *)Malloc(sizeof(controlinfo));
 	    actgate->info = (void *)cip;
 	    cip->hdef = NULL;
@@ -6016,11 +6016,11 @@ Log_16_digh(log_16_action *act)
 	    actgate->vars &= ~DIGH_READ;
 	    break;
 
-	case act_16_read:
+	case act_dig_read:
 	    actgate->vars |= DIGH_READ;
 	    break;
 
-	case act_16_dispose:
+	case act_dig_dispose:
 	    cip = (controlinfo *)actgate->info;
 	    if (cip->hdef != NULL)
 	    {
@@ -6030,12 +6030,12 @@ Log_16_digh(log_16_action *act)
 	    Free(cip);
 	    break;
 
-	case act_16_connect:
+	case act_dig_connect:
 	    cip = (controlinfo *)actgate->info;
 	    cip->pgnum = lact->curpage;
 	    break;
 
-	case act_16_disconnect:
+	case act_dig_disconnect:
 	    cip = (controlinfo *)actgate->info;
 	    if (cip->hdef != NULL)
 	    {
@@ -6045,7 +6045,7 @@ Log_16_digh(log_16_action *act)
 	    cip->pgnum = -99;
 	    break;
 
-	case act_16_draw:
+	case act_dig_draw:
 	    cip = (controlinfo *)actgate->info;
 	    if (cip->hdef != NULL && cip->hdef->isdefined)
 	    {
@@ -6059,11 +6059,11 @@ Log_16_digh(log_16_action *act)
 		refrcontrol(lact->actgate, 0);
 	    break;
 
-	case act_16_erase:
+	case act_dig_erase:
 	    refrcontrol(lact->actgate, -1);
 	    break;
 
-	case act_16_touch:
+	case act_dig_touch:
 	    cip = (controlinfo *)actgate->info;
 	    if (lact->actx >= -3 && lact->actx <= 3 && lact->acty >= -2 &&
 		lact->acty <= 2)
@@ -6106,13 +6106,13 @@ Log_16_digh(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_configgate:
+	case act_dig_configgate:
 	    cip = (controlinfo *)actgate->info;
 	    if (lact->actflag) /*first pass only*/
 		storecontrolattrs(cip->hdef, lact->actgate);
 	    break;
 
-	case act_16_configchgate:
+	case act_dig_configchgate:
 	    gattr = attrbynum(actgate, lact->actx);
 	    cip = (controlinfo *)actgate->info;
 	    if (cip->hdef == NULL)
@@ -6184,7 +6184,7 @@ Log_16_digh(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_gengate:
+	case act_dig_gengate:
 	    if (!strcmp(lact->genfunc, "INERT"))
 		lact->actx = -42; /*kludge!*/
 	    break;

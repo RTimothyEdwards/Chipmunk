@@ -226,12 +226,12 @@ typedef enum
     Analog_act_message,
     Analog_act_probe,
     Analog_act_disposegate
-} Analog_32_actionkinds;
+} Analog_actionkinds;
 
 
-typedef struct Analog_32_action
+typedef struct Analog_action
 {
-    Analog_32_actionkinds action; /*Desired Action*/
+    Analog_actionkinds action; /*Desired Action*/
     log_krec *kind;               /*Kind of interest*/
     log_grec *inst;               /*Gate of interest*/
     long pin;                     /*Pin of interest: index in pin[]*/
@@ -242,7 +242,7 @@ typedef struct Analog_32_action
     char message[256];            /*A scoreboard message*/
     long messagenum;              /*purpose of message*/
     long attrnum;                 /*Attribute that changed: index in attr[]*/
-} Analog_32_action;
+} Analog_action;
 
 
 /******************************************************************************/
@@ -303,7 +303,7 @@ typedef enum
 typedef struct AnaCell_rec
 {
     boolean simulatable; /*Can this gate be simulated?*/
-    void (*proc_cell)(Analog_32_action *act);
+    void (*proc_cell)(Analog_action *act);
     /*Procedure for cell execution*/
     long intr_cell;        /*Number of internal variables in cell*/
     Anaupdate_phase phase; /*Phase of update*/
@@ -637,14 +637,14 @@ extern void AnaCapattrwrite(log_grec *inst);
 extern void AnaCapCopy(log_grec *inst);
 extern void AnaCapDispose(log_grec *inst);
 extern void AnaCapex(log_grec *inst);
-extern void AnaCapIin(Analog_32_action *act);
+extern void AnaCapIin(Analog_action *act);
 extern void AnaCapInit(log_grec *inst);
 extern void AnaCappass1(log_grec *inst);
 extern void AnaCappass2(log_grec *inst);
 extern void AnaCapReset(log_grec *inst);
 extern void AnaCapUpdate(log_grec *inst);
 extern void AnaDiffdump(void);
-extern void AnaDummyGate(Analog_32_action *act);
+extern void AnaDummyGate(Analog_action *act);
 extern void AnaDummyInit(log_krec *dummykindptr);
 extern void AnaGetcommand(char *Keyword, char *Arg, boolean *Found);
 extern double AnaCnfReal(char *Keyword, char *Arg, double Default);

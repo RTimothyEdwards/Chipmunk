@@ -71,7 +71,7 @@ typedef struct ICNfet
  */
 
 static void
-Ex_NFET4(Analog_32_action *act)
+Ex_NFET4(Analog_action *act)
 {
     double MinI2, dI2dV1, dI2dV2, dI2dV3, MinI3, dI3dV1, dI3dV2, dI3dV3, MinI1,
 	    dI1dV1, dI1dV2, dI1dV3;
@@ -363,7 +363,7 @@ Ex_NFET4(Analog_32_action *act)
  */
 
 static void
-Iin_NFET4(Analog_32_action *act)
+Iin_NFET4(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr;
     double VPin1, VPin2, VPin3, VMem1, VMem2, VMem3;
@@ -582,7 +582,7 @@ GetCnf_Nfet4(ICNfet *NewIC)
  */
 
 static void
-initlib_NFET4(Analog_32_action *act)
+initlib_NFET4(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICNfet *NewIC;
@@ -726,7 +726,7 @@ Nfetcheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_Nfet4(Analog_32_action *act)
+Attr_Nfet4(Analog_action *act)
 {
     long Attrnum;
 
@@ -750,7 +750,7 @@ Attr_Nfet4(Analog_32_action *act)
  */
 
 static void
-Newgate_Nfet4(Analog_32_action *act)
+Newgate_Nfet4(Analog_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -817,7 +817,7 @@ Newgate_Nfet4(Analog_32_action *act)
  */
 
 static void
-Copygate_Nfet4(Analog_32_action *act)
+Copygate_Nfet4(Analog_action *act)
 {
     NfetConst *NfetVar, *Old_Nfetvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -838,7 +838,7 @@ Copygate_Nfet4(Analog_32_action *act)
  */
 
 static void
-Dispose_Nfet4(Analog_32_action *act)
+Dispose_Nfet4(Analog_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -856,7 +856,7 @@ Dispose_Nfet4(Analog_32_action *act)
  */
 
 static void
-Readgate_Nfet4(Analog_32_action *act)
+Readgate_Nfet4(Analog_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -925,7 +925,7 @@ Readgate_Nfet4(Analog_32_action *act)
  */
 
 static void
-Probe_Nfet4(Analog_32_action *act)
+Probe_Nfet4(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr;
@@ -1011,7 +1011,7 @@ Probe_Nfet4(Analog_32_action *act)
  */
 
 void
-Log_nfet4_initlib_32(Analog_32_action *act)
+Log_nfet4_initlib_32(Analog_action *act)
 {
     /*Main Procedure*/
 

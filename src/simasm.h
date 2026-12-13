@@ -11,7 +11,7 @@
 
 typedef struct nodeinfo
 {
-    log_16_value v, v0, v00, defv, truev;
+    log_dig_value v, v0, v00, defv, truev;
 } nodeinfo;
 
 typedef struct kindinfo
@@ -19,7 +19,7 @@ typedef struct kindinfo
     na_long info;
     boolean hasproc, instance;
     short numppins, numpvars;
-    void (*kindproc)(log_16_action *act);
+    void (*kindproc)(log_dig_action *act);
     log_krec *knext;
 } kindinfo;
 
@@ -30,8 +30,8 @@ typedef struct gateinfo
 } gateinfo;
 
 
-extern log_tool *logsima_tool_16;
-extern log_16_action logsima_action;
+extern log_tool *logsima_tool_dig;
+extern log_dig_action logsima_action;
 
 
 extern void logsima_init(void);
@@ -40,7 +40,7 @@ extern void executeprog(uchar *pr, log_nrec **pins, gateinfo *ginfo,
 			unsigned long *vars);
 extern void clearnodes(log_nrec *n);
 extern void copynodes(log_nrec *n, boolean *stable);
-extern void callgate(log_16_actionkinds action);
+extern void callgate(log_dig_actionkinds action);
 
 
 #endif /* SIMASM_H */

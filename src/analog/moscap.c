@@ -68,7 +68,7 @@ typedef struct ICMoscap
  */
 
 static void
-Ex_Moscap(Analog_32_action *act)
+Ex_Moscap(Analog_action *act)
 {
     double MinI1, dI1dV1;
     AnaExt_rec *Pin1Ptr;
@@ -137,7 +137,7 @@ Ex_Moscap(Analog_32_action *act)
  */
 
 static void
-Iin_Moscap(Analog_32_action *act)
+Iin_Moscap(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -237,7 +237,7 @@ GetCnf_Moscap(ICMoscap *NewIC)
  */
 
 static void
-initlib_Moscap(Analog_32_action *act)
+initlib_Moscap(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICMoscap *NewIC;
@@ -353,7 +353,7 @@ Moscapcheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_Moscap(Analog_32_action *act)
+Attr_Moscap(Analog_action *act)
 {
     long Attrnum;
 
@@ -372,7 +372,7 @@ Attr_Moscap(Analog_32_action *act)
  */
 
 static void
-Newgate_Moscap(Analog_32_action *act)
+Newgate_Moscap(Analog_action *act)
 {
     MoscapConst *MoscapVar;
     Anainstlist *A_Gate;
@@ -416,7 +416,7 @@ Newgate_Moscap(Analog_32_action *act)
  */
 
 static void
-Copygate_Moscap(Analog_32_action *act)
+Copygate_Moscap(Analog_action *act)
 {
     MoscapConst *MoscapVar, *Old_Moscapvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -437,7 +437,7 @@ Copygate_Moscap(Analog_32_action *act)
  */
 
 static void
-Dispose_Moscap(Analog_32_action *act)
+Dispose_Moscap(Analog_action *act)
 {
     MoscapConst *MoscapVar;
     Anainstlist *A_Gate;
@@ -455,7 +455,7 @@ Dispose_Moscap(Analog_32_action *act)
  */
 
 static void
-Readgate_Moscap(Analog_32_action *act)
+Readgate_Moscap(Analog_action *act)
 {
     MoscapConst *MoscapVar;
     Anainstlist *A_Gate;
@@ -503,7 +503,7 @@ Readgate_Moscap(Analog_32_action *act)
  */
 
 static void
-Probe_MosCap(Analog_32_action *act)
+Probe_MosCap(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr;
@@ -563,7 +563,7 @@ Probe_MosCap(Analog_32_action *act)
  */
 
 void
-Log_moscap_initlib_32(Analog_32_action *act)
+Log_moscap_initlib_32(Analog_action *act)
 {
     /*Main Procedure*/
 

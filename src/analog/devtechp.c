@@ -60,7 +60,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
  */
 
 static void
-initlib_Devtechp(Analog_32_action *act)
+initlib_Devtechp(Analog_action *act)
 {
     AnaCell_rec *NewCell;
 
@@ -81,7 +81,7 @@ initlib_Devtechp(Analog_32_action *act)
  */
 
 static void
-Reload_Devtechp(Analog_32_action *act)
+Reload_Devtechp(Analog_action *act)
 {
     log_grec *inst;
 
@@ -164,7 +164,7 @@ Reload_Devtechp(Analog_32_action *act)
  */
 
 static void
-Attr_Devtechp(Analog_32_action *act)
+Attr_Devtechp(Analog_action *act)
 {
     long Attrnum;
     log_grec *inst;
@@ -398,7 +398,7 @@ Attr_Devtechp(Analog_32_action *act)
  */
 
 static void
-Openconfig_Devtechp(Analog_32_action *act)
+Openconfig_Devtechp(Analog_action *act)
 {
     if (!act->ok)
 	return;
@@ -412,7 +412,7 @@ Openconfig_Devtechp(Analog_32_action *act)
  */
 
 static void
-Readgate_Devtechp(Analog_32_action *act)
+Readgate_Devtechp(Analog_action *act)
 {
     log_grec *inst;
 
@@ -449,9 +449,9 @@ Readgate_Devtechp(Analog_32_action *act)
  */
 
 static void
-Newgate_Devtechp(Analog_32_action *act)
+Newgate_Devtechp(Analog_action *act)
 {
-    Analog_32_action Newact;
+    Analog_action Newact;
 
     Newact.inst = act->inst;
     Newact.ok = true;
@@ -470,7 +470,7 @@ Newgate_Devtechp(Analog_32_action *act)
  */
 
 void
-Log_DEVTECHP_initlib_32(Analog_32_action *act)
+Log_DEVTECHP_initlib_32(Analog_action *act)
 {
     /*Body of procedure*/
 

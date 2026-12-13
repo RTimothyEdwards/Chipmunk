@@ -219,7 +219,7 @@ GetCnf_Ganglion(ICGanglion *NewIC)
  */
 
 static void
-INITLIB_GANGLION(Analog_32_action *act)
+INITLIB_GANGLION(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICGanglion *NewIC;
@@ -392,7 +392,7 @@ Ganglioncheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_Ganglion(Analog_32_action *act)
+Attr_Ganglion(Analog_action *act)
 {
     long Attrnum;
 
@@ -417,7 +417,7 @@ Attr_Ganglion(Analog_32_action *act)
  */
 
 static void
-Newgate_Ganglion(Analog_32_action *act)
+Newgate_Ganglion(Analog_action *act)
 {
     GanglionConst *GanglionVar;
     Anainstlist *A_Gate;
@@ -496,7 +496,7 @@ Newgate_Ganglion(Analog_32_action *act)
  */
 
 static void
-Copygate_Ganglion(Analog_32_action *act)
+Copygate_Ganglion(Analog_action *act)
 {
     GanglionConst *GanglionVar, *Old_Ganglionvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -518,7 +518,7 @@ Copygate_Ganglion(Analog_32_action *act)
  */
 
 static void
-Dispose_Ganglion(Analog_32_action *act)
+Dispose_Ganglion(Analog_action *act)
 {
     GanglionConst *GanglionVar;
     Anainstlist *A_Gate;
@@ -537,7 +537,7 @@ Dispose_Ganglion(Analog_32_action *act)
  */
 
 static void
-Readgate_Ganglion(Analog_32_action *act)
+Readgate_Ganglion(Analog_action *act)
 {
     GanglionConst *GanglionVar;
     Anainstlist *A_Gate;
@@ -617,7 +617,7 @@ Readgate_Ganglion(Analog_32_action *act)
  */
 
 static void
-Reset_Ganglion(Analog_32_action *act)
+Reset_Ganglion(Analog_action *act)
 {
     GanglionConst *GanglionVar;
     Anainstlist *A_Gate;
@@ -639,7 +639,7 @@ Reset_Ganglion(Analog_32_action *act)
  */
 
 static void
-PreUpdate_Ganglion(Analog_32_action *act)
+PreUpdate_Ganglion(Analog_action *act)
 {
     GanglionConst *GanglionVar;
     Anainstlist *A_Gate;
@@ -671,7 +671,7 @@ PreUpdate_Ganglion(Analog_32_action *act)
  */
 
 static void
-Update_Ganglion(Analog_32_action *act)
+Update_Ganglion(Analog_action *act)
 {
     GanglionConst *GanglionVar;
     Anainstlist *A_Gate;
@@ -691,7 +691,7 @@ Update_Ganglion(Analog_32_action *act)
  */
 
 static void
-Display_Ganglion(Analog_32_action *act)
+Display_Ganglion(Analog_action *act)
 {
     GanglionConst *GanglionVar;
     Anainstlist *A_Gate;
@@ -713,7 +713,7 @@ Display_Ganglion(Analog_32_action *act)
  */
 
 static void
-Refresh_Ganglion(Analog_32_action *act)
+Refresh_Ganglion(Analog_action *act)
 {
     GanglionConst *GanglionVar;
     Anainstlist *A_Gate;
@@ -731,7 +731,7 @@ Refresh_Ganglion(Analog_32_action *act)
  */
 
 static void
-Erase_Ganglion(Analog_32_action *act)
+Erase_Ganglion(Analog_action *act)
 {
     GanglionConst *GanglionVar;
     Anainstlist *A_Gate;
@@ -751,7 +751,7 @@ Erase_Ganglion(Analog_32_action *act)
  */
 
 static void
-Ex_Ganglion(Analog_32_action *act)
+Ex_Ganglion(Analog_action *act)
 {
     double MinIin, dIindVin, dIindVout, dIindVleak, MinIout, dIoutdVin,
 	    dIoutdVout, dIoutdVleak, MinIleak, dIleakdVin, dIleakdVout,
@@ -940,7 +940,7 @@ Ex_Ganglion(Analog_32_action *act)
  */
 
 static void
-Iin_Ganglion(Analog_32_action *act)
+Iin_Ganglion(Analog_action *act)
 {
     AnaExt_rec *PinInPtr;
     double VPinIn, VMemIn;
@@ -1066,7 +1066,7 @@ Iin_Ganglion(Analog_32_action *act)
  */
 
 static void
-Probe_Ganglion(Analog_32_action *act)
+Probe_Ganglion(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *NodeInPtr, *NodeOutPtr, *NodeLeakPtr;
@@ -1120,7 +1120,7 @@ Probe_Ganglion(Analog_32_action *act)
  */
 
 void
-Log_ganglion_initlib_32(Analog_32_action *act)
+Log_ganglion_initlib_32(Analog_action *act)
 {
     /*Main Procedure*/
 

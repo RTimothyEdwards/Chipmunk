@@ -19,7 +19,7 @@
   $End$*/
 
 
-extern void Log_hres_initlib_32(Analog_32_action *act);
+extern void Log_hres_initlib_32(Analog_action *act);
 
 
 #endif /*HRES_H*/

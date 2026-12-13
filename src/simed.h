@@ -18,16 +18,16 @@
 #define OP_ELSE 15                         /* ELSE */
 #define isif(op) ((op) >= 3 && (op) <= 14) /* IF, IFNONE, IFZERO, ... */
 
-extern void edit_16(uchar **proc, long *proclen, char *name);
-extern void dump_16(uchar **proc, na_strlist **sl, boolean indenting);
+extern void edit_dig(uchar **proc, long *proclen, char *name);
+extern void dump_dig(uchar **proc, na_strlist **sl, boolean indenting);
 
-extern void read_16(uchar **proc, long *proclen, na_strlist *sl);
-extern char *dasm_16(uchar *proc, long *pc);
-extern long indent_16(uchar *proc, long pc);
-extern long length_16(uchar *proc, long pc);
+extern void read_dig(uchar **proc, long *proclen, na_strlist *sl);
+extern char *dasm_dig(uchar *proc, long *pc);
+extern long indent_dig(uchar *proc, long pc);
+extern long length_dig(uchar *proc, long pc);
 
 
-extern long assem_16(char *buf, uchar *proc, long *pc);
+extern long assem_dig(char *buf, uchar *proc, long *pc);
 
 
 #endif /* LOGSIMED_H */

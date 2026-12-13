@@ -59,7 +59,7 @@ typedef uchar ramarray[ramsize + 1];
  */
 
 static void
-peek(long n, log_16_action *act)
+peek(long n, log_dig_action *act)
 {
     log_action *lact;
     log_grec *actgate;
@@ -93,7 +93,7 @@ peek(long n, log_16_action *act)
  */
 
 static void
-poke(long n, log_16_action *act)
+poke(long n, log_dig_action *act)
 {
     log_action *lact;
     log_grec *actgate;
@@ -125,7 +125,7 @@ poke(long n, log_16_action *act)
  */
 
 static void
-configchgate(log_16_action *act)
+configchgate(log_dig_action *act)
 {
     long ramaddr, attrnum;
     boolean lineflag;
@@ -248,10 +248,10 @@ configchgate(log_16_action *act)
  */
 
 void
-Log_mygates_sram8k(log_16_action *act)
+Log_mygates_sram8k(log_dig_action *act)
 { /*sram8k*/
     uchar *ram;
-    log_16_value v;
+    log_dig_value v;
     uchar *ram2;
     long addr, ramval;
     int i;
@@ -263,24 +263,24 @@ Log_mygates_sram8k(log_16_action *act)
     actgate = lact->actgate;
     switch (act->action)
     {
-	case act_16_new:
+	case act_dig_new:
 	    ram = (uchar *)Malloc(sizeof(ramarray));
 	    actgate->info = (void *)ram;
 	    break;
 
-	case act_16_copy:
+	case act_dig_copy:
 	    ram = (uchar *)Malloc(sizeof(ramarray));
 	    actgate->info = (void *)ram;
 	    ram2 = (uchar *)lact->actgate2->info;
 	    memcpy(ram, ram2, sizeof(ramarray));
 	    break;
 
-	case act_16_dispose:
+	case act_dig_dispose:
 	    ram = (uchar *)actgate->info;
 	    Free(ram);
 	    break;
 
-	case act_16_sim:
+	case act_dig_sim:
 	    if (!(actgate->vars & REG_C))
 	    {
 		ram = (uchar *)actgate->info;
@@ -294,55 +294,58 @@ Log_mygates_sram8k(log_16_action *act)
 		    ramval = ram[addr];
 		    (*act->hook_output)(
 			    act->lact, actgate->pin[13],
-			    log_16_bv[((ramval / 128) & 1) - false]);
-		    (*act->hook_output)(act->lact, actgate->pin[14],
-					log_16_bv[((ramval / 64) & 1) - false]);
-		    (*act->hook_output)(act->lact, actgate->pin[15],
-					log_16_bv[((ramval / 32) & 1) - false]);
-		    (*act->hook_output)(act->lact, actgate->pin[16],
-					log_16_bv[((ramval / 16) & 1) - false]);
+			    log_dig_bv[((ramval / 128) & 1) - false]);
+		    (*act->hook_output)(
+			    act->lact, actgate->pin[14],
+			    log_dig_bv[((ramval / 64) & 1) - false]);
+		    (*act->hook_output)(
+			    act->lact, actgate->pin[15],
+			    log_dig_bv[((ramval / 32) & 1) - false]);
+		    (*act->hook_output)(
+			    act->lact, actgate->pin[16],
+			    log_dig_bv[((ramval / 16) & 1) - false]);
 		    (*act->hook_output)(act->lact, actgate->pin[17],
-					log_16_bv[((ramval / 8) & 1) - false]);
+					log_dig_bv[((ramval / 8) & 1) - false]);
 		    (*act->hook_output)(act->lact, actgate->pin[18],
-					log_16_bv[((ramval / 4) & 1) - false]);
+					log_dig_bv[((ramval / 4) & 1) - false]);
 		    (*act->hook_output)(act->lact, actgate->pin[19],
-					log_16_bv[((ramval / 2) & 1) - false]);
+					log_dig_bv[((ramval / 2) & 1) - false]);
 		    (*act->hook_output)(act->lact, actgate->pin[20],
-					log_16_bv[(ramval & 1) - false]);
+					log_dig_bv[(ramval & 1) - false]);
 		}
 		else if (!(actgate->vars & REG_B))
 		{
 		    (*act->hook_input)(act->lact, actgate->pin[13], &v);
-		    ramval = log_16_vb[(long)v - (long)log_none];
+		    ramval = log_dig_vb[(long)v - (long)log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[14], &v);
-		    ramval = ramval * 2 + log_16_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[15], &v);
-		    ramval = ramval * 2 + log_16_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[16], &v);
-		    ramval = ramval * 2 + log_16_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[17], &v);
-		    ramval = ramval * 2 + log_16_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[18], &v);
-		    ramval = ramval * 2 + log_16_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[19], &v);
-		    ramval = ramval * 2 + log_16_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[20], &v);
-		    ramval = ramval * 2 + log_16_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
 		    ram[addr] = ramval;
 		}
 	    }
 	    break;
 
-	case act_16_configgate:
+	case act_dig_configgate:
 	    peek(actgate->attr[attr_addrdec].i1, act);
 	    break;
 
-	case act_16_configchgate:
+	case act_dig_configchgate:
 	    ram = (uchar *)actgate->info;
 	    configchgate(act);
 	    break;
 
-	case act_16_write:
+	case act_dig_write:
 	    if (actgate->attr[attr_saveit].b)
 	    {
 		ram = (uchar *)actgate->info;
@@ -352,7 +355,7 @@ Log_mygates_sram8k(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_read:
+	case act_dig_read:
 	    if (actgate->attr[attr_saveit].b)
 	    {
 		ram = (uchar *)actgate->info;
@@ -419,7 +422,7 @@ typedef struct dispinfo
  */
 
 static void
-findorg(long *xorg, long *yorg, log_16_action *act)
+findorg(long *xorg, long *yorg, log_dig_action *act)
 {
     short tx, ty;
     log_action *lact;
@@ -439,7 +442,7 @@ findorg(long *xorg, long *yorg, log_16_action *act)
  */
 
 static void
-xorcursor(log_16_action *act, dispinfo *dip)
+xorcursor(log_dig_action *act, dispinfo *dip)
 {
     long xorg, yorg;
 
@@ -459,7 +462,7 @@ xorcursor(log_16_action *act, dispinfo *dip)
  */
 
 static void
-erasedisp(log_16_action *act)
+erasedisp(log_dig_action *act)
 {
     long xorg, yorg;
     log_action *lact;
@@ -480,7 +483,7 @@ erasedisp(log_16_action *act)
  */
 
 static void
-refrdisp(log_16_action *act, dispinfo *dip)
+refrdisp(log_dig_action *act, dispinfo *dip)
 {
     long x, y, yy, xorg, yorg;
     log_action *lact;
@@ -565,7 +568,7 @@ dispoption(log_action *lact, char *name)
  */
 
 static void
-drawchar(char ch, log_16_action *act, dispinfo *dip)
+drawchar(char ch, log_dig_action *act, dispinfo *dip)
 {
     log_action *lact;
 
@@ -674,7 +677,7 @@ drawchar(char ch, log_16_action *act, dispinfo *dip)
  */
 
 void
-Log_mygates_ascdisp(log_16_action *act)
+Log_mygates_ascdisp(log_dig_action *act)
 { /*ascdisp*/
     dispinfo *dip;
     dispinfo *dip2;
@@ -686,7 +689,7 @@ Log_mygates_ascdisp(log_16_action *act)
     actgate = lact->actgate;
     switch (act->action)
     {
-	case act_16_new:
+	case act_dig_new:
 	    (*lact->hook.getcolor)("CRT", &crtcolor, log_green);
 	    m_seefont(&savef);
 	    m_choosefont(0L);
@@ -699,19 +702,19 @@ Log_mygates_ascdisp(log_16_action *act)
 	    dip->saveclr = true;
 	    break;
 
-	case act_16_copy:
+	case act_dig_copy:
 	    dip = (dispinfo *)Malloc(sizeof(dispinfo));
 	    actgate->info = (void *)dip;
 	    dip2 = (dispinfo *)lact->actgate2->info;
 	    *dip = *dip2;
 	    break;
 
-	case act_16_dispose:
+	case act_dig_dispose:
 	    dip = (dispinfo *)actgate->info;
 	    Free(dip);
 	    break;
 
-	case act_16_sim:
+	case act_dig_sim:
 	    dip = (dispinfo *)actgate->info;
 	    if ((actgate->vars & REG_J))
 	    {
@@ -725,7 +728,7 @@ Log_mygates_ascdisp(log_16_action *act)
 	    dip->savetrig = ((actgate->vars & REG_I));
 	    break;
 
-	case act_16_draw:
+	case act_dig_draw:
 	    dip = (dispinfo *)actgate->info;
 	    if (lact->refrflag || dip->chgflag)
 	    {
@@ -734,7 +737,7 @@ Log_mygates_ascdisp(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_erase:
+	case act_dig_erase:
 	    dip = (dispinfo *)actgate->info;
 	    erasedisp(act);
 	    break;
@@ -770,7 +773,7 @@ Log_mygates_ascdisp(log_16_action *act)
  */
 
 void
-Log_mygates_asckbd(log_16_action *act)
+Log_mygates_asckbd(log_dig_action *act)
 {
     char ch;
     long keyx, keyy;
@@ -782,7 +785,7 @@ Log_mygates_asckbd(log_16_action *act)
     actgate = lact->actgate;
     switch (act->action)
     {
-	case act_16_sim:
+	case act_dig_sim:
 	    if ((long)actgate->info <= 0)
 	    {
 		if ((actgate->vars & KBD_STROBE))
@@ -796,7 +799,7 @@ Log_mygates_asckbd(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_touch:
+	case act_dig_touch:
 	    if (P_ibetween(-11L, lact->actx, 12L) &&
 		P_ibetween(-5L, lact->acty, 4L))
 	    {

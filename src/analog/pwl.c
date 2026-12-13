@@ -262,7 +262,7 @@ interp(double v, int j, PWLConst *PWLVar, double *i, double *didv)
  */
 
 static void
-Ex_PWL(Analog_32_action *act)
+Ex_PWL(Analog_action *act)
 {
     double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
     AnaExt_rec *Pin1Ptr;
@@ -340,7 +340,7 @@ Ex_PWL(Analog_32_action *act)
  */
 
 static void
-Iin_PWL(Analog_32_action *act)
+Iin_PWL(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -657,7 +657,7 @@ GetCnf_PWL(ICPWL *NewIC)
  */
 
 static void
-initlib_PWL(Analog_32_action *act)
+initlib_PWL(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICPWL *NewIC;
@@ -742,7 +742,7 @@ PWLcheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_PWL(Analog_32_action *act)
+Attr_PWL(Analog_action *act)
 {
     long Attrnum;
 
@@ -761,7 +761,7 @@ Attr_PWL(Analog_32_action *act)
  */
 
 static void
-Newgate_PWL(Analog_32_action *act)
+Newgate_PWL(Analog_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -807,7 +807,7 @@ Newgate_PWL(Analog_32_action *act)
  */
 
 static void
-Copygate_PWL(Analog_32_action *act)
+Copygate_PWL(Analog_action *act)
 {
     PWLConst *PWLVar, *Old_PWLvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -830,7 +830,7 @@ Copygate_PWL(Analog_32_action *act)
  */
 
 static void
-Dispose_PWL(Analog_32_action *act)
+Dispose_PWL(Analog_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -848,7 +848,7 @@ Dispose_PWL(Analog_32_action *act)
  */
 
 static void
-Readgate_PWL(Analog_32_action *act)
+Readgate_PWL(Analog_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -870,7 +870,7 @@ Readgate_PWL(Analog_32_action *act)
  */
 
 static void
-Probe_PWL(Analog_32_action *act)
+Probe_PWL(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr;
@@ -937,7 +937,7 @@ Probe_PWL(Analog_32_action *act)
  */
 
 static void
-Reset_PWL(Analog_32_action *act)
+Reset_PWL(Analog_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -960,7 +960,7 @@ Reset_PWL(Analog_32_action *act)
  */
 
 static void
-PreUpdate_PWL(Analog_32_action *act)
+PreUpdate_PWL(Analog_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -992,7 +992,7 @@ PreUpdate_PWL(Analog_32_action *act)
  */
 
 static void
-Update_PWL(Analog_32_action *act)
+Update_PWL(Analog_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -1012,7 +1012,7 @@ Update_PWL(Analog_32_action *act)
  */
 
 static void
-Display_PWL(Analog_32_action *act)
+Display_PWL(Analog_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -1034,7 +1034,7 @@ Display_PWL(Analog_32_action *act)
  */
 
 static void
-Refresh_PWL(Analog_32_action *act)
+Refresh_PWL(Analog_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -1051,7 +1051,7 @@ Refresh_PWL(Analog_32_action *act)
  */
 
 static void
-Erase_PWL(Analog_32_action *act)
+Erase_PWL(Analog_action *act)
 {
     PWLConst *PWLVar;
     Anainstlist *A_Gate;
@@ -1074,7 +1074,7 @@ Erase_PWL(Analog_32_action *act)
  */
 
 void
-Log_PWL_INITLIB_32(Analog_32_action *act)
+Log_PWL_INITLIB_32(Analog_action *act)
 {
     /*Main Procedure*/
 

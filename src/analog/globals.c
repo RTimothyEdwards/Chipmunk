@@ -238,7 +238,7 @@ AnaTimeReset(void)
  */
 
 void
-AnaDummyGate(Analog_32_action *act)
+AnaDummyGate(Analog_action *act)
 {
     switch (act->action)
     {
@@ -308,7 +308,7 @@ AnaAnalog_ChangeReset(boolean Erase)
     AnaCell_rec *A_Kind;
     long Pages, Index;
     Anainstlist *A_Gate;
-    Analog_32_action Act;
+    Analog_action Act;
     long numpages;
     log_grec *gate;
     AnaInstpinrec *ipin;
@@ -363,7 +363,7 @@ AnaScoreboard(char *Newmessage_, long purpose)
 {
     /*******************************************************************************/
     char Newmessage[256];
-    Analog_32_action Act;
+    Analog_action Act;
     AnaCell_rec *A_Kind;
     log_grec *GCount;
     long Pages, Numpages;
@@ -980,7 +980,7 @@ AnaCapex(log_grec *inst)
  */
 
 void
-AnaCapIin(Analog_32_action *act)
+AnaCapIin(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Extnodeptr;

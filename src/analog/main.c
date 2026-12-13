@@ -1121,7 +1121,7 @@ Analog_Reset(void)
     log_nrec *NCount;
     AnaExt_rec *A_Node;
     AnaInt_rec *IntCount;
-    Analog_32_action Act;
+    Analog_action Act;
     AnaCell_rec *A_Kind;
     log_grec *GCount;
     long Pages, Numpages;
@@ -1187,7 +1187,7 @@ void
 Analog_Refresh(void)
 {
     /********************************************************************************/
-    Analog_32_action Act;
+    Analog_action Act;
     AnaCell_rec *A_Kind;
     log_grec *GCount;
     long Showpage;
@@ -1227,8 +1227,8 @@ Analog_Newkind(log_krec *newkindptr)
 {
     char Procname[256];
     long Index;
-    void (*Initproc)(Analog_32_action *act);
-    Analog_32_action Act;
+    void (*Initproc)(Analog_action *act);
+    Analog_action Act;
     AnaCell_rec *Temp;
     AnaKlistnode *NewKlist;
 
@@ -1728,7 +1728,7 @@ Analog_Guess(void)
     log_grec *Count;
     long Pages, Numpages;
     AnaCell_rec *A_Kind;
-    Analog_32_action Act;
+    Analog_action Act;
     log_grec *gate;
 
     Numpages = AnaLogglobals->numpages;
@@ -2013,7 +2013,7 @@ Analog_Probemode(void)
     AnaExt_rec *Probenode;
     double Value;
     char Outstr[256];
-    Analog_32_action Act;
+    Analog_action Act;
     AnaCell_rec *A_Kind;
 
     if (AnaLogglobals->probenode == NULL)
@@ -2202,7 +2202,7 @@ Evaluate(void)
     log_grec *Count;
     long Pages, Numpages;
     AnaCell_rec *A_Kind;
-    Analog_32_action Act;
+    Analog_action Act;
     boolean Timeout;
     log_grec *gate;
 
@@ -2551,7 +2551,7 @@ Memory(void)
     log_grec *Count;
     long Pages, Numpages;
     AnaCell_rec *A_Kind;
-    Analog_32_action Act;
+    Analog_action Act;
     boolean Timeout;
     log_grec *gate;
     log_action *act;
@@ -2694,7 +2694,7 @@ Analog_Tstep(void)
 {
     log_grec *Count;
     AnaCell_rec *A_Kind;
-    Analog_32_action Act;
+    Analog_action Act;
     long Pages, numpages;
     log_grec *gate;
 

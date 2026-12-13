@@ -60,7 +60,7 @@ $ end $*/
 #define histsize 2
 
 
-typedef log_16_value tlist[(long)log_one - (long)log_none + 1];
+typedef log_dig_value tlist[(long)log_one - (long)log_none + 1];
 typedef tlist ttable[(long)log_one - (long)log_none + 1];
 typedef long histcolortabletype[12];
 
@@ -80,7 +80,7 @@ static log_sigrec *vddsig, *gndsig, *resetsig;
 static boolean isstable, stabilizing, passready, maketimebid;
 static double nexttimebid;
 static boolean noprogloaded;
-static log_krec *kbase_16;
+static log_krec *kbase_dig;
 
 static na_strlistrec *diglbl;
 static short dignumattrs;
@@ -95,12 +95,12 @@ static short backgrcolor, ledoncolor, ledoffcolor, scopecolor, scopescancolor;
 
 /*
  *---------------------------------------------------------------------
- * log_16_input --
+ * log_dig_input --
  *---------------------------------------------------------------------
  */
 
 static void
-log_16_input(log_action *lact, log_nrec *n, log_16_value *v)
+log_dig_input(log_action *lact, log_nrec *n, log_dig_value *v)
 {
     nodeinfo *ni;
 
@@ -111,12 +111,12 @@ log_16_input(log_action *lact, log_nrec *n, log_16_value *v)
 
 /*
  *---------------------------------------------------------------------
- * log_16_output --
+ * log_dig_output --
  *---------------------------------------------------------------------
  */
 
 static void
-log_16_output(log_action *lact, log_nrec *n, log_16_value v)
+log_dig_output(log_action *lact, log_nrec *n, log_dig_value v)
 {
     nodeinfo *ni;
 
@@ -132,12 +132,12 @@ log_16_output(log_action *lact, log_nrec *n, log_16_value v)
 
 /*
  *---------------------------------------------------------------------
- * log_16_ocoutput --
+ * log_dig_ocoutput --
  *---------------------------------------------------------------------
  */
 
 static void
-log_16_ocoutput(log_action *lact, log_nrec *n, log_16_value v)
+log_dig_ocoutput(log_action *lact, log_nrec *n, log_dig_value v)
 {
     nodeinfo *ni;
 
@@ -173,12 +173,12 @@ getpointmark(short num, short defx, short defy, short *x, short *y)
 
 /*
  *---------------------------------------------------------------------
- * log_16_led --
+ * log_dig_led --
  *---------------------------------------------------------------------
  */
 
 static void
-log_16_led(log_action *lact, short x, short y, log_16_value v)
+log_dig_led(log_action *lact, short x, short y, log_dig_value v)
 {
     (*lact->hook.xform)(lact->actgate, &x, &y);
     (*lact->hook.hidecursorrect)(x - 2L, y - 2L, x + 2L, y + 2L);
@@ -203,12 +203,12 @@ log_16_led(log_action *lact, short x, short y, log_16_value v)
 
 /*
  *---------------------------------------------------------------------
- * log_16_eraled --
+ * log_dig_eraled --
  *---------------------------------------------------------------------
  */
 
 static void
-log_16_eraled(log_action *lact, short x, short y)
+log_dig_eraled(log_action *lact, short x, short y)
 {
     (*lact->hook.xform)(lact->actgate, &x, &y);
     (*lact->hook.hidecursorrect)(x - 2L, y - 2L, x + 2L, y + 2L);
@@ -220,12 +220,12 @@ log_16_eraled(log_action *lact, short x, short y)
 
 /*
  *---------------------------------------------------------------------
- * log_16_plotled --
+ * log_dig_plotled --
  *---------------------------------------------------------------------
  */
 
 static void
-log_16_plotled(log_action *lact, short x, short y, log_16_value v)
+log_dig_plotled(log_action *lact, short x, short y, log_dig_value v)
 {
     char text[256];
 
@@ -253,7 +253,7 @@ log_16_plotled(log_action *lact, short x, short y, log_16_value v)
 
 
 /* Log_16_ledgate and Log_16_ledgate2: the value of the pin, as a number
-   for log_16_iv[], and below it the value that is on the screen */
+   for log_dig_iv[], and below it the value that is on the screen */
 #define LED_VALUE(g) ((g)->vars & 3)
 #define LED_SHOWN(g) ((g)->vars >> 2 & 3)
 
@@ -266,31 +266,31 @@ log_16_plotled(log_action *lact, short x, short y, log_16_value v)
  */
 
 static void
-showledgate(log_16_action *act)
+showledgate(log_dig_action *act)
 {
     log_action *lact = act->lact;
     log_grec *actgate = lact->actgate;
 
     switch (act->action)
     {
-	case act_16_draw:
+	case act_dig_draw:
 	    if (lact->refrflag || LED_VALUE(actgate) != LED_SHOWN(actgate))
 	    {
-		log_16_led(lact, 0, 0, log_16_iv[LED_VALUE(actgate)]);
+		log_dig_led(lact, 0, 0, log_dig_iv[LED_VALUE(actgate)]);
 		actgate->vars &= ~(3L << 2);
 		actgate->vars |= LED_VALUE(actgate) << 2;
 	    }
 	    break;
 
-	case act_16_erase:
-	    log_16_eraled(lact, 0, 0);
+	case act_dig_erase:
+	    log_dig_eraled(lact, 0, 0);
 	    break;
 
-	case act_16_gengate:
+	case act_dig_gengate:
 	    if (!strcmp(lact->genfunc, "INERT"))
 		lact->actflag = true;
 	    else if (!strcmp(lact->genfunc, "PLOT"))
-		log_16_plotled(lact, 0, 0, log_16_iv[LED_VALUE(actgate)]);
+		log_dig_plotled(lact, 0, 0, log_dig_iv[LED_VALUE(actgate)]);
 	    break;
     }
 }
@@ -303,16 +303,16 @@ showledgate(log_16_action *act)
  */
 
 void
-Log_16_ledgate(log_16_action *act)
+Log_16_ledgate(log_dig_action *act)
 {
     nodeinfo *pin1;
     log_grec *actgate = act->lact->actgate;
 
-    if (act->action == act_16_sim)
+    if (act->action == act_dig_sim)
     {
 	pin1 = (nodeinfo *)actgate->pin[0]->info;
 	actgate->vars = (actgate->vars & ~3L) |
-			log_16_vi[(long)pin1->v - (long)log_none];
+			log_dig_vi[(long)pin1->v - (long)log_none];
     }
     else
 	showledgate(act);
@@ -329,13 +329,13 @@ Log_16_ledgate(log_16_action *act)
  */
 
 void
-Log_16_ledgate2(log_16_action *act)
+Log_16_ledgate2(log_dig_action *act)
 {
     int i;
     boolean zero, one;
     log_grec *actgate = act->lact->actgate;
 
-    if (act->action == act_16_sim)
+    if (act->action == act_dig_sim)
     {
 	zero = false;
 	one = false;
@@ -378,7 +378,7 @@ Log_16_ledgate2(log_16_action *act)
  */
 
 void
-Log_16_clock(log_16_action *act)
+Log_16_clock(log_dig_action *act)
 {
     log_action *lact;
     log_grec *actgate;
@@ -390,7 +390,7 @@ Log_16_clock(log_16_action *act)
     actgate = lact->actgate;
     switch (act->action)
     {
-	case act_16_sim:
+	case act_dig_sim:
 	    if (resetcounter > 0)
 		actgate->info = (na_long)0;
 	    if ((isstable || actgate->attr[0].nv != 2) &&
@@ -473,27 +473,27 @@ Log_16_clock(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_draw:
+	case act_dig_draw:
 	    on = (actgate->vars & CLOCK_OUT1) != 0;
 	    if (lact->refrflag || on != ((actgate->vars & CLOCK_SHOWN1) != 0))
 	    {
-		log_16_led(lact, 5, -5, log_16_bv[on]);
+		log_dig_led(lact, 5, -5, log_dig_bv[on]);
 		setflag(&actgate->vars, CLOCK_SHOWN1, on);
 	    }
 	    on = (actgate->vars & CLOCK_OUT2) != 0;
 	    if (lact->refrflag || on != ((actgate->vars & CLOCK_SHOWN2) != 0))
 	    {
-		log_16_led(lact, 5, 5, log_16_bv[on]);
+		log_dig_led(lact, 5, 5, log_dig_bv[on]);
 		setflag(&actgate->vars, CLOCK_SHOWN2, on);
 	    }
 	    break;
 
-	case act_16_erase:
-	    log_16_eraled(act->lact, 5, -5);
-	    log_16_eraled(act->lact, 5, 5);
+	case act_dig_erase:
+	    log_dig_eraled(act->lact, 5, -5);
+	    log_dig_eraled(act->lact, 5, 5);
 	    break;
 
-	case act_16_configchgate:
+	case act_dig_configchgate:
 	    attrnum = lact->actx - 1; /* actx counts from 1 */
 	    switch (attrnum)
 	    {
@@ -508,7 +508,7 @@ Log_16_clock(log_16_action *act)
 	    actgate->info = (na_long)10;
 	    break;
 
-	case act_16_gengate:
+	case act_dig_gengate:
 	    if (!strcmp(lact->genfunc, "INERT"))
 		lact->actflag = true;
 	    break;
@@ -523,7 +523,7 @@ Log_16_clock(log_16_action *act)
  */
 
 static void
-makeconstpin(log_16_action *act, long num, boolean val)
+makeconstpin(log_dig_action *act, long num, boolean val)
 {
     na_strlistrec *l1;
     char text[256];
@@ -550,7 +550,7 @@ makeconstpin(log_16_action *act, long num, boolean val)
  */
 
 void
-Log_16_switch(log_16_action *act)
+Log_16_switch(log_dig_action *act)
 {
     short xx, yy;
     log_action *lact;
@@ -562,26 +562,26 @@ Log_16_switch(log_16_action *act)
     on = (actgate->vars & SWITCH_ON) != 0;
     switch (act->action)
     {
-	case act_16_draw:
+	case act_dig_draw:
 	    if (lact->refrflag || on != ((actgate->vars & SWITCH_SHOWN) != 0))
 	    {
 		getpointmark(1, 0, 0, &xx, &yy);
-		log_16_led(lact, xx, yy, log_16_bv[on]);
+		log_dig_led(lact, xx, yy, log_dig_bv[on]);
 		setflag(&actgate->vars, SWITCH_SHOWN, on);
 	    }
 	    break;
 
-	case act_16_erase:
+	case act_dig_erase:
 	    getpointmark(1, 0, 0, &xx, &yy);
-	    log_16_eraled(act->lact, xx, yy);
+	    log_dig_eraled(act->lact, xx, yy);
 	    break;
 
-	case act_16_touch:
+	case act_dig_touch:
 	    actgate->vars ^= SWITCH_ON;
 	    lact->actflag = true;
 	    break;
 
-	case act_16_gengate:
+	case act_dig_gengate:
 	    if (!strcmp(lact->genfunc, "INERT"))
 	    {
 		lact->actflag = true;
@@ -590,7 +590,7 @@ Log_16_switch(log_16_action *act)
 	    else if (!strcmp(lact->genfunc, "PLOT"))
 	    {
 		getpointmark(1, 0, 0, &xx, &yy);
-		log_16_plotled(lact, xx, yy, log_16_bv[on]);
+		log_dig_plotled(lact, xx, yy, log_dig_bv[on]);
 	    }
 	    else if (!strcmp(lact->genfunc, "CONSTPINS"))
 		makeconstpin(act, 1L, on);
@@ -608,14 +608,14 @@ Log_16_switch(log_16_action *act)
  */
 
 void
-Log_16_pulse(log_16_action *act)
+Log_16_pulse(log_dig_action *act)
 {
     log_action *lact;
     log_grec *actgate;
 
     lact = act->lact;
     actgate = lact->actgate;
-    if (act->action != act_16_sim)
+    if (act->action != act_dig_sim)
 	return;
     if ((long)actgate->info <= 0)
     {
@@ -636,7 +636,7 @@ Log_16_pulse(log_16_action *act)
  */
 
 void
-Log_16_break(log_16_action *act)
+Log_16_break(log_dig_action *act)
 {
     log_action *lact;
     log_grec *actgate;
@@ -645,7 +645,7 @@ Log_16_break(log_16_action *act)
     actgate = lact->actgate;
     switch (act->action)
     {
-	case act_16_sim:
+	case act_dig_sim:
 	    if (actgate->vars & REG_P)
 	    {
 		lact->pwrflag = false;
@@ -654,7 +654,7 @@ Log_16_break(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_gengate:
+	case act_dig_gengate:
 	    if (!strcmp(lact->genfunc, "INERT"))
 		lact->actflag = true;
 	    break;
@@ -679,7 +679,7 @@ Log_16_break(log_16_action *act)
  */
 
 void
-Log_16_scope(log_16_action *act)
+Log_16_scope(log_dig_action *act)
 {
     boolean signal, trigger, newtrigger;
     int count, divide;
@@ -691,7 +691,7 @@ Log_16_scope(log_16_action *act)
     actgate = lact->actgate;
     switch (act->action)
     {
-	case act_16_draw:
+	case act_dig_draw:
 	    if (lact->pwrflag && diggattr[digonoff].nv != 0)
 	    {
 		signal = (((nodeinfo *)actgate->pin[0]->info)->v == log_one);
@@ -755,7 +755,7 @@ Log_16_scope(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_erase:
+	case act_dig_erase:
 	    m_color((long)lact->color.backgr);
 	    tx = 0;
 	    ty = 0;
@@ -763,11 +763,11 @@ Log_16_scope(log_16_action *act)
 	    m_fillrect(tx - 7L, ty - 7L, tx + 19L, ty + 6L);
 	    break;
 
-	case act_16_reset:
+	case act_dig_reset:
 	    actgate->info = (na_long)0;
 	    break;
 
-	case act_16_gengate:
+	case act_dig_gengate:
 	    if (!strcmp(lact->genfunc, "INERT"))
 		lact->actflag = true;
 	    break;
@@ -867,7 +867,7 @@ drawsegment(int n, int x, int y)
  */
 
 void
-Log_16_7seg(log_16_action *act)
+Log_16_7seg(log_dig_action *act)
 {
     short tx, ty;
     int i;
@@ -881,7 +881,7 @@ Log_16_7seg(log_16_action *act)
     actgate = lact->actgate;
     switch (act->action)
     {
-	case act_16_sim:
+	case act_dig_sim:
 	    digit = (actgate->vars & SEG_DIGIT) >> SEG_DIGIT_SHIFT;
 	    if (digit != (actgate->vars & SEG_SHOWN) >> SEG_SHOWN_SHIFT)
 	    {
@@ -890,7 +890,7 @@ Log_16_7seg(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_draw:
+	case act_dig_draw:
 	    if (lact->refrflag || (actgate->vars & SEG_CHANGED))
 	    {
 		(*lact->hook.hidecursor)();
@@ -908,7 +908,7 @@ Log_16_7seg(log_16_action *act)
 	    }
 	    break;
 
-	case act_16_erase:
+	case act_dig_erase:
 	    tx = 0;
 	    ty = 0;
 	    (*lact->hook.xform)(lact->actgate, &tx, &ty);
@@ -917,7 +917,7 @@ Log_16_7seg(log_16_action *act)
 		drawsegment(i, tx, ty);
 	    break;
 
-	case act_16_gengate:
+	case act_dig_gengate:
 	    if (!strcmp(lact->genfunc, "INERT"))
 		lact->actflag = true;
 	    else if (!strcmp(lact->genfunc, "PLOT"))
@@ -947,7 +947,7 @@ Log_16_7seg(log_16_action *act)
  */
 
 void
-Log_16_keypad(log_16_action *act)
+Log_16_keypad(log_dig_action *act)
 {
     short x1, y1, n;
     log_action *lact;
@@ -957,7 +957,7 @@ Log_16_keypad(log_16_action *act)
     actgate = lact->actgate;
     switch (act->action)
     {
-	case act_16_touch:
+	case act_dig_touch:
 	    x1 = (lact->actx + 4) / 2;
 	    y1 = (lact->acty + 4) / 2;
 	    switch (y1 * 10 + x1)
@@ -1038,7 +1038,7 @@ Log_16_keypad(log_16_action *act)
 	    lact->actflag = true;
 	    break;
 
-	case act_16_gengate:
+	case act_dig_gengate:
 	    if (!strcmp(lact->genfunc, "INERT"))
 	    {
 		lact->actflag = true;
@@ -1118,7 +1118,7 @@ digtrigger(log_nrec *n)
  */
 
 static void
-callallgates(log_16_actionkinds kind)
+callallgates(log_dig_actionkinds kind)
 {
     short pg;
     log_grec *g, *saveactgate;
@@ -1135,7 +1135,7 @@ callallgates(log_16_actionkinds kind)
 	while (g != NULL)
 	{
 	    krec = g->kind;
-	    if (krec->simtype == logsima_tool_16 &&
+	    if (krec->simtype == logsima_tool_dig &&
 		((kindinfo *)krec->info)->hasproc)
 	    {
 		lact->actgate = g;
@@ -1155,7 +1155,7 @@ callallgates(log_16_actionkinds kind)
  */
 
 static void
-callkind(log_16_actionkinds kind)
+callkind(log_dig_actionkinds kind)
 {
     kindinfo *ki;
     log_grec *saveactgate;
@@ -1181,14 +1181,14 @@ callkind(log_16_actionkinds kind)
  */
 
 static void
-callallkinds(log_16_actionkinds kind)
+callallkinds(log_dig_actionkinds kind)
 {
     kindinfo *ki;
     log_krec *k;
     log_action *lact;
 
     lact = logsima_action.lact;
-    k = kbase_16;
+    k = kbase_dig;
     while (k != NULL)
     {
 	ki = (kindinfo *)k->info;
@@ -1204,12 +1204,12 @@ callallkinds(log_16_actionkinds kind)
 
 /*
  *---------------------------------------------------------------------
- * pass_16 --
+ * pass_dig --
  *---------------------------------------------------------------------
  */
 
 static void
-pass_16(log_16_action *act)
+pass_dig(log_dig_action *act)
 {
     short pg;
     log_grec *g;
@@ -1230,7 +1230,7 @@ pass_16(log_16_action *act)
 	    (*lact->hook.getsig)("Reset", &resetsig);
 	if (lact->resetflag)
 	{
-	    callallgates(act_16_reset);
+	    callallgates(act_dig_reset);
 	    resetcounter = 10;
 	}
 	if (lact->pwrflag)
@@ -1238,15 +1238,15 @@ pass_16(log_16_action *act)
 	    maketimebid = false;
 	    if (diggattr[digonoff].nv != 0)
 	    {
-		(*lact->hook.clearconflicts)(logsima_tool_16);
+		(*lact->hook.clearconflicts)(logsima_tool_dig);
 		clearnodes(lact->nbase);
-		if (vddsig->np->simtype == logsima_tool_16)
-		    log_16_output(act->lact, vddsig->np, log_one);
-		if (gndsig->np->simtype == logsima_tool_16)
-		    log_16_output(act->lact, gndsig->np, log_zero);
-		if (resetsig->np->simtype == logsima_tool_16)
-		    log_16_output(act->lact, resetsig->np,
-				  log_16_bv[(resetcounter > 0) - false]);
+		if (vddsig->np->simtype == logsima_tool_dig)
+		    log_dig_output(act->lact, vddsig->np, log_one);
+		if (gndsig->np->simtype == logsima_tool_dig)
+		    log_dig_output(act->lact, gndsig->np, log_zero);
+		if (resetsig->np->simtype == logsima_tool_dig)
+		    log_dig_output(act->lact, resetsig->np,
+				   log_dig_bv[(resetcounter > 0) - false]);
 		numpages = lact->numpages;
 		for (pg = 0; pg < numpages; pg++)
 		    executegates(&maketimebid, lact->gbase[pg]);
@@ -1258,7 +1258,7 @@ pass_16(log_16_action *act)
     if (lact->pwrflag && maketimebid)
 	lact->busyflag = true;
     if (maketimebid)
-	logsima_tool_16->nexttstep = nexttimebid;
+	logsima_tool_dig->nexttstep = nexttimebid;
     if (stabilizing && (isstable || timers_sysclock() > stabtime))
 	stabilizing = false;
     if (lact->showpage > 0)
@@ -1267,28 +1267,28 @@ pass_16(log_16_action *act)
 	while (g != NULL)
 	{
 	    kind = g->kind;
-	    if (kind->simtype == logsima_tool_16 &&
+	    if (kind->simtype == logsima_tool_dig &&
 		((kindinfo *)kind->info)->hasproc)
 	    {
 		lact->actgate = g;
-		callgate(act_16_draw);
+		callgate(act_dig_draw);
 	    }
 	    g = g->next;
 	}
     }
-    if (lact->probenode != NULL && lact->probenode->simtype == logsima_tool_16)
+    if (lact->probenode != NULL && lact->probenode->simtype == logsima_tool_dig)
 	lact->baselinecolor = digglowcol(lact->probenode, lact->color.wire[0]);
 }
 
 
 /*
  *---------------------------------------------------------------------
- * tstep_16 --
+ * tstep_dig --
  *---------------------------------------------------------------------
  */
 
 static void
-tstep_16(log_16_action *act)
+tstep_dig(log_dig_action *act)
 {
     log_nrec *n;
     nodeinfo *ni;
@@ -1305,7 +1305,7 @@ tstep_16(log_16_action *act)
 	n = lact->nbase;
 	while (n != NULL)
 	{
-	    if (n->simtype == logsima_tool_16 &&
+	    if (n->simtype == logsima_tool_dig &&
 		P_rand(&lact->rndseed, 5L) == 0)
 	    {
 		ni = (nodeinfo *)n->info;
@@ -1326,12 +1326,12 @@ tstep_16(log_16_action *act)
 
 /*
  *---------------------------------------------------------------------
- * log_16_noprog --
+ * log_dig_noprog --
  *---------------------------------------------------------------------
  */
 
 void
-log_16_noprog(log_16_action *act)
+log_dig_noprog(log_dig_action *act)
 {
     char msg[44];
 
@@ -1352,7 +1352,7 @@ log_16_noprog(log_16_action *act)
  */
 
 static void
-nullkindproc(log_16_action *act)
+nullkindproc(log_dig_action *act)
 {
     /* ignore all calls */
 }
@@ -1363,12 +1363,12 @@ nullkindproc(log_16_action *act)
 
 /*
  *---------------------------------------------------------------------
- * status_16 --
+ * status_dig --
  *---------------------------------------------------------------------
  */
 
 static void
-status_16(boolean *flag)
+status_dig(boolean *flag)
 {
     char s[256];
     log_action *lact;
@@ -1528,14 +1528,14 @@ showgatepins(log_grec *g)
 
 /*
  *---------------------------------------------------------------------
- * newnode_16 --
+ * newnode_dig --
  *---------------------------------------------------------------------
  */
 
 static void
-newnode_16(log_action *lact, log_nrec **n)
+newnode_dig(log_action *lact, log_nrec **n)
 {
-    (*lact->hook.newnode)(n, log_16_simtype);
+    (*lact->hook.newnode)(n, log_dig_simtype);
     (*n)->keep = true;
     (*n)->ref = 1;
 }
@@ -1543,12 +1543,12 @@ newnode_16(log_action *lact, log_nrec **n)
 
 /*
  *---------------------------------------------------------------------
- * disposenode_16 --
+ * disposenode_dig --
  *---------------------------------------------------------------------
  */
 
 static void
-disposenode_16(log_action *lact, log_nrec **n)
+disposenode_dig(log_action *lact, log_nrec **n)
 {
     (*n)->keep = false;
     (*lact->hook.switchnode)(n, NULL);
@@ -1635,7 +1635,7 @@ setupkindproc(kindinfo *ki)
     ki->hasproc =
 	    newci_findprocedure(procname, (void (**)(void))(&ki->kindproc));
     if (!ki->hasproc)
-	ki->kindproc = log_16_noprog;
+	ki->kindproc = log_dig_noprog;
 }
 
 
@@ -1664,13 +1664,13 @@ Log_16_proc(log_action *lact)
     if (lact->traceflag && traceactions &&
 	(lact->action != act_pass && lact->action != act_tstep))
     {
-	sprintf(text2, "log_16 gets %s", actionname(text, lact->action));
+	sprintf(text2, "log_dig gets %s", actionname(text, lact->action));
 	(*lact->hook.trace)(text2);
     }
     switch (lact->action)
     {
 	case act_init:
-	    logsima_tool_16 = lact->acttool;
+	    logsima_tool_dig = lact->acttool;
 	    lact->acttool->ready = true;
 	    lact->acttool->simulator = true;
 	    strcpy(lact->acttool->shortname, "Digital");
@@ -1688,13 +1688,13 @@ Log_16_proc(log_action *lact)
 	    passready = false;
 	    maketimebid = false;
 	    noprogloaded = false;
-	    kbase_16 = NULL;
-	    logsima_action.hook_input = log_16_input;
-	    logsima_action.hook_output = log_16_output;
-	    logsima_action.hook_ocoutput = log_16_ocoutput;
-	    logsima_action.hook_led = log_16_led;
-	    logsima_action.hook_eraled = log_16_eraled;
-	    logsima_action.hook_plotled = log_16_plotled;
+	    kbase_dig = NULL;
+	    logsima_action.hook_input = log_dig_input;
+	    logsima_action.hook_output = log_dig_output;
+	    logsima_action.hook_ocoutput = log_dig_ocoutput;
+	    logsima_action.hook_led = log_dig_led;
+	    logsima_action.hook_eraled = log_dig_eraled;
+	    logsima_action.hook_plotled = log_dig_plotled;
 	    l1 = strlist_append(&lact->acttool->hlbl, "Digital signal trace");
 	    l1 = strlist_append(&lact->acttool->hlbl, "");
 	    l1 = strlist_append(
@@ -1723,19 +1723,19 @@ Log_16_proc(log_action *lact)
 	case act_immed:
 	    parseicommand(lact);
 	    if (*lact->func != '\0')
-		callallkinds(act_16_immed);
+		callallkinds(act_dig_immed);
 	    break;
 
 	case act_func:
 	    parsecommand(lact);
 	    if (*lact->func != '\0')
-		callallkinds(act_16_func);
+		callallkinds(act_dig_func);
 	    break;
 
 	case act_cnf:
 	    parsecommand(lact);
 	    if (*lact->func != '\0')
-		callallkinds(act_16_cnf);
+		callallkinds(act_dig_cnf);
 	    break;
 
 	case act_select:
@@ -1744,7 +1744,7 @@ Log_16_proc(log_action *lact)
 	    break;
 
 	case act_status:
-	    status_16(&lact->actflag);
+	    status_dig(&lact->actflag);
 	    break;
 
 	case act_color:
@@ -1773,26 +1773,26 @@ Log_16_proc(log_action *lact)
 	    else
 		ki->instance = false;
 	    setupkindproc(ki);
-	    ki->knext = kbase_16;
-	    kbase_16 = lact->actkind;
+	    ki->knext = kbase_dig;
+	    kbase_dig = lact->actkind;
 	    lact->actkind->info = (void *)ki;
-	    callkind(act_16_newkind);
+	    callkind(act_dig_newkind);
 	    break;
 
 	case act_disposekind:
 	    ki = (kindinfo *)lact->actkind->info;
-	    if (lact->actkind == kbase_16)
-		kbase_16 = ((kindinfo *)kbase_16->info)->knext;
+	    if (lact->actkind == kbase_dig)
+		kbase_dig = ((kindinfo *)kbase_dig->info)->knext;
 	    else
 	    {
-		k2 = kbase_16;
+		k2 = kbase_dig;
 		while (k2 != NULL &&
 		       ((kindinfo *)k2->info)->knext != lact->actkind)
 		    k2 = ((kindinfo *)k2->info)->knext;
 		if (k2 != NULL)
 		    ((kindinfo *)k2->info)->knext = ki->knext;
 	    }
-	    callkind(act_16_disposekind);
+	    callkind(act_dig_disposekind);
 	    Free(ki);
 	    break;
 
@@ -1800,30 +1800,31 @@ Log_16_proc(log_action *lact)
 	    switch (lact->acty)
 	    {
 		case 0:
-		    edit_16(&lact->actproc, &lact->actx, lact->actstr);
+		    edit_dig(&lact->actproc, &lact->actx, lact->actstr);
 		    break;
 
 		case 1:
 		case 2:
-		    dump_16(&lact->actproc, &lact->actstrlist, lact->acty == 1);
+		    dump_dig(&lact->actproc, &lact->actstrlist,
+			     lact->acty == 1);
 		    break;
 
 		case 3:
-		    read_16(&lact->actproc, &lact->actx, lact->actstrlist);
+		    read_dig(&lact->actproc, &lact->actx, lact->actstrlist);
 		    break;
 	    }
 	    break;
 
 	case act_pass:
-	    pass_16(&logsima_action);
+	    pass_dig(&logsima_action);
 	    break;
 
 	case act_tstep:
-	    tstep_16(&logsima_action);
+	    tstep_dig(&logsima_action);
 	    break;
 
 	case act_erasegate:
-	    callgate(act_16_erase);
+	    callgate(act_dig_erase);
 	    break;
 
 	case act_glowcol:
@@ -1837,7 +1838,7 @@ Log_16_proc(log_action *lact)
 	case act_history:
 	case act_nodeval:
 	    ni = (nodeinfo *)lact->actnode->info;
-	    if (ni->v == ni->v00 || logsima_tool_16->deltatime == 0.0 ||
+	    if (ni->v == ni->v00 || logsima_tool_dig->deltatime == 0.0 ||
 		!lact->pwrflag)
 	    {
 		switch (ni->v00)
@@ -1886,7 +1887,7 @@ Log_16_proc(log_action *lact)
 			break;
 		}
 		lact->actval = val2 + (val1 - val2) *
-					      logsima_tool_16->deltatime /
+					      logsima_tool_dig->deltatime /
 					      nexttimebid;
 	    }
 	    if (lact->action == act_nodeval)
@@ -1915,7 +1916,7 @@ Log_16_proc(log_action *lact)
 	    break;
 
 	case act_touchgate:
-	    callgate(act_16_touch);
+	    callgate(act_dig_touch);
 	    break;
 
 	case act_newgate:
@@ -1933,7 +1934,7 @@ Log_16_proc(log_action *lact)
 		    memset((void *)gi->pvars, 0, (long)ki->numpvars);
 		lact->actgate->info = (void *)gi;
 	    }
-	    callgate(act_16_new);
+	    callgate(act_dig_new);
 	    break;
 
 	case act_disposegate:
@@ -1948,7 +1949,7 @@ Log_16_proc(log_action *lact)
 		Free(gi->pvars);
 		Free(gi);
 	    }
-	    callgate(act_16_dispose);
+	    callgate(act_dig_dispose);
 	    break;
 
 	case act_copygate:
@@ -1968,19 +1969,19 @@ Log_16_proc(log_action *lact)
 			    (long)ki->numpvars);
 		lact->actgate->info = (void *)gi;
 	    }
-	    callgate(act_16_copy);
+	    callgate(act_dig_copy);
 	    break;
 
 	case act_writegate:
-	    callgate(act_16_write);
+	    callgate(act_dig_write);
 	    break;
 
 	case act_readgate:
-	    callgate(act_16_read);
+	    callgate(act_dig_read);
 	    break;
 
 	case act_connectgate:
-	    callgate(act_16_connect);
+	    callgate(act_dig_connect);
 	    ki = (kindinfo *)lact->actgate->kind->info;
 	    if (ki->instance)
 	    {
@@ -1988,12 +1989,12 @@ Log_16_proc(log_action *lact)
 		numppins = ki->numppins;
 		for (i = 0; i < numppins;
 		     i++) /*this calls Log_16_proc recursively*/
-		    newnode_16(lact, &gi->ppins[i]);
+		    newnode_dig(lact, &gi->ppins[i]);
 	    }
 	    break;
 
 	case act_disconnectgate:
-	    callgate(act_16_disconnect);
+	    callgate(act_dig_disconnect);
 	    ki = (kindinfo *)lact->actgate->kind->info;
 	    if (ki->instance)
 	    {
@@ -2001,20 +2002,20 @@ Log_16_proc(log_action *lact)
 		numppins = ki->numppins;
 		for (i = 0; i < numppins;
 		     i++) /*this calls Log_16_proc recursively*/
-		    disposenode_16(lact, &gi->ppins[i]);
+		    disposenode_dig(lact, &gi->ppins[i]);
 	    }
 	    break;
 
 	case act_configgate:
-	    callgate(act_16_configgate);
+	    callgate(act_dig_configgate);
 	    break;
 
 	case act_configchgate:
-	    callgate(act_16_configchgate);
+	    callgate(act_dig_configchgate);
 	    break;
 
 	case act_configrelgate:
-	    callgate(act_16_configrelgate);
+	    callgate(act_dig_configrelgate);
 	    break;
 
 	case act_configchhist:
@@ -2064,12 +2065,12 @@ Log_16_proc(log_action *lact)
 	    ni = (nodeinfo *)lact->actnode->info;
 	    fscanf(*lact->actfile, "%hd%*[^\n]", &i);
 	    getc(*lact->actfile);
-	    ni->v = log_16_iv[i];
+	    ni->v = log_dig_iv[i];
 	    ni->v00 = ni->v;
 	    break;
 
 	case act_refnodes:
-	    callallgates(act_16_refnodes);
+	    callallgates(act_dig_refnodes);
 	    break;
 
 	case act_general:
@@ -2083,28 +2084,28 @@ Log_16_proc(log_action *lact)
 	/* nothing to do */
 	case act_genkind:
 	    if (lact->actkind == NULL)
-		callallkinds(act_16_genkind);
+		callallkinds(act_dig_genkind);
 	    else if (!strcmp(lact->genfunc, "DUMPKIND"))
 	    {
-		callkind(act_16_genkind);
+		callkind(act_dig_genkind);
 		if (lact->actstrlist == NULL)
 		{
 		    sprintf(text3, "Definition for digital gate %s:",
 			    lact->actkind->name);
 		    l1 = strlist_insert(&lact->actstrlist, text3);
-		    dump_16(&lact->actkind->proc, &l1->next, true);
+		    dump_dig(&lact->actkind->proc, &l1->next, true);
 		}
 	    }
 	    else
-		callkind(act_16_genkind);
+		callkind(act_dig_genkind);
 	    break;
 
 	case act_gengate: /*ignore*/
 	    if (lact->actgate == NULL)
-		callallgates(act_16_gengate);
+		callallgates(act_dig_gengate);
 	    else if (!strcmp(lact->genfunc, "SHOWPINS"))
 	    {
-		callgate(act_16_gengate);
+		callgate(act_dig_gengate);
 		if (!lact->actflag)
 		{
 		    showgatepins(lact->actgate);
@@ -2112,7 +2113,7 @@ Log_16_proc(log_action *lact)
 		}
 	    }
 	    else
-		callgate(act_16_gengate);
+		callgate(act_dig_gengate);
 	    break;
     }
 }

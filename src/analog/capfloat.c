@@ -54,7 +54,7 @@ typedef struct ICCapfloat
  */
 
 static void
-Ex_Capfloat(Analog_32_action *act)
+Ex_Capfloat(Analog_action *act)
 {
     double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
     AnaExt_rec *Pin1Ptr;
@@ -115,7 +115,7 @@ Ex_Capfloat(Analog_32_action *act)
  */
 
 static void
-Iin_Capfloat(Analog_32_action *act)
+Iin_Capfloat(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -194,7 +194,7 @@ GetCnf_Capfloat(ICCapfloat *NewIC)
  */
 
 static void
-initlib_Capfloat(Analog_32_action *act)
+initlib_Capfloat(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICCapfloat *NewIC;
@@ -255,7 +255,7 @@ Capfloatcheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_Capfloat(Analog_32_action *act)
+Attr_Capfloat(Analog_action *act)
 {
     long Attrnum;
 
@@ -274,7 +274,7 @@ Attr_Capfloat(Analog_32_action *act)
  */
 
 static void
-Newgate_Capfloat(Analog_32_action *act)
+Newgate_Capfloat(Analog_action *act)
 {
     CapfloatConst *CapfloatVar;
     Anainstlist *A_Gate;
@@ -302,7 +302,7 @@ Newgate_Capfloat(Analog_32_action *act)
  */
 
 static void
-Copygate_Capfloat(Analog_32_action *act)
+Copygate_Capfloat(Analog_action *act)
 {
     CapfloatConst *CapfloatVar, *Old_Capfloatvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -325,7 +325,7 @@ Copygate_Capfloat(Analog_32_action *act)
  */
 
 static void
-Dispose_Capfloat(Analog_32_action *act)
+Dispose_Capfloat(Analog_action *act)
 {
     CapfloatConst *CapfloatVar;
     Anainstlist *A_Gate;
@@ -343,7 +343,7 @@ Dispose_Capfloat(Analog_32_action *act)
  */
 
 static void
-Readgate_Capfloat(Analog_32_action *act)
+Readgate_Capfloat(Analog_action *act)
 {
     CapfloatConst *CapfloatVar;
     Anainstlist *A_Gate;
@@ -361,7 +361,7 @@ Readgate_Capfloat(Analog_32_action *act)
  */
 
 static void
-Probe_Capfloat(Analog_32_action *act)
+Probe_Capfloat(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr;
@@ -433,7 +433,7 @@ Probe_Capfloat(Analog_32_action *act)
  */
 
 void
-Log_capfloat_initlib_32(Analog_32_action *act)
+Log_capfloat_initlib_32(Analog_action *act)
 {
     /*Main Procedure*/
 

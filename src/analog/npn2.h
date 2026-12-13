@@ -18,7 +18,7 @@
   $End$*/
 
 
-extern void Log_NPN2_INITLIB_32(Analog_32_action *act);
+extern void Log_NPN2_INITLIB_32(Analog_action *act);
 
 
 #endif /*NPN2_H*/

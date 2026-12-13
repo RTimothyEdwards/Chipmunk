@@ -22,7 +22,7 @@ $Debug$
 $End$*/
 
 
-extern void Log_PSPC1_INITLIB_32(Analog_32_action *act);
+extern void Log_PSPC1_INITLIB_32(Analog_action *act);
 
 
 #endif /*PSPC1_H*/

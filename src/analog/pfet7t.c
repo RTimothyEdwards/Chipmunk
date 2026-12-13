@@ -171,7 +171,7 @@ Pfetconsts(log_grec *Inst)
  */
 
 static void
-Ex_PFET7T(Analog_32_action *act)
+Ex_PFET7T(Analog_action *act)
 {
     log_grec *inst;
     AnaMatRec *mat;
@@ -431,7 +431,7 @@ Ex_PFET7T(Analog_32_action *act)
  */
 
 static void
-Iin_PFET7T(Analog_32_action *act)
+Iin_PFET7T(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr;
     double VPin1, VPin2, VPin3, VMem1, VMem2, VMem3;
@@ -648,7 +648,7 @@ GetCnf_Pfet7T(ICPfet *NewIC)
  */
 
 static void
-initlib_PFET7T(Analog_32_action *act)
+initlib_PFET7T(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICPfet *NewIC;
@@ -779,7 +779,7 @@ Pfetcheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_Pfet7T(Analog_32_action *act)
+Attr_Pfet7T(Analog_action *act)
 {
     long Attrnum;
 
@@ -809,7 +809,7 @@ Attr_Pfet7T(Analog_32_action *act)
  */
 
 static void
-Newgate_Pfet7T(Analog_32_action *act)
+Newgate_Pfet7T(Analog_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -866,7 +866,7 @@ Newgate_Pfet7T(Analog_32_action *act)
  */
 
 static void
-Copygate_Pfet7T(Analog_32_action *act)
+Copygate_Pfet7T(Analog_action *act)
 {
     PfetConst *PfetVar, *Old_Pfetvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -887,7 +887,7 @@ Copygate_Pfet7T(Analog_32_action *act)
  */
 
 static void
-Dispose_Pfet7T(Analog_32_action *act)
+Dispose_Pfet7T(Analog_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -905,7 +905,7 @@ Dispose_Pfet7T(Analog_32_action *act)
  */
 
 static void
-Readgate_Pfet7T(Analog_32_action *act)
+Readgate_Pfet7T(Analog_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -965,7 +965,7 @@ Readgate_Pfet7T(Analog_32_action *act)
  */
 
 static void
-Probe_Pfet7T(Analog_32_action *act)
+Probe_Pfet7T(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr;
@@ -1046,7 +1046,7 @@ Probe_Pfet7T(Analog_32_action *act)
  */
 
 static void
-Update_Pfet7T(Analog_32_action *act)
+Update_Pfet7T(Analog_action *act)
 {
     Anainstlist *A_Gate;
     PfetConst *PfetVar;
@@ -1078,7 +1078,7 @@ Update_Pfet7T(Analog_32_action *act)
  */
 
 void
-Log_PFET7T_INITLIB_32(Analog_32_action *act)
+Log_PFET7T_INITLIB_32(Analog_action *act)
 {
     /*Main Procedure*/
 

@@ -40,8 +40,8 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "simed.h"
 
 
-/* Context shared by dasm_16() and its nested helper functions */
-struct dasm_16_ctx
+/* Context shared by dasm_dig() and its nested helper functions */
+struct dasm_dig_ctx
 {
     char *buf;
     int bufsiz;
@@ -49,9 +49,9 @@ struct dasm_16_ctx
     long *pc;
 };
 
-static void dasmop(struct dasm_16_ctx *outer);
+static void dasmop(struct dasm_dig_ctx *outer);
 
-static void append(struct dasm_16_ctx *ctx, char *s);
+static void append(struct dasm_dig_ctx *ctx, char *s);
 
 /* append to the local buffer. */
 /*
@@ -60,9 +60,9 @@ static void append(struct dasm_16_ctx *ctx, char *s);
  *---------------------------------------------------------------------
  */
 
-/* the buf and bufsiz are initialized in dasm_16() */
+/* the buf and bufsiz are initialized in dasm_dig() */
 static void
-append(struct dasm_16_ctx *ctx, char *s)
+append(struct dasm_dig_ctx *ctx, char *s)
 {
 #define GROW_SIZE 1024
     char *tmp;
@@ -101,7 +101,7 @@ vr(long i)
  */
 
 static long
-getpseudo(struct dasm_16_ctx *ctx)
+getpseudo(struct dasm_dig_ctx *ctx)
 {
     long Result;
 
@@ -126,7 +126,7 @@ getpseudo(struct dasm_16_ctx *ctx)
  */
 
 static void
-dasmoppar(uchar z, struct dasm_16_ctx *ctx)
+dasmoppar(uchar z, struct dasm_dig_ctx *ctx)
 {
     uchar ch;
 
@@ -148,7 +148,7 @@ dasmoppar(uchar z, struct dasm_16_ctx *ctx)
  */
 
 static void
-dasmop(struct dasm_16_ctx *outer)
+dasmop(struct dasm_dig_ctx *outer)
 {
     uchar ch;
     long i;
@@ -669,18 +669,18 @@ dasmop(struct dasm_16_ctx *outer)
 */
 
 
-/* dasm_16() returns a pointer to allocated memory. */
+/* dasm_dig() returns a pointer to allocated memory. */
 /*
  *---------------------------------------------------------------------
- * dasm_16 --
+ * dasm_dig --
  *---------------------------------------------------------------------
  */
 
 /* the caller must ensure it is freed. */
 char *
-dasm_16(uchar *proc, long *pc)
+dasm_dig(uchar *proc, long *pc)
 {
-    struct dasm_16_ctx ctx;
+    struct dasm_dig_ctx ctx;
 
     ctx.bufsiz = 256;
     ctx.buf = (char *)Malloc(ctx.bufsiz);
@@ -706,12 +706,12 @@ dasm_16(uchar *proc, long *pc)
 
 /*
  *---------------------------------------------------------------------
- * indent_16 --
+ * indent_dig --
  *---------------------------------------------------------------------
  */
 
 long
-indent_16(uchar *proc, long pc)
+indent_dig(uchar *proc, long pc)
 {
     long Result;
 
@@ -732,8 +732,8 @@ indent_16(uchar *proc, long pc)
 }
 
 
-/* Context shared by length_16() and its nested helper functions */
-struct length_16_ctx
+/* Context shared by length_dig() and its nested helper functions */
+struct length_dig_ctx
 {
     uchar *proc;
     long pc;
@@ -746,7 +746,7 @@ struct length_16_ctx
  */
 
 static void
-instlen(struct length_16_ctx *ctx)
+instlen(struct length_dig_ctx *ctx)
 {
     uchar ch;
 
@@ -878,14 +878,14 @@ instlen(struct length_16_ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
- * length_16 --
+ * length_dig --
  *---------------------------------------------------------------------
  */
 
 long
-length_16(uchar *proc, long pc)
+length_dig(uchar *proc, long pc)
 {
-    struct length_16_ctx ctx;
+    struct length_dig_ctx ctx;
     long savepc;
 
     ctx.proc = proc;
@@ -898,8 +898,8 @@ length_16(uchar *proc, long pc)
 }
 
 
-/* Context shared by assem_16() and its nested helper functions */
-struct assem_16_ctx
+/* Context shared by assem_dig() and its nested helper functions */
+struct assem_dig_ctx
 {
     uchar *proc;
     long *pc;
@@ -908,7 +908,7 @@ struct assem_16_ctx
     long procsiz;
 };
 
-static void assem(struct assem_16_ctx *outer);
+static void assem(struct assem_dig_ctx *outer);
 
 /*
  *---------------------------------------------------------------------
@@ -917,7 +917,7 @@ static void assem(struct assem_16_ctx *outer);
  */
 
 static void
-store(short b, struct assem_16_ctx *ctx)
+store(short b, struct assem_dig_ctx *ctx)
 {
     ctx->proc[*ctx->pc] = b;
     (*ctx->pc)++;
@@ -948,7 +948,7 @@ strcheck(char *s, char *pref)
  */
 
 static void
-factor(struct assem_16_ctx *ctx)
+factor(struct assem_dig_ctx *ctx)
 {
     long i, j, len;
     char text[6];
@@ -1356,7 +1356,7 @@ factor(struct assem_16_ctx *ctx)
  */
 
 static void
-assem(struct assem_16_ctx *outer)
+assem(struct assem_dig_ctx *outer)
 {
     long i, j, i0;
 
@@ -1397,14 +1397,14 @@ assem(struct assem_16_ctx *outer)
 
 /*
  *---------------------------------------------------------------------
- * assem_16 --
+ * assem_dig --
  *---------------------------------------------------------------------
  */
 
 long
-assem_16(char *buf_, uchar *proc, long *pc)
+assem_dig(char *buf_, uchar *proc, long *pc)
 {
-    struct assem_16_ctx ctx;
+    struct assem_dig_ctx ctx;
     long Result;
     char *buf;
     long i, j, savepc;
@@ -1476,8 +1476,8 @@ assem_16(char *buf_, uchar *proc, long *pc)
 }
 
 
-/* Context shared by edit_16() and its nested helper functions */
-struct edit_16_ctx
+/* Context shared by edit_dig() and its nested helper functions */
+struct edit_dig_ctx
 {
     uchar **proc;
     long *proclen;
@@ -1494,7 +1494,7 @@ struct edit_16_ctx
  */
 
 static void
-resizeproc(long len, struct edit_16_ctx *ctx)
+resizeproc(long len, struct edit_dig_ctx *ctx)
 {
     long newlen;
     uchar *newproc;
@@ -1518,12 +1518,12 @@ resizeproc(long len, struct edit_16_ctx *ctx)
  */
 
 static void
-dasminst(struct edit_16_ctx *ctx)
+dasminst(struct edit_dig_ctx *ctx)
 {
     long ind;
     char *buf;
 
-    ind = indent_16(*ctx->proc, ctx->pc);
+    ind = indent_dig(*ctx->proc, ctx->pc);
     if (ind < 0)
     {
 	if (ctx->indent >= -ind)
@@ -1536,7 +1536,7 @@ dasminst(struct edit_16_ctx *ctx)
 	ctx->indent += ind;
     else if ((*ctx->proc)[ctx->pc] == '\017' && ctx->indent >= 3)
 	printf("\b\b\b");
-    buf = dasm_16(*ctx->proc, &ctx->pc);
+    buf = dasm_dig(*ctx->proc, &ctx->pc);
     printf("%s\t", buf);
     Free(buf);
 }
@@ -1548,7 +1548,7 @@ dasminst(struct edit_16_ctx *ctx)
  */
 
 static void
-showdef(struct edit_16_ctx *ctx)
+showdef(struct edit_dig_ctx *ctx)
 {
     long i, pc0, height;
 
@@ -1593,7 +1593,7 @@ showdef(struct edit_16_ctx *ctx)
  */
 
 static boolean
-insertinst(long p, long n, struct edit_16_ctx *ctx)
+insertinst(long p, long n, struct edit_dig_ctx *ctx)
 {
     long i;
 
@@ -1621,7 +1621,7 @@ insertinst(long p, long n, struct edit_16_ctx *ctx)
  */
 
 static void
-deleteinst(long p, long n, struct edit_16_ctx *ctx)
+deleteinst(long p, long n, struct edit_dig_ctx *ctx)
 {
     long i;
 
@@ -1639,16 +1639,16 @@ deleteinst(long p, long n, struct edit_16_ctx *ctx)
  */
 
 static long
-doassem(char *s, boolean repl, struct edit_16_ctx *ctx)
+doassem(char *s, boolean repl, struct edit_dig_ctx *ctx)
 {
     long Result, i;
 
     ctx->instrptr = 0;
-    Result = assem_16(s, ctx->instr, &ctx->instrptr);
+    Result = assem_dig(s, ctx->instr, &ctx->instrptr);
     if (ctx->instrptr == 0)
 	return Result;
     if (repl)
-	deleteinst(ctx->pc, length_16(*ctx->proc, ctx->pc), ctx);
+	deleteinst(ctx->pc, length_dig(*ctx->proc, ctx->pc), ctx);
     if (insertinst(ctx->pc, ctx->instrptr, ctx))
     {
 	for (i = 0; i < ctx->instrptr; i++)
@@ -1664,7 +1664,7 @@ doassem(char *s, boolean repl, struct edit_16_ctx *ctx)
  */
 
 static void
-bogusreadln(char *s, boolean hasdef, struct edit_16_ctx *ctx)
+bogusreadln(char *s, boolean hasdef, struct edit_dig_ctx *ctx)
 {
     long pos;
 
@@ -1680,14 +1680,14 @@ bogusreadln(char *s, boolean hasdef, struct edit_16_ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
- * edit_16 --
+ * edit_dig --
  *---------------------------------------------------------------------
  */
 
 void
-edit_16(uchar **proc, long *proclen, char *name_)
+edit_dig(uchar **proc, long *proclen, char *name_)
 {
-    struct edit_16_ctx ctx;
+    struct edit_dig_ctx ctx;
     long y1, sx, sy;
     long pc0, pc1;
     char *sbuf = NULL;
@@ -1721,7 +1721,7 @@ edit_16(uchar **proc, long *proclen, char *name_)
 				   0L));
 	    putchar('\013');
 	    pc0 = 0;
-	    pc1 = length_16(*ctx.proc, pc0);
+	    pc1 = length_dig(*ctx.proc, pc0);
 	    while ((*ctx.proc)[pc0] != '\0')
 	    {
 		if ((pc0 & 15) == 0 && pc0 > 0)
@@ -1736,7 +1736,7 @@ edit_16(uchar **proc, long *proclen, char *name_)
 		if (pc1 <= 0)
 		{
 		    putchar('|');
-		    pc1 = length_16(*ctx.proc, pc0);
+		    pc1 = length_dig(*ctx.proc, pc0);
 		}
 		else
 		    putchar(' ');
@@ -1773,7 +1773,7 @@ edit_16(uchar **proc, long *proclen, char *name_)
 		pc0 = ctx.pc;
 		if (sbuf)
 		    Free(sbuf);
-		sbuf = dasm_16(*ctx.proc, &pc0);
+		sbuf = dasm_dig(*ctx.proc, &pc0);
 		if (ctx.ch == 161)
 		{ /*EDIT key*/
 		    ctx.ch = 150;
@@ -1811,7 +1811,7 @@ edit_16(uchar **proc, long *proclen, char *name_)
 	    ctx.y++;
 	    if (isif((*ctx.proc)[ctx.pc]))
 		ctx.x += 3;
-	    ctx.pc += length_16(*ctx.proc, ctx.pc);
+	    ctx.pc += length_dig(*ctx.proc, ctx.pc);
 	    if ((*ctx.proc)[ctx.pc] == '\002')
 		ctx.x -= 3;
 	    if (ctx.x < 0)
@@ -1822,7 +1822,7 @@ edit_16(uchar **proc, long *proclen, char *name_)
 		putchar('\n');
 		if (isif((*ctx.proc)[ctx.pctop]))
 		    ctx.indtop += 3;
-		ctx.pctop += length_16(*ctx.proc, ctx.pctop);
+		ctx.pctop += length_dig(*ctx.proc, ctx.pctop);
 		if ((*ctx.proc)[ctx.pctop] == '\002')
 		    ctx.indtop -= 3;
 		if (ctx.indtop < 0)
@@ -1833,7 +1833,7 @@ edit_16(uchar **proc, long *proclen, char *name_)
 		else
 		    nk_gotoxy((int)ctx.x, (int)ctx.height);
 		pc0 = ctx.pc;
-		ctx.pc += length_16(*ctx.proc, ctx.pc);
+		ctx.pc += length_dig(*ctx.proc, ctx.pc);
 		ctx.indent = ctx.x;
 		showdef(&ctx);
 		ctx.pc = pc0;
@@ -1853,7 +1853,7 @@ edit_16(uchar **proc, long *proclen, char *name_)
 		while (ctx.pc < pc0)
 		{
 		    ctx.pctop = ctx.pc;
-		    ctx.pc += length_16(*ctx.proc, ctx.pc);
+		    ctx.pc += length_dig(*ctx.proc, ctx.pc);
 		}
 		if (isif((*ctx.proc)[ctx.pctop]))
 		    ctx.indtop -= 3;
@@ -1889,7 +1889,7 @@ edit_16(uchar **proc, long *proclen, char *name_)
 		while (pc1 < pc0)
 		{
 		    ctx.pc = pc1;
-		    pc1 += length_16(*ctx.proc, pc1);
+		    pc1 += length_dig(*ctx.proc, pc1);
 		}
 		if (isif((*ctx.proc)[ctx.pc]))
 		    ctx.x -= 3;
@@ -1910,14 +1910,14 @@ edit_16(uchar **proc, long *proclen, char *name_)
 		pc0 = ctx.pc;
 		if (sbuf)
 		    Free(sbuf);
-		sbuf = dasm_16(*ctx.proc, &pc0);
+		sbuf = dasm_dig(*ctx.proc, &pc0);
 		text = (char *)Malloc((recallbuf ? strlen(recallbuf) : 0) +
 				      strlen(sbuf) + 2);
 		sprintf(text, "%s%s\n", recallbuf ? recallbuf : "", sbuf);
 		if (recallbuf)
 		    Free(recallbuf);
 		recallbuf = text;
-		deleteinst(ctx.pc, length_16(*ctx.proc, ctx.pc), &ctx);
+		deleteinst(ctx.pc, length_dig(*ctx.proc, ctx.pc), &ctx);
 		showdef(&ctx);
 	    }
 	}
@@ -1936,12 +1936,12 @@ edit_16(uchar **proc, long *proclen, char *name_)
 
 /*
  *---------------------------------------------------------------------
- * dump_16 --
+ * dump_dig --
  *---------------------------------------------------------------------
  */
 
 void
-dump_16(uchar **proc, na_strlist **sl, boolean indenting)
+dump_dig(uchar **proc, na_strlist **sl, boolean indenting)
 {
     long pc, indent, oindent, proclen;
     char *buf;
@@ -1960,7 +1960,7 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
 	    oindent = P_imax2(indent, 0L); /* there may be an extra END */
 	if (isif((*proc)[pc]) || (*proc)[pc] == OP_ELSE)
 	    indent += 3;
-	buf = dasm_16(*proc, &pc);
+	buf = dasm_dig(*proc, &pc);
 	text = (char *)Malloc(strlen(buf) + oindent + 1);
 	sprintf(text, "%*s%s", (int)oindent, "", buf);
 	strlist_append(sl, text);
@@ -1982,7 +1982,7 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
 
 /*
  *---------------------------------------------------------------------
- * read_16 --
+ * read_dig --
  *
  *	Assemble a list of lines into a gate program, making the program
  *	longer if necessary.  A line that can not be understood becomes a
@@ -1991,10 +1991,10 @@ dump_16(uchar **proc, na_strlist **sl, boolean indenting)
  */
 
 void
-read_16(uchar **proc, long *proclen, na_strlist *sl)
+read_dig(uchar **proc, long *proclen, na_strlist *sl)
 {
     long pc, instrptr, newlen;
-    uchar instr[1023]; /* assem_16() needs more room than the result */
+    uchar instr[1023]; /* assem_dig() needs more room than the result */
     uchar *newproc;
     na_strlist *l1;
     char *text;
@@ -2005,12 +2005,12 @@ read_16(uchar **proc, long *proclen, na_strlist *sl)
     for (l1 = sl; l1 != NULL; l1 = l1->next)
     {
 	instrptr = 0;
-	assem_16(l1->s, instr, &instrptr);
+	assem_dig(l1->s, instr, &instrptr);
 	if (instrptr == 0)
 	{
 	    text = (char *)Malloc(strlen(l1->s) + strlen("# ") + 1);
 	    sprintf(text, "# %s", l1->s);
-	    assem_16(text, instr, &instrptr);
+	    assem_dig(text, instr, &instrptr);
 	    Free(text);
 	}
 	if (pc + instrptr >= newlen) /* leave room for the terminator */

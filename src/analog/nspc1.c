@@ -233,7 +233,7 @@ drawnum3(short x, short y, short n)
  */
 
 static void
-Ex_NSPC1(Analog_32_action *act)
+Ex_NSPC1(Analog_action *act)
 {
     double MinI2, dI2dV1, dI2dV2, dI2dV3, dI2dV4, MinI3, dI3dV1, dI3dV2, dI3dV3,
 	    dI3dV4, MinI1, dI1dV1, dI1dV2, dI1dV3, dI1dV4, MinI4, dI4dV1,
@@ -464,7 +464,7 @@ Ex_NSPC1(Analog_32_action *act)
  */
 
 static void
-Iin_NSPC1(Analog_32_action *act)
+Iin_NSPC1(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr, *Pin4Ptr;
     double VPin1, VPin2, VPin3, VPin4, VMem1, VMem2, VMem3, VMem4;
@@ -695,7 +695,7 @@ GetCnf_Nspc1(ICNfet *NewIC)
  */
 
 static void
-initlib_NSPC1(Analog_32_action *act)
+initlib_NSPC1(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICNfet *NewIC;
@@ -891,7 +891,7 @@ Nfetcheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_Nspc1(Analog_32_action *act)
+Attr_Nspc1(Analog_action *act)
 {
     long Attrnum;
 
@@ -919,7 +919,7 @@ Attr_Nspc1(Analog_32_action *act)
  */
 
 static void
-Newgate_Nspc1(Analog_32_action *act)
+Newgate_Nspc1(Analog_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -1000,7 +1000,7 @@ Newgate_Nspc1(Analog_32_action *act)
  */
 
 static void
-Copygate_Nspc1(Analog_32_action *act)
+Copygate_Nspc1(Analog_action *act)
 {
     NfetConst *NfetVar, *Old_Nfetvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -1021,7 +1021,7 @@ Copygate_Nspc1(Analog_32_action *act)
  */
 
 static void
-Dispose_Nspc1(Analog_32_action *act)
+Dispose_Nspc1(Analog_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -1039,7 +1039,7 @@ Dispose_Nspc1(Analog_32_action *act)
  */
 
 static void
-Readgate_Nspc1(Analog_32_action *act)
+Readgate_Nspc1(Analog_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -1127,7 +1127,7 @@ Readgate_Nspc1(Analog_32_action *act)
  */
 
 static void
-Probe_Nspc1(Analog_32_action *act)
+Probe_Nspc1(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr, *Node4Ptr;
@@ -1222,7 +1222,7 @@ Probe_Nspc1(Analog_32_action *act)
  */
 
 void
-Log_NSPC1_INITLIB_32(Analog_32_action *act)
+Log_NSPC1_INITLIB_32(Analog_action *act)
 {
     /*Main Procedure*/
 

@@ -106,7 +106,7 @@ Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
  */
 
 static void
-Ex_NPN1(Analog_32_action *act)
+Ex_NPN1(Analog_action *act)
 {
     double MinI1, MinI2, MinI3, dI1dV1, dI1dV2, dI1dV3, dI2dV1, dI2dV2, dI2dV3,
 	    dI3dV1, dI3dV2, dI3dV3;
@@ -286,7 +286,7 @@ Ex_NPN1(Analog_32_action *act)
  */
 
 static void
-Iin_NPN1(Analog_32_action *act)
+Iin_NPN1(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -473,7 +473,7 @@ GetCnf_NPN1(ICNPN1 *NewIC)
  */
 
 static void
-initlib_NPN1(Analog_32_action *act)
+initlib_NPN1(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICNPN1 *NewIC;
@@ -642,7 +642,7 @@ NPN1check(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_NPN1(Analog_32_action *act)
+Attr_NPN1(Analog_action *act)
 {
     long Attrnum;
 
@@ -666,7 +666,7 @@ Attr_NPN1(Analog_32_action *act)
  */
 
 static void
-Newgate_NPN1(Analog_32_action *act)
+Newgate_NPN1(Analog_action *act)
 {
     NPN1Const *NPN1Var;
     Anainstlist *A_Gate;
@@ -732,7 +732,7 @@ Newgate_NPN1(Analog_32_action *act)
  */
 
 static void
-Copygate_NPN1(Analog_32_action *act)
+Copygate_NPN1(Analog_action *act)
 {
     NPN1Const *NPN1Var, *Old_NPN1var;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -755,7 +755,7 @@ Copygate_NPN1(Analog_32_action *act)
  */
 
 static void
-Dispose_NPN1(Analog_32_action *act)
+Dispose_NPN1(Analog_action *act)
 {
     NPN1Const *NPN1Var;
     Anainstlist *A_Gate;
@@ -773,7 +773,7 @@ Dispose_NPN1(Analog_32_action *act)
  */
 
 static void
-Readgate_Npn1(Analog_32_action *act)
+Readgate_Npn1(Analog_action *act)
 {
     NPN1Const *Npn1Var;
     Anainstlist *A_Gate;
@@ -840,7 +840,7 @@ Readgate_Npn1(Analog_32_action *act)
  */
 
 static void
-Probe_Npn1(Analog_32_action *act)
+Probe_Npn1(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr;
@@ -914,7 +914,7 @@ Probe_Npn1(Analog_32_action *act)
  */
 
 static void
-Reset_NPN1(Analog_32_action *act)
+Reset_NPN1(Analog_action *act)
 {
     NPN1Const *NPN1Var;
     Anainstlist *A_Gate;
@@ -936,7 +936,7 @@ Reset_NPN1(Analog_32_action *act)
  */
 
 static void
-PreUpdate_NPN1(Analog_32_action *act)
+PreUpdate_NPN1(Analog_action *act)
 {
     NPN1Const *NPN1Var;
     Anainstlist *A_Gate;
@@ -964,7 +964,7 @@ PreUpdate_NPN1(Analog_32_action *act)
  */
 
 static void
-Update_NPN1(Analog_32_action *act)
+Update_NPN1(Analog_action *act)
 {
     NPN1Const *NPN1Var;
     Anainstlist *A_Gate;
@@ -983,7 +983,7 @@ Update_NPN1(Analog_32_action *act)
  */
 
 static void
-Display_NPN1(Analog_32_action *act)
+Display_NPN1(Analog_action *act)
 {
     NPN1Const *NPN1Var;
     Anainstlist *A_Gate;
@@ -1005,7 +1005,7 @@ Display_NPN1(Analog_32_action *act)
  */
 
 static void
-Refresh_NPN1(Analog_32_action *act)
+Refresh_NPN1(Analog_action *act)
 {
     NPN1Const *NPN1Var;
     Anainstlist *A_Gate;
@@ -1022,7 +1022,7 @@ Refresh_NPN1(Analog_32_action *act)
  */
 
 static void
-Erase_NPN1(Analog_32_action *act)
+Erase_NPN1(Analog_action *act)
 {
     NPN1Const *NPN1Var;
     Anainstlist *A_Gate;
@@ -1045,7 +1045,7 @@ Erase_NPN1(Analog_32_action *act)
  */
 
 void
-Log_NPN1_INITLIB_32(Analog_32_action *act)
+Log_NPN1_INITLIB_32(Analog_action *act)
 {
     /*Main Procedure*/
 

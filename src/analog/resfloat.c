@@ -54,7 +54,7 @@ typedef struct ICResfloat
  */
 
 static void
-Ex_Resfloat(Analog_32_action *act)
+Ex_Resfloat(Analog_action *act)
 {
     double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
     AnaExt_rec *Pin1Ptr;
@@ -110,7 +110,7 @@ Ex_Resfloat(Analog_32_action *act)
  */
 
 static void
-Iin_Resfloat(Analog_32_action *act)
+Iin_Resfloat(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -187,7 +187,7 @@ GetCnf_Resfloat(ICResfloat *NewIC)
  */
 
 static void
-initlib_Resfloat(Analog_32_action *act)
+initlib_Resfloat(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICResfloat *NewIC;
@@ -248,7 +248,7 @@ Resfloatcheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_Resfloat(Analog_32_action *act)
+Attr_Resfloat(Analog_action *act)
 {
     long Attrnum;
 
@@ -267,7 +267,7 @@ Attr_Resfloat(Analog_32_action *act)
  */
 
 static void
-Newgate_Resfloat(Analog_32_action *act)
+Newgate_Resfloat(Analog_action *act)
 {
     ResfloatConst *ResfloatVar;
     Anainstlist *A_Gate;
@@ -295,7 +295,7 @@ Newgate_Resfloat(Analog_32_action *act)
  */
 
 static void
-Copygate_Resfloat(Analog_32_action *act)
+Copygate_Resfloat(Analog_action *act)
 {
     ResfloatConst *ResfloatVar, *Old_Resfloatvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -318,7 +318,7 @@ Copygate_Resfloat(Analog_32_action *act)
  */
 
 static void
-Dispose_Resfloat(Analog_32_action *act)
+Dispose_Resfloat(Analog_action *act)
 {
     ResfloatConst *ResfloatVar;
     Anainstlist *A_Gate;
@@ -336,7 +336,7 @@ Dispose_Resfloat(Analog_32_action *act)
  */
 
 static void
-Readgate_Resfloat(Analog_32_action *act)
+Readgate_Resfloat(Analog_action *act)
 {
     ResfloatConst *ResfloatVar;
     Anainstlist *A_Gate;
@@ -357,7 +357,7 @@ Readgate_Resfloat(Analog_32_action *act)
  */
 
 static void
-Probe_Resfloat(Analog_32_action *act)
+Probe_Resfloat(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr;
@@ -429,7 +429,7 @@ Probe_Resfloat(Analog_32_action *act)
  */
 
 void
-Log_resfloat_initlib_32(Analog_32_action *act)
+Log_resfloat_initlib_32(Analog_action *act)
 {
     /*Main Procedure*/
 

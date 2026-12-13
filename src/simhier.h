@@ -18,11 +18,11 @@
 #include <p2c/math.h>
 
 
-extern void Log_16_inst(log_16_action *act);
-extern void Log_dig_inst(log_16_action *act);
+extern void Log_16_inst(log_dig_action *act);
+extern void Log_dig_inst(log_dig_action *act);
 
 
-extern void Log_16_digh(log_16_action *act);
+extern void Log_16_digh(log_dig_action *act);
 
 
 #endif /*SIMHIER_H*/

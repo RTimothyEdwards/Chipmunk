@@ -19,11 +19,11 @@
   $End$*/
 
 
-extern void Log_opamp_initlib_32(Analog_32_action *act);
-extern void Log_wramp_initlib_32(Analog_32_action *act);
-extern void Log_hwr_initlib_32(Analog_32_action *act);
+extern void Log_opamp_initlib_32(Analog_action *act);
+extern void Log_wramp_initlib_32(Analog_action *act);
+extern void Log_hwr_initlib_32(Analog_action *act);
 
-extern void Log_fwr_initlib_32(Analog_32_action *act);
+extern void Log_fwr_initlib_32(Analog_action *act);
 
 
 #endif /*TC_H*/

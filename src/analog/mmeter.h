@@ -19,7 +19,7 @@ $Debug$
 $End$*/
 
 
-extern void Log_mmeter_initlib_32(Analog_32_action *act);
+extern void Log_mmeter_initlib_32(Analog_action *act);
 
 
 #endif /*MMETER_H*/

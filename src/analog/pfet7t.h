@@ -21,7 +21,7 @@ $Debug$
 $End$*/
 
 
-extern void Log_PFET7T_INITLIB_32(Analog_32_action *act);
+extern void Log_PFET7T_INITLIB_32(Analog_action *act);
 
 
 #endif /*PFET7T_H*/

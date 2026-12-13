@@ -21,7 +21,7 @@ $Debug$
 $End$*/
 
 
-extern void Log_NFET7T_INITLIB_32(Analog_32_action *act);
+extern void Log_NFET7T_INITLIB_32(Analog_action *act);
 
 
 #endif /*NFET7T_H*/

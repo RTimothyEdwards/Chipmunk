@@ -11,11 +11,11 @@
 #include <p2c/mylib.h>
 
 
-extern void Log_mygates_sram8k(log_16_action *act);
-extern void Log_mygates_ascdisp(log_16_action *act);
+extern void Log_mygates_sram8k(log_dig_action *act);
+extern void Log_mygates_ascdisp(log_dig_action *act);
 
 
-extern void Log_mygates_asckbd(log_16_action *act);
+extern void Log_mygates_asckbd(log_dig_action *act);
 
 
 #endif /*DIGGATES_H*/

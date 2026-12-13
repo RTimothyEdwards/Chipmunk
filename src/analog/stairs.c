@@ -198,7 +198,7 @@ Stairmaker(log_grec *Inst, double Ftime, boolean First)
  */
 
 static void
-Ex_Stairs(Analog_32_action *act)
+Ex_Stairs(Analog_action *act)
 {
     /*Stairserent*/
     double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
@@ -264,7 +264,7 @@ Ex_Stairs(Analog_32_action *act)
  */
 
 static void
-Iin_Stairs(Analog_32_action *act)
+Iin_Stairs(Analog_action *act)
 {
     /*Stairserent*/
     AnaExt_rec *Pin1Ptr, *Pin2Ptr;
@@ -404,7 +404,7 @@ GetCnf_Stairs(ICStairs *NewIC)
  */
 
 static void
-initlib_Stairs(Analog_32_action *act)
+initlib_Stairs(Analog_action *act)
 {
     /*Stairserent*/
     AnaCell_rec *NewCell;
@@ -509,7 +509,7 @@ Stairscheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_Stairs(Analog_32_action *act)
+Attr_Stairs(Analog_action *act)
 {
     long Attrnum;
 
@@ -528,7 +528,7 @@ Attr_Stairs(Analog_32_action *act)
  */
 
 static void
-Newgate_Stairs(Analog_32_action *act)
+Newgate_Stairs(Analog_action *act)
 {
     StairsConst *StairsVar;
     Anainstlist *A_Gate;
@@ -577,7 +577,7 @@ Newgate_Stairs(Analog_32_action *act)
  */
 
 static void
-Copygate_Stairs(Analog_32_action *act)
+Copygate_Stairs(Analog_action *act)
 {
     StairsConst *StairsVar, *Old_Stairsvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -599,7 +599,7 @@ Copygate_Stairs(Analog_32_action *act)
  */
 
 static void
-Dispose_Stairs(Analog_32_action *act)
+Dispose_Stairs(Analog_action *act)
 {
     StairsConst *StairsVar;
     Anainstlist *A_Gate;
@@ -617,7 +617,7 @@ Dispose_Stairs(Analog_32_action *act)
  */
 
 static void
-Readgate_Stairs(Analog_32_action *act)
+Readgate_Stairs(Analog_action *act)
 {
     StairsConst *StairsVar;
     Anainstlist *A_Gate;
@@ -653,7 +653,7 @@ Readgate_Stairs(Analog_32_action *act)
  */
 
 static void
-Writegate_Stairs(Analog_32_action *act)
+Writegate_Stairs(Analog_action *act)
 {
     StairsConst *StairsVar;
     Anainstlist *A_Gate;
@@ -682,7 +682,7 @@ Writegate_Stairs(Analog_32_action *act)
  */
 
 static void
-Reset_Stairs(Analog_32_action *act)
+Reset_Stairs(Analog_action *act)
 {
     StairsConst *StairsVar;
     Anainstlist *A_Gate;
@@ -710,7 +710,7 @@ Reset_Stairs(Analog_32_action *act)
  */
 
 static void
-Set_Stairs(Analog_32_action *act)
+Set_Stairs(Analog_action *act)
 {
     StairsConst *StairsVar;
     Anainstlist *A_Gate;
@@ -729,7 +729,7 @@ Set_Stairs(Analog_32_action *act)
  */
 
 static void
-Clear_Stairs(Analog_32_action *act)
+Clear_Stairs(Analog_action *act)
 {
     StairsConst *StairsVar;
     Anainstlist *A_Gate;
@@ -752,7 +752,7 @@ Clear_Stairs(Analog_32_action *act)
  */
 
 static void
-PreUpdate_Stairs(Analog_32_action *act)
+PreUpdate_Stairs(Analog_action *act)
 {
     StairsConst *StairsVar;
     Anainstlist *A_Gate;
@@ -777,7 +777,7 @@ PreUpdate_Stairs(Analog_32_action *act)
  */
 
 static void
-Update_Stairs(Analog_32_action *act)
+Update_Stairs(Analog_action *act)
 {
     StairsConst *StairsVar;
     Anainstlist *A_Gate;
@@ -800,7 +800,7 @@ Update_Stairs(Analog_32_action *act)
  */
 
 static void
-Display_Stairs(Analog_32_action *act)
+Display_Stairs(Analog_action *act)
 {
     StairsConst *StairsVar;
     Anainstlist *A_Gate;
@@ -846,7 +846,7 @@ Display_Stairs(Analog_32_action *act)
  */
 
 static void
-Touch_Stairs(Analog_32_action *act)
+Touch_Stairs(Analog_action *act)
 {
     log_action *act2;
     log_grec *inst;
@@ -906,7 +906,7 @@ Refresh_Stairs(log_grec *Inst)
  */
 
 static void
-Probe_Stairs(Analog_32_action *act)
+Probe_Stairs(Analog_action *act)
 {
     Anainstlist *A_Gate;
     StairsConst *StairsVar;
@@ -963,7 +963,7 @@ $End$*/
  */
 
 void
-Log_stairs_initlib_32(Analog_32_action *act)
+Log_stairs_initlib_32(Analog_action *act)
 {
     /*Main Procedure*/
 

@@ -70,7 +70,7 @@ typedef struct ICPfet
  */
 
 static void
-Ex_PFET5(Analog_32_action *act)
+Ex_PFET5(Analog_action *act)
 {
     double MinI2, dI2dV1, dI2dV2, dI2dV3, MinI3, dI3dV1, dI3dV2, dI3dV3, MinI1,
 	    dI1dV1, dI1dV2, dI1dV3;
@@ -259,7 +259,7 @@ Ex_PFET5(Analog_32_action *act)
  */
 
 static void
-Iin_PFET5(Analog_32_action *act)
+Iin_PFET5(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr;
     double VPin1, VPin2, VPin3, VMem1, VMem2, VMem3;
@@ -461,7 +461,7 @@ GetCnf_Pfet5(ICPfet *NewIC)
  */
 
 static void
-initlib_PFET5(Analog_32_action *act)
+initlib_PFET5(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICPfet *NewIC;
@@ -613,7 +613,7 @@ Pfetcheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_Pfet5(Analog_32_action *act)
+Attr_Pfet5(Analog_action *act)
 {
     long Attrnum;
 
@@ -637,7 +637,7 @@ Attr_Pfet5(Analog_32_action *act)
  */
 
 static void
-Newgate_Pfet5(Analog_32_action *act)
+Newgate_Pfet5(Analog_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -703,7 +703,7 @@ Newgate_Pfet5(Analog_32_action *act)
  */
 
 static void
-Copygate_Pfet5(Analog_32_action *act)
+Copygate_Pfet5(Analog_action *act)
 {
     PfetConst *PfetVar, *Old_Pfetvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -724,7 +724,7 @@ Copygate_Pfet5(Analog_32_action *act)
  */
 
 static void
-Dispose_Pfet5(Analog_32_action *act)
+Dispose_Pfet5(Analog_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -742,7 +742,7 @@ Dispose_Pfet5(Analog_32_action *act)
  */
 
 static void
-Readgate_Pfet5(Analog_32_action *act)
+Readgate_Pfet5(Analog_action *act)
 {
     PfetConst *PfetVar;
     Anainstlist *A_Gate;
@@ -810,7 +810,7 @@ Readgate_Pfet5(Analog_32_action *act)
  */
 
 static void
-Probe_Pfet5(Analog_32_action *act)
+Probe_Pfet5(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr;
@@ -896,7 +896,7 @@ Probe_Pfet5(Analog_32_action *act)
  */
 
 void
-Log_PFET5_INITLIB_32(Analog_32_action *act)
+Log_PFET5_INITLIB_32(Analog_action *act)
 {
     /*Main Procedure*/
 

@@ -222,7 +222,7 @@ Pulsemaker(log_grec *Inst, double Ftime, boolean First)
  */
 
 static void
-Ex_Vdiff(Analog_32_action *act)
+Ex_Vdiff(Analog_action *act)
 {
     /*Vdifferent*/
     double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
@@ -304,7 +304,7 @@ Ex_Vdiff(Analog_32_action *act)
  */
 
 static void
-Iin_Vdiff(Analog_32_action *act)
+Iin_Vdiff(Analog_action *act)
 {
     /*Vdifferent*/
     AnaExt_rec *Pin1Ptr, *Pin2Ptr;
@@ -527,7 +527,7 @@ GetCnf_Vdiff(ICVdiff *NewIC)
  */
 
 static void
-initlib_Vdiff(Analog_32_action *act)
+initlib_Vdiff(Analog_action *act)
 {
     /*Vdifferent*/
     AnaCell_rec *NewCell;
@@ -689,7 +689,7 @@ Vdiffcheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_Vdiff(Analog_32_action *act)
+Attr_Vdiff(Analog_action *act)
 {
     long Attrnum;
 
@@ -708,7 +708,7 @@ Attr_Vdiff(Analog_32_action *act)
  */
 
 static void
-Newgate_Vdiff(Analog_32_action *act)
+Newgate_Vdiff(Analog_action *act)
 {
     VdiffConst *VdiffVar;
     Anainstlist *A_Gate;
@@ -765,7 +765,7 @@ Newgate_Vdiff(Analog_32_action *act)
  */
 
 static void
-Copygate_Vdiff(Analog_32_action *act)
+Copygate_Vdiff(Analog_action *act)
 {
     VdiffConst *VdiffVar, *Old_Vdiffvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -787,7 +787,7 @@ Copygate_Vdiff(Analog_32_action *act)
  */
 
 static void
-Dispose_Vdiff(Analog_32_action *act)
+Dispose_Vdiff(Analog_action *act)
 {
     VdiffConst *VdiffVar;
     Anainstlist *A_Gate;
@@ -805,7 +805,7 @@ Dispose_Vdiff(Analog_32_action *act)
  */
 
 static void
-Readgate_Vdiff(Analog_32_action *act)
+Readgate_Vdiff(Analog_action *act)
 {
     VdiffConst *VdiffVar;
     Anainstlist *A_Gate;
@@ -841,7 +841,7 @@ Readgate_Vdiff(Analog_32_action *act)
  */
 
 static void
-Writegate_Vdiff(Analog_32_action *act)
+Writegate_Vdiff(Analog_action *act)
 {
     VdiffConst *VdiffVar;
     Anainstlist *A_Gate;
@@ -870,7 +870,7 @@ Writegate_Vdiff(Analog_32_action *act)
  */
 
 static void
-Reset_Vdiff(Analog_32_action *act)
+Reset_Vdiff(Analog_action *act)
 {
     VdiffConst *VdiffVar;
     Anainstlist *A_Gate;
@@ -898,7 +898,7 @@ Reset_Vdiff(Analog_32_action *act)
  */
 
 static void
-Set_Vdiff(Analog_32_action *act)
+Set_Vdiff(Analog_action *act)
 {
     VdiffConst *VdiffVar;
     Anainstlist *A_Gate;
@@ -917,7 +917,7 @@ Set_Vdiff(Analog_32_action *act)
  */
 
 static void
-Clear_Vdiff(Analog_32_action *act)
+Clear_Vdiff(Analog_action *act)
 {
     VdiffConst *VdiffVar;
     Anainstlist *A_Gate;
@@ -940,7 +940,7 @@ Clear_Vdiff(Analog_32_action *act)
  */
 
 static void
-PreUpdate_VDiff(Analog_32_action *act)
+PreUpdate_VDiff(Analog_action *act)
 {
     VdiffConst *VDiffVar;
     Anainstlist *A_Gate;
@@ -966,7 +966,7 @@ PreUpdate_VDiff(Analog_32_action *act)
  */
 
 static void
-Update_VDiff(Analog_32_action *act)
+Update_VDiff(Analog_action *act)
 {
     VdiffConst *VDiffVar;
     Anainstlist *A_Gate;
@@ -989,7 +989,7 @@ Update_VDiff(Analog_32_action *act)
  */
 
 static void
-Display_VDiff(Analog_32_action *act)
+Display_VDiff(Analog_action *act)
 {
     VdiffConst *VDiffVar;
     Anainstlist *A_Gate;
@@ -1032,7 +1032,7 @@ Display_VDiff(Analog_32_action *act)
  */
 
 static void
-Touch_Vdiff(Analog_32_action *act)
+Touch_Vdiff(Analog_action *act)
 {
     log_action *act2;
     log_grec *inst;
@@ -1092,7 +1092,7 @@ Refresh_Vdiff(log_grec *Inst)
  */
 
 static void
-Probe_Vdiff(Analog_32_action *act)
+Probe_Vdiff(Analog_action *act)
 {
     Anainstlist *A_Gate;
     VdiffConst *VdiffVar;
@@ -1161,7 +1161,7 @@ Probe_Vdiff(Analog_32_action *act)
  */
 
 void
-Log_vdiff_initlib_32(Analog_32_action *act)
+Log_vdiff_initlib_32(Analog_action *act)
 {
     /*Main Procedure*/
 

@@ -19,19 +19,19 @@
 
 
 extern void Log_16_proc(log_action *lact);
-extern void Log_16_7seg(log_16_action *act);
-extern void Log_16_break(log_16_action *act);
-extern void Log_16_clock(log_16_action *act);
-extern void Log_16_keypad(log_16_action *act);
-extern void Log_16_ledgate(log_16_action *act);
-extern void Log_16_ledgate2(log_16_action *act);
-extern void Log_16_pulse(log_16_action *act);
-extern void Log_16_scope(log_16_action *act);
+extern void Log_16_7seg(log_dig_action *act);
+extern void Log_16_break(log_dig_action *act);
+extern void Log_16_clock(log_dig_action *act);
+extern void Log_16_keypad(log_dig_action *act);
+extern void Log_16_ledgate(log_dig_action *act);
+extern void Log_16_ledgate2(log_dig_action *act);
+extern void Log_16_pulse(log_dig_action *act);
+extern void Log_16_scope(log_dig_action *act);
 
-extern void Log_16_switch(log_16_action *act);
+extern void Log_16_switch(log_dig_action *act);
 
 
-extern void log_16_noprog(log_16_action *act);
+extern void log_dig_noprog(log_dig_action *act);
 
 
 #endif /* LOGSIM_H */

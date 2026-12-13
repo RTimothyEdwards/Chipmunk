@@ -236,7 +236,7 @@ Monostablemaker(log_grec *Inst, double time, boolean State, boolean Ex,
  */
 
 static void
-Ex_Iswitch1(Analog_32_action *act)
+Ex_Iswitch1(Analog_action *act)
 {
     double MinI1, dI1dV1;
     AnaExt_rec *Pin1Ptr;
@@ -305,7 +305,7 @@ Ex_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Iin_Iswitch1(Analog_32_action *act)
+Iin_Iswitch1(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1;
@@ -452,7 +452,7 @@ GetCnf_Iswitch1(ICIswitch1 *NewIC)
  */
 
 static void
-initlib_Iswitch1(Analog_32_action *act)
+initlib_Iswitch1(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICIswitch1 *NewIC;
@@ -492,7 +492,7 @@ initlib_Iswitch1(Analog_32_action *act)
  */
 
 static void
-ResetInit_Iswitch1(Analog_32_action *act)
+ResetInit_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -528,7 +528,7 @@ ResetInit_Iswitch1(Analog_32_action *act)
  */
 
 static boolean
-Iswitch1check(log_grec *Inst, long Attrnum, Analog_32_action *act)
+Iswitch1check(log_grec *Inst, long Attrnum, Analog_action *act)
 {
     boolean Result;
     Iswitch1Const *Iswitch1Var;
@@ -605,7 +605,7 @@ Iswitch1check(log_grec *Inst, long Attrnum, Analog_32_action *act)
  */
 
 static void
-Attr_Iswitch1(Analog_32_action *act)
+Attr_Iswitch1(Analog_action *act)
 {
     long Attrnum;
 
@@ -624,7 +624,7 @@ Attr_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Newgate_Iswitch1(Analog_32_action *act)
+Newgate_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -674,7 +674,7 @@ Newgate_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Copygate_Iswitch1(Analog_32_action *act)
+Copygate_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var, *Old_Iswitch1var;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -696,7 +696,7 @@ Copygate_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Dispose_Iswitch1(Analog_32_action *act)
+Dispose_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -714,7 +714,7 @@ Dispose_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Readgate_Iswitch1(Analog_32_action *act)
+Readgate_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -748,7 +748,7 @@ Readgate_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Writegate_Iswitch1(Analog_32_action *act)
+Writegate_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -776,7 +776,7 @@ Writegate_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Reset_Iswitch1(Analog_32_action *act)
+Reset_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -805,7 +805,7 @@ Reset_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Set_Iswitch1(Analog_32_action *act)
+Set_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -825,7 +825,7 @@ Set_Iswitch1(Analog_32_action *act)
  */
 
 static void
-PreUpdate_Iswitch1(Analog_32_action *act)
+PreUpdate_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -859,7 +859,7 @@ PreUpdate_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Update_Iswitch1(Analog_32_action *act)
+Update_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -885,7 +885,7 @@ Update_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Display_Iswitch1(Analog_32_action *act)
+Display_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -913,7 +913,7 @@ Display_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Touch_Iswitch1(Analog_32_action *act)
+Touch_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -954,7 +954,7 @@ Touch_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Refresh_Iswitch1(Analog_32_action *act)
+Refresh_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -972,7 +972,7 @@ Refresh_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Erase_Iswitch1(Analog_32_action *act)
+Erase_Iswitch1(Analog_action *act)
 {
     Iswitch1Const *Iswitch1Var;
     Anainstlist *A_Gate;
@@ -990,7 +990,7 @@ Erase_Iswitch1(Analog_32_action *act)
  */
 
 static void
-Probe_Iswitch1(Analog_32_action *act)
+Probe_Iswitch1(Analog_action *act)
 {
     Anainstlist *A_Gate;
     Iswitch1Const *Iswitch1Var;
@@ -1050,7 +1050,7 @@ Probe_Iswitch1(Analog_32_action *act)
  */
 
 void
-Log_iswitch1_initlib_32(Analog_32_action *act)
+Log_iswitch1_initlib_32(Analog_action *act)
 {
     /*Main Procedure*/
 

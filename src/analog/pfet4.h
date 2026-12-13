@@ -21,7 +21,7 @@ $Debug$
 $End$*/
 
 
-extern void Log_pfet4_initlib_32(Analog_32_action *act);
+extern void Log_pfet4_initlib_32(Analog_action *act);
 
 
 #endif /*PFET4_H*/

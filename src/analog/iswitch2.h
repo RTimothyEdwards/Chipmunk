@@ -19,7 +19,7 @@ $Debug$
 $End$*/
 
 
-extern void Log_iswitch2_initlib_32(Analog_32_action *act);
+extern void Log_iswitch2_initlib_32(Analog_action *act);
 
 
 #endif /*ISWITCH2_H*/

@@ -143,7 +143,7 @@ SafeExp(double x)
  */
 
 static void
-Ex_RTD(Analog_32_action *act)
+Ex_RTD(Analog_action *act)
 {
     double MinI1, MinI2, dI1dV1, dI1dV2, dI2dV1, dI2dV2;
     AnaExt_rec *Pin1Ptr;
@@ -296,7 +296,7 @@ Ex_RTD(Analog_32_action *act)
  */
 
 static void
-Iin_RTD(Analog_32_action *act)
+Iin_RTD(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr;
     double VPin1, VMem1;
@@ -558,7 +558,7 @@ GetCnf_RTD(ICRTD *NewIC)
  */
 
 static void
-initlib_RTD(Analog_32_action *act)
+initlib_RTD(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICRTD *NewIC;
@@ -736,7 +736,7 @@ RTDcheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_RTD(Analog_32_action *act)
+Attr_RTD(Analog_action *act)
 {
     long Attrnum;
 
@@ -755,7 +755,7 @@ Attr_RTD(Analog_32_action *act)
  */
 
 static void
-Newgate_RTD(Analog_32_action *act)
+Newgate_RTD(Analog_action *act)
 {
     RTDConst *RTDVar;
     Anainstlist *A_Gate;
@@ -819,7 +819,7 @@ Newgate_RTD(Analog_32_action *act)
  */
 
 static void
-Copygate_RTD(Analog_32_action *act)
+Copygate_RTD(Analog_action *act)
 {
     RTDConst *RTDVar, *Old_RTDvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -842,7 +842,7 @@ Copygate_RTD(Analog_32_action *act)
  */
 
 static void
-Dispose_RTD(Analog_32_action *act)
+Dispose_RTD(Analog_action *act)
 {
     RTDConst *RTDVar;
     Anainstlist *A_Gate;
@@ -860,7 +860,7 @@ Dispose_RTD(Analog_32_action *act)
  */
 
 static void
-Readgate_RTD(Analog_32_action *act)
+Readgate_RTD(Analog_action *act)
 {
     RTDConst *RTDVar;
     Anainstlist *A_Gate;
@@ -904,7 +904,7 @@ Readgate_RTD(Analog_32_action *act)
  */
 
 static void
-Probe_RTD(Analog_32_action *act)
+Probe_RTD(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr;
@@ -976,7 +976,7 @@ Probe_RTD(Analog_32_action *act)
  */
 
 void
-Log_rtd_initlib_32(Analog_32_action *act)
+Log_rtd_initlib_32(Analog_action *act)
 {
     /*Main Procedure*/
 

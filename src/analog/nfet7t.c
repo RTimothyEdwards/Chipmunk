@@ -172,7 +172,7 @@ Nfetconsts(log_grec *Inst)
  */
 
 static void
-Ex_NFET7T(Analog_32_action *act)
+Ex_NFET7T(Analog_action *act)
 {
     log_grec *inst;
     AnaMatRec *mat;
@@ -420,7 +420,7 @@ Ex_NFET7T(Analog_32_action *act)
  */
 
 static void
-Iin_NFET7T(Analog_32_action *act)
+Iin_NFET7T(Analog_action *act)
 {
     AnaExt_rec *Pin1Ptr, *Pin2Ptr, *Pin3Ptr;
     double VPin1, VPin2, VPin3, VMem1, VMem2, VMem3;
@@ -633,7 +633,7 @@ GetCnf_Nfet7T(ICNfet *NewIC)
  */
 
 static void
-initlib_NFET7T(Analog_32_action *act)
+initlib_NFET7T(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICNfet *NewIC;
@@ -764,7 +764,7 @@ Nfetcheck(log_grec *Inst, long Attrnum)
  */
 
 static void
-Attr_Nfet7T(Analog_32_action *act)
+Attr_Nfet7T(Analog_action *act)
 {
     long Attrnum;
 
@@ -794,7 +794,7 @@ Attr_Nfet7T(Analog_32_action *act)
  */
 
 static void
-Newgate_Nfet7T(Analog_32_action *act)
+Newgate_Nfet7T(Analog_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -851,7 +851,7 @@ Newgate_Nfet7T(Analog_32_action *act)
  */
 
 static void
-Copygate_Nfet7T(Analog_32_action *act)
+Copygate_Nfet7T(Analog_action *act)
 {
     NfetConst *NfetVar, *Old_Nfetvar;
     Anainstlist *A_Gate, *A_Oldgate;
@@ -872,7 +872,7 @@ Copygate_Nfet7T(Analog_32_action *act)
  */
 
 static void
-Dispose_Nfet7T(Analog_32_action *act)
+Dispose_Nfet7T(Analog_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -890,7 +890,7 @@ Dispose_Nfet7T(Analog_32_action *act)
  */
 
 static void
-Readgate_Nfet7T(Analog_32_action *act)
+Readgate_Nfet7T(Analog_action *act)
 {
     NfetConst *NfetVar;
     Anainstlist *A_Gate;
@@ -950,7 +950,7 @@ Readgate_Nfet7T(Analog_32_action *act)
  */
 
 static void
-Probe_Nfet7T(Analog_32_action *act)
+Probe_Nfet7T(Analog_action *act)
 {
     Anainstlist *A_Gate;
     AnaExt_rec *Node1Ptr, *Node2Ptr, *Node3Ptr;
@@ -1031,7 +1031,7 @@ Probe_Nfet7T(Analog_32_action *act)
  */
 
 static void
-Update_Nfet7T(Analog_32_action *act)
+Update_Nfet7T(Analog_action *act)
 {
     Anainstlist *A_Gate;
     NfetConst *NfetVar;
@@ -1063,7 +1063,7 @@ Update_Nfet7T(Analog_32_action *act)
  */
 
 void
-Log_NFET7T_INITLIB_32(Analog_32_action *act)
+Log_NFET7T_INITLIB_32(Analog_action *act)
 {
     /*Main Procedure*/
 

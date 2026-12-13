@@ -112,12 +112,12 @@ Iscope_Locate(long rot, short *Tx, short *Ty, boolean *Left)
  */
 
 static double
-Itot(Analog_32_action *act)
+Itot(Analog_action *act)
 {
     Imeterrec *Intptr;
     Anainstlist *A_Gate;
     Inoderec *Count;
-    Analog_32_action Iinact;
+    Analog_action Iinact;
     AnaCell_rec *A_Kind;
 
     A_Gate = (Anainstlist *)act->inst->info;
@@ -155,7 +155,7 @@ Itot(Analog_32_action *act)
  */
 
 static void
-PreUpdate_Iscope(Analog_32_action *act)
+PreUpdate_Iscope(Analog_action *act)
 {
     AnaExt_rec *A_Node;
     AnaCell_rec *Cellptr;
@@ -213,7 +213,7 @@ PreUpdate_Iscope(Analog_32_action *act)
  */
 
 static void
-Update_Iscope(Analog_32_action *act)
+Update_Iscope(Analog_action *act)
 {
     Imeterrec *Intptr;
     Anainstlist *A_Gate;
@@ -249,7 +249,7 @@ Update_Iscope(Analog_32_action *act)
  */
 
 static void
-Display_Iscope(Analog_32_action *act)
+Display_Iscope(Analog_action *act)
 {
     short tx, ty;
     boolean Left;
@@ -290,7 +290,7 @@ Display_Iscope(Analog_32_action *act)
  */
 
 static void
-Pass1_Iscope(Analog_32_action *act)
+Pass1_Iscope(Analog_action *act)
 {
     long Mx, My;
     Imeterrec *Intptr;
@@ -347,7 +347,7 @@ Pass1_Iscope(Analog_32_action *act)
  */
 
 static void
-Refresh_Iscope(Analog_32_action *act)
+Refresh_Iscope(Analog_action *act)
 {
     short tx, ty;
     boolean Left;
@@ -392,7 +392,7 @@ Refresh_Iscope(Analog_32_action *act)
  */
 
 static void
-Iin_Iscope(Analog_32_action *act)
+Iin_Iscope(Analog_action *act)
 {
 }
 
@@ -405,7 +405,7 @@ Iin_Iscope(Analog_32_action *act)
  */
 
 static void
-Erase_Iscope(Analog_32_action *act)
+Erase_Iscope(Analog_action *act)
 {
     short tx, ty;
     boolean Left;
@@ -497,7 +497,7 @@ GetCnf_Iscope(ICIscope *NewIC)
  */
 
 static void
-INITLIB_ISCOPE(Analog_32_action *act)
+INITLIB_ISCOPE(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICIscope *NewIC;
@@ -528,7 +528,7 @@ INITLIB_ISCOPE(Analog_32_action *act)
  */
 
 static void
-Attr_Iscope(Analog_32_action *act)
+Attr_Iscope(Analog_action *act)
 {
     long Attrnum;
     char Oldout[256], Newout[256];
@@ -600,7 +600,7 @@ Attr_Iscope(Analog_32_action *act)
  */
 
 static void
-Reset_Iscope(Analog_32_action *act)
+Reset_Iscope(Analog_action *act)
 {
     short tx, ty;
     char Oldout[256];
@@ -663,7 +663,7 @@ Reset_Iscope(Analog_32_action *act)
  */
 
 static void
-Disconnect_Iscope(Analog_32_action *act)
+Disconnect_Iscope(Analog_action *act)
 {
     short tx, ty;
     char Oldout[256];
@@ -714,7 +714,7 @@ Disconnect_Iscope(Analog_32_action *act)
  */
 
 static void
-Newgate_Iscope(Analog_32_action *act)
+Newgate_Iscope(Analog_action *act)
 {
     AnaCell_rec *Cellptr;
     ICIscope *ICptr;
@@ -750,7 +750,7 @@ Newgate_Iscope(Analog_32_action *act)
  */
 
 static void
-Copygate_Iscope(Analog_32_action *act)
+Copygate_Iscope(Analog_action *act)
 {
     AnaCell_rec *Cellptr;
     ICIscope *ICptr;
@@ -779,7 +779,7 @@ Copygate_Iscope(Analog_32_action *act)
  */
 
 static void
-Probe_Iscope(Analog_32_action *act)
+Probe_Iscope(Analog_action *act)
 {
     AnaScoreboard(Gatename, (long)AnaMessGate1);
 }
@@ -796,7 +796,7 @@ Probe_Iscope(Analog_32_action *act)
  */
 
 void
-Log_iscope_initlib_32(Analog_32_action *act)
+Log_iscope_initlib_32(Analog_action *act)
 {
     /*Body of procedure*/
 

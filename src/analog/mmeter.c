@@ -115,12 +115,12 @@ Mmeter_Locate(long rot, short *Tx, short *Ty, boolean *Left)
  */
 
 static double
-Itot(Analog_32_action *act)
+Itot(Analog_action *act)
 {
     Imeterrec *Intptr;
     Anainstlist *A_Gate;
     Inoderec *Count;
-    Analog_32_action Iinact;
+    Analog_action Iinact;
     AnaCell_rec *A_Kind;
 
     A_Gate = (Anainstlist *)act->inst->info;
@@ -158,7 +158,7 @@ Itot(Analog_32_action *act)
  */
 
 static void
-PreUpdate_Mmeter(Analog_32_action *act)
+PreUpdate_Mmeter(Analog_action *act)
 {
     AnaExt_rec *A_Node;
     AnaCell_rec *Cellptr;
@@ -230,7 +230,7 @@ PreUpdate_Mmeter(Analog_32_action *act)
  */
 
 static void
-Update_Mmeter(Analog_32_action *act)
+Update_Mmeter(Analog_action *act)
 {
     Imeterrec *Intptr;
     Anainstlist *A_Gate;
@@ -266,7 +266,7 @@ Update_Mmeter(Analog_32_action *act)
  */
 
 static void
-Display_Mmeter(Analog_32_action *act)
+Display_Mmeter(Analog_action *act)
 {
     short tx, ty;
     boolean Left;
@@ -310,7 +310,7 @@ Display_Mmeter(Analog_32_action *act)
  */
 
 static void
-Pass1_Mmeter(Analog_32_action *act)
+Pass1_Mmeter(Analog_action *act)
 {
     long Mx, My;
     Imeterrec *Intptr;
@@ -366,7 +366,7 @@ Pass1_Mmeter(Analog_32_action *act)
  */
 
 static void
-Refresh_Mmeter(Analog_32_action *act)
+Refresh_Mmeter(Analog_action *act)
 {
     short tx, ty;
     boolean Left;
@@ -414,7 +414,7 @@ Refresh_Mmeter(Analog_32_action *act)
  */
 
 static void
-Iin_Mmeter(Analog_32_action *act)
+Iin_Mmeter(Analog_action *act)
 {
 }
 
@@ -427,7 +427,7 @@ Iin_Mmeter(Analog_32_action *act)
  */
 
 static void
-Erase_Mmeter(Analog_32_action *act)
+Erase_Mmeter(Analog_action *act)
 {
     short tx, ty;
     boolean Left;
@@ -519,7 +519,7 @@ GetCnf_Mmeter(ICMmeter *NewIC)
  */
 
 static void
-INITLIB_Mmeter(Analog_32_action *act)
+INITLIB_Mmeter(Analog_action *act)
 {
     AnaCell_rec *NewCell;
     ICMmeter *NewIC;
@@ -550,7 +550,7 @@ INITLIB_Mmeter(Analog_32_action *act)
  */
 
 static void
-Attr_Mmeter(Analog_32_action *act)
+Attr_Mmeter(Analog_action *act)
 {
     long Attrnum;
     char Oldout[256], Newout[256];
@@ -678,7 +678,7 @@ Attr_Mmeter(Analog_32_action *act)
  */
 
 static void
-Reset_Mmeter(Analog_32_action *act)
+Reset_Mmeter(Analog_action *act)
 {
     short tx, ty;
     char Oldout[256];
@@ -744,7 +744,7 @@ Reset_Mmeter(Analog_32_action *act)
  */
 
 static void
-Disconnect_Mmeter(Analog_32_action *act)
+Disconnect_Mmeter(Analog_action *act)
 {
     short tx, ty;
     char Oldout[256];
@@ -795,7 +795,7 @@ Disconnect_Mmeter(Analog_32_action *act)
  */
 
 static void
-Newgate_Mmeter(Analog_32_action *act)
+Newgate_Mmeter(Analog_action *act)
 {
     AnaCell_rec *Cellptr;
     ICMmeter *ICptr;
@@ -834,7 +834,7 @@ Newgate_Mmeter(Analog_32_action *act)
  */
 
 static void
-Copygate_Mmeter(Analog_32_action *act)
+Copygate_Mmeter(Analog_action *act)
 {
     AnaCell_rec *Cellptr;
     ICMmeter *ICptr;
@@ -863,7 +863,7 @@ Copygate_Mmeter(Analog_32_action *act)
  */
 
 static void
-Probe_Mmeter(Analog_32_action *act)
+Probe_Mmeter(Analog_action *act)
 {
     AnaScoreboard(Gatename, (long)AnaMessGate1);
 }
@@ -880,7 +880,7 @@ Probe_Mmeter(Analog_32_action *act)
  */
 
 void
-Log_mmeter_initlib_32(Analog_32_action *act)
+Log_mmeter_initlib_32(Analog_action *act)
 {
     /*Body of procedure*/
 

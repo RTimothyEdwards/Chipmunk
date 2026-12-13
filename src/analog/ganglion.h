@@ -19,7 +19,7 @@
   $End$*/
 
 
-extern void Log_ganglion_initlib_32(Analog_32_action *act);
+extern void Log_ganglion_initlib_32(Analog_action *act);
 
 
 #endif /*GANGLION_H*/
