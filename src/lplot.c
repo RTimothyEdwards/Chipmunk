@@ -54,11 +54,10 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #define plotqual 6
 #define showborder 7
 #define clipwindow 8
-#define plotaddr 9
-#define plotfiletype 10
-#define psfilename 11
-#define hpglfilename 12
-#define fffilename 13
+#define plotfiletype 9
+#define psfilename 10
+#define hpglfilename 11
+#define fffilename 12
 
 #define sdotsize 0
 #define shownums 1
@@ -98,7 +97,6 @@ typedef enum
 {
     lplot_nodev,
     lplot_screen,
-    lplot_plotter,
     lplot_file
 } lplot_dev;
 
@@ -119,8 +117,7 @@ typedef struct snapplotrec
 #define quit2pos (m_across - 27)
 
 #define filepos (quit2pos - 40)
-#define plotpos (filepos - 40)
-#define zoomoutpos (plotpos - 70)
+#define zoomoutpos (filepos - 70)
 
 
 #define sig_ofs 18          /* signal name horizontal offset */
@@ -192,11 +189,6 @@ lplotproc2(void)
     gattr = &lplotgattr[attrnum];
     switch (attrnum)
     {
-	case plotaddr:
-	    if (gattr->i1 < 1 || gattr->i1 > 63)
-		act->actflag = false;
-	    break;
-
 	case sizecode:
 	    if (strlen(gattr->c) == 1)
 		gattr->c[0] = toupper(gattr->c[0]);
@@ -666,12 +658,12 @@ getcolor(char *name_, char *def)
 
 /*
  *---------------------------------------------------------------------
- * initplotter --
+ * initplot --
  *---------------------------------------------------------------------
  */
 
 static void
-initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
+initplot(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 {
     long addr, i;
     char size;
@@ -683,28 +675,6 @@ initplotter(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
     act = lp_gg;
     switch (device)
     {
-	case lplot_plotter:
-	    if (lplotgattr[plotaddr].blnk)
-		addr = 0;
-	    else
-		addr = lplotgattr[plotaddr].i1;
-	    if (strlen(lplotgattr[sizecode].c) == 1)
-		size = lplotgattr[sizecode].c[0];
-	    else
-		size = 'X';
-	    TRY(try1);
-		plot_init(addr, size);
-	    RECOVER(try1);
-		i = P_escapecode;
-		if (i != -20)
-		    (*act->hook.message)("LPLOT:  Unable to find plotter");
-		if (i == 1)
-		    _Escape(-1);
-		else
-		    _Escape((int)i);
-	    ENDTRY(try1);
-	    break;
-
 	case lplot_screen:
 	    plot_warminitscreen(0L, (long)baselineoff, m_across, m_down);
 	    (*act->hook.clearscreen)();
@@ -1085,23 +1055,6 @@ munchlabel(char *s, struct Log_lplot_proc_ctx *outer)
 
 /*
  *---------------------------------------------------------------------
- * refrplot --
- *---------------------------------------------------------------------
- */
-
-static void
-refrplot(boolean high, struct Log_lplot_proc_ctx *ctx)
-{
-    if (high)
-	m_color((long)lp_gg->color.selword);
-    else
-	m_color((long)lp_gg->color.menuword);
-    drawstr2(plotpos, (long)ctx->menuy1, "Plot");
-    XFlush(m_display);
-}
-
-/*
- *---------------------------------------------------------------------
  * refrfile --
  *---------------------------------------------------------------------
  */
@@ -1400,7 +1353,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 
     ctx.outer = outer;
     act = lp_gg;
-    initplotter(device, outer);
+    initplot(device, outer);
     g = act->gbase[act->curpage - 1];
     while (g != NULL)
     {
@@ -2264,7 +2217,6 @@ refrscreen(struct Log_lplot_proc_ctx *ctx)
     drawstr2(optionspos, (long)ctx->menuy1, "Options");
     drawstr2(zoomoutpos, (long)ctx->menuy1, "Zoom out");
     drawstr2((long)quit2pos, (long)ctx->menuy1, "QUIT");
-    refrplot(false, ctx);
     refrfile(false, ctx);
 }
 
@@ -2317,8 +2269,6 @@ doplotfile(struct Log_lplot_proc_ctx *outer)
 		    ch = EXEC;
 		else if (act->t.x >= filepos - 3)
 		    ch = 'F';
-		else if (act->t.x >= plotpos - 3)
-		    ch = 'P';
 		else if (act->t.x >= zoomoutpos - 3)
 		{
 		    if (act->markers)
@@ -2357,12 +2307,6 @@ doplotfile(struct Log_lplot_proc_ctx *outer)
 		refrfile(true, outer);
 		plotfile(lplot_file, outer);
 		refrfile(false, outer);
-		break;
-
-	    case 'P':
-		refrplot(true, outer);
-		plotfile(lplot_plotter, outer);
-		refrplot(false, outer);
 		break;
 
 	    case ' ':
@@ -2779,7 +2723,7 @@ plotdata(lplot_dev device, struct doplotdata_ctx *ctx)
     log_gattrrec *gattr;
     double mintmp, maxtmp, inttmp;
 
-    initplotter(device, lplot);
+    initplot(device, lplot);
     initsymtab(ctx);
     computedata(ctx);
     if (ctx->finalsize != 0)
@@ -2859,17 +2803,6 @@ plotdata(lplot_dev device, struct doplotdata_ctx *ctx)
 
 /*
  *---------------------------------------------------------------------
- * zoomincommand_ --
- *---------------------------------------------------------------------
- */
-
-static void
-zoomincommand_(void)
-{
-}
-
-/*
- *---------------------------------------------------------------------
  * zoomoutcommand --
  *---------------------------------------------------------------------
  */
@@ -2905,7 +2838,6 @@ refrdatascreen(struct doplotdata_ctx *ctx)
     drawstr2(varspos, (long)lplot->menuy1, "Variables");
     drawstr2(zoomoutpos, (long)lplot->menuy1, "Zoom out");
     drawstr2((long)quit2pos, (long)lplot->menuy1, "QUIT");
-    refrplot(false, lplot);
     refrfile(false, lplot);
 }
 
@@ -2981,13 +2913,9 @@ doplotdata(char *xfunc_, char *yfunc_, struct Log_lplot_proc_ctx *outer)
 		    ch = EXEC;
 		else if (act->t.x >= filepos - 3)
 		    ch = 'F';
-		else if (act->t.x >= plotpos - 3)
-		    ch = 'P';
 		else if (act->t.x >= zoomoutpos - 3)
 		    zoomoutcommand(&ctx);
 	    }
-	    else
-		zoomincommand_();
 	}
 	switch ((uchar)ch)
 	{
@@ -3021,12 +2949,6 @@ doplotdata(char *xfunc_, char *yfunc_, struct Log_lplot_proc_ctx *outer)
 		refrfile(true, outer);
 		plotdata(lplot_file, &ctx);
 		refrfile(false, outer);
-		break;
-
-	    case 'P':
-		refrplot(true, outer);
-		plotdata(lplot_plotter, &ctx);
-		refrplot(false, outer);
 		break;
 
 	    case ' ':
@@ -3269,7 +3191,7 @@ parsecommand(char *cmd_, char *args_)
     else if (!strcmp(cmd, "HEADER"))
 	plot_headerfile(args, false);
     else if (!strcmp(cmd, "PLOTTER"))
-	getintattr(&lplotgattr[plotaddr], args);
+	; /* HP-IB address, in old configuration files; has no effect */
     else if (!strcmp(cmd, "LABELFONT"))
 	getintattr(&lplotgattr[fontnum], args);
     else if (!strcmp(cmd, "SIGFONT"))
@@ -3430,12 +3352,10 @@ init_lplot(void)
     strlist_append(&lplotlbl,
 		   "2V(automatic),Portrait,Landscape:Orientation (screen):");
     strlist_append(&lplotlbl,
-		   "V(automatic),Portrait,Landscape:Orientation (plotter):");
+		   "V(automatic),Portrait,Landscape:Orientation (file):");
     strlist_append(&lplotlbl, "2VLow,Normal,High:Plot quality:");
     strlist_append(&lplotlbl, "1VNo,Screen only,Yes:Display plotting border?");
     strlist_append(&lplotlbl, "BY:Clip to plotting border?");
-    strlist_append(&lplotlbl, "");
-    strlist_append(&lplotlbl, "I:Plotter HP-IB address:");
     strlist_append(&lplotlbl, "");
     strlist_append(&lplotlbl, "VPostScript,HPGL,FF:Output file type:");
     strlist_append(&lplotlbl,

@@ -33,9 +33,6 @@ src_psys_libp2c_a_SOURCES = \
 	src/psys/mamplot.c \
 	src/psys/plot.c \
 	src/psys/filepack.c \
-	src/psys/general_1.c \
-	src/psys/general_2.c \
-	src/psys/hpib_2.c \
 	src/psys/mylib.c \
 	src/psys/newkbd.c \
 	src/psys/newasmlib.c \
@@ -212,9 +209,6 @@ noinst_HEADERS = \
 	src/lplot.h \
 	src/diggates.h \
 	src/psys/p2c/filepack.h \
-	src/psys/p2c/general_1.h \
-	src/psys/p2c/general_2.h \
-	src/psys/p2c/hpib_2.h \
 	src/psys/p2c/math.h \
 	src/psys/p2c/misc.h \
 	src/psys/p2c/mylib.h \

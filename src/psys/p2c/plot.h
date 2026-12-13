@@ -61,7 +61,6 @@ extern long plot_screenpen[plot_numscreenpens];
 
 
 extern void plot_p1p2(long x1, long y1, long x2, long y2);
-extern void plot_init(long addr, char sizecode);
 extern void plot_warminitscreen(long x1, long y1, long x2, long y2);
 extern void plot_initfile(FILE **f, char sizecode, boolean hascircles);
 extern void plot_initps(FILE **f);

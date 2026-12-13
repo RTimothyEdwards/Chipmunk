@@ -42,10 +42,6 @@ long plot_lastchar, plot_bx1, plot_bx2, plot_by1, plot_by2;
 long plot_screenpen[plot_numscreenpens];
 
 
-#include <p2c/general_1.h>
-#include <p2c/general_2.h>
-#include <p2c/hpib_2.h>
-
 /*file support*/
 
 #include <p2c/newci.h>
@@ -175,7 +171,7 @@ getintsw(char *c)
 
 
 static short w1x, w1y, w2x, w2y, pp1x, pp1y, pp2x, pp2y, p1x, p1y, p2x, p2y,
-	pltc, pltcolr, pltpat, plotter;
+	pltc, pltcolr, pltpat;
 static long csnum, csden, csn, csnxx, csnxy, csnyx, csnyy, sbo, spo, sod, csns,
 	csnc, csah, csav, csad, csd, csdsc, cssc, cscsc, orgx, orgy, pltx, plty,
 	xpos, ypos, sc;
@@ -258,11 +254,7 @@ plot_out(char *s)
     char text[256];
 
     if (outf == NULL)
-    {
-	if (outmode == out_hpgl)
-	    P_writestring(plotter + 700L, s);
 	return;
-    }
     if (!headerincflag && !strncmp(s, "% $ Include", 11L))
 	copyfile(strcpy(text, s + 12));
     else
@@ -1420,60 +1412,6 @@ plot_p1p2(long x1, long y1, long x2, long y2)
 
 /*
  *---------------------------------------------------------------------
- * plot_init --
- *---------------------------------------------------------------------
- */
-
-void
-plot_init(long addr, char sizecode)
-{
-    long i;
-    char s[256];
-    char ch;
-    boolean exists;
-
-    proc.proc = (void *)hpgl_proc;
-    proc.link = (void *)NULL;
-    outmode = out_hpgl;
-    outf = NULL;
-    if (addr == 0)
-	plotter = 5;
-    else
-	plotter = addr;
-    exists = false;
-    TRY(try2);
-	set_timeout(7, 0.5);
-	plot_out("DF;");
-	exists = true;
-    RECOVER(try2);
-	if (P_escapecode != -26)
-	    _Escape(P_escapecode);
-    ENDTRY(try2);
-    set_timeout(7, 60.0);
-    abort_hpib(7);
-    if (!exists)
-	_Escape(1);
-    if (sizecode == 'x' || sizecode == 'X')
-    {
-	plot_out("OP;");
-	P_readstring(plotter + 700L, s);
-	sscanf(s, "%hd%c%hd%c%hd%c%hd%ln", &pp1x, &ch, &pp1y, &ch, &pp2x, &ch,
-	       &pp2y, &i);
-	i++;
-    }
-    else
-	setsize(sizecode);
-    /*   plot_out('OO;');
-     readstring(700+plotter, s);   */
-    plot_out("PU;SP0;");
-    initplot();
-    /*   if (strlen(s) >= 9) and (s[9] = '1') then
-        fancy := true;    */
-}
-
-
-/*
- *---------------------------------------------------------------------
  * plot_warminitscreen --
  *---------------------------------------------------------------------
  */
@@ -1515,7 +1453,6 @@ plot_initps(FILE **f)
     proc.proc = (void *)ps_proc;
     proc.link = (void *)NULL;
     outmode = out_ps;
-    plotter = 0;
     plot_p1p2(ps_fudge, ps_fudge, ps_maxx - ps_fudge, ps_maxy - ps_fudge);
     initplot();
     outf = f;
@@ -1544,7 +1481,6 @@ plot_initff(FILE **f)
     proc.proc = (void *)ff_proc;
     proc.link = (void *)NULL;
     outmode = out_ff;
-    plotter = 0;
     plot_p1p2((long)(-maxz), (long)(-maxz), (long)maxz, (long)maxz);
     initplot();
     sc = ff_scale * SCALEONE;
@@ -1573,7 +1509,6 @@ plot_initfile(FILE **f, char sizecode, boolean hascircles)
     proc.proc = (void *)hpgl_proc;
     proc.link = (void *)NULL;
     outmode = out_hpgl;
-    plotter = 0;
     if (sizecode == 'x' || sizecode == 'X')
     {
 	printf("\007Error in PLOT_INIT: Auto-sizing not available for files\n");

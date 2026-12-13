@@ -9,8 +9,6 @@ command lplot   lplot plot lplot:     { "If these commands are given, }
 
 include pens.cnf                      { Pen color assignments }
 
-lplot: plotter     { 5 }              { HP-IB address of plotter }
-
 { The font file (plot.font) and PostScript header (texstuff.ps) are found }
 { in the Chipmunk lib directory compiled into the program.  To override,  }
 { uncomment and edit these lines (these must be full paths):              }

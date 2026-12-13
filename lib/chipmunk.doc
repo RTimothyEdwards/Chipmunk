@@ -1654,10 +1654,8 @@ PLOTTING A CIRCUIT
        size of 50, set in loged, so by default they are not displayed. 
 
    5.  When you are all ready press File and away it goes, to the system
-       Postscript printer. The PLOT button used to control pen plotters
-       directly, but now a better way of using pen plotters involves
-       plotting into a file (see 6 below) using HPGL.  [NOTE: The Unix
-       version is not able to drive pen-plotters directly.]
+       Postscript printer.  To use a pen plotter, plot into a file (see
+       6 below) using HPGL.
 
    6.  You can also plot into a PostScript file, for inclusion, say, in
        a TeX document.  Set the file name in Config, then touch File.
@@ -1702,22 +1700,20 @@ PLOTTING YOUR DATA
 
   10.  Zoom out just clears the min and max for both axes to blank.
 
-  11.  Touch Plot to send the current graph to a local plotter.
-
-  12.  Touch File to send the current graph to a file or device, as
+  11.  Touch File to send the current graph to a file or device, as
        described in the Config screen.  Default is the Apple LaserWriter.
 
-  13.  The simulation is still running while you are in the plotting tool.
+  12.  The simulation is still running while you are in the plotting tool.
        If the scope is still triggered, the set of data plotted will be
        those taken as of the time the screen was last refreshed, or the
-       Plot button was pushed.  Thus if you just sit and press the space
+       File button was pushed.  Thus if you just sit and press the space
        bar, the plot will be slightly different each time.  If this is
        confusing, we suggest turning the simulator off first by changing
        ON to OFF in the Scope menu.
 
-  14.  Touch QUIT to return to the Scope.
+  13.  Touch QUIT to return to the Scope.
 
-  15.  For more advanced data munching, touch instead "Dump" from the SCOPE
+  14.  For more advanced data munching, touch instead "Dump" from the SCOPE
        menu, then give some file name, by pressing the "!" key) and run the
        "View" program also written at Caltech.  This program has a "load"
        command which can read the Dump file, using signal names as curves.
@@ -1850,12 +1846,6 @@ CUSTOMIZING YOUR PLOT
        LPLOT: PENS
                   Display a list of all pen names that have been
                   recorded in "LPLOT: PENCOLOR" commands.
-
-
-       LPLOT: PLOTTER  hpib-address
-                  When using a pen plotter on the HPIB bus, this
-                  command specifies the HPIB address of the plotter.
-                  Default is 5.
 
 
        LPLOT: PSFILE psfilename

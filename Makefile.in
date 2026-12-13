@@ -130,13 +130,11 @@ am__dirstamp = $(am__leading_dot)dirstamp
 am_src_psys_libp2c_a_OBJECTS = src/psys/sysdevs.$(OBJEXT) \
 	src/psys/misc.$(OBJEXT) src/psys/newci.$(OBJEXT) \
 	src/psys/mamplot.$(OBJEXT) src/psys/plot.$(OBJEXT) \
-	src/psys/filepack.$(OBJEXT) src/psys/general_1.$(OBJEXT) \
-	src/psys/general_2.$(OBJEXT) src/psys/hpib_2.$(OBJEXT) \
-	src/psys/mylib.$(OBJEXT) src/psys/newkbd.$(OBJEXT) \
-	src/psys/newasmlib.$(OBJEXT) src/psys/newcrt.$(OBJEXT) \
-	src/psys/math.$(OBJEXT) src/psys/rnd.$(OBJEXT) \
-	src/psys/regex.$(OBJEXT) src/psys/numex.$(OBJEXT) \
-	src/psys/p2clib.$(OBJEXT)
+	src/psys/filepack.$(OBJEXT) src/psys/mylib.$(OBJEXT) \
+	src/psys/newkbd.$(OBJEXT) src/psys/newasmlib.$(OBJEXT) \
+	src/psys/newcrt.$(OBJEXT) src/psys/math.$(OBJEXT) \
+	src/psys/rnd.$(OBJEXT) src/psys/regex.$(OBJEXT) \
+	src/psys/numex.$(OBJEXT) src/psys/p2clib.$(OBJEXT)
 src_psys_libp2c_a_OBJECTS = $(am_src_psys_libp2c_a_OBJECTS)
 am__objects_1 = src/sim.$(OBJEXT) src/logdig.$(OBJEXT) \
 	src/simasm.$(OBJEXT) src/simed.$(OBJEXT) \
@@ -258,8 +256,6 @@ am__depfiles_remade = src/$(DEPDIR)/builtin.Po \
 	src/analog/$(DEPDIR)/stairs.Po src/analog/$(DEPDIR)/tc.Po \
 	src/analog/$(DEPDIR)/thermal.Po src/analog/$(DEPDIR)/vdiff.Po \
 	src/analog/$(DEPDIR)/vswitch.Po src/psys/$(DEPDIR)/filepack.Po \
-	src/psys/$(DEPDIR)/general_1.Po \
-	src/psys/$(DEPDIR)/general_2.Po src/psys/$(DEPDIR)/hpib_2.Po \
 	src/psys/$(DEPDIR)/mamplot.Po src/psys/$(DEPDIR)/math.Po \
 	src/psys/$(DEPDIR)/misc.Po src/psys/$(DEPDIR)/mylib.Po \
 	src/psys/$(DEPDIR)/newasmlib.Po src/psys/$(DEPDIR)/newci.Po \
@@ -454,9 +450,6 @@ src_psys_libp2c_a_SOURCES = \
 	src/psys/mamplot.c \
 	src/psys/plot.c \
 	src/psys/filepack.c \
-	src/psys/general_1.c \
-	src/psys/general_2.c \
-	src/psys/hpib_2.c \
 	src/psys/mylib.c \
 	src/psys/newkbd.c \
 	src/psys/newasmlib.c \
@@ -612,9 +605,6 @@ noinst_HEADERS = \
 	src/lplot.h \
 	src/diggates.h \
 	src/psys/p2c/filepack.h \
-	src/psys/p2c/general_1.h \
-	src/psys/p2c/general_2.h \
-	src/psys/p2c/hpib_2.h \
 	src/psys/p2c/math.h \
 	src/psys/p2c/misc.h \
 	src/psys/p2c/mylib.h \
@@ -806,12 +796,6 @@ src/psys/mamplot.$(OBJEXT): src/psys/$(am__dirstamp) \
 src/psys/plot.$(OBJEXT): src/psys/$(am__dirstamp) \
 	src/psys/$(DEPDIR)/$(am__dirstamp)
 src/psys/filepack.$(OBJEXT): src/psys/$(am__dirstamp) \
-	src/psys/$(DEPDIR)/$(am__dirstamp)
-src/psys/general_1.$(OBJEXT): src/psys/$(am__dirstamp) \
-	src/psys/$(DEPDIR)/$(am__dirstamp)
-src/psys/general_2.$(OBJEXT): src/psys/$(am__dirstamp) \
-	src/psys/$(DEPDIR)/$(am__dirstamp)
-src/psys/hpib_2.$(OBJEXT): src/psys/$(am__dirstamp) \
 	src/psys/$(DEPDIR)/$(am__dirstamp)
 src/psys/mylib.$(OBJEXT): src/psys/$(am__dirstamp) \
 	src/psys/$(DEPDIR)/$(am__dirstamp)
@@ -1073,9 +1057,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/vdiff.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/vswitch.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/filepack.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/general_1.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/general_2.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/hpib_2.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/mamplot.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/math.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/misc.Po@am__quote@ # am--include-marker
@@ -1476,9 +1457,6 @@ distclean: distclean-am
 	-rm -f src/analog/$(DEPDIR)/vdiff.Po
 	-rm -f src/analog/$(DEPDIR)/vswitch.Po
 	-rm -f src/psys/$(DEPDIR)/filepack.Po
-	-rm -f src/psys/$(DEPDIR)/general_1.Po
-	-rm -f src/psys/$(DEPDIR)/general_2.Po
-	-rm -f src/psys/$(DEPDIR)/hpib_2.Po
 	-rm -f src/psys/$(DEPDIR)/mamplot.Po
 	-rm -f src/psys/$(DEPDIR)/math.Po
 	-rm -f src/psys/$(DEPDIR)/misc.Po
@@ -1601,9 +1579,6 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/analog/$(DEPDIR)/vdiff.Po
 	-rm -f src/analog/$(DEPDIR)/vswitch.Po
 	-rm -f src/psys/$(DEPDIR)/filepack.Po
-	-rm -f src/psys/$(DEPDIR)/general_1.Po
-	-rm -f src/psys/$(DEPDIR)/general_2.Po
-	-rm -f src/psys/$(DEPDIR)/hpib_2.Po
 	-rm -f src/psys/$(DEPDIR)/mamplot.Po
 	-rm -f src/psys/$(DEPDIR)/math.Po
 	-rm -f src/psys/$(DEPDIR)/misc.Po

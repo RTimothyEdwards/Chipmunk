@@ -39,8 +39,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/misc.h>
 #include <p2c/newci.h>
 #include <p2c/filepack.h>
-#include <p2c/general_1.h>
-#include <p2c/general_2.h>
 #include <p2c/mylib.h>
 
 
