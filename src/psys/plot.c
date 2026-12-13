@@ -201,7 +201,7 @@ plot_out(char *s)
 
     if (outf == NULL)
 	return;
-    if (!headerincflag && !strncmp(s, "% $ Include", 11L))
+    if (!headerincflag && !strncmp(s, "% $ Include", 11))
 	copyfile(strcpy(text, s + 12));
     else
 	fprintf(*outf, "%s\n", s);
@@ -779,7 +779,7 @@ ps_proc(plot_devrec *rec)
 	case plot_act_color:
 	    dostroke(&ctx);
 	    *ctx.s = '\0';
-	    writereal(P_mod(rec->x1 - 1L, 6L) / 6.0, &ctx);
+	    writereal(P_mod(rec->x1 - 1, 6) / 6.0, &ctx);
 	    strcat(ctx.s, "G");
 	    plot_out(ctx.s);
 	    break;
@@ -939,8 +939,8 @@ ff_begintext(void)
 {
     char text[256];
 
-    dofigs(2L, 'A', 'C', 'E');
-    dofigs(5L, 'B', 'D', 'F');
+    dofigs(2, 'A', 'C', 'E');
+    dofigs(5, 'B', 'D', 'F');
     sprintf(text, "F ``%s` [](", ff_title);
     plot_out(text);
     ps_needinit = false;
@@ -1082,12 +1082,12 @@ ff_proc(plot_devrec *rec)
 		strcpy(ctx.s, "T [");
 		if (rec->x2 != 1)
 		{
-		    ff_writecoord(1L, &ctx);
+		    ff_writecoord(1, &ctx);
 		    ff_writecoord(rec->x2, &ctx);
 		}
 		if (rec->q2.r != 0)
 		{
-		    ff_writecoord(4L, &ctx);
+		    ff_writecoord(4, &ctx);
 		    ff_writereal(rec->q2.r, &ctx);
 		}
 		strcat(ctx.s, "](``");
@@ -1165,15 +1165,15 @@ graphics_proc(plot_devrec *rec)
 	    switch (rec->x1)
 	    {
 		case 1: /*#               */
-		    i = 0x8000L;
+		    i = 0x8000;
 		    break;
 
 		case 2: /*########        */
-		    i = 0xff00L;
+		    i = 0xff00;
 		    break;
 
 		case 3: /*############    */
-		    i = 0xfff0L;
+		    i = 0xfff0;
 		    break;
 
 		case 4: /*############# # */
@@ -1181,11 +1181,11 @@ graphics_proc(plot_devrec *rec)
 		    break;
 
 		case 5: /*############ ## */
-		    i = 0xfff6L;
+		    i = 0xfff6;
 		    break;
 
 		case 6: /*######### ## ## */
-		    i = 0xffd6L;
+		    i = 0xffd6;
 		    break;
 
 		default:
@@ -1193,11 +1193,11 @@ graphics_proc(plot_devrec *rec)
 		    break;
 	    }
 	    if (i == 0)
-		m_linestyle(0L);
+		m_linestyle(0);
 	    else
 	    {
-		m_setlinestyle(15L, i);
-		m_linestyle(15L);
+		m_setlinestyle(15, i);
+		m_linestyle(15);
 	    }
 	    break;
     }
@@ -1376,8 +1376,8 @@ plot_warminitscreen(long x1, long y1, long x2, long y2)
     pp2y = y2;
     m_nolinestyle();
     m_nolinewidth();
-    m_colormode((long)m_normal);
-    m_color(1L);
+    m_colormode(m_normal);
+    m_color(1);
     m_notransform();
     m_clip(x1, y1, x2, y2);
     for (i = 0; i < plot_numscreenpens; i++)
@@ -1426,7 +1426,7 @@ plot_initff(FILE **f)
     proc.proc = (void *)ff_proc;
     proc.link = (void *)NULL;
     outmode = out_ff;
-    plot_p1p2((long)(-maxz), (long)(-maxz), (long)maxz, (long)maxz);
+    plot_p1p2(-maxz, -maxz, maxz, maxz);
     initplot();
     sc = ff_scale * SCALEONE;
     outf = f;
@@ -2273,7 +2273,7 @@ plot_rroundbox(double x1, double y1, double x2, double y2, double rx, double ry,
 void
 plot_box(long x1, long y1, long x2, long y2, long pat)
 {
-    plot_roundbox(x1, y1, x2, y2, 0L, 0L, pat);
+    plot_roundbox(x1, y1, x2, y2, 0, 0, pat);
 }
 
 
@@ -2476,7 +2476,7 @@ plot_initfonts(void)
     plot_namebase = NULL;
     sprintf(text, "%s/%s", GetChipmunkPath("LOGLIB", FONTLIB), "plot.font");
     strcpy(fontfn, text);
-    P_expset(loadft, 0L);
+    P_expset(loadft, 0);
 }
 
 
@@ -2580,10 +2580,10 @@ plot_loadfonts(long *which_)
 
     P_setcpy(which, which_);
     f = NULL;
-    all = (*which == 0L);
+    all = (*which == 0);
     P_setdiff(which, which, loadft);
     strcpy(fn, fontfn);
-    while (*fn != '\0' && (all || *which != 0L))
+    while (*fn != '\0' && (all || *which != 0))
     {
 	strword(fn, fn2);
 	newci_fixfname(fn2, "font", "");
@@ -2594,15 +2594,15 @@ plot_loadfonts(long *which_)
 	    warning(msg);
 	    continue;
 	}
-	loadme = (chardesc *)Malloc(4L); /*dummy address*/
+	loadme = (chardesc *)Malloc(4); /*dummy address*/
 	fread(msg, sizeof(int32), 1, f);
-	ver = (long)getintsw(msg);
+	ver = getintsw(msg);
 	fread(msg, sizeof(int32), 1, f);
-	ixp = (long)getintsw(msg);
+	ixp = getintsw(msg);
 	fread(msg, sizeof(int32), 1, f);
-	nmp = (long)getintsw(msg);
+	nmp = getintsw(msg);
 	fread(msg, sizeof(int32), 1, f);
-	ftp = (long)getintsw(msg);
+	ftp = getintsw(msg);
 	if (ver != 1)
 	{
 	    printf("Font file %s is incorrect version\n", fn2);
@@ -2629,7 +2629,7 @@ plot_loadfonts(long *which_)
 	for (i = 0; i < newnc; i++)
 	{
 	    fread(msg, 4, 1, f);
-	    fix[i].ptr = (long)getintsw(msg);
+	    fix[i].ptr = getintsw(msg);
 	    fread(msg, 2, 1, f);
 	    fix[i].siz = getshortsw(msg);
 	}
@@ -2823,7 +2823,7 @@ plot_selfont(long num)
     plot_fontrec *ft;
     long SET[257];
 
-    plot_loadfonts(P_addset(P_expset(SET, 0L), (int)num));
+    plot_loadfonts(P_addset(P_expset(SET, 0), (int)num));
     ft = plot_fontbase;
     while (ft != NULL && ft->num != num)
 	ft = ft->next;
@@ -3005,7 +3005,7 @@ plotchar(long *x, long *y, long num)
 			    labs(y0 - SEXT(pt->py, 7))) *
 			   csn * sc) /
 		  csdsc;
-	    pcircle(0L, rad, rad);
+	    pcircle(0, rad, rad);
 	    x3 = -1000;
 	}
 	else
@@ -3215,7 +3215,7 @@ plotsubstr(struct plotstring_ctx *ctx)
 		if (ctx->j >= 0)
 		{
 		    if (ctx->plotit)
-			plotchar(ctx->x, ctx->y, (long)ctx->j);
+			plotchar(ctx->x, ctx->y, ctx->j);
 		    else
 		    {
 			cd = ix[ctx->j - 1];
@@ -3325,7 +3325,7 @@ plot_string(long x, long y, char *s_)
     char s[256];
 
     strcpy(s, s_);
-    if (candotext(x, y, s, 1L))
+    if (candotext(x, y, s, 1))
 	return;
     x = (x - orgx) * csd;
     y = (y - orgy) * csd;
@@ -3346,7 +3346,7 @@ plot_rightstring(long x, long y, char *s_)
     long x1, y1;
 
     strcpy(s, s_);
-    if (candotext(x, y, s, 3L))
+    if (candotext(x, y, s, 3))
 	return;
     stringlen(&x1, &y1, s);
     x = (x - orgx) * csd - x1;
@@ -3368,7 +3368,7 @@ plot_centerstring(long x, long y, char *s_)
     long x1, y1;
 
     strcpy(s, s_);
-    if (candotext(x, y, s, 2L))
+    if (candotext(x, y, s, 2))
 	return;
     stringlen(&x1, &y1, s);
     x = (x - orgx) * csd - x1 / 2;

@@ -846,8 +846,8 @@ nc_getXY(long *x, long *y)
     }
     if (!nc_initialized)
 	nc_initialize();
-    *x = (long)XPOS;
-    *y = (long)YPOS;
+    *x = XPOS;
+    *y = YPOS;
     CheckRefresh();
 }
 

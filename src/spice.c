@@ -818,9 +818,8 @@ namecellgates(cellrec *c, struct Log_logspc_proc_ctx *ctx)
 	    portlist =
 		    (log_nrec **)Malloc(g->kind->numpins * sizeof(log_nrec *));
 	    pnumlist = NULL;
-	    examinetemplate(g, portlist, (long)g->kind->numpins,
-			    isgenericinstgate(g), &pnumlist, &lastn, &laste,
-			    &lasts, &lastw);
+	    examinetemplate(g, portlist, g->kind->numpins, isgenericinstgate(g),
+			    &pnumlist, &lastn, &laste, &lasts, &lastw);
 	    for (i = 0; i < lastw; i++)
 		namenode(portlist[i], ctx);
 	    Free(portlist);
@@ -979,8 +978,8 @@ prolog(char *args_, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
 			portlist = (log_nrec **)Malloc(g->kind->numpins *
 						       sizeof(log_nrec *));
 			pnumlist = NULL;
-			examinetemplate(g, portlist, (long)g->kind->numpins,
-					true, &pnumlist, &lastn, &laste, &lasts,
+			examinetemplate(g, portlist, g->kind->numpins, true,
+					&pnumlist, &lastn, &laste, &lasts,
 					&lastw);
 			for (i = 0; i < lastw; i++)
 			{
@@ -2032,7 +2031,7 @@ writefile(struct dologspc_ctx *outer)
 		portlist = (log_nrec **)Malloc(g->kind->numpins *
 					       sizeof(log_nrec *));
 		pnumlist = NULL;
-		examinetemplate(g, portlist, (long)g->kind->numpins,
+		examinetemplate(g, portlist, g->kind->numpins,
 				isgenericinstgate(g), &pnumlist, &lastn, &laste,
 				&lasts, &lastw);
 		l1 = c->port;

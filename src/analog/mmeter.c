@@ -284,21 +284,21 @@ Display_Mmeter(Analog_action *act)
 	act->page != AnaLogglobals->showpage)
 	return;
     (*AnaLogglobals->hook.hidecursor)();
-    Mmeter_Locate((long)inst->rot, &tx, &ty, &Left);
+    Mmeter_Locate(inst->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-    m_color((long)AnaLogglobals->color.backgr);
+    m_color(AnaLogglobals->color.backgr);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+	m_drawstr(tx, ty, NULL, meter->OldOutStr);
     else
-	m_rightstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+	m_rightstr(tx, ty, NULL, meter->OldOutStr);
     if (inst->attr[N_Function].nv == Vdisplay)
-	m_color((long)AnaColormap.C_Vmeter);
+	m_color(AnaColormap.C_Vmeter);
     else
-	m_color((long)AnaColormap.C_Imeter);
+	m_color(AnaColormap.C_Imeter);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, meter->NewOutStr);
+	m_drawstr(tx, ty, NULL, meter->NewOutStr);
     else
-	m_rightstr((long)tx, (long)ty, NULL, meter->NewOutStr);
+	m_rightstr(tx, ty, NULL, meter->NewOutStr);
     (*AnaLogglobals->hook.unhidecursor)();
 } /*Update_Mmeter*/
 
@@ -380,28 +380,28 @@ Refresh_Mmeter(Analog_action *act)
     inst = act->inst;
     meter = Intptr;
     (*AnaLogglobals->hook.hidecursor)();
-    Mmeter_Locate((long)inst->rot, &tx, &ty, &Left);
+    Mmeter_Locate(inst->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
     if (meter->Valid)
     {
 	meter->Valid = false;
 	if (strcmp(meter->OldOutStr, inst->attr[N_Format].c))
 	{
-	    m_color((long)AnaLogglobals->color.backgr);
+	    m_color(AnaLogglobals->color.backgr);
 	    if (Left)
-		m_drawstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+		m_drawstr(tx, ty, NULL, meter->OldOutStr);
 	    else
-		m_rightstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+		m_rightstr(tx, ty, NULL, meter->OldOutStr);
 	}
     }
     if (inst->attr[N_Function].nv == Vdisplay)
-	m_color((long)AnaColormap.C_Vmeter);
+	m_color(AnaColormap.C_Vmeter);
     else
-	m_color((long)AnaColormap.C_Imeter);
+	m_color(AnaColormap.C_Imeter);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, inst->attr[N_Format].c);
+	m_drawstr(tx, ty, NULL, inst->attr[N_Format].c);
     else
-	m_rightstr((long)tx, (long)ty, NULL, inst->attr[N_Format].c);
+	m_rightstr(tx, ty, NULL, inst->attr[N_Format].c);
     (*AnaLogglobals->hook.unhidecursor)();
 } /*Refresh_Mmeter*/
 
@@ -441,23 +441,23 @@ Erase_Mmeter(Analog_action *act)
     inst = act->inst;
     meter = Intptr;
     (*AnaLogglobals->hook.hidecursor)();
-    Mmeter_Locate((long)inst->rot, &tx, &ty, &Left);
+    Mmeter_Locate(inst->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-    m_color((long)AnaLogglobals->color.backgr);
+    m_color(AnaLogglobals->color.backgr);
     if (meter->Valid)
     {
 	meter->Valid = false;
 	if (Left)
-	    m_drawstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+	    m_drawstr(tx, ty, NULL, meter->OldOutStr);
 	else
-	    m_rightstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+	    m_rightstr(tx, ty, NULL, meter->OldOutStr);
     }
     else
     {
 	if (Left)
-	    m_drawstr((long)tx, (long)ty, NULL, inst->attr[N_Format].c);
+	    m_drawstr(tx, ty, NULL, inst->attr[N_Format].c);
 	else
-	    m_rightstr((long)tx, (long)ty, NULL, inst->attr[N_Format].c);
+	    m_rightstr(tx, ty, NULL, inst->attr[N_Format].c);
     }
     (*AnaLogglobals->hook.unhidecursor)();
 } /*Erase_Mmeter*/
@@ -613,21 +613,21 @@ Attr_Mmeter(Analog_action *act)
 	if (!AnaGate_On_Display(act->inst))
 	    return;
 	(*AnaLogglobals->hook.hidecursor)();
-	Mmeter_Locate((long)gate->rot, &tx, &ty, &Left);
+	Mmeter_Locate(gate->rot, &tx, &ty, &Left);
 	(*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
 	if (Left)
-	    m_drawstr((long)tx, (long)ty, NULL, Oldout);
+	    m_drawstr(tx, ty, NULL, Oldout);
 	else
-	    m_rightstr((long)tx, (long)ty, NULL, Oldout);
+	    m_rightstr(tx, ty, NULL, Oldout);
 	if (gate->attr[N_Function].nv == Vdisplay)
-	    m_color((long)AnaColormap.C_Vmeter);
+	    m_color(AnaColormap.C_Vmeter);
 	else
-	    m_color((long)AnaColormap.C_Imeter);
+	    m_color(AnaColormap.C_Imeter);
 	if (Left)
-	    m_drawstr((long)tx, (long)ty, NULL, Newout);
+	    m_drawstr(tx, ty, NULL, Newout);
 	else
-	    m_rightstr((long)tx, (long)ty, NULL, Newout);
+	    m_rightstr(tx, ty, NULL, Newout);
 	(*AnaLogglobals->hook.unhidecursor)();
 	return;
     }
@@ -650,21 +650,21 @@ Attr_Mmeter(Analog_action *act)
     if (!AnaGate_On_Display(act->inst))
 	return;
     (*AnaLogglobals->hook.hidecursor)();
-    Mmeter_Locate((long)gate->rot, &tx, &ty, &Left);
+    Mmeter_Locate(gate->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-    m_color((long)AnaLogglobals->color.backgr);
+    m_color(AnaLogglobals->color.backgr);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, Oldout);
+	m_drawstr(tx, ty, NULL, Oldout);
     else
-	m_rightstr((long)tx, (long)ty, NULL, Oldout);
+	m_rightstr(tx, ty, NULL, Oldout);
     if (gate->attr[N_Function].nv == Vdisplay)
-	m_color((long)AnaColormap.C_Vmeter);
+	m_color(AnaColormap.C_Vmeter);
     else
-	m_color((long)AnaColormap.C_Imeter);
+	m_color(AnaColormap.C_Imeter);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, gate->attr[N_Format].c);
+	m_drawstr(tx, ty, NULL, gate->attr[N_Format].c);
     else
-	m_rightstr((long)tx, (long)ty, NULL, gate->attr[N_Format].c);
+	m_rightstr(tx, ty, NULL, gate->attr[N_Format].c);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -706,13 +706,13 @@ Reset_Mmeter(Analog_action *act)
 	else
 	    strcpy(Oldout, inst->attr[N_Format].c);
 	(*AnaLogglobals->hook.hidecursor)();
-	Mmeter_Locate((long)inst->rot, &tx, &ty, &Left);
+	Mmeter_Locate(inst->rot, &tx, &ty, &Left);
 	(*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
 	if (Left)
-	    m_drawstr((long)tx, (long)ty, NULL, Oldout);
+	    m_drawstr(tx, ty, NULL, Oldout);
 	else
-	    m_rightstr((long)tx, (long)ty, NULL, Oldout);
+	    m_rightstr(tx, ty, NULL, Oldout);
     }
     gattr = &inst->attr[N_Format];
     strcpy(gattr->c, ic->InitVsymbol);
@@ -724,13 +724,13 @@ Reset_Mmeter(Analog_action *act)
 	return;
     strcpy(Oldout, inst->attr[N_Format].c);
     if (inst->attr[N_Function].nv == Vdisplay)
-	m_color((long)AnaColormap.C_Vmeter);
+	m_color(AnaColormap.C_Vmeter);
     else
-	m_color((long)AnaColormap.C_Imeter);
+	m_color(AnaColormap.C_Imeter);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, Oldout);
+	m_drawstr(tx, ty, NULL, Oldout);
     else
-	m_rightstr((long)tx, (long)ty, NULL, Oldout);
+	m_rightstr(tx, ty, NULL, Oldout);
     (*AnaLogglobals->hook.unhidecursor)();
 } /*Reset_Mmeter*/
 
@@ -770,13 +770,13 @@ Disconnect_Mmeter(Analog_action *act)
     else
 	strcpy(Oldout, inst->attr[N_Format].c);
     (*AnaLogglobals->hook.hidecursor)();
-    Mmeter_Locate((long)inst->rot, &tx, &ty, &Left);
+    Mmeter_Locate(inst->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-    m_color((long)AnaLogglobals->color.backgr);
+    m_color(AnaLogglobals->color.backgr);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, Oldout);
+	m_drawstr(tx, ty, NULL, Oldout);
     else
-	m_rightstr((long)tx, (long)ty, NULL, Oldout);
+	m_rightstr(tx, ty, NULL, Oldout);
     (*AnaLogglobals->hook.unhidecursor)();
     gattr = &inst->attr[N_Format];
     strcpy(gattr->c, ic->InitVsymbol);
@@ -864,7 +864,7 @@ Copygate_Mmeter(Analog_action *act)
 static void
 Probe_Mmeter(Analog_action *act)
 {
-    AnaScoreboard(Gatename, (long)AnaMessGate1);
+    AnaScoreboard(Gatename, AnaMessGate1);
 }
 
 

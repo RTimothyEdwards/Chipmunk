@@ -148,15 +148,15 @@ Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
     (*AnaLogglobals->hook.xform)(Inst, &LLx, &LLy);
     (*AnaLogglobals->hook.xform)(Inst, &URx, &URy);
     if (Erase)
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
     else
     {
 	if (Limitflag)
-	    m_color((long)AnaColormap.C_Limiton);
+	    m_color(AnaColormap.C_Limiton);
 	else
-	    m_color((long)AnaLogglobals->color.backgr);
+	    m_color(AnaLogglobals->color.backgr);
     }
-    m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
+    m_fillrect(LLx, LLy, URx, URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -478,7 +478,7 @@ Attr_TCAmp(Analog_action *act)
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 11)
     {
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
 	return;
     }
     if (Attrnum == N_CapVset || Attrnum == N_CapVout || Attrnum == N_CapVdiff)
@@ -949,36 +949,36 @@ Probe_TCAmp(Analog_action *act)
     switch (IntAmp)
     {
 	case Normal:
-	    AnaScoreboard(NormalName, (long)AnaMessGate1);
+	    AnaScoreboard(NormalName, AnaMessGate1);
 	    break;
 
 	case Wide:
-	    AnaScoreboard(WideName, (long)AnaMessGate1);
+	    AnaScoreboard(WideName, AnaMessGate1);
 	    break;
 
 	case Hwr:
-	    AnaScoreboard(HwrName, (long)AnaMessGate1);
+	    AnaScoreboard(HwrName, AnaMessGate1);
 	    break;
 
 	case Fwr:
-	    AnaScoreboard(FwrName, (long)AnaMessGate1);
+	    AnaScoreboard(FwrName, AnaMessGate1);
 	    break;
     }
     if (Node1 != Pin1 || Node2 != Pin2 || Node1 == AnaNotyet ||
 	Node2 == AnaNotyet || Node3 != Pin3 || Node4 != Pin4 ||
 	Node3 == AnaNotyet || Node4 == AnaNotyet)
     {
-	AnaScoreboard(" <undefined>", (long)AnaMessGate2);
-	AnaScoreboard("$", (long)AnaMessGate3);
-	AnaScoreboard("$", (long)AnaMessGate4);
+	AnaScoreboard(" <undefined>", AnaMessGate2);
+	AnaScoreboard("$", AnaMessGate3);
+	AnaScoreboard("$", AnaMessGate4);
 	return;
     }
     if (Pin4 > inst->attr[N_Vt].r)
-	AnaScoreboard("Iset out of subthreshold", (long)AnaMessGate2);
+	AnaScoreboard("Iset out of subthreshold", AnaMessGate2);
     else
     {
 	if (Pin1 < Pin4 && Pin2 < Pin4)
-	    AnaScoreboard("Iset limited by V+,V-", (long)AnaMessGate2);
+	    AnaScoreboard("Iset limited by V+,V-", AnaMessGate2);
 	else
 	{
 	    ExpoVset = AnaExpo(TCAmpVar->Kn2 * Pin4);
@@ -986,13 +986,13 @@ Probe_TCAmp(Analog_action *act)
 	    Iset = TCAmpVar->Kn1 * ExpoVset * BlendVset +
 		   TCAmpVar->Kn4 * Pin4 * Pin4 * (1 - BlendVset);
 	    sprintf(msg, "Iset = %s", AnaProbeAmpStr(text, Iset));
-	    AnaScoreboard(msg, (long)AnaMessGate2);
+	    AnaScoreboard(msg, AnaMessGate2);
 	}
     }
     if (fabs(Pin1 - Pin2) < 2 * inst->attr[N_Ktqn].r)
-	AnaScoreboard("Tanh linear", (long)AnaMessGate3);
+	AnaScoreboard("Tanh linear", AnaMessGate3);
     else
-	AnaScoreboard("Tanh saturated", (long)AnaMessGate3);
+	AnaScoreboard("Tanh saturated", AnaMessGate3);
     switch (IntAmp)
     {
 	case Normal:
@@ -1036,13 +1036,13 @@ Probe_TCAmp(Analog_action *act)
     }
     if (Outhigh)
     {
-	AnaScoreboard("Vout too high", (long)AnaMessGate4);
+	AnaScoreboard("Vout too high", AnaMessGate4);
 	return;
     }
     if (Outlow)
-	AnaScoreboard("Vout too low", (long)AnaMessGate4);
+	AnaScoreboard("Vout too low", AnaMessGate4);
     else
-	AnaScoreboard("Vout ok", (long)AnaMessGate4);
+	AnaScoreboard("Vout ok", AnaMessGate4);
 }
 
 
@@ -1145,10 +1145,10 @@ Ex_TCAmp(Analog_action *act)
     Del = V1Offset - V2Offset;
     if (fabs(Del) < 0.000708)
     {
-	ExpoDel = AnaExpo(100000L * Del);
+	ExpoDel = AnaExpo(100000 * Del);
 	BlendDel = 1 / (1 + ExpoDel);
 	InvBlendDel = 1 - BlendDel;
-	dBlendDeldV2 = 100000L * ExpoDel * BlendDel * BlendDel;
+	dBlendDeldV2 = 100000 * ExpoDel * BlendDel * BlendDel;
 	MaxV1V2 = V2Offset * BlendDel + V1Offset * InvBlendDel;
 	dMaxV1V2dV2 = BlendDel - Del * dBlendDeldV2;
 	dMaxV1V2dV1 = 1 - dMaxV1V2dV2;
@@ -1190,10 +1190,10 @@ Ex_TCAmp(Analog_action *act)
     Vcmp = MaxV1V2 - VPin4;
     if (fabs(Vcmp) < 0.000708)
     {
-	ExpoVcmp = AnaExpo(100000L * Vcmp); /*Could be optimized via flags*/
+	ExpoVcmp = AnaExpo(100000 * Vcmp); /*Could be optimized via flags*/
 	BlendVcmp = 1 / (1 + ExpoVcmp);
 	InvBlendVcmp = 1 - BlendVcmp;
-	dBlendVcmpdVset = 100000L * ExpoVcmp * BlendVcmp * BlendVcmp;
+	dBlendVcmpdVset = 100000 * ExpoVcmp * BlendVcmp * BlendVcmp;
 	dBlendVcmpdV2 = -dBlendVcmpdVset * dMaxV1V2dV2;
 	dBlendVcmpdV1 = -dBlendVcmpdVset - dBlendVcmpdV2;
 	Vstr = MaxV1V2 * BlendVcmp + VPin4 * InvBlendVcmp;
@@ -1262,11 +1262,11 @@ Ex_TCAmp(Analog_action *act)
 	VcmpVdd = AnaVdd - MinV1V2;
 	if (fabs(VcmpVdd) < 0.000708)
 	{
-	    ExpoVcmpVdd = AnaExpo(100000L * VcmpVdd);
+	    ExpoVcmpVdd = AnaExpo(100000 * VcmpVdd);
 	    BlendVcmpVdd = 1 / (1 + ExpoVcmpVdd);
 	    InvBlendVcmpVdd = 1 - BlendVcmpVdd;
 	    dBlendVcmpVddTemp =
-		    100000L * BlendVcmpVdd * BlendVcmpVdd * ExpoVcmpVdd;
+		    100000 * BlendVcmpVdd * BlendVcmpVdd * ExpoVcmpVdd;
 	    dBlendVcmpVdddV1 = dBlendVcmpVddTemp * dMinV1V2dV1;
 	    dBlendVcmpVdddV2 = dBlendVcmpVddTemp * dMinV1V2dV2;
 	    MinV1V2Vdd = AnaVdd * BlendVcmpVdd + MinV1V2 * InvBlendVcmpVdd;
@@ -1382,11 +1382,11 @@ Ex_TCAmp(Analog_action *act)
 	Vhighcmp = AnaVdd - VPin2;
 	if (fabs(Vhighcmp) < 0.000708)
 	{
-	    ExpoVhighcmp = AnaExpo(100000L * Vhighcmp);
+	    ExpoVhighcmp = AnaExpo(100000 * Vhighcmp);
 	    BlendVhighcmp = 1 / (1 + ExpoVhighcmp);
 	    InvBlendVhighcmp = 1 - BlendVhighcmp;
 	    dBlendVhighcmpdV2 =
-		    BlendVhighcmp * BlendVhighcmp * ExpoVhighcmp * 100000L;
+		    BlendVhighcmp * BlendVhighcmp * ExpoVhighcmp * 100000;
 	    MaxVddV2 = VPin2 * BlendVhighcmp + AnaVdd * InvBlendVhighcmp;
 	    dMaxVddV2dV2 = BlendVhighcmp - Vhighcmp * dBlendVhighcmpdV2;
 	}
@@ -1744,7 +1744,7 @@ Iin_TCAmp(Analog_action *act)
 	    Del = V1Offset - V2Offset;
 	    if (fabs(Del) < 0.000708)
 	    {
-		BlendDel = 1 / (1 + AnaExpo(100000L * Del));
+		BlendDel = 1 / (1 + AnaExpo(100000 * Del));
 		InvBlendDel = 1 - BlendDel;
 		MaxV1V2 = V2Offset * BlendDel + V1Offset * InvBlendDel;
 		MinV1V2 = V1Offset * BlendDel + V2Offset * InvBlendDel;
@@ -1773,7 +1773,7 @@ Iin_TCAmp(Analog_action *act)
 	    Vcmp = MaxV1V2 - VPin4;
 	    if (fabs(Vcmp) < 0.000708)
 	    {
-		BlendVcmp = 1 / (1 + AnaExpo(100000L * Vcmp));
+		BlendVcmp = 1 / (1 + AnaExpo(100000 * Vcmp));
 		Vstr = MaxV1V2 * BlendVcmp + VPin4 * (1 - BlendVcmp);
 	    }
 	    else
@@ -1797,7 +1797,7 @@ Iin_TCAmp(Analog_action *act)
 		VcmpVdd = AnaVdd - MinV1V2;
 		if (fabs(VcmpVdd) < 0.000708)
 		{
-		    BlendVcmpVdd = 1 / (1 + AnaExpo(100000L * VcmpVdd));
+		    BlendVcmpVdd = 1 / (1 + AnaExpo(100000 * VcmpVdd));
 		    MinV1V2Vdd = AnaVdd * BlendVcmpVdd +
 				 MinV1V2 * (1 - BlendVcmpVdd);
 		}
@@ -1838,7 +1838,7 @@ Iin_TCAmp(Analog_action *act)
 		Vhighcmp = AnaVdd - VPin2;
 		if (fabs(Vhighcmp) < 0.000708)
 		{
-		    BlendVhighcmp = 1 / (1 + AnaExpo(100000L * Vhighcmp));
+		    BlendVhighcmp = 1 / (1 + AnaExpo(100000 * Vhighcmp));
 		    MaxVddV2 = VPin2 * BlendVhighcmp +
 			       AnaVdd * (1 - BlendVhighcmp);
 		}
@@ -1992,7 +1992,7 @@ TC_System(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:
@@ -2106,10 +2106,10 @@ Ex_Abs(Analog_action *act)
     Del = V1Offset - V2Offset;
     if (fabs(Del) < 0.000708)
     {
-	ExpoDel = AnaExpo(100000L * Del);
+	ExpoDel = AnaExpo(100000 * Del);
 	BlendDel = 1 / (1 + ExpoDel);
 	InvBlendDel = 1 - BlendDel;
-	dBlendDeldV2 = 100000L * ExpoDel * BlendDel * BlendDel;
+	dBlendDeldV2 = 100000 * ExpoDel * BlendDel * BlendDel;
 	MaxV1V2 = V2Offset * BlendDel + V1Offset * InvBlendDel;
 	dMaxV1V2dV2 = BlendDel - Del * dBlendDeldV2;
 	dMaxV1V2dV1 = 1 - dMaxV1V2dV2;
@@ -2142,10 +2142,10 @@ Ex_Abs(Analog_action *act)
     Vcmp = MaxV1V2 - VPin4;
     if (fabs(Vcmp) < 0.000708)
     {
-	ExpoVcmp = AnaExpo(100000L * Vcmp); /*Could be optimized via flags*/
+	ExpoVcmp = AnaExpo(100000 * Vcmp); /*Could be optimized via flags*/
 	BlendVcmp = 1 / (1 + ExpoVcmp);
 	InvBlendVcmp = 1 - BlendVcmp;
-	dBlendVcmpdVset = 100000L * ExpoVcmp * BlendVcmp * BlendVcmp;
+	dBlendVcmpdVset = 100000 * ExpoVcmp * BlendVcmp * BlendVcmp;
 	dBlendVcmpdV2 = -dBlendVcmpdVset * dMaxV1V2dV2;
 	dBlendVcmpdV1 = -dBlendVcmpdVset - dBlendVcmpdV2;
 	Vstr = MaxV1V2 * BlendVcmp + VPin4 * InvBlendVcmp;
@@ -2522,7 +2522,7 @@ Iin_Abs(Analog_action *act)
 	    Del = V1Offset - V2Offset;
 	    if (fabs(Del) < 0.000708)
 	    {
-		BlendDel = 1 / (1 + AnaExpo(100000L * Del));
+		BlendDel = 1 / (1 + AnaExpo(100000 * Del));
 		InvBlendDel = 1 - BlendDel;
 		MaxV1V2 = V2Offset * BlendDel + V1Offset * InvBlendDel;
 		Sign = Zero;
@@ -2548,7 +2548,7 @@ Iin_Abs(Analog_action *act)
 	    Vcmp = MaxV1V2 - VPin4;
 	    if (fabs(Vcmp) < 0.000708)
 	    {
-		BlendVcmp = 1 / (1 + AnaExpo(100000L * Vcmp));
+		BlendVcmp = 1 / (1 + AnaExpo(100000 * Vcmp));
 		Vstr = MaxV1V2 * BlendVcmp + VPin4 * (1 - BlendVcmp);
 	    }
 	    else
@@ -2705,7 +2705,7 @@ Abs_System(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

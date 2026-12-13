@@ -216,7 +216,7 @@ findattrnum(log_grec *g, char *name, char *kinds)
     if (l1 != NULL)
 	l1 = strlist_find((na_strlist *)l1->value, name);
     if (l1 != NULL &&
-	strposc(kinds, g->kind->attr[(long)l1->value - 1].dtype, 1L) != 0)
+	strposc(kinds, g->kind->attr[(long)l1->value - 1].dtype, 1) != 0)
 	return ((long)l1->value);
     else
 	return 0;
@@ -325,7 +325,7 @@ refrcontrol(log_grec *g, short force)
 	    newoptcolor = lact->color.menuword;
 	if (ctl->hdef->dumphighlight)
 	    newdumpcolor = lact->color.selword;
-	else if ((long)ctl->hdef->dumpmode >= (long)dump_dump &&
+	else if (ctl->hdef->dumpmode >= dump_dump &&
 		 (ctl->hdef->dumpmode != dump_write ||
 		  *ctl->hdef->writefile != '\0'))
 	    newdumpcolor = lact->color.menuword;
@@ -350,10 +350,10 @@ refrcontrol(log_grec *g, short force)
 	(*lact->hook.xform)(g, &showx, &showy);
 	(*lact->hook.hidecursor)();
 	if (force < 0)
-	    m_color((long)lact->color.backgr);
+	    m_color(lact->color.backgr);
 	else
-	    m_color((long)newoptcolor);
-	m_centerstr((long)showx, showy - 4L, NULL, "Optimize");
+	    m_color(newoptcolor);
+	m_centerstr(showx, showy - 4, NULL, "Optimize");
 	(*lact->hook.unhidecursor)();
 	ctl->oldoptcolor = newoptcolor;
     }
@@ -364,18 +364,18 @@ refrcontrol(log_grec *g, short force)
 	showy = dumpmodey;
 	(*lact->hook.xform)(g, &showx, &showy);
 	(*lact->hook.hidecursor)();
-	m_color((long)lact->color.backgr);
+	m_color(lact->color.backgr);
 	if (ctl->olddumpmode == dump_write)
-	    m_centerstr((long)showx, showy - 4L, NULL, "Write");
+	    m_centerstr(showx, showy - 4, NULL, "Write");
 	else
-	    m_centerstr((long)showx, showy - 4L, NULL, "Dump");
+	    m_centerstr(showx, showy - 4, NULL, "Dump");
 	if (force >= 0)
 	{
-	    m_color((long)newdumpcolor);
+	    m_color(newdumpcolor);
 	    if (newdumpmode == dump_write)
-		m_centerstr((long)showx, showy - 4L, NULL, "Write");
+		m_centerstr(showx, showy - 4, NULL, "Write");
 	    else
-		m_centerstr((long)showx, showy - 4L, NULL, "Dump");
+		m_centerstr(showx, showy - 4, NULL, "Dump");
 	}
 	(*lact->hook.unhidecursor)();
 	ctl->olddumpmode = newdumpmode;
@@ -388,14 +388,14 @@ refrcontrol(log_grec *g, short force)
     showy = messagey;
     (*lact->hook.xform)(g, &showx, &showy);
     (*lact->hook.hidecursor)();
-    m_color((long)lact->color.backgr);
-    m_centerstr((long)showx, showy - 4L, NULL, ctl->oldmessage);
-    m_centerstr((long)showx, showy + messagespc - 4L, NULL, ctl->oldmessage2);
+    m_color(lact->color.backgr);
+    m_centerstr(showx, showy - 4, NULL, ctl->oldmessage);
+    m_centerstr(showx, showy + messagespc - 4, NULL, ctl->oldmessage2);
     if (force >= 0)
     {
-	m_color((long)lact->color.message);
-	m_centerstr((long)showx, showy - 4L, NULL, ctl->message);
-	m_centerstr((long)showx, showy + messagespc - 4L, NULL, ctl->message2);
+	m_color(lact->color.message);
+	m_centerstr(showx, showy - 4, NULL, ctl->message);
+	m_centerstr(showx, showy + messagespc - 4, NULL, ctl->message2);
     }
     (*lact->hook.unhidecursor)();
     strcpy(ctl->oldmessage, ctl->message);
@@ -918,7 +918,7 @@ dump(instrrec *ip, long indent, struct dumptree_ctx *ctx)
 	{
 	    putc(140, ctx->f);
 	}
-	strcpy(ctx->buf, instrops_NAMES[(long)ip->opcode]);
+	strcpy(ctx->buf, instrops_NAMES[ip->opcode]);
 	ctx->i = strlen(ctx->buf) + 1;
 	fputs(ctx->buf + 3, ctx->f);
 	ind2 = indent + strlen(ctx->buf) - 3;
@@ -977,7 +977,7 @@ dumptree(FILE *f, instrrec *ip, instrrec *iphigh, struct compilepage_ctx *outer)
     ctx.outer = outer;
     ctx.f = f;
     ctx.iphigh = iphigh;
-    dump(ip, 0L, &ctx);
+    dump(ip, 0, &ctx);
     putc('\n', ctx.f);
 }
 
@@ -1111,7 +1111,7 @@ checkcomment(struct parseterm_ctx *ctx)
 	s[i] = comp->proc[comp->pc + 1 + i];
     s[len] = '\0';
     ctx->done = false;
-    if (strncmp(s, "FORCE_DRIVEN ", 13L) || strlen(s) <= 13 ||
+    if (strncmp(s, "FORCE_DRIVEN ", 13) || strlen(s) <= 13 ||
 	!strsubset(strcpy(text, s + 13), "0123456789"))
 	return;
     ctx->ip->opcode = op_alwaysconn;
@@ -1261,7 +1261,7 @@ parseterm(struct compilepage_ctx *outer)
 				for (i = 0; i <= 15; i++)
 				{ /*ord('P') - i*/
 				    if (strposc(logsima_action.lact->actstr,
-						(char)(i + 'A'), 1L) != 0)
+						(char)(i + 'A'), 1) != 0)
 				    {
 					outer->oldinstrcount++;
 					newinstr(ipp);
@@ -1769,8 +1769,8 @@ parsegates(struct compilepage_ctx *outer)
 			gate->pins = instii->pins;
 			gate->pproc = instii->hdef->proc;
 			if (outer->optlevel >= 2)
-			    getpindata(&instii->hdef->pindata,
-				       (long)gate->numpins, gate->pproc);
+			    getpindata(&instii->hdef->pindata, gate->numpins,
+				       gate->pproc);
 			gate->pd = instii->hdef->pindata;
 			outer->subcount++;
 		    }
@@ -1796,7 +1796,7 @@ parsegates(struct compilepage_ctx *outer)
 		gate->pproc = g1->kind->proc;
 		ki = (log_dig_kindinfo *)g1->kind->info;
 		if (outer->optlevel >= 2)
-		    getpindata((pdrec **)(&ki->info), (long)gate->numpins,
+		    getpindata((pdrec **)(&ki->info), gate->numpins,
 			       gate->pproc);
 		gate->pd = (pdrec *)ki->info;
 	    }
@@ -1826,7 +1826,7 @@ parsegates(struct compilepage_ctx *outer)
     {
 	setsize = setbytes(outer->curppin + outer->numports);
 	defs = (long *)Malloc(setsize);
-	P_addsetr(P_expset(defs, 0L), 0, (int)(outer->numports - 1));
+	P_addsetr(P_expset(defs, 0), 0, (int)(outer->numports - 1));
 	if (vddsig->np->simtype == logsima_tool_dig &&
 	    (long)vddsig->np->temp != LONG_MIN)
 	    P_addset(defs, (int)((long)vddsig->np->temp + outer->numports));
@@ -1838,9 +1838,9 @@ parsegates(struct compilepage_ctx *outer)
 	{
 	    gate = &glist[i];
 	    gate->ins = (long *)Malloc(setsize);
-	    P_expset(gate->ins, 0L);
+	    P_expset(gate->ins, 0);
 	    gate->outs = (long *)Malloc(setsize);
-	    P_expset(gate->outs, 0L);
+	    P_expset(gate->outs, 0);
 	    numpins = gate->numpins;
 	    for (j = 0; j < numpins; j++)
 	    {
@@ -2872,7 +2872,7 @@ simplexpr(instrrec **ip, log_dig_value nonelike, struct simplify_ctx *ctx)
 		    break;
 
 		case op_not:
-		    simplexpr(&(*ip)->arg1, unarynot[(long)nonelike], ctx);
+		    simplexpr(&(*ip)->arg1, unarynot[nonelike], ctx);
 		    switch ((*ip)->arg1->opcode)
 		    {
 			case op_and:
@@ -3371,12 +3371,12 @@ trymoveif(struct simplstmt_ctx *ctx)
 		usev1 = (long *)Malloc(i);
 		defv2 = (long *)Malloc(i);
 		usev2 = (long *)Malloc(i);
-		P_expset(defv2, 0L);
-		P_expset(usev2, 0L);
+		P_expset(defv2, 0);
+		P_expset(usev2, 0);
 		builddefvusev(ctx->ip, defv2, usev2, ctx);
 	    }
-	    P_expset(defv1, 0L);
-	    P_expset(usev1, 0L);
+	    P_expset(defv1, 0);
+	    P_expset(usev1, 0);
 	    builddefvusev(ip2, defv1, usev1, ctx);
 	    ip3 = ip2->next;
 	    good1 = true;
@@ -3593,8 +3593,8 @@ simplstmt(instrrec **ipbase, struct simplify_ctx *outer)
 			    ip1 = makenot(ip1, comp);
 			ip1 = makeinstr1(op_pineq, ip1, comp);
 			ip1->ival = num - comp->thingnodes;
-			cleanpineq(ctx.ip->arg2, (long)ip1->ival, comp);
-			cleanpineq(ctx.ip->arg3, (long)ip1->ival, comp);
+			cleanpineq(ctx.ip->arg2, ip1->ival, comp);
+			cleanpineq(ctx.ip->arg3, ip1->ival, comp);
 			insertlist(ctx.ipp, ip1);
 			ctx.ipp = &ip1->next;
 		    }
@@ -4187,7 +4187,7 @@ storepnum(long i, boolean twobytes, struct codegen_ctx *ctx)
     }
     store(i + 64, ctx);
     if (twobytes)
-	store(32L, ctx);
+	store(32, ctx);
 }
 
 /*
@@ -4216,37 +4216,37 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		switch (ip->opcode)
 		{
 		    case op_if:
-			store(3L, ctx);
+			store(3, ctx);
 			break;
 
 		    case op_ifnone:
-			store(4L, ctx);
+			store(4, ctx);
 			break;
 
 		    case op_ifzero:
-			store(5L, ctx);
+			store(5, ctx);
 			break;
 
 		    case op_ifone:
-			store(6L, ctx);
+			store(6, ctx);
 			break;
 
 		    case op_ifconn:
-			store(7L, ctx);
+			store(7, ctx);
 			break;
 
 		    case op_ifzn:
-			store(8L, ctx);
+			store(8, ctx);
 			break;
 		}
 		genlist(ip->arg1, ctx);
 		genlist(ip->arg2, ctx);
 		if (ip->arg3 != NULL)
 		{
-		    store(15L, ctx); /*ELSE*/
+		    store(15, ctx); /*ELSE*/
 		    genlist(ip->arg3, ctx);
 		}
-		store(2L, ctx); /*END*/
+		store(2, ctx); /*END*/
 		break;
 
 	    case op_iftrue: /*if simplify was not called enough times*/
@@ -4261,13 +4261,13 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		comp->instrcount++;
 		if (ip->ival >= 0)
 		{
-		    store(16L, ctx);
-		    storepnum((long)ip->ival, false, ctx);
+		    store(16, ctx);
+		    storepnum(ip->ival, false, ctx);
 		}
 		else if (ip->ival < -32)
 		{
-		    store(30L, ctx);
-		    store(-ip->ival - 1L, ctx);
+		    store(30, ctx);
+		    store(-ip->ival - 1, ctx);
 		}
 		else
 		    store(31L - ip->ival, ctx);
@@ -4278,13 +4278,13 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		comp->instrcount++;
 		if (ip->ival >= 0)
 		{
-		    store(17L, ctx);
-		    storepnum((long)ip->ival, false, ctx);
+		    store(17, ctx);
+		    storepnum(ip->ival, false, ctx);
 		}
 		else if (ip->ival < -32)
 		{
-		    store(31L, ctx);
-		    store(-ip->ival - 1L, ctx);
+		    store(31, ctx);
+		    store(-ip->ival - 1, ctx);
 		}
 		else
 		    store(63L - ip->ival, ctx);
@@ -4315,22 +4315,22 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 			ip->arg1->arg1->opcode == op_var &&
 			ip->arg1->arg1->ival == ip->ival)
 		    {
-			store(25L, ctx);
+			store(25, ctx);
 			storepnum(ip->ival - 16L, false, ctx);
 		    }
 		    else if (ip->arg1->opcode == op_zero)
 		    {
-			store(26L, ctx);
+			store(26, ctx);
 			storepnum(ip->ival - 16L, false, ctx);
 		    }
 		    else if (ip->arg1->opcode == op_one)
 		    {
-			store(27L, ctx);
+			store(27, ctx);
 			storepnum(ip->ival - 16L, false, ctx);
 		    }
 		    else
 		    {
-			store(24L, ctx);
+			store(24, ctx);
 			storepnum(ip->ival - 16L, false, ctx);
 			genlist(ip->arg1, ctx);
 		    }
@@ -4339,42 +4339,42 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 
 	    case op_pulldn:
 		comp->instrcount++;
-		store(28L, ctx);
+		store(28, ctx);
 		genlist(ip->arg1, ctx);
 		break;
 
 	    case op_pullup:
 		comp->instrcount++;
-		store(29L, ctx);
+		store(29, ctx);
 		genlist(ip->arg1, ctx);
 		break;
 
 	    case op_and:
-		store(160L, ctx);
+		store(160, ctx);
 		genlist(ip->arg1, ctx);
 		genlist(ip->arg2, ctx);
 		break;
 
 	    case op_nand:
-		store(161L, ctx);
+		store(161, ctx);
 		genlist(ip->arg1, ctx);
 		genlist(ip->arg2, ctx);
 		break;
 
 	    case op_or:
-		store(162L, ctx);
+		store(162, ctx);
 		genlist(ip->arg1, ctx);
 		genlist(ip->arg2, ctx);
 		break;
 
 	    case op_nor:
-		store(163L, ctx);
+		store(163, ctx);
 		genlist(ip->arg1, ctx);
 		genlist(ip->arg2, ctx);
 		break;
 
 	    case op_xor:
-		store(164L, ctx);
+		store(164, ctx);
 		genlist(ip->arg1, ctx);
 		genlist(ip->arg2, ctx);
 		break;
@@ -4384,42 +4384,42 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		    store(ip->arg1->ival + 240L, ctx);
 		else
 		{
-		    store(165L, ctx);
+		    store(165, ctx);
 		    genlist(ip->arg1, ctx);
 		}
 		break;
 
 	    case op_rise:
-		store(166L, ctx);
+		store(166, ctx);
 		genlist(ip->arg1, ctx);
 		break;
 
 	    case op_fall:
-		store(167L, ctx);
+		store(167, ctx);
 		genlist(ip->arg1, ctx);
 		break;
 
 	    case op_zero:
-		store(168L, ctx);
+		store(168, ctx);
 		break;
 
 	    case op_one:
-		store(169L, ctx);
+		store(169, ctx);
 		break;
 
 	    case op_same:
-		store(170L, ctx);
+		store(170, ctx);
 		genlist(ip->arg1, ctx);
 		genlist(ip->arg2, ctx);
 		break;
 
 	    case op_fix0:
-		store(173L, ctx);
+		store(173, ctx);
 		genlist(ip->arg1, ctx);
 		break;
 
 	    case op_strong:
-		store(177L, ctx);
+		store(177, ctx);
 		genlist(ip->arg1, ctx);
 		break;
 
@@ -4427,13 +4427,13 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 	    case op_pinref:
 		if (ip->ival >= 0)
 		{
-		    store(171L, ctx);
-		    storepnum((long)ip->ival, false, ctx);
+		    store(171, ctx);
+		    storepnum(ip->ival, false, ctx);
 		}
 		else if (ip->ival < -32)
 		{
-		    store(176L, ctx);
-		    store(-ip->ival - 1L, ctx);
+		    store(176, ctx);
+		    store(-ip->ival - 1, ctx);
 		}
 		else
 		    store(191L - ip->ival, ctx);
@@ -4444,7 +4444,7 @@ genlist(instrrec *ip, struct codegen_ctx *ctx)
 		    store(ip->ival + 224L, ctx);
 		else
 		{
-		    store(172L, ctx);
+		    store(172, ctx);
 		    storepnum(ip->ival - 16L, false, ctx);
 		}
 		break;
@@ -4483,24 +4483,24 @@ codegen(boolean genflag, struct compilepage_ctx *outer)
     ctx.proc = outer->hdef->proc;
     if (outer->hdef->numpvars > 0)
     {
-	store(23L, &ctx); /*INST*/
-	store(38L, &ctx);
+	store(23, &ctx); /*INST*/
+	store(38, &ctx);
 	storepnum(outer->hdef->numppins, true, &ctx);
 	storepnum(outer->hdef->numpvars, true, &ctx);
     }
     else if (outer->hdef->numppins > 0)
     {
-	store(23L, &ctx); /*INST*/
-	store(36L, &ctx);
+	store(23, &ctx); /*INST*/
+	store(36, &ctx);
 	storepnum(outer->hdef->numppins, true, &ctx);
     }
     genlist(outer->ipbase, &ctx);
     if (outer->pc == 0)
     {
-	store(23L, &ctx); /*INST*/
-	store(34L, &ctx);
+	store(23, &ctx); /*INST*/
+	store(34, &ctx);
     }
-    store(0L, &ctx);
+    store(0, &ctx);
 
     /*  store(23);  {INST*/
     /*  store(34);  {*/
@@ -4577,7 +4577,7 @@ dodump(struct compilepage_ctx *ctx)
     char buf[256];
     char msg[256];
 
-    sprintf(buf, "/tmp/dig%ld", ma_rand2(1000L, 9999L));
+    sprintf(buf, "/tmp/dig%ld", ma_rand2(1000, 9999));
     sprintf(msg, "Writing to dump file %s", buf);
     (*logsima_action.lact->hook.vmessage)(msg);
     f = fopen(buf, "w");
@@ -4647,7 +4647,7 @@ showstats(struct compilepage_ctx *ctx)
 
     lact = logsima_action.lact;
     sprintf(buf, "Compilation of %s took %s seconds", ctx->hdef->name,
-	    ma_strfmtreal(text, ctx->starttime / 100.0, -1L, 2L));
+	    ma_strfmtreal(text, ctx->starttime / 100.0, -1, 2));
     if (ctx->simppasscount > 0)
 	sprintf(buf + strlen(buf), " in %ld optimization steps",
 		ctx->simppasscount);
@@ -4792,7 +4792,7 @@ compilepage(hdefrec *hdef)
 	    {
 		if (*buf == '\0')
 		    strpart(writefile, ctx.hdef->name, 2,
-			    (int)(strlen(ctx.hdef->name) - 1L));
+			    (int)(strlen(ctx.hdef->name) - 1));
 		else
 		    strcpy(writefile, buf);
 		newci_fixfname(writefile, "def", "");
@@ -4863,8 +4863,7 @@ compilepage(hdefrec *hdef)
 		templs = (log_nrec **)Malloc(ctx.gtempl->kind->numpins *
 					     sizeof(log_nrec *));
 		pnumlist = NULL;
-		examinetemplate(ctx.gtempl, templs,
-				(long)ctx.gtempl->kind->numpins,
+		examinetemplate(ctx.gtempl, templs, ctx.gtempl->kind->numpins,
 				isgenericinstgate(ctx.gtempl), &pnumlist,
 				&ctx.hdef->lastnorth, &ctx.hdef->lasteast,
 				&ctx.hdef->lastsouth, &ctx.numports);
@@ -4993,7 +4992,7 @@ compilepage(hdefrec *hdef)
 	ctx.truevars = false;
 	ctx.hasstats = false;
 	simplify(&ctx.ipbase, &ctx);
-	scan(ctx.ipbase, 1L, &ctx);
+	scan(ctx.ipbase, 1, &ctx);
 	if (ctx.isverbose)
 	{
 	    printf("after simplify:\n");
@@ -5046,7 +5045,7 @@ compilepage(hdefrec *hdef)
 	do
 	{
 	    simplify(&ctx.ipbase, &ctx);
-	    scan(ctx.ipbase, 1L, &ctx);
+	    scan(ctx.ipbase, 1, &ctx);
 	    for (i = 0; i < ctx.thingnodes; i++)
 	    {
 		node = &ctx.things[i];
@@ -5113,7 +5112,7 @@ compilepage(hdefrec *hdef)
     {
 	clean(ctx.ipbase, &ctx);
 	ctx.hdef->numppins = ctx.curppin;
-	ctx.hdef->numpvars = P_imax2((long)(ctx.curpvar - 16), 0L);
+	ctx.hdef->numpvars = P_imax2(ctx.curpvar - 16, 0);
 	ctx.pc = 0;
 	ctx.instrcount = 0;
 	codegen(false, &ctx); /*find out how long it will be*/
@@ -5361,8 +5360,7 @@ reallocgate(log_grec *g, boolean clearit)
 	    newpins = NULL;
 	if (ii->numppins > 0)
 	{
-	    for (i = 0; i < P_imin2((long)hdef->numppins, (long)ii->numppins);
-		 i++)
+	    for (i = 0; i < P_imin2(hdef->numppins, ii->numppins); i++)
 		newpins[i] = ii->ginfo.ppins[i];
 	    numppins = ii->numppins;
 	    for (i = hdef->numppins; i < numppins; i++)
@@ -5607,7 +5605,7 @@ showinstpins(log_grec *g)
 
     k = g->kind;
     pnum = (short *)Malloc(k->numpins * sizeof(short));
-    examinetemplate(g, NULL, (long)k->numpins, isgenericinstgate(g), &pnum,
+    examinetemplate(g, NULL, k->numpins, isgenericinstgate(g), &pnum,
 		    &lastnorth, &lasteast, &lastsouth, &numports);
     for (i = 0; i < numports; i++)
     {
@@ -5780,7 +5778,7 @@ Log_16_inst(log_dig_action *act)
 			    if (*attr1 == '"' && strends(attr1, "\""))
 				strcpy(attr1,
 				       strpart(text, attr1, 2,
-					       (int)(strlen(attr1) - 1L)));
+					       (int)(strlen(attr1) - 1)));
 			}
 			else
 			    *attr1 = '\0';
@@ -5815,9 +5813,8 @@ Log_16_inst(log_dig_action *act)
 			drawy = 0;
 			(*lact->hook.xform)(lact->actgate, &drawx, &drawy);
 			(*lact->hook.hidecursor)();
-			m_color((long)lact->color.backgr);
-			m_centerstr((long)drawx, drawy - 4L, NULL,
-				    ii->wasdrawn);
+			m_color(lact->color.backgr);
+			m_centerstr(drawx, drawy - 4, NULL, ii->wasdrawn);
 			(*lact->hook.unhidecursor)();
 		    }
 		    if (attr2)
@@ -5835,10 +5832,10 @@ Log_16_inst(log_dig_action *act)
 		    initcolors_h();
 		    (*lact->hook.hidecursor)();
 		    if (ii->hdef != NULL && ii->hdef->gtempl == lact->actgate)
-			m_color((long)templatecolor);
+			m_color(templatecolor);
 		    else
-			m_color((long)kindcolor);
-		    m_centerstr((long)drawx, drawy - 4L, NULL, ii->wasdrawn);
+			m_color(kindcolor);
+		    m_centerstr(drawx, drawy - 4, NULL, ii->wasdrawn);
 		    (*lact->hook.unhidecursor)();
 		}
 	    }
@@ -5852,8 +5849,8 @@ Log_16_inst(log_dig_action *act)
 		drawy = 0;
 		(*lact->hook.xform)(lact->actgate, &drawx, &drawy);
 		(*lact->hook.hidecursor)();
-		m_color((long)lact->color.backgr);
-		m_centerstr((long)drawx, drawy - 4L, NULL, ii->wasdrawn);
+		m_color(lact->color.backgr);
+		m_centerstr(drawx, drawy - 4, NULL, ii->wasdrawn);
 		(*lact->hook.unhidecursor)();
 	    }
 	    break;

@@ -86,15 +86,15 @@ Switchfill(log_grec *Inst, boolean Erase)
     (*AnaLogglobals->hook.xform)(Inst, &LLx, &LLy);
     (*AnaLogglobals->hook.xform)(Inst, &URx, &URy);
     if (Erase)
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
     else
     {
 	if (Inst->attr[N_Freeze].b)
-	    m_color((long)AnaColormap.C_Switchoff);
+	    m_color(AnaColormap.C_Switchoff);
 	else
-	    m_color((long)AnaColormap.C_Switchon);
+	    m_color(AnaColormap.C_Switchon);
     }
-    m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
+    m_fillrect(LLx, LLy, URx, URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -117,15 +117,15 @@ Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
     (*AnaLogglobals->hook.xform)(Inst, &LLx, &LLy);
     (*AnaLogglobals->hook.xform)(Inst, &URx, &URy);
     if (Erase)
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
     else
     {
 	if (Limitflag)
-	    m_color((long)AnaColormap.C_Limiton);
+	    m_color(AnaColormap.C_Limiton);
 	else
-	    m_color((long)AnaLogglobals->color.backgr);
+	    m_color(AnaLogglobals->color.backgr);
     }
-    m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
+    m_fillrect(LLx, LLy, URx, URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -513,7 +513,7 @@ Attr_Stairs(Analog_action *act)
 
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
     else
 	act->ok = Stairscheck(act->inst, Attrnum);
 }
@@ -924,21 +924,21 @@ Probe_Stairs(Analog_action *act)
     Node2 = Node2Ptr->ltimestep;
     A_Gate = (Anainstlist *)act->inst->info;
     StairsVar = (StairsConst *)A_Gate->InstVar;
-    AnaScoreboard(Gatename, (long)AnaMessGate1);
+    AnaScoreboard(Gatename, AnaMessGate1);
     if (Node1 != Pin1 || Node1 == AnaNotyet || Node2 != Pin2 ||
 	Node2 == AnaNotyet)
     {
-	AnaScoreboard(" <undefined state>", (long)AnaMessGate2);
-	AnaScoreboard("$", (long)AnaMessGate3);
+	AnaScoreboard(" <undefined state>", AnaMessGate2);
+	AnaScoreboard("$", AnaMessGate3);
 	return;
     }
     d = Node1 - Node2;
     sprintf(msg, "dV = %s", AnaProbeVoltStr(text, d));
-    AnaScoreboard(msg, (long)AnaMessGate2);
+    AnaScoreboard(msg, AnaMessGate2);
     if (StairsVar->Limit)
-	AnaScoreboard("Current limited", (long)AnaMessGate3);
+	AnaScoreboard("Current limited", AnaMessGate3);
     else
-	AnaScoreboard("Full voltage delivered", (long)AnaMessGate3);
+	AnaScoreboard("Full voltage delivered", AnaMessGate3);
 }
 
 
@@ -1009,7 +1009,7 @@ Log_stairs_initlib_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

@@ -122,15 +122,15 @@ Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
     (*AnaLogglobals->hook.xform)(Inst, &LLx, &LLy);
     (*AnaLogglobals->hook.xform)(Inst, &URx, &URy);
     if (Erase)
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
     else
     {
 	if (Limitflag)
-	    m_color((long)AnaColormap.C_Limiton);
+	    m_color(AnaColormap.C_Limiton);
 	else
-	    m_color((long)AnaLogglobals->color.backgr);
+	    m_color(AnaLogglobals->color.backgr);
     }
-    m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
+    m_fillrect(LLx, LLy, URx, URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -398,7 +398,7 @@ Attr_Ganglion(Analog_action *act)
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 8)
     {
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
 	return;
     }
     if (Attrnum == N_CapVinGnd || Attrnum == N_CapVinVout ||
@@ -1092,14 +1092,14 @@ Probe_Ganglion(Analog_action *act)
 	VPinIn == AnaNotyet || VPinOut == AnaNotyet || VPinLeak == AnaNotyet)
     {
 	sprintf(msg, "%s <undefined>", Gatename);
-	AnaScoreboard(msg, (long)AnaMessGate1);
-	AnaScoreboard("$", (long)AnaMessGate2);
+	AnaScoreboard(msg, AnaMessGate1);
+	AnaScoreboard("$", AnaMessGate2);
 	return;
     }
-    AnaScoreboard(Gatename, (long)AnaMessGate1);
+    AnaScoreboard(Gatename, AnaMessGate1);
     if (GanglionVar->Limit)
     {
-	AnaScoreboard("Ileak out of subthreshold", (long)AnaMessGate2);
+	AnaScoreboard("Ileak out of subthreshold", AnaMessGate2);
 	return;
     }
     ExpoVleak = AnaExpo(GanglionVar->Kn2 * VPinLeak);
@@ -1107,7 +1107,7 @@ Probe_Ganglion(Analog_action *act)
     Ileak = GanglionVar->Kn1 * ExpoVleak * BlendVleak +
 	    GanglionVar->Kn4 * VPinLeak * VPinLeak * (1 - BlendVleak);
     sprintf(msg2, "Ileak = %s", AnaProbeAmpStr(text, Ileak));
-    AnaScoreboard(msg2, (long)AnaMessGate2);
+    AnaScoreboard(msg2, AnaMessGate2);
 }
 
 
@@ -1174,7 +1174,7 @@ Log_ganglion_initlib_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

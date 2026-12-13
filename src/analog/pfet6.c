@@ -156,14 +156,14 @@ Ex_PFET6(Analog_action *act)
 
     if (fabs(Vds) < 0.000708)
     {
-	ExpVds = AnaExpo(1000000L * Vds);
+	ExpVds = AnaExpo(1000000 * Vds);
 	Blend = 1 / (1 + ExpVds);
 	InvBlend = 1 - Blend;
 	VdsInvVcross = Vds * PfetVar->InvVcross;
 	ResForward = 1 + VdsInvVcross;
 	ResReverse = 1 - VdsInvVcross;
 	Early = Blend * ResReverse + InvBlend * ResForward;
-	dBlenddS = 1000000L * (ExpVds * Blend * Blend);
+	dBlenddS = 1000000 * (ExpVds * Blend * Blend);
 	dEarlydS = dBlenddS * ResReverse + Blend * PfetVar->InvVcross -
 		   dBlenddS * ResForward - PfetVar->InvVcross * InvBlend;
 	dEarlydD = -dEarlydS;
@@ -404,7 +404,7 @@ Iin_PFET6(Analog_action *act)
 
 	    if (fabs(Vds) < 0.000708)
 	    {
-		Blend = 1 / (1 + AnaExpo(1000000L * Vds));
+		Blend = 1 / (1 + AnaExpo(1000000 * Vds));
 		VdsInvVcross = Vds * PfetVar->InvVcross;
 		Early = Blend * (1 - VdsInvVcross) +
 			(1 - Blend) * (1 + VdsInvVcross);
@@ -692,7 +692,7 @@ Attr_Pfet6(Analog_action *act)
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 11)
     {
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
 	return;
     }
     if (Attrnum == N_Cgs || Attrnum == N_Cgd)
@@ -918,9 +918,9 @@ Probe_Pfet6(Analog_action *act)
 	Node4 == AnaNotyet)
     {
 	sprintf(msg, "%s <undefined>", Gatename);
-	AnaScoreboard(msg, (long)AnaMessGate1);
-	AnaScoreboard("$", (long)AnaMessGate2);
-	AnaScoreboard("$", (long)AnaMessGate3);
+	AnaScoreboard(msg, AnaMessGate1);
+	AnaScoreboard("$", AnaMessGate2);
+	AnaScoreboard("$", AnaMessGate3);
 	return;
     }
     d1 = Pin2 - Pin3;
@@ -940,33 +940,33 @@ Probe_Pfet6(Analog_action *act)
     switch (AnaLogglobals->probepin)
     {
 	case 0:
-	    AnaScoreboard(Gatename, (long)AnaMessGate1);
+	    AnaScoreboard(Gatename, AnaMessGate1);
 	    break;
 
 	case 1:
 	    sprintf(msg2, "%s (gate)", Gatename);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
 
 	case 2:
 	    sprintf(msg3, "%s%s", Gatename, Name2);
-	    AnaScoreboard(msg3, (long)AnaMessGate1);
+	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
 
 	case 3:
 	    sprintf(msg3, "%s%s", Gatename, Name3);
-	    AnaScoreboard(msg3, (long)AnaMessGate1);
+	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
 
 	case 4:
 	    sprintf(msg2, "%s (well)", Gatename);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
     }
     sprintf(msg3, "Vsd = %s", AnaProbeVoltStr(text, d1));
-    AnaScoreboard(msg3, (long)AnaMessGate2);
+    AnaScoreboard(msg3, AnaMessGate2);
     sprintf(msg3, "Vsg = %s", AnaProbeVoltStr(text, d2));
-    AnaScoreboard(msg3, (long)AnaMessGate3);
+    AnaScoreboard(msg3, AnaMessGate3);
 }
 
 
@@ -1030,7 +1030,7 @@ Log_PFET6_INITLIB_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

@@ -97,15 +97,15 @@ Iswitch1fill(log_grec *Inst, boolean State, boolean Erase)
     (*AnaLogglobals->hook.xform)(Inst, &LLx, &LLy);
     (*AnaLogglobals->hook.xform)(Inst, &URx, &URy);
     if (Erase)
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
     else
     {
 	if (State)
-	    m_color((long)AnaColormap.C_Switchon);
+	    m_color(AnaColormap.C_Switchon);
 	else
-	    m_color((long)AnaColormap.C_Switchoff);
+	    m_color(AnaColormap.C_Switchoff);
     }
-    m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
+    m_fillrect(LLx, LLy, URx, URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -128,15 +128,15 @@ Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
     (*AnaLogglobals->hook.xform)(Inst, &LLx, &LLy);
     (*AnaLogglobals->hook.xform)(Inst, &URx, &URy);
     if (Erase)
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
     else
     {
 	if (Limitflag)
-	    m_color((long)AnaColormap.C_Limiton);
+	    m_color(AnaColormap.C_Limiton);
 	else
-	    m_color((long)AnaLogglobals->color.backgr);
+	    m_color(AnaLogglobals->color.backgr);
     }
-    m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
+    m_fillrect(LLx, LLy, URx, URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -609,7 +609,7 @@ Attr_Iswitch1(Analog_action *act)
 
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 2)
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
     else
 	act->ok = Iswitch1check(act->inst, Attrnum, act);
 }
@@ -1003,12 +1003,12 @@ Probe_Iswitch1(Analog_action *act)
     Pin1 = A_Gate->Pininfo[0].Vmem;
     Node1Ptr = (AnaExt_rec *)inst->pin[0]->info;
     Node1 = Node1Ptr->ltimestep;
-    AnaScoreboard(GateName, (long)AnaMessGate1);
+    AnaScoreboard(GateName, AnaMessGate1);
     if (Node1 != Pin1 || Node1 == AnaNotyet)
     {
-	AnaScoreboard(" <undefined state>", (long)AnaMessGate2);
-	AnaScoreboard("$", (long)AnaMessGate3);
-	AnaScoreboard("$", (long)AnaMessGate4);
+	AnaScoreboard(" <undefined state>", AnaMessGate2);
+	AnaScoreboard("$", AnaMessGate3);
+	AnaScoreboard("$", AnaMessGate4);
 	return;
     }
     A_Gate = (Anainstlist *)act->inst->info;
@@ -1016,23 +1016,23 @@ Probe_Iswitch1(Analog_action *act)
     if (inst->attr[N_Type].nv == Bistable)
     {
 	if (Iswitch1Var->State)
-	    AnaScoreboard("Bistable - On", (long)AnaMessGate2);
+	    AnaScoreboard("Bistable - On", AnaMessGate2);
 	else
-	    AnaScoreboard("Bistable - Off", (long)AnaMessGate2);
+	    AnaScoreboard("Bistable - Off", AnaMessGate2);
     }
     else
     {
 	if (Iswitch1Var->State)
-	    AnaScoreboard("Monostable - On", (long)AnaMessGate2);
+	    AnaScoreboard("Monostable - On", AnaMessGate2);
 	else
-	    AnaScoreboard("Monostable - Off", (long)AnaMessGate2);
+	    AnaScoreboard("Monostable - Off", AnaMessGate2);
     }
     sprintf(msg, "I = %s (Ideal)", AnaProbeAmpStr(text, Iswitch1Var->Iideal));
-    AnaScoreboard(msg, (long)AnaMessGate3);
+    AnaScoreboard(msg, AnaMessGate3);
     if (Iswitch1Var->Limit)
-	AnaScoreboard("Voltage limited", (long)AnaMessGate4);
+	AnaScoreboard("Voltage limited", AnaMessGate4);
     else
-	AnaScoreboard("Full current delivered", (long)AnaMessGate4);
+	AnaScoreboard("Full current delivered", AnaMessGate4);
 }
 
 
@@ -1103,7 +1103,7 @@ Log_iswitch1_initlib_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

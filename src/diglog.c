@@ -565,31 +565,31 @@ startfailed(char *msg)
 static void
 initcolormap(void)
 {
-    m_setcolor((long)log_gray, 4L, 4L, 4L);
-    m_setcolor((long)log_red, 15L, 0L, 0L);
-    m_setcolor((long)log_green, 0L, 15L, 0L);
-    m_setcolor((long)log_yellow, 15L, 15L, 0L);
+    m_setcolor(log_gray, 4, 4, 4);
+    m_setcolor(log_red, 15, 0, 0);
+    m_setcolor(log_green, 0, 15, 0);
+    m_setcolor(log_yellow, 15, 15, 0);
     if (eightcolors)
     {
-	m_setcolor((long)log_cred8, 15L, 0L, 0L);
-	m_setcolor((long)log_black8, 0L, 0L, 0L);
+	m_setcolor(log_cred8, 15, 0, 0);
+	m_setcolor(log_black8, 0, 0, 0);
     }
     else
     {
-	m_setcolor((long)log_mred, 11L, 0L, 0L);
-	m_setcolor((long)log_orange, 15L, 9L, 0L);
+	m_setcolor(log_mred, 11, 0, 0);
+	m_setcolor(log_orange, 15, 9, 0);
     }
-    m_setcolor((long)log_cyan, 0L, 15L, 15L);
-    m_setcolor((long)log_white, 15L, 15L, 15L);
-    m_setcolor((long)log_black, 0L, 0L, 0L);
-    m_setcolor((long)log_pink, 15L, 9L, 9L);
-    m_setcolor((long)log_dyellow, 12L, 12L, 0L);
-    m_setcolor((long)log_xgreen, 0L, 13L, 0L);
-    m_setcolor((long)log_dcyan, 0L, 10L, 10L);
-    m_setcolor((long)log_dred, 8L, 0L, 0L);
-    m_setcolor((long)log_lgray, 10L, 10L, 10L);
-    m_setcolor((long)log_cred, 15L, 0L, 0L);
-    m_vseecolors(0L, 16L, rcolormap, gcolormap, bcolormap);
+    m_setcolor(log_cyan, 0, 15, 15);
+    m_setcolor(log_white, 15, 15, 15);
+    m_setcolor(log_black, 0, 0, 0);
+    m_setcolor(log_pink, 15, 9, 9);
+    m_setcolor(log_dyellow, 12, 12, 0);
+    m_setcolor(log_xgreen, 0, 13, 0);
+    m_setcolor(log_dcyan, 0, 10, 10);
+    m_setcolor(log_dred, 8, 0, 0);
+    m_setcolor(log_lgray, 10, 10, 10);
+    m_setcolor(log_cred, 15, 0, 0);
+    m_vseecolors(0, 16, rcolormap, gcolormap, bcolormap);
 }
 
 
@@ -602,7 +602,7 @@ initcolormap(void)
 static void
 fixcolormap(void)
 {
-    m_vsetcolors(0L, 16L, rcolormap, gcolormap, bcolormap);
+    m_vsetcolors(0, 16, rcolormap, gcolormap, bcolormap);
     recolor_log_cursors(gg.color.cursor, true);
 }
 
@@ -618,8 +618,8 @@ initscreen(void)
 {
     m_init_screen();
     m_upside_down();
-    m_setlinestyle(1L, 0xf0f0L);
-    m_setlinestyle(2L, 0xaaaaL);
+    m_setlinestyle(1, 0xf0f0);
+    m_setlinestyle(2, 0xaaaaL);
     init_X_screen();
     onescreen = nc_alphashared();
     eightcolors = (m_maxcolor <= 7);
@@ -866,8 +866,7 @@ hline(short x1, short x2, short y)
     short yy;
 
     yy = y * gg.scale - gg.yoff;
-    m_drawline(x1 * gg.scale - gg.xoff, (long)yy, x2 * gg.scale - gg.xoff,
-	       (long)yy);
+    m_drawline(x1 * gg.scale - gg.xoff, yy, x2 * gg.scale - gg.xoff, yy);
 }
 
 
@@ -890,8 +889,7 @@ vline(short x, short y1, short y2)
     short xx;
 
     xx = x * gg.scale - gg.xoff;
-    m_drawline((long)xx, y1 * gg.scale - gg.yoff, (long)xx,
-	       y2 * gg.scale - gg.yoff);
+    m_drawline(xx, y1 * gg.scale - gg.yoff, xx, y2 * gg.scale - gg.yoff);
 }
 
 
@@ -954,11 +952,11 @@ drawstr2(short x, short y, char *s)
     if (m_curcolor() < 16)
     {
 	save = m_curcolor();
-	m_color((long)gg.color.backgr);
-	m_fillrect(x - 1L, y - 2L, x + m_strwidth(logfont_lfont, s), y + 9L);
+	m_color(gg.color.backgr);
+	m_fillrect(x - 1, y - 2, x + m_strwidth(logfont_lfont, s), y + 9);
 	m_color(save);
     }
-    m_move((long)x, (long)y);
+    m_move(x, y);
     m_displaytext(s);
 }
 
@@ -977,12 +975,11 @@ rightstr2(short x, short y, char *s)
     if (m_curcolor() < 16)
     {
 	save = m_curcolor();
-	m_color((long)gg.color.backgr);
-	m_fillrect(x + m_strwidth(logfont_lfont, s) - 1, y - 2L, x + 1L,
-		   y + 9L);
+	m_color(gg.color.backgr);
+	m_fillrect(x + m_strwidth(logfont_lfont, s) - 1, y - 2, x + 1, y + 9);
 	m_color(save);
     }
-    m_rightstr((long)x, (long)y, logfont_lfont, s);
+    m_rightstr(x, y, logfont_lfont, s);
 }
 
 
@@ -1001,12 +998,12 @@ centerstr2(short x, short y, char *s)
     if (m_curcolor() < 16)
     {
 	save = m_curcolor();
-	m_color((long)gg.color.backgr);
+	m_color(gg.color.backgr);
 	w = m_strwidth(logfont_lfont, s) / 2 + 2;
-	m_fillrect((long)(x - w), y - 2L, (long)(x + w), y + 9L);
+	m_fillrect(x - w, y - 2, x + w, y + 9);
 	m_color(save);
     }
-    m_centerstr((long)x, (long)y, logfont_lfont, s);
+    m_centerstr(x, y, logfont_lfont, s);
 }
 
 
@@ -1028,7 +1025,7 @@ drawnum2(short x, short y, short n)
 {
     char s[3];
 
-    m_move((long)x, (long)y);
+    m_move(x, y);
     strcpy(s, "  ");
     if (n >= 10)
 	s[0] = n / 10 + '0';
@@ -1101,7 +1098,7 @@ plainxformcoords(log_grec *g, short *x, short *y)
 static void
 clipon(void)
 {
-    m_clip(0L, 0L, (long)across, baseline - 1L);
+    m_clip(0, 0, across, baseline - 1);
 }
 
 
@@ -1140,8 +1137,8 @@ clipoff(void)
 static void
 uerase(short x1, short y1, short x2, short y2)
 {
-    m_color((long)gg.color.backgr);
-    m_fillrect((long)x1, (long)y1, (long)x2, (long)y2);
+    m_color(gg.color.backgr);
+    m_fillrect(x1, y1, x2, y2);
 }
 
 
@@ -1168,7 +1165,7 @@ norabbits(void)
     {
 	if (rabtable[i].next == 1)
 	{
-	    m_bunny((long)rabtable[i].x, (long)rabtable[i].y);
+	    m_bunny(rabtable[i].x, rabtable[i].y);
 	    rabtable[i].next = 0;
 	}
     }
@@ -1204,8 +1201,8 @@ addrabbit(void)
     }
     if (j == -1)
     {
-	j = P_rand(&gg.rndseed, (long)rabtabsize);
-	m_bunny((long)rabtable[j].x, (long)rabtable[j].y);
+	j = P_rand(&gg.rndseed, rabtabsize);
+	m_bunny(rabtable[j].x, rabtable[j].y);
 	rabtable[j].next = 0;
     }
     do
@@ -1227,7 +1224,7 @@ addrabbit(void)
     rabtable[j].next = 1;
     rabtable[j].x = rx;
     rabtable[j].y = ry;
-    m_bunny((long)rx, (long)ry);
+    m_bunny(rx, ry);
     rabflag = true;
     rabtime = timers_sysclock();
 }
@@ -1371,8 +1368,8 @@ xorcursor(void)
     gg.cy_min = 0;
     gg.cy_max = baseline - 1;
     curcm = m_curcolormode();
-    m_colormode((long)m_xor);
-    m_color((long)gg.color.cursor);
+    m_colormode(m_xor);
+    m_color(gg.color.cursor);
     if (!chairflag || cursortype == grid)
     {
 	if (cursortype != normal && cursy < baseline)
@@ -1383,15 +1380,15 @@ xorcursor(void)
 		    choose_log_cursor(0);
 		    if (chairflag)
 		    {
-			m_drawline(cursx1 - 3L, cursy1 - 5L, cursx1 + 3L,
-				   cursy1 + 5L);
-			m_drawline(cursx1 - 3L, cursy1 + 5L, cursx1 + 3L,
-				   cursy1 - 5L);
+			m_drawline(cursx1 - 3, cursy1 - 5, cursx1 + 3,
+				   cursy1 + 5);
+			m_drawline(cursx1 - 3, cursy1 + 5, cursx1 + 3,
+				   cursy1 - 5);
 		    }
 		    cx0 = (cursx + gg.xoff) / gg.scale * gg.scale - gg.xoff;
 		    cy0 = (cursy + gg.yoff) / gg.scale * gg.scale - gg.yoff;
-		    m_drawline(0L, (long)cy0, (long)across, (long)cy0);
-		    m_drawline((long)cx0, 0L, (long)cx0, baseline - 1L);
+		    m_drawline(0, cy0, across, cy0);
+		    m_drawline(cx0, 0, cx0, baseline - 1);
 		    break;
 
 		case deletecursor:
@@ -1411,7 +1408,7 @@ xorcursor(void)
 		    cx0 = (cursx + gg.xoff + 2) / gg.scale;
 		    cy0 = (cursy + gg.yoff + 2) / gg.scale;
 		    m_saveclip();
-		    m_clip(0L, 0L, (long)across, baseline - 1L);
+		    m_clip(0, 0, across, baseline - 1);
 		    gg.cx_min = cx0;
 		    gg.cx_max = cx0 + copybuf.dxcopy;
 		    gg.cy_min = cy0;
@@ -1427,9 +1424,9 @@ xorcursor(void)
 	    {
 		choose_log_cursor(0);
 		if (cursx < 45)
-		    m_bunny(0L, cursy - 17L);
+		    m_bunny(0, cursy - 17);
 		else
-		    m_bunny(cursx - 45L, cursy - 17L);
+		    m_bunny(cursx - 45, cursy - 17);
 	    }
 	    else if (gg.probemode)
 	    {
@@ -1447,10 +1444,10 @@ xorcursor(void)
 	{
 	    choose_log_cursor(0);
 	    if (vlsi)
-		m_color((long)gg.color.wire[curwcolor - log_wcol_normal]);
+		m_color(gg.color.wire[curwcolor - log_wcol_normal]);
 	    else
-		m_color((long)gg.color.xwire);
-	    m_drawline((long)cursx1, (long)cursy1, (long)cursx2, (long)cursy2);
+		m_color(gg.color.xwire);
+	    m_drawline(cursx1, cursy1, cursx2, cursy2);
 	}
 	else
 	{
@@ -1645,7 +1642,7 @@ log_setmode(const char *s)
 
     remcursor();
     clipoff();
-    m_color((long)gg.color.backgr);
+    m_color(gg.color.backgr);
     if (gg.showpage > 0)
 	drawstr2(across + menux3, line2, modename);
     refreditmode(); /*may have been trashed by previous mode name*/
@@ -1653,14 +1650,14 @@ log_setmode(const char *s)
     {
 	strcpy(modename, s);
 	modeflag = true;
-	m_color((long)gg.color.selword);
+	m_color(gg.color.selword);
     }
     else
     {
 	if (gg.probekind != NULL)
 	{
 	    strcpy(modename, gg.probekind->name);
-	    m_color((long)gg.color.selword);
+	    m_color(gg.color.selword);
 	}
 	else
 	{
@@ -1670,7 +1667,7 @@ log_setmode(const char *s)
 	    modetime = timers_sysclock() / 6000;
 	    if (!strcmp(modename, "00:00"))
 		strcpy(modename, "__@/ ");
-	    m_color((long)gg.color.menuword);
+	    m_color(gg.color.menuword);
 	}
 	modeflag = false;
 	modeprobekind = gg.probekind;
@@ -1786,7 +1783,7 @@ strwordx(char *buf, char *wrd)
 	strword(buf, wrd);
 	return;
     }
-    i = strposc(buf, '"', 2L);
+    i = strposc(buf, '"', 2);
     if (i == 0)
 	i = strlen(buf) + 1;
     strpart(wrd, buf, 2, i - 1);
@@ -2092,8 +2089,8 @@ peninkind(short xx, short yy)
     short i;
 
     Result = NULL;
-    if (!(P_ibetween((long)kindgroupleft, (long)xx, kindgroupright - 1L) &&
-	  P_ibetween((long)baseline, (long)yy, (long)down)))
+    if (!(P_ibetween(kindgroupleft, xx, kindgroupright - 1L) &&
+	  P_ibetween(baseline, yy, down)))
 	return Result;
     i = kindgroup[(xx - kindgroupleft) / kindgroupspacing];
     if (i > 0)
@@ -2244,7 +2241,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
     l1 = *lbl;
     while (l1 != NULL)
     {
-	j = strposc(l1->s, ':', 1L);
+	j = strposc(l1->s, ':', 1);
 	if (j != 0 && j != strpos2(l1->s, "::", 1))
 	    (*numattrs)++;
 	l1->value = (na_long)strlen(l1->s);
@@ -2258,7 +2255,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
     yy = 0;
     while (l1 != NULL)
     {
-	j1 = strposc(l1->s, ':', 1L);
+	j1 = strposc(l1->s, ':', 1);
 	if (j1 != 0 && j1 != strpos2(l1->s, "::", 1))
 	{
 	    kattr = &(*attr)[j];
@@ -2267,7 +2264,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 	    strtriml(l1->s);
 	    while (*l1->s == '[')
 	    {
-		j2 = strposc(l1->s, ']', 1L);
+		j2 = strposc(l1->s, ']', 1);
 		if (j2 < 3)
 		    break;
 		l2 = strlist_append(&attrnames,
@@ -2276,7 +2273,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 		strcpy(l1->s, l1->s + j2);
 		strtriml(l1->s);
 	    }
-	    j2 = strposc(l1->s, ';', 1L);
+	    j2 = strposc(l1->s, ';', 1);
 	    if (j2 != 0 && j2 < j1)
 	    {
 		sprintf(buf, "%.*s", j2 - 1, l1->s);
@@ -2408,7 +2405,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 	    }
 	    else if (kattr->dtype == 'C')
 	    {
-		j1 = strposc(l1->s, ':', 1L);
+		j1 = strposc(l1->s, ':', 1);
 		sprintf(buf, "%.*s", j1 - 1, l1->s);
 		strrtrim(buf);
 		strcpy(l1->s, l1->s + j1 - 1);
@@ -2424,7 +2421,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 	    }
 	    else if (kattr->dtype == 'A')
 	    {
-		j1 = strposc(l1->s, ':', 1L);
+		j1 = strposc(l1->s, ':', 1);
 		sprintf(buf, "%.*s", j1 - 1, l1->s);
 		strrtrim(buf);
 		strcpy(l1->s, l1->s + j1 - 1);
@@ -2489,7 +2486,7 @@ parselabel(na_strlist **lbl, short *numattrs, log_kattrrec **attr)
 	    }
 	    if (kattr->blnk)
 		kattr->opt = true;
-	    j1 = strposc(l1->s, ':', 1L);
+	    j1 = strposc(l1->s, ':', 1);
 	    strcpy(l1->s, l1->s + j1);
 	    j++;
 	    kattr->y = yy;
@@ -3023,10 +3020,10 @@ clearscreen(void)
 {
     remcursor();
     m_noclip();
-    m_vsetcolors((long)gg.color.backgr, 1L, &rcolormap[gg.color.backgr],
+    m_vsetcolors(gg.color.backgr, 1, &rcolormap[gg.color.backgr],
 		 &gcolormap[gg.color.backgr], &bcolormap[gg.color.backgr]);
-    m_color((long)gg.color.backgr);
-    m_fillrect(0L, 0L, (long)across, (long)down);
+    m_color(gg.color.backgr);
+    m_fillrect(0, 0, across, down);
     fixcolormap();
     resetmessages();
     bottomcount = 0;
@@ -3262,8 +3259,8 @@ pen(void)
 	rval = (char)(x * rcolormap[cred] / 255);
 	gval = (char)(x * gcolormap[cred] / 255);
 	bval = (char)(x * bcolormap[cred] / 255);
-	m_vsetcolors((long)cred, 1L, (unsigned char *)&rval,
-		     (unsigned char *)&gval, (unsigned char *)&bval);
+	m_vsetcolors(cred, 1, (unsigned char *)&rval, (unsigned char *)&gval,
+		     (unsigned char *)&bval);
     }
     if (gg.t.moving)
     {
@@ -3528,7 +3525,7 @@ drawvector2(log_vectorrec *v, long x1, long y1, long x2, long y2)
 			m_draw(coord, y1);
 		    }
 		    else
-			m_circle((x1 + x2) / 2, (y1 + y2) / 2, 1L);
+			m_circle((x1 + x2) / 2, (y1 + y2) / 2, 1);
 		    break;
 
 		case 5:
@@ -3555,7 +3552,7 @@ drawvector2(log_vectorrec *v, long x1, long y1, long x2, long y2)
 			m_draw(coord, y1);
 		    }
 		    else
-			m_circle((x1 + x2) / 2, (y1 + y2) / 2, 2L);
+			m_circle((x1 + x2) / 2, (y1 + y2) / 2, 2);
 		    break;
 
 		default:
@@ -3611,7 +3608,7 @@ drawvector4(log_vectorrec *v, long x1, long y1, long x2, long y2, long x3,
 	    yarr[2] = y3;
 	    xarr[3] = x4;
 	    yarr[3] = y4;
-	    m_fillpoly(4L, xarr, yarr);
+	    m_fillpoly(4, xarr, yarr);
 	    break;
     }
 }
@@ -3644,7 +3641,7 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 	     (v->torg / 3 - 1) * log_rotyx[rot];
 	ty = (v->torg % 3 - 1) * log_rotxy[rot] +
 	     (v->torg / 3 - 1) * log_rotyy[rot];
-	i = strposc(v->sp, '$', 1L) - 1; /* -1 if there is none */
+	i = strposc(v->sp, '$', 1) - 1; /* -1 if there is none */
 	if (i >= 0 && v->sp[i + 1] != '\0')
 	{
 	    strcpy(buf, v->sp);
@@ -3677,7 +3674,7 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 		switch (mode)
 		{
 		    case 'P':
-			j = strposc("0.,+123-456*789/E()^", buf[i], 1L);
+			j = strposc("0.,+123-456*789/E()^", buf[i], 1);
 			if (j > 0)
 			    buf[i] = (char)(j + 147);
 			break;
@@ -3685,7 +3682,7 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 		    case 'B':
 			j = strposc("0.,+123-456*789/"
 				    "\001()^ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-				    toupper(buf[i]), 1L);
+				    toupper(buf[i]), 1);
 			if (j > 20)
 			    buf[i] = (char)(j + 147);
 			else if (j > 0)
@@ -3694,7 +3691,7 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 
 		    case 'O':
 			j = strposc("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
-				    toupper(buf[i]), 1L);
+				    toupper(buf[i]), 1);
 			if (j > 0)
 			    buf[i] = (char)(j + 213);
 			break;
@@ -3743,7 +3740,7 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
 	len = strlen(v->sp);
 	for (i = 0; i < len; i++)
 	{
-	    j = strposc(big1, v->sp[i], 1L);
+	    j = strposc(big1, v->sp[i], 1);
 	    if (j <= 20)
 		buf[i] = (char)(j + 127);
 	    else if (j <= 46)
@@ -3779,7 +3776,7 @@ drawtext(log_vectorrec *v, long scale, long rot, long xx, long yy)
     len = strlen(v->sp);
     for (i = 0; i < len; i++)
     {
-	j = strposc(big2, v->sp[i], 1L);
+	j = strposc(big2, v->sp[i], 1);
 	if (j <= 15)
 	    buf[i] = (char)(j + 193);
 	else
@@ -3830,7 +3827,7 @@ plaindrawgatec(short x, short y, short g, short c)
 	return;
     hidecursor();
     hascolor = (c != gg.color.backgr && c != gg.color.conflict);
-    m_color((long)c);
+    m_color(c);
     if (g < log_kindoffset)
     {
 	numvects = k->numvects;
@@ -3841,37 +3838,37 @@ plaindrawgatec(short x, short y, short g, short c)
 	    {
 		case '1':
 		    if (hascolor)
-			m_color((long)c);
+			m_color(c);
 		    break;
 
 		case '2':
 		    if (hascolor)
-			m_color((long)gategreen);
+			m_color(gategreen);
 		    break;
 
 		case '3':
 		    if (hascolor)
-			m_color((long)gateyellow);
+			m_color(gateyellow);
 		    break;
 
 		case '4':
 		    if (hascolor)
-			m_color((long)gatered);
+			m_color(gatered);
 		    break;
 
 		case '5':
 		    if (hascolor)
-			m_color((long)gateorange);
+			m_color(gateorange);
 		    break;
 
 		case '6':
 		    if (hascolor)
-			m_color((long)gateblack);
+			m_color(gateblack);
 		    break;
 
 		case '7':
 		    if (hascolor)
-			m_color((long)gatewhite);
+			m_color(gatewhite);
 		    break;
 
 		case 'v':
@@ -3879,23 +3876,20 @@ plaindrawgatec(short x, short y, short g, short c)
 		case 'e':
 		case 'E':
 		case 'r':
-		    drawvector2(&k->vector[i], (long)(x + vec->x1),
-				(long)(y + vec->y1), (long)(x + vec->x2),
-				(long)(y + vec->y2));
+		    drawvector2(&k->vector[i], x + vec->x1, y + vec->y1,
+				x + vec->x2, y + vec->y2);
 		    break;
 
 		case 'c':
 		case 'F':
-		    drawvector4(&k->vector[i], (long)(x + vec->x1),
-				(long)(y + vec->y1), (long)(x + vec->x2),
-				(long)(y + vec->y2), (long)(x + vec->x3),
-				(long)(y + vec->y3), (long)(x + vec->x4),
-				(long)(y + vec->y4));
+		    drawvector4(&k->vector[i], x + vec->x1, y + vec->y1,
+				x + vec->x2, y + vec->y2, x + vec->x3,
+				y + vec->y3, x + vec->x4, y + vec->y4);
 		    break;
 
 		case 't':
-		    drawtext(&k->vector[i], (long)log_scale0, 0L,
-			     (long)(x + vec->x1), (long)(y + vec->y1));
+		    drawtext(&k->vector[i], log_scale0, 0, x + vec->x1,
+			     y + vec->y1);
 		    break;
 	    }
 	}
@@ -3915,37 +3909,37 @@ plaindrawgatec(short x, short y, short g, short c)
 	    {
 		case '1':
 		    if (hascolor)
-			m_color((long)c);
+			m_color(c);
 		    break;
 
 		case '2':
 		    if (hascolor)
-			m_color((long)gategreen);
+			m_color(gategreen);
 		    break;
 
 		case '3':
 		    if (hascolor)
-			m_color((long)gateyellow);
+			m_color(gateyellow);
 		    break;
 
 		case '4':
 		    if (hascolor)
-			m_color((long)gatered);
+			m_color(gatered);
 		    break;
 
 		case '5':
 		    if (hascolor)
-			m_color((long)gateorange);
+			m_color(gateorange);
 		    break;
 
 		case '6':
 		    if (hascolor)
-			m_color((long)gateblack);
+			m_color(gateblack);
 		    break;
 
 		case '7':
 		    if (hascolor)
-			m_color((long)gatewhite);
+			m_color(gatewhite);
 		    break;
 
 		case 'v':
@@ -3954,29 +3948,29 @@ plaindrawgatec(short x, short y, short g, short c)
 		case 'E':
 		case 'r':
 		    drawvector2(&k->vector[i],
-				(long)(x + vec->x1 * rxx + vec->y1 * ryx),
-				(long)(y + vec->x1 * rxy + vec->y1 * ryy),
-				(long)(x + vec->x2 * rxx + vec->y2 * ryx),
-				(long)(y + vec->x2 * rxy + vec->y2 * ryy));
+				x + vec->x1 * rxx + vec->y1 * ryx,
+				y + vec->x1 * rxy + vec->y1 * ryy,
+				x + vec->x2 * rxx + vec->y2 * ryx,
+				y + vec->x2 * rxy + vec->y2 * ryy);
 		    break;
 
 		case 'c':
 		case 'F':
 		    drawvector4(&k->vector[i],
-				(long)(x + vec->x1 * rxx + vec->y1 * ryx),
-				(long)(y + vec->x1 * rxy + vec->y1 * ryy),
-				(long)(x + vec->x2 * rxx + vec->y2 * ryx),
-				(long)(y + vec->x2 * rxy + vec->y2 * ryy),
-				(long)(x + vec->x3 * rxx + vec->y3 * ryx),
-				(long)(y + vec->x3 * rxy + vec->y3 * ryy),
-				(long)(x + vec->x4 * rxx + vec->y4 * ryx),
-				(long)(y + vec->x4 * rxy + vec->y4 * ryy));
+				x + vec->x1 * rxx + vec->y1 * ryx,
+				y + vec->x1 * rxy + vec->y1 * ryy,
+				x + vec->x2 * rxx + vec->y2 * ryx,
+				y + vec->x2 * rxy + vec->y2 * ryy,
+				x + vec->x3 * rxx + vec->y3 * ryx,
+				y + vec->x3 * rxy + vec->y3 * ryy,
+				x + vec->x4 * rxx + vec->y4 * ryx,
+				y + vec->x4 * rxy + vec->y4 * ryy);
 		    break;
 
 		case 't':
-		    drawtext(&k->vector[i], (long)log_scale0, (long)z,
-			     (long)(x + vec->x1 * rxx + vec->y1 * ryx),
-			     (long)(y + vec->x1 * rxy + vec->y1 * ryy));
+		    drawtext(&k->vector[i], log_scale0, z,
+			     x + vec->x1 * rxx + vec->y1 * ryx,
+			     y + vec->x1 * rxy + vec->y1 * ryy);
 		    break;
 	    }
 	}
@@ -4003,8 +3997,8 @@ udrawgatec(short x, short y, short g, short c)
     if (g == 0)
     {
 	hidecursor();
-	m_color((long)c);
-	m_drawpoint((long)x, (long)y);
+	m_color(c);
+	m_drawpoint(x, y);
 	hidecursor();
 	return;
     }
@@ -4024,7 +4018,7 @@ udrawgatec(short x, short y, short g, short c)
     ryx = log_rotyx[z] * maxsafescale;
     ryy = log_rotyy[z] * maxsafescale;
     hidecursor();
-    m_color((long)c);
+    m_color(c);
     numvects = k->numvects;
     for (i = 0; i < numvects; i++)
     {
@@ -4033,37 +4027,37 @@ udrawgatec(short x, short y, short g, short c)
 	{
 	    case '1':
 		if (hascolor)
-		    m_color((long)c);
+		    m_color(c);
 		break;
 
 	    case '2':
 		if (hascolor)
-		    m_color((long)gategreen);
+		    m_color(gategreen);
 		break;
 
 	    case '3':
 		if (hascolor)
-		    m_color((long)gateyellow);
+		    m_color(gateyellow);
 		break;
 
 	    case '4':
 		if (hascolor)
-		    m_color((long)gatered);
+		    m_color(gatered);
 		break;
 
 	    case '5':
 		if (hascolor)
-		    m_color((long)gateorange);
+		    m_color(gateorange);
 		break;
 
 	    case '6':
 		if (hascolor)
-		    m_color((long)gateblack);
+		    m_color(gateblack);
 		break;
 
 	    case '7':
 		if (hascolor)
-		    m_color((long)gatewhite);
+		    m_color(gatewhite);
 		break;
 
 	    case 'v':
@@ -4071,26 +4065,24 @@ udrawgatec(short x, short y, short g, short c)
 	    case 'e':
 	    case 'E':
 	    case 'r':
-		drawvector2(
-			&k->vector[i],
-			(long)(x + (vec->x1 * rxx + vec->y1 * ryx) / k->bbmax),
-			(long)(y + (vec->x1 * rxy + vec->y1 * ryy) / k->bbmax),
-			(long)(x + (vec->x2 * rxx + vec->y2 * ryx) / k->bbmax),
-			(long)(y + (vec->x2 * rxy + vec->y2 * ryy) / k->bbmax));
+		drawvector2(&k->vector[i],
+			    x + (vec->x1 * rxx + vec->y1 * ryx) / k->bbmax,
+			    y + (vec->x1 * rxy + vec->y1 * ryy) / k->bbmax,
+			    x + (vec->x2 * rxx + vec->y2 * ryx) / k->bbmax,
+			    y + (vec->x2 * rxy + vec->y2 * ryy) / k->bbmax);
 		break;
 
 	    case 'c':
 	    case 'F':
-		drawvector4(
-			&k->vector[i],
-			(long)(x + (vec->x1 * rxx + vec->y1 * ryx) / k->bbmax),
-			(long)(y + (vec->x1 * rxy + vec->y1 * ryy) / k->bbmax),
-			(long)(x + (vec->x2 * rxx + vec->y2 * ryx) / k->bbmax),
-			(long)(y + (vec->x2 * rxy + vec->y2 * ryy) / k->bbmax),
-			(long)(x + (vec->x3 * rxx + vec->y3 * ryx) / k->bbmax),
-			(long)(y + (vec->x3 * rxy + vec->y3 * ryy) / k->bbmax),
-			(long)(x + (vec->x4 * rxx + vec->y4 * ryx) / k->bbmax),
-			(long)(y + (vec->x4 * rxy + vec->y4 * ryy) / k->bbmax));
+		drawvector4(&k->vector[i],
+			    x + (vec->x1 * rxx + vec->y1 * ryx) / k->bbmax,
+			    y + (vec->x1 * rxy + vec->y1 * ryy) / k->bbmax,
+			    x + (vec->x2 * rxx + vec->y2 * ryx) / k->bbmax,
+			    y + (vec->x2 * rxy + vec->y2 * ryy) / k->bbmax,
+			    x + (vec->x3 * rxx + vec->y3 * ryx) / k->bbmax,
+			    y + (vec->x3 * rxy + vec->y3 * ryy) / k->bbmax,
+			    x + (vec->x4 * rxx + vec->y4 * ryx) / k->bbmax,
+			    y + (vec->x4 * rxy + vec->y4 * ryy) / k->bbmax);
 		break;
 	}
     }
@@ -4119,7 +4111,7 @@ drawgatedotsc(short x, short y, short g, short c)
 
     if (g == 0 || vlsi)
 	return;
-    m_color((long)c);
+    m_color(c);
     z = g / log_kindoffset;
     if (z != 0)
     {
@@ -4168,7 +4160,7 @@ drawgatec(short x, short y, short g, short c)
 	xx = x * gg.scale - gg.xoff;
 	yy = y * gg.scale - gg.yoff;
 	hidecursor();
-	m_color((long)c);
+	m_color(c);
 	hascolor = (c != gg.color.backgr && c != gg.color.conflict);
 	krec = gatekind(g);
 	numvects = krec->numvects;
@@ -4179,63 +4171,60 @@ drawgatec(short x, short y, short g, short c)
 	    {
 		case '1':
 		    if (hascolor)
-			m_color((long)c);
+			m_color(c);
 		    break;
 
 		case '2':
 		    if (hascolor)
-			m_color((long)gategreen);
+			m_color(gategreen);
 		    break;
 
 		case '3':
 		    if (hascolor)
-			m_color((long)gateyellow);
+			m_color(gateyellow);
 		    break;
 
 		case '4':
 		    if (hascolor)
-			m_color((long)gatered);
+			m_color(gatered);
 		    break;
 
 		case '5':
 		    if (hascolor)
-			m_color((long)gateorange);
+			m_color(gateorange);
 		    break;
 
 		case '6':
 		    if (hascolor)
-			m_color((long)gateblack);
+			m_color(gateblack);
 		    break;
 
 		case '7':
 		    if (hascolor)
-			m_color((long)gatewhite);
+			m_color(gatewhite);
 		    break;
 
 		case 'v':
 		case 'r':
-		    drawvector2(&krec->vector[i],
-				(long)(xx + (vec->x1 * rxx + vec->y1 * ryx) /
-						    log_scale0),
-				(long)(yy + (vec->x1 * rxy + vec->y1 * ryy) /
-						    log_scale0),
-				(long)(xx + (vec->x2 * rxx + vec->y2 * ryx) /
-						    log_scale0),
-				(long)(yy + (vec->x2 * rxy + vec->y2 * ryy) /
-						    log_scale0));
+		    drawvector2(
+			    &krec->vector[i],
+			    xx + (vec->x1 * rxx + vec->y1 * ryx) / log_scale0,
+			    yy + (vec->x1 * rxy + vec->y1 * ryy) / log_scale0,
+			    xx + (vec->x2 * rxx + vec->y2 * ryx) / log_scale0,
+			    yy + (vec->x2 * rxy + vec->y2 * ryy) / log_scale0);
 		    break;
 
 		case 'C':
 		    m_circle(xx + ((vec->x1 + vec->x2) * rxx +
 				   (vec->y1 + vec->y2) * ryx) /
-					     (log_scale0 * 2L),
+					     (log_scale0 * 2),
 			     yy + ((vec->x1 + vec->x2) * rxy +
 				   (vec->y1 + vec->y2) * ryy) /
-					     (log_scale0 * 2L),
-			     P_imax2((long)abs((vec->x1 - vec->x2) * rxx +
-					       (vec->y1 - vec->y2) * ryx),
-				     (long)abs((vec->x1 - vec->x2) * ryx +
-					       (vec->y1 - vec->y2) * ryy)) /
+					     (log_scale0 * 2),
+			     P_imax2(abs((vec->x1 - vec->x2) * rxx +
+					 (vec->y1 - vec->y2) * ryx),
+				     abs((vec->x1 - vec->x2) * ryx +
+					 (vec->y1 - vec->y2) * ryy)) /
 				     (log_scale0 * 2));
 		    break;
 
@@ -4244,16 +4233,16 @@ drawgatec(short x, short y, short g, short c)
 		    m_color(m_trans);
 		    m_ellipse(xx + ((vec->x1 + vec->x2) * rxx +
 				    (vec->y1 + vec->y2) * ryx) /
-					      (log_scale0 * 2L),
+					      (log_scale0 * 2),
 			      yy + ((vec->x1 + vec->x2) * rxy +
 				    (vec->y1 + vec->y2) * ryy) /
-					      (log_scale0 * 2L),
+					      (log_scale0 * 2),
 			      ((vec->x1 - vec->x2) * rxx +
 			       (vec->y1 - vec->y2) * ryx) /
-				      (log_scale0 * 2L),
+				      (log_scale0 * 2),
 			      ((vec->x1 - vec->x2) * ryx +
 			       (vec->y1 - vec->y2) * ryy) /
-				      (log_scale0 * 2L),
+				      (log_scale0 * 2),
 			      savecol);
 		    m_color(savecol);
 		    break;
@@ -4261,46 +4250,37 @@ drawgatec(short x, short y, short g, short c)
 		case 'E':
 		    m_ellipse(xx + ((vec->x1 + vec->x2) * rxx +
 				    (vec->y1 + vec->y2) * ryx) /
-					      (log_scale0 * 2L),
+					      (log_scale0 * 2),
 			      yy + ((vec->x1 + vec->x2) * rxy +
 				    (vec->y1 + vec->y2) * ryy) /
-					      (log_scale0 * 2L),
+					      (log_scale0 * 2),
 			      ((vec->x1 - vec->x2) * rxx +
 			       (vec->y1 - vec->y2) * ryx) /
-				      (log_scale0 * 2L),
+				      (log_scale0 * 2),
 			      ((vec->x1 - vec->x2) * ryx +
 			       (vec->y1 - vec->y2) * ryy) /
-				      (log_scale0 * 2L),
+				      (log_scale0 * 2),
 			      m_curcolor());
 		    break;
 
 		case 'c':
 		case 'F':
-		    drawvector4(&krec->vector[i],
-				(long)(xx + (vec->x1 * rxx + vec->y1 * ryx) /
-						    log_scale0),
-				(long)(yy + (vec->x1 * rxy + vec->y1 * ryy) /
-						    log_scale0),
-				(long)(xx + (vec->x2 * rxx + vec->y2 * ryx) /
-						    log_scale0),
-				(long)(yy + (vec->x2 * rxy + vec->y2 * ryy) /
-						    log_scale0),
-				(long)(xx + (vec->x3 * rxx + vec->y3 * ryx) /
-						    log_scale0),
-				(long)(yy + (vec->x3 * rxy + vec->y3 * ryy) /
-						    log_scale0),
-				(long)(xx + (vec->x4 * rxx + vec->y4 * ryx) /
-						    log_scale0),
-				(long)(yy + (vec->x4 * rxy + vec->y4 * ryy) /
-						    log_scale0));
+		    drawvector4(
+			    &krec->vector[i],
+			    xx + (vec->x1 * rxx + vec->y1 * ryx) / log_scale0,
+			    yy + (vec->x1 * rxy + vec->y1 * ryy) / log_scale0,
+			    xx + (vec->x2 * rxx + vec->y2 * ryx) / log_scale0,
+			    yy + (vec->x2 * rxy + vec->y2 * ryy) / log_scale0,
+			    xx + (vec->x3 * rxx + vec->y3 * ryx) / log_scale0,
+			    yy + (vec->x3 * rxy + vec->y3 * ryy) / log_scale0,
+			    xx + (vec->x4 * rxx + vec->y4 * ryx) / log_scale0,
+			    yy + (vec->x4 * rxy + vec->y4 * ryy) / log_scale0);
 		    break;
 
 		case 't':
-		    drawtext(&krec->vector[i], (long)gg.scale, (long)z,
-			     (long)(xx + (vec->x1 * rxx + vec->y1 * ryx) /
-						 log_scale0),
-			     (long)(yy + (vec->x1 * rxy + vec->y1 * ryy) /
-						 log_scale0));
+		    drawtext(&krec->vector[i], gg.scale, z,
+			     xx + (vec->x1 * rxx + vec->y1 * ryx) / log_scale0,
+			     yy + (vec->x1 * rxy + vec->y1 * ryy) / log_scale0);
 		    break;
 	    }
 	}
@@ -4327,7 +4307,7 @@ signallabel(short x, short y, short gtype, short sig, short c)
     if (!(sig != 0 && (k->flags & NAMED)))
 	return;
     remcursor();
-    m_color((long)c);
+    m_color(c);
     if (((k->flags & NRIGHT) != 0) != (gtype / log_kindoffset == 0))
 	drawstr2((int)(x -
 		       m_strwidth(NULL,
@@ -4382,7 +4362,7 @@ drawpnums(log_grec *g, short c)
 
     if (zoom <= 0 || gg.textinvisible || gg.pnuminvisible)
 	return;
-    m_color((long)c);
+    m_color(c);
     rxx = log_rotxx[g->rot];
     rxy = log_rotxy[g->rot];
     ryx = log_rotyx[g->rot];
@@ -4613,25 +4593,25 @@ drawsolderc(short x, short y, short c)
     if (vlsi)
     {
 	if (c == gg.color.conflict || c == gg.color.backgr)
-	    m_color((long)c);
+	    m_color(c);
 	else
-	    m_color((long)gg.color.vlsicut);
+	    m_color(gg.color.vlsicut);
 	x = x * gg.scale - gg.xoff;
 	y = y * gg.scale - gg.yoff;
-	m_drawline(x - 3L, y - 3L, x + 3L, y + 3L);
-	m_drawline(x - 3L, y + 3L, x + 3L, y - 3L);
-	m_drawline(x - 2L, y - 3L, x + 4L, y + 3L);
-	m_drawline(x - 2L, y + 3L, x + 4L, y - 3L);
+	m_drawline(x - 3, y - 3, x + 3, y + 3);
+	m_drawline(x - 3, y + 3, x + 3, y - 3);
+	m_drawline(x - 2, y - 3, x + 4, y + 3);
+	m_drawline(x - 2, y + 3, x + 4, y - 3);
 	return;
     }
-    m_color((long)c);
+    m_color(c);
     x = x * gg.scale - gg.xoff;
     y = y * gg.scale - gg.yoff;
-    m_drawline(x - 1L, y - 2L, x + 1L, y - 2L);
-    m_drawline(x - 2L, y - 1L, x + 2L, y - 1L);
-    m_drawline(x - 2L, (long)y, x + 2L, (long)y);
-    m_drawline(x - 2L, y + 1L, x + 2L, y + 1L);
-    m_drawline(x - 1L, y + 2L, x + 1L, y + 2L);
+    m_drawline(x - 1, y - 2, x + 1, y - 2);
+    m_drawline(x - 2, y - 1, x + 2, y - 1);
+    m_drawline(x - 2, y, x + 2, y);
+    m_drawline(x - 2, y + 1, x + 2, y + 1);
+    m_drawline(x - 1, y + 2, x + 1, y + 2);
 }
 
 
@@ -4650,7 +4630,7 @@ drawsolderc(short x, short y, short c)
 static void
 eralabel(log_lrec *l)
 {
-    m_color((long)gg.color.backgr);
+    m_color(gg.color.backgr);
     m_drawstr(l->x * gg.scale - gg.xoff, l->y * gg.scale - gg.yoff + 2,
 	      logfont_lfont, l->name);
 }
@@ -4671,11 +4651,11 @@ eralabel(log_lrec *l)
 static void
 xorlabel(short x, short y, log_lrec *l)
 {
-    m_colormode((long)m_xor);
-    m_color((long)gg.color.labeltext);
+    m_colormode(m_xor);
+    m_color(gg.color.labeltext);
     m_drawstr(x * gg.scale - gg.xoff, y * gg.scale - gg.yoff + 2, logfont_lfont,
 	      l->name);
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
 }
 
 
@@ -4694,10 +4674,10 @@ xorlabel(short x, short y, log_lrec *l)
 static void
 drawboxc0(short x1, short y1, short x2, short y2, short c)
 {
-    m_color((long)c);
-    m_linestyle(1L);
+    m_color(c);
+    m_linestyle(1);
     rect(x1, y1, x2, y2);
-    m_linestyle(0L);
+    m_linestyle(0);
 }
 
 
@@ -4730,7 +4710,7 @@ static void
 drawmarkersc(short c)
 {
     clipon();
-    m_color((long)c);
+    m_color(c);
     hline(gg.markerx1, gg.markerx1 + 2, gg.markery1);
     vline(gg.markerx1, gg.markery1, gg.markery1 + 2);
     hline(gg.markerx2 - 2, gg.markerx2, gg.markery2);
@@ -4768,7 +4748,7 @@ drawnodec(log_nrec *n, short c)
     if ((unsigned int)c > 15)
     {
 	if (gg.glowmode && gg.showpage > 0)
-	    c = glowcol(n, (long)gg.color.wire[0]);
+	    c = glowcol(n, gg.color.wire[0]);
 	else
 	    c = gg.color.wire[0];
     }
@@ -4779,7 +4759,7 @@ drawnodec(log_nrec *n, short c)
 	{
 	    if (hw->node == n && hw != gg.movinghw)
 	    {
-		m_color((long)gg.color.wire[hw->wcolr - log_wcol_normal]);
+		m_color(gg.color.wire[hw->wcolr - log_wcol_normal]);
 		hline(hw->x1, hw->x2, hw->y);
 	    }
 	    hw = hw->next;
@@ -4789,7 +4769,7 @@ drawnodec(log_nrec *n, short c)
 	{
 	    if (vw->node == n && vw != gg.movingvw)
 	    {
-		m_color((long)gg.color.wire[vw->wcolr - log_wcol_normal]);
+		m_color(gg.color.wire[vw->wcolr - log_wcol_normal]);
 		vline(vw->x, vw->y1, vw->y2);
 	    }
 	    vw = vw->next;
@@ -4797,7 +4777,7 @@ drawnodec(log_nrec *n, short c)
     }
     else
     {
-	m_color((long)c);
+	m_color(c);
 	hw = gg.hwbase[pg];
 	while (hw != NULL)
 	{
@@ -4868,13 +4848,13 @@ refrpagedisp(void)
 {
     short num;
 
-    m_color((long)gg.color.page1);
+    m_color(gg.color.page1);
     drawstr2(across - 49, 2, "PAGE");
-    m_color((long)gg.color.page2);
+    m_color(gg.color.page2);
     drawnum2(across - 14, 2, (int)gg.curpage);
-    m_color((long)gg.color.page3);
+    m_color(gg.color.page3);
     drawstr2(across - 35, 14, "OF");
-    m_color((long)gg.color.page4);
+    m_color(gg.color.page4);
     num = gg.numpages;
     while (num > gg.curpage && pageempty(num))
 	num--;
@@ -4898,28 +4878,27 @@ static void
 refreditmode(void)
 {
     hidecursor();
-    m_color((long)gg.color.backgr);
-    m_fillrect(across + menux4 - 1L, line2 - 2L, across + menux4 + 30L,
-	       line2 + 9L);
+    m_color(gg.color.backgr);
+    m_fillrect(across + menux4 - 1, line2 - 2, across + menux4 + 30, line2 + 9);
     switch (cureditmode)
     {
 	case 1:
-	    m_color((long)gg.color.menuword);
+	    m_color(gg.color.menuword);
 	    drawstr2(across + menux4, line2, "ROT");
 	    break;
 
 	case 2:
-	    m_color((long)gg.color.menuword);
+	    m_color(gg.color.menuword);
 	    drawstr2(across + menux4, line2, "MIR-");
 	    break;
 
 	case 3:
-	    m_color((long)gg.color.menuword);
+	    m_color(gg.color.menuword);
 	    drawstr2(across + menux4, line2, "MIR|");
 	    break;
 
 	case 4:
-	    m_color((long)gg.color.selword);
+	    m_color(gg.color.selword);
 	    drawstr2(across + menux4, line2, "CNFG");
 	    break;
     }
@@ -4953,10 +4932,9 @@ refrbaseline(boolean always)
     clipoff();
     gg.color.curbaseline = c;
     hidecursor();
-    m_color((long)c);
-    m_fillrect(0L, (long)baseline, (long)kindgroupleft, baseline + 1L);
-    m_fillrect((long)kindgroupright, (long)baseline, (long)across,
-	       baseline + 1L);
+    m_color(c);
+    m_fillrect(0, baseline, kindgroupleft, baseline + 1);
+    m_fillrect(kindgroupright, baseline, across, baseline + 1);
     hidecursor();
 }
 
@@ -5009,8 +4987,8 @@ refresh(void)
 	g = gg.gbase[pg];
 	while (g != NULL)
 	{
-	    if (P_ibetweenm(x1, (long)g->x, x2, (long)g->kind->bbmax) &&
-		P_ibetweenm(y1, (long)g->y, y2, (long)g->kind->bbmax))
+	    if (P_ibetweenm(x1, g->x, x2, g->kind->bbmax) &&
+		P_ibetweenm(y1, g->y, y2, g->kind->bbmax))
 		drawgatex(g);
 	    g = g->next;
 	}
@@ -5025,7 +5003,7 @@ refresh(void)
 		{
 		    m_color(glowcol(
 			    hw->node,
-			    (long)gg.color.wire[hw->wcolr - log_wcol_normal]));
+			    gg.color.wire[hw->wcolr - log_wcol_normal]));
 		    hline(hw->x1, hw->x2, hw->y);
 		}
 		hw = hw->next;
@@ -5038,7 +5016,7 @@ refresh(void)
 		{
 		    m_color(glowcol(
 			    vw->node,
-			    (long)gg.color.wire[vw->wcolr - log_wcol_normal]));
+			    gg.color.wire[vw->wcolr - log_wcol_normal]));
 		    vline(vw->x, vw->y1, vw->y2);
 		}
 		vw = vw->next;
@@ -5053,23 +5031,21 @@ refresh(void)
 			n = s->hwire->node;
 		    else
 			n = s->vwire->node;
-		    drawsolderc(s->x, s->y,
-				(int)glowcol(n, (long)gg.color.solder));
+		    drawsolderc(s->x, s->y, (int)glowcol(n, gg.color.solder));
 		    s = s->next;
 		}
 	    }
 	}
 	else
 	{
-	    m_color((long)gg.color.wire[0]);
+	    m_color(gg.color.wire[0]);
 	    hw = gg.hwbase[pg];
 	    while (hw != NULL)
 	    {
 		if (hw->y > y1 && hw->y < y2 && hw != gg.movinghw)
 		{
 		    if (vlsi)
-			m_color((long)gg.color
-					.wire[hw->wcolr - log_wcol_normal]);
+			m_color(gg.color.wire[hw->wcolr - log_wcol_normal]);
 		    hline(hw->x1, hw->x2, hw->y);
 		}
 		hw = hw->next;
@@ -5081,8 +5057,7 @@ refresh(void)
 		if (vw->x > x1 && vw->x < x2 && vw != gg.movingvw)
 		{
 		    if (vlsi)
-			m_color((long)gg.color
-					.wire[vw->wcolr - log_wcol_normal]);
+			m_color(gg.color.wire[vw->wcolr - log_wcol_normal]);
 		    vline(vw->x, vw->y1, vw->y2);
 		}
 		vw = vw->next;
@@ -5135,7 +5110,7 @@ refresh(void)
 	}
 	working();
 	l = gg.lbase[pg];
-	m_color((long)gg.color.labeltext);
+	m_color(gg.color.labeltext);
 	while (l != NULL)
 	{
 	    if (l->y > y1 && l->y < y2)
@@ -5205,10 +5180,9 @@ message(char *msg)
 	resetmessages();
 	refreshsoon();
     }
-    messageright =
-	    P_imax2((long)messageright, m_strwidth(logfont_lfont, msg) + 3);
-    m_color((long)gg.color.message);
-    m_drawstr(2L, (long)messagepos, logfont_lfont, msg);
+    messageright = P_imax2(messageright, m_strwidth(logfont_lfont, msg) + 3);
+    m_color(gg.color.message);
+    m_drawstr(2, messagepos, logfont_lfont, msg);
     messagepos += spacing;
 }
 
@@ -5287,7 +5261,7 @@ tracemessage(char *msg)
 	    do
 	    {
 		sprintf(tracefname, "/tmp/%.10s%03ld", user_name(),
-			P_rand(&gg.rndseed, 1000L));
+			P_rand(&gg.rndseed, 1000));
 
 	    } while (access(tracefname, F_OK) == 0);
 	}
@@ -5453,10 +5427,9 @@ refrmenu(void)
     uerase(0, baseline + 2, across, down);
     clipoff();
     refrbaseline(true);
-    m_color((long)gg.color.backgr);
-    m_fillrect(kindgroupleft + 1L, (long)baseline, kindgroupright - 1L,
-	       baseline + 1L);
-    m_color((long)gg.color.menuword);
+    m_color(gg.color.backgr);
+    m_fillrect(kindgroupleft + 1, baseline, kindgroupright - 1, baseline + 1);
+    m_color(gg.color.menuword);
     drawstr2(menux1, line1, "Frills");
     drawstr2(menux2, line1, "Editing");
     drawstr2(menux1, line2, "HELP");
@@ -5583,7 +5556,7 @@ enderror(void)
 static void
 refrscreen1(void)
 {
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
     m_noclip();
     remcursor();
     uerase(0, 0, across, baseline - 1);
@@ -5610,7 +5583,7 @@ refrscreen(void)
 {
     gg.showpage = gg.curpage;
     bottomcount = 0;
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
     m_noclip();
     fixcolormap();
     clearalpha();
@@ -5760,7 +5733,7 @@ reportnodeconflict(log_nrec *n)
     {
 	n->confnext = nodeconflictbase;
 	nodeconflictbase = n;
-	n->conflict1 = (3L - conflictdelay) & 1;
+	n->conflict1 = (3 - conflictdelay) & 1;
 	n->conflict2 = ((3L - conflictdelay) / 2) & 1;
     }
     n->conflict = true;
@@ -5782,7 +5755,7 @@ reportgateconflict(log_grec *g)
     {
 	g->confnext = gateconflictbase;
 	gateconflictbase = g;
-	g->conflict1 = (3L - conflictdelay) & 1;
+	g->conflict1 = (3 - conflictdelay) & 1;
 	g->conflict2 = ((3L - conflictdelay) / 2) & 1;
     }
     g->conflict = true;
@@ -5800,7 +5773,7 @@ drawhistdivisions(short x1, short x2)
 {
     short x, y;
 
-    m_color((long)gg.color.division);
+    m_color(gg.color.division);
     x = histleft;
     while (x <= x2)
     {
@@ -5809,7 +5782,7 @@ drawhistdivisions(short x1, short x2)
 	    y = histdown;
 	    while (y >= 0)
 	    {
-		m_drawpoint((long)x, (long)y);
+		m_drawpoint(x, y);
 		y -= histdivision;
 	    }
 	}
@@ -5947,9 +5920,9 @@ pass(void)
     else if (gg.showpage == log_page_history)
     {
 	if (bottomcount == 0)
-	    m_clip((long)histleft, 0L, (long)across, (long)histdown);
+	    m_clip(histleft, 0, across, histdown);
 	else
-	    m_clip((long)histleft, 0L, (long)across, baseline - 1L);
+	    m_clip(histleft, 0, across, baseline - 1);
     }
     histsweep = histgattr[histsweeptype].nv;
     if (gg.resetflag)
@@ -5996,8 +5969,8 @@ pass(void)
 		    hx2 = across;
 		if (hx1 <= hx2)
 		{
-		    m_color((long)gg.color.backgr);
-		    m_fillrect((long)hx1, 0L, (long)hx2, (long)histdown);
+		    m_color(gg.color.backgr);
+		    m_fillrect(hx1, 0, hx2, histdown);
 		    drawhistdivisions(hx1, hx2);
 		}
 	    }
@@ -6133,9 +6106,8 @@ pass(void)
 				hx2 = across;
 			    if (hx2 >= hx1)
 			    {
-				m_color((long)gg.color.backgr);
-				m_fillrect((long)hx1, 0L, (long)hx2,
-					   (long)histdown);
+				m_color(gg.color.backgr);
+				m_fillrect(hx1, 0, hx2, histdown);
 				drawhistdivisions(hx1, hx2);
 			    }
 			}
@@ -6177,8 +6149,7 @@ pass(void)
 			    if ((unsigned long)gg.acty <= 15)
 			    {
 				m_color(gg.acty);
-				m_drawline((long)hx1, (long)hy1, (long)hx2,
-					   (long)hy2);
+				m_drawline(hx1, hy1, hx2, hy2);
 			    }
 			    hn = hn->next;
 			}
@@ -6228,7 +6199,7 @@ pass(void)
 		    hidecursor_hook();
 		    m_color(glowcol(
 			    hw->node,
-			    (long)gg.color.wire[hw->wcolr - log_wcol_normal]));
+			    gg.color.wire[hw->wcolr - log_wcol_normal]));
 		    hline(hw2->x1, hw2->x2, hw2->y);
 		    flag = true;
 		}
@@ -6244,7 +6215,7 @@ pass(void)
 		    hidecursor_hook();
 		    m_color(glowcol(
 			    vw->node,
-			    (long)gg.color.wire[vw->wcolr - log_wcol_normal]));
+			    gg.color.wire[vw->wcolr - log_wcol_normal]));
 		    vline(vw2->x, vw2->y1, vw2->y2);
 		    flag = true;
 		}
@@ -6262,7 +6233,7 @@ pass(void)
 		    {
 			hidecursor_hook();
 			drawsolderc(sr->x, sr->y,
-				    (int)glowcol(n, (long)gg.color.solder));
+				    (int)glowcol(n, gg.color.solder));
 			flag = true;
 		    }
 		    s = sr->next;
@@ -7699,7 +7670,7 @@ getsignal(short d, char *n_)
 	    sig = &gg.signaltab[i];
 	    sig->name = strdup(n);
 	    sig->keep = false;
-	    newnoderef(&sig->np, 0, 1L);
+	    newnoderef(&sig->np, 0, 1);
 	    sig->temp = (na_long)0;
 	}
 	i++; /* signals are numbered from 1 */
@@ -7799,7 +7770,7 @@ newpage(short p)
 	gg.yoff = yoffp[pg];
 	vlsi = vlsimode[pg];
 	curwcolor = log_wcol_normal;
-	gg.numpages = P_imax2((long)p, gg.numpages);
+	gg.numpages = P_imax2(p, gg.numpages);
 	gg.curpage = p;
 	realcurpage = p;
     }
@@ -7842,8 +7813,8 @@ setupregion(log_regrec **r, short pagenum)
     }
     *r = (log_regrec *)Malloc(sizeof(log_regrec));
     (*r)->pagenum = pagenum;
-    (*r)->x1 = -32768L;
-    (*r)->y1 = -32768L;
+    (*r)->x1 = -32768;
+    (*r)->y1 = -32768;
     (*r)->x2 = 32767;
     (*r)->y2 = 32767;
     stamp(&(*r)->regstamp);
@@ -8088,7 +8059,7 @@ readlnpass(char *s, short mode)
     redraw = true;
     do
     {
-	xleft = P_imax2(0L, x + i - txacross + 1);
+	xleft = P_imax2(0, x + i - txacross + 1);
 	if (redraw || xleft != oxleft)
 	{
 	    hidecursor();
@@ -8381,7 +8352,7 @@ doimmedcnffunction(void)
 	if (*gg.funcarg != '\0' && isdigit(gg.funcarg[0]))
 	{
 	    conflictenbl = true;
-	    conflictdelay = getint(gg.funcarg, 1L);
+	    conflictdelay = getint(gg.funcarg, 1);
 	    if (conflictdelay > 3) /*from 0 to 3*/
 		conflictdelay = 3;
 	}
@@ -8712,19 +8683,19 @@ trykbd(void)
 	    do
 	    {
 		m_graphics_on();
-		m_colormode((long)m_xor);
-		m_color((long)gg.color.scroll);
-		m_drawline(xoff0 - 1, 0L, xoff0 - 1, baseline - 1L);
-		m_drawline(xoff0 + across + 1, 0L, xoff0 + across + 1,
-			   baseline - 1L);
+		m_colormode(m_xor);
+		m_color(gg.color.scroll);
+		m_drawline(xoff0 - 1, 0, xoff0 - 1, baseline - 1);
+		m_drawline(xoff0 + across + 1, 0, xoff0 + across + 1,
+			   baseline - 1);
 		if (ch == KEY_LEFT)
 		    xoff0 -= gg.scale * hscrollspd;
 		if (ch == KEY_RIGHT)
 		    xoff0 += gg.scale * hscrollspd;
-		m_drawline(xoff0 - 1, 0L, xoff0 - 1, baseline - 1L);
-		m_drawline(xoff0 + across + 1, 0L, xoff0 + across + 1,
-			   baseline - 1L);
-		m_colormode((long)m_normal);
+		m_drawline(xoff0 - 1, 0, xoff0 - 1, baseline - 1);
+		m_drawline(xoff0 + across + 1, 0, xoff0 + across + 1,
+			   baseline - 1);
+		m_colormode(m_normal);
 		t = timers_sysclock() + knobwait;
 		do
 		{
@@ -8742,23 +8713,21 @@ trykbd(void)
 	    do
 	    {
 		m_graphics_on();
-		m_colormode((long)m_xor);
-		m_color((long)gg.color.scroll);
+		m_colormode(m_xor);
+		m_color(gg.color.scroll);
 		if (yoff0 < baseline)
-		    m_drawline(0L, yoff0 - 1, (long)across, yoff0 - 1);
+		    m_drawline(0, yoff0 - 1, across, yoff0 - 1);
 		if (yoff0 < 0)
-		    m_drawline(0L, yoff0 + baseline, (long)across,
-			       yoff0 + baseline);
+		    m_drawline(0, yoff0 + baseline, across, yoff0 + baseline);
 		if (ch == KEY_DOWN)
 		    yoff0 += gg.scale * vscrollspd;
 		if (ch == KEY_UP)
 		    yoff0 -= gg.scale * vscrollspd;
 		if (yoff0 < baseline)
-		    m_drawline(0L, yoff0 - 1, (long)across, yoff0 - 1);
+		    m_drawline(0, yoff0 - 1, across, yoff0 - 1);
 		if (yoff0 < 0)
-		    m_drawline(0L, yoff0 + baseline, (long)across,
-			       yoff0 + baseline);
-		m_colormode((long)m_normal);
+		    m_drawline(0, yoff0 + baseline, across, yoff0 + baseline);
+		m_colormode(m_normal);
 		t = timers_sysclock() + knobwait;
 		do
 		{
@@ -8938,7 +8907,7 @@ addsolder(short x, short y, log_hwrec *hw, log_hwrec *hw2, log_vwrec *vw,
 	    n = vw->node;
 	hidecursor();
 	if (gg.glowmode && n != NULL)
-	    drawsolderc(x, y, (int)glowcol(n, (long)gg.color.solder));
+	    drawsolderc(x, y, (int)glowcol(n, gg.color.solder));
 	else
 	    drawsolderc(x, y, gg.color.solder);
 	hidecursor();
@@ -9077,8 +9046,7 @@ chghw(log_hwrec *hw, log_nrec *oldnode, log_nrec *n)
     while (g != NULL)
     {
 	if (abs(g->y - hw->y) <= g->kind->bbmax &&
-	    P_ibetweenm((long)hw->x1, (long)g->x, (long)hw->x2,
-			(long)g->kind->bbmax))
+	    P_ibetweenm(hw->x1, g->x, hw->x2, g->kind->bbmax))
 	{
 	    numpins = g->kind->numpins;
 	    for (i = 0; i < numpins; i++)
@@ -9154,8 +9122,7 @@ chgvw(log_vwrec *vw, log_nrec *oldnode, log_nrec *n)
     while (g != NULL)
     {
 	if (abs(g->x - vw->x) <= g->kind->bbmax &&
-	    P_ibetweenm((long)vw->y1, (long)g->y, (long)vw->y2,
-			(long)g->kind->bbmax))
+	    P_ibetweenm(vw->y1, g->y, vw->y2, g->kind->bbmax))
 	{
 	    numpins = g->kind->numpins;
 	    for (i = 0; i < numpins; i++)
@@ -9251,8 +9218,8 @@ chggate(log_grec *g, short i, log_nrec *oldnode, log_nrec *n)
 	    g1 = gg.gbase[gg.curpage - 1];
 	    while (g1 != NULL)
 	    {
-		if (g1 != g && P_imax2((long)abs(g1->x - x),
-				       (long)abs(g1->y - y)) <= g1->kind->bbmax)
+		if (g1 != g &&
+		    P_imax2(abs(g1->x - x), abs(g1->y - y)) <= g1->kind->bbmax)
 		{
 		    numpins = g1->kind->numpins;
 		    for (k = 0; k < numpins; k++)
@@ -9394,7 +9361,7 @@ delhwire(log_hwrec *hw)
 	fprintf(tracefile, "Delete hwire %ld\n", (long)hw);
     working();
     clipon();
-    m_color((long)gg.color.backgr);
+    m_color(gg.color.backgr);
     hline(hw->x1, hw->x2, hw->y);
     oldnode = hw->node;
     stamp(&oldnode->simtype->netstamp);
@@ -9450,8 +9417,7 @@ delhwire(log_hwrec *hw)
     while (g != NULL)
     {
 	if (abs(g->y - hw->y) <= g->kind->bbmax &&
-	    P_ibetweenm((long)hw->x1, (long)g->x, (long)hw->x2,
-			(long)g->kind->bbmax))
+	    P_ibetweenm(hw->x1, g->x, hw->x2, g->kind->bbmax))
 	{
 	    numpins = g->kind->numpins;
 	    for (i = 0; i < numpins; i++)
@@ -9498,7 +9464,7 @@ delvwire(log_vwrec *vw)
 	fprintf(tracefile, "Delete vwire %ld\n", (long)vw);
     working();
     clipon();
-    m_color((long)gg.color.backgr);
+    m_color(gg.color.backgr);
     vline(vw->x, vw->y1, vw->y2);
     oldnode = vw->node;
     stamp(&oldnode->simtype->netstamp);
@@ -9554,8 +9520,7 @@ delvwire(log_vwrec *vw)
     while (g != NULL)
     {
 	if (abs(g->x - vw->x) <= g->kind->bbmax &&
-	    P_ibetweenm((long)vw->y1, (long)g->y, (long)vw->y2,
-			(long)g->kind->bbmax))
+	    P_ibetweenm(vw->y1, g->y, vw->y2, g->kind->bbmax))
 	{
 	    numpins = g->kind->numpins;
 	    for (i = 0; i < numpins; i++)
@@ -9628,8 +9593,8 @@ chggatepin(log_grec *g, short i, log_nrec **oldnode, log_nrec **savenode)
     g1 = gg.gbase[pg];
     while (g1 != NULL)
     {
-	if (g1 != g && P_imax2((long)abs(g1->x - x), (long)abs(g1->y - y)) <=
-			       g1->kind->bbmax)
+	if (g1 != g &&
+	    P_imax2(abs(g1->x - x), abs(g1->y - y)) <= g1->kind->bbmax)
 	{
 	    numpins = g1->kind->numpins;
 	    for (j = 0; j < numpins; j++)
@@ -9675,7 +9640,7 @@ disconnectgate(log_grec *g)
 	stamp(&oldnode[i]->simtype->netstamp);
 	switchnode(&g->pin[i], NULL);
     }
-    P_expset(done, 0L);
+    P_expset(done, 0);
     numpins = g->kind->numpins;
     for (i = 0; i < numpins; i++)
     {
@@ -10118,9 +10083,9 @@ fryhwire(log_hwrec *hw)
     t0 = timers_sysclock();
     while (labs(timers_sysclock() - t0) < frytime)
     {
-	m_color((long)gg.color.conflict);
+	m_color(gg.color.conflict);
 	hline(hw->x1, hw->x2, hw->y);
-	m_color((long)gg.color.backgr);
+	m_color(gg.color.backgr);
 	hline(hw->x1, hw->x2, hw->y);
     }
     clipoff();
@@ -10144,9 +10109,9 @@ fryvwire(log_vwrec *vw)
     t0 = timers_sysclock();
     while (labs(timers_sysclock() - t0) < frytime)
     {
-	m_color((long)gg.color.conflict);
+	m_color(gg.color.conflict);
 	vline(vw->x, vw->y1, vw->y2);
-	m_color((long)gg.color.backgr);
+	m_color(gg.color.backgr);
 	vline(vw->x, vw->y1, vw->y2);
     }
     clipoff();
@@ -10217,8 +10182,7 @@ addblobs(blobrec **blbase, short x1, short y1, short x2, short y2)
     s = gg.sbase[gg.curpage - 1];
     while (s != NULL)
     {
-	if (P_ibetween((long)x1, (long)s->x, (long)x2) &&
-	    P_ibetween((long)y1, (long)s->y, (long)y2))
+	if (P_ibetween(x1, s->x, x2) && P_ibetween(y1, s->y, y2))
 	{
 	    blp = (blobrec *)Malloc(sizeof(blobrec));
 	    blp->x = s->x;
@@ -10246,7 +10210,7 @@ doblobs(blobrec *blp)
 
     while (blp != NULL)
     {
-	if (blp->x != -32768L)
+	if (blp->x != -32768)
 	{
 	    x = blp->x;
 	    y = blp->y;
@@ -10353,8 +10317,8 @@ addhwire(short x1, short x2, short y, short colr)
 	{
 	    if (hcolr == colr)
 	    {
-		x1 = P_imin2((long)x1, (long)hx1);
-		x2 = P_imax2((long)x2, (long)hx2);
+		x1 = P_imin2(x1, hx1);
+		x2 = P_imax2(x2, hx2);
 		addblobs(&blbase, hx1, hy, hx2, hy);
 		delhwire(hw1);
 	    }
@@ -10370,7 +10334,7 @@ addhwire(short x1, short x2, short y, short colr)
     while (g != NULL)
     {
 	if (abs(g->y - y) <= g->kind->bbmax &&
-	    P_ibetweenm((long)x1, (long)g->x, (long)x2, (long)g->kind->bbmax))
+	    P_ibetweenm(x1, g->x, x2, g->kind->bbmax))
 	{
 	    numpins = g->kind->numpins;
 	    for (i = 0; i < numpins; i++)
@@ -10400,7 +10364,7 @@ addhwire(short x1, short x2, short y, short colr)
 	vw1 = vw2;
     }
     if (cnbase == NULL)
-	newnoderef(&hw->node, 0, 1L);
+	newnoderef(&hw->node, 0, 1);
     if (!checkcombine(&cnbase))
     {
 	fryhwire(hw);
@@ -10430,11 +10394,11 @@ addhwire(short x1, short x2, short y, short colr)
     }
     clipon();
     if (hw->node->conflict1 && hw->node->conflict2) /*or hw^.node^.oconflict*/
-	m_color((long)gg.color.conflict);
+	m_color(gg.color.conflict);
     else if (gg.glowmode)
-	m_color(glowcol(hw->node, (long)gg.color.wire[colr - log_wcol_normal]));
+	m_color(glowcol(hw->node, gg.color.wire[colr - log_wcol_normal]));
     else
-	m_color((long)gg.color.wire[colr - log_wcol_normal]);
+	m_color(gg.color.wire[colr - log_wcol_normal]);
     hline(x1, x2, y);
     doblobs(blbase);
     gg.nearhw = hw;
@@ -10514,8 +10478,8 @@ addvwire(short x, short y1, short y2, short colr)
 	{
 	    if (vcolr == colr)
 	    {
-		y1 = P_imin2((long)y1, (long)vy1);
-		y2 = P_imax2((long)y2, (long)vy2);
+		y1 = P_imin2(y1, vy1);
+		y2 = P_imax2(y2, vy2);
 		addblobs(&blbase, vx, vy1, vx, vy2);
 		delvwire(vw1);
 	    }
@@ -10531,7 +10495,7 @@ addvwire(short x, short y1, short y2, short colr)
     while (g != NULL)
     {
 	if (abs(g->x - x) <= g->kind->bbmax &&
-	    P_ibetweenm((long)y1, (long)g->y, (long)y2, (long)g->kind->bbmax))
+	    P_ibetweenm(y1, g->y, y2, g->kind->bbmax))
 	{
 	    numpins = g->kind->numpins;
 	    for (i = 0; i < numpins; i++)
@@ -10561,7 +10525,7 @@ addvwire(short x, short y1, short y2, short colr)
 	hw1 = hw2;
     }
     if (cnbase == NULL)
-	newnoderef(&vw->node, 0, 1L);
+	newnoderef(&vw->node, 0, 1);
     if (!checkcombine(&cnbase))
     {
 	fryvwire(vw);
@@ -10591,11 +10555,11 @@ addvwire(short x, short y1, short y2, short colr)
     }
     clipon();
     if (vw->node->conflict1 && vw->node->conflict2) /*or vw^.node^.oconflict*/
-	m_color((long)gg.color.conflict);
+	m_color(gg.color.conflict);
     else if (gg.glowmode)
-	m_color(glowcol(vw->node, (long)gg.color.wire[colr - log_wcol_normal]));
+	m_color(glowcol(vw->node, gg.color.wire[colr - log_wcol_normal]));
     else
-	m_color((long)gg.color.wire[colr - log_wcol_normal]);
+	m_color(gg.color.wire[colr - log_wcol_normal]);
     vline(x, y1, y2);
     doblobs(blbase);
     gg.nearvw = vw;
@@ -10696,7 +10660,7 @@ connectgate(log_grec *g)
     {
 	if (ptrs[i] < 0)
 	{
-	    newnoderef(&g->pin[i], g->kind->pin[i].s, 1L);
+	    newnoderef(&g->pin[i], g->kind->pin[i].s, 1);
 	    if (g->pin[i] == NULL)
 	    {
 		Result = false;
@@ -10734,8 +10698,8 @@ connectgate(log_grec *g)
 	g1 = gg.gbase[pg];
 	while (g1 != NULL && n1 == NULL)
 	{
-	    if (g1 != g && P_imax2((long)abs(g1->x - xp),
-				   (long)abs(g1->y - yp)) <= g1->kind->bbmax)
+	    if (g1 != g &&
+		P_imax2(abs(g1->x - xp), abs(g1->y - yp)) <= g1->kind->bbmax)
 	    {
 		for (j = 0; j < g1->kind->numpins; j++)
 		{
@@ -11043,8 +11007,8 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
 	if (found)
 	{
 	    hw2 = (log_hwrec *)Malloc(sizeof(log_hwrec));
-	    hw2->x1 = P_imax2((long)xx1, (long)x1) - anchorx;
-	    hw2->x2 = P_imin2((long)xx2, (long)x2) - anchorx;
+	    hw2->x1 = P_imax2(xx1, x1) - anchorx;
+	    hw2->x2 = P_imin2(xx2, x2) - anchorx;
 	    hw2->y = yy1 - anchory;
 	    hw2->wcolr = hw->wcolr;
 	    if (hw2->x1 == hw2->x2)
@@ -11090,8 +11054,8 @@ cutcopy(baseptrs *bases, short x1, short y1, short x2, short y2, boolean cut,
 	{
 	    vw2 = (log_vwrec *)Malloc(sizeof(log_vwrec));
 	    vw2->x = xx1 - anchorx;
-	    vw2->y1 = P_imax2((long)yy1, (long)y1) - anchory;
-	    vw2->y2 = P_imin2((long)yy2, (long)y2) - anchory;
+	    vw2->y1 = P_imax2(yy1, y1) - anchory;
+	    vw2->y2 = P_imin2(yy2, y2) - anchory;
 	    vw2->wcolr = vw->wcolr;
 	    if (vw2->y1 == vw2->y2)
 		Free(vw2);
@@ -11295,12 +11259,12 @@ getrectangle(short *x1, short *y1, short *x2, short *y2, boolean *tap,
 	pen();
 	*x2 = gg.gridx;
 	*y2 = gg.gridy;
-	m_colormode((long)m_xor);
-	m_color((long)gg.color.select);
+	m_colormode(m_xor);
+	m_color(gg.color.select);
 	flag = gg.incircuit;
 	if (flag)
 	    rect(*x1, *y1, *x2, *y2);
-	m_colormode((long)m_normal);
+	m_colormode(m_normal);
 	do
 	{
 	    pass();
@@ -11308,11 +11272,11 @@ getrectangle(short *x1, short *y1, short *x2, short *y2, boolean *tap,
 	    pen();
 	} while (gg.gridx == *x2 && gg.gridy == *y2 && gg.t.depressed &&
 		 *gg.func == '\0');
-	m_colormode((long)m_xor);
-	m_color((long)gg.color.select);
+	m_colormode(m_xor);
+	m_color(gg.color.select);
 	if (flag)
 	    rect(*x1, *y1, *x2, *y2);
-	m_colormode((long)m_normal);
+	m_colormode(m_normal);
 	scroll();
 	gg.stillnear = true;
 	if (cancelled())
@@ -11541,15 +11505,15 @@ static void
 showstick(long x1, long y1, long x2, long y2, long mode)
 {
     m_colormode(mode);
-    m_color((long)gg.color.select);
+    m_color(gg.color.select);
     x1 = x1 * gg.scale - gg.xoff;
     y1 = y1 * gg.scale - gg.yoff;
     x2 = x2 * gg.scale - gg.xoff;
     y2 = y2 * gg.scale - gg.yoff;
     m_drawline(x1, y1, x2, y2);
-    m_drawarrow(x1, y1, x2, y2, 4L, 4L);
-    m_drawarrow(x2, y2, x1, y1, 4L, 4L);
-    m_colormode((long)m_normal);
+    m_drawarrow(x1, y1, x2, y2, 4, 4);
+    m_drawarrow(x2, y2, x1, y1, 4, 4);
+    m_colormode(m_normal);
 }
 
 
@@ -11570,7 +11534,7 @@ yardstick(void)
     {
 	x2 = gg.gridx;
 	y2 = gg.gridy;
-	showstick(x1, y1, x2, y2, (long)m_xor);
+	showstick(x1, y1, x2, y2, m_xor);
 	do
 	{
 	    pass();
@@ -11578,7 +11542,7 @@ yardstick(void)
 	    pen();
 	} while (gg.gridx == x2 && gg.gridy == y2 && gg.t.depressed &&
 		 *gg.func == '\0');
-	showstick(x1, y1, x2, y2, (long)m_xor);
+	showstick(x1, y1, x2, y2, m_xor);
 	scroll();
     } while (gg.t.depressed && *gg.func == '\0');
     x1 -= x2;
@@ -11586,12 +11550,12 @@ yardstick(void)
     while (gg.t.near && *gg.func == '\0')
     {
 	remcursor();
-	showstick(x2 + x1, y2 + y1, x2, y2, (long)m_normal);
+	showstick(x2 + x1, y2 + y1, x2, y2, m_normal);
 	do
 	{
 	    x2 = gg.gridx;
 	    y2 = gg.gridy;
-	    showstick(x2 + x1, y2 + y1, x2, y2, (long)m_xor);
+	    showstick(x2 + x1, y2 + y1, x2, y2, m_xor);
 	    do
 	    {
 		pass();
@@ -11599,7 +11563,7 @@ yardstick(void)
 		pen();
 	    } while (gg.gridx == x2 && gg.gridy == y2 && gg.t.near &&
 		     !gg.t.dn && *gg.func == '\0');
-	    showstick(x2 + x1, y2 + y1, x2, y2, (long)m_xor);
+	    showstick(x2 + x1, y2 + y1, x2, y2, m_xor);
 	    scroll();
 	} while (!gg.t.dn && gg.t.near && *gg.func == '\0');
     }
@@ -11717,18 +11681,16 @@ uaddgate(short x, short y, short gtype)
     log_grec *g;
     log_krec *k;
 
-    x = P_imin2(P_imax2((long)x, gridcen * 3L / 2), across - gridcen * 3L / 2);
-    y = P_imin2(P_imax2((long)y, gridcen * 3L / 2),
-		baseline - gridcen * 3L / 2);
+    x = P_imin2(P_imax2(x, gridcen * 3 / 2), across - gridcen * 3L / 2);
+    y = P_imin2(P_imax2(y, gridcen * 3 / 2), baseline - gridcen * 3L / 2);
     k = gatekind(gtype);
     do
     {
 	xx = (x + gg.xoff) / gg.scale;
 	yy = (y + gg.yoff) / gg.scale;
 	g = gg.gbase[gg.curpage - 1];
-	while (g != NULL &&
-	       P_imax2((long)abs(g->x - xx), (long)abs(g->y - yy)) >
-		       g->kind->bbmax + k->bbmax)
+	while (g != NULL && P_imax2(abs(g->x - xx), abs(g->y - yy)) >
+				    g->kind->bbmax + k->bbmax)
 	    g = g->next;
 	if (g != NULL)
 	{
@@ -11761,7 +11723,7 @@ static void
 movexorgate(short x, short y, short g, short sig, short yy)
 {
     clipoff();
-    m_colormode((long)m_xor);
+    m_colormode(m_xor);
     if (yy < baseline)
     {
 	drawgatec(x, y, g, gg.color.gate);
@@ -11775,7 +11737,7 @@ movexorgate(short x, short y, short g, short sig, short yy)
 	if (zoom == 0 && gatekind(g)->bbmax <= maxsafescale)
 	    drawgatedotsc(x, y, g, gg.color.gatepin);
     }
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
 }
 
 
@@ -11886,7 +11848,7 @@ abortit(long *count, long max, long time, boolean *aborting)
 	clipoff();
 	pen();
 	clipon();
-	m_color((long)gg.color.select);
+	m_color(gg.color.select);
 	if (gg.posx != gg.gridx || gg.posy != gg.gridy || gg.t.dn ||
 	    !gg.stillnear || pollkbd2())
 	    *aborting = true;
@@ -11926,7 +11888,7 @@ xorcopybuf(baseptrs *bases, short x, short y, long *count)
     time = timers_sysclock();
     aborting = false;
     clipon();
-    m_colormode((long)m_xor);
+    m_colormode(m_xor);
     b = bases->bcopy;
     while (b != NULL && !abortit(count, max, time, &aborting))
     {
@@ -11934,7 +11896,7 @@ xorcopybuf(baseptrs *bases, short x, short y, long *count)
 	(*count)++;
 	b = b->next;
     }
-    m_color((long)gg.color.select);
+    m_color(gg.color.select);
     hw = bases->hwcopy;
     while (hw != NULL && !abortit(count, max, time, &aborting))
     {
@@ -11956,7 +11918,7 @@ xorcopybuf(baseptrs *bases, short x, short y, long *count)
 	(*count)++;
 	g = g->next;
     }
-    m_color((long)gg.color.select);
+    m_color(gg.color.select);
     l = bases->lcopy;
     while (l != NULL && !abortit(count, max, time, &aborting))
     {
@@ -11965,7 +11927,7 @@ xorcopybuf(baseptrs *bases, short x, short y, long *count)
 	(*count)++;
 	l = l->next;
     }
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
     clipoff();
 }
 
@@ -12053,7 +12015,7 @@ pastebuf(baseptrs *bases, short x, short y)
 	l1->w = m_strwidth(logfont_lfont, l1->name) / log_scale0;
 	l1->temp = (na_long)0;
 	clipon();
-	m_color((long)gg.color.labeltext);
+	m_color(gg.color.labeltext);
 	if (!gg.textinvisible)
 	{
 	    m_drawstr(l1->x * gg.scale - gg.xoff,
@@ -12097,12 +12059,12 @@ xororiginal(void)
 {
     remcursor();
     clipon();
-    m_colormode((long)m_xor);
-    m_color((long)gg.color.dashbox);
-    m_linestyle(1L);
+    m_colormode(m_xor);
+    m_color(gg.color.dashbox);
+    m_linestyle(1);
     rect(copybuf.x1copy, copybuf.y1copy, copybuf.x2copy, copybuf.y2copy);
-    m_linestyle(0L);
-    m_colormode((long)m_normal);
+    m_linestyle(0);
+    m_colormode(m_normal);
     clipoff();
 }
 
@@ -12312,7 +12274,7 @@ copycommand(void)
 	while (getrectangle(&x1, &y1, &x2, &y2, &flag, true))
 	{
 	    cutcopy(&copybuf, x1, y1, x2, y2, false, flag);
-	    if (!bufempty(&copybuf) && !pastecommand(0L))
+	    if (!bufempty(&copybuf) && !pastecommand(0))
 		return;
 	}
     }
@@ -12348,7 +12310,7 @@ movecommand(boolean waitflag)
 	while (getrectangle(&x1, &y1, &x2, &y2, &flag, waitflag))
 	{
 	    cutcopy(&copybuf, x1, y1, x2, y2, false, flag);
-	    if (!bufempty(&copybuf) && !pastecommand(waitflag ? 1L : 2L))
+	    if (!bufempty(&copybuf) && !pastecommand(waitflag ? 1 : 2))
 		return;
 	    if (!waitflag)
 		break;
@@ -12409,9 +12371,9 @@ moveobject(void)
 	{
 	    gg.posx = gg.gridx;
 	    gg.posy = gg.gridy;
-	    m_colormode((long)m_xor);
+	    m_colormode(m_xor);
 	    drawmarkersc(gg.color.marker);
-	    m_colormode((long)m_normal);
+	    m_colormode(m_normal);
 	    do
 	    {
 		pass();
@@ -12419,9 +12381,9 @@ moveobject(void)
 		pen();
 	    } while (gg.gridx == gg.posx && gg.gridy == gg.posy &&
 		     gg.t.depressed && strcmp(gg.func, "REFR"));
-	    m_colormode((long)m_xor);
+	    m_colormode(m_xor);
 	    drawmarkersc(gg.color.marker);
-	    m_colormode((long)m_normal);
+	    m_colormode(m_normal);
 	    if (gg.posx == gg.markerx1 && gg.posy == gg.markery1 &&
 		gg.gridx < gg.markerx2 && gg.gridy < gg.markery2 &&
 		gg.incircuit)
@@ -12502,7 +12464,7 @@ moveobject(void)
 		gg.curpage = newpg;
 		linklabel(gg.nearlabel);
 	    }
-	    m_color((long)gg.color.labeltext);
+	    m_color(gg.color.labeltext);
 	    m_drawstr(gg.posx * gg.scale - gg.xoff,
 		      gg.posy * gg.scale - gg.yoff + 2, logfont_lfont,
 		      gg.nearlabel->name);
@@ -12544,9 +12506,9 @@ moveobject(void)
 	    gg.posy = gg.gridy;
 	    oo = gg.t.off;
 	    clipon();
-	    m_colormode((long)m_xor);
+	    m_colormode(m_xor);
 	    drawboxc0(hx1, vy1, hx2, vy2, gg.color.dashbox);
-	    m_colormode((long)m_normal);
+	    m_colormode(m_normal);
 	    clipoff();
 	    do
 	    {
@@ -12556,9 +12518,9 @@ moveobject(void)
 	    } while (gg.gridx == gg.posx && gg.gridy == gg.posy &&
 		     gg.t.depressed && strcmp(gg.func, "REFR"));
 	    clipon();
-	    m_colormode((long)m_xor);
+	    m_colormode(m_xor);
 	    drawboxc0(hx1, vy1, hx2, vy2, gg.color.dashbox);
-	    m_colormode((long)m_normal);
+	    m_colormode(m_normal);
 	    clipoff();
 	    if (isnear(gg.posx, hx1) && isnear(gg.posy, vy1))
 	    {
@@ -12698,7 +12660,7 @@ moveobject(void)
     }
     remcursor();
     clipon();
-    m_color((long)gg.color.backgr);
+    m_color(gg.color.backgr);
     if (gg.nearhw != NULL)
     {
 	hx1 = gg.nearhw->x1;
@@ -12752,7 +12714,7 @@ moveobject(void)
 	gg.posy = gg.gridy;
 	oo = gg.t.off;
 	clipon();
-	m_colormode((long)m_xor);
+	m_colormode(m_xor);
 	if (gg.nearhw != NULL)
 	{
 	    if (fh1)
@@ -12773,7 +12735,7 @@ moveobject(void)
 		    hx2 = gg.posx;
 		hy = gg.posy;
 	    }
-	    m_color((long)gg.color.wire[gg.nearhw->wcolr - log_wcol_normal]);
+	    m_color(gg.color.wire[gg.nearhw->wcolr - log_wcol_normal]);
 	    hline(hx1, hx2, hy);
 	}
 	if (gg.nearvw != NULL)
@@ -12796,10 +12758,10 @@ moveobject(void)
 		    vy2 = gg.posy;
 		vx = gg.posx;
 	    }
-	    m_color((long)gg.color.wire[gg.nearvw->wcolr - log_wcol_normal]);
+	    m_color(gg.color.wire[gg.nearvw->wcolr - log_wcol_normal]);
 	    vline(vx, vy1, vy2);
 	}
-	m_colormode((long)m_normal);
+	m_colormode(m_normal);
 	clipoff();
 	do
 	{
@@ -12809,18 +12771,18 @@ moveobject(void)
 	} while (gg.gridx == gg.posx && gg.gridy == gg.posy && gg.t.depressed &&
 		 strcmp(gg.func, "REFR"));
 	clipon();
-	m_colormode((long)m_xor);
+	m_colormode(m_xor);
 	if (gg.nearhw != NULL)
 	{
-	    m_color((long)gg.color.wire[gg.nearhw->wcolr - log_wcol_normal]);
+	    m_color(gg.color.wire[gg.nearhw->wcolr - log_wcol_normal]);
 	    hline(hx1, hx2, hy);
 	}
 	if (gg.nearvw != NULL)
 	{
-	    m_color((long)gg.color.wire[gg.nearvw->wcolr - log_wcol_normal]);
+	    m_color(gg.color.wire[gg.nearvw->wcolr - log_wcol_normal]);
 	    vline(vx, vy1, vy2);
 	}
-	m_colormode((long)m_normal);
+	m_colormode(m_normal);
 	clipoff();
 	scroll();
     } while (gg.t.depressed);
@@ -12852,10 +12814,9 @@ moveobject(void)
 	    if (blp->hw != NULL)
 	    {
 		hw1 = gg.hwbase[gg.curpage - 1];
-		while (hw1 != NULL &&
-		       (hw1->node != blp->hw->node ||
-			!P_ibetween((long)hw1->x1, (long)vx, (long)hw1->x2) ||
-			!P_ibetween((long)vy1, (long)hw1->y, (long)vy2)))
+		while (hw1 != NULL && (hw1->node != blp->hw->node ||
+				       !P_ibetween(hw1->x1, vx, hw1->x2) ||
+				       !P_ibetween(vy1, hw1->y, vy2)))
 		    hw1 = hw1->next;
 		if (hw1 != NULL)
 		{
@@ -12863,15 +12824,14 @@ moveobject(void)
 		    blp->y = hw1->y;
 		}
 		else
-		    blp->x = -32768L;
+		    blp->x = -32768;
 	    }
 	    else if (blp->vw != NULL)
 	    {
 		vw1 = gg.vwbase[gg.curpage - 1];
-		while (vw1 != NULL &&
-		       (vw1->node != blp->vw->node ||
-			!P_ibetween((long)vw1->y1, (long)hy, (long)vw1->y2) ||
-			!P_ibetween((long)hx1, (long)vw1->x, (long)hx2)))
+		while (vw1 != NULL && (vw1->node != blp->vw->node ||
+				       !P_ibetween(vw1->y1, hy, vw1->y2) ||
+				       !P_ibetween(hx1, vw1->x, hx2)))
 		    vw1 = vw1->next;
 		if (vw1 != NULL)
 		{
@@ -12879,7 +12839,7 @@ moveobject(void)
 		    blp->y = hy;
 		}
 		else
-		    blp->x = -32768L;
+		    blp->x = -32768;
 	    }
 	    else
 	    {
@@ -12940,13 +12900,13 @@ xorrect_right(short x1, short y1, short x2, short y2)
     sortshints(&x1, &x2);
     sortshints(&y1, &y2);
     y3 = (y1 + y2) / 2;
-    m_colormode((long)m_xor);
-    m_color((long)gg.color.select);
+    m_colormode(m_xor);
+    m_color(gg.color.select);
     rect(x1, y1, x2, y2);
     hline(x1, x2, y3);
     line(x2 - 1, y3 - 1, x2, y3);
     line(x2 - 1, y3 + 1, x2, y3);
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
 }
 
 
@@ -13124,13 +13084,13 @@ xorrect_down(short x1, short y1, short x2, short y2)
     sortshints(&x1, &x2);
     sortshints(&y1, &y2);
     x3 = (x1 + x2) / 2;
-    m_colormode((long)m_xor);
-    m_color((long)gg.color.select);
+    m_colormode(m_xor);
+    m_color(gg.color.select);
     rect(x1, y1, x2, y2);
     vline(x3, y1, y2);
     line(x3 - 1, y2 - 1, x3, y2);
     line(x3 + 1, y2 - 1, x3, y2);
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
 }
 
 
@@ -13307,13 +13267,13 @@ xorrect_left(short x1, short y1, short x2, short y2)
     sortshints(&x1, &x2);
     sortshints(&y1, &y2);
     y3 = (y1 + y2) / 2;
-    m_colormode((long)m_xor);
-    m_color((long)gg.color.select);
+    m_colormode(m_xor);
+    m_color(gg.color.select);
     rect(x1, y1, x2, y2);
     hline(x1, x2, y3);
     line(x1 + 1, y3 - 1, x1, y3);
     line(x1 + 1, y3 + 1, x1, y3);
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
 }
 
 
@@ -13554,13 +13514,13 @@ xorrect_up(short x1, short y1, short x2, short y2)
     sortshints(&x1, &x2);
     sortshints(&y1, &y2);
     x3 = (x1 + x2) / 2;
-    m_colormode((long)m_xor);
-    m_color((long)gg.color.select);
+    m_colormode(m_xor);
+    m_color(gg.color.select);
     rect(x1, y1, x2, y2);
     vline(x3, y1, y2);
     line(x3 - 1, y1 + 1, x3, y1);
     line(x3 + 1, y1 + 1, x3, y1);
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
 }
 
 
@@ -13902,16 +13862,16 @@ showcatalog(void)
 	y1 = cb->pos / catwidth * gridcen * 2;
 	x2 = ((cb->pos + cb->count - 1) % catwidth + 1) * gridcen * 2;
 	y2 = ((cb->pos + cb->count - 1) / catwidth + 1) * gridcen * 2;
-	m_color((long)catboxcolor);
-	m_linestyle(2L);
-	m_drawline((long)x1, (long)y1, (long)x2, (long)y1);
-	m_linestyle(2L);
-	m_drawline((long)x1, (long)y2, (long)x2, (long)y2);
-	m_linestyle(2L);
-	m_drawline((long)x1, (long)y1, (long)x1, (long)y2);
-	m_linestyle(2L);
-	m_drawline((long)x2, (long)y1, (long)x2, (long)y2);
-	m_linestyle(0L);
+	m_color(catboxcolor);
+	m_linestyle(2);
+	m_drawline(x1, y1, x2, y1);
+	m_linestyle(2);
+	m_drawline(x1, y2, x2, y2);
+	m_linestyle(2);
+	m_drawline(x1, y1, x1, y2);
+	m_linestyle(2);
+	m_drawline(x2, y1, x2, y2);
+	m_linestyle(0);
 	cb = cb->next;
     }
 }
@@ -14221,10 +14181,10 @@ readlibrary_at(char *n_, short where, boolean loadit)
 	    kind[i]->flags = desc.flags;
 	    if (kind[i]->flags & EXPANDED)
 	    {
-		kind[i]->bigprocsize = uncompress((long)desc.procsize);
-		kind[i]->biglblsize = uncompress((long)desc.lblsize);
+		kind[i]->bigprocsize = uncompress(desc.procsize);
+		kind[i]->biglblsize = uncompress(desc.lblsize);
 		kind[i]->numpnums = 0;
-		kind[i]->bigvectsize = uncompress((long)desc.numpnums);
+		kind[i]->bigvectsize = uncompress(desc.numpnums);
 	    }
 	    else
 	    {
@@ -14256,8 +14216,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 	    krec->bby1 = -log_scale0;
 	    krec->bbx2 = log_scale0;
 	    krec->bby2 = log_scale0;
-	    bound(kind[i], (long)krec->x1, (long)krec->y1);
-	    bound(kind[i], (long)krec->x2, (long)krec->y2);
+	    bound(kind[i], krec->x1, krec->y1);
+	    bound(kind[i], krec->x2, krec->y2);
 	    if (krec->numvects != 0)
 	    {
 		if (krec->flags & EXPANDED)
@@ -14301,8 +14261,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				vec->x2 = readcoord(&ctx);
 				vec->y2 = readcoord(&ctx);
 				vec->numcoords = 2;
-				bound(kind[i], (long)vec->x1, (long)vec->y1);
-				bound(kind[i], (long)vec->x2, (long)vec->y2);
+				bound(kind[i], vec->x1, vec->y1);
+				bound(kind[i], vec->x2, vec->y2);
 				break;
 
 			    case 'r':
@@ -14312,8 +14272,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				vec->y2 = readcoord(&ctx);
 				vec->num = readcoord(&ctx);
 				vec->numcoords = 2;
-				bound(kind[i], (long)vec->x1, (long)vec->y1);
-				bound(kind[i], (long)vec->x2, (long)vec->y2);
+				bound(kind[i], vec->x1, vec->y1);
+				bound(kind[i], vec->x2, vec->y2);
 				break;
 
 			    case 'F':
@@ -14327,10 +14287,10 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				vec->x4 = readcoord(&ctx);
 				vec->y4 = readcoord(&ctx);
 				vec->numcoords = 4;
-				bound(kind[i], (long)vec->x1, (long)vec->y1);
-				bound(kind[i], (long)vec->x2, (long)vec->y2);
-				bound(kind[i], (long)vec->x3, (long)vec->y3);
-				bound(kind[i], (long)vec->x4, (long)vec->y4);
+				bound(kind[i], vec->x1, vec->y1);
+				bound(kind[i], vec->x2, vec->y2);
+				bound(kind[i], vec->x3, vec->y3);
+				bound(kind[i], vec->x4, vec->y4);
 				break;
 
 			    case 'p':
@@ -14338,7 +14298,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				vec->x1 = readcoord(&ctx);
 				vec->y1 = readcoord(&ctx);
 				vec->numcoords = 1;
-				bound(kind[i], (long)vec->x1, (long)vec->y1);
+				bound(kind[i], vec->x1, vec->y1);
 				break;
 
 			    case 'b':
@@ -14348,8 +14308,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				vec->x2 = readcoord(&ctx);
 				vec->y2 = readcoord(&ctx);
 				vec->numcoords = 2;
-				bound(kind[i], (long)vec->x1, (long)vec->y1);
-				bound(kind[i], (long)vec->x2, (long)vec->y2);
+				bound(kind[i], vec->x1, vec->y1);
+				bound(kind[i], vec->x2, vec->y2);
 				break;
 
 			    case 't':
@@ -14358,7 +14318,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 				vec->x1 = readcoord(&ctx);
 				vec->y1 = readcoord(&ctx);
 				vec->numcoords = 1;
-				bound(kind[i], (long)vec->x1, (long)vec->y1);
+				bound(kind[i], vec->x1, vec->y1);
 				j000 = readnum(&ctx);
 				buf[j000] = '\0';
 				for (j00 = 0; j00 < j000; j00++)
@@ -14395,10 +14355,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			krec->vector[j].y1 = libf1[ctx.f]->rec.vec[ctx.p].y1;
 			krec->vector[j].x2 = libf1[ctx.f]->rec.vec[ctx.p].x2;
 			krec->vector[j].y2 = libf1[ctx.f]->rec.vec[ctx.p].y2;
-			bound(kind[i], (long)krec->vector[j].x1,
-			      (long)krec->vector[j].y1);
-			bound(kind[i], (long)krec->vector[j].x2,
-			      (long)krec->vector[j].y2);
+			bound(kind[i], krec->vector[j].x1, krec->vector[j].y1);
+			bound(kind[i], krec->vector[j].x2, krec->vector[j].y2);
 			ctx.p++;
 		    }
 		}
@@ -14419,8 +14377,8 @@ readlibrary_at(char *n_, short where, boolean loadit)
 			    libf1[ctx.f]->rec.pin[ctx.p].y / log_scale0;
 		    krec->pin[j].s = libf1[ctx.f]->rec.pin[ctx.p].s;
 		    krec->pin[j].c = libf1[ctx.f]->rec.pin[ctx.p].c;
-		    bound(kind[i], (long)(krec->pin[j].x * log_scale0),
-			  (long)(krec->pin[j].y * log_scale0));
+		    bound(kind[i], krec->pin[j].x * log_scale0,
+			  krec->pin[j].y * log_scale0);
 		    krec->pinnames[j] = NULL;
 		    ctx.p++;
 		}
@@ -14434,8 +14392,7 @@ readlibrary_at(char *n_, short where, boolean loadit)
 		{
 		    readint(&ctx);
 		    krec->pnum[j] = readpnum(&libf1[ctx.f]->rec.b[4 * ctx.p]);
-		    bound(kind[i], (long)krec->pnum[j].x,
-			  (long)krec->pnum[j].y);
+		    bound(kind[i], krec->pnum[j].x, krec->pnum[j].y);
 		    ctx.p++;
 		}
 	    }
@@ -14464,13 +14421,13 @@ readlibrary_at(char *n_, short where, boolean loadit)
 					if (buf[0] == '\002')
 					    j0++;
 					strcpy(buf, buf + 1);
-					j00 = strposc(buf, '\002', 1L);
+					j00 = strposc(buf, '\002', 1);
 					if (j00 == 0)
 					    j00 = strlen(buf) + 1;
-					j000 = strposc(buf, '\003', 1L);
+					j000 = strposc(buf, '\003', 1);
 					if (j000 == 0)
 					    j000 = strlen(buf) + 1;
-					j00 = P_imin2((long)j00, (long)j000);
+					j00 = P_imin2(j00, j000);
 					if (j00 > 1)
 					{
 					    if (j0 >= 0 && j0 < krec->numpins)
@@ -14514,16 +14471,15 @@ readlibrary_at(char *n_, short where, boolean loadit)
 	    }
 	    else
 	    {
-		krec->proc = (uchar *)Malloc(4L);
+		krec->proc = (uchar *)Malloc(4);
 		krec->proc[0] = '\0';
 	    }
 	    krec->bbx1 = -((log_scale0 - krec->bbx1 - 1) / log_scale0);
 	    krec->bby1 = -((log_scale0 - krec->bby1 - 1) / log_scale0);
 	    krec->bbx2 = (log_scale0 + krec->bbx2 - 1) / log_scale0;
 	    krec->bby2 = (log_scale0 + krec->bby2 - 1) / log_scale0;
-	    krec->bbmax =
-		    P_imax2(P_imax2((long)(-krec->bbx1), (long)krec->bbx2),
-			    P_imax2((long)(-krec->bby1), (long)krec->bby2));
+	    krec->bbmax = P_imax2(P_imax2(-krec->bbx1, krec->bbx2),
+				  P_imax2(-krec->bby1, krec->bby2));
 	    if (ctx.failed)
 	    {
 		kind[i] = NULL;
@@ -14682,7 +14638,7 @@ showpinname(log_grec *g, short i, short c, char *name)
 	len = strlen(name);
 	for (j = 0; j < len; j++)
 	{
-	    j2 = strposc(nummap, name[j], 1L);
+	    j2 = strposc(nummap, name[j], 1);
 	    if (j2 > 0)
 		sprintf(buf + strlen(buf), "%c", j2 + 127);
 	    else if (isupper(name[j]))
@@ -14709,13 +14665,12 @@ showpinname(log_grec *g, short i, short c, char *name)
     x = g->pinpos[i].x * gg.scale - gg.xoff;
     y = g->pinpos[i].y * gg.scale - gg.yoff;
     w = m_strwidth(logfont_lfont, buf);
-    m_color((long)c);
+    m_color(c);
     if (c == gg.color.backgr)
-	m_fillrect(x - w / 2L - 1, (long)(y + y1), x + w / 2L + 1,
-		   (long)(y + y2));
+	m_fillrect(x - w / 2 - 1, y + y1, x + w / 2 + 1, y + y2);
     else
     {
-	m_centerstr((long)x, (long)(y + y0), logfont_lfont, buf);
+	m_centerstr(x, y + y0, logfont_lfont, buf);
     }
 }
 
@@ -14802,45 +14757,45 @@ showgateinfo(na_strlist *info, log_grec *g)
 		mx = (gx1 - width) / 2;
 	    else
 		mx = (across - width) / 2;
-	    mx = P_imax2(P_imin2((long)mx, across - width), 0L);
+	    mx = P_imax2(P_imin2(mx, across - width), 0);
 	    if (gy < baseline / 3)
 		my = (gy2 + baseline - height) / 2;
 	    else if (gy > baseline * 2 / 3 || gx >= across / 3 && gx <= across)
 		my = (gy1 - height) / 2;
 	    else
 		my = (baseline - height) / 2;
-	    my = P_imax2(P_imin2((long)my, baseline - height), 0L);
+	    my = P_imax2(P_imin2(my, baseline - height), 0);
 	}
 
-	m_color((long)defineboxcolor);
-	m_linestyle(2L);
+	m_color(defineboxcolor);
+	m_linestyle(2);
 	if (mx < gx1 || my < gy1)
-	    m_drawline((long)gx1, (long)gy1, (long)mx, (long)my);
+	    m_drawline(gx1, gy1, mx, my);
 	if (mx + width > gx2 || my < gy1)
-	    m_drawline((long)gx2, (long)gy1, mx + width, (long)my);
+	    m_drawline(gx2, gy1, mx + width, my);
 	if (mx < gx1 || my + height > gy2)
-	    m_drawline((long)gx1, (long)gy2, (long)mx, my + height);
+	    m_drawline(gx1, gy2, mx, my + height);
 	if (mx + width > gx2 || my + height > gy2)
-	    m_drawline((long)gx2, (long)gy2, mx + width, my + height);
-	m_linestyle(0L);
+	    m_drawline(gx2, gy2, mx + width, my + height);
+	m_linestyle(0);
     }
     if (mx < 0)
     {
-	mx = P_imax2(across * 3L / 5 - width / 2, 0L);
-	my = P_imax2(baseline * 3L / 5 - height / 2, 0L);
+	mx = P_imax2(across * 3L / 5 - width / 2, 0);
+	my = P_imax2(baseline * 3L / 5 - height / 2, 0);
     }
-    m_color((long)definebackcolor);
-    m_fillrect((long)mx, (long)my, mx + width, my + height);
-    m_color((long)defineboxcolor);
-    m_drawrect((long)mx, (long)my, mx + width, my + height);
-    m_color((long)gg.color.selword);
+    m_color(definebackcolor);
+    m_fillrect(mx, my, mx + width, my + height);
+    m_color(defineboxcolor);
+    m_drawrect(mx, my, mx + width, my + height);
+    m_color(gg.color.selword);
     y = my + border;
     l1 = info;
     while (l1 != NULL)
     {
-	m_drawstr((long)(mx + border), (long)y, logfont_lfont, l1->s);
+	m_drawstr(mx + border, y, logfont_lfont, l1->s);
 	y += spc;
-	m_color((long)definetextcolor);
+	m_color(definetextcolor);
 	l1 = l1->next;
     }
     strlist_empty(&info);
@@ -15043,8 +14998,8 @@ listlibrary(void)
     boolean exitflag;
     char text[256];
 
-    maxi = P_imin2((txacross - 9L) / 10, (long)maxmaxi);
-    maxj = P_imin2(txdown - 3L, (long)maxmaxj);
+    maxi = P_imin2((txacross - 9L) / 10, maxmaxi);
+    maxj = P_imin2(txdown - 3L, maxmaxj);
     nn0 = 0;
     exitflag = false;
     do
@@ -15288,7 +15243,7 @@ gatecatalog(boolean librmode)
 	else
 	{
 	    showcatalog();
-	    m_color((long)gg.color.selword);
+	    m_color(gg.color.selword);
 	    drawstr2(10, down - 27, "LIBR");
 	    drawstr2(across - 32, down - 27, "LIBR");
 	    clearalpha();
@@ -15318,11 +15273,10 @@ gatecatalog(boolean librmode)
 	    m_fillrect(x00-2, y00-2, x00+w+4, y00+10);
 	    m_color(gg.color.selword);
 	    m_centerstr((x0*2+1)*gridcen, y00, logfont_lfont, nm);*/
-		    m_colormode((long)m_xor);
-		    m_color((long)gg.color.selword);
-		    m_centerstr((x0 * 2L + 1) * gridcen, (long)y00,
-				logfont_lfont, nm);
-		    m_colormode((long)m_normal);
+		    m_colormode(m_xor);
+		    m_color(gg.color.selword);
+		    m_centerstr((x0 * 2 + 1) * gridcen, y00, logfont_lfont, nm);
+		    m_colormode(m_normal);
 		    lp = k->lbl;
 		    while (lp != NULL && lp->kind != '\0')
 			lp = lp->next;
@@ -15358,13 +15312,12 @@ gatecatalog(boolean librmode)
 			    bottime = timers_sysclock();
 			else if (timers_sysclock() > bottime + 10)
 			{
-			    m_color((long)gg.color.selword);
-			    m_centerstr(across / 2L, down - 27L, NULL, bot1);
+			    m_color(gg.color.selword);
+			    m_centerstr(across / 2, down - 27, NULL, bot1);
 			    if (*bot2 != '\0')
-				m_centerstr(across / 2L, down - 17L, NULL,
-					    bot2);
+				m_centerstr(across / 2, down - 17, NULL, bot2);
 			    if (*bot3 != '\0')
-				m_centerstr(across / 2L, down - 7L, NULL, bot3);
+				m_centerstr(across / 2, down - 7, NULL, bot3);
 			    botflag = true;
 			}
 		    }
@@ -15379,19 +15332,18 @@ gatecatalog(boolean librmode)
 		    remcursor();
 		    /*  m_putcpicture(imax(x00-2,0), y00-2, pic);
 	    m_disposepicture(pic);  */
-		    m_colormode((long)m_xor);
-		    m_color((long)gg.color.selword);
-		    m_centerstr((x0 * 2L + 1) * gridcen, (long)y00,
-				logfont_lfont, nm);
-		    m_colormode((long)m_normal);
-		    m_color((long)gg.color.backgr);
+		    m_colormode(m_xor);
+		    m_color(gg.color.selword);
+		    m_centerstr((x0 * 2 + 1) * gridcen, y00, logfont_lfont, nm);
+		    m_colormode(m_normal);
+		    m_color(gg.color.backgr);
 		    if (botflag)
 		    {
-			m_centerstr(across / 2L, down - 27L, NULL, bot1);
+			m_centerstr(across / 2, down - 27, NULL, bot1);
 			if (*bot2 != '\0')
-			    m_centerstr(across / 2L, down - 17L, NULL, bot2);
+			    m_centerstr(across / 2, down - 17, NULL, bot2);
 			if (*bot3 != '\0')
-			    m_centerstr(across / 2L, down - 7L, NULL, bot3);
+			    m_centerstr(across / 2, down - 7, NULL, bot3);
 		    }
 		}
 		if (gg.t.dn)
@@ -15684,7 +15636,7 @@ drawlabel(struct editattrs_ctx *ctx)
     remcursor();
     nc_putStr(txacross - strlen(ctx->name), 0, ctx->name);
     for (i = 0; i <= txdown; i++)
-	drawlabelline((long)i, ctx);
+	drawlabelline(i, ctx);
 }
 
 /*
@@ -15732,8 +15684,7 @@ drawvalue(short i, boolean highlight, struct editattrs_ctx *ctx)
 		break;
 
 	    case 'H':
-		fputs(strhex(text2, ctx->gattr[i].i1, (long)kattr->prec),
-		      stdout);
+		fputs(strhex(text2, ctx->gattr[i].i1, kattr->prec), stdout);
 		break;
 
 	    case 'C':
@@ -15797,14 +15748,14 @@ maskvalues(struct editattrs_ctx *ctx)
 	    ctx->kattr[i].vr != ctx->gattr[ctx->kattr[i].vra - 1].nv)
 	{
 	    if (!ctx->gattr[i].supr)
-		eraselabelline((long)ctx->kattr[i].y);
+		eraselabelline(ctx->kattr[i].y);
 	    ctx->gattr[i].supr = true;
 	}
 	else
 	{
 	    if (ctx->gattr[i].supr)
 	    {
-		drawlabelline((long)ctx->kattr[i].y, ctx);
+		drawlabelline(ctx->kattr[i].y, ctx);
 		drawvalue(i, false, ctx);
 	    }
 	    ctx->gattr[i].supr = false;
@@ -16000,15 +15951,14 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 		{
 		    ctx.ybase = ctx.kattr[ctx.p].y - 1;
 		    if (ctx.p == 0)
-			ctx.ybase = P_imax2(
-				0L, (long)(ctx.kattr[ctx.p].y - txdown));
+			ctx.ybase = P_imax2(0, ctx.kattr[ctx.p].y - txdown);
 		}
 		else
 		{
 		    ctx.ybase = ctx.kattr[ctx.p].y - txdown + 1;
 		    if (ctx.p == ctx.numattrs - 1)
-			ctx.ybase = P_imin2(ytotal - txdown - 1L,
-					    (long)ctx.kattr[ctx.p].y);
+			ctx.ybase = P_imin2(ytotal - txdown - 1,
+					    ctx.kattr[ctx.p].y);
 		}
 		if (abs(ctx.ybase - i1) < txdown)
 		    nc_scrollXY(0, ctx.ybase - i1);
@@ -17134,8 +17084,8 @@ adjustsignal(log_grec *g)
 	if (strlen(n) < 256 - 1)
 	    strcat(n, "_");
 	remcursor();
-	m_colormode((long)m_xor);
-	m_color((long)gg.color.signal);
+	m_colormode(m_xor);
+	m_color(gg.color.signal);
 	if (rightface)
 	{
 	    drawstr2(
@@ -17149,7 +17099,7 @@ adjustsignal(log_grec *g)
 	    drawstr2((int)(g->x * gg.scale - gg.xoff - NAMEGAP),
 		     (int)(g->y * gg.scale - gg.yoff - 3),
 		     strrtrim(strcpy(text, n)));
-	m_colormode((long)m_normal);
+	m_colormode(m_normal);
 	if (!pollkbd2())
 	{
 	    do
@@ -17159,8 +17109,8 @@ adjustsignal(log_grec *g)
 	    } while (!(pollkbd2() || gg.t.dn));
 	}
 	remcursor();
-	m_colormode((long)m_xor);
-	m_color((long)gg.color.signal);
+	m_colormode(m_xor);
+	m_color(gg.color.signal);
 	if (rightface)
 	{
 	    drawstr2(
@@ -17174,7 +17124,7 @@ adjustsignal(log_grec *g)
 	    drawstr2((int)(g->x * gg.scale - gg.xoff - NAMEGAP),
 		     (int)(g->y * gg.scale - gg.yoff - 3),
 		     strrtrim(strcpy(text, n)));
-	m_colormode((long)m_normal);
+	m_colormode(m_normal);
 	n[strlen(n) - 1] = '\0';
 	if (pollkbd2())
 	{
@@ -17187,7 +17137,7 @@ adjustsignal(log_grec *g)
 	}
     } while (!((ch == KEY_SELECT || ch == KEY_RETURN) || gg.t.dn));
     remcursor();
-    m_color((long)gg.color.signal);
+    m_color(gg.color.signal);
     if (rightface)
     {
 	drawstr2((int)(g->x * gg.scale - gg.xoff -
@@ -17357,7 +17307,7 @@ findattrnum2(short numattrs, log_kattrrec *kattr, na_strlist *lbl, char *name,
 	    *num = 0;
     }
     if (*num < 1 || *num > numattrs ||
-	strposc(kinds, kattr[*num - 1].dtype, 1L) == 0 && *kinds != '\0')
+	strposc(kinds, kattr[*num - 1].dtype, 1) == 0 && *kinds != '\0')
 	*num = 0;
 }
 
@@ -17544,7 +17494,7 @@ addlabelat(short x, short y, char *s)
     chpageplace((int)gg.curpage, x, y, x + l->w, y + 2);
     remcursor();
     clipon();
-    m_color((long)gg.color.labeltext);
+    m_color(gg.color.labeltext);
     m_drawstr(x * gg.scale - gg.xoff, y * gg.scale - gg.yoff + 2, logfont_lfont,
 	      s);
     clipoff();
@@ -17652,18 +17602,18 @@ editlabel(log_lrec *l)
 	{
 	    remcursor();
 	    clipon();
-	    m_colormode((long)m_xor);
-	    m_color((long)gg.color.labeltext);
+	    m_colormode(m_xor);
+	    m_color(gg.color.labeltext);
 	    sprintf(text, "%.*s", i, name);
-	    m_move(x1 + m_strwidth(logfont_lfont, text) - 1, y1 + 8L);
+	    m_move(x1 + m_strwidth(logfont_lfont, text) - 1, y1 + 8);
 	    if (name[i] == '\0')
-		m_drawrel(6L, 0L);
+		m_drawrel(6, 0);
 	    else
 	    {
 		sprintf(text, "%.1s", name + i);
-		m_drawrel(m_strwidth(logfont_lfont, text), 0L);
+		m_drawrel(m_strwidth(logfont_lfont, text), 0);
 	    }
-	    m_colormode((long)m_normal);
+	    m_colormode(m_normal);
 	    clipoff();
 	    j = timers_sysclock() + blinkrate;
 	    if (!pollkbd2())
@@ -17676,18 +17626,18 @@ editlabel(log_lrec *l)
 	    }
 	    remcursor();
 	    clipon();
-	    m_colormode((long)m_xor);
-	    m_color((long)gg.color.labeltext);
+	    m_colormode(m_xor);
+	    m_color(gg.color.labeltext);
 	    sprintf(text, "%.*s", i, name);
-	    m_move(x1 + m_strwidth(logfont_lfont, text) - 1, y1 + 8L);
+	    m_move(x1 + m_strwidth(logfont_lfont, text) - 1, y1 + 8);
 	    if (name[i] == '\0')
-		m_drawrel(6L, 0L);
+		m_drawrel(6, 0);
 	    else
 	    {
 		sprintf(text, "%.1s", name + i);
-		m_drawrel(m_strwidth(logfont_lfont, text), 0L);
+		m_drawrel(m_strwidth(logfont_lfont, text), 0);
 	    }
-	    m_colormode((long)m_normal);
+	    m_colormode(m_normal);
 	    clipoff();
 	    j = timers_sysclock() + blinkrate;
 	    if (!(pollkbd2() || gg.t.dn))
@@ -17706,8 +17656,8 @@ editlabel(log_lrec *l)
 		ch != KEY_RIGHT)
 	    {
 		remcursor();
-		m_color((long)gg.color.backgr);
-		m_drawstr((long)x1, (long)y1, logfont_lfont, name);
+		m_color(gg.color.backgr);
+		m_drawstr(x1, y1, logfont_lfont, name);
 		redraw = true;
 	    }
 	    else
@@ -17750,8 +17700,8 @@ editlabel(log_lrec *l)
 	    if (redraw)
 	    {
 		remcursor();
-		m_color((long)gg.color.labeltext);
-		m_drawstr((long)x1, (long)y1, logfont_lfont, name);
+		m_color(gg.color.labeltext);
+		m_drawstr(x1, y1, logfont_lfont, name);
 	    }
 	}
     } while (!((ch == KEY_SELECT || ch == KEY_RETURN) || gg.t.dn));
@@ -17843,12 +17793,12 @@ addbox(void)
 		pen();
 		x1 = gg.gridx;
 		y1 = gg.gridy;
-		m_colormode((long)m_xor);
-		m_color((long)gg.color.dashbox);
-		m_linestyle(1L);
+		m_colormode(m_xor);
+		m_color(gg.color.dashbox);
+		m_linestyle(1);
 		rect(gg.posx, gg.posy, x1, y1);
-		m_linestyle(0L);
-		m_colormode((long)m_normal);
+		m_linestyle(0);
+		m_colormode(m_normal);
 		do
 		{
 		    pass();
@@ -17856,12 +17806,12 @@ addbox(void)
 		    pen();
 		} while (gg.gridx == x1 && gg.gridy == y1 && gg.t.depressed &&
 			 *gg.func == '\0');
-		m_colormode((long)m_xor);
-		m_color((long)gg.color.dashbox);
-		m_linestyle(1L);
+		m_colormode(m_xor);
+		m_color(gg.color.dashbox);
+		m_linestyle(1);
 		rect(gg.posx, gg.posy, x1, y1);
-		m_linestyle(0L);
-		m_colormode((long)m_normal);
+		m_linestyle(0);
+		m_colormode(m_normal);
 		scroll();
 	    } while (gg.t.depressed || abs(x1 - gg.posx) < 2 ||
 		     abs(y1 - gg.posy) < 2);
@@ -18397,9 +18347,9 @@ refrtrigger(struct historycommand_ctx *ctx)
     remcursor();
     clipoff();
     if (gg.histactive)
-	m_color((long)gg.color.selword);
+	m_color(gg.color.selword);
     else
-	m_color((long)gg.color.menuword);
+	m_color(gg.color.menuword);
     drawstr2((int)triggerpos, ctx->vmenu1, "Trigger");
     ctx->oldtrigger = gg.histactive;
 }
@@ -18418,9 +18368,9 @@ refrreset(struct historycommand_ctx *ctx)
     remcursor();
     clipoff();
     if (gg.resetflag)
-	m_color((long)gg.color.selword);
+	m_color(gg.color.selword);
     else
-	m_color((long)gg.color.menuword);
+	m_color(gg.color.menuword);
     drawstr2((int)resetpos, ctx->vmenu1, "Reset");
     ctx->oldreset = gg.resetflag;
 }
@@ -18440,12 +18390,12 @@ refronoff(struct historycommand_ctx *ctx)
     clipoff();
     if (gg.pwrflag)
     {
-	m_color((long)gg.color.selword);
+	m_color(gg.color.selword);
 	drawstr2((int)onoffpos, ctx->vmenu1, "ON ");
     }
     else
     {
-	m_color((long)gg.color.menuword);
+	m_color(gg.color.menuword);
 	drawstr2((int)onoffpos, ctx->vmenu1, "OFF");
     }
     ctx->oldonoff = gg.pwrflag;
@@ -18464,7 +18414,7 @@ refrgridmode(struct historycommand_ctx *ctx)
     {
 	remcursor();
 	clipoff();
-	m_color((long)gg.color.selword);
+	m_color(gg.color.selword);
 	switch (histgridmode)
 	{
 	    case 0:
@@ -18492,17 +18442,17 @@ refrgridmode(struct historycommand_ctx *ctx)
     switch (histgridwhich)
     {
 	case 0:
-	    m_color((long)gg.color.selword);
+	    m_color(gg.color.selword);
 	    drawstr2((int)gridwpos, ctx->vmenu1, "Time  ");
 	    break;
 
 	case 1:
-	    m_color((long)gg.color.selword);
+	    m_color(gg.color.selword);
 	    drawstr2((int)gridwpos, ctx->vmenu1, "Freq  ");
 	    break;
 
 	case 2:
-	    m_color((long)gg.color.menuword);
+	    m_color(gg.color.menuword);
 	    drawstr2((int)gridwpos, ctx->vmenu1, "Signal");
 	    break;
     }
@@ -18526,9 +18476,9 @@ refrfast(struct historycommand_ctx *ctx)
     remcursor();
     clipoff();
     if (fast)
-	m_color((long)gg.color.selword);
+	m_color(gg.color.selword);
     else
-	m_color((long)gg.color.menuword);
+	m_color(gg.color.menuword);
     drawstr2((int)fastpos, ctx->vmenu1, "Fast");
     ctx->oldfast = fast;
 }
@@ -18545,17 +18495,17 @@ drawsigname(log_hnrec *hn, short opt)
     remcursor();
     clipoff();
     if (opt == 3)
-	m_colormode((long)m_xor);
+	m_colormode(m_xor);
     else
-	m_colormode((long)m_normal);
+	m_colormode(m_normal);
     if (opt == 2)
-	m_color((long)gg.color.backgr);
+	m_color(gg.color.backgr);
     else if (hn == histgridhn && opt != 1)
-	m_color((long)gg.color.selword);
+	m_color(gg.color.selword);
     else
-	m_color((long)gg.color.signal);
+	m_color(gg.color.signal);
     drawstr2(0, hn->y - 4, sigbynum(hn->sig)->name);
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
 }
 
 /* Context shared by drawhistory() and its nested helper functions */
@@ -18585,8 +18535,8 @@ drawtrace(log_hnrec *hn, short i, struct drawhistory_ctx *ctx)
     m_color(gg.acty);
     if (ctx->ar[i] != log_maxshint)
     {
-	m_move((long)ctx->oldx, (long)ctx->ar[i]);
-	m_draw((long)ctx->x, (long)ctx->y);
+	m_move(ctx->oldx, ctx->ar[i]);
+	m_draw(ctx->x, ctx->y);
     }
     ctx->ar[i] = ctx->y;
 }
@@ -18620,7 +18570,7 @@ drawhistory(struct historycommand_ctx *outer)
     ctx.ar = (short *)Malloc(hncount * sizeof(short));
     for (i = 0; i < hncount; i++)
 	ctx.ar[i] = log_maxshint;
-    m_clip((long)histleft, 0L, (long)across, (long)histdown);
+    m_clip(histleft, 0, across, histdown);
     ctx.ht = gg.htbase;
     ht1 = gg.htbase;
     while (ht1 != NULL && ht1->time < histgattr[histfirsttime].r)
@@ -18805,7 +18755,7 @@ dumpcmd(struct historycommand_ctx *ctx)
 
     if (gg.htbase == NULL)
 	return;
-    m_color((long)gg.color.selword);
+    m_color(gg.color.selword);
     drawstr2((int)dumppos, ctx->vmenu1, "Dump");
     beginbottom();
     m_alpha_on();
@@ -18890,14 +18840,14 @@ refraxis(long pos, char *name, char *expr, boolean flag,
 	 struct historycommand_ctx *ctx)
 {
     if (flag)
-	m_color((long)gg.color.selword);
+	m_color(gg.color.selword);
     else
-	m_color((long)gg.color.menuword);
+	m_color(gg.color.menuword);
     drawstr2((int)pos, ctx->vmenu1, name);
     uerase((int)pos, ctx->vmenu2 - 2, (int)(pos + axiswidth - 3),
 	   ctx->vmenu2 + 12);
-    m_clip(pos, ctx->vmenu2 - 2L, pos + axiswidth - 3, ctx->vmenu2 + 12L);
-    m_color((long)gg.color.menuword);
+    m_clip(pos, ctx->vmenu2 - 2, pos + axiswidth - 3, ctx->vmenu2 + 12);
+    m_color(gg.color.menuword);
     drawstr2((int)pos, ctx->vmenu2, expr);
     m_noclip();
 }
@@ -19002,8 +18952,8 @@ measurecmd(struct historycommand_ctx *ctx)
 	    pen();
 	ctx->gridx2 = gg.t.x;
 	ctx->gridy2 = gg.t.y;
-	m_colormode((long)m_xor);
-	m_color((long)gg.color.scroll);
+	m_colormode(m_xor);
+	m_color(gg.color.scroll);
 	*ctx->gridstr = '\0';
 	if (histgridwhich == 2)
 	{
@@ -19015,10 +18965,8 @@ measurecmd(struct historycommand_ctx *ctx)
 	switch (histgridwhich * 100 + histgridmode)
 	{
 	    case 0:
-		m_drawline((long)ctx->gridx1, 0L, (long)ctx->gridx1,
-			   (long)histdown);
-		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
-			   (long)histdown);
+		m_drawline(ctx->gridx1, 0, ctx->gridx1, histdown);
+		m_drawline(ctx->gridx2, 0, ctx->gridx2, histdown);
 		gg.actval =
 			(double)abs(ctx->gridx2 - ctx->gridx1) / histdivision;
 		realunit(ctx->gridstr, gg.actval * histgattr[histsecdiv].r, 4,
@@ -19029,8 +18977,7 @@ measurecmd(struct historycommand_ctx *ctx)
 	    case 101:
 	    case 2:
 	    case 102:
-		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
-			   (long)histdown);
+		m_drawline(ctx->gridx2, 0, ctx->gridx2, histdown);
 		gg.actval = (double)(ctx->gridx2 - histleft) / histdivision;
 		realunit(ctx->gridstr,
 			 gg.actval * histgattr[histsecdiv].r +
@@ -19040,15 +18987,12 @@ measurecmd(struct historycommand_ctx *ctx)
 
 	    case 3:
 	    case 103:
-		m_drawline((long)ctx->gridx1, (long)ctx->gridy1,
-			   (long)ctx->gridx2, (long)ctx->gridy2);
+		m_drawline(ctx->gridx1, ctx->gridy1, ctx->gridx2, ctx->gridy2);
 		break;
 
 	    case 100:
-		m_drawline((long)ctx->gridx1, 0L, (long)ctx->gridx1,
-			   (long)histdown);
-		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
-			   (long)histdown);
+		m_drawline(ctx->gridx1, 0, ctx->gridx1, histdown);
+		m_drawline(ctx->gridx2, 0, ctx->gridx2, histdown);
 		gg.actval =
 			(double)abs(ctx->gridx2 - ctx->gridx1) / histdivision;
 		if (gg.actval != 0)
@@ -19058,10 +19002,8 @@ measurecmd(struct historycommand_ctx *ctx)
 		break;
 
 	    case 200:
-		m_drawline((long)histleft, (long)ctx->gridy1, (long)across,
-			   (long)ctx->gridy1);
-		m_drawline((long)histleft, (long)ctx->gridy2, (long)across,
-			   (long)ctx->gridy2);
+		m_drawline(histleft, ctx->gridy1, across, ctx->gridy1);
+		m_drawline(histleft, ctx->gridy2, across, ctx->gridy2);
 		gg.actval2 = (double)ctx->gridy1 / histdivision;
 		gg.actval3 = (double)ctx->gridy2 / histdivision;
 		gg.actval = fabs(gg.actval3 - gg.actval2);
@@ -19073,8 +19015,7 @@ measurecmd(struct historycommand_ctx *ctx)
 		break;
 
 	    case 201:
-		m_drawline((long)histleft, (long)ctx->gridy2, (long)across,
-			   (long)ctx->gridy2);
+		m_drawline(histleft, ctx->gridy2, across, ctx->gridy2);
 		gg.actval =
 			(double)(histgridhn->y - ctx->gridy2) / histdivision;
 		calltoolnode(sigbynum(gg.actx)->np, act_histstr);
@@ -19091,10 +19032,8 @@ measurecmd(struct historycommand_ctx *ctx)
 		ctx->gridval2 = valueattime(histgridhn, ctx->gridtime);
 		historyvaluey(histgridhn, ctx->gridval2, &ctx->gridval,
 			      &ctx->valuey);
-		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
-			   (long)histdown);
-		m_drawline((long)histleft, (long)ctx->valuey, (long)across,
-			   (long)ctx->valuey);
+		m_drawline(ctx->gridx2, 0, ctx->gridx2, histdown);
+		m_drawline(histleft, ctx->valuey, across, ctx->valuey);
 		gg.actval = ctx->gridval;
 		gg.actval2 = ctx->gridval2;
 		gg.actval3 = ctx->gridtime;
@@ -19110,8 +19049,7 @@ measurecmd(struct historycommand_ctx *ctx)
 		break;
 
 	    case 203:
-		m_drawline((long)ctx->gridx1, (long)ctx->gridy1,
-			   (long)ctx->gridx2, (long)ctx->gridy2);
+		m_drawline(ctx->gridx1, ctx->gridy1, ctx->gridx2, ctx->gridy2);
 		if (ctx->gridx1 != ctx->gridx2)
 		{
 		    gg.actval2 = (ctx->gridx2 - ctx->gridx1) *
@@ -19128,64 +19066,55 @@ measurecmd(struct historycommand_ctx *ctx)
 		}
 		break;
 	}
-	m_color((long)gg.color.selword);
-	m_colormode((long)m_normal);
+	m_color(gg.color.selword);
+	m_colormode(m_normal);
 	clipoff();
 	drawstr2((int)gridpos, ctx->vmenu2, ctx->gridstr);
 	do
 	{
 	    passetc(ctx);
 	} while (!gg.t.moving);
-	m_colormode((long)m_xor);
-	m_color((long)gg.color.selword);
+	m_colormode(m_xor);
+	m_color(gg.color.selword);
 	clipoff();
 	drawstr2((int)gridpos, ctx->vmenu2, ctx->gridstr);
-	m_color((long)gg.color.scroll);
+	m_color(gg.color.scroll);
 	switch (histgridwhich * 100 + histgridmode)
 	{
 	    case 0:
 	    case 100:
-		m_drawline((long)ctx->gridx1, 0L, (long)ctx->gridx1,
-			   (long)histdown);
-		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
-			   (long)histdown);
+		m_drawline(ctx->gridx1, 0, ctx->gridx1, histdown);
+		m_drawline(ctx->gridx2, 0, ctx->gridx2, histdown);
 		break;
 
 	    case 1:
 	    case 101:
 	    case 2:
 	    case 102:
-		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
-			   (long)histdown);
+		m_drawline(ctx->gridx2, 0, ctx->gridx2, histdown);
 		break;
 
 	    case 3:
 	    case 103:
 	    case 203:
-		m_drawline((long)ctx->gridx1, (long)ctx->gridy1,
-			   (long)ctx->gridx2, (long)ctx->gridy2);
+		m_drawline(ctx->gridx1, ctx->gridy1, ctx->gridx2, ctx->gridy2);
 		break;
 
 	    case 200:
-		m_drawline((long)histleft, (long)ctx->gridy1, (long)across,
-			   (long)ctx->gridy1);
-		m_drawline((long)histleft, (long)ctx->gridy2, (long)across,
-			   (long)ctx->gridy2);
+		m_drawline(histleft, ctx->gridy1, across, ctx->gridy1);
+		m_drawline(histleft, ctx->gridy2, across, ctx->gridy2);
 		break;
 
 	    case 201:
-		m_drawline((long)histleft, (long)ctx->gridy2, (long)across,
-			   (long)ctx->gridy2);
+		m_drawline(histleft, ctx->gridy2, across, ctx->gridy2);
 		break;
 
 	    case 202:
-		m_drawline((long)ctx->gridx2, 0L, (long)ctx->gridx2,
-			   (long)histdown);
-		m_drawline((long)histleft, (long)ctx->valuey, (long)across,
-			   (long)ctx->valuey);
+		m_drawline(ctx->gridx2, 0, ctx->gridx2, histdown);
+		m_drawline(histleft, ctx->valuey, across, ctx->valuey);
 		break;
 	}
-	m_colormode((long)m_normal);
+	m_colormode(m_normal);
     } while (gg.t.depressed);
 }
 
@@ -19243,7 +19172,7 @@ historycommand(void)
 	if (rmflag)
 	{
 	    uerase(0, histdown + 1, across, down);
-	    m_color((long)gg.color.menuword);
+	    m_color(gg.color.menuword);
 	    drawstr2(quit1pos, ctx.vmenu1, "QUIT");
 	    drawstr2(quit2pos, ctx.vmenu1, "QUIT");
 	    switch (ctx.whichmenu)
@@ -19252,7 +19181,7 @@ historycommand(void)
 		    drawstr2((int)configpos, ctx.vmenu1, "Configure");
 		    ctx.oldfast = (gg.fastspeed != gg.fastmax);
 		    refrfast(&ctx);
-		    m_color((long)gg.color.menuword);
+		    m_color(gg.color.menuword);
 		    drawstr2((int)dumppos, ctx.vmenu1, "Dump");
 		    drawstr2((int)otherpos, ctx.vmenu1, "PLOT");
 		    ctx.oldtrigger = !gg.histactive;
@@ -19561,14 +19490,14 @@ historycommand(void)
 		    scrollpos += hscrollspd * 5;
 		if (scrollpos < scrollmin)
 		    scrollpos = scrollmin;
-		m_colormode((long)m_xor);
-		m_color((long)gg.color.scroll);
+		m_colormode(m_xor);
+		m_color(gg.color.scroll);
 		if (scrollpos > 0)
-		    m_drawline(scrollpos + histleft - 1L, 0L,
-			       scrollpos + histleft - 1L, (long)histdown);
-		m_drawline(scrollpos + across + 1L, 0L, scrollpos + across + 1L,
-			   (long)histdown);
-		m_colormode((long)m_normal);
+		    m_drawline(scrollpos + histleft - 1, 0,
+			       scrollpos + histleft - 1, histdown);
+		m_drawline(scrollpos + across + 1, 0, scrollpos + across + 1,
+			   histdown);
+		m_colormode(m_normal);
 		t = timers_sysclock() + knobwait;
 		do
 		{
@@ -19578,14 +19507,14 @@ historycommand(void)
 		    ch = inkey2();
 		else
 		    ch = ' ';
-		m_colormode((long)m_xor);
-		m_color((long)gg.color.scroll);
+		m_colormode(m_xor);
+		m_color(gg.color.scroll);
 		if (scrollpos > 0)
-		    m_drawline(scrollpos + histleft - 1L, 0L,
-			       scrollpos + histleft - 1L, (long)histdown);
-		m_drawline(scrollpos + across + 1L, 0L, scrollpos + across + 1L,
-			   (long)histdown);
-		m_colormode((long)m_normal);
+		    m_drawline(scrollpos + histleft - 1, 0,
+			       scrollpos + histleft - 1, histdown);
+		m_drawline(scrollpos + across + 1, 0, scrollpos + across + 1,
+			   histdown);
+		m_colormode(m_normal);
 	    } while ((ch == KEY_LEFT || ch == KEY_RIGHT) &&
 		     abs(scrollpos) <= across - histleft - 10);
 	    if (scrollpos == scrollmin)
@@ -19620,10 +19549,10 @@ historycommand(void)
 			strcat(name, "_");
 			remcursor();
 			clipoff();
-			m_colormode((long)m_xor);
-			m_color((long)gg.color.signal);
+			m_colormode(m_xor);
+			m_color(gg.color.signal);
 			drawstr2(0, y - 4, name);
-			m_colormode((long)m_normal);
+			m_colormode(m_normal);
 			while (!gg.t.dn && !keyflag)
 			{
 			    passetc(&ctx);
@@ -19633,11 +19562,11 @@ historycommand(void)
 				keyflag = true;
 			    }
 			}
-			m_colormode((long)m_xor);
-			m_color((long)gg.color.signal);
+			m_colormode(m_xor);
+			m_color(gg.color.signal);
 			clipoff();
 			drawstr2(0, y - 4, name);
-			m_colormode((long)m_normal);
+			m_colormode(m_normal);
 			name[strlen(name) - 1] = '\0';
 			if (keyflag)
 			{
@@ -21389,7 +21318,7 @@ loadcommand(void)
     char text[256];
     loadresult result;
 
-    dircol = P_imin2((txacross - 14L) / 15, (long)maxdircol);
+    dircol = P_imin2((txacross - 14L) / 15, maxdircol);
     dirmax = -1;
     for (i = 0; i <= dircol; i++)
 	dirs[i] = NULL;
@@ -21842,7 +21771,7 @@ readcommand(void)
 static void
 singlestep(void)
 {
-    gg.singlestepcount = getint(gg.funcarg, 1L);
+    gg.singlestepcount = getint(gg.funcarg, 1);
     steppingoff = gg.pwrflag;
     gg.pwrflag = true;
     gg.refrflag = true;
@@ -22495,7 +22424,7 @@ statusdisplay(char *name_)
 		break;
 
 	    default:
-		tp = counttool((long)which);
+		tp = counttool(which);
 		fputs(tp->name, stdout);
 		if (*tp->comment != '\0')
 		    printf(" (%s)", tp->comment);
@@ -22624,14 +22553,11 @@ popupmenu(short num)
     popup_grid = (cursortype == grid);
     remcursor();
     clipoff();
-    m_color((long)gg.color.backgr);
-    m_fillrect(kindgroupleft + 1L, (long)baseline, kindgroupright - 1L,
-	       (long)down);
-    m_color((long)gg.color.popupbox);
-    m_drawrect(kindgroupleft + 3L, (long)baseline, kindgroupright - 3L,
-	       down - 2L);
-    m_drawrect(kindgroupleft + 5L, baseline + 2L, kindgroupright - 5L,
-	       down - 4L);
+    m_color(gg.color.backgr);
+    m_fillrect(kindgroupleft + 1, baseline, kindgroupright - 1, down);
+    m_color(gg.color.popupbox);
+    m_drawrect(kindgroupleft + 3, baseline, kindgroupright - 3, down - 2);
+    m_drawrect(kindgroupleft + 5, baseline + 2, kindgroupright - 5, down - 4);
     xx = (kindgroupsize * kindgroupspacing - 10) / (cols + 1);
     x = across / 2 - xx * (cols - 1) / 2;
     x0 = x;
@@ -22643,22 +22569,22 @@ popupmenu(short num)
 	    if (*menu[j].name != '\0')
 	    {
 		if (menu[j].flag != NULL && *menu[j].flag)
-		    m_color((long)gg.color.selword);
+		    m_color(gg.color.selword);
 		else if (menu[j].name[0] == '*')
-		    m_color((long)gg.color.redword);
+		    m_color(gg.color.redword);
 		else if (menu[j].name[0] == '#')
-		    m_color((long)gg.color.blueword);
+		    m_color(gg.color.blueword);
 		else
-		    m_color((long)gg.color.popupword);
+		    m_color(gg.color.popupword);
 		if (menu[j].name[0] == '#' || menu[j].name[0] == '*')
 		{
 		    sprintf(text, "%.*s", (int)(strlen(menu[j].name) - 1L),
 			    menu[j].name + 1);
-		    m_centerstr((long)x0, (long)y, logfont_lfont, text);
+		    m_centerstr(x0, y, logfont_lfont, text);
 		}
 		else
 		{
-		    m_centerstr((long)x0, (long)y, logfont_lfont, menu[j].name);
+		    m_centerstr(x0, y, logfont_lfont, menu[j].name);
 		}
 	    }
 	    y += line2 - line1 - 4;
@@ -22678,8 +22604,8 @@ popupmenu(short num)
 	{
 	    x00 = x + x0 * xx - xx / 2;
 	    y00 = line1 + y0 * (line2 - line1 - 4) - 1;
-	    m_color((long)gg.color.popupsel);
-	    m_drawrect((long)x00, (long)y00, x00 + xx - 1L, y00 + 15L);
+	    m_color(gg.color.popupsel);
+	    m_drawrect(x00, y00, x00 + xx - 1, y00 + 15);
 	}
 	do
 	{
@@ -22698,8 +22624,8 @@ popupmenu(short num)
 	clipoff();
 	if (x0 != -1)
 	{
-	    m_color((long)gg.color.backgr);
-	    m_drawrect((long)x00, (long)y00, x00 + xx - 1L, y00 + 15L);
+	    m_color(gg.color.backgr);
+	    m_drawrect(x00, y00, x00 + xx - 1, y00 + 15);
 	}
     } while (gg.t.depressed);
     /*  m_putcpicture(kindgroupleft+1, baseline, menupicture);  */
@@ -22796,7 +22722,7 @@ setcmap(short n, short r, short g, short b)
     rcolormap[n] = r;
     gcolormap[n] = g;
     bcolormap[n] = b;
-    m_vsetcolors((long)n, 1L, &rcolormap[n], &gcolormap[n], &bcolormap[n]);
+    m_vsetcolors(n, 1, &rcolormap[n], &gcolormap[n], &bcolormap[n]);
 }
 
 
@@ -23092,7 +23018,7 @@ getcolorname(char *w_)
 	i--;
     if (i >= 0)
 	return i;
-    i = getint(w, -1L);
+    i = getint(w, -1);
     if ((unsigned int)i > 15)
 	Result = -1;
     else
@@ -23130,7 +23056,7 @@ docnffunction(void)
 	    flag = true;
 	    for (i = 0; i < 3; i++)
 	    {
-		j = getint(gg.funcarg, -1L);
+		j = getint(gg.funcarg, -1);
 		if ((unsigned long)j > 255)
 		    flag = false;
 		else
@@ -23142,8 +23068,7 @@ docnffunction(void)
 		rcolormap[k] = clrarr[0];
 		gcolormap[k] = clrarr[1];
 		bcolormap[k] = clrarr[2];
-		m_vsetcolors(k, 1L, &rcolormap[k], &gcolormap[k],
-			     &bcolormap[k]);
+		m_vsetcolors(k, 1, &rcolormap[k], &gcolormap[k], &bcolormap[k]);
 	    }
 	    clearfunc();
 	    return;
@@ -23188,7 +23113,7 @@ docnffunction(void)
 		else if (strlen(arg) == 2 && arg[0] == '^')
 		    ch = (arg[1] & 31) + 167;
 		else
-		    ch = (char)getint(arg, 32L);
+		    ch = (char)getint(arg, 32);
 	    }
 	    else
 		ch = arg[0];
@@ -23207,11 +23132,11 @@ docnffunction(void)
     }
     if (!strcmp(gg.func, "POPUP"))
     {
-	i = getint(gg.funcarg, 0L);
-	j = getint(gg.funcarg, 0L);
+	i = getint(gg.funcarg, 0);
+	j = getint(gg.funcarg, 0);
 	if (i >= 1 && i <= 4 && j >= 1 && j <= 8)
 	{
-	    k = getint(gg.funcarg, 0L);
+	    k = getint(gg.funcarg, 0);
 	    getword(gg.funcarg, arg);
 	    if (*arg != '\0')
 		definemenu((int)i, (int)j, gg.funcarg, arg, (int)k);
@@ -23223,7 +23148,7 @@ docnffunction(void)
     }
     if (!strcmp(gg.func, "GROUP"))
     {
-	i = getint(gg.funcarg, 0L);
+	i = getint(gg.funcarg, 0);
 	if ((unsigned long)i <= 8)
 	{
 	    if (*gg.funcarg == '\0')
@@ -23316,7 +23241,7 @@ dofunction(void)
 	    histdelsignals();
 	}
 	else if (!strcmp(gg.func, "PASTE"))
-	    pastecommand(0L);
+	    pastecommand(0);
 	else if (!strcmp(gg.func, "EXTRACT"))
 	    extract();
 	else if (!strcmp(gg.func, "MOVE"))
@@ -24173,7 +24098,7 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
 	    if (!strcmp(ctx->cmdbuf, "SIGNALS") ||
 		!strcmp(ctx->cmdbuf, "NODES"))
 	    {
-		ctx->j = getint(txbuf, 0L);
+		ctx->j = getint(txbuf, 0);
 		if (ctx->j < 1)
 		{
 		    cnferror(cnflin, fn);
@@ -24288,7 +24213,7 @@ initialize(void)
     strcpy(swtab[7].letters, "xX"); /* XDisplay name */
     swtab[7].kind = 'M';
 
-    newci_parseswitch(swtab, 8L, ctx.cmdbuf);
+    newci_parseswitch(swtab, 8, ctx.cmdbuf);
 
     if (*ctx.cmdbuf != '\0')
     {
@@ -24592,12 +24517,12 @@ initialize(void)
     } while (curgate < idxsize);
     if (m_across >= 1023)
     {
-	maxkinds = P_imin2(280L, (long)maxmaxkinds);
+	maxkinds = P_imin2(280, maxmaxkinds);
 	catwidth = 20;
     }
     else
     {
-	maxkinds = P_imin2(70L, (long)maxmaxkinds);
+	maxkinds = P_imin2(70, maxmaxkinds);
 	catwidth = 10;
     }
     catboxes = NULL;

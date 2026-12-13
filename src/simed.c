@@ -957,7 +957,7 @@ factor(struct assem_dig_ctx *ctx)
 	    ctx->snerr = true;
 	return;
     }
-    if (!strncmp(ctx->s, "##", 2L) && isdigit(ctx->s[2]))
+    if (!strncmp(ctx->s, "##", 2) && isdigit(ctx->s[2]))
     {
 	strcpy(ctx->s, ctx->s + 2);
 	i = 0;
@@ -1097,14 +1097,14 @@ factor(struct assem_dig_ctx *ctx)
 	    assem(ctx);
 	    return;
 	}
-	if (!strncmp(ctx->s, "ZERO", 4L) && strlen(ctx->s) > 4)
+	if (!strncmp(ctx->s, "ZERO", 4) && strlen(ctx->s) > 4)
 	{
 	    strcpy(ctx->s, ctx->s + 4);
 	    store(5, ctx);
 	    assem(ctx);
 	    return;
 	}
-	if (!strncmp(ctx->s, "ONE", 3L) && strlen(ctx->s) > 3)
+	if (!strncmp(ctx->s, "ONE", 3) && strlen(ctx->s) > 3)
 	{
 	    strcpy(ctx->s, ctx->s + 3);
 	    store(6, ctx);
@@ -1698,7 +1698,7 @@ edit_dig(uchar **proc, long *proclen, char *name_)
     {
 	newci_inputmap();
 	if ((*ctx.proc)[ctx.pc] == '\017')
-	    nc_gotoXY((int)P_imax2(ctx.x - 3, 0L), (int)ctx.y);
+	    nc_gotoXY((int)P_imax2(ctx.x - 3, 0), (int)ctx.y);
 	else
 	    nc_gotoXY((int)ctx.x, (int)ctx.y);
 	ctx.ch = nk_getkey();
@@ -1709,7 +1709,7 @@ edit_dig(uchar **proc, long *proclen, char *name_)
 		pc0++;
 	    nc_gotoXY(0,
 		      (int)P_imax2(nc_curWindow->height - (pc0 + 16) / 16 - 1,
-				   0L));
+				   0));
 	    putchar('\013');
 	    pc0 = 0;
 	    pc1 = length_dig(*ctx.proc, pc0);
@@ -1890,7 +1890,7 @@ edit_dig(uchar **proc, long *proclen, char *name_)
 	}
 	else if (ctx.ch == 9)
 	{ /* was 163, now 9 (^I), insert */
-	    if (insertinst(ctx.pc, 1L, &ctx))
+	    if (insertinst(ctx.pc, 1, &ctx))
 		(*ctx.proc)[ctx.pc] = '\001';
 	    showdef(&ctx);
 	}
@@ -1948,7 +1948,7 @@ dump_dig(uchar **proc, na_strlist **sl, boolean indenting)
 	if ((*proc)[pc] == OP_END || (*proc)[pc] == OP_ELSE)
 	    indent -= 3;
 	if (indenting)
-	    oindent = P_imax2(indent, 0L); /* there may be an extra END */
+	    oindent = P_imax2(indent, 0); /* there may be an extra END */
 	if (isif((*proc)[pc]) || (*proc)[pc] == OP_ELSE)
 	    indent += 3;
 	buf = dasm_dig(*proc, &pc);
@@ -1990,7 +1990,7 @@ read_dig(uchar **proc, long *proclen, na_strlist *sl)
     na_strlist *l1;
     char *text;
 
-    newlen = P_imax2(*proclen, 32L);
+    newlen = P_imax2(*proclen, 32);
     newproc = (uchar *)Malloc(newlen);
     pc = 0;
     for (l1 = sl; l1 != NULL; l1 = l1->next)

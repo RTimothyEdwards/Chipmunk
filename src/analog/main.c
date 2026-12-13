@@ -438,66 +438,66 @@ Analog_InitVar(void)
     /*===========================================================================*/
 
     AnaVdd = 5.0; /*System Power*/
-    AnaLimits[AnaN_Vdd][(long)AnaMin].r = AnaVddmin;
-    AnaLimits[AnaN_Vdd][(long)AnaMax].r = AnaVddmax;
+    AnaLimits[AnaN_Vdd][AnaMin].r = AnaVddmin;
+    AnaLimits[AnaN_Vdd][AnaMax].r = AnaVddmax;
     AnaDtmax = 1e-4; /*largest allowable timestep*/
-    AnaLimits[AnaN_Dtmax][(long)AnaMin].r = AnaDtmaxmin;
-    AnaLimits[AnaN_Dtmax][(long)AnaMax].r = AnaDtmaxmax;
+    AnaLimits[AnaN_Dtmax][AnaMin].r = AnaDtmaxmin;
+    AnaLimits[AnaN_Dtmax][AnaMax].r = AnaDtmaxmax;
     AnaVstep = 0.1;
-    AnaLimits[AnaN_Vstep][(long)AnaMin].r = AnaVstepmin;
-    AnaLimits[AnaN_Vstep][(long)AnaMax].r = AnaVstepmax;
+    AnaLimits[AnaN_Vstep][AnaMin].r = AnaVstepmin;
+    AnaLimits[AnaN_Vstep][AnaMax].r = AnaVstepmax;
 
     AnaSrange = 10.0;
-    AnaLimits[AnaN_Srange][(long)AnaMin].r = AnaSrangemin;
-    AnaLimits[AnaN_Srange][(long)AnaMax].r = AnaSrangemax;
+    AnaLimits[AnaN_Srange][AnaMin].r = AnaSrangemin;
+    AnaLimits[AnaN_Srange][AnaMax].r = AnaSrangemax;
     AnaVshift = AnaVstep / AnaSrange;
 
     AnaHighest = AnaVdd + 2; /*Highest voltage allowed in simulation*/
-    AnaLimits[AnaN_Highest][(long)AnaMin].r = AnaVdd;
-    AnaLimits[AnaN_Highest][(long)AnaMax].r = AnaHighestmax;
+    AnaLimits[AnaN_Highest][AnaMin].r = AnaVdd;
+    AnaLimits[AnaN_Highest][AnaMax].r = AnaHighestmax;
     AnaLowest = -2.0; /*Lowest voltage allowed in simulation*/
-    AnaLimits[AnaN_Lowest][(long)AnaMin].r = AnaLowestmin;
-    AnaLimits[AnaN_Lowest][(long)AnaMax].r = 0.0;
+    AnaLimits[AnaN_Lowest][AnaMin].r = AnaLowestmin;
+    AnaLimits[AnaN_Lowest][AnaMax].r = 0.0;
     AnaSmall = 0.1; /*Guess on a capacitor when Vc=0*/
-    AnaLimits[AnaN_Small][(long)AnaMin].r = AnaSmallmin;
-    AnaLimits[AnaN_Small][(long)AnaMax].r = AnaSmallmax;
+    AnaLimits[AnaN_Small][AnaMin].r = AnaSmallmin;
+    AnaLimits[AnaN_Small][AnaMax].r = AnaSmallmax;
 
 
     AnaTol = 0.000001; /*Maximum percentage difference for convergance*/
-    AnaLimits[AnaN_Tol][(long)AnaMin].r = AnaTolmin;
-    AnaLimits[AnaN_Tol][(long)AnaMax].r = AnaTolmax;
+    AnaLimits[AnaN_Tol][AnaMin].r = AnaTolmin;
+    AnaLimits[AnaN_Tol][AnaMax].r = AnaTolmax;
     AnaEqn_Epsilon = 1e-40; /*epsilon for equation solver*/
-    AnaLimits[AnaN_Eqn_Epsilon][(long)AnaMin].r = AnaEqn_epsilonmin;
-    AnaLimits[AnaN_Eqn_Epsilon][(long)AnaMax].r = AnaEqn_epsilonmax;
+    AnaLimits[AnaN_Eqn_Epsilon][AnaMin].r = AnaEqn_epsilonmin;
+    AnaLimits[AnaN_Eqn_Epsilon][AnaMax].r = AnaEqn_epsilonmax;
     AnaVardone_Epsilon = 1e-9; /*epsilon for eqn zero test*/
-    AnaLimits[AnaN_Vardone_Epsilon][(long)AnaMin].r = AnaVardone_epsilonmin;
-    AnaLimits[AnaN_Vardone_Epsilon][(long)AnaMax].r = AnaVardone_epsilonmax;
+    AnaLimits[AnaN_Vardone_Epsilon][AnaMin].r = AnaVardone_epsilonmin;
+    AnaLimits[AnaN_Vardone_Epsilon][AnaMax].r = AnaVardone_epsilonmax;
 
 
     AnaTimefactor = 2.0; /*How much to scale timestep */
-    AnaLimits[AnaN_Timefactor][(long)AnaMin].r = AnaTimefactormin;
-    AnaLimits[AnaN_Timefactor][(long)AnaMax].r = AnaTimefactormax;
+    AnaLimits[AnaN_Timefactor][AnaMin].r = AnaTimefactormin;
+    AnaLimits[AnaN_Timefactor][AnaMax].r = AnaTimefactormax;
 
     AnaTimemin = 1e-40; /*lowest allowable timestep */
-    AnaLimits[AnaN_Timemin][(long)AnaMin].r = AnaTimeminmin;
-    AnaLimits[AnaN_Timemin][(long)AnaMax].r = AnaTimeminmax;
+    AnaLimits[AnaN_Timemin][AnaMin].r = AnaTimeminmin;
+    AnaLimits[AnaN_Timemin][AnaMax].r = AnaTimeminmax;
 
     AnaIterfirstmax = 30; /*Number of iterations for first try*/
-    AnaLimits[AnaN_Iterfirstmax][(long)AnaMin].i = AnaIterfirstmaxmin;
-    AnaLimits[AnaN_Iterfirstmax][(long)AnaMax].i = AnaIterfirstmaxmax;
+    AnaLimits[AnaN_Iterfirstmax][AnaMin].i = AnaIterfirstmaxmin;
+    AnaLimits[AnaN_Iterfirstmax][AnaMax].i = AnaIterfirstmaxmax;
 
     AnaTimeincrease = 2; /*Factor to increase maximum interation by*/
-    AnaLimits[AnaN_Timeincrease][(long)AnaMin].i = AnaTimeincreasemin;
-    AnaLimits[AnaN_Timeincrease][(long)AnaMax].i = AnaTimeincreasemax;
+    AnaLimits[AnaN_Timeincrease][AnaMin].i = AnaTimeincreasemin;
+    AnaLimits[AnaN_Timeincrease][AnaMax].i = AnaTimeincreasemax;
 
 
     AnaTimerelax = 1e-20; /*Minimum time to relax accuracy checking*/
-    AnaLimits[AnaN_Timerelax][(long)AnaMin].r = AnaTimerelaxmin;
-    AnaLimits[AnaN_Timerelax][(long)AnaMax].r = AnaTimerelaxmax;
+    AnaLimits[AnaN_Timerelax][AnaMin].r = AnaTimerelaxmin;
+    AnaLimits[AnaN_Timerelax][AnaMax].r = AnaTimerelaxmax;
 
     AnaNodecap = 10e-15; /*Capacitance on each node default*/
-    AnaLimits[AnaN_Nodecap][(long)AnaMin].r = AnaNodecapmin;
-    AnaLimits[AnaN_Nodecap][(long)AnaMax].r = AnaNodecapmax;
+    AnaLimits[AnaN_Nodecap][AnaMin].r = AnaNodecapmin;
+    AnaLimits[AnaN_Nodecap][AnaMax].r = AnaNodecapmax;
 
     /*Glow mode levels*/
 
@@ -1317,7 +1317,7 @@ Nodelist_refcnt(boolean *Inuse, boolean *Ok)
 		    *Ok = false;
 		    A_Gate->NotReady = true;
 		    sprintf(msg, "%s doesn't simulate", gate->kind->name);
-		    AnaScoreboard(msg, (long)AnaMessScoreboard);
+		    AnaScoreboard(msg, AnaMessScoreboard);
 		}
 		else
 		{
@@ -1396,7 +1396,7 @@ Single_Find(boolean display)
 			    {
 				sprintf(msg, "%s is unconnected",
 					gate->kind->name);
-				AnaScoreboard(msg, (long)AnaMessScoreboard);
+				AnaScoreboard(msg, AnaMessScoreboard);
 				FirstFound = false;
 			    }
 			}
@@ -1439,7 +1439,7 @@ Nodelist_Check(boolean *Ok, long *Totnodes)
 		{
 		    *Ok = false;
 		    AnaScoreboard("Vdd and Gnd connected together",
-				  (long)AnaMessScoreboard);
+				  AnaMessScoreboard);
 		}
 		else
 		{
@@ -1586,13 +1586,12 @@ Analog_Syntax_Check(boolean *Ok, long *Totnodes)
 		if (*Totnodes == 0)
 		{
 		    *Ok = false;
-		    AnaScoreboard("No nodes unconstrained",
-				  (long)AnaMessScoreboard);
+		    AnaScoreboard("No nodes unconstrained", AnaMessScoreboard);
 		}
 		if (*Totnodes > AnaRowbound)
 		{
 		    *Ok = false;
-		    AnaScoreboard("Too many nodes", (long)AnaMessScoreboard);
+		    AnaScoreboard("Too many nodes", AnaMessScoreboard);
 		    (*AnaLogglobals->hook.vmessage)(
 			    "Circuit too large for anaLOG");
 		}
@@ -1605,7 +1604,7 @@ Analog_Syntax_Check(boolean *Ok, long *Totnodes)
 	else
 	{
 	    *Ok = false;
-	    AnaScoreboard("$", (long)AnaMessScoreboard);
+	    AnaScoreboard("$", AnaMessScoreboard);
 	    Single_Find(false);
 	}
     }
@@ -1804,7 +1803,7 @@ Analog_Setup(void)
 	Analog_Allocate(Totnodes);
 	Analog_Guess();
 	Timestep();
-	AnaScoreboard("Starting A Simulation", (long)AnaMessScoreboard);
+	AnaScoreboard("Starting A Simulation", AnaMessScoreboard);
     }
     AnaChanged = false;
 }
@@ -1829,7 +1828,7 @@ Analog_Cleanup(void)
     /********************************************************************************/
     AnaChanged = true;
     AnaReady = false;
-    AnaScoreboard("Halting simulation", (long)AnaMessScoreboard);
+    AnaScoreboard("Halting simulation", AnaMessScoreboard);
 }
 
 
@@ -1861,7 +1860,7 @@ Analog_GlobalCommand(boolean *Found, boolean *Accepted)
 	*Accepted = true;
 	AnaErase = false;
 	AnaAnalog_ChangeReset(AnaErase);
-	AnaScoreboard("#", (long)AnaMessFlags);
+	AnaScoreboard("#", AnaMessFlags);
 	(*AnaLogglobals->hook.vmessage)("Setting reset memory");
 	return;
     }
@@ -1871,7 +1870,7 @@ Analog_GlobalCommand(boolean *Found, boolean *Accepted)
 	*Accepted = true;
 	AnaErase = true;
 	AnaAnalog_ChangeReset(AnaErase);
-	AnaScoreboard("#", (long)AnaMessFlags);
+	AnaScoreboard("#", AnaMessFlags);
 	(*AnaLogglobals->hook.vmessage)("Erasing reset memory");
 	return;
     }
@@ -1880,7 +1879,7 @@ Analog_GlobalCommand(boolean *Found, boolean *Accepted)
 	*Found = true;
 	*Accepted = true;
 	AnaExact = true;
-	AnaScoreboard("#", (long)AnaMessFlags);
+	AnaScoreboard("#", AnaMessFlags);
 	(*AnaLogglobals->hook.vmessage)("Restoring accuracy");
 	return;
     }
@@ -1889,7 +1888,7 @@ Analog_GlobalCommand(boolean *Found, boolean *Accepted)
 	*Found = true;
 	*Accepted = true;
 	AnaExact = false;
-	AnaScoreboard("#", (long)AnaMessFlags);
+	AnaScoreboard("#", AnaMessFlags);
 	(*AnaLogglobals->hook.vmessage)("Relaxing accuracy");
 	return;
     }
@@ -2005,7 +2004,7 @@ Analog_Probemode(void)
 	if (AnaNodeHystercount <= AnaHysteresis)
 	    AnaNodeHystercount++;
 	if (AnaNodeHystercount > AnaHysteresis)
-	    AnaScoreboard("$", (long)AnaMessNode);
+	    AnaScoreboard("$", AnaMessNode);
     }
     else
     {
@@ -2018,7 +2017,7 @@ Analog_Probemode(void)
 		strcpy(Outstr, "Undefined voltage");
 	    else
 		AnaProbeVoltStr(Outstr, Value);
-	    AnaScoreboard(Outstr, (long)AnaMessNode);
+	    AnaScoreboard(Outstr, AnaMessNode);
 	}
 	else
 	{
@@ -2031,12 +2030,12 @@ Analog_Probemode(void)
 		    strcpy(Outstr, "Undefined current");
 		else
 		    AnaProbeAmpStr(Outstr, Value);
-		AnaScoreboard(Outstr, (long)AnaMessNode);
+		AnaScoreboard(Outstr, AnaMessNode);
 	    }
 	    else
 	    {
 		AnaNodeHystercount = 0;
-		AnaScoreboard("Not an anaLOG node ", (long)AnaMessNode);
+		AnaScoreboard("Not an anaLOG node ", AnaMessNode);
 	    }
 	}
     }
@@ -2046,11 +2045,11 @@ Analog_Probemode(void)
 	    AnaGateHystercount++;
 	if (AnaGateHystercount <= AnaHysteresis)
 	    return;
-	AnaScoreboard("$", (long)AnaMessGate1);
-	AnaScoreboard("$", (long)AnaMessGate2);
-	AnaScoreboard("$", (long)AnaMessGate3);
-	AnaScoreboard("$", (long)AnaMessGate4);
-	AnaScoreboard("$", (long)AnaMessGate5);
+	AnaScoreboard("$", AnaMessGate1);
+	AnaScoreboard("$", AnaMessGate2);
+	AnaScoreboard("$", AnaMessGate3);
+	AnaScoreboard("$", AnaMessGate4);
+	AnaScoreboard("$", AnaMessGate5);
 	return;
     }
     if (AnaLogglobals->probegate->kind->simtype->simtype == 32)
@@ -2063,11 +2062,11 @@ Analog_Probemode(void)
 	return;
     }
     AnaGateHystercount = 0;
-    AnaScoreboard("Not an anaLOG gate", (long)AnaMessGate1);
-    AnaScoreboard("$", (long)AnaMessGate2);
-    AnaScoreboard("$", (long)AnaMessGate3);
-    AnaScoreboard("$", (long)AnaMessGate4);
-    AnaScoreboard("$", (long)AnaMessGate5);
+    AnaScoreboard("Not an anaLOG gate", AnaMessGate1);
+    AnaScoreboard("$", AnaMessGate2);
+    AnaScoreboard("$", AnaMessGate3);
+    AnaScoreboard("$", AnaMessGate4);
+    AnaScoreboard("$", AnaMessGate5);
 }
 
 
@@ -2655,8 +2654,7 @@ Memory(void)
 		if (AnaStart)
 		{
 		    AnaStart = false;
-		    AnaScoreboard("Simulation In Progress",
-				  (long)AnaMessScoreboard);
+		    AnaScoreboard("Simulation In Progress", AnaMessScoreboard);
 		}
 		AnaItercount = 0;
 		AnaToomany = false;

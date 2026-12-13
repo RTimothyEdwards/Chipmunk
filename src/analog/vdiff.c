@@ -101,15 +101,15 @@ Switchfill(log_grec *Inst, boolean Erase)
     (*AnaLogglobals->hook.xform)(Inst, &LLx, &LLy);
     (*AnaLogglobals->hook.xform)(Inst, &URx, &URy);
     if (Erase)
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
     else
     {
 	if (Inst->attr[N_Freeze].b)
-	    m_color((long)AnaColormap.C_Switchoff);
+	    m_color(AnaColormap.C_Switchoff);
 	else
-	    m_color((long)AnaColormap.C_Switchon);
+	    m_color(AnaColormap.C_Switchon);
     }
-    m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
+    m_fillrect(LLx, LLy, URx, URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -132,15 +132,15 @@ Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
     (*AnaLogglobals->hook.xform)(Inst, &LLx, &LLy);
     (*AnaLogglobals->hook.xform)(Inst, &URx, &URy);
     if (Erase)
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
     else
     {
 	if (Limitflag)
-	    m_color((long)AnaColormap.C_Limiton);
+	    m_color(AnaColormap.C_Limiton);
 	else
-	    m_color((long)AnaLogglobals->color.backgr);
+	    m_color(AnaLogglobals->color.backgr);
     }
-    m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
+    m_fillrect(LLx, LLy, URx, URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -693,7 +693,7 @@ Attr_Vdiff(Analog_action *act)
 
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
     else
 	act->ok = Vdiffcheck(act->inst, Attrnum);
 }
@@ -1117,33 +1117,33 @@ Probe_Vdiff(Analog_action *act)
     {
 	case 0:
 	    sprintf(msg, "%s (DC)", Gatename);
-	    AnaScoreboard(msg, (long)AnaMessGate1);
+	    AnaScoreboard(msg, AnaMessGate1);
 	    break;
 
 	case 1:
 	    sprintf(msg2, "%s (Pulse)", Gatename);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
 
 	case 2:
 	    sprintf(msg3, "%s (Sine)", Gatename);
-	    AnaScoreboard(msg3, (long)AnaMessGate1);
+	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
     }
     if (Node1 != Pin1 || Node1 == AnaNotyet || Node2 != Pin2 ||
 	Node2 == AnaNotyet)
     {
-	AnaScoreboard(" <undefined state>", (long)AnaMessGate2);
-	AnaScoreboard("$", (long)AnaMessGate3);
+	AnaScoreboard(" <undefined state>", AnaMessGate2);
+	AnaScoreboard("$", AnaMessGate3);
 	return;
     }
     d = Node1 - Node2;
     sprintf(msg4, "dV = %s", AnaProbeVoltStr(text, d));
-    AnaScoreboard(msg4, (long)AnaMessGate2);
+    AnaScoreboard(msg4, AnaMessGate2);
     if (VdiffVar->Limit)
-	AnaScoreboard("Current limited", (long)AnaMessGate3);
+	AnaScoreboard("Current limited", AnaMessGate3);
     else
-	AnaScoreboard("Full voltage delivered", (long)AnaMessGate3);
+	AnaScoreboard("Full voltage delivered", AnaMessGate3);
 }
 
 
@@ -1215,7 +1215,7 @@ Log_vdiff_initlib_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

@@ -70,15 +70,15 @@ Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
     (*AnaLogglobals->hook.xform)(Inst, &LLx, &LLy);
     (*AnaLogglobals->hook.xform)(Inst, &URx, &URy);
     if (Erase)
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
     else
     {
 	if (Limitflag)
-	    m_color((long)AnaColormap.C_Limiton);
+	    m_color(AnaColormap.C_Limiton);
 	else
-	    m_color((long)AnaLogglobals->color.backgr);
+	    m_color(AnaLogglobals->color.backgr);
     }
-    m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
+    m_fillrect(LLx, LLy, URx, URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -383,7 +383,7 @@ Attr_Diode1(Analog_action *act)
 
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
     else
 	act->ok = Diode1check(act->inst, Attrnum);
 }
@@ -548,9 +548,9 @@ Probe_Diode1(Analog_action *act)
 	Node2 == AnaNotyet)
     {
 	sprintf(msg, "%s <undefined>", Gatename);
-	AnaScoreboard(msg, (long)AnaMessGate1);
-	AnaScoreboard("$", (long)AnaMessGate2);
-	AnaScoreboard("$", (long)AnaMessGate3);
+	AnaScoreboard(msg, AnaMessGate1);
+	AnaScoreboard("$", AnaMessGate2);
+	AnaScoreboard("$", AnaMessGate3);
 	return;
     }
     d = Pin1 - Pin2;
@@ -559,25 +559,25 @@ Probe_Diode1(Analog_action *act)
     switch (AnaLogglobals->probepin)
     {
 	case 0:
-	    AnaScoreboard(Gatename, (long)AnaMessGate1);
+	    AnaScoreboard(Gatename, AnaMessGate1);
 	    break;
 
 	case 1:
 	    sprintf(msg2, "%s%s", Gatename, Name1);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
 
 	case 2:
 	    sprintf(msg2, "%s%s", Gatename, Name2);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
     }
     sprintf(msg2, "dV = %s", AnaProbeVoltStr(text, d));
-    AnaScoreboard(msg2, (long)AnaMessGate2);
+    AnaScoreboard(msg2, AnaMessGate2);
     if (d >= inst->attr[N_Vcrow].r)
-	AnaScoreboard("Diode in Ohmic Region", (long)AnaMessGate3);
+	AnaScoreboard("Diode in Ohmic Region", AnaMessGate3);
     else
-	AnaScoreboard("$", (long)AnaMessGate3);
+	AnaScoreboard("$", AnaMessGate3);
 }
 
 /*
@@ -771,7 +771,7 @@ Log_Diode1_INITLIB_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

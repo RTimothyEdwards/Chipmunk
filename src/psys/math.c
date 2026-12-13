@@ -64,13 +64,13 @@ ma_rtrunc(double r)
 		scale++;
 		r2 /= 10;
 	    }
-	    r2 = (long)r2;
+	    r2 = r2;
 	    while (scale > 0)
 	    {
 		r2 *= 10;
 		scale--;
 	    }
-	    r = (long)(r - r2) + r2;
+	    r = (r - r2) + r2;
 	}
     }
     if (minus)
@@ -251,7 +251,7 @@ formatreal(char *buf, double r, long wid, long prec, long flags, double minv,
     }
     if (strlen(buf) > pwid)
     {
-	i = strposc(buf, '.', 1L);
+	i = strposc(buf, '.', 1);
 	maxlen = P_imax2(pwid, i);
 	carry = (buf[maxlen] >= '5');
 	buf[maxlen] = '\0';
@@ -319,7 +319,7 @@ ma_strfmtreal(char *ma_Result, double r, long wid, long prec)
 {
     char s[256];
 
-    formatreal(s, r, wid, prec, 0L, 1e-2, 0.0);
+    formatreal(s, r, wid, prec, 0, 1e-2, 0.0);
     return strcpy(ma_Result, s);
 }
 
@@ -501,7 +501,7 @@ seedrand(rstaterec *st, long seed)
 	P_random(&seed);
 	st->shuf[i] = seed;
     }
-    st->index = P_rand(&seed, (long)rshufsize);
+    st->index = P_rand(&seed, rshufsize);
     st->seed = seed;
     st->n_seed = 0;
 }
@@ -524,12 +524,12 @@ ma_urandom(void *s)
     i = rstate->shuf[rstate->index];
     P_random(&rstate->seed);
     rstate->shuf[rstate->index] = rstate->seed;
-    rstate->index = i / 1024 * rshufsize / 2097152L;
+    rstate->index = i / 1024 * rshufsize / 2097152;
     v = i / 2147483648.0;
     i = rstate->shuf[rstate->index];
     P_random(&rstate->seed);
     rstate->shuf[rstate->index] = rstate->seed;
-    rstate->index = i / 1024 * rshufsize / 2097152L;
+    rstate->index = i / 1024 * rshufsize / 2097152;
     return ((v + i) / 2147483648.0);
 }
 
@@ -575,8 +575,8 @@ ma_irandom(void *s, long min, long max)
 	    i = rstate->shuf[rstate->index];
 	    P_random(&rstate->seed);
 	    rstate->shuf[rstate->index] = rstate->seed;
-	    rstate->index = i / 1024 * rshufsize / 2097152L;
-	    return (i / 32768L * diff / 65536L + min);
+	    rstate->index = i / 1024 * rshufsize / 2097152;
+	    return (i / 32768 * diff / 65536 + min);
 	}
     }
 }
@@ -593,7 +593,7 @@ ma_irandom(void *s, long min, long max)
 static void
 seedsysrand(void)
 {
-    seedrand(&sysrstaterec, 0L);
+    seedrand(&sysrstaterec, 0);
     sysrstate = &sysrstaterec;
     sysrstinit = true;
 }

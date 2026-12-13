@@ -22,9 +22,9 @@ typedef enum
     log_zero,
     log_one
 } log_dig_value;
-typedef short log_dig_viarr[(long)log_one - (long)log_none + 1];
+typedef short log_dig_viarr[log_one - log_none + 1];
 typedef log_dig_value log_dig_ivarr[4];
-typedef boolean log_dig_vbarr[(long)log_one - (long)log_none + 1];
+typedef boolean log_dig_vbarr[log_one - log_none + 1];
 typedef log_dig_value log_dig_bvarr[2 - false];
 
 typedef struct log_dig_kindinfo

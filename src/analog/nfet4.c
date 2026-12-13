@@ -133,11 +133,11 @@ Ex_NFET4(Analog_action *act)
 	BlendVgd = 1 / (1 + Temp2);
 	InvBlendVgd = 1 - BlendVgd;
 	dBlendVgddD = Temp2 * NfetVar->Kn2 * BlendVgd * BlendVgd;
-	ExpVds = AnaExpo(1000000L * Vds);
+	ExpVds = AnaExpo(1000000 * Vds);
 	BlendVds = 1 / (1 + ExpVds);
 	InvBlendVds = 1 - BlendVds;
 	dBlendVdsdS = ExpVds * BlendVds * BlendVds;
-	dBlendVdsdS = 1000000L * dBlendVdsdS;
+	dBlendVdsdS = 1000000 * dBlendVdsdS;
 	Temp4 = Vds * NfetVar->InvVcross;
 	Resforward = 1 + Temp4;
 	Resreverse = 1 - Temp4;
@@ -443,7 +443,7 @@ Iin_NFET4(Analog_action *act)
 		ExpVgd = AnaExpo(NfetVar->Kn2 * Vgd);
 		BlendVgd = 1 / (1 + NfetVar->Kn5 * ExpVgd);
 		InvBlendVgd = 1 - BlendVgd;
-		BlendVds = 1 / (1 + AnaExpo(1000000L * Vds));
+		BlendVds = 1 / (1 + AnaExpo(1000000 * Vds));
 		InvBlendVds = 1 - BlendVds;
 		Temp1 = Vds * NfetVar->InvVcross;
 		Tempf = InvBlendVgs * Vgs;
@@ -731,7 +731,7 @@ Attr_Nfet4(Analog_action *act)
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 8)
     {
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
 	return;
     }
     if (Attrnum == N_Cgs || Attrnum == N_Cgd)
@@ -950,9 +950,9 @@ Probe_Nfet4(Analog_action *act)
 	Node2 == AnaNotyet || Node3 == AnaNotyet)
     {
 	sprintf(msg, "%s <undefined>", Gatename);
-	AnaScoreboard(msg, (long)AnaMessGate1);
-	AnaScoreboard("$", (long)AnaMessGate2);
-	AnaScoreboard("$", (long)AnaMessGate3);
+	AnaScoreboard(msg, AnaMessGate1);
+	AnaScoreboard("$", AnaMessGate2);
+	AnaScoreboard("$", AnaMessGate3);
 	return;
     }
     d1 = Pin2 - Pin3;
@@ -972,28 +972,28 @@ Probe_Nfet4(Analog_action *act)
     switch (AnaLogglobals->probepin)
     {
 	case 0:
-	    AnaScoreboard(Gatename, (long)AnaMessGate1);
+	    AnaScoreboard(Gatename, AnaMessGate1);
 	    break;
 
 	case 1:
 	    sprintf(msg2, "%s (gate)", Gatename);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
 
 	case 2:
 	    sprintf(msg3, "%s%s", Gatename, Name2);
-	    AnaScoreboard(msg3, (long)AnaMessGate1);
+	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
 
 	case 3:
 	    sprintf(msg3, "%s%s", Gatename, Name3);
-	    AnaScoreboard(msg3, (long)AnaMessGate1);
+	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
     }
     sprintf(msg3, "Vds = %s", AnaProbeVoltStr(text, d1));
-    AnaScoreboard(msg3, (long)AnaMessGate2);
+    AnaScoreboard(msg3, AnaMessGate2);
     sprintf(msg3, "Vgs = %s", AnaProbeVoltStr(text, d2));
-    AnaScoreboard(msg3, (long)AnaMessGate3);
+    AnaScoreboard(msg3, AnaMessGate3);
 }
 
 
@@ -1057,7 +1057,7 @@ Log_nfet4_initlib_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

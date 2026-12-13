@@ -153,37 +153,37 @@ Limitfill(log_grec *Inst, char Limitflag, boolean Erase)
 
     if (Erase)
     {
-	m_color((long)AnaLogglobals->color.backgr);
-	m_fillrect((long)pLLx, (long)pLLy, (long)pURx, (long)pURy);
-	m_fillrect((long)nLLx, (long)nLLy, (long)nURx, (long)nURy);
+	m_color(AnaLogglobals->color.backgr);
+	m_fillrect(pLLx, pLLy, pURx, pURy);
+	m_fillrect(nLLx, nLLy, nURx, nURy);
     }
     else
     {
 	if (PWLVar->badFile)
 	{
-	    m_color((long)m_yellow);
-	    m_fillrect((long)pLLx, (long)pLLy, (long)pURx, (long)pURy);
-	    m_fillrect((long)nLLx, (long)nLLy, (long)nURx, (long)nURy);
+	    m_color(m_yellow);
+	    m_fillrect(pLLx, pLLy, pURx, pURy);
+	    m_fillrect(nLLx, nLLy, nURx, nURy);
 	}
 	else if (Limitflag == 1)
 	{
-	    m_color((long)AnaColormap.C_Limiton);
-	    m_fillrect((long)pLLx, (long)pLLy, (long)pURx, (long)pURy);
-	    m_color((long)AnaLogglobals->color.backgr);
-	    m_fillrect((long)nLLx, (long)nLLy, (long)nURx, (long)nURy);
+	    m_color(AnaColormap.C_Limiton);
+	    m_fillrect(pLLx, pLLy, pURx, pURy);
+	    m_color(AnaLogglobals->color.backgr);
+	    m_fillrect(nLLx, nLLy, nURx, nURy);
 	}
 	else if (Limitflag == 2)
 	{
-	    m_color((long)AnaColormap.C_Limiton);
-	    m_fillrect((long)nLLx, (long)nLLy, (long)nURx, (long)nURy);
-	    m_color((long)AnaLogglobals->color.backgr);
-	    m_fillrect((long)pLLx, (long)pLLy, (long)pURx, (long)pURy);
+	    m_color(AnaColormap.C_Limiton);
+	    m_fillrect(nLLx, nLLy, nURx, nURy);
+	    m_color(AnaLogglobals->color.backgr);
+	    m_fillrect(pLLx, pLLy, pURx, pURy);
 	}
 	else
 	{
-	    m_color((long)AnaLogglobals->color.backgr);
-	    m_fillrect((long)pLLx, (long)pLLy, (long)pURx, (long)pURy);
-	    m_fillrect((long)nLLx, (long)nLLy, (long)nURx, (long)nURy);
+	    m_color(AnaLogglobals->color.backgr);
+	    m_fillrect(pLLx, pLLy, pURx, pURy);
+	    m_fillrect(nLLx, nLLy, nURx, nURy);
 	}
     }
 
@@ -742,7 +742,7 @@ Attr_PWL(Analog_action *act)
 
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
     else
 	act->ok = PWLcheck(act->inst, Attrnum);
 }
@@ -887,8 +887,8 @@ Probe_PWL(Analog_action *act)
 	Node2 == AnaNotyet)
     {
 	sprintf(msg, "%s <undefined>", Gatename);
-	AnaScoreboard(msg, (long)AnaMessGate1);
-	AnaScoreboard("$", (long)AnaMessGate2);
+	AnaScoreboard(msg, AnaMessGate1);
+	AnaScoreboard("$", AnaMessGate2);
 	return;
     }
     d = Pin1 - Pin2;
@@ -906,21 +906,21 @@ Probe_PWL(Analog_action *act)
     switch (AnaLogglobals->probepin)
     {
 	case 0:
-	    AnaScoreboard(Gatename, (long)AnaMessGate1);
+	    AnaScoreboard(Gatename, AnaMessGate1);
 	    break;
 
 	case 1:
 	    sprintf(msg2, "%s%s", Gatename, Name1);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
 
 	case 2:
 	    sprintf(msg2, "%s%s", Gatename, Name2);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
     }
     sprintf(msg2, "dV = %s", AnaProbeVoltStr(text, d));
-    AnaScoreboard(msg2, (long)AnaMessGate2);
+    AnaScoreboard(msg2, AnaMessGate2);
 }
 
 
@@ -1124,7 +1124,7 @@ Log_PWL_INITLIB_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

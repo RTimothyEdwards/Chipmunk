@@ -614,7 +614,7 @@ matchcount(long min, long max, struct comp_ctx *outer)
     cmp->countleft = *cmp->p;
     outer->tempright = -1;
     ctx.i1 = cmp->i;
-    outer->wrong = subcount(0L, &ctx);
+    outer->wrong = subcount(0, &ctx);
     if (outer->wrong && ctx.min == 0)
     {
 	skiprex(cmp->rex, cmp);
@@ -747,15 +747,15 @@ comp(struct compare_ctx *outer)
 		break;
 
 	    case RX_STAR:
-		matchcount(0L, (long)MAXCOUNT, &ctx);
+		matchcount(0, MAXCOUNT, &ctx);
 		break;
 
 	    case RX_OPTIONAL:
-		matchcount(0L, 1L, &ctx);
+		matchcount(0, 1, &ctx);
 		break;
 
 	    case RX_PLUS:
-		matchcount(1L, (long)MAXCOUNT, &ctx);
+		matchcount(1, MAXCOUNT, &ctx);
 		break;
 
 	    case RX_COUNT:
@@ -873,14 +873,14 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 	ctx->i++;
 	if (ch >= ' ')
 	{
-	    addrepl(temps, &ch, 1L);
+	    addrepl(temps, &ch, 1);
 	    continue;
 	}
 	switch (ch)
 	{
 	    case RX_QUOTE:
 	    case RX_LETTER:
-		addrepl(temps, &ctx->rpl[ctx->i], 1L);
+		addrepl(temps, &ctx->rpl[ctx->i], 1);
 		ctx->i++;
 		break;
 
@@ -893,7 +893,7 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 			 j <= (uchar)ctx->rpl[ctx->i + 1]; j++)
 		    {
 			ch = j;
-			addrepl(temps, &ch, 1L);
+			addrepl(temps, &ch, 1);
 		    }
 		    ctx->i += 2;
 		    n--;
@@ -901,7 +901,7 @@ getrepl(struct compare_ctx *ctx, char *temps, long *notnum)
 		break;
 
 	    case RX_ANY:
-		addrepl(temps, &ctx->matchchar, 1L);
+		addrepl(temps, &ctx->matchchar, 1);
 		break;
 
 	    case RX_EOL:
@@ -992,7 +992,7 @@ replace(struct compare_ctx *outer)
     sprintf(text2, "%s%s", temps, outer->s + outer->savep);
     /* a string has at most 255 characters */
     sprintf(outer->s + outer->savep, "%.*s", (int)(255 - outer->savep), text2);
-    *outer->p = P_imin2(outer->savep + (long)strlen(temps), 255L);
+    *outer->p = P_imin2(outer->savep + strlen(temps), 255);
 } /*replace*/
 
 

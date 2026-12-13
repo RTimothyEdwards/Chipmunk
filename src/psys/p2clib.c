@@ -688,8 +688,8 @@ microsleep(long usec)
 {
     struct timeval delay;
 
-    delay.tv_sec = usec / 1000000L;
-    delay.tv_usec = usec % 1000000L;
+    delay.tv_sec = usec / 1000000;
+    delay.tv_usec = usec % 1000000;
     return select(0, NULL, NULL, NULL, &delay);
 }
 

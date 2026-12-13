@@ -417,7 +417,7 @@ DisplayInitialize(void)
 
     grtemplate.screen = screennum;
     grtemplate.depth = 0;
-    grvisual_get = XGetVisualInfo(m_display, (long)0x0, &grtemplate, &gritems);
+    grvisual_get = XGetVisualInfo(m_display, 0x0, &grtemplate, &gritems);
     if (grvisual_get == NULL)
     {
 	fprintf(stderr,
@@ -1225,7 +1225,7 @@ do_init_screen(int full)
     }
     else
     {
-	m_maxcolor = (1L << WinDepth) - 1;
+	m_maxcolor = (1 << WinDepth) - 1;
 	for (i = 0; i < ColorsInSet; i++)
 	{
 	    Xfprintf(stderr, "XSetPlaneMask(m_display, gc[%d])\n", i);
@@ -3752,8 +3752,8 @@ m_readpen(m_tablet_info *pen)
 	    pen->ax = mouse.ax;
 	    pen->ay = mouse.ay;
 	    UNTRNSFRM(newx, newy);
-	    pen->x = (long)newx;
-	    pen->y = (long)newy;
+	    pen->x = newx;
+	    pen->y = newy;
 	}
 	else if (event.xany.window == nc_window)
 	{

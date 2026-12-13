@@ -144,8 +144,8 @@ Refresh_Thermal(Analog_action *act)
     if (ThermalVar->Changed)
     {
 	ThermalVar->Changed = false;
-	m_color((long)AnaLogglobals->color.backgr);
-	m_centerstr((long)Tx, (long)Ty, NULL, ThermalVar->OldDisplay);
+	m_color(AnaLogglobals->color.backgr);
+	m_centerstr(Tx, Ty, NULL, ThermalVar->OldDisplay);
 	switch (act->inst->attr[N_Selection].nv)
 	{
 	    case Kdisplay:
@@ -172,8 +172,8 @@ Refresh_Thermal(Analog_action *act)
 	    break;
 	}
     }
-    m_color((long)AnaColormap.C_Imeter);
-    m_centerstr((long)Tx, (long)Ty, NULL, ThermalVar->OldDisplay);
+    m_color(AnaColormap.C_Imeter);
+    m_centerstr(Tx, Ty, NULL, ThermalVar->OldDisplay);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -196,11 +196,11 @@ Erase_Thermal(Analog_action *act)
     ThermalVar = (ThermalConst *)A_Gate->InstVar;
     thermal = ThermalVar;
     (*AnaLogglobals->hook.hidecursor)();
-    m_color((long)AnaLogglobals->color.backgr);
+    m_color(AnaLogglobals->color.backgr);
     Tx = 0;
     Ty = 0;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_centerstr((long)Tx, (long)Ty, NULL, ThermalVar->OldDisplay);
+    m_centerstr(Tx, Ty, NULL, ThermalVar->OldDisplay);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 

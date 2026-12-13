@@ -206,7 +206,7 @@ log_pass_ana(void)
     if (AnaLogglobals->probemode != AnaProbeOn)
     {
 	AnaProbeOn = AnaLogglobals->probemode;
-	AnaScoreboard("#", (long)AnaMessFlags);
+	AnaScoreboard("#", AnaMessFlags);
     }
     if (AnaProbeOn)
 	Analog_Probemode();
@@ -789,7 +789,7 @@ log_histval_ana(log_action *Globals, boolean Voltage)
 	    break;
     }
     if (Globals->actgattr[AnaH_PhosVis].b)
-	Globals->acty = Variantmap((long)Globals->actgattr[AnaH_Color].nv);
+	Globals->acty = Variantmap(Globals->actgattr[AnaH_Color].nv);
     else
 	Globals->acty = -1;
 }

@@ -185,7 +185,7 @@ edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
     }
     else if (mode == 3)
     {
-	if (*sl != NULL && !strncmp((*sl)->s, "Signal name: ", 13L))
+	if (*sl != NULL && !strncmp((*sl)->s, "Signal name: ", 13))
 	{
 	    strsub(buf, (*sl)->s, 14, 8);
 	    ch = 'Y';
@@ -256,26 +256,26 @@ displaystate(log_simstatekinds state, struct Log_7_time_ctx *ctx)
     switch (state)
     {
 	case simst_off:
-	    m_color((long)log_black);
+	    m_color(log_black);
 	    break;
 
 	case simst_notready:
-	    m_color((long)log_red);
+	    m_color(log_red);
 	    break;
 
 	case simst_notactive:
-	    m_color((long)log_orange);
+	    m_color(log_orange);
 	    break;
 
 	case simst_running:
-	    m_color((long)log_yellow);
+	    m_color(log_yellow);
 	    break;
 
 	default:
-	    m_color((long)ctx->act->color.backgr);
+	    m_color(ctx->act->color.backgr);
 	    break;
     }
-    m_fillrect(ctx->x - 3L, ctx->y - 3L, ctx->x + 3L, ctx->y + 3L);
+    m_fillrect(ctx->x - 3, ctx->y - 3, ctx->x + 3, ctx->y + 3);
 }
 
 /*
@@ -425,7 +425,7 @@ Log_7_time(log_action *act)
 		    draw = (refr || ctx.act->oldsimstate != oldoldsimstate);
 		    for (i = 0; i < timeattrs; i++)
 		    {
-			if (!attrsame((long)i) || timeinit)
+			if (!attrsame(i) || timeinit)
 			{
 			    switch (i)
 			    {
@@ -501,23 +501,23 @@ Log_7_time(log_action *act)
 		(*ctx.act->hook.hidecursorrect)(
 			ctx.x - 50L, ctx.y - 3L, ctx.x + 50L,
 			ctx.y + (long)(ctx.act->actgate->vars / 2));
-		m_color((long)ctx.act->color.backgr);
+		m_color(ctx.act->color.backgr);
 		for (i = 0; i < timeattrs; i++)
 		{
 		    if ((refrtime ||
 			 strcmp(timeattr[i].disp0, timeattr[i].disp)) &&
 			timeinfo[i].y0 > 0)
-			m_centerstr((long)ctx.x, (long)(ctx.y + timeinfo[i].y0),
-				    NULL, timeattr[i].disp0);
+			m_centerstr(ctx.x, ctx.y + timeinfo[i].y0, NULL,
+				    timeattr[i].disp0);
 		}
-		m_color((long)timecolor);
+		m_color(timecolor);
 		for (i = 0; i < timeattrs; i++)
 		{
 		    if ((refrtime ||
 			 strcmp(timeattr[i].disp0, timeattr[i].disp)) &&
 			timeinfo[i].y > 0)
-			m_centerstr((long)ctx.x, (long)(ctx.y + timeinfo[i].y),
-				    NULL, timeattr[i].disp);
+			m_centerstr(ctx.x, ctx.y + timeinfo[i].y, NULL,
+				    timeattr[i].disp);
 		}
 		if (old3simstate != oldoldsimstate || refrtime)
 		    displaystate(oldoldsimstate, &ctx);
@@ -530,12 +530,12 @@ Log_7_time(log_action *act)
 	    ctx.x = 0;
 	    ctx.y = 0;
 	    (*ctx.act->hook.xform)(ctx.act->actgate, &ctx.x, &ctx.y);
-	    m_color((long)ctx.act->color.backgr);
+	    m_color(ctx.act->color.backgr);
 	    for (i = 0; i < timeattrs; i++)
 	    {
 		if (timeinfo[i].y > 0)
-		    m_centerstr((long)ctx.x, (long)(ctx.y + timeinfo[i].y),
-				NULL, timeattr[i].disp);
+		    m_centerstr(ctx.x, ctx.y + timeinfo[i].y, NULL,
+				timeattr[i].disp);
 	    }
 	    displaystate(simst_null, &ctx);
 	    break;
@@ -708,7 +708,7 @@ edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
     }
     else if (mode == 3)
     {
-	if (*sl != NULL && !strncmp((*sl)->s, "Procedure name: ", 16L))
+	if (*sl != NULL && !strncmp((*sl)->s, "Procedure name: ", 16))
 	{
 	    strsub(buf, (*sl)->s, 17, 99);
 	    ch = 'Y';

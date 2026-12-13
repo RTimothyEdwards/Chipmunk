@@ -120,8 +120,8 @@ labelbox(log_lrec *lp, short pg)
     bp = lact->bbase[pg - 1];
     while (bp != NULL)
     { /*find smallest box containing the label*/
-	if (P_ibetween((long)bp->x1, (long)lp->x, (long)(bp->x2 - lp->w)) &&
-	    P_ibetween((long)bp->y1, (long)lp->y, (long)bp->y2))
+	if (P_ibetween(bp->x1, lp->x, bp->x2 - lp->w) &&
+	    P_ibetween(bp->y1, lp->y, bp->y2))
 	{
 	    if (bp2 == NULL || (bp2->x1 <= bp->x1 && bp->x2 <= bp2->x2 &&
 				bp2->y1 <= bp->y1 && bp->y2 <= bp2->y2))
@@ -149,8 +149,8 @@ labelbox(log_lrec *lp, short pg)
 boolean
 pointinbox(log_brec *bp, short x, short y)
 {
-    return (bp == NULL || (P_ibetween((long)bp->x1, (long)x, (long)bp->x2) &&
-			   P_ibetween((long)bp->y1, (long)y, (long)bp->y2)));
+    return (bp == NULL ||
+	    (P_ibetween(bp->x1, x, bp->x2) && P_ibetween(bp->y1, y, bp->y2)));
 }
 
 
@@ -163,8 +163,8 @@ pointinbox(log_brec *bp, short x, short y)
 boolean
 gateinbox(log_brec *bp, log_grec *g)
 {
-    return (bp == NULL || (P_ibetween((long)bp->x1, (long)g->x, (long)bp->x2) &&
-			   P_ibetween((long)bp->y1, (long)g->y, (long)bp->y2)));
+    return (bp == NULL || (P_ibetween(bp->x1, g->x, bp->x2) &&
+			   P_ibetween(bp->y1, g->y, bp->y2)));
 }
 
 
@@ -177,9 +177,8 @@ gateinbox(log_brec *bp, log_grec *g)
 boolean
 labelinbox(log_brec *bp, log_lrec *l)
 {
-    return (bp == NULL ||
-	    (P_ibetween((long)bp->x1, (long)l->x, (long)(bp->x2 - l->w)) &&
-	     P_ibetween((long)bp->y1, (long)l->y, (long)bp->y2)));
+    return (bp == NULL || (P_ibetween(bp->x1, l->x, bp->x2 - l->w) &&
+			   P_ibetween(bp->y1, l->y, bp->y2)));
 }
 
 
@@ -193,10 +192,10 @@ boolean
 boxtouchbox(log_brec *bp, log_brec *bp2)
 {
     return (bp != NULL && bp2 != NULL &&
-	    (P_ibetween((long)bp->x1, (long)bp2->x1, (long)bp->x2) ||
-	     P_ibetween((long)bp->x1, (long)bp2->x2, (long)bp->x2)) &&
-	    (P_ibetween((long)bp->y1, (long)bp2->y1, (long)bp->y2) ||
-	     P_ibetween((long)bp->y1, (long)bp2->y2, (long)bp->y2)));
+	    (P_ibetween(bp->x1, bp2->x1, bp->x2) ||
+	     P_ibetween(bp->x1, bp2->x2, bp->x2)) &&
+	    (P_ibetween(bp->y1, bp2->y1, bp->y2) ||
+	     P_ibetween(bp->y1, bp2->y2, bp->y2)));
 }
 
 
@@ -693,9 +692,8 @@ Log_7_ginst(log_action *act)
 			drawy = 0;
 			(*act->hook.xform)(act->actgate, &drawx, &drawy);
 			(*act->hook.hidecursor)();
-			m_color((long)act->color.backgr);
-			m_centerstr((long)drawx, drawy - 4L, NULL,
-				    info->wasdrawn);
+			m_color(act->color.backgr);
+			m_centerstr(drawx, drawy - 4, NULL, info->wasdrawn);
 			(*act->hook.unhidecursor)();
 		    }
 		    if (drawflag)
@@ -714,8 +712,8 @@ Log_7_ginst(log_action *act)
 		    drawy = 0;
 		    (*act->hook.xform)(act->actgate, &drawx, &drawy);
 		    (*act->hook.hidecursor)();
-		    m_color((long)act->color.labeltext);
-		    m_centerstr((long)drawx, drawy - 4L, NULL, info->wasdrawn);
+		    m_color(act->color.labeltext);
+		    m_centerstr(drawx, drawy - 4, NULL, info->wasdrawn);
 		    (*act->hook.unhidecursor)();
 		}
 	    }
@@ -729,8 +727,8 @@ Log_7_ginst(log_action *act)
 		drawy = 0;
 		(*act->hook.xform)(act->actgate, &drawx, &drawy);
 		(*act->hook.hidecursor)();
-		m_color((long)act->color.backgr);
-		m_centerstr((long)drawx, drawy - 4L, NULL, ii->wasdrawn);
+		m_color(act->color.backgr);
+		m_centerstr(drawx, drawy - 4, NULL, ii->wasdrawn);
 		(*act->hook.unhidecursor)();
 	    }
 	    break;

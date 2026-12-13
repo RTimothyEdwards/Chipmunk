@@ -740,7 +740,7 @@ Attr_RTD(Analog_action *act)
 
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 5)
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
     else
 	act->ok = RTDcheck(act->inst, Attrnum);
 }
@@ -925,8 +925,8 @@ Probe_RTD(Analog_action *act)
 	Node2 == AnaNotyet)
     {
 	sprintf(msg, "%s <undefined>", Gatename);
-	AnaScoreboard(msg, (long)AnaMessGate1);
-	AnaScoreboard("$", (long)AnaMessGate2);
+	AnaScoreboard(msg, AnaMessGate1);
+	AnaScoreboard("$", AnaMessGate2);
 	return;
     }
     d = Pin1 - Pin2;
@@ -944,21 +944,21 @@ Probe_RTD(Analog_action *act)
     switch (AnaLogglobals->probepin)
     {
 	case 0:
-	    AnaScoreboard(Gatename, (long)AnaMessGate1);
+	    AnaScoreboard(Gatename, AnaMessGate1);
 	    break;
 
 	case 1:
 	    sprintf(msg2, "%s%s", Gatename, Name1);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
 
 	case 2:
 	    sprintf(msg2, "%s%s", Gatename, Name2);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
     }
     sprintf(msg2, "dV = %s", AnaProbeVoltStr(text, d));
-    AnaScoreboard(msg2, (long)AnaMessGate2);
+    AnaScoreboard(msg2, AnaMessGate2);
 }
 
 
@@ -1022,7 +1022,7 @@ Log_rtd_initlib_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

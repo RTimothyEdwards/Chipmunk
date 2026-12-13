@@ -357,7 +357,7 @@ Attr_Moscap(Analog_action *act)
 
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 2)
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
     else
 	act->ok = Moscapcheck(act->inst, Attrnum);
 }
@@ -521,31 +521,31 @@ Probe_MosCap(Analog_action *act)
     {
 	case NonLinear:
 	    sprintf(msg, "MOS %s", Gatename);
-	    AnaScoreboard(msg, (long)AnaMessGate1);
+	    AnaScoreboard(msg, AnaMessGate1);
 	    break;
 
 	case Linear:
 	    sprintf(msg2, "Linear %s", Gatename);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
     }
     if (Node1 != Pin1 || Node1 == AnaNotyet)
     {
-	AnaScoreboard(" <undefined>", (long)AnaMessGate2);
-	AnaScoreboard("$", (long)AnaMessGate3);
+	AnaScoreboard(" <undefined>", AnaMessGate2);
+	AnaScoreboard("$", AnaMessGate3);
 	return;
     }
     sprintf(msg3, "dV = %s", AnaProbeVoltStr(text, Pin1));
-    AnaScoreboard(msg3, (long)AnaMessGate2);
+    AnaScoreboard(msg3, AnaMessGate2);
     if (inst->attr[N_Model].nv != NonLinear)
     {
-	AnaScoreboard("$", (long)AnaMessGate3);
+	AnaScoreboard("$", AnaMessGate3);
 	return;
     }
     if (Pin1 < inst->attr[N_Vtn].r || Pin1 > AnaVdd - inst->attr[N_Vtp].r)
-	AnaScoreboard("Half Capacitance", (long)AnaMessGate3);
+	AnaScoreboard("Half Capacitance", AnaMessGate3);
     else
-	AnaScoreboard("Full Capacitance", (long)AnaMessGate3);
+	AnaScoreboard("Full Capacitance", AnaMessGate3);
 }
 
 
@@ -609,7 +609,7 @@ Log_moscap_initlib_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

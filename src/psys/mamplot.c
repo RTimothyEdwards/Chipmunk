@@ -421,7 +421,7 @@ computecharlimits(char_limits *rec)
     plot_selfont(rec->font);
     if (plot_height() == 1)
 	printf("MAMPLOT:  Font %ld does not exist!\n", rec->font);
-    plot_charsize(rec->height, plot_height(), 4L);
+    plot_charsize(rec->height, plot_height(), 4);
     rec->width = plot_stringwidth("0");
 }
 
@@ -467,10 +467,10 @@ mam_setup_generic(void)
     ticksize = 0.01; /*How big tick marks are*/
     tickcolor = 1;
     bordercolor = 1;
-    initcharlimits(&axischar, mam_defcharsize, 2L, 1L);
-    initcharlimits(&labelchar, mam_defcharsize, 2L, 1L);
-    initcharlimits(&titlechar, mam_deftitlesize, 2L, 1L);
-    initcharlimits(&symbolchar, mam_defcharsize, 2L, 1L);
+    initcharlimits(&axischar, mam_defcharsize, 2, 1);
+    initcharlimits(&labelchar, mam_defcharsize, 2, 1);
+    initcharlimits(&titlechar, mam_deftitlesize, 2, 1);
+    initcharlimits(&symbolchar, mam_defcharsize, 2, 1);
     symbolxoff = mam_defsymbolxoff;
     symbolyoff = mam_defsymbolyoff;
     datacolor = 2;
@@ -1279,7 +1279,7 @@ plotter_label(double label_pos, long axis_type, long labelstart,
 	case Y2AXIS: /* put numeric labels on right-hand y-axis */
 	    if (plotype == pt_log)
 		plot_genstring(labelstart + TICKFRAC + labelchar.width / 2,
-			       trany(label_pos, (long)Y2AXIS), "cl",
+			       trany(label_pos, Y2AXIS), "cl",
 			       superscript(text, "10", label_string));
 	    else
 	    {
@@ -1292,16 +1292,14 @@ plotter_label(double label_pos, long axis_type, long labelstart,
                            label_string)    */
 
 		plot_genstring(labelstart + TICKFRAC + labelchar.width / 2,
-			       trany(label_pos, (long)Y2AXIS), "cl",
-			       label_string);
+			       trany(label_pos, Y2AXIS), "cl", label_string);
 	    }
 	    break;
 
 	case YAXIS: /* put numeric labels on left-hand y-axis */
 	    if (plotype == pt_linear)
 		plot_genstring(labelstart - TICKFRAC - labelchar.width / 2,
-			       trany(label_pos, (long)YAXIS), "cr",
-			       label_string);
+			       trany(label_pos, YAXIS), "cr", label_string);
 	    else
 	    {
 		/* Used to be this:  (DAVE 5/22/86)
@@ -1312,7 +1310,7 @@ plotter_label(double label_pos, long axis_type, long labelstart,
            trany(label_pos, 2) - labelchar.height div 2,
            superscript('10', label_string))    */
 		plot_genstring(labelstart - TICKFRAC - labelchar.width / 2,
-			       trany(label_pos, (long)YAXIS), "cr",
+			       trany(label_pos, YAXIS), "cr",
 			       superscript(text, "10", label_string));
 	    }
 	    break;
@@ -1442,7 +1440,7 @@ set_axis(void)
     if (num_axes == 3)
     {
 	lim = &DATALIMIT[2];
-	ndigs = needdigits((long)Y2AXIS);
+	ndigs = needdigits(Y2AXIS);
 
 	PLOTLIMIT[0].plotmax +=
 		-axischar.height * 3 - (ndigs + 4) * labelchar.width - TICKFRAC;
@@ -1451,7 +1449,7 @@ set_axis(void)
 	PLOTLIMIT[0].plotmax -= axischar.width * 3;
 
 
-    ndigs = needdigits((long)YAXIS);
+    ndigs = needdigits(YAXIS);
 
     PLOTLIMIT[0].plotmin +=
 	    axischar.height * 3 + (ndigs + 4) * labelchar.width + TICKFRAC;
@@ -1545,7 +1543,7 @@ mam_drawaxes(void)
     /*label the x-axis*/
 
     xmid = (PLOTLIMIT[0].plotmax - PLOTLIMIT[0].plotmin) / 2 + dev->plotmin;
-    label_axis(lim->dplotype, (long)XAXIS, dev->plotmin, dev->plotmax);
+    label_axis(lim->dplotype, XAXIS, dev->plotmin, dev->plotmax);
     setupcharlimits(&axischar);
     if (lim->engineering && *lim->units != '\0')
     { /*DAVE 11/10/87*/
@@ -1583,7 +1581,7 @@ mam_drawaxes(void)
 
     lim = &DATALIMIT[1];
     dev = PLOTLIMIT;
-    label_axis(lim->dplotype, (long)YAXIS, dev->plotmin, dev->plotmax);
+    label_axis(lim->dplotype, YAXIS, dev->plotmin, dev->plotmax);
     setupcharlimits(&axischar);
     plot_charorient(90.0, false);
 
@@ -1622,7 +1620,7 @@ mam_drawaxes(void)
     if (wallpaper)
 	printf("calling define axis with %s\n",
 	       plottype_NAMES[(long)lim->dplotype]);
-    label_axis(lim->dplotype, (long)Y2AXIS, dev->plotmax, dev->plotmin);
+    label_axis(lim->dplotype, Y2AXIS, dev->plotmax, dev->plotmin);
     setupcharlimits(&axischar);
     plot_charorient(90.0, false);
     if (lim->dplotype == pt_linear && lim->dpower != 0 && !lim->integerlabel)
@@ -1779,7 +1777,7 @@ mam_plot(double **x, double **y, long len)
 	    xval = mam_log((*x)[0]);
 	else
 	    xval = (*x)[0];
-	movepoint(xval, yval, (long)YAXIS);
+	movepoint(xval, yval, YAXIS);
 
 
 	for (i = 1; i < len; i++)
@@ -1792,10 +1790,10 @@ mam_plot(double **x, double **y, long len)
 		xval = mam_log((*x)[i]);
 	    else
 		xval = (*x)[i];
-	    draw(xval, yval, (long)YAXIS);
+	    draw(xval, yval, YAXIS);
 	}
     }
-    plot_linestyle(0L);
+    plot_linestyle(0);
 }
 
 
@@ -1843,7 +1841,7 @@ mam_splot(double **x, double **y, long len, char symbol)
 	    yval >= DATALIMIT[1].datamin && yval <= DATALIMIT[1].datamax)
 	{
 	    sprintf(text, "%c", symbol);
-	    plot_string(tranx(xval) + fudgex, trany(yval, (long)YAXIS) + fudgey,
+	    plot_string(tranx(xval) + fudgex, trany(yval, YAXIS) + fudgey,
 			text);
 	}
     }

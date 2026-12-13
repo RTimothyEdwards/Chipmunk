@@ -199,7 +199,7 @@ configchgate(log_dig_action *act)
 	    {
 		strip_newline(buf);
 		sprintf(text, "%.4s", buf);
-		ramaddr = P_mod(strtol(text, NULL, 16), ramsize + 1L);
+		ramaddr = P_mod(strtol(text, NULL, 16), ramsize + 1);
 		while (strlen(buf) > 6)
 		{
 		    ram[ramaddr] = strtol(strpart(text, buf, 6, 7), NULL, 16);
@@ -293,21 +293,21 @@ Log_mygates_sram8k(log_dig_action *act)
 		else if (!(actgate->vars & REG_B))
 		{
 		    (*act->hook_input)(act->lact, actgate->pin[13], &v);
-		    ramval = log_dig_vb[(long)v - (long)log_none];
+		    ramval = log_dig_vb[v - log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[14], &v);
-		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[v - log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[15], &v);
-		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[v - log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[16], &v);
-		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[v - log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[17], &v);
-		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[v - log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[18], &v);
-		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[v - log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[19], &v);
-		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[v - log_none];
 		    (*act->hook_input)(act->lact, actgate->pin[20], &v);
-		    ramval = ramval * 2 + log_dig_vb[(long)v - (long)log_none];
+		    ramval = ramval * 2 + log_dig_vb[v - log_none];
 		    ram[addr] = ramval;
 		}
 	    }
@@ -424,12 +424,12 @@ xorcursor(log_dig_action *act, dispinfo *dip)
     long xorg, yorg;
 
     findorg(&xorg, &yorg, act);
-    m_color((long)crtcolor);
-    m_colormode((long)m_xor);
+    m_color(crtcolor);
+    m_colormode(m_xor);
     m_fillrect(xorg + dip->xpos * xspc, yorg + dip->ypos * yspc,
 	       xorg + (dip->xpos + 1) * xspc - 1,
 	       yorg + (dip->ypos + 1) * yspc - 1);
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
 }
 
 /*
@@ -447,7 +447,7 @@ erasedisp(log_dig_action *act)
     lact = act->lact;
     (*lact->hook.hidecursor)();
     findorg(&xorg, &yorg, act);
-    m_color((long)lact->color.backgr);
+    m_color(lact->color.backgr);
     m_fillrect(xorg - 2, yorg - 2, xorg + xspc * SCRNWIDTH + 1,
 	       yorg + yspc * SCRNHEIGHT + 1);
     (*lact->hook.unhidecursor)();
@@ -469,15 +469,15 @@ refrdisp(log_dig_action *act, dispinfo *dip)
     lact = act->lact;
     (*lact->hook.hidecursor)();
     findorg(&xorg, &yorg, act);
-    m_color((long)lact->color.gate);
+    m_color(lact->color.gate);
     m_drawrect(xorg - 2, yorg - 2, xorg + xspc * SCRNWIDTH + 1,
 	       yorg + yspc * SCRNHEIGHT + 1);
     for (y = 0; y < SCRNHEIGHT; y++)
     {
 	yy = yorg + y * yspc;
-	m_color((long)lact->color.backgr);
+	m_color(lact->color.backgr);
 	m_fillrect(xorg, yy, xorg + xspc * SCRNWIDTH - 1, yy + yspc - 1);
-	m_color((long)crtcolor);
+	m_color(crtcolor);
 	for (x = 0; x < SCRNWIDTH; x++)
 	{
 	    if (dip->scrn[y][x] != ' ')
@@ -500,7 +500,7 @@ refrdisp(log_dig_action *act, dispinfo *dip)
 static void
 cleardisp(dispinfo *dip)
 {
-    memset((void *)dip->scrn, ' ', (long)(SCRNWIDTH * SCRNHEIGHT));
+    memset((void *)dip->scrn, ' ', SCRNWIDTH * SCRNHEIGHT);
     dip->xpos = 0;
     dip->ypos = 0;
     dip->chgflag = true;
@@ -516,8 +516,8 @@ static void
 scrollup(dispinfo *dip)
 {
     memmove((void *)dip->scrn[0], (void *)dip->scrn[1],
-	    SCRNWIDTH * (SCRNHEIGHT - 1L));
-    memset((void *)dip->scrn[SCRNHEIGHT - 1], ' ', (long)SCRNWIDTH);
+	    SCRNWIDTH * (SCRNHEIGHT - 1));
+    memset((void *)dip->scrn[SCRNHEIGHT - 1], ' ', SCRNWIDTH);
     dip->chgflag = true;
 }
 
@@ -773,8 +773,8 @@ Log_mygates_asckbd(log_dig_action *act)
 	    break;
 
 	case act_dig_touch:
-	    if (P_ibetween(-11L, lact->actx, 12L) &&
-		P_ibetween(-5L, lact->acty, 4L))
+	    if (P_ibetween(-11, lact->actx, 12) &&
+		P_ibetween(-5, lact->acty, 4))
 	    {
 		keyx = (lact->actx + 11) / 2;
 		keyy = (lact->acty + 5) / 2;
@@ -808,8 +808,7 @@ Log_mygates_asckbd(log_dig_action *act)
 			}
 			else
 			    ch = (char)(keyy * 16 + keyx);
-			actgate->vars =
-				byte_reverse((long)ch) << 8 | KBD_STROBE;
+			actgate->vars = byte_reverse(ch) << 8 | KBD_STROBE;
 		    }
 		    lact->actflag = true;
 		}

@@ -267,18 +267,18 @@ Display_Iscope(Analog_action *act)
 	act->page != AnaLogglobals->showpage)
 	return;
     (*AnaLogglobals->hook.hidecursor)();
-    Iscope_Locate((long)inst->rot, &tx, &ty, &Left);
+    Iscope_Locate(inst->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-    m_color((long)AnaLogglobals->color.backgr);
+    m_color(AnaLogglobals->color.backgr);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+	m_drawstr(tx, ty, NULL, meter->OldOutStr);
     else
-	m_rightstr((long)tx, (long)ty, NULL, meter->OldOutStr);
-    m_color((long)AnaColormap.C_Imeter);
+	m_rightstr(tx, ty, NULL, meter->OldOutStr);
+    m_color(AnaColormap.C_Imeter);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, meter->NewOutStr);
+	m_drawstr(tx, ty, NULL, meter->NewOutStr);
     else
-	m_rightstr((long)tx, (long)ty, NULL, meter->NewOutStr);
+	m_rightstr(tx, ty, NULL, meter->NewOutStr);
     (*AnaLogglobals->hook.unhidecursor)();
 } /*Update_Iscope*/
 
@@ -361,25 +361,25 @@ Refresh_Iscope(Analog_action *act)
     inst = act->inst;
     meter = Intptr;
     (*AnaLogglobals->hook.hidecursor)();
-    Iscope_Locate((long)inst->rot, &tx, &ty, &Left);
+    Iscope_Locate(inst->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
     if (meter->Valid)
     {
 	meter->Valid = false;
 	if (strcmp(meter->OldOutStr, inst->attr[N_Format].c))
 	{
-	    m_color((long)AnaLogglobals->color.backgr);
+	    m_color(AnaLogglobals->color.backgr);
 	    if (Left)
-		m_drawstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+		m_drawstr(tx, ty, NULL, meter->OldOutStr);
 	    else
-		m_rightstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+		m_rightstr(tx, ty, NULL, meter->OldOutStr);
 	}
     }
-    m_color((long)AnaColormap.C_Imeter);
+    m_color(AnaColormap.C_Imeter);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, inst->attr[N_Format].c);
+	m_drawstr(tx, ty, NULL, inst->attr[N_Format].c);
     else
-	m_rightstr((long)tx, (long)ty, NULL, inst->attr[N_Format].c);
+	m_rightstr(tx, ty, NULL, inst->attr[N_Format].c);
     (*AnaLogglobals->hook.unhidecursor)();
 } /*Refresh_Iscope*/
 
@@ -419,23 +419,23 @@ Erase_Iscope(Analog_action *act)
     inst = act->inst;
     meter = Intptr;
     (*AnaLogglobals->hook.hidecursor)();
-    Iscope_Locate((long)inst->rot, &tx, &ty, &Left);
+    Iscope_Locate(inst->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-    m_color((long)AnaLogglobals->color.backgr);
+    m_color(AnaLogglobals->color.backgr);
     if (meter->Valid)
     {
 	meter->Valid = false;
 	if (Left)
-	    m_drawstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+	    m_drawstr(tx, ty, NULL, meter->OldOutStr);
 	else
-	    m_rightstr((long)tx, (long)ty, NULL, meter->OldOutStr);
+	    m_rightstr(tx, ty, NULL, meter->OldOutStr);
     }
     else
     {
 	if (Left)
-	    m_drawstr((long)tx, (long)ty, NULL, inst->attr[N_Format].c);
+	    m_drawstr(tx, ty, NULL, inst->attr[N_Format].c);
 	else
-	    m_rightstr((long)tx, (long)ty, NULL, inst->attr[N_Format].c);
+	    m_rightstr(tx, ty, NULL, inst->attr[N_Format].c);
     }
     (*AnaLogglobals->hook.unhidecursor)();
 } /*Erase_Iscope*/
@@ -575,18 +575,18 @@ Attr_Iscope(Analog_action *act)
     if (!AnaGate_On_Display(act->inst))
 	return;
     (*AnaLogglobals->hook.hidecursor)();
-    Iscope_Locate((long)inst->rot, &tx, &ty, &Left);
+    Iscope_Locate(inst->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-    m_color((long)AnaLogglobals->color.backgr);
+    m_color(AnaLogglobals->color.backgr);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, Oldout);
+	m_drawstr(tx, ty, NULL, Oldout);
     else
-	m_rightstr((long)tx, (long)ty, NULL, Oldout);
-    m_color((long)AnaColormap.C_Imeter);
+	m_rightstr(tx, ty, NULL, Oldout);
+    m_color(AnaColormap.C_Imeter);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, Newout);
+	m_drawstr(tx, ty, NULL, Newout);
     else
-	m_rightstr((long)tx, (long)ty, NULL, Newout);
+	m_rightstr(tx, ty, NULL, Newout);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -628,13 +628,13 @@ Reset_Iscope(Analog_action *act)
 	else
 	    strcpy(Oldout, inst->attr[N_Format].c);
 	(*AnaLogglobals->hook.hidecursor)();
-	Iscope_Locate((long)inst->rot, &tx, &ty, &Left);
+	Iscope_Locate(inst->rot, &tx, &ty, &Left);
 	(*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
 	if (Left)
-	    m_drawstr((long)tx, (long)ty, NULL, Oldout);
+	    m_drawstr(tx, ty, NULL, Oldout);
 	else
-	    m_rightstr((long)tx, (long)ty, NULL, Oldout);
+	    m_rightstr(tx, ty, NULL, Oldout);
     }
     gattr = &inst->attr[N_Format];
     strcpy(gattr->c, ic->InitVsymbol);
@@ -645,11 +645,11 @@ Reset_Iscope(Analog_action *act)
     if (act->page != AnaLogglobals->showpage)
 	return;
     strcpy(Oldout, inst->attr[N_Format].c);
-    m_color((long)AnaColormap.C_Imeter);
+    m_color(AnaColormap.C_Imeter);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, Oldout);
+	m_drawstr(tx, ty, NULL, Oldout);
     else
-	m_rightstr((long)tx, (long)ty, NULL, Oldout);
+	m_rightstr(tx, ty, NULL, Oldout);
     (*AnaLogglobals->hook.unhidecursor)();
 } /*Reset_Iscope*/
 
@@ -689,13 +689,13 @@ Disconnect_Iscope(Analog_action *act)
     else
 	strcpy(Oldout, inst->attr[N_Format].c);
     (*AnaLogglobals->hook.hidecursor)();
-    Iscope_Locate((long)inst->rot, &tx, &ty, &Left);
+    Iscope_Locate(inst->rot, &tx, &ty, &Left);
     (*AnaLogglobals->hook.xform)(act->inst, &tx, &ty);
-    m_color((long)AnaLogglobals->color.backgr);
+    m_color(AnaLogglobals->color.backgr);
     if (Left)
-	m_drawstr((long)tx, (long)ty, NULL, Oldout);
+	m_drawstr(tx, ty, NULL, Oldout);
     else
-	m_rightstr((long)tx, (long)ty, NULL, Oldout);
+	m_rightstr(tx, ty, NULL, Oldout);
     (*AnaLogglobals->hook.unhidecursor)();
     gattr = &inst->attr[N_Format];
     strcpy(gattr->c, ic->InitVsymbol);
@@ -780,7 +780,7 @@ Copygate_Iscope(Analog_action *act)
 static void
 Probe_Iscope(Analog_action *act)
 {
-    AnaScoreboard(Gatename, (long)AnaMessGate1);
+    AnaScoreboard(Gatename, AnaMessGate1);
 }
 
 

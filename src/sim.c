@@ -177,18 +177,18 @@ log_dig_led(log_action *lact, short x, short y, log_dig_value v)
     switch (v)
     {
 	case log_none:
-	    m_color((long)lact->color.backgr);
+	    m_color(lact->color.backgr);
 	    break;
 
 	case log_zero:
-	    m_color((long)ledoffcolor);
+	    m_color(ledoffcolor);
 	    break;
 
 	case log_one:
-	    m_color((long)ledoncolor);
+	    m_color(ledoncolor);
 	    break;
     }
-    m_fillrect(x - 2L, y - 2L, x + 2L, y + 2L);
+    m_fillrect(x - 2, y - 2, x + 2, y + 2);
     (*lact->hook.unhidecursor)();
 }
 
@@ -204,8 +204,8 @@ log_dig_eraled(log_action *lact, short x, short y)
 {
     (*lact->hook.xform)(lact->actgate, &x, &y);
     (*lact->hook.hidecursorrect)(x - 2L, y - 2L, x + 2L, y + 2L);
-    m_color((long)lact->color.backgr);
-    m_fillrect(x - 2L, y - 2L, x + 2L, y + 2L);
+    m_color(lact->color.backgr);
+    m_fillrect(x - 2, y - 2, x + 2, y + 2);
     (*lact->hook.unhidecursor)();
 }
 
@@ -269,7 +269,7 @@ showledgate(log_dig_action *act)
 	    if (lact->refrflag || LED_VALUE(actgate) != LED_SHOWN(actgate))
 	    {
 		log_dig_led(lact, 0, 0, log_dig_iv[LED_VALUE(actgate)]);
-		actgate->vars &= ~(3L << 2);
+		actgate->vars &= ~(3 << 2);
 		actgate->vars |= LED_VALUE(actgate) << 2;
 	    }
 	    break;
@@ -303,8 +303,7 @@ Log_16_ledgate(log_dig_action *act)
     if (act->action == act_dig_sim)
     {
 	pin1 = (nodeinfo *)actgate->pin[0]->info;
-	actgate->vars = (actgate->vars & ~3L) |
-			log_dig_vi[(long)pin1->v - (long)log_none];
+	actgate->vars = (actgate->vars & ~3) | log_dig_vi[pin1->v - log_none];
     }
     else
 	showledgate(act);
@@ -344,7 +343,7 @@ Log_16_ledgate2(log_dig_action *act)
 		    break;
 	    }
 	}
-	actgate->vars &= ~3L;
+	actgate->vars &= ~3;
 	if (zero && !one)
 	    actgate->vars |= 1;
 	else if (one && !zero)
@@ -585,7 +584,7 @@ Log_16_switch(log_dig_action *act)
 		log_dig_plotled(lact, xx, yy, log_dig_bv[on]);
 	    }
 	    else if (!strcmp(lact->genfunc, "CONSTPINS"))
-		makeconstpin(act, 1L, on);
+		makeconstpin(act, 1, on);
 	    break;
     }
 }
@@ -712,32 +711,32 @@ Log_16_scope(log_dig_action *act)
 			(*lact->hook.xform)(lact->actgate, &tx, &ty);
 			tx += (long)actgate->info * 2 - 7;
 			(*lact->hook.hidecursor)();
-			m_color((long)lact->color.backgr);
-			m_drawline((long)tx, ty - 7L, (long)tx, ty + 6L);
-			m_drawline(tx + 1L, ty - 7L, tx + 1L, ty + 4L);
+			m_color(lact->color.backgr);
+			m_drawline(tx, ty - 7, tx, ty + 6);
+			m_drawline(tx + 1, ty - 7, tx + 1, ty + 4);
 			if (actgate->vars & SCOPE_EDGE)
-			    m_color((long)scopecolor);
+			    m_color(scopecolor);
 			else
-			    m_color((long)lact->color.backgr);
-			m_drawline((long)tx, ty - 6L, (long)tx, ty + 3L);
+			    m_color(lact->color.backgr);
+			m_drawline(tx, ty - 6, tx, ty + 3);
 			if (signal)
-			    m_color((long)scopecolor);
+			    m_color(scopecolor);
 			else
-			    m_color((long)lact->color.backgr);
-			m_drawline((long)tx, ty - 7L, tx + 2L, ty - 7L);
+			    m_color(lact->color.backgr);
+			m_drawline(tx, ty - 7, tx + 2, ty - 7);
 			if (signal)
-			    m_color((long)lact->color.backgr);
+			    m_color(lact->color.backgr);
 			else
-			    m_color((long)scopecolor);
-			m_drawline((long)tx, ty + 4L, tx + 2L, ty + 4L);
+			    m_color(scopecolor);
+			m_drawline(tx, ty + 4, tx + 2, ty + 4);
 			actgate->info =
 				(na_long)(((long)actgate->info + 1) % 13);
 			tx = 0;
 			ty = 0;
 			(*lact->hook.xform)(lact->actgate, &tx, &ty);
 			tx += (long)actgate->info * 2 - 7;
-			m_color((long)scopescancolor);
-			m_drawline((long)tx, ty + 5L, (long)tx, ty + 6L);
+			m_color(scopescancolor);
+			m_drawline(tx, ty + 5, tx, ty + 6);
 			(*lact->hook.unhidecursor)();
 			actgate->vars &= ~SCOPE_EDGE;
 		    }
@@ -748,11 +747,11 @@ Log_16_scope(log_dig_action *act)
 	    break;
 
 	case act_dig_erase:
-	    m_color((long)lact->color.backgr);
+	    m_color(lact->color.backgr);
 	    tx = 0;
 	    ty = 0;
 	    (*lact->hook.xform)(lact->actgate, &tx, &ty);
-	    m_fillrect(tx - 7L, ty - 7L, tx + 19L, ty + 6L);
+	    m_fillrect(tx - 7, ty - 7, tx + 19, ty + 6);
 	    break;
 
 	case act_dig_reset:
@@ -889,10 +888,10 @@ Log_16_7seg(log_dig_action *act)
 		tx = 0;
 		ty = 0;
 		(*lact->hook.xform)(lact->actgate, &tx, &ty);
-		m_color((long)lact->color.backgr);
+		m_color(lact->color.backgr);
 		for (i = 0; i < 7; i++)
 		    drawsegment(i, tx, ty);
-		m_color((long)ledoncolor);
+		m_color(ledoncolor);
 		for (lit = shownsegments(actgate); *lit != '\0'; lit++)
 		    drawsegment(*lit - 'a', tx, ty);
 		actgate->vars &= ~SEG_CHANGED;
@@ -904,7 +903,7 @@ Log_16_7seg(log_dig_action *act)
 	    tx = 0;
 	    ty = 0;
 	    (*lact->hook.xform)(lact->actgate, &tx, &ty);
-	    m_color((long)lact->color.backgr);
+	    m_color(lact->color.backgr);
 	    for (i = 0; i < 7; i++)
 		drawsegment(i, tx, ty);
 	    break;
@@ -1038,11 +1037,11 @@ Log_16_keypad(log_dig_action *act)
 	    }
 	    else if (!strcmp(lact->genfunc, "CONSTPINS"))
 	    {
-		makeconstpin(act, 1L, (actgate->vars & REG_K) != 0);
-		makeconstpin(act, 2L, (actgate->vars & REG_L) != 0);
-		makeconstpin(act, 3L, (actgate->vars & REG_M) != 0);
-		makeconstpin(act, 4L, (actgate->vars & REG_N) != 0);
-		makeconstpin(act, 5L, (actgate->vars & REG_P) != 0);
+		makeconstpin(act, 1, (actgate->vars & REG_K) != 0);
+		makeconstpin(act, 2, (actgate->vars & REG_L) != 0);
+		makeconstpin(act, 3, (actgate->vars & REG_M) != 0);
+		makeconstpin(act, 4, (actgate->vars & REG_N) != 0);
+		makeconstpin(act, 5, (actgate->vars & REG_P) != 0);
 	    }
 	    break;
     }
@@ -1298,7 +1297,7 @@ tstep_dig(log_dig_action *act)
 	while (n != NULL)
 	{
 	    if (n->simtype == logsima_tool_dig &&
-		P_rand(&lact->rndseed, 5L) == 0)
+		P_rand(&lact->rndseed, 5) == 0)
 	    {
 		ni = (nodeinfo *)n->info;
 		ni->v = ni->v00;
@@ -1485,7 +1484,7 @@ static char *log_actionkinds_NAMES[] = {
 static char *
 actionname(char *Result, log_actionkinds action)
 {
-    return strcpy(Result, log_actionkinds_NAMES[(long)action]);
+    return strcpy(Result, log_actionkinds_NAMES[action]);
 }
 
 
@@ -1921,9 +1920,9 @@ Log_16_proc(log_action *lact)
 
 		/* code initializing ppins should go here */
 
-		gi->pvars = (char *)Malloc((long)ki->numpvars);
+		gi->pvars = (char *)Malloc(ki->numpvars);
 		if (ki->numpvars != 0)
-		    memset((void *)gi->pvars, 0, (long)ki->numpvars);
+		    memset((void *)gi->pvars, 0, ki->numpvars);
 		lact->actgate->info = (void *)gi;
 	    }
 	    callgate(act_dig_new);
@@ -1955,10 +1954,10 @@ Log_16_proc(log_action *lact)
 
 		/* code initializing ppins should go here */
 
-		gi->pvars = (char *)Malloc((long)ki->numpvars);
+		gi->pvars = (char *)Malloc(ki->numpvars);
 		if (ki->numpvars != 0)
 		    memmove((void *)gi2->pvars, (void *)gi->pvars,
-			    (long)ki->numpvars);
+			    ki->numpvars);
 		lact->actgate->info = (void *)gi;
 	    }
 	    callgate(act_dig_copy);
@@ -2043,8 +2042,7 @@ Log_16_proc(log_action *lact)
 	case act_combinenodes:
 	    ni = (nodeinfo *)lact->actnode->info;
 	    ni2 = (nodeinfo *)lact->actnode2->info;
-	    ni->v = bcomb[(long)ni->v - (long)log_none]
-			 [(long)ni2->v - (long)log_none];
+	    ni->v = bcomb[ni->v - log_none][ni2->v - (long)log_none];
 	    ni->v00 = ni->v;
 	    break;
 

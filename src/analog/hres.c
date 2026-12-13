@@ -130,15 +130,15 @@ Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
     (*AnaLogglobals->hook.xform)(Inst, &LLx, &LLy);
     (*AnaLogglobals->hook.xform)(Inst, &URx, &URy);
     if (Erase)
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
     else
     {
 	if (Limitflag)
-	    m_color((long)AnaColormap.C_Limiton);
+	    m_color(AnaColormap.C_Limiton);
 	else
-	    m_color((long)AnaLogglobals->color.backgr);
+	    m_color(AnaLogglobals->color.backgr);
     }
-    m_fillrect((long)LLx, (long)LLy, (long)URx, (long)URy);
+    m_fillrect(LLx, LLy, URx, URy);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -423,7 +423,7 @@ Attr_Hres(Analog_action *act)
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 11)
     {
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
 	return;
     }
     if (Attrnum == N_CapVlow || Attrnum == N_CapVhigh || Attrnum == N_CapVdiff)
@@ -865,10 +865,10 @@ Ex_Hres(Analog_action *act)
     Del = VInOffset - VOutOffset;
     if (fabs(Del) < 0.000708)
     {
-	ExpoDel = AnaExpo(100000L * Del);
+	ExpoDel = AnaExpo(100000 * Del);
 	BlendDel = 1 / (1 + ExpoDel);
 	InvBlendDel = 1 - BlendDel;
-	dBlendDeldVout = 100000L * ExpoDel * BlendDel * BlendDel;
+	dBlendDeldVout = 100000 * ExpoDel * BlendDel * BlendDel;
 	MaxVinVout = VOutOffset * BlendDel + VInOffset * InvBlendDel;
 	dMaxVinVoutdVout = BlendDel - Del * dBlendDeldVout;
 	dMaxVinVoutdVin = 1 - dMaxVinVoutdVout;
@@ -1191,7 +1191,7 @@ Iin_Hres(Analog_action *act)
 	    Del = VInOffset - VOutOffset;
 	    if (fabs(Del) < 0.000708)
 	    {
-		BlendDel = 1 / (1 + AnaExpo(100000L * Del));
+		BlendDel = 1 / (1 + AnaExpo(100000 * Del));
 		InvBlendDel = 1 - BlendDel;
 		MaxVinVout = VOutOffset * BlendDel + VInOffset * InvBlendDel;
 		MinVinVout = VInOffset * BlendDel + VOutOffset * InvBlendDel;
@@ -1255,7 +1255,7 @@ Iin_Hres(Analog_action *act)
 	    Del = VInOffset - VOutOffset;
 	    if (fabs(Del) < 0.000708)
 	    {
-		BlendDel = 1 / (1 + AnaExpo(100000L * Del));
+		BlendDel = 1 / (1 + AnaExpo(100000 * Del));
 		InvBlendDel = 1 - BlendDel;
 		MaxVinVout = VOutOffset * BlendDel + VInOffset * InvBlendDel;
 		MinVinVout = VInOffset * BlendDel + VOutOffset * InvBlendDel;
@@ -1372,22 +1372,22 @@ Probe_Hres(Analog_action *act)
     NodeHigh = NodeHighPtr->ltimestep;
     NodeLow = NodeLowPtr->ltimestep;
     HresVar = (HresConst *)A_Gate->InstVar;
-    AnaScoreboard(Gatename, (long)AnaMessGate1);
+    AnaScoreboard(Gatename, AnaMessGate1);
     if (NodeIn != PinIn || NodeOut != PinOut || NodeIn == AnaNotyet ||
 	NodeOut == AnaNotyet || NodeLow != PinLow || NodeHigh != PinHigh ||
 	NodeLow == AnaNotyet || NodeHigh == AnaNotyet)
     {
-	AnaScoreboard(" <undefined>", (long)AnaMessGate2);
-	AnaScoreboard("$", (long)AnaMessGate3);
-	AnaScoreboard("$", (long)AnaMessGate4);
+	AnaScoreboard(" <undefined>", AnaMessGate2);
+	AnaScoreboard("$", AnaMessGate3);
+	AnaScoreboard("$", AnaMessGate4);
 	return;
     }
     if (PinLow > inst->attr[N_Vt].r)
-	AnaScoreboard("Ilow out of subthreshold", (long)AnaMessGate2);
+	AnaScoreboard("Ilow out of subthreshold", AnaMessGate2);
     else
     {
 	if (PinLow > PinIn && PinLow > PinOut)
-	    AnaScoreboard("Ilow limited by inputs", (long)AnaMessGate2);
+	    AnaScoreboard("Ilow limited by inputs", AnaMessGate2);
 	else
 	{
 	    ExpoVlow = AnaExpo(HresVar->Kn2 * PinLow);
@@ -1395,15 +1395,15 @@ Probe_Hres(Analog_action *act)
 	    Ilow = HresVar->Kn1 * ExpoVlow * BlendVlow +
 		   HresVar->Kn4 * PinLow * PinLow * (1 - BlendVlow);
 	    sprintf(msg, "Ilow = %s", AnaProbeAmpStr(text, Ilow));
-	    AnaScoreboard(msg, (long)AnaMessGate2);
+	    AnaScoreboard(msg, AnaMessGate2);
 	}
     }
     if (PinHigh < AnaVdd - inst->attr[N_Vt].r)
-	AnaScoreboard("Ihigh out of subthreshold", (long)AnaMessGate3);
+	AnaScoreboard("Ihigh out of subthreshold", AnaMessGate3);
     else
     {
 	if (PinHigh < PinIn && PinHigh < PinOut)
-	    AnaScoreboard("Ihigh limited by inputs", (long)AnaMessGate3);
+	    AnaScoreboard("Ihigh limited by inputs", AnaMessGate3);
 	else
 	{
 	    ExpoVhigh = AnaExpo(HresVar->Kn2 * (AnaVdd - PinHigh));
@@ -1412,13 +1412,13 @@ Probe_Hres(Analog_action *act)
 	    Ihigh = HresVar->Kp1 * ExpoVhigh * BlendVhigh +
 		    (1 - BlendVhigh) * HresVar->Kp4 * pVhigh * pVhigh;
 	    sprintf(msg, "Ihigh = %s", AnaProbeAmpStr(text, Ihigh));
-	    AnaScoreboard(msg, (long)AnaMessGate3);
+	    AnaScoreboard(msg, AnaMessGate3);
 	}
     }
     if (fabs(PinIn - PinOut) < 2 * inst->attr[N_Ktqn].r)
-	AnaScoreboard("Tanh linear", (long)AnaMessGate4);
+	AnaScoreboard("Tanh linear", AnaMessGate4);
     else
-	AnaScoreboard("Tanh saturated", (long)AnaMessGate4);
+	AnaScoreboard("Tanh saturated", AnaMessGate4);
 }
 
 
@@ -1485,7 +1485,7 @@ Log_hres_initlib_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

@@ -1175,7 +1175,7 @@ NodevalSet(log_nrec *Setnode, double Value, boolean ResetVal)
     if (Erased)
     {
 	AnaErase = true;
-	AnaScoreboard("#", (long)AnaMessFlags);
+	AnaScoreboard("#", AnaMessFlags);
     }
 }
 
@@ -1257,7 +1257,7 @@ AnaCapattrinsert(long base, long attrnum, log_grec *inst, boolean *Ok)
 		{
 		    setpinval(inst, Nodenum, inst->attr[attrnum].r, true);
 		    AnaErase = false;
-		    AnaScoreboard("#", (long)AnaMessFlags);
+		    AnaScoreboard("#", AnaMessFlags);
 		}
 		AnaCapattrload(base, inst, true);
 	    }

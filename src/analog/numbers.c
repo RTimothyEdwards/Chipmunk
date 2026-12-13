@@ -145,8 +145,8 @@ Attr_Numbers(Analog_action *act)
 	case AnaN_Vardone_Epsilon:
 	case AnaN_Timefactor:
 	case AnaN_Nodecap:
-	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
-		inst->attr[Attrnum].r < AnaLimits[Attrnum][(long)AnaMin].r ||
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][AnaMax].r ||
+		inst->attr[Attrnum].r < AnaLimits[Attrnum][AnaMin].r ||
 		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
@@ -194,7 +194,7 @@ Attr_Numbers(Analog_action *act)
 	    break;
 
 	case AnaN_Highest:
-	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][AnaMax].r ||
 		inst->attr[Attrnum].r < AnaVdd || inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
@@ -202,8 +202,8 @@ Attr_Numbers(Analog_action *act)
 	    break;
 
 	case AnaN_Vstep:
-	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
-		inst->attr[Attrnum].r <= AnaLimits[Attrnum][(long)AnaMin].r ||
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][AnaMax].r ||
+		inst->attr[Attrnum].r <= AnaLimits[Attrnum][AnaMin].r ||
 		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
@@ -214,8 +214,8 @@ Attr_Numbers(Analog_action *act)
 	    break;
 
 	case AnaN_Srange:
-	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
-		inst->attr[Attrnum].r < AnaLimits[Attrnum][(long)AnaMin].r ||
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][AnaMax].r ||
+		inst->attr[Attrnum].r < AnaLimits[Attrnum][AnaMin].r ||
 		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
@@ -226,8 +226,8 @@ Attr_Numbers(Analog_action *act)
 	    break;
 
 	case AnaN_Timerelax:
-	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
-		inst->attr[Attrnum].r < AnaLimits[Attrnum][(long)AnaMin].r ||
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][AnaMax].r ||
+		inst->attr[Attrnum].r < AnaLimits[Attrnum][AnaMin].r ||
 		inst->attr[Attrnum].r >= AnaDtmax ||
 		inst->attr[Attrnum].r <= AnaTimemin || inst->attr[Attrnum].blnk)
 		act->ok = false;
@@ -239,8 +239,8 @@ Attr_Numbers(Analog_action *act)
 	    break;
 
 	case AnaN_Dtmax:
-	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
-		inst->attr[Attrnum].r < AnaLimits[Attrnum][(long)AnaMin].r ||
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][AnaMax].r ||
+		inst->attr[Attrnum].r < AnaLimits[Attrnum][AnaMin].r ||
 		inst->attr[Attrnum].r <= AnaTimerelax ||
 		inst->attr[Attrnum].r <= AnaTimemin || inst->attr[Attrnum].blnk)
 		act->ok = false;
@@ -252,8 +252,8 @@ Attr_Numbers(Analog_action *act)
 	    break;
 
 	case AnaN_Timemin:
-	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][(long)AnaMax].r ||
-		inst->attr[Attrnum].r < AnaLimits[Attrnum][(long)AnaMin].r ||
+	    if (inst->attr[Attrnum].r > AnaLimits[Attrnum][AnaMax].r ||
+		inst->attr[Attrnum].r < AnaLimits[Attrnum][AnaMin].r ||
 		inst->attr[Attrnum].r >= AnaTimerelax ||
 		inst->attr[Attrnum].r >= AnaDtmax || inst->attr[Attrnum].blnk)
 		act->ok = false;
@@ -263,8 +263,8 @@ Attr_Numbers(Analog_action *act)
 
 	case AnaN_Iterfirstmax:
 	case AnaN_Timeincrease:
-	    if (inst->attr[Attrnum].i1 > AnaLimits[Attrnum][(long)AnaMax].i ||
-		inst->attr[Attrnum].i1 < AnaLimits[Attrnum][(long)AnaMin].i ||
+	    if (inst->attr[Attrnum].i1 > AnaLimits[Attrnum][AnaMax].i ||
+		inst->attr[Attrnum].i1 < AnaLimits[Attrnum][AnaMin].i ||
 		inst->attr[Attrnum].blnk)
 		act->ok = false;
 	    else
@@ -451,18 +451,18 @@ Message_Numbers(Analog_action *act)
 		Ty = 0;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
 		if (AnaErase)
-		    m_color((long)AnaLogglobals->color.selword);
+		    m_color(AnaLogglobals->color.selword);
 		else
-		    m_color((long)AnaLogglobals->color.menuword);
-		m_centerstr((long)Tx, (long)Ty, NULL, "Erase");
+		    m_color(AnaLogglobals->color.menuword);
+		m_centerstr(Tx, Ty, NULL, "Erase");
 		Tx = -40;
 		Ty = 15;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
 		if (AnaErase)
-		    m_color((long)AnaLogglobals->color.menuword);
+		    m_color(AnaLogglobals->color.menuword);
 		else
-		    m_color((long)AnaLogglobals->color.selword);
-		m_centerstr((long)Tx, (long)Ty, NULL, "Set");
+		    m_color(AnaLogglobals->color.selword);
+		m_centerstr(Tx, Ty, NULL, "Set");
 	    }
 	    if (numbers->OldExact != AnaExact)
 	    {
@@ -470,18 +470,18 @@ Message_Numbers(Analog_action *act)
 		Ty = 0;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
 		if (AnaExact)
-		    m_color((long)AnaLogglobals->color.selword);
+		    m_color(AnaLogglobals->color.selword);
 		else
-		    m_color((long)AnaLogglobals->color.menuword);
-		m_centerstr((long)Tx, (long)Ty, NULL, "Exact");
+		    m_color(AnaLogglobals->color.menuword);
+		m_centerstr(Tx, Ty, NULL, "Exact");
 		Tx = 40;
 		Ty = 15;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
 		if (AnaExact)
-		    m_color((long)AnaLogglobals->color.menuword);
+		    m_color(AnaLogglobals->color.menuword);
 		else
-		    m_color((long)AnaLogglobals->color.selword);
-		m_centerstr((long)Tx, (long)Ty, NULL, "Relaxed");
+		    m_color(AnaLogglobals->color.selword);
+		m_centerstr(Tx, Ty, NULL, "Relaxed");
 	    }
 
 	    /*New probe section*/
@@ -489,51 +489,51 @@ Message_Numbers(Analog_action *act)
 	    if (numbers->OldProbeOn != AnaProbeOn)
 	    {
 		if (AnaProbeOn)
-		    m_color((long)AnaLogglobals->color.gate);
+		    m_color(AnaLogglobals->color.gate);
 		else
-		    m_color((long)AnaLogglobals->color.backgr);
+		    m_color(AnaLogglobals->color.backgr);
 		Tx = TitleX;
 		Ty = Line1Y;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-		m_drawstr((long)Tx, (long)Ty, NULL, "Node:");
+		m_drawstr(Tx, Ty, NULL, "Node:");
 		Tx = TitleX;
 		Ty = Line2Y;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-		m_drawstr((long)Tx, (long)Ty, NULL, "Gate:");
+		m_drawstr(Tx, Ty, NULL, "Gate:");
 
 		if (AnaProbeOn)
-		    m_color((long)AnaColormap.C_Probe);
+		    m_color(AnaColormap.C_Probe);
 		else
-		    m_color((long)AnaLogglobals->color.backgr);
+		    m_color(AnaLogglobals->color.backgr);
 		Tx = InfoX;
 		Ty = Line1Y;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-		m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessNode);
+		m_drawstr(Tx, Ty, NULL, numbers->OldMessNode);
 		Tx = InfoX;
 		Ty = Line2Y;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-		m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate1);
+		m_drawstr(Tx, Ty, NULL, numbers->OldMessGate1);
 		Tx = InfoX;
 		Ty = Line3Y;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-		m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate2);
+		m_drawstr(Tx, Ty, NULL, numbers->OldMessGate2);
 		Tx = InfoX;
 		Ty = Line4Y;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-		m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate3);
+		m_drawstr(Tx, Ty, NULL, numbers->OldMessGate3);
 		Tx = InfoX;
 		Ty = Line5Y;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-		m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate4);
+		m_drawstr(Tx, Ty, NULL, numbers->OldMessGate4);
 		Tx = InfoX;
 		Ty = Line6Y;
 		(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-		m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate5);
+		m_drawstr(Tx, Ty, NULL, numbers->OldMessGate5);
 	    }
 	}
 	else
 	{
-	    m_color((long)AnaLogglobals->color.backgr);
+	    m_color(AnaLogglobals->color.backgr);
 	    switch (act->messagenum)
 	    {
 		case AnaMessScoreboard:
@@ -575,38 +575,37 @@ Message_Numbers(Analog_action *act)
 	    switch (act->messagenum)
 	    {
 		case AnaMessScoreboard:
-		    m_centerstr((long)Tx, (long)Ty, NULL,
-				numbers->OldMessScoreboard);
+		    m_centerstr(Tx, Ty, NULL, numbers->OldMessScoreboard);
 		    break;
 
 		case AnaMessNode:
-		    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessNode);
+		    m_drawstr(Tx, Ty, NULL, numbers->OldMessNode);
 		    break;
 
 		case AnaMessGate1:
-		    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate1);
+		    m_drawstr(Tx, Ty, NULL, numbers->OldMessGate1);
 		    break;
 
 		case AnaMessGate2:
-		    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate2);
+		    m_drawstr(Tx, Ty, NULL, numbers->OldMessGate2);
 		    break;
 
 		case AnaMessGate3:
-		    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate3);
+		    m_drawstr(Tx, Ty, NULL, numbers->OldMessGate3);
 		    break;
 
 		case AnaMessGate4:
-		    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate4);
+		    m_drawstr(Tx, Ty, NULL, numbers->OldMessGate4);
 		    break;
 
 		case AnaMessGate5:
-		    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate5);
+		    m_drawstr(Tx, Ty, NULL, numbers->OldMessGate5);
 		    break;
 	    }
 	    if (act->messagenum == AnaMessScoreboard)
-		m_color((long)AnaLogglobals->color.message);
+		m_color(AnaLogglobals->color.message);
 	    else
-		m_color((long)AnaColormap.C_Probe);
+		m_color(AnaColormap.C_Probe);
 	    if (act->message[0] == '$')
 	    {
 		Cellptr = (AnaCell_rec *)act->inst->kind->info;
@@ -645,7 +644,7 @@ Message_Numbers(Analog_action *act)
 	    switch (act->messagenum)
 	    {
 		case AnaMessScoreboard:
-		    m_centerstr((long)Tx, (long)Ty, NULL, act->message);
+		    m_centerstr(Tx, Ty, NULL, act->message);
 		    break;
 
 		case AnaMessNode:
@@ -654,7 +653,7 @@ Message_Numbers(Analog_action *act)
 		case AnaMessGate3:
 		case AnaMessGate4:
 		case AnaMessGate5:
-		    m_drawstr((long)Tx, (long)Ty, NULL, act->message);
+		    m_drawstr(Tx, Ty, NULL, act->message);
 		    break;
 	    }
 	}
@@ -771,91 +770,91 @@ Refresh_Numbers(Analog_action *act)
     Tx = 0;
     Ty = 30;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_color((long)AnaLogglobals->color.message);
-    m_centerstr((long)Tx, (long)Ty, NULL, numbers->OldMessScoreboard);
+    m_color(AnaLogglobals->color.message);
+    m_centerstr(Tx, Ty, NULL, numbers->OldMessScoreboard);
     Tx = 40;
     Ty = -15;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_color((long)AnaLogglobals->color.gate);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Results");
+    m_color(AnaLogglobals->color.gate);
+    m_centerstr(Tx, Ty, NULL, "Results");
     Tx = 40;
     Ty = 0;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
     numbers->OldExact = AnaExact;
     if (numbers->OldExact)
-	m_color((long)AnaLogglobals->color.selword);
+	m_color(AnaLogglobals->color.selword);
     else
-	m_color((long)AnaLogglobals->color.menuword);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Exact");
+	m_color(AnaLogglobals->color.menuword);
+    m_centerstr(Tx, Ty, NULL, "Exact");
     Tx = 40;
     Ty = 15;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
     if (numbers->OldExact)
-	m_color((long)AnaLogglobals->color.menuword);
+	m_color(AnaLogglobals->color.menuword);
     else
-	m_color((long)AnaLogglobals->color.selword);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Relaxed");
+	m_color(AnaLogglobals->color.selword);
+    m_centerstr(Tx, Ty, NULL, "Relaxed");
     Tx = -40;
     Ty = -15;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_color((long)AnaLogglobals->color.gate);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Memory");
+    m_color(AnaLogglobals->color.gate);
+    m_centerstr(Tx, Ty, NULL, "Memory");
     Tx = -40;
     Ty = 0;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
     numbers->OldErase = AnaErase;
     if (numbers->OldErase)
-	m_color((long)AnaLogglobals->color.selword);
+	m_color(AnaLogglobals->color.selword);
     else
-	m_color((long)AnaLogglobals->color.menuword);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Erase");
+	m_color(AnaLogglobals->color.menuword);
+    m_centerstr(Tx, Ty, NULL, "Erase");
     Tx = -40;
     Ty = 15;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
     if (numbers->OldErase)
-	m_color((long)AnaLogglobals->color.menuword);
+	m_color(AnaLogglobals->color.menuword);
     else
-	m_color((long)AnaLogglobals->color.selword);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Set");
+	m_color(AnaLogglobals->color.selword);
+    m_centerstr(Tx, Ty, NULL, "Set");
 
     /*New probe section*/
 
     if (AnaProbeOn)
     {
-	m_color((long)AnaLogglobals->color.gate);
+	m_color(AnaLogglobals->color.gate);
 	Tx = TitleX;
 	Ty = Line1Y;
 	(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-	m_drawstr((long)Tx, (long)Ty, NULL, "Node:");
+	m_drawstr(Tx, Ty, NULL, "Node:");
 	Tx = TitleX;
 	Ty = Line2Y;
 	(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-	m_drawstr((long)Tx, (long)Ty, NULL, "Gate:");
-	m_color((long)AnaColormap.C_Probe);
+	m_drawstr(Tx, Ty, NULL, "Gate:");
+	m_color(AnaColormap.C_Probe);
 	Tx = InfoX;
 	Ty = Line1Y;
 	(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-	m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessNode);
+	m_drawstr(Tx, Ty, NULL, numbers->OldMessNode);
 	Tx = InfoX;
 	Ty = Line2Y;
 	(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-	m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate1);
+	m_drawstr(Tx, Ty, NULL, numbers->OldMessGate1);
 	Tx = InfoX;
 	Ty = Line3Y;
 	(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-	m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate2);
+	m_drawstr(Tx, Ty, NULL, numbers->OldMessGate2);
 	Tx = InfoX;
 	Ty = Line4Y;
 	(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-	m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate3);
+	m_drawstr(Tx, Ty, NULL, numbers->OldMessGate3);
 	Tx = InfoX;
 	Ty = Line5Y;
 	(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-	m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate4);
+	m_drawstr(Tx, Ty, NULL, numbers->OldMessGate4);
 	Tx = InfoX;
 	Ty = Line6Y;
 	(*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-	m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate5);
+	m_drawstr(Tx, Ty, NULL, numbers->OldMessGate5);
     }
 
     (*AnaLogglobals->hook.unhidecursor)();
@@ -879,31 +878,31 @@ Erase_Numbers(Analog_action *act)
     NumbersVar = (NumbersConst *)A_Gate->InstVar;
     numbers = NumbersVar;
     (*AnaLogglobals->hook.hidecursor)();
-    m_color((long)AnaLogglobals->color.backgr);
+    m_color(AnaLogglobals->color.backgr);
     Tx = -40;
     Ty = -15;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Memory");
+    m_centerstr(Tx, Ty, NULL, "Memory");
     Tx = -40;
     Ty = 0;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Erase");
+    m_centerstr(Tx, Ty, NULL, "Erase");
     Tx = -40;
     Ty = 15;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Set");
+    m_centerstr(Tx, Ty, NULL, "Set");
     Tx = 40;
     Ty = -15;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Results");
+    m_centerstr(Tx, Ty, NULL, "Results");
     Tx = 40;
     Ty = 0;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Exact");
+    m_centerstr(Tx, Ty, NULL, "Exact");
     Tx = 40;
     Ty = 15;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_centerstr((long)Tx, (long)Ty, NULL, "Relaxed");
+    m_centerstr(Tx, Ty, NULL, "Relaxed");
 
 
     /*New probe section*/
@@ -911,40 +910,40 @@ Erase_Numbers(Analog_action *act)
     Tx = TitleX;
     Ty = Line1Y;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_drawstr((long)Tx, (long)Ty, NULL, "Node:");
+    m_drawstr(Tx, Ty, NULL, "Node:");
     Tx = TitleX;
     Ty = Line2Y;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_drawstr((long)Tx, (long)Ty, NULL, "Gate:");
+    m_drawstr(Tx, Ty, NULL, "Gate:");
     Tx = InfoX;
     Ty = Line1Y;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessNode);
+    m_drawstr(Tx, Ty, NULL, numbers->OldMessNode);
     Tx = InfoX;
     Ty = Line2Y;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate1);
+    m_drawstr(Tx, Ty, NULL, numbers->OldMessGate1);
     Tx = InfoX;
     Ty = Line3Y;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate2);
+    m_drawstr(Tx, Ty, NULL, numbers->OldMessGate2);
     Tx = InfoX;
     Ty = Line4Y;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate3);
+    m_drawstr(Tx, Ty, NULL, numbers->OldMessGate3);
     Tx = InfoX;
     Ty = Line5Y;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate4);
+    m_drawstr(Tx, Ty, NULL, numbers->OldMessGate4);
     Tx = InfoX;
     Ty = Line6Y;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_drawstr((long)Tx, (long)Ty, NULL, numbers->OldMessGate5);
+    m_drawstr(Tx, Ty, NULL, numbers->OldMessGate5);
 
     Tx = 0;
     Ty = 30;
     (*AnaLogglobals->hook.xform)(act->inst, &Tx, &Ty);
-    m_centerstr((long)Tx, (long)Ty, NULL, numbers->OldMessScoreboard);
+    m_centerstr(Tx, Ty, NULL, numbers->OldMessScoreboard);
     (*AnaLogglobals->hook.unhidecursor)();
 }
 
@@ -1043,7 +1042,7 @@ Touch_Numbers(Analog_action *act)
     {
 	AnaErase = true;
 	AnaAnalog_ChangeReset(AnaErase);
-	AnaScoreboard("#", (long)AnaMessFlags);
+	AnaScoreboard("#", AnaMessFlags);
 	(*AnaLogglobals->hook.vmessage)("Erasing reset memory");
 	return;
     }
@@ -1051,21 +1050,21 @@ Touch_Numbers(Analog_action *act)
     {
 	AnaErase = false;
 	AnaAnalog_ChangeReset(AnaErase);
-	AnaScoreboard("#", (long)AnaMessFlags);
+	AnaScoreboard("#", AnaMessFlags);
 	(*AnaLogglobals->hook.vmessage)("Setting reset memory");
 	return;
     }
     if (act2->actx > 2 && (act2->acty == 0 || act2->acty == 1))
     {
 	AnaExact = true;
-	AnaScoreboard("#", (long)AnaMessFlags);
+	AnaScoreboard("#", AnaMessFlags);
 	(*AnaLogglobals->hook.vmessage)("Restoring accuracy");
 	return;
     }
     if (act2->actx <= 2 || act2->acty != 3 && act2->acty != 4)
 	return;
     AnaExact = false;
-    AnaScoreboard("#", (long)AnaMessFlags);
+    AnaScoreboard("#", AnaMessFlags);
     (*AnaLogglobals->hook.vmessage)("Relaxing accuracy");
 }
 
@@ -1082,93 +1081,93 @@ Probe_Numbers(Analog_action *act)
     char dtstr[256];
     char msg[256];
 
-    AnaScoreboard(GateName, (long)AnaMessGate1);
+    AnaScoreboard(GateName, AnaMessGate1);
     if (AnaChanged)
     {
 	if (AnaReady)
-	    AnaScoreboard("Aborting", (long)AnaMessGate2);
+	    AnaScoreboard("Aborting", AnaMessGate2);
 	else
-	    AnaScoreboard("Extracting", (long)AnaMessGate2);
+	    AnaScoreboard("Extracting", AnaMessGate2);
     }
     else
     {
 	if (AnaReady)
 	{
 	    if (AnaStart)
-		AnaScoreboard("Starting", (long)AnaMessGate2);
+		AnaScoreboard("Starting", AnaMessGate2);
 	    else
-		AnaScoreboard("Simulating", (long)AnaMessGate2);
+		AnaScoreboard("Simulating", AnaMessGate2);
 	}
 	else
-	    AnaScoreboard("Unsimulatable", (long)AnaMessGate2);
+	    AnaScoreboard("Unsimulatable", AnaMessGate2);
     }
     if (!AnaReady || AnaChanged)
     {
-	AnaScoreboard("$", (long)AnaMessGate3);
-	AnaScoreboard("$", (long)AnaMessGate4);
-	AnaScoreboard("$", (long)AnaMessGate5);
+	AnaScoreboard("$", AnaMessGate3);
+	AnaScoreboard("$", AnaMessGate4);
+	AnaScoreboard("$", AnaMessGate5);
 	return;
     }
     switch (AnaEpoch)
     {
 	case AnaE_Evaluate:
-	    AnaScoreboard("Computing Gates", (long)AnaMessGate3);
+	    AnaScoreboard("Computing Gates", AnaMessGate3);
 	    break;
 
 	case AnaE_Solve:
-	    AnaScoreboard("Solving Matrix", (long)AnaMessGate3);
+	    AnaScoreboard("Solving Matrix", AnaMessGate3);
 	    break;
 
 	case AnaE_Calculate:
-	    AnaScoreboard("Computing Nodes", (long)AnaMessGate3);
+	    AnaScoreboard("Computing Nodes", AnaMessGate3);
 	    break;
 
 	case AnaE_Refresh:
-	    AnaScoreboard("Updating Nodes", (long)AnaMessGate3);
+	    AnaScoreboard("Updating Nodes", AnaMessGate3);
 	    break;
 
 	case AnaE_Adapt:
-	    AnaScoreboard("Convergence Test", (long)AnaMessGate3);
+	    AnaScoreboard("Convergence Test", AnaMessGate3);
 	    break;
 
 	case AnaE_Memory1:
-	    AnaScoreboard("Finished timestep", (long)AnaMessGate3);
+	    AnaScoreboard("Finished timestep", AnaMessGate3);
 	    break;
 
 	case AnaE_Memory2:
-	    AnaScoreboard("Updating State", (long)AnaMessGate3);
+	    AnaScoreboard("Updating State", AnaMessGate3);
 	    break;
 
 	case AnaE_Update:
-	    AnaScoreboard("Not finished", (long)AnaMessGate3);
+	    AnaScoreboard("Not finished", AnaMessGate3);
 	    break;
     }
     if (AnaError)
-	AnaScoreboard("gearshift-Matrix", (long)AnaMessGate4);
+	AnaScoreboard("gearshift-Matrix", AnaMessGate4);
     else
     {
 	if (AnaOverflow)
-	    AnaScoreboard("gearshift-overflow", (long)AnaMessGate4);
+	    AnaScoreboard("gearshift-overflow", AnaMessGate4);
 	else
 	{
 	    if (AnaToobig && AnaSuccess)
-		AnaScoreboard("Relaxed solution", (long)AnaMessGate4);
+		AnaScoreboard("Relaxed solution", AnaMessGate4);
 	    else
 	    {
 		if (AnaToobig && !AnaSuccess)
-		    AnaScoreboard("gearshift-accuracy", (long)AnaMessGate4);
+		    AnaScoreboard("gearshift-accuracy", AnaMessGate4);
 		else
 		{
 		    if (AnaSuccess)
-			AnaScoreboard("Finished timestep", (long)AnaMessGate4);
+			AnaScoreboard("Finished timestep", AnaMessGate4);
 		    else
 		    {
 			if (AnaItercount > AnaItermax)
-			    AnaScoreboard("gearshift-slow", (long)AnaMessGate4);
+			    AnaScoreboard("gearshift-slow", AnaMessGate4);
 			else
 			{
 			    sprintf(msg, "Step %ld", AnaItercount);
-			    AnaScoreboard(msg, (long)AnaMessGate4);
+			    AnaScoreboard(msg, AnaMessGate4);
 			}
 		    }
 		}
@@ -1177,7 +1176,7 @@ Probe_Numbers(Analog_action *act)
     }
     (*AnaLogglobals->hook.realunit)(AnaDt, 3, "s", dtstr);
     sprintf(msg, "dt(?) = %s", dtstr);
-    AnaScoreboard(msg, (long)AnaMessGate5);
+    AnaScoreboard(msg, AnaMessGate5);
 }
 
 

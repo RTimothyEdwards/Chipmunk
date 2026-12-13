@@ -121,11 +121,11 @@ Show_W_L(log_grec *Inst, boolean erase)
     scale = fabs((fabs((float)(Wx + Wy)) - fabs((float)(Lx + Ly))) / 28.0);
     if (erase)
     {
-	m_color((long)AnaLogglobals->color.backgr);
+	m_color(AnaLogglobals->color.backgr);
     }
     else
     {
-	m_color((long)AnaColormap.C_Limiton);
+	m_color(AnaColormap.C_Limiton);
     }
 
     /* where I got the formulas for the W and L label placing, just don't ask */
@@ -269,14 +269,14 @@ Ex_PSPC1(Analog_action *act)
 
     if (fabs(Vds) < 0.000708)
     {
-	ExpVds = AnaExpo(1000000L * Vds);
+	ExpVds = AnaExpo(1000000 * Vds);
 	Blend = 1 / (1 + ExpVds);
 	InvBlend = 1 - Blend;
 	VdsInvVcross = Vds * PfetVar->InvVcross;
 	ResForward = 1 + VdsInvVcross;
 	ResReverse = 1 - VdsInvVcross;
 	Early = Blend * ResReverse + InvBlend * ResForward;
-	dBlenddS = 1000000L * (ExpVds * Blend * Blend); /* bug fix */
+	dBlenddS = 1000000 * (ExpVds * Blend * Blend); /* bug fix */
 	dEarlydS = dBlenddS * ResReverse + Blend * PfetVar->InvVcross -
 		   dBlenddS * ResForward - PfetVar->InvVcross * InvBlend;
 	dEarlydD = -dEarlydS;
@@ -519,7 +519,7 @@ Iin_PSPC1(Analog_action *act)
 
 	    if (fabs(Vds) < 0.000708)
 	    {
-		Blend = 1 / (1 + AnaExpo(1000000L * Vds));
+		Blend = 1 / (1 + AnaExpo(1000000 * Vds));
 		VdsInvVcross = Vds * PfetVar->InvVcross;
 		Early = Blend * (1 - VdsInvVcross) +
 			(1 - Blend) * (1 + VdsInvVcross);
@@ -843,7 +843,7 @@ Attr_Pspc1(Analog_action *act)
     Attrnum = act->attrnum;
     if (Attrnum >= Cstart && Attrnum <= Cstart + 11)
     {
-	AnaCapattrinsert((long)Cstart, Attrnum, act->inst, &act->ok);
+	AnaCapattrinsert(Cstart, Attrnum, act->inst, &act->ok);
 	return;
     }
     if (Attrnum == N_Cgs || Attrnum == N_Cb || Attrnum == N_Cgd)
@@ -1109,9 +1109,9 @@ Probe_Pspc1(Analog_action *act)
 	Node4 == AnaNotyet)
     {
 	sprintf(msg, "%s <undefined>", Gatename);
-	AnaScoreboard(msg, (long)AnaMessGate1);
-	AnaScoreboard("$", (long)AnaMessGate2);
-	AnaScoreboard("$", (long)AnaMessGate3);
+	AnaScoreboard(msg, AnaMessGate1);
+	AnaScoreboard("$", AnaMessGate2);
+	AnaScoreboard("$", AnaMessGate3);
 	return;
     }
     d1 = Pin2 - Pin3;
@@ -1131,33 +1131,33 @@ Probe_Pspc1(Analog_action *act)
     switch (AnaLogglobals->probepin)
     {
 	case 0:
-	    AnaScoreboard(Gatename, (long)AnaMessGate1);
+	    AnaScoreboard(Gatename, AnaMessGate1);
 	    break;
 
 	case 1:
 	    sprintf(msg2, "%s (gate)", Gatename);
-	    AnaScoreboard(msg2, (long)AnaMessGate1);
+	    AnaScoreboard(msg2, AnaMessGate1);
 	    break;
 
 	case 2:
 	    sprintf(msg3, "%s%s", Gatename, Name2);
-	    AnaScoreboard(msg3, (long)AnaMessGate1);
+	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
 
 	case 3:
 	    sprintf(msg3, "%s%s", Gatename, Name3);
-	    AnaScoreboard(msg3, (long)AnaMessGate1);
+	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
 
 	case 4:
 	    sprintf(msg3, "%s (bulk)", Gatename);
-	    AnaScoreboard(msg3, (long)AnaMessGate1);
+	    AnaScoreboard(msg3, AnaMessGate1);
 	    break;
     }
     sprintf(msg3, "Vsd = %s", AnaProbeVoltStr(text, d1));
-    AnaScoreboard(msg3, (long)AnaMessGate2);
+    AnaScoreboard(msg3, AnaMessGate2);
     sprintf(msg3, "Vsg = %s", AnaProbeVoltStr(text, d2));
-    AnaScoreboard(msg3, (long)AnaMessGate3);
+    AnaScoreboard(msg3, AnaMessGate3);
 }
 
 
@@ -1226,7 +1226,7 @@ Log_PSPC1_INITLIB_32(Analog_action *act)
 	    break;
 
 	case Analog_act_openconfig:
-	    AnaCapattrload((long)Cstart, act->inst, act->ok);
+	    AnaCapattrload(Cstart, act->inst, act->ok);
 	    break;
 
 	case Analog_act_readgate:

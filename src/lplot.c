@@ -415,7 +415,7 @@ dataproc2(void)
 		if (gattr->r == datagattr[x_max].r)
 		    act->actflag = false;
 		else if (gattr->r > datagattr[x_max].r)
-		    swaplimits((long)x_min, (long)x_max);
+		    swaplimits(x_min, x_max);
 	    }
 	    break;
 
@@ -425,7 +425,7 @@ dataproc2(void)
 		if (gattr->r == datagattr[x_min].r)
 		    act->actflag = false;
 		else if (gattr->r < datagattr[x_min].r)
-		    swaplimits((long)x_min, (long)x_max);
+		    swaplimits(x_min, x_max);
 	    }
 	    break;
 
@@ -439,7 +439,7 @@ dataproc2(void)
 		if (gattr->r == datagattr[y_max].r)
 		    act->actflag = false;
 		else if (gattr->r > datagattr[y_max].r)
-		    swaplimits((long)y_min, (long)y_max);
+		    swaplimits(y_min, y_max);
 	    }
 	    break;
 
@@ -449,7 +449,7 @@ dataproc2(void)
 		if (gattr->r == datagattr[y_min].r)
 		    act->actflag = false;
 		else if (gattr->r < datagattr[y_min].r)
-		    swaplimits((long)y_min, (long)y_max);
+		    swaplimits(y_min, y_max);
 	    }
 	    break;
     }
@@ -676,11 +676,9 @@ initplot(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
     switch (device)
     {
 	case lplot_screen:
-	    plot_warminitscreen(0L, (long)baselineoff, m_across, m_down);
+	    plot_warminitscreen(0, baselineoff, m_across, m_down);
 	    (*act->hook.clearscreen)();
-	    for (i = 0;
-		 i < P_imin2((long)numscreenpens, (long)plot_numscreenpens);
-		 i++)
+	    for (i = 0; i < P_imin2(numscreenpens, plot_numscreenpens); i++)
 		plot_screenpen[i] = screenpen[i];
 	    ctx->baseline = m_down - baselineoff;
 	    ctx->menuy1 = ctx->baseline + 5;
@@ -689,7 +687,7 @@ initplot(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 
 	case lplot_file:
 	    strcpy(fn, lplotgattr[psfilename + lplotgattr[plotfiletype].nv].c);
-	    i = strposc(fn, '|', 1L);
+	    i = strposc(fn, '|', 1);
 	    if (i != 0)
 	    {
 		strcpy(ctx->pspipe, strltrim(strcpy(msg, fn + i)));
@@ -698,7 +696,7 @@ initplot(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 		if (*fn == '\0')
 		    strcpy(fn, "/tmp/*.plot");
 	    }
-	    i = strposc(fn, '*', 1L);
+	    i = strposc(fn, '*', 1);
 	    if (i != 0 && strpos2(fn, "*:", 1) != i)
 	    {
 		strcpy(fn + i - 1, fn + i);
@@ -707,7 +705,7 @@ initplot(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 		strcpy(fn + i - 1, msg);
 	    }
 	    strcpy(ctx->psfilenm, fn);
-	    i = strposc(ctx->pspipe, '*', 1L);
+	    i = strposc(ctx->pspipe, '*', 1);
 	    if (i != 0)
 	    {
 		strcpy(ctx->pspipe + i - 1, ctx->pspipe + i);
@@ -806,8 +804,8 @@ setwindow(long x1, long y1, long x2, long y2, struct Log_lplot_proc_ctx *ctx)
     {
 	plot_color(getcolor("BORDER", defcolor));
 	plot_linestyle(filegattr[border_style].i1);
-	plot_box(x1, y1, x2, y2, 0L);
-	plot_linestyle(0L);
+	plot_box(x1, y1, x2, y2, 0);
+	plot_linestyle(0);
     }
 
     if (lplotgattr[clipwindow].b)
@@ -1045,10 +1043,10 @@ static void
 refrfile(boolean high, struct Log_lplot_proc_ctx *ctx)
 {
     if (high)
-	m_color((long)lp_gg->color.selword);
+	m_color(lp_gg->color.selword);
     else
-	m_color((long)lp_gg->color.menuword);
-    drawstr2(filepos, (long)ctx->menuy1, "File");
+	m_color(lp_gg->color.menuword);
+    drawstr2(filepos, ctx->menuy1, "File");
     XFlush(m_display);
 }
 
@@ -1150,9 +1148,9 @@ addtempsolder(struct plotfile_ctx *ctx)
 			if (hw->y == y0 && hw->x1 <= x0 && x0 <= hw->x2)
 			{
 			    if (hw->x1 < x0)
-				dirs |= 1L << west;
+				dirs |= 1 << west;
 			    if (hw->x2 > x0)
-				dirs |= 1L << east;
+				dirs |= 1 << east;
 			}
 			hw = hw->next;
 		    }
@@ -1162,9 +1160,9 @@ addtempsolder(struct plotfile_ctx *ctx)
 			if (vw->x == x0 && vw->y1 <= y0 && y0 <= vw->y2)
 			{
 			    if (vw->y1 < y0)
-				dirs |= 1L << north;
+				dirs |= 1 << north;
 			    if (vw->y2 > y0)
-				dirs |= 1L << south;
+				dirs |= 1 << south;
 			}
 			vw = vw->next;
 		    }
@@ -1205,9 +1203,9 @@ addtempsolder(struct plotfile_ctx *ctx)
 					if (vx1 <= px && px <= vx2)
 					{
 					    if (vx1 < px)
-						dirs |= 1L << west;
+						dirs |= 1 << west;
 					    if (vx2 > px)
-						dirs |= 1L << east;
+						dirs |= 1 << east;
 					}
 				    }
 				    else if (vx1 == px && vx2 == px)
@@ -1216,9 +1214,9 @@ addtempsolder(struct plotfile_ctx *ctx)
 					if (vy1 <= py && py <= vy2)
 					{
 					    if (vy1 < py)
-						dirs |= 1L << north;
+						dirs |= 1 << north;
 					    if (vy2 > py)
-						dirs |= 1L << south;
+						dirs |= 1 << south;
 					}
 				    }
 				}
@@ -1227,8 +1225,7 @@ addtempsolder(struct plotfile_ctx *ctx)
 			g1 = g1->next;
 		    }
 		    j = 0;
-		    for (dir = north; (long)dir <= (long)east;
-			 dir = (directions)((long)dir + 1))
+		    for (dir = north; dir <= east; dir = (directions)(dir + 1))
 		    {
 			if (((1L << dir) & dirs) != 0)
 			    j++;
@@ -1267,7 +1264,7 @@ plottext(log_vectorrec *v, struct plotfile_ctx *ctx)
 
     plot_selfont(lplotgattr[sigfontnum].i1);
     plot_charsize(PLOTSCALE * filegattr[gate_font_size].i1 * v->tsize / dft_siz,
-		  com_den, 2L);
+		  com_den, 2);
     plot_charorient(0.0, false);
     xx = ctx->g1->x * PLOTSCALE + v->x1 * log_rotxx[ctx->g1->rot] +
 	 v->y1 * log_rotyx[ctx->g1->rot];
@@ -1350,8 +1347,8 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
     }
     ctx.xx1 = 32767; /*the boundpage procedure might*/
     ctx.yy1 = 32767; /*work well for this*/
-    ctx.xx2 = -32768L;
-    ctx.yy2 = -32768L;
+    ctx.xx2 = -32768;
+    ctx.yy2 = -32768;
     if (act->markers)
     {
 	bound(act->markerx1, act->markery1, &ctx);
@@ -1549,7 +1546,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 					      vec->x4 * rxx + vec->y4 * ryx;
 				    yarr[3] = -ctx.g1->y * PLOTSCALE -
 					      vec->x4 * rxy - vec->y4 * ryy;
-				    plot_polygon(4L, xarr, yarr, 1L);
+				    plot_polygon(4, xarr, yarr, 1);
 				    break;
 
 				case 'C':
@@ -1566,7 +1563,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 				    plot_rrellipse((xarr[0] + xarr[1]) / 2.0,
 						   (yarr[0] + yarr[1]) / 2.0,
 						   xarr[2] / 2.0, xarr[2] / 2.0,
-						   0L);
+						   0);
 				    break;
 
 				case 'e':
@@ -1584,7 +1581,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 					    (yarr[0] + yarr[1]) / 2.0,
 					    labs(xarr[0] - xarr[1]) / 2.0,
 					    labs(yarr[0] - yarr[1]) / 2.0,
-					    (long)(vec->vkind == 'E'));
+					    vec->vkind == 'E');
 				    break;
 
 				case 'c':
@@ -1612,7 +1609,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 						-ctx.g1->y * PLOTSCALE -
 							vec->x4 * rxy -
 							vec->y4 * ryy,
-						0L);
+						0);
 				    break;
 
 				case 'r':
@@ -1628,7 +1625,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 						  -ctx.g1->y * PLOTSCALE -
 							  vec->x2 * rxy -
 							  vec->y2 * ryy,
-						  0L, 0L, 0L);
+						  0, 0, 0);
 				    break;
 
 				case 't':
@@ -1640,7 +1637,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 		    else
 		    {
 			plot_charsize(PLOTSCALE * filegattr[node_font_size].i1,
-				      com_den, 1L);
+				      com_den, 1);
 			switch (ctx.g1->rot)
 			{
 			    case 0:
@@ -1717,7 +1714,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 				       &ry4, &ctx.i);
 				ctx.i++;
 				plot_rbezier(rx1, -ry1, rx2, -ry2, rx3, -ry3,
-					     rx4, -ry4, 0L);
+					     rx4, -ry4, 0);
 			    }
 			    else if (strcicmp(name, "ELLIPSE") == 0)
 			    {
@@ -1725,7 +1722,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 				sscanf(text, "%lg%lg%lg%lg%ln", &rx1, &ry1,
 				       &rx2, &ry2, &ctx.i);
 				ctx.i++;
-				plot_rrellipse(rx1, -ry1, rx2, -ry2, 0L);
+				plot_rrellipse(rx1, -ry1, rx2, -ry2, 0);
 			    }
 			    else if (strcicmp(name, "FELLIPSE") == 0)
 			    {
@@ -1733,7 +1730,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 				sscanf(text, "%lg%lg%lg%lg%ln", &rx1, &ry1,
 				       &rx2, &ry2, &ctx.i);
 				ctx.i++;
-				plot_rrellipse(rx1, -ry1, rx2, -ry2, 1L);
+				plot_rrellipse(rx1, -ry1, rx2, -ry2, 1);
 			    }
 			    else if (strcicmp(name, "BOX") == 0)
 			    {
@@ -1742,7 +1739,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 				       &rx2, &ry2, &ctx.i);
 				ctx.i++;
 				plot_rroundbox(rx1, -ry1, rx2, -ry2, 0.0, 0.0,
-					       0L);
+					       0);
 			    }
 			    else if (strcicmp(name, "FILLBOX") == 0)
 			    {
@@ -1751,7 +1748,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 				       &rx2, &ry2, &ctx.i);
 				ctx.i++;
 				plot_rroundbox(rx1, -ry1, rx2, -ry2, 0.0, 0.0,
-					       1L);
+					       1);
 			    }
 			    else if (strcicmp(name, "TEXT") == 0 ||
 				     strcicmp(name, "RTEXT") == 0)
@@ -1771,7 +1768,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 						filegattr[gate_font_size].i1 *
 						strtol(name, NULL, 10) /
 						dft_siz,
-					com_den, 2L);
+					com_den, 2);
 				switch (x2)
 				{
 				    case 0:
@@ -1811,7 +1808,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 				    strlen(sl1->s) > 1)
 				    strcpy(sl1->s,
 					   strpart(text, sl1->s, 2,
-						   (int)(strlen(sl1->s) - 1L)));
+						   (int)(strlen(sl1->s) - 1)));
 				plot_genstring(x1, -y1, name, sl1->s);
 			    }
 			}
@@ -1828,9 +1825,8 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 	if (filegattr[shownums].b)
 	{
 	    plot_color(getcolor("NODE", "GATE"));
-	    plot_selfont(1L);
-	    plot_charsize(PLOTSCALE * filegattr[node_font_size].i1, com_den,
-			  1L);
+	    plot_selfont(1);
+	    plot_charsize(PLOTSCALE * filegattr[node_font_size].i1, com_den, 1);
 	    plot_charorient(0.0, false);
 	    do
 	    {
@@ -1856,9 +1852,9 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 		    numpins = k->numpins;
 		    for (ctx.i = 0; ctx.i < numpins; ctx.i++)
 			plot_rightstring(
-				ctx.g1->pinpos[ctx.i].x * PLOTSCALE - 2L,
+				ctx.g1->pinpos[ctx.i].x * PLOTSCALE - 2,
 				-ctx.g1->pinpos[ctx.i].y * PLOTSCALE -
-					(PLOTSCALE + 1) * 2L / 3,
+					(PLOTSCALE + 1) * 2 / 3,
 				nodename(text, (long)ctx.g1->pin[ctx.i]->temp,
 					 &ctx));
 		    x1 = ctx.g1->x;
@@ -1872,7 +1868,7 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 	    plot_color(getcolor("SIGNAL", "GATE"));
 	    plot_selfont(lplotgattr[sigfontnum].i1);
 	    plot_charsize(PLOTSCALE * filegattr[signal_font_size].i1, com_den,
-			  2L);
+			  2);
 	    plot_charorient(0.0, false);
 	    do
 	    {
@@ -2026,10 +2022,10 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 		{
 		    if (outer->quality == 2)
 			plot_rellipse(s1->x * PLOTSCALE, -s1->y * PLOTSCALE,
-				      soldersize, soldersize, 1L);
+				      soldersize, soldersize, 1);
 		    else
 			plot_rellipse(s1->x * PLOTSCALE, -s1->y * PLOTSCALE,
-				      soldersize, soldersize, 0L);
+				      soldersize, soldersize, 0);
 		    x1 = s1->x;
 		    y1 = s1->y;
 		    setmark(&s1->temp, DRAWN, true);
@@ -2053,11 +2049,11 @@ plotfile(lplot_dev device, struct Log_lplot_proc_ctx *outer)
 		setmark(&b->temp, DRAWN, true);
 		b = b->next;
 	    }
-	    plot_linestyle(0L);
+	    plot_linestyle(0);
 	    plot_color(getcolor("LABELTEXT", "DASHBOX"));
 	    plot_selfont(lplotgattr[fontnum].i1);
 	    plot_charsize(PLOTSCALE * filegattr[label_font_size].i1, com_den,
-			  3L);
+			  3);
 	    plot_charorient(0.0, false);
 	    l = act->lbase[act->curpage - 1];
 	    while (l != NULL)
@@ -2143,7 +2139,7 @@ zoomincommand(struct Log_lplot_proc_ctx *ctx, boolean *lrefrflag)
     long x1, y1, xx1, yy1, x2, y2, xx2, yy2;
     log_action *act;
 
-    m_colormode((long)m_xor);
+    m_colormode(m_xor);
     act = lp_gg;
     zoompoint(&x1, &y1, &xx1, &yy1);
     if (yy1 <= ctx->baseline)
@@ -2153,7 +2149,7 @@ zoomincommand(struct Log_lplot_proc_ctx *ctx, boolean *lrefrflag)
 	    zoompoint(&x2, &y2, &xx2, &yy2);
 	    if (yy2 <= ctx->baseline)
 	    {
-		m_color((long)(act->color.marker));
+		m_color(act->color.marker);
 		m_drawrect(xx1, yy1, xx2, yy2);
 	    }
 	    do
@@ -2163,7 +2159,7 @@ zoomincommand(struct Log_lplot_proc_ctx *ctx, boolean *lrefrflag)
 	    } while (!(act->t.moving || m_pollkbd()));
 	    if (yy2 <= ctx->baseline)
 	    {
-		m_color((long)(act->color.marker));
+		m_color(act->color.marker);
 		m_drawrect(xx1, yy1, xx2, yy2);
 	    }
 	} while (act->t.depressed && !m_pollkbd());
@@ -2181,7 +2177,7 @@ zoomincommand(struct Log_lplot_proc_ctx *ctx, boolean *lrefrflag)
     }
     if (m_inkeyn() == EXEC)
 	m_inkey();
-    m_colormode((long)m_normal);
+    m_colormode(m_normal);
 }
 
 
@@ -2198,12 +2194,12 @@ refrscreen(struct Log_lplot_proc_ctx *ctx)
     (*lp_gg->hook.remcursor)();
     plotfile(lplot_screen, ctx);
     m_noclip();
-    m_color((long)lp_gg->color.menuword);
-    drawstr2((long)quit1pos, (long)ctx->menuy1, "QUIT");
-    drawstr2((long)configpos, (long)ctx->menuy1, "Config");
-    drawstr2(optionspos, (long)ctx->menuy1, "Options");
-    drawstr2(zoomoutpos, (long)ctx->menuy1, "Zoom out");
-    drawstr2((long)quit2pos, (long)ctx->menuy1, "QUIT");
+    m_color(lp_gg->color.menuword);
+    drawstr2(quit1pos, ctx->menuy1, "QUIT");
+    drawstr2(configpos, ctx->menuy1, "Config");
+    drawstr2(optionspos, ctx->menuy1, "Options");
+    drawstr2(zoomoutpos, ctx->menuy1, "Zoom out");
+    drawstr2(quit2pos, ctx->menuy1, "QUIT");
     refrfile(false, ctx);
 }
 
@@ -2598,8 +2594,7 @@ computedata(struct doplotdata_ctx *ctx)
 	}
 	ht = ht->next;
     }
-    for (err = ne_noerror; (long)err <= (long)ne_undef;
-	 err = (ne_errorkind)((long)err + 1))
+    for (err = ne_noerror; err <= ne_undef; err = (ne_errorkind)(err + 1))
     {
 	if (((1L << err) & xerr) != 0)
 	{
@@ -2671,33 +2666,33 @@ plotdata(lplot_dev device, struct doplotdata_ctx *ctx)
 	mam_init_generic();
 	mam_color(getcolor("SCOPE", defcolor));
 	if (datagattr[x_min].blnk || datagattr[x_max].blnk)
-	    mam_scale_generic((long)XAXIS, &ctx->xvec, ctx->finalsize);
+	    mam_scale_generic(XAXIS, &ctx->xvec, ctx->finalsize);
 	else
-	    mam_range((long)XAXIS, datagattr[x_min].r, datagattr[x_max].r);
+	    mam_range(XAXIS, datagattr[x_min].r, datagattr[x_max].r);
 	if (datagattr[y_min].blnk || datagattr[y_max].blnk)
-	    mam_scale_generic((long)YAXIS, &ctx->yvec, ctx->finalsize);
+	    mam_scale_generic(YAXIS, &ctx->yvec, ctx->finalsize);
 	else
-	    mam_range((long)YAXIS, datagattr[y_min].r, datagattr[y_max].r);
+	    mam_range(YAXIS, datagattr[y_min].r, datagattr[y_max].r);
 	mam_axis(datagattr[x_label].c, datagattr[x_units].c,
-		 isitlog(text, (long)x_scale), datagattr[y_label].c,
-		 datagattr[y_units].c, isitlog(text2, (long)y_scale));
-	mam_getrange((long)XAXIS, &mintmp, &maxtmp, &inttmp);
-	mam_getrange((long)YAXIS, &mintmp, &maxtmp, &inttmp);
+		 isitlog(text, x_scale), datagattr[y_label].c,
+		 datagattr[y_units].c, isitlog(text2, y_scale));
+	mam_getrange(XAXIS, &mintmp, &maxtmp, &inttmp);
+	mam_getrange(YAXIS, &mintmp, &maxtmp, &inttmp);
 	gattr = &datagattr[datastyle];
 	if (gattr->nv != 0)
 	{
 	    switch (gattr->nv)
 	    {
 		case 2:
-		    mam_datastyle(2L);
+		    mam_datastyle(2);
 		    break;
 
 		case 3:
-		    mam_datastyle(4L);
+		    mam_datastyle(4);
 		    break;
 
 		case 4:
-		    mam_datastyle(1L);
+		    mam_datastyle(1);
 		    break;
 	    }
 	    mam_plot(&ctx->xvec, &ctx->yvec, ctx->finalsize);
@@ -2714,7 +2709,7 @@ plotdata(lplot_dev device, struct doplotdata_ctx *ctx)
 	    case 4:
 	    case 5:
 	    case 6:
-		mam_symbolfont(14L);
+		mam_symbolfont(14);
 		mam_symboloffset(0.0, 0.0);
 		mam_splot(&ctx->xvec, &ctx->yvec, ctx->finalsize,
 			  gattr->nv + 63);
@@ -2759,13 +2754,13 @@ refrdatascreen(struct doplotdata_ctx *ctx)
     (*lp_gg->hook.remcursor)();
     plotdata(lplot_screen, ctx);
     m_noclip();
-    m_color((long)lp_gg->color.menuword);
-    drawstr2((long)quit1pos, (long)lplot->menuy1, "QUIT");
-    drawstr2((long)configpos, (long)lplot->menuy1, "Config");
-    drawstr2(optionspos, (long)lplot->menuy1, "Options");
-    drawstr2(varspos, (long)lplot->menuy1, "Variables");
-    drawstr2(zoomoutpos, (long)lplot->menuy1, "Zoom out");
-    drawstr2((long)quit2pos, (long)lplot->menuy1, "QUIT");
+    m_color(lp_gg->color.menuword);
+    drawstr2(quit1pos, lplot->menuy1, "QUIT");
+    drawstr2(configpos, lplot->menuy1, "Config");
+    drawstr2(optionspos, lplot->menuy1, "Options");
+    drawstr2(varspos, lplot->menuy1, "Variables");
+    drawstr2(zoomoutpos, lplot->menuy1, "Zoom out");
+    drawstr2(quit2pos, lplot->menuy1, "QUIT");
     refrfile(false, lplot);
 }
 
@@ -2969,7 +2964,7 @@ getpenname(char *args, na_strlist **l1)
 	else
 	{
 	    strcpy(buf, word);
-	    (*act->hook.getint)(buf, &i, -1L);
+	    (*act->hook.getint)(buf, &i, -1);
 	    if (i <= 0)
 	    {
 		if (*word != '\0')
@@ -3039,7 +3034,7 @@ parsecommand(char *cmd_, char *args_)
 	(*act->hook.getword)(args, buf);
 	if (*buf != '\0')
 	{
-	    (*act->hook.getint)(args, &i, -1L);
+	    (*act->hook.getint)(args, &i, -1);
 	    if (i != -1)
 	    {
 		l1 = strlist_add(&pencolors, buf);
@@ -3341,7 +3336,7 @@ init_lplot(void)
 static char *
 actionname(char *Result, log_actionkinds action)
 {
-    return strcpy(Result, log_actionkinds_NAMES[(long)action]);
+    return strcpy(Result, log_actionkinds_NAMES[action]);
 }
 
 
