@@ -225,7 +225,6 @@ copyfile(char *fn)
     FILE *f;
     char buf[256];
     boolean okay;
-    char *TEMP;
 
     f = NULL;
     TRY(try1);
@@ -248,9 +247,7 @@ copyfile(char *fn)
     {
 	while (fgets(buf, 256, f) != NULL)
 	{
-	    TEMP = (char *)strchr(buf, '\n');
-	    if (TEMP != NULL)
-		*TEMP = 0;
+	    strip_newline(buf);
 	    plot_out(buf);
 	}
 	if (f != NULL)
@@ -2782,7 +2779,6 @@ plot_loadfonts(long *which_)
     char fn[256], fn2[256];
     boolean all, warned, failed;
     char msg[256];
-    short TEMP;
     point *pp1;
     chardesc *cd1;
 
@@ -2914,11 +2910,8 @@ plot_loadfonts(long *which_)
 		ft->num = fft[i].num;
 		ft->height = fft[i].height;
 		ft->attr = fft[i].attr;
-		for (TEMP = '\0'; TEMP <= 255; TEMP++)
-		{
-		    ch = TEMP;
-		    ft->arr[ch] = -1;
-		}
+		for (j = 0; j < 256; j++)
+		    ft->arr[j] = -1;
 		fseek(f, fft[i].ptr - 1, 0);
 		for (j = 0; j < fft[i].numchrs; j++)
 		{

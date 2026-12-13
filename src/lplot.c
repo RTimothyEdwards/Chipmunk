@@ -256,15 +256,8 @@ lplotproc3(void)
 static void
 configlplot(void)
 {
-    void (*TEMP)(void);
-    void (*TEMP1)(void);
-    void (*TEMP2)(void);
-
-    TEMP = lplotproc1;
-    TEMP1 = lplotproc2;
-    TEMP2 = lplotproc3;
     (*lp_gg->hook.editattrs)(lplotgattr, lplotnumattrs, lplotkattr, lplotlbl,
-			     "LPLOT", TEMP, TEMP1, TEMP2);
+			     "LPLOT", lplotproc1, lplotproc2, lplotproc3);
 }
 
 
@@ -327,15 +320,8 @@ fileproc3(void)
 static void
 configfile(void)
 {
-    void (*TEMP)(void);
-    void (*TEMP1)(void);
-    void (*TEMP2)(void);
-
-    TEMP = fileproc1;
-    TEMP1 = fileproc2;
-    TEMP2 = fileproc3;
     (*lp_gg->hook.editattrs)(filegattr, filenumattrs, filekattr, filelbl,
-			     "Circuits", TEMP, TEMP1, TEMP2);
+			     "Circuits", fileproc1, fileproc2, fileproc3);
 }
 
 
@@ -506,17 +492,10 @@ dataproc3(void)
 static void
 configdata(void)
 {
-    void (*TEMP)(void);
-    void (*TEMP1)(void);
-    void (*TEMP2)(void);
-
     strcpy(xfun, datagattr[x_func].c);
     strcpy(yfun, datagattr[y_func].c);
-    TEMP = dataproc1;
-    TEMP1 = dataproc2;
-    TEMP2 = dataproc3;
     (*lp_gg->hook.editattrs)(datagattr, datanumattrs, datakattr, datalbl,
-			     "Data", TEMP, TEMP1, TEMP2);
+			     "Data", dataproc1, dataproc2, dataproc3);
 }
 
 
@@ -574,15 +553,8 @@ varsproc3(void)
 static void
 configvars(void)
 {
-    void (*TEMP)(void);
-    void (*TEMP1)(void);
-    void (*TEMP2)(void);
-
-    TEMP = varsproc1;
-    TEMP1 = varsproc2;
-    TEMP2 = varsproc3;
     (*lp_gg->hook.editattrs)(varsgattr, varsnumattrs, varskattr, varslbl,
-			     "Variables", TEMP, TEMP1, TEMP2);
+			     "Variables", varsproc1, varsproc2, varsproc3);
 }
 
 

@@ -8337,7 +8337,7 @@ zoomto(short z)
 static void
 scroll(void)
 {
-    char TEMP;
+    char key;
 
     if (strcmp(gg.func, "REFR"))
 	return;
@@ -8347,9 +8347,8 @@ scroll(void)
     refrscreen1();
     xoff0 = 0;
     yoff0 = 0;
-    TEMP = nk_testkey(0);
-    if (TEMP == KEY_LEFT || TEMP == KEY_DOWN || TEMP == KEY_RIGHT ||
-	TEMP == KEY_UP)
+    key = nk_testkey(0);
+    if (key == KEY_LEFT || key == KEY_DOWN || key == KEY_RIGHT || key == KEY_UP)
 	inkey2();
     restorecursor();
     gg.startpoint = false;
@@ -8778,7 +8777,7 @@ trykbd(void)
     char ch;
     macrorec *mp;
     na_strlist *todo;
-    char TEMP;
+    char key;
 
     if (gg.t.near_ && !gg.t0.near_ && gg.showpage >= 0)
     {
@@ -8830,8 +8829,8 @@ trykbd(void)
 		do
 		{
 		} while (timers_sysclock() <= t && testkey2() == ' ');
-		TEMP = testkey2();
-		moving = (TEMP == KEY_LEFT || TEMP == KEY_RIGHT);
+		key = testkey2();
+		moving = (key == KEY_LEFT || key == KEY_RIGHT);
 		if (moving)
 		    ch = inkey2();
 	    } while (moving && labs(xoff0) <= across - 10);
@@ -8864,8 +8863,8 @@ trykbd(void)
 		do
 		{
 		} while (timers_sysclock() <= t && testkey2() == ' ');
-		TEMP = testkey2();
-		moving = (TEMP == KEY_DOWN || TEMP == KEY_UP);
+		key = testkey2();
+		moving = (key == KEY_DOWN || key == KEY_UP);
 		if (moving)
 		    ch = inkey2();
 	    } while (moving && labs(yoff0) <= baseline - 10);
@@ -16639,17 +16638,10 @@ gproc3(void)
 static void
 configgate(log_grec *g)
 {
-    void (*TEMP)(void);
-    void (*TEMP5)(void);
-    void (*TEMP6)(void);
-
     gg.actgate = g;
     gg.acttool = g->kind->simtype;
-    TEMP = gproc1;
-    TEMP5 = gproc2;
-    TEMP6 = gproc3;
     editattrs(g->attr, g->kind->numattrs, g->kind->attr, g->kind->lbl,
-	      g->kind->name, TEMP, TEMP5, TEMP6, &gg.gattrstamp);
+	      g->kind->name, gproc1, gproc2, gproc3, &gg.gattrstamp);
 }
 
 
@@ -16701,17 +16693,10 @@ nproc3(void)
 static void
 confignode(log_nrec *n, char *name)
 {
-    void (*TEMP)(void);
-    void (*TEMP5)(void);
-    void (*TEMP6)(void);
-
     gg.actnode = n;
     gg.acttool = n->simtype;
-    TEMP = nproc1;
-    TEMP5 = nproc2;
-    TEMP6 = nproc3;
     editattrs(n->attr, n->simtype->nnumattrs, n->simtype->nattr,
-	      n->simtype->nlbl, name, TEMP, TEMP5, TEMP6, &gg.nattrstamp);
+	      n->simtype->nlbl, name, nproc1, nproc2, nproc3, &gg.nattrstamp);
 }
 
 
@@ -18855,16 +18840,10 @@ confighistmode(struct historycommand_ctx *ctx)
 {
     boolean flag;
     log_hnrec *hn;
-    void (*TEMP)(void);
-    void (*TEMP5)(void);
-    void (*TEMP6)(void);
 
     flag = histgattr[histalignsigs].b;
-    TEMP = haproc1;
-    TEMP5 = haproc2;
-    TEMP6 = haproc3;
-    editattrs(histgattr, histnumattrs, histkattr, histlbl, "Scope", TEMP, TEMP5,
-	      TEMP6, &ctx->stamp);
+    editattrs(histgattr, histnumattrs, histkattr, histlbl, "Scope", haproc1,
+	      haproc2, haproc3, &ctx->stamp);
     if (flag)
 	return;
     hn = gg.hnbase;
@@ -19342,11 +19321,8 @@ historycommand(void)
     boolean flag, rmflag, keyflag, savecaps;
     short scrollpos, scrollmin;
     double newhistfirsttime;
-    void (*TEMP)(void);
-    void (*TEMP5)(void);
-    void (*TEMP6)(void);
     char text[256];
-    char TEMP7;
+    char key;
 
     savecaps = nk_setcapslock(signalcaps);
     remcursor();
@@ -19567,13 +19543,10 @@ historycommand(void)
 				gg.actnode = sigbynum(hn->sig)->np;
 				gg.acty = hn->sig;
 				gg.acttool = gg.actnode->simtype;
-				TEMP = hnproc1;
-				TEMP5 = hnproc2;
-				TEMP6 = hnproc3;
 				editattrs(hn->attr, gg.acttool->hnumattrs,
 					  gg.acttool->hattr, gg.acttool->hlbl,
-					  sigbynum(hn->sig)->name, TEMP, TEMP5,
-					  TEMP6, &ctx.stamp);
+					  sigbynum(hn->sig)->name, hnproc1,
+					  hnproc2, hnproc3, &ctx.stamp);
 				ctx.rflag = true;
 			    }
 			    else
@@ -19712,8 +19685,8 @@ historycommand(void)
 		do
 		{
 		} while (!(timers_sysclock() > t || pollkbd2()));
-		TEMP7 = testkey2();
-		if (TEMP7 == KEY_LEFT || TEMP7 == KEY_RIGHT)
+		key = testkey2();
+		if (key == KEY_LEFT || key == KEY_RIGHT)
 		    ch = inkey2();
 		else
 		    ch = ' ';
@@ -20568,7 +20541,6 @@ loadlog30(FILE **f, short ver)
     char ch;
     log_lrec *l;
     log_brec *b;
-    char *TEMP;
 
     fscanf(*f, "%*[^\n]"); /*version number*/
     getc(*f);
@@ -20665,9 +20637,7 @@ loadlog30(FILE **f, short ver)
 	if (ch == '\n')
 	    ch = ' ';
 	fgets(nam, 81, *f);
-	TEMP = (char *)strchr(nam, '\n');
-	if (TEMP != NULL)
-	    *TEMP = 0;
+	strip_newline(nam);
     }
     else
     {
@@ -20675,9 +20645,7 @@ loadlog30(FILE **f, short ver)
 	if (ch == '\n')
 	    ch = ' ';
 	fgets(nam, 81, *f);
-	TEMP = (char *)strchr(nam, '\n');
-	if (TEMP != NULL)
-	    *TEMP = 0;
+	strip_newline(nam);
     }
     while (x != -9999)
     {
@@ -20692,9 +20660,7 @@ loadlog30(FILE **f, short ver)
 	    if (ch == '\n')
 		ch = ' ';
 	    fgets(nam, 81, *f);
-	    TEMP = (char *)strchr(nam, '\n');
-	    if (TEMP != NULL)
-		*TEMP = 0;
+	    strip_newline(nam);
 	}
 	else
 	{
@@ -20702,9 +20668,7 @@ loadlog30(FILE **f, short ver)
 	    if (ch == '\n')
 		ch = ' ';
 	    fgets(nam, 81, *f);
-	    TEMP = (char *)strchr(nam, '\n');
-	    if (TEMP != NULL)
-		*TEMP = 0;
+	    strip_newline(nam);
 	}
 	if (ch != ':')
 	    _Escape(0);
@@ -20725,9 +20689,7 @@ loadlog30(FILE **f, short ver)
     if (ch == '\n')
 	ch = ' ';
     fgets(nam, 81, *f);
-    TEMP = (char *)strchr(nam, '\n');
-    if (TEMP != NULL)
-	*TEMP = 0;
+    strip_newline(nam);
     while (i != -9999)
     {
 	if ((i & 127) == 11 || (i & 127) == 12)
@@ -20754,9 +20716,7 @@ loadlog30(FILE **f, short ver)
 	if (ch == '\n')
 	    ch = ' ';
 	fgets(nam, 81, *f);
-	TEMP = (char *)strchr(nam, '\n');
-	if (TEMP != NULL)
-	    *TEMP = 0;
+	strip_newline(nam);
     }
     chpage((int)gg.curpage);
 }
@@ -21072,7 +21032,6 @@ loadpage(char *filename_, char *reason_)
     char msg[20];
     char msg2[18];
     short numnodes;
-    char *TEMP;
     long pg;
 
     strcpy(filename, filename_);
@@ -21224,9 +21183,7 @@ loadpage(char *filename_, char *reason_)
 		if (ch == '\n')
 		    ch = ' ';
 		fgets(tempname, 256, ctx.f);
-		TEMP = (char *)strchr(tempname, '\n');
-		if (TEMP != NULL)
-		    *TEMP = 0;
+		strip_newline(tempname);
 		x = getsignal(0, tempname);
 		if (x == 0)
 		    loadfail(NULL, &ctx);
@@ -21351,9 +21308,7 @@ loadpage(char *filename_, char *reason_)
 		if (ch == '\n')
 		    ch = ' ';
 		fgets(labelname, log_lablen + 1, ctx.f);
-		TEMP = (char *)strchr(labelname, '\n');
-		if (TEMP != NULL)
-		    *TEMP = 0;
+		strip_newline(labelname);
 		if (ch != ' ')
 		    loadfail("Bad label name", &ctx);
 		newlabel(&l);
@@ -21390,9 +21345,7 @@ loadpage(char *filename_, char *reason_)
 	    for (i = 0; i < count; i++)
 	    {
 		fgets(tempname, 256, ctx.f);
-		TEMP = (char *)strchr(tempname, '\n');
-		if (TEMP != NULL)
-		    *TEMP = 0;
+		strip_newline(tempname);
 		j = readlibrary(tempname);
 		if (j != 0)
 		{
@@ -21467,9 +21420,7 @@ loadpage(char *filename_, char *reason_)
 		    if (ch == '\n')
 			ch = ' ';
 		    fgets(tempname, 256, ctx.f);
-		    TEMP = (char *)strchr(tempname, '\n');
-		    if (TEMP != NULL)
-			*TEMP = 0;
+		    strip_newline(tempname);
 		    x = getsignal(0, tempname);
 		    if (x == 0)
 			loadfail(NULL, &ctx);
@@ -21722,15 +21673,12 @@ readlgf(FILE **f, char *reason_)
     log_grec *g;
     log_hnrec *hn;
     log_nrec *n1;
-    char *TEMP;
     char msg[38];
 
     reason = reason_;
     ip = NULL;
     fgets(buf, 256, *f);
-    TEMP = (char *)strchr(buf, '\n');
-    if (TEMP != NULL)
-	*TEMP = 0;
+    strip_newline(buf);
     if (strcmp(buf, "f s"))
 	loadfail_("Not an LGF file", reason, f, ip);
     do
@@ -21788,9 +21736,7 @@ readlgf(FILE **f, char *reason_)
 		    if (ch == '\n')
 			ch = ' ';
 		    fgets(buf, 256, *f);
-		    TEMP = (char *)strchr(buf, '\n');
-		    if (TEMP != NULL)
-			*TEMP = 0;
+		    strip_newline(buf);
 		    ip[j] = getsignal(0, buf);
 		    if (ip[j] == 0)
 			loadfail_(NULL, reason, f, ip);
@@ -21831,9 +21777,7 @@ readlgf(FILE **f, char *reason_)
 		    if (ch == '\n')
 			ch = ' ';
 		    fgets(buf, 256, *f);
-		    TEMP = (char *)strchr(buf, '\n');
-		    if (TEMP != NULL)
-			*TEMP = 0;
+		    strip_newline(buf);
 		    if (ch != ' ')
 			loadfail_("Bad label name", reason, f, ip);
 		    addlabelat(x1, y1, buf);
@@ -21857,9 +21801,7 @@ readlgf(FILE **f, char *reason_)
 		for (j = 0; j < i; j++)
 		{
 		    fgets(buf, 256, *f);
-		    TEMP = (char *)strchr(buf, '\n');
-		    if (TEMP != NULL)
-			*TEMP = 0;
+		    strip_newline(buf);
 		    k = readlibrary(buf);
 		    if (k != 0)
 		    {
@@ -21906,9 +21848,7 @@ readlgf(FILE **f, char *reason_)
 		    if (ch == '\n')
 			ch = ' ';
 		    fgets(buf, 256, *f);
-		    TEMP = (char *)strchr(buf, '\n');
-		    if (TEMP != NULL)
-			*TEMP = 0;
+		    strip_newline(buf);
 		    x2 = getsignal(0, buf);
 		    if (x2 == 0)
 			loadfail_(NULL, reason, f, ip);
@@ -21961,7 +21901,6 @@ readpage(char *filename_, char *reason_)
     char filename[256];
     FILE *f;
     char buf[256];
-    char *TEMP;
 
     strcpy(filename, filename_);
     reason = reason_;
@@ -21975,9 +21914,7 @@ readpage(char *filename_, char *reason_)
     if (f == NULL)
 	_EscIO(FileNotFound);
     fgets(buf, 256, f);
-    TEMP = (char *)strchr(buf, '\n');
-    if (TEMP != NULL)
-	*TEMP = 0;
+    strip_newline(buf);
     if (!strcmp(buf, "-5"))
 	readlgf(&f, reason);
     else if (*buf == '-')
@@ -23521,7 +23458,7 @@ dofunction(void)
     short i;
     boolean oflag;
     char text[256];
-    unsigned char TEMP;
+    uchar answer;
 
     TRY(try30);
 	remcursor();
@@ -23791,9 +23728,9 @@ dofunction(void)
 		printf("%c%cExit from program? %c", chryellow, chrplain,
 		       chrgreen);
 		do
-		    TEMP = nk_getkey();
-		while ((TEMP == 250) || (TEMP == 251));
-		if (TEMP == 'y' || TEMP == 'Y')
+		    answer = nk_getkey();
+		while ((answer == 250) || (answer == 251));
+		if (answer == 'y' || answer == 'Y')
 		{
 		    P_escapecode = 20;
 		    goto _Ltry30;
@@ -24217,7 +24154,6 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
     na_strlist *l1;
     log_tool *tp;
     cnfrec *cnfp;
-    char *TEMP;
 
     strcpy(fn, fn_);
     tx = NULL;
@@ -24274,9 +24210,7 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
 	    {
 		cnflin++;
 		fgets(txbuf, 256, tx);
-		TEMP = (char *)strchr(txbuf, '\n');
-		if (TEMP != NULL)
-		    *TEMP = 0;
+		strip_newline(txbuf);
 		strcomment(txbuf, "{}");
 		getword(txbuf, ctx->cmdbuf);
 		if (!strcmp(ctx->cmdbuf, "BOBCAT"))
@@ -25138,7 +25072,6 @@ shownews(void)
 {
     FILE *f;
     char s[256];
-    char *TEMP;
 
     f = NULL;
     TRY(try39);
@@ -25155,9 +25088,7 @@ shownews(void)
 	clearalpha();
 	while (fgets(s, 256, f) != NULL)
 	{
-	    TEMP = (char *)strchr(s, '\n');
-	    if (TEMP != NULL)
-		*TEMP = 0;
+	    strip_newline(s);
 	    puts(s);
 	}
 	m_alpha_on();

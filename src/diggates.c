@@ -140,7 +140,6 @@ configchgate(log_16_action *act)
     uchar *ram;
     log_gattrrec *gattr;
     char text[256];
-    char *TEMP;
 
     textfile = NULL;
     lact = act->lact;
@@ -219,9 +218,7 @@ configchgate(log_16_action *act)
 		}
 		while (fgets(buf, 256, textfile) != NULL)
 		{
-		    TEMP = (char *)strchr(buf, '\n');
-		    if (TEMP != NULL)
-			*TEMP = 0;
+		    strip_newline(buf);
 		    sprintf(text, "%.4s", buf);
 		    index_ = P_mod(strtol(text, NULL, 16), ramsize + 1L);
 		    while (strlen(buf) > 6)
@@ -264,7 +261,7 @@ Log_mygates_sram8k(log_16_action *act)
     int i;
     log_action *lact;
     log_grec *actgate;
-    int TEMP;
+    int value;
 
     lact = act->lact;
     actgate = lact->actgate;
@@ -366,9 +363,9 @@ Log_mygates_sram8k(log_16_action *act)
 		for (addr = actgate->attr[attr_savemin].i1;
 		     addr <= actgate->attr[attr_savemax].i1; addr++)
 		{
-		    fscanf(*lact->actfile, "%d%*[^\n]", &TEMP);
+		    fscanf(*lact->actfile, "%d%*[^\n]", &value);
 		    getc(*lact->actfile);
-		    ram[addr] = TEMP;
+		    ram[addr] = value;
 		}
 	    }
 	    break;

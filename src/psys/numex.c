@@ -1551,7 +1551,7 @@ factor(struct ne_intcompile_ctx *ctx)
     long i, p0;
     double r;
     boolean done;
-    char TEMP;
+    char next;
     int allocdone; /* flag for deallocation */
     void *tryalloc;
 
@@ -1661,8 +1661,8 @@ factor(struct ne_intcompile_ctx *ctx)
 		if (ch == '[' || ch == '(')
 		{
 		    ctx->p++;
-		    TEMP = skipspc(ctx);
-		    if (!(TEMP == ']' || TEMP == ')'))
+		    next = skipspc(ctx);
+		    if (!(next == ']' || next == ')'))
 		    {
 			done = false;
 			while (!done && i < fp->maxargs)
@@ -1931,8 +1931,8 @@ factor(struct ne_intcompile_ctx *ctx)
 	i = i * 10 + ctx->ex[ctx->p] - '0';
 	ctx->p++;
     }
-    TEMP = skipspc(ctx);
-    if (!(TEMP == '.' || isalnum(TEMP)))
+    next = skipspc(ctx);
+    if (!(next == '.' || isalnum(next)))
     {
 	nex = make2(ne_ic, NULL, NULL);
 	nex->i = i;

@@ -1539,7 +1539,6 @@ roshapes(char *s_, char *gname_)
     char ch;
     boolean verify, useit;
     char msg[256];
-    char *TEMP;
     oldrec rec;
 
     strcpy(s, s_);
@@ -1606,9 +1605,7 @@ roshapes(char *s_, char *gname_)
 			{
 			    printf("Rename as: ");
 			    fgets(name, 9, stdin);
-			    TEMP = (char *)strchr(name, '\n');
-			    if (TEMP != NULL)
-				*TEMP = 0;
+			    strip_newline(name);
 			    /*name := strupper(name);*/
 			    if (*name == '\0')
 				ch = 'N';
@@ -1797,7 +1794,6 @@ rshapes(char *s_, char *gname_)
     char msg[32];
     long limit, numvects, numpins, numpnums;
     char msg2[40];
-    char *TEMP;
     descrec desc;
     vectorrec *vec;
     char text2[256];
@@ -1938,9 +1934,7 @@ rshapes(char *s_, char *gname_)
 			{
 			    printf("Rename as: ");
 			    fgets(name, 9, stdin);
-			    TEMP = (char *)strchr(name, '\n');
-			    if (TEMP != NULL)
-				*TEMP = 0;
+			    strip_newline(name);
 			    /*name := strupper(name);*/
 			    if (*name == '\0')
 				ch = 'N';
@@ -3390,15 +3384,12 @@ cpyfunc(void)
     char n[9];
     long i;
     char text[256];
-    char *TEMP;
 
     m_nocursor();
     clearalpha();
     printf("Enter name of gate to copy:  ");
     fgets(n, 9, stdin);
-    TEMP = (char *)strchr(n, '\n');
-    if (TEMP != NULL)
-	*TEMP = 0;
+    strip_newline(n);
     k = findkind(strupper(text, n));
     if (k != NULL)
     {
@@ -3451,15 +3442,12 @@ shadowfunc(void)
 {
     char n[9];
     char text[256];
-    char *TEMP;
 
     m_nocursor();
     clearalpha();
     printf("Enter name of gate to shadow:  ");
     fgets(n, 9, stdin);
-    TEMP = (char *)strchr(n, '\n');
-    if (TEMP != NULL)
-	*TEMP = 0;
+    strip_newline(n);
     shadowkind = findkind(strupper(text, n));
     autoscale(1L);
     clearalpha();
@@ -6284,11 +6272,8 @@ readfile(char *filename_, char *gname_)
     char text[256];
     char msg[256];
     char *text2;
-    char *TEMP;
     char *text3;
-    int TEMP1, TEMP2, TEMP3, TEMP4;
     vectorrec *vec;
-    int TEMP5, TEMP6, TEMP7, TEMP8;
     char text4[256];
     char *holdbuf;
     char *copybuf;
@@ -6357,9 +6342,7 @@ readfile(char *filename_, char *gname_)
 		Free(holdbuf);
 	    }
 
-	    TEMP = (char *)strchr(buf, '\n');
-	    if (TEMP != NULL)
-		*TEMP = 0;
+	    strip_newline(buf);
 	    text3 = (char *)Malloc(strlen(buf) + 1);
 	    savenumv = kind.numvects;
 	    TRY(try14);
@@ -6417,12 +6400,8 @@ readfile(char *filename_, char *gname_)
 			    kind.group = P_strtol(buf, NULL, 10);
 			else if (!strcmp(wrd, "grab"))
 			{
-			    sscanf(buf, "%d%d%d%d", &TEMP1, &TEMP2, &TEMP3,
-				   &TEMP4);
-			    kind.xx1 = TEMP1;
-			    kind.yy1 = TEMP2;
-			    kind.xx2 = TEMP3;
-			    kind.yy2 = TEMP4;
+			    sscanf(buf, "%hhd%hhd%hhd%hhd", &kind.xx1,
+				   &kind.yy1, &kind.xx2, &kind.yy2);
 			}
 			else if (!strcmp(wrd, "color"))
 			{
@@ -6448,98 +6427,56 @@ readfile(char *filename_, char *gname_)
 			else if (!strcmp(wrd, "vector"))
 			{
 			    vec = addvector_('v', &ctx);
-			    sscanf(buf, "%d%d%d%d", &TEMP1, &TEMP2, &TEMP3,
-				   &TEMP4);
-			    vec->x1 = TEMP1;
-			    vec->y1 = TEMP2;
-			    vec->x2 = TEMP3;
-			    vec->y2 = TEMP4;
+			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
+				   &vec->x2, &vec->y2);
 			}
 			else if (!strcmp(wrd, "circle"))
 			{
 			    vec = addvector_('C', &ctx);
-			    sscanf(buf, "%d%d%d%d", &TEMP1, &TEMP2, &TEMP3,
-				   &TEMP4);
-			    vec->x1 = TEMP1;
-			    vec->y1 = TEMP2;
-			    vec->x2 = TEMP3;
-			    vec->y2 = TEMP4;
+			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
+				   &vec->x2, &vec->y2);
 			}
 			else if (!strcmp(wrd, "fpoly"))
 			{
 			    vec = addvector_('F', &ctx);
-			    sscanf(buf, "%d%d%d%d%d%d%d%d", &TEMP1, &TEMP2,
-				   &TEMP3, &TEMP4, &TEMP5, &TEMP6, &TEMP7,
-				   &TEMP8);
-			    vec->x1 = TEMP1;
-			    vec->y1 = TEMP2;
-			    vec->x2 = TEMP3;
-			    vec->y2 = TEMP4;
-			    vec->x3 = TEMP5;
-			    vec->y3 = TEMP6;
-			    vec->x4 = TEMP7;
-			    vec->y4 = TEMP8;
+			    sscanf(buf, "%hhd%hhd%hhd%hhd%hhd%hhd%hhd%hhd",
+				   &vec->x1, &vec->y1, &vec->x2, &vec->y2,
+				   &vec->x3, &vec->y3, &vec->x4, &vec->y4);
 			}
 			else if (!strcmp(wrd, "ellipse"))
 			{
 			    vec = addvector_('e', &ctx);
-			    sscanf(buf, "%d%d%d%d", &TEMP1, &TEMP2, &TEMP3,
-				   &TEMP4);
-			    vec->x1 = TEMP1;
-			    vec->y1 = TEMP2;
-			    vec->x2 = TEMP3;
-			    vec->y2 = TEMP4;
+			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
+				   &vec->x2, &vec->y2);
 			}
 			else if (!strcmp(wrd, "fellipse"))
 			{
 			    vec = addvector_('E', &ctx);
-			    sscanf(buf, "%d%d%d%d", &TEMP1, &TEMP2, &TEMP3,
-				   &TEMP4);
-			    vec->x1 = TEMP1;
-			    vec->y1 = TEMP2;
-			    vec->x2 = TEMP3;
-			    vec->y2 = TEMP4;
+			    sscanf(buf, "%hhd%hhd%hhd%hhd", &vec->x1, &vec->y1,
+				   &vec->x2, &vec->y2);
 			}
 			else if (!strcmp(wrd, "roundbox"))
 			{
 			    vec = addvector_('r', &ctx);
-			    sscanf(buf, "%d%d%d%d%d", &TEMP1, &TEMP2, &TEMP3,
-				   &TEMP4, &TEMP5);
-			    vec->x1 = TEMP1;
-			    vec->y1 = TEMP2;
-			    vec->x2 = TEMP3;
-			    vec->y2 = TEMP4;
-			    vec->num = TEMP5;
+			    sscanf(buf, "%hhd%hhd%hhd%hhd%hhu", &vec->x1,
+				   &vec->y1, &vec->x2, &vec->y2, &vec->num);
 			}
 			else if (!strcmp(wrd, "bezier"))
 			{
 			    vec = addvector_('c', &ctx);
-			    sscanf(buf, "%d%d%d%d%d%d%d%d", &TEMP1, &TEMP2,
-				   &TEMP3, &TEMP4, &TEMP5, &TEMP6, &TEMP7,
-				   &TEMP8);
-			    vec->x1 = TEMP1;
-			    vec->y1 = TEMP2;
-			    vec->x2 = TEMP3;
-			    vec->y2 = TEMP4;
-			    vec->x3 = TEMP5;
-			    vec->y3 = TEMP6;
-			    vec->x4 = TEMP7;
-			    vec->y4 = TEMP8;
+			    sscanf(buf, "%hhd%hhd%hhd%hhd%hhd%hhd%hhd%hhd",
+				   &vec->x1, &vec->y1, &vec->x2, &vec->y2,
+				   &vec->x3, &vec->y3, &vec->x4, &vec->y4);
 			}
 			else if (!strcmp(wrd, "marker"))
 			{
 			    vec = addvector_('p', &ctx);
-			    sscanf(buf, "%d%d%d%ln", &TEMP1, &TEMP2, &TEMP3,
-				   &i);
-			    vec->num = TEMP1;
-			    vec->x1 = TEMP2;
-			    vec->y1 = TEMP3;
+			    sscanf(buf, "%hhu%hhd%hhd%ln", &vec->num, &vec->x1,
+				   &vec->y1, &i);
 			    if (i < strlen(buf))
 			    {
 				vec->kind = 'b';
-				sscanf(buf + i, "%d%d", &TEMP1, &TEMP2);
-				vec->x2 = TEMP1;
-				vec->y2 = TEMP2;
+				sscanf(buf + i, "%hhd%hhd", &vec->x2, &vec->y2);
 			    }
 			}
 			else if (!strcmp(wrd, "text"))

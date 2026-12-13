@@ -154,6 +154,7 @@ extern int microsleep(long);
 extern char *strsub(char *, char *, int, int);
 extern char *strltrim(char *);
 extern char *strrtrim(char *);
+extern void strip_newline(char *);
 extern void strtriml(char *);
 extern void strtrim(char *);
 extern boolean P_scanreal(char *, char **, double *);

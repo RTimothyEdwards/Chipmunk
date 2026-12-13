@@ -147,7 +147,6 @@ edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
     char buf[9];
     char ch;
     char text[22];
-    char *TEMP;
     long len;
 
     *buf = '\0';
@@ -188,9 +187,7 @@ edit_1(uchar *proc, long *proclen, na_strlist **sl, long mode)
 	{
 	    printf("\nNew name: ");
 	    fgets(buf, 9, stdin);
-	    TEMP = (char *)strchr(buf, '\n');
-	    if (TEMP != NULL)
-		*TEMP = 0;
+	    strip_newline(buf);
 	}
     }
     else if (mode == 3)
@@ -682,7 +679,6 @@ edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
     char buf[101];
     char ch;
     char text[118];
-    char *TEMP;
     long len;
 
     if (proc[0] != '\001')
@@ -714,9 +710,7 @@ edit_7(uchar *proc, long *proclen, na_strlist **sl, long mode)
 	{
 	    printf("\nNew name: ");
 	    fgets(buf, 101, stdin);
-	    TEMP = (char *)strchr(buf, '\n');
-	    if (TEMP != NULL)
-		*TEMP = 0;
+	    strip_newline(buf);
 	}
     }
     else if (mode == 3)

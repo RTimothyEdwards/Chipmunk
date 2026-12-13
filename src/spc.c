@@ -1258,7 +1258,6 @@ readcellfile(char *fn, struct readcells_ctx *ctx)
 {
     struct dologspc_ctx *dologspc = ctx->outer;
     boolean done, copying, prewarp;
-    char *TEMP;
     char spcstring[256], spcword[256], endsubckt[256];
 
     if (strlist_find(filebase, fn) != NULL)
@@ -1279,9 +1278,7 @@ readcellfile(char *fn, struct readcells_ctx *ctx)
 	do
 	{
 	    fgets(ctx->s, 256, ctx->f2);
-	    TEMP = (char *)strchr(ctx->s, '\n');
-	    if (TEMP != NULL)
-		*TEMP = 0;
+	    strip_newline(ctx->s);
 	    if ((!prewarp) && (*ctx->s == '*'))
 	    {
 		strcpy(spcstring, ctx->s);
@@ -1329,9 +1326,7 @@ readcellfile(char *fn, struct readcells_ctx *ctx)
 	do
 	{
 	    fgets(ctx->s, 256, ctx->f2);
-	    TEMP = (char *)strchr(ctx->s, '\n');
-	    if (TEMP != NULL)
-		*TEMP = 0;
+	    strip_newline(ctx->s);
 	    if (copying)
 	    {
 		if (*ctx->s == '*') /*  '*' was '|'  */
@@ -1361,7 +1356,6 @@ readcells(struct dologspc_ctx *outer)
     char msg[256];
     char text2[256];
     char text3[256];
-    char *TEMP;
 
     ctx.outer = outer;
     ctx.f2 = NULL;
@@ -1428,9 +1422,7 @@ readcells(struct dologspc_ctx *outer)
 		while (!found && !P_eof(ctx.f2))
 		{
 		    fgets(ctx.s, 256, ctx.f2);
-		    TEMP = (char *)strchr(ctx.s, '\n');
-		    if (TEMP != NULL)
-			*TEMP = 0;
+		    strip_newline(ctx.s);
 		    if (strncmp(ctx.s, ".SUBCKT",
 				7)) /* if not a header line, skip */
 			continue;
@@ -1456,9 +1448,7 @@ readcells(struct dologspc_ctx *outer)
 			    {
 				fgets(ctx.s2, 256,
 				      ctx.f2); /* ctx.s2 will be terminated by \n\0 */
-				TEMP = (char *)strchr(ctx.s2, '\n');
-				if (TEMP != NULL)
-				    *TEMP = 0;
+				strip_newline(ctx.s2);
 			    } while (strncmp(ctx.s2, "* LOGSPC end",
 					     12)); /* used to be .END */
 

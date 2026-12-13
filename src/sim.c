@@ -1662,9 +1662,6 @@ Log_16_proc(log_action *lact)
     char text[33];
     char text2[46];
     char text3[40];
-    void (*TEMP)(void);
-    void (*TEMP1)(void);
-    void (*TEMP2)(void);
     short numppins;
 
     logsima_action.lact = lact;
@@ -1746,11 +1743,8 @@ Log_16_proc(log_action *lact)
 	    break;
 
 	case act_select:
-	    TEMP = digproc1;
-	    TEMP1 = digproc2;
-	    TEMP2 = digproc3;
 	    (*lact->hook.editattrs)(diggattr, dignumattrs, digkattr, diglbl,
-				    "Digital", TEMP, TEMP1, TEMP2);
+				    "Digital", digproc1, digproc2, digproc3);
 	    break;
 
 	case act_status:
