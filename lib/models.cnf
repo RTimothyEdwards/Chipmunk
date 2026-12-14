@@ -152,7 +152,7 @@
 32: Nfet5 Vt .852
 32: Nfet5 Beta 53e-6
 32: Nfet5 Kappa 0.676
-32: Nfet5 Kt/q 0.025
+32: Nfet5 Kt/q 0.0257
 32: Nfet5 Early 50
 
 
@@ -178,7 +178,7 @@
 32: Pfet6 Vt .852
 32: Pfet6 Beta 21e-6
 32: Pfet6 Kappa 0.676
-32: Pfet6 Kt/q 0.025
+32: Pfet6 Kt/q 0.0257
 32: Pfet6 Early 50
 
 32: Nspc1 Cgd 5e-16
@@ -192,7 +192,7 @@
 32: Nspc1 Vt .852
 32: Nspc1 Beta 49e-6
 32: Nspc1 Kappa 0.676
-32: Nspc1 Kt/q 0.025
+32: Nspc1 Kt/q 0.0257
 32: Nspc1 Early 50
 
 32: Pspc1 Cgd 5e-16
@@ -206,7 +206,7 @@
 32: Pspc1 Vt .852
 32: Pspc1 Beta 27e-6
 32: Pspc1 Kappa 0.676
-32: Pspc1 Kt/q 0.025
+32: Pspc1 Kt/q 0.0257
 32: Pspc1 Early 50
 
 32: Npn1 Cbe 5e-17
@@ -217,7 +217,7 @@
 32: Npn1 Betaf 100
 32: Npn1 Betar 1
 32: Npn1 Is 1e-15
-32: Npn1 Kt/q 0.025
+32: Npn1 Kt/q 0.0257
 32: Npn1 Vcrow 0.8
 
 32: Pnp1 Cbe 5e-17
@@ -228,7 +228,7 @@
 32: Pnp1 Betaf 100
 32: Pnp1 Betar 1
 32: Pnp1 Is 1e-15
-32: Pnp1 Kt/q 0.025
+32: Pnp1 Kt/q 0.0257
 32: Pnp1 Vcrow 0.8
 
 32: Npn2 Cbe 5e-17
@@ -239,7 +239,7 @@
 32: Npn2 Betaf 100   
 32: Npn2 Betar 0.26  
 32: Npn2 Is 1.28e-16
-32: Npn2 Kt/q 0.025
+32: Npn2 Kt/q 0.0257
 32: Npn2 Vcrow 0.8
 32: Npn2 Va 20.0
 
@@ -251,12 +251,12 @@
 32: Pnp2 Betaf 100      
 32: Pnp2 Betar 0.4
 32: Pnp2 Is 1.0e-14
-32: Pnp2 Kt/q 0.025
+32: Pnp2 Kt/q 0.0257
 32: Pnp2 Vcrow 0.8
 32: Pnp2 Va 6.0 
 
 32: Diode1 Is 1e-15
-32: Diode1 Kt/qn 0.025
+32: Diode1 Kt/qn 0.0257
 32: Diode1 Vcrow 0.8
 
 32: Resfloat  Res 1000

@@ -78,7 +78,7 @@
 {AC Parameters}
 
 {N+ active (source/drain area) Capacitance F/um^2                       }
-{MOSIS CAPCITANCE TABLE Area (substrate) -- N+DIFF or SPICE CMOSN CJ    }
+{MOSIS CAPACITANCE TABLE Area (substrate) -- N+DIFF or SPICE CMOSN CJ    }
 32: DevTechN aCactive 293e-18
 
 {Well-to-bulk Capacitance F/um^2                                        }
@@ -141,7 +141,7 @@
 {AC Parameters}
 
 {P+ active (source/drain area) Capacitance F/um^2}
-{MOSIS CAPCITANCE TABLE Area (substrate) -- P+DIFF or SPICE CMOSP CJ      }
+{MOSIS CAPACITANCE TABLE Area (substrate) -- P+DIFF or SPICE CMOSP CJ      }
 32: DevTechP aCactive 560e-18
 
 {Well-to-bulk Capacitance F/um^2}
