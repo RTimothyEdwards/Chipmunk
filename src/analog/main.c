@@ -34,30 +34,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 static void Update(void);
 
 
-/*
- *---------------------------------------------------------------------
- * Clear_Array --
- *---------------------------------------------------------------------
- */
-
-static void
-Clear_Array(void)
-{
-    long Row, Col;
-    AnaMatRec *mat;
-
-    mat = AnaSystem;
-    for (Row = 0; Row <= AnaSysRow; Row++)
-    {
-	for (Col = 0; Col <= AnaSysCol; Col++)
-	{
-	    mat->Mat[Row][Col] = 0.0;
-	    mat->MatNZ[Row][Col] = false;
-	}
-    }
-}
-
-
 /*Doneproc**/
 
 /*
@@ -523,6 +499,8 @@ Analog_InitVar(void)
     AnaTimerval = 0;
     AnaInt_nodelist = NULL;
     AnaSystem = (AnaMatRec *)Malloc(sizeof(AnaMatRec));
+    AnaSystem->Mat = NULL;
+    AnaSystem->MatNZ = NULL;
     AnaAccum = 0.0;
     AnaClist = NULL;
     AnaKlist = NULL;
@@ -1586,13 +1564,6 @@ Analog_Syntax_Check(boolean *Ok, long *Totnodes)
 		    *Ok = false;
 		    AnaScoreboard("No nodes unconstrained", AnaMessScoreboard);
 		}
-		if (*Totnodes > AnaRowbound)
-		{
-		    *Ok = false;
-		    AnaScoreboard("Too many nodes", AnaMessScoreboard);
-		    (*AnaLogglobals->hook.vmessage)(
-			    "Circuit too large for anaLOG");
-		}
 		Single_Find(false);
 	    }
 	    else
@@ -1636,25 +1607,6 @@ Internal_Number(long *Totnodes)
 	Count->nodenum = *Totnodes;
 	Count = Count->next;
     }
-}
-
-
-/********************************************************************************/
-/* Procedure To Allocate The correct sized array For Simulation                 */
-
-/*
- *---------------------------------------------------------------------
- * Analog_Allocate --
- *---------------------------------------------------------------------
- */
-
-static void
-Analog_Allocate(long Totnodes)
-{
-    /********************************************************************************/
-    AnaSysRow = Totnodes;
-    AnaSysCol = Totnodes + 1;
-    Clear_Array();
 }
 
 
@@ -1798,7 +1750,7 @@ Analog_Setup(void)
     if (AnaReady)
     {
 	Internal_Number(&Totnodes);
-	Analog_Allocate(Totnodes);
+	Newmatrix(Totnodes);
 	Analog_Guess();
 	Timestep();
 	AnaScoreboard("Starting A Simulation", AnaMessScoreboard);
@@ -2192,7 +2144,7 @@ Evaluate(void)
 	return;
     if (AnaLastpage == 0)
     {
-	Clear_Array();
+	Clearmatrix();
 	AnaLastpage = 1;
     }
     Pages = AnaLastpage;

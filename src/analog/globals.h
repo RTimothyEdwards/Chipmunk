@@ -95,11 +95,6 @@
 #define AnaNodecapmax 1e-10
 
 
-/*constants for equation solver*/
-
-#define AnaRowbound 62
-#define AnaColbound 63
-
 /*constants for history mode attributes*/
 
 #define AnaH_Color 0
@@ -417,13 +412,14 @@ typedef struct AnaCommand_rec
 /*Types for equation solvers*/
 /*Array position 0 is a 'bit-bucket' for vdd & gnd only*/
 
-typedef double AnaMatArray[AnaRowbound + 1][AnaColbound + 1];
-typedef boolean AnaMatFlags[AnaRowbound + 1][AnaColbound + 1];
+/*Rows 1 to AnaSysRow and columns 1 to AnaSysCol are used; the last column
+  is the right-hand side.  Each element that is written must be marked in
+  MatNZ as well.*/
 
 typedef struct AnaMatRec
 {
-    AnaMatArray Mat;
-    AnaMatFlags MatNZ;
+    double **Mat;
+    boolean **MatNZ; /*Element is not zero*/
 } AnaMatRec;
 
 typedef enum

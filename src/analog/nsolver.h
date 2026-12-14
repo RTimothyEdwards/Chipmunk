@@ -6,6 +6,8 @@
 #include "logdef.h"
 
 
+extern void Newmatrix(long Nodes);
+extern void Clearmatrix(void);
 extern void Solve(void);
 
 
