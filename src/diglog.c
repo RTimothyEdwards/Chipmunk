@@ -118,8 +118,8 @@ extern char *GetChipmunkPath(char *ev, char *deft);
 #define maxmaxkinds 255 /* Maximum number of gates in catalog */
 
 #define maxgatesfiles 15
-#define defmaxsignal 500  /* Maximum number of TO/FROM nodes */
-#define defhtmaxcount 500 /* Maximum number of history timesteps */
+#define defmaxsignal 32767 /* Maximum number of TO/FROM names; a short */
+#define defhtmaxcount 500  /* Maximum number of history timesteps */
 
 #define origin 16384 /* Origin of grid coordinate system */
 
@@ -23861,11 +23861,10 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
 		!strcmp(ctx->cmdbuf, "NODES"))
 	    {
 		ctx->j = getint(txbuf, 0);
-		if (ctx->j < 1)
-		{
+		if (ctx->j < 1 || ctx->j > defmaxsignal)
 		    cnferror(cnflin, fn);
-		}
-		gg.maxsignal = ctx->j;
+		else
+		    gg.maxsignal = ctx->j;
 		continue;
 	    }
 	    if (!strcmp(ctx->cmdbuf, "DO"))

@@ -21,7 +21,7 @@ news    news.text
 {autowindow on}
 
 {signals --> max number of TO/FROM labeled nodes in your design}
-{uncomment next line if you are doing *large* schematics -- default is 500}
+{the default is 32767, which is also the largest number possible}
 {signals 5000}
 
 include groups.cnf
