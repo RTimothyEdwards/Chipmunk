@@ -207,7 +207,7 @@ static long newsimtype;
 static char veckind;
 static long curcolor, regionstyle;
 static char command[256], argument[256], filename[256];
-static boolean onescreen, fullcolor; /*updated 7/12/88*/
+static boolean fullcolor; /*updated 7/12/88*/
 extern char *GetChipmunkPath(char *ev, char *deft);
 
 /*
@@ -265,10 +265,7 @@ docolors(long lo, long hi)
 static void
 bright(void)
 {
-    if (nc_gType() == nc_g300) /*bobcat monitors aren't as bright*/
-	docolors(11, 15);
-    else
-	docolors(9, 15);
+    docolors(11, 15);
 }
 
 
@@ -342,7 +339,6 @@ initscreen(void)
 {
     m_init_graphics();
     m_upside_down();
-    onescreen = nc_alphashared();
     m_choosecursor(1);
     m_setlinestyle(1, 0x8888);
     m_setlinestyle(2, 0xaaaaL);
@@ -2215,8 +2211,6 @@ rshapes(char *s, char *gname_)
 static void
 clearalpha(void)
 {
-    if (onescreen)
-	m_nocursor();
     printf("\f");
     m_alpha_on();
     nc_gotoXY(0, (int)P_imax2(scrheight - 24, 0));
@@ -3033,18 +3027,7 @@ refresh1(void)
 static void
 refresh(void)
 {
-    if (nc_gType() != nc_g300)
-    {
-	m_nocursor();
-	if (show_preview)
-	    erase(smallxmin, smallymin, smallxmax, smallymax);
-	else
-	    erase(gridleft - gridspc * 2 - 1, gridtop,
-		  gridright + gridspc * 2 + 1, gridbot + gridspc);
-	grrefr();
-    }
-    else
-	grid();
+    grid();
     refresh1();
 }
 
@@ -3314,7 +3297,7 @@ cpyfunc(void)
     else
 	bright();
     clearalpha();
-    if (onescreen || needrefr)
+    if (needrefr)
     {
 	autoscale(1);
 	grid();
@@ -4147,11 +4130,6 @@ addobject(struct drawcmd_ctx *ctx)
 		printf("Enter number of marker: ");
 		gets(buf);
 		bright();
-		if (onescreen)
-		{
-		    grid();
-		    refresh1();
-		}
 		if (*buf != '\0' && strsubset(buf, "0123456789"))
 		{
 		    num = strtol(buf, NULL, 10);
@@ -4178,11 +4156,6 @@ addobject(struct drawcmd_ctx *ctx)
 	    printf("Enter text to display: ");
 	    gets(buf);
 	    bright();
-	    if (onescreen)
-	    {
-		grid();
-		refresh1();
-	    }
 	    if (*buf != '\0')
 	    {
 		vec = addvector(veckind);
@@ -4238,11 +4211,6 @@ instructions(void)
     m_inkey();
     clearalpha();
     bright();
-    if (onescreen)
-    {
-	grid();
-	refresh1();
-    }
 }
 
 
@@ -4279,7 +4247,7 @@ drawcmd(void)
     needrefr = m_autoraise ? true : false;
     do
     {
-	if (onescreen || needrefr)
+	if (needrefr)
 	{
 	    grid();
 	    refresh1();
@@ -4551,7 +4519,7 @@ drawcmd(void)
 	    }
 	    m_alpha_off();
 	    m_graphics_on();
-	    if (onescreen || needrefr)
+	    if (needrefr)
 	    {
 		grid();
 		refresh1();
@@ -4676,8 +4644,7 @@ defcmd(void)
     if (*argument != '\0')
     {
 	makekind(argument);
-	if (!onescreen)
-	    refresh();
+	refresh();
     }
     if (curkind == NULL)
     {
@@ -4916,8 +4883,7 @@ labelcmd(void)
     if (*argument != '\0')
     {
 	makekind(argument);
-	if (!onescreen)
-	    refresh();
+	refresh();
     }
     if (curkind == NULL)
 	wrmsg("No current gate");
@@ -7184,8 +7150,7 @@ main(int argc, char *argv[])
     veckind = 'v';
     curcolor = 1;
     firsttime = true;
-    if (!onescreen)
-	grid();
+    grid();
     commandline();
     do
     {
@@ -7253,13 +7218,10 @@ main(int argc, char *argv[])
 		if (needrefr)
 		{
 		    needrefr = false;
-		    if (!onescreen)
-		    {
-			if (curkind != NULL)
-			    refresh();
-			else
-			    grid();
-		    }
+		    if (curkind != NULL)
+			refresh();
+		    else
+			grid();
 		}
 		m_alpha_on();
 		if (refrkind)

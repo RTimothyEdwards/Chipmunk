@@ -30,9 +30,6 @@ typedef struct nc_windowRec
 #define nc_blink 512
 #define nc_under 1024
 
-/* Exciting displays */
-#define nc_g300 6
-
 /* #define nc_fontwidth 8 */
 #define nc_fontwidth 8
 #define nc_fontheight 13
@@ -55,14 +52,12 @@ extern short *nc_screen;
 
 /* Simulation routines.  Should GO AWAY. */
 extern void nc_scrollUp(void);
-extern boolean nc_alphashared(void);
 extern void nc_putChar(int x, int y, uchar c);
 extern void nc_putChars(int x, int y, int len, char *c);
 extern void nc_putStr(int x, int y, char *s);
 extern void nc_writeStr(int x, int y, char *s);
 extern void nc_setHighlight(int high);
 extern void nc_refreshScreen(void);
-extern short nc_gType(void);
 extern void nc_clearXY(int x, int y, int dx, int dy);
 extern void nc_insLine(int y, int numLines);
 extern void nc_getXY(long *x, long *y);

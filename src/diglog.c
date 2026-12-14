@@ -493,7 +493,6 @@ static char pushedbackkey, realkey;
 static short conflictdelay;
 
 static boolean eightcolors;      /* Has only 8 colors */
-static boolean onescreen;        /* Has only one screen */
 static boolean doingcnffunction; /* This is an ACT_CNF, not an ACT_FUNC */
 static boolean quitting;         /* The EXIT command was given */
 static boolean justonecommand;   /* LOG -R mode, so exit after first cmd */
@@ -612,7 +611,6 @@ initscreen(void)
     m_setlinestyle(1, 0xf0f0);
     m_setlinestyle(2, 0xaaaaL);
     init_X_screen();
-    onescreen = nc_alphashared();
     eightcolors = (m_maxcolor <= 7);
 
     txacross = nc_curWindow->width - 1;
@@ -704,11 +702,8 @@ warning(void)
 static void
 clearalpha(void)
 {
-    if (!onescreen)
-    {
-	printf("\f");
-	m_alpha_off();
-    }
+    printf("\f");
+    m_alpha_off();
     nk_gotoxy(0, 0);
 }
 
@@ -2983,8 +2978,6 @@ clearscreen(void)
 static void
 clearshowalpha(void)
 {
-    if (onescreen)
-	clearscreen();
     printf("\f");
     nk_gotoxy(0, 0);
     showalpha();
@@ -15741,7 +15734,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 	  void (*chproc)(void), void (*relproc)(void), long *attrstamp)
 {
     struct editattrs_ctx ctx;
-    short i, i1, p0, ytotal;
+    short i, p0, ytotal;
     na_strlist *l1;
     long j1, savei;
     double r1, saver;
@@ -23746,18 +23739,11 @@ readcnf(char *fn_, struct initialize_ctx *ctx)
 	    strip_newline(txbuf);
 	    strcomment(txbuf, "{}");
 	    getword(txbuf, ctx->cmdbuf);
+	    /* "BOBCAT command" is done, "CHIPMUNK command" is ignored */
 	    if (!strcmp(ctx->cmdbuf, "BOBCAT"))
-	    {
-		if (nc_gType() != nc_g300)
-		    *txbuf = '\0';
 		getword(txbuf, ctx->cmdbuf);
-	    }
 	    else if (!strcmp(ctx->cmdbuf, "CHIPMUNK"))
-	    {
-		if (nc_gType() == nc_g300)
-		    *txbuf = '\0';
-		getword(txbuf, ctx->cmdbuf);
-	    }
+		continue;
 	    if (!strcmp(ctx->cmdbuf, "LOG:"))
 		getword(txbuf, ctx->cmdbuf);
 	    strcpy(gg.func, ctx->cmdbuf);
