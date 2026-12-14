@@ -31,6 +31,17 @@ the mess of code resulting from the original automated Pascal-to-C
 conversion, and then continue with various development ideas which were
 previously not attempted due to the intractibility of the code base.
 
+![diglog screenshot](./diglog_screenshot.png)
+
+Screenshot of "diglog", the digital simulator.  Here, diglog has been configured
+to run in "glow" mode, where wires are colored red (1) to black (0) to show the
+state of each net.
+
+![analog screenshot](./diglog_screenshot.png)
+
+Screenshot of "analog", the analog simulator.  This is a log-domain bandpass
+filter tuned to about 8kHz.
+
 ## Building and installing
 
 Requirements: a C compiler (gcc), make, pkg-config, and the X11 client
