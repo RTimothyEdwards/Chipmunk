@@ -155,72 +155,49 @@
 /*============================================================================*/
 
 
-/*Initialize a new kind*/
-/*Contribute to matrix*/
-/*Calculations before updating*/
-/*Update memory elements*/
-/*Update display*/
-/*Relate current of a pin*/
-/*First pass of guess*/
-/*Second pass of guess*/
-/*Checks attribute changes*/
-/*Resets memory elements*/
-/*Sets state at reset*/
-/*Clears state at reset*/
-/*Refresh display*/
-/*Erase display*/
-/*Touch a gate*/
-/*Twiddle meters*/
-/*Make a new instance*/
-/*Copy an instance*/
-/*To load in config values*/
-/*to read in a gate description*/
-/*to write out a gate description*/
-/*display a message*/
-/*contribute to probe display*/
-/*Dispose an old instance*/
+/* What the procedure of an analog gate is asked to do */
 typedef enum
 {
-    Analog_act_newkind,
-    Analog_act_ex,
-    Analog_act_preupdate,
-    Analog_act_update,
-    Analog_act_display,
-    Analog_act_Iin,
-    Analog_act_pass1,
-    Analog_act_pass2,
-    Analog_act_attrchange,
-    Analog_act_reset,
-    Analog_act_set,
-    Analog_act_clear,
-    Analog_act_refresh,
-    Analog_act_erase,
-    Analog_act_touch,
-    Analog_act_disconnect,
-    Analog_act_newgate,
-    Analog_act_copygate,
-    Analog_act_openconfig,
-    Analog_act_readgate,
-    Analog_act_writegate,
-    Analog_act_message,
-    Analog_act_probe,
-    Analog_act_disposegate
+    Analog_act_newkind,    /* Initialize a new kind */
+    Analog_act_ex,         /* Contribute to matrix */
+    Analog_act_preupdate,  /* Calculations before updating */
+    Analog_act_update,     /* Update memory elements */
+    Analog_act_display,    /* Update display */
+    Analog_act_Iin,        /* Relate current of a pin */
+    Analog_act_pass1,      /* First pass of guess */
+    Analog_act_pass2,      /* Second pass of guess */
+    Analog_act_attrchange, /* Checks attribute changes */
+    Analog_act_reset,      /* Resets memory elements */
+    Analog_act_set,        /* Sets state at reset */
+    Analog_act_clear,      /* Clears state at reset */
+    Analog_act_refresh,    /* Refresh display */
+    Analog_act_erase,      /* Erase display */
+    Analog_act_touch,      /* Touch a gate */
+    Analog_act_disconnect, /* A wire is disconnected from the gate */
+    Analog_act_newgate,    /* Make a new instance */
+    Analog_act_copygate,   /* Copy an instance */
+    Analog_act_openconfig, /* Load in config values */
+    Analog_act_readgate,   /* Read in a gate description */
+    Analog_act_writegate,  /* Write out a gate description */
+    Analog_act_message,    /* Display a message */
+    Analog_act_probe,      /* Contribute to probe display */
+    Analog_act_disposegate /* Dispose an old instance */
 } Analog_actionkinds;
 
 
 typedef struct Analog_action
 {
     Analog_actionkinds action; /*Desired Action*/
-    log_krec *kind;               /*Kind of interest*/
-    log_grec *inst;               /*Gate of interest*/
-    long pin;                     /*Pin of interest: index in pin[]*/
-    long page;                    /*Page of interest*/
-    double Iin;                   /*Current of pin of interest*/
-    boolean ok;                   /*An error flag*/
-    boolean accepted;             /*Another error flag*/
-    char message[256];            /*A scoreboard message*/
-    long messagenum;              /*purpose of message*/
-    long attrnum;                 /*Attribute that changed: index in attr[]*/
+    log_krec *kind;            /*Kind of interest*/
+    log_grec *inst;            /*Gate of interest*/
+    long pin;                  /*Pin of interest: index in pin[]*/
+    long page;                 /*Page of interest*/
+    double Iin;                /*Current of pin of interest*/
+    boolean ok;                /*An error flag*/
+    boolean accepted;          /*Another error flag*/
+    char message[256];         /*A scoreboard message*/
+    long messagenum;           /*purpose of message*/
+    long attrnum;              /*Attribute that changed: index in attr[]*/
 } Analog_action;
 
 

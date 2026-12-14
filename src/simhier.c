@@ -116,48 +116,55 @@ typedef struct dependrec
     struct dependrec *next;
 } dependrec;
 
-/*if(cond,then,else)*/
-/*pineq(val)*/
-/*pullup(val)*/
-/*for internal use*/
-/*and(v1,v2)*/
-/*rise(val)*/
-/*zero()*/
+/*
+ * The instructions of a compiled gate, kept as a tree.  The arguments are
+ * in arg1, arg2 and arg3, and the number of a pin or variable is in ival.
+ * A value is One, Zero or None (not driven).
+ */
 typedef enum
 {
-    op_if,
-    op_ifnone,
-    op_ifzero,
-    op_ifone,
-    op_ifconn,
-    op_ifzn,
-    op_pineq,
-    op_pinoc,
-    op_vareq,
-    op_pullup,
-    op_pulldn,
-    op_iftrue,
-    op_iffalse,
-    op_and,
-    op_nand,
-    op_or,
-    op_nor,
-    op_xor,
-    op_same,
-    op_rise,
-    op_fall,
-    op_not,
-    op_fix0,
-    op_strong,
-    op_zero,
-    op_one,
-    op_pin,
-    op_pinref,
-    op_var,
-    op_none,
-    op_fix1,
-    op_alwaysconn
-} instrops; /*for internal use*/
+    /* Statements: if (arg1) then (arg2) else (arg3) */
+    op_if,     /* arg1 is One or None */
+    op_ifnone, /* arg1 is None */
+    op_ifzero, /* arg1 is Zero */
+    op_ifone,  /* arg1 is One */
+    op_ifconn, /* arg1 is One or Zero */
+    op_ifzn,   /* arg1 is Zero or None */
+
+    /* Other statements */
+    op_pineq,  /* pin = arg1 */
+    op_pinoc,  /* pin < arg1 (open collector) */
+    op_vareq,  /* variable = arg1 */
+    op_pullup, /* pin arg1 = PULLUP */
+    op_pulldn, /* pin arg1 = PULLDN */
+
+    /* Only used inside the compiler: an "if" whose result is known */
+    op_iftrue,  /* always does arg2 */
+    op_iffalse, /* always does arg3 */
+
+    /* Values */
+    op_and,    /* arg1 AND arg2 */
+    op_nand,   /* arg1 NAND arg2 */
+    op_or,     /* arg1 OR arg2 */
+    op_nor,    /* arg1 NOR arg2 */
+    op_xor,    /* arg1 XOR arg2 */
+    op_same,   /* pins arg1 and arg2 are the same node */
+    op_rise,   /* pin arg1 is rising */
+    op_fall,   /* pin arg1 is falling */
+    op_not,    /* NOT arg1 */
+    op_fix0,   /* FIX arg1: the value of arg1, or Zero if it is None */
+    op_strong, /* STRONG arg1: the value of pin arg1 if it is driven strongly */
+    op_zero,   /* Zero */
+    op_one,    /* One */
+    op_pin,    /* the value of a pin */
+    op_pinref, /* the pin itself, as the argument of op_rise, op_same, ... */
+    op_var,    /* the value of a variable */
+
+    /* Only used inside the compiler */
+    op_none,      /* None */
+    op_fix1,      /* the value of arg1, or One if it is None */
+    op_alwaysconn /* the pin always has a value (comment "FORCE_DRIVEN") */
+} instrops;
 
 typedef struct instrrec
 {
