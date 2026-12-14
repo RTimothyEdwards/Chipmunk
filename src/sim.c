@@ -35,10 +35,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 #include "sim.h"
-
-
-#define newci_findprocedure findprocedure
-extern boolean findprocedure(char *name, void (**start)());
+#include "xsupport.h"
 
 
 #define traceactions false
@@ -1599,8 +1596,7 @@ setupkindproc(kindinfo *ki)
     procname[len] = '\0';
     for (i = 0; i < len; i++)
 	procname[i] = krec->proc[pc + 1 + i];
-    ki->hasproc =
-	    newci_findprocedure(procname, (void (**)(void))(&ki->kindproc));
+    ki->hasproc = findprocedure(procname, (void (**)(void))(&ki->kindproc));
     if (!ki->hasproc)
 	ki->kindproc = log_dig_noprog;
 }

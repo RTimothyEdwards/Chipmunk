@@ -28,10 +28,8 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 #include "main.h"
+#include "xsupport.h"
 
-
-#define newci_findprocedure findprocedure
-extern boolean findprocedure(char *name, void (**start)());
 
 static void Update(void);
 
@@ -1223,7 +1221,7 @@ Analog_Newkind(log_krec *newkindptr)
 	sprintf(Procname + strlen(Procname), "%c", newkindptr->proc[Index]);
 	Index++;
     }
-    if (!newci_findprocedure(Procname, (void (**)(void))(&Initproc)))
+    if (!findprocedure(Procname, (void (**)(void))(&Initproc)))
     {
 	AnaDummyInit(newkindptr);
 	return;

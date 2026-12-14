@@ -72,8 +72,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 extern char *GetChipmunkPath(char *ev, char *deft);
-#define newci_findprocedure2 findprocedure
-extern boolean findprocedure(char *name, void (**start)());
 
 
 #define debuglog false
@@ -2591,7 +2589,7 @@ findtool(char *name)
     if (!lp->ready)
     {
 	sprintf(suffix, "LOG_%s_PROC", name);
-	ready = newci_findprocedure2(suffix, (void (**)(void))(&proc));
+	ready = findprocedure(suffix, (void (**)(void))(&proc));
 	if (gg.traceflag)
 	    fprintf(tracefile, "Findtool to load: %s -  %s.\n", suffix,
 		    lp->fname);

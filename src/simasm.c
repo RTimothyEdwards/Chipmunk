@@ -28,6 +28,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/p2c.h>
 
 #include "simasm.h"
+#include "xsupport.h"
 
 /* Global variables declared in simasm.h */
 log_tool *logsima_tool_dig;
@@ -36,9 +37,6 @@ log_dig_action logsima_action;
 /* from logsim.c / logsimed.c (their headers pull in newcrt.h) */
 extern void log_dig_noprog(log_dig_action *act);
 extern char *dasm_dig(uchar *proc, long *pc);
-
-
-extern boolean findprocedure(char *name, void (**start)());
 
 
 static int callcache_next;
@@ -163,7 +161,7 @@ processcall(log_dig_actionkinds action)
     {
 	namebuf[len] = 0;
 	strncpy(namebuf, (char *)g_proc, len);
-	if (findprocedure(namebuf, (void (**)())(&myproc)))
+	if (findprocedure(namebuf, (void (**)(void))(&myproc)))
 	{
 	    if (callcache_next < 254)
 	    {

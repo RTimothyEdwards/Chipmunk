@@ -266,16 +266,17 @@ nc_scrollXY(int x, int y)
 }
 
 
-extern struct ext_proc ext_proc_table[];
-
 /*
  *---------------------------------------------------------------------
  * findprocedure --
+ *
+ *	Find a procedure of the program by its name.  A module name in front
+ *	of it, as in "LOGSIM_LOG_16_CLOCK", is ignored, and so is the case.
  *---------------------------------------------------------------------
  */
 
 boolean
-findprocedure(char *name, void (**proc)())
+findprocedure(char *name, void (**proc)(void))
 {
     int i;
 

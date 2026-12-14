@@ -56,16 +56,23 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/newcrt.h>
 #include <p2c/math.h>
 #include "help.h"
+#include "builtin.h"
+#include "sim.h"
+#include "analog/inter.h"
+#include "xsupport.h"
 
 #include <p2c/filepack.h>
 #include <p2c/regex.h>
 
 
-#define newci_findprocedure2 findprocedure
-extern boolean findprocedure(char *name, void (**start)());
-
-
 #define debugloged false
+
+/* The simulators, which also edit the definitions of their gates */
+const struct ext_proc ext_proc_table[] = {
+    PROCEDURE(Log_0_proc),  PROCEDURE(Log_1_proc),  PROCEDURE(Log_2_proc),
+    PROCEDURE(Log_7_proc),  PROCEDURE(Log_16_proc), PROCEDURE(Log_17_proc),
+    PROCEDURE(Log_32_proc), PROCEDURE(Log_33_proc), { NULL, NULL }
+};
 
 #define maxpins 255 /* <= 255*/
 #define maxpnums 32 /* <= 255*/
@@ -4727,7 +4734,7 @@ defcmd(void)
 	return;
     }
     sprintf(name, "LOG_%d_PROC", kind.simtype);
-    if (!newci_findprocedure2(name, (void (**)(void))(&proc)))
+    if (!findprocedure(name, (void (**)(void))(&proc)))
     {
 	sprintf(msg, "Simulator for type %d not loaded", kind.simtype);
 	wrmsg(msg);
@@ -5522,7 +5529,7 @@ getdefn(krec *kind, na_strlist **def, long mode)
     if (kind->simtype == 0)
 	return;
     sprintf(name, "LOG_%d_PROC", kind->simtype);
-    if (!newci_findprocedure2(name, (void (**)(void))(&proc)))
+    if (!findprocedure(name, (void (**)(void))(&proc)))
 	return;
     gg.action = act_edit;
     gg.acttool = NULL;

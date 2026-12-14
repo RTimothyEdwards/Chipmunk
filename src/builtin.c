@@ -50,10 +50,8 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 #include "builtin.h"
+#include "xsupport.h"
 
-
-#define newci_findprocedure findprocedure
-extern boolean findprocedure(char *name, void (**start)());
 
 #define attr_time 0
 #define attr_tstep 1
@@ -768,7 +766,7 @@ Log_7_proc(log_action *act)
 	    {
 		proc_name_7(buf, act->actkind->proc);
 		if (*buf == '\0' ||
-		    !newci_findprocedure(buf, (void (**)(void))(&myproc)))
+		    !findprocedure(buf, (void (**)(void))(&myproc)))
 		    myproc = nullproc;
 		i = 1;
 		while (i <= numprocs_7 && myproc != procs_7[i])

@@ -66,7 +66,7 @@ programs() {
     flags=$(sed -n 's/^\(SAFE_\|\)CFLAGS = //p' "$tree/Makefile" | tr '\n' ' ')
     for prog in diglog loged; do
 	if [ $prog = diglog ]; then skip='diglog|loged|simdir'
-	else skip='diglog|loged|tooldir|lplot|spc|spice|def|logdef'; fi
+	else skip='diglog|loged|tooldir|proctable|lplot|spc|spice|def|logdef'; fi
 	# the first definition of a function is used: ours, not the library's
 	${CC:-cc} $flags $CFLAGS -g -w -I"$tree/src" -I"$tree/src/psys" -I"$here" \
 	    -DPROGRAM="\"$tree/src/$prog.c\"" -DLOGLIB="\"$lib\"" \

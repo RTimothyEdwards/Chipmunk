@@ -40,10 +40,6 @@ extern void newci_shellescape(char *args);
 extern void newci_fullshellescape(char *args, char *opts);
 extern void newci_fulleditescape(char *fn, char *opts, long ln, long pos);
 
-/* case sensitive */
-extern boolean newci_findprocedure2(char *name, _PROCEDURE *start);
-
-
 /* also enumerated types, with ord() */
 extern void newci_inputmap(void);
 extern void newci_inputunmap(void);
