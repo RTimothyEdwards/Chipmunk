@@ -383,6 +383,7 @@ librstr A_OA2A    ACTEL "(x OR NOT y) AND (z OR w)" gate
 librstr A_OA3     ACTEL "(x OR y) AND z AND w" gate
 librstr A_OA3A    ACTEL "(x OR y) AND z AND NOT w" gate
 librstr A_OA3B    ACTEL "(x OR NOT y) AND z AND NOT w" gate
+librstr A_ONE     ACTEL constant one (Vdd)
 librstr A_OR2     ACTEL 2-input OR gate
 librstr A_OR2A    ACTEL 2-input OR gate (one input inverted)
 librstr A_OR2B    ACTEL 2-input OR gate (both inputs inverted)
@@ -404,6 +405,7 @@ librstr A_XNOR    ACTEL exclusive NOR gate
 librstr A_XO1     ACTEL "(x XOR y) OR z" gate
 librstr A_XO1A    ACTEL "(x XOR NOT y) OR z" gate
 librstr A_XOR     ACTEL exclusive OR gate
+librstr A_ZERO    ACTEL constant zero (Gnd)
 
 
 { Group 8 }
