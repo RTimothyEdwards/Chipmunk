@@ -316,7 +316,7 @@ Ex_PWL(Analog_action *act)
 	mat->Mat[Pin1][Pin2] += dI1dV2;
 	mat->MatNZ[Pin1][AnaSysCol] = true;
 	mat->MatNZ[Pin1][Pin1] = true;
-	mat->MatNZ[Pin1][Pin1] = true;
+	mat->MatNZ[Pin1][Pin2] = true;
     }
     if (Pin2 != 0)
     {
