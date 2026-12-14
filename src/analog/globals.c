@@ -364,17 +364,15 @@ AnaAnalog_ChangeReset(boolean Erase)
  */
 
 void
-AnaScoreboard(char *Newmessage_, long purpose)
+AnaScoreboard(char *Newmessage, long purpose)
 {
     /*******************************************************************************/
-    char Newmessage[256];
     Analog_action Act;
     AnaCell_rec *A_Kind;
     log_grec *GCount;
     long Pages, Numpages;
     log_grec *gate;
 
-    strcpy(Newmessage, Newmessage_);
     Numpages = AnaLogglobals->numpages;
     Pages = 1;
     while (Pages <= Numpages)

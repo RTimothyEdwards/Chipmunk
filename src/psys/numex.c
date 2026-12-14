@@ -2146,12 +2146,10 @@ ne_intcompile(char *ex, long *endp, ne_nexrec **nex, ne_desc *desc)
  */
 
 void
-ne_compile(char *ex_, ne_nexrec **nex, ne_desc *desc)
+ne_compile(char *ex, ne_nexrec **nex, ne_desc *desc)
 {
-    char ex[256];
     long len, endp;
 
-    strcpy(ex, ex_);
     if (strlen(ex) == 255)
     {
 	desc->error = (unsigned int)ne_strlong;

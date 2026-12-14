@@ -665,7 +665,7 @@ getcolor(char *name_, char *def)
 static boolean
 initplot(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 {
-    long addr, i;
+    long i;
     char size;
     char fn[256];
     log_action *act;
@@ -860,11 +860,8 @@ finish(struct Log_lplot_proc_ctx *ctx)
  */
 
 static void
-drawstr2(long x, long y, char *str_)
+drawstr2(long x, long y, char *str)
 {
-    char str[256];
-
-    strcpy(str, str_);
     (*lp_gg->hook.drawstr)((int)x, (int)y, str);
 }
 
@@ -2772,17 +2769,14 @@ refrdatascreen(struct doplotdata_ctx *ctx)
  */
 
 static void
-doplotdata(char *xfunc_, char *yfunc_, struct Log_lplot_proc_ctx *outer)
+doplotdata(char *xfunc, char *yfunc, struct Log_lplot_proc_ctx *outer)
 {
     struct doplotdata_ctx ctx;
-    char xfunc[256], yfunc[256];
     boolean exitflag;
     char ch;
     log_action *act;
 
     ctx.outer = outer;
-    strcpy(xfunc, xfunc_);
-    strcpy(yfunc, yfunc_);
     act = lp_gg;
     strcpy(xfun, datagattr[x_func].c);
     if (*xfunc != '\0' && strcmp(xfunc, xfun))
@@ -3015,11 +3009,11 @@ getintattr(log_gattrrec *ga, char *args)
  */
 
 static void
-parsecommand(char *cmd_, char *args_)
+parsecommand(char *cmd, char *args_)
 {
     char args[256];
     na_strlist *l1;
-    char cmd[256], buf[256];
+    char buf[256];
     na_strlist *l2;
     long i;
     log_action *act;
@@ -3027,7 +3021,6 @@ parsecommand(char *cmd_, char *args_)
     char msg[256];
     double lw;
 
-    strcpy(cmd, cmd_);
     strcpy(args, args_);
     act = lp_gg;
     if (!strcmp(cmd, "PENCOLOR"))

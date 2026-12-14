@@ -394,12 +394,8 @@ screencolor(long col)
  */
 
 static boolean
-comparestr(char *s_, char *t_)
+comparestr(char *s, char *t)
 {
-    char s[256], t[256];
-
-    strcpy(s, s_);
-    strcpy(t, t_);
     if (*t == '\0')
 	return true;
     else
@@ -2178,17 +2174,16 @@ readgates(struct rshapes_ctx *ctx, char *gname, char *ggroup, boolean verify)
  */
 
 static boolean
-rshapes(char *s_, char *gname_)
+rshapes(char *s, char *gname_)
 {
     struct rshapes_ctx ctx;
     boolean Result;
-    char s[256], gname[256];
+    char gname[256];
     char s1[256], ggroup[256];
     krec *k, *k1;
     boolean verify;
     char text[256];
 
-    strcpy(s, s_);
     strcpy(gname, gname_);
     wildcards(gname, ggroup, &verify);
     if (*s == '\0')

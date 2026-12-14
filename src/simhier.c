@@ -462,11 +462,8 @@ showcontrol(hdefrec *hdef, char *msg)
  */
 
 static void
-showerrormsg(hdefrec *hdef, char *msg_)
+showerrormsg(hdefrec *hdef, char *msg)
 {
-    char msg[256];
-
-    strcpy(msg, msg_);
     if (logsima_action.lact->msgstamp != viserrorstamp)
     {
 	viserrorstamp = logsima_action.lact->msgstamp;
@@ -4606,13 +4603,11 @@ dodump(struct compilepage_ctx *ctx)
  */
 
 static void
-dowritefile(char *fn_, struct compilepage_ctx *ctx)
+dowritefile(char *fn, struct compilepage_ctx *ctx)
 {
-    char fn[256];
     FILE *f;
     char msg[256];
 
-    strcpy(fn, fn_);
     snprintf(msg, sizeof(msg), "Writing definition to file %s", fn);
     (*logsima_action.lact->hook.vmessage)(msg);
     f = fopen(fn, "w");
@@ -5496,7 +5491,6 @@ updateinstance(log_grec *g)
     instinfo *ii;
     hdefrec *hdef;
     log_gattrrec *gattr;
-    long i;
     char text[12];
     char text2[38];
 
@@ -5638,7 +5632,7 @@ Log_16_inst(log_dig_action *act)
 {
     log_grec *curgate;
     instinfo *ii, *ii2;
-    long i, j;
+    long i;
     short drawx, drawy;
     boolean drawflag, attr2;
     char attr1[256];

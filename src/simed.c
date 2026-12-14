@@ -723,13 +723,6 @@ indent_dig(uchar *proc, long pc)
 }
 
 
-/* Context shared by length_dig() and its nested helper functions */
-struct length_dig_ctx
-{
-    uchar *proc;
-    long pc;
-};
-
 /*
  *---------------------------------------------------------------------
  * instlen --
@@ -737,19 +730,19 @@ struct length_dig_ctx
  */
 
 static void
-instlen(struct length_dig_ctx *ctx)
+instlen(uchar *proc, long *pc)
 {
     uchar ch;
 
-    ch = ctx->proc[ctx->pc];
-    ctx->pc++;
+    ch = proc[*pc];
+    (*pc)++;
     switch (ch / 16)
     {
 	case 0:
 	    switch (ch)
 	    {
 		case 0:
-		    ctx->pc--;
+		    (*pc)--;
 		    break;
 
 		case 1:
@@ -760,7 +753,7 @@ instlen(struct length_dig_ctx *ctx)
 
 		default:
 		    if (ch >= 3 && ch <= 14)
-			instlen(ctx);
+			instlen(proc, pc);
 		    break;
 	    }
 	    break;
@@ -771,37 +764,37 @@ instlen(struct length_dig_ctx *ctx)
 		case 0:
 		case 1:
 		case 8:
-		    ctx->pc += (ctx->proc[ctx->pc] >= 128) + 1;
-		    instlen(ctx);
+		    *pc += (proc[*pc] >= 128) + 1;
+		    instlen(proc, pc);
 		    break;
 
 		case 9:
 		case 10:
 		case 11:
-		    ctx->pc += (ctx->proc[ctx->pc] >= 128) + 1;
+		    *pc += (proc[*pc] >= 128) + 1;
 		    break;
 
 		case 6:
-		    ctx->pc += ctx->proc[ctx->pc] - 31;
+		    *pc += proc[*pc] - 31;
 		    break;
 
 		case 7:
-		    ctx->pc += ctx->proc[ctx->pc] - 33;
+		    *pc += proc[*pc] - 33;
 		    break;
 
 		case 2:
-		    ctx->pc += ctx->proc[ctx->pc + 1] - 126;
+		    *pc += proc[*pc + 1] - 126;
 		    break;
 
 		case 12:
 		case 13:
-		    instlen(ctx);
+		    instlen(proc, pc);
 		    break;
 
 		case 14:
 		case 15:
-		    ctx->pc++;
-		    instlen(ctx);
+		    (*pc)++;
+		    instlen(proc, pc);
 		    break;
 	    }
 	    break;
@@ -811,7 +804,7 @@ instlen(struct length_dig_ctx *ctx)
 	case 4:
 	case 5:
 	case 6:
-	    instlen(ctx);
+	    instlen(proc, pc);
 	    break;
 
 	case 7:
@@ -834,8 +827,8 @@ instlen(struct length_dig_ctx *ctx)
 		case 3:
 		case 4:
 		case 10:
-		    instlen(ctx);
-		    instlen(ctx);
+		    instlen(proc, pc);
+		    instlen(proc, pc);
 		    break;
 
 		case 5:
@@ -844,7 +837,7 @@ instlen(struct length_dig_ctx *ctx)
 		case 13:
 		case 14:
 		case 17:
-		    instlen(ctx);
+		    instlen(proc, pc);
 		    break;
 
 		case 8:
@@ -854,12 +847,12 @@ instlen(struct length_dig_ctx *ctx)
 		    break;
 
 		case 16:
-		    ctx->pc++;
+		    (*pc)++;
 		    break;
 
 		case 11:
 		case 12:
-		    ctx->pc += (ctx->proc[ctx->pc] >= 128) + 1;
+		    *pc += (proc[*pc] >= 128) + 1;
 		    break;
 	    }
 	    break;
@@ -876,16 +869,13 @@ instlen(struct length_dig_ctx *ctx)
 long
 length_dig(uchar *proc, long pc)
 {
-    struct length_dig_ctx ctx;
     long savepc;
 
-    ctx.proc = proc;
-    ctx.pc = pc;
-    savepc = ctx.pc;
-    instlen(&ctx);
-    if (ctx.proc[ctx.pc] == '\026') /*comment*/
-	instlen(&ctx);
-    return (ctx.pc - savepc);
+    savepc = pc;
+    instlen(proc, &pc);
+    if (proc[pc] == '\026') /*comment*/
+	instlen(proc, &pc);
+    return (pc - savepc);
 }
 
 

@@ -459,7 +459,7 @@ compile(char *ex, char *rex, char *chars_, boolean cimode)
 void
 re_compile(char *ex_, char *rex, char *chars)
 {
-    char ex[256];
+    char ex[256]; /* the caller may use the same string for ex and rex */
 
     strcpy(ex, ex_);
     compile(ex, rex, chars, false);
@@ -475,7 +475,7 @@ re_compile(char *ex_, char *rex, char *chars)
 void
 re_cicompile(char *ex_, char *rex, char *chars)
 {
-    char ex[256];
+    char ex[256]; /* the caller may use the same string for ex and rex */
 
     strcpy(ex, ex_);
     compile(ex, rex, chars, true);

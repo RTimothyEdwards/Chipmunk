@@ -2573,10 +2573,9 @@ newtool(log_tool **t, char *name)
  */
 
 static log_tool *
-findtool(char *name_)
+findtool(char *name)
 {
     log_tool *Result;
-    char name[17];
     log_tool *lp;
     char savefunc[17];
     char saveargs[256];
@@ -2585,7 +2584,6 @@ findtool(char *name_)
     boolean ready;
     cnfrec *cnfp;
 
-    strcpy(name, name_);
     strcpy(savefunc, gg.func);
     strcpy(saveargs, gg.funcarg);
     lp = gg.toolbase;
@@ -16590,14 +16588,6 @@ configkind(short i)
 }
 
 
-/* Context shared by setattr() and its nested helper functions */
-struct setattr_ctx
-{
-    log_gattrrec *gattr;
-    log_kattrrec *kattr;
-    short p;
-};
-
 /*
  *---------------------------------------------------------------------
  * tryconfigattr --
@@ -16605,12 +16595,12 @@ struct setattr_ctx
  */
 
 static boolean
-tryconfigattr(struct setattr_ctx *ctx)
+tryconfigattr(log_gattrrec *gattr, log_kattrrec *kattr, short p)
 {
     gg.actflag = true;
-    gg.actx = ctx->p + 1; /* actx counts from 1 */
-    gg.actgattr = ctx->gattr;
-    gg.actkattr = ctx->kattr;
+    gg.actx = p + 1; /* actx counts from 1 */
+    gg.actgattr = gattr;
+    gg.actkattr = kattr;
     (*gg.acttool->proc)(&gg);
     return (gg.actflag);
 }
@@ -16623,9 +16613,8 @@ tryconfigattr(struct setattr_ctx *ctx)
  */
 
 static boolean
-setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
+setattr(log_gattrrec *gattrs, log_kattrrec *kattr, short p, char *buf)
 {
-    struct setattr_ctx ctx;
     boolean touched;
     long savei;
     double r1, saver;
@@ -16635,12 +16624,9 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
     na_strlist *l1;
     log_gattrrec *gattr;
 
-    ctx.gattr = gattr_;
-    ctx.kattr = kattr;
-    ctx.p = p;
     touched = false;
-    gattr = &ctx.gattr[ctx.p];
-    switch (ctx.kattr[ctx.p].dtype)
+    gattr = &gattrs[p];
+    switch (kattr[p].dtype)
     {
 	case 'R':
 	case 'U':
@@ -16652,12 +16638,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 	    if (*buf == '\0' || !(buf[0] == '-' || buf[0] == '+' ||
 				  buf[0] == '.' || isdigit(buf[0])))
 	    {
-		if (ctx.kattr[ctx.p].opt)
+		if (kattr[p].opt)
 		    gattr->blnk = true;
 		else
 		{
 		    gattr->blnk = false;
-		    gattr->r = ctx.kattr[ctx.p].r;
+		    gattr->r = kattr[p].r;
 		}
 		touched = true;
 	    }
@@ -16670,7 +16656,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 		    touched = true;
 		}
 	    }
-	    if (!tryconfigattr(&ctx))
+	    if (!tryconfigattr(gattrs, kattr, p))
 	    {
 		gattr->r = saver;
 		gattr->blnk = saveb;
@@ -16686,12 +16672,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 	    if (*buf == '\0' ||
 		!(buf[0] == '+' || buf[0] == '-' || isdigit(buf[0])))
 	    {
-		if (ctx.kattr[ctx.p].opt)
+		if (kattr[p].opt)
 		    gattr->blnk = true;
 		else
 		{
 		    gattr->blnk = false;
-		    gattr->i1 = ctx.kattr[ctx.p].i1;
+		    gattr->i1 = kattr[p].i1;
 		}
 		touched = true;
 	    }
@@ -16704,7 +16690,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 		    touched = true;
 		}
 	    }
-	    if (!tryconfigattr(&ctx))
+	    if (!tryconfigattr(gattrs, kattr, p))
 	    {
 		gattr->i1 = savei;
 		gattr->blnk = saveb;
@@ -16721,12 +16707,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 		!(buf[0] >= 'a' && buf[0] <= 'f' ||
 		  buf[0] >= 'A' && buf[0] <= 'F' || isdigit(buf[0])))
 	    {
-		if (ctx.kattr[ctx.p].opt)
+		if (kattr[p].opt)
 		    gattr->blnk = true;
 		else
 		{
 		    gattr->blnk = false;
-		    gattr->i1 = ctx.kattr[ctx.p].i1;
+		    gattr->i1 = kattr[p].i1;
 		}
 		touched = true;
 	    }
@@ -16739,7 +16725,7 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 		    touched = true;
 		}
 	    }
-	    if (!tryconfigattr(&ctx))
+	    if (!tryconfigattr(gattrs, kattr, p))
 	    {
 		gattr->i1 = savei;
 		gattr->blnk = saveb;
@@ -16750,14 +16736,14 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 	case 'C':
 	    strcpy(savebuf, gattr->c);
 	    strtrim(buf);
-	    if (*buf == '\0' && !ctx.kattr[ctx.p].opt)
-		strcpy(buf, ctx.kattr[ctx.p].c);
-	    else if (strlen(buf) > ctx.kattr[ctx.p].prec)
+	    if (*buf == '\0' && !kattr[p].opt)
+		strcpy(buf, kattr[p].c);
+	    else if (strlen(buf) > kattr[p].prec)
 	    {
-		buf[ctx.kattr[ctx.p].prec] = '\0';
+		buf[kattr[p].prec] = '\0';
 	    }
 	    strcpy(gattr->c, buf);
-	    if (tryconfigattr(&ctx))
+	    if (tryconfigattr(gattrs, kattr, p))
 		touched = true;
 	    else
 		strcpy(gattr->c, savebuf);
@@ -16767,10 +16753,10 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 	case 'A':
 	    strcpy(savebuf, gattr->sp);
 	    strtrim(buf);
-	    if (*buf == '\0' && !ctx.kattr[ctx.p].opt)
-		strcpy(buf, ctx.kattr[ctx.p].sp);
+	    if (*buf == '\0' && !kattr[p].opt)
+		strcpy(buf, kattr[p].sp);
 	    strchange(&gattr->sp, buf);
-	    if (tryconfigattr(&ctx))
+	    if (tryconfigattr(gattrs, kattr, p))
 		touched = true;
 	    else
 		strchange(&gattr->sp, savebuf);
@@ -16795,14 +16781,14 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 		gattr->blnk = false;
 	    }
 	    else if ((buf[0] == 'x' || buf[0] == 'X' || buf[0] == ' ') &&
-		     ctx.kattr[ctx.p].opt)
+		     kattr[p].opt)
 		gattr->blnk = true;
 	    else if (buf[0] == 'z' || buf[0] == 'Z' || buf[0] == ' ')
 	    {
 		gattr->b = !gattr->b;
 		gattr->blnk = false;
 	    }
-	    if (tryconfigattr(&ctx))
+	    if (tryconfigattr(gattrs, kattr, p))
 		touched = true;
 	    else
 	    {
@@ -16814,12 +16800,12 @@ setattr(log_gattrrec *gattr_, log_kattrrec *kattr, short p, char *buf)
 	case 'V':
 	    savei = gattr->nv;
 	    strtrim(buf);
-	    l1 = ctx.kattr[ctx.p].v;
+	    l1 = kattr[p].v;
 	    while (l1 != NULL && strcicmp(l1->s, buf) != 0)
 		l1 = l1->next;
 	    if (l1 != NULL)
 		gattr->nv = (long)l1->value;
-	    if (tryconfigattr(&ctx))
+	    if (tryconfigattr(gattrs, kattr, p))
 		touched = true;
 	    else
 		gattr->nv = savei;

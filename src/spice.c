@@ -202,11 +202,8 @@ static char nodeprefix[11];
  */
 
 static na_strlist *
-strlist_find_r(na_strlist *l1, char *wrd_)
+strlist_find_r(na_strlist *l1, char *wrd)
 {
-    char wrd[256];
-
-    strcpy(wrd, wrd_);
     while (l1 != NULL && !re_compare(wrd, l1->s))
 	l1 = l1->next;
     return l1;
@@ -271,12 +268,10 @@ struct Log_logspc_proc_ctx
  */
 
 static void
-message(char *s_, struct Log_logspc_proc_ctx *ctx)
+message(char *s, struct Log_logspc_proc_ctx *ctx)
 {
-    char s[256];
     char msg[256];
 
-    strcpy(s, s_);
     snprintf(msg, sizeof(msg), "LOGSPC:  %s", s);
     (*ctx->act->hook.message)(msg);
 }
@@ -289,12 +284,10 @@ message(char *s_, struct Log_logspc_proc_ctx *ctx)
  */
 
 static void
-emessage(char *s_, struct Log_logspc_proc_ctx *ctx)
+emessage(char *s, struct Log_logspc_proc_ctx *ctx)
 {
-    char s[256];
     char msg[256];
 
-    strcpy(s, s_);
     snprintf(msg, sizeof(msg), "LOGSPC:  %s", s);
     (*ctx->act->hook.message)(msg);
     ctx->errflag = true;
@@ -308,12 +301,10 @@ emessage(char *s_, struct Log_logspc_proc_ctx *ctx)
  */
 
 static void
-vmessage(char *s_, struct Log_logspc_proc_ctx *ctx)
+vmessage(char *s, struct Log_logspc_proc_ctx *ctx)
 {
-    char s[256];
     char msg[256];
 
-    strcpy(s, s_);
     snprintf(msg, sizeof(msg), "LOGSPC:  %s", s);
     (*ctx->act->hook.vmessage)(msg);
 }
@@ -326,12 +317,10 @@ vmessage(char *s_, struct Log_logspc_proc_ctx *ctx)
  */
 
 static void
-addlabel(char *s_, struct Log_logspc_proc_ctx *ctx)
+addlabel(char *s, struct Log_logspc_proc_ctx *ctx)
 {
-    char s[256];
     log_lrec *l1;
 
-    strcpy(s, s_);
     (*ctx->act->hook.addlabel)(&l1, s);
 }
 
@@ -879,9 +868,8 @@ nameprimgates(primrec *p, struct Log_logspc_proc_ctx *ctx)
  */
 
 static void
-prolog(char *args_, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
+prolog(char *args, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
 {
-    char args[256];
     log_lrec *lb1;
     cellrec *c;
     transrec *t;
@@ -898,7 +886,6 @@ prolog(char *args_, log_brec *bp, struct Log_logspc_proc_ctx *ctx)
     char msg[256];
     long lastsignal, numpins;
 
-    strcpy(args, args_);
     strlist_empty(&ports);
     strlist_copy(&saveglobals, globals);
     strlist_copy(&saveorphans, orphans);
