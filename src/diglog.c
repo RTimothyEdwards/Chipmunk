@@ -15826,6 +15826,14 @@ scrnincr(short p, struct editattrs_ctx *ctx)
     return r1;
 }
 
+/*
+ *---------------------------------------------------------------------
+ * callconfig --
+ *
+ *	Call one of the procedures given to editattrs(), if there is one.
+ *---------------------------------------------------------------------
+ */
+
 static void
 callconfig(void (*proc)(void), struct editattrs_ctx *ctx)
 {
@@ -15836,7 +15844,8 @@ callconfig(void (*proc)(void), struct editattrs_ctx *ctx)
     gg.actnode = ctx->node;
     gg.actgattr = ctx->gattr;
     gg.actkattr = ctx->kattr;
-    (*proc)();
+    if (proc != NULL)
+	(*proc)();
 }
 
 /*
@@ -18074,12 +18083,12 @@ hnproc3(void)
 
 /*
  *---------------------------------------------------------------------
- * haproc1 --
+ * updatehistattrs --
  *---------------------------------------------------------------------
  */
 
 static void
-haproc1(void)
+updatehistattrs(void)
 {
     log_gattrrec *gattr;
 
@@ -18108,12 +18117,12 @@ haproc1(void)
 
 /*
  *---------------------------------------------------------------------
- * haproc2 --
+ * checkhistattr --
  *---------------------------------------------------------------------
  */
 
 static void
-haproc2(void)
+checkhistattr(void)
 {
     log_gattrrec *gattr;
     long attrnum;
@@ -18171,19 +18180,6 @@ haproc2(void)
 	    gg.actflag = false;
 	    break;
     }
-}
-
-
-/*
- *---------------------------------------------------------------------
- * haproc3 --
- *---------------------------------------------------------------------
- */
-
-static void
-haproc3(void)
-{
-    /* nothing at all! */
 }
 
 
@@ -18671,8 +18667,8 @@ confighistmode(struct historycommand_ctx *ctx)
     log_hnrec *hn;
 
     flag = histgattr[histalignsigs].b;
-    editattrs(histgattr, histnumattrs, histkattr, histlbl, "Scope", haproc1,
-	      haproc2, haproc3, &ctx->stamp);
+    editattrs(histgattr, histnumattrs, histkattr, histlbl, "Scope",
+	      updatehistattrs, checkhistattr, NULL, &ctx->stamp);
     if (flag)
 	return;
     hn = gg.hnbase;

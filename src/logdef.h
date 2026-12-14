@@ -501,6 +501,13 @@ typedef struct log_hooks
     void (*setcmap)(short n, short r, short g, short b);
     void (*parselabel)(na_strlistrec **lbl, short *numattrs,
 		       log_kattrrec **attr);
+    /*
+     * Edit attributes in a window.  Each of the three procedures may be NULL.
+     * proc:    called regularly, to update the values that are shown
+     * chproc:  called after a value is changed; clears actflag to reject it
+     * relproc: called to step to the next (actflag2 set) or previous value;
+     *          sets actflag if it has done that
+     */
     void (*editattrs)(log_gattrrec *gattr, short numattrs, log_kattrrec *kattr,
 		      na_strlist *lbl, char *name, void (*proc)(void),
 		      void (*chproc)(void), void (*relproc)(void));

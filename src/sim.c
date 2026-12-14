@@ -1548,24 +1548,12 @@ disposenode_dig(log_action *lact, log_nrec **n)
 
 /*
  *---------------------------------------------------------------------
- * digproc1 --
+ * checkdigattr --
  *---------------------------------------------------------------------
  */
 
 static void
-digproc1(void)
-{
-}
-
-
-/*
- *---------------------------------------------------------------------
- * digproc2 --
- *---------------------------------------------------------------------
- */
-
-static void
-digproc2(void)
+checkdigattr(void)
 {
     log_gattrrec *gattr;
     long attrnum;
@@ -1580,18 +1568,6 @@ digproc2(void)
 		logsima_action.lact->actflag = false;
 	    break;
     }
-}
-
-
-/*
- *---------------------------------------------------------------------
- * digproc3 --
- *---------------------------------------------------------------------
- */
-
-static void
-digproc3(void)
-{
 }
 
 
@@ -1731,7 +1707,7 @@ Log_16_proc(log_action *lact)
 
 	case act_select:
 	    (*lact->hook.editattrs)(diggattr, dignumattrs, digkattr, diglbl,
-				    "Digital", digproc1, digproc2, digproc3);
+				    "Digital", NULL, checkdigattr, NULL);
 	    break;
 
 	case act_status:

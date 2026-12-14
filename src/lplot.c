@@ -160,24 +160,12 @@ static short screenpen[numscreenpens];
 
 /*
  *---------------------------------------------------------------------
- * lplotproc1 --
+ * checklplotattr --
  *---------------------------------------------------------------------
  */
 
 static void
-lplotproc1(void)
-{
-}
-
-
-/*
- *---------------------------------------------------------------------
- * lplotproc2 --
- *---------------------------------------------------------------------
- */
-
-static void
-lplotproc2(void)
+checklplotattr(void)
 {
     char buf[256];
     log_action *act;
@@ -222,18 +210,6 @@ lplotproc2(void)
 
 /*
  *---------------------------------------------------------------------
- * lplotproc3 --
- *---------------------------------------------------------------------
- */
-
-static void
-lplotproc3(void)
-{
-}
-
-
-/*
- *---------------------------------------------------------------------
  * configlplot --
  *---------------------------------------------------------------------
  */
@@ -242,30 +218,18 @@ static void
 configlplot(void)
 {
     (*lp_gg->hook.editattrs)(lplotgattr, lplotnumattrs, lplotkattr, lplotlbl,
-			     "LPLOT", lplotproc1, lplotproc2, lplotproc3);
+			     "LPLOT", NULL, checklplotattr, NULL);
 }
 
 
 /*
  *---------------------------------------------------------------------
- * fileproc1 --
+ * checkfileattr --
  *---------------------------------------------------------------------
  */
 
 static void
-fileproc1(void)
-{
-}
-
-
-/*
- *---------------------------------------------------------------------
- * fileproc2 --
- *---------------------------------------------------------------------
- */
-
-static void
-fileproc2(void)
+checkfileattr(void)
 {
     log_action *act;
     log_gattrrec *gattr;
@@ -286,18 +250,6 @@ fileproc2(void)
 
 /*
  *---------------------------------------------------------------------
- * fileproc3 --
- *---------------------------------------------------------------------
- */
-
-static void
-fileproc3(void)
-{
-}
-
-
-/*
- *---------------------------------------------------------------------
  * configfile --
  *---------------------------------------------------------------------
  */
@@ -306,19 +258,7 @@ static void
 configfile(void)
 {
     (*lp_gg->hook.editattrs)(filegattr, filenumattrs, filekattr, filelbl,
-			     "Circuits", fileproc1, fileproc2, fileproc3);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * dataproc1 --
- *---------------------------------------------------------------------
- */
-
-static void
-dataproc1(void)
-{
+			     "Circuits", NULL, checkfileattr, NULL);
 }
 
 
@@ -389,12 +329,12 @@ swaplimits(long i, long j)
 
 /*
  *---------------------------------------------------------------------
- * dataproc2 --
+ * checkdataattr --
  *---------------------------------------------------------------------
  */
 
 static void
-dataproc2(void)
+checkdataattr(void)
 {
     log_action *act;
     log_gattrrec *gattr;
@@ -458,18 +398,6 @@ dataproc2(void)
 
 /*
  *---------------------------------------------------------------------
- * dataproc3 --
- *---------------------------------------------------------------------
- */
-
-static void
-dataproc3(void)
-{
-}
-
-
-/*
- *---------------------------------------------------------------------
  * configdata --
  *---------------------------------------------------------------------
  */
@@ -480,52 +408,7 @@ configdata(void)
     strcpy(xfun, datagattr[x_func].c);
     strcpy(yfun, datagattr[y_func].c);
     (*lp_gg->hook.editattrs)(datagattr, datanumattrs, datakattr, datalbl,
-			     "Data", dataproc1, dataproc2, dataproc3);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * varsproc1 --
- *---------------------------------------------------------------------
- */
-
-static void
-varsproc1(void)
-{
-}
-
-
-/*
- *---------------------------------------------------------------------
- * varsproc2 --
- *---------------------------------------------------------------------
- */
-
-static void
-varsproc2(void)
-{
-    log_action *act;
-
-    act = lp_gg;
-    switch (act->actx)
-    {
-	case 1:
-	    /* blank case */
-	    break;
-    }
-}
-
-
-/*
- *---------------------------------------------------------------------
- * varsproc3 --
- *---------------------------------------------------------------------
- */
-
-static void
-varsproc3(void)
-{
+			     "Data", NULL, checkdataattr, NULL);
 }
 
 
@@ -539,7 +422,7 @@ static void
 configvars(void)
 {
     (*lp_gg->hook.editattrs)(varsgattr, varsnumattrs, varskattr, varslbl,
-			     "Variables", varsproc1, varsproc2, varsproc3);
+			     "Variables", NULL, NULL, NULL);
 }
 
 
