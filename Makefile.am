@@ -189,7 +189,6 @@ noinst_HEADERS = \
 	src/logdef.h \
 	src/logdig.h \
 	src/font.h \
-	src/help.h \
 	src/gatefile.h \
 	src/hier.h \
 	src/lplot.h \

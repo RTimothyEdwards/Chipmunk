@@ -55,7 +55,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/newasm.h>
 #include <p2c/newcrt.h>
 #include <p2c/math.h>
-#include "help.h"
 #include "builtin.h"
 #include "sim.h"
 #include "analog/inter.h"
@@ -83,7 +82,6 @@ const struct ext_proc ext_proc_table[] = {
 
 #define torgkindmenu "ulucurclcccrlllclr"
 
-#define helpfile LOGLIB "/chipmunk.doc" /* unused: help_init is a no-op */
 
 #define charheight 8
 
@@ -190,8 +188,6 @@ static m_tablet_info pen;
 
 static long scrwidth, scrheight;
 
-static long helpdsc;
-
 
 static short defgridspc, gridspc, gridleft, gridx, gridright, gridy, gridbot;
 static short smallx, smally, smallxmin, smallxmax, smallymin, smallymax;
@@ -227,8 +223,8 @@ loglibdir(void)
     return dir;
 }
 
-static boolean firsttime, menuflag, refrkind, needrefr, firsthelp, savedflag,
-	errorflag, exitflag;
+static boolean firsttime, menuflag, refrkind, needrefr, savedflag, errorflag,
+	exitflag;
 
 
 /*
@@ -4517,7 +4513,6 @@ drawcmd(void)
 		    }
 		}
 	    }
-	    m_alpha_off();
 	    m_graphics_on();
 	    if (needrefr)
 	    {
@@ -6879,12 +6874,11 @@ editcmd(char *argument_)
 static void
 helpcmd(void)
 {
-    if (helpdsc == 0)
-    {
-	help_init(helpdsc, helpfile);
-	help_index(helpdsc, "[loged]");
-    }
-    help_do(helpdsc);
+    char name[256];
+
+    snprintf(name, sizeof(name), "%schipmunk.doc", loglibdir());
+    printf("Starting an xterm for help\n");
+    showmanual(name, "THE LOGED PROGRAM");
 }
 
 
@@ -7120,10 +7114,8 @@ main(int argc, char *argv[])
     }
 
     *filename = '\0';
-    firsthelp = false;
     savedflag = true;
     kbase = NULL;
-    helpdsc = 0;
     newsimtype = 0;
     firstpin = 0;
     initscreen();

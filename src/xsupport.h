@@ -3,6 +3,7 @@
 extern void recolor_log_cursors(int color, int force);
 extern void choose_log_cursor(int curs);
 extern void init_X_screen(void);
+extern void showmanual(char *filename, char *heading);
 
 /* A procedure that can be found by its name with findprocedure() */
 struct ext_proc

@@ -59,7 +59,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 #include <p2c/misc.h>
-#include "help.h"
 
 #include <p2c/newci.h>
 #include <p2c/filepack.h>
@@ -467,7 +466,6 @@ static double status_oldtime, status_oldtstep;
 static rablistrec rabtable[rabtabsize]; /* Positions of rabbits */
 static short rabstate;                  /* Rabbit recognizer state */
 
-static long helpptr; /* Help descriptor */
 
 static boolean popup_grid; /* Pop-up menus */
 static logmenurec *popupmenus[4];
@@ -502,8 +500,6 @@ static boolean tempverbose;      /* Verbose mode temporarily on */
 static boolean commandfound;     /* Function name was acknowledged */
 static boolean cursorhide;       /* Cursor is hidden */
 static boolean reportnowait;     /* Don't wait for key on bug reports */
-static boolean firsttraining;    /* Training used for first time */
-static boolean training;         /* Training mode for Help command */
 static boolean snapflag;         /* Snap-to-grid cursor */
 static boolean showsolder;       /* Display solder points */
 static boolean briefprobe;       /* Temporary probe mode */
@@ -703,7 +699,6 @@ static void
 clearalpha(void)
 {
     printf("\f");
-    m_alpha_off();
     nk_gotoxy(0, 0);
 }
 
@@ -717,7 +712,6 @@ clearalpha(void)
 static void
 showalpha(void)
 {
-    m_graphics_off();
     m_alpha_on();
 }
 
@@ -7865,22 +7859,8 @@ dumpnodes(void)
 static void
 gethelp(char *s)
 {
-    char cmdline[256];
-    char *pager;
-
     vmessage("Starting an xterm for help");
-
-    pager = getenv("PAGER");
-    if (!pager)
-	pager = "more";
-
-    if (*m_display_name == '\0')
-	sprintf(cmdline, "xterm -e %s %s & \n", pager, loghelpname);
-    else
-	sprintf(cmdline, "xterm -display %s -e %s %s & \n", m_display_name,
-		pager, loghelpname);
-
-    system(cmdline);
+    showmanual(loghelpname, "");
 }
 
 
@@ -8512,7 +8492,6 @@ trykbd(void)
     if (gg.t.near && !gg.t0.near && gg.showpage >= 0)
     {
 	m_graphics_on();
-	m_alpha_off();
     }
     if (thingstodo != NULL)
     {
@@ -17706,12 +17685,10 @@ doshellescape(char *arg)
     long oldc;
     nk_keytransinfo *ktemp;
 
-    m_graphics_off();
     m_alpha_on();
     oldc = m_maxcolor;
     closedumpfiles();
     nk_settransarray(nk_ktstandard, &ktemp);
-    m_alpha_off();
     m_graphics_on();
     recov(oldc);
     tracemessage(""); /* open the trace file again */
@@ -17731,7 +17708,6 @@ dumphistory(void)
     log_hnrec *hn;
     short i;
 
-    m_graphics_off();
     clearalpha();
     m_alpha_on();
     hn = gg.hnbase;
@@ -23202,19 +23178,6 @@ dofunction(void)
 	    dumpconflicts();
 	    clearfunc();
 	}
-	else if (!strcmp(gg.func, "TRAIN"))
-	{
-	    /*  training := not training;
-	  if training and firsttraining then
-	     begin
-	        gethelp('[Tutorial]');
-	        firsttraining := false;
-	     end;
-	  if not training then
-	     m_graphics_on;
-	  clearalpha;  */
-	    clearfunc();
-	}
 	else if (!strcmp(gg.func, "STATUS"))
 	{
 	    statusdisplay(gg.funcarg);
@@ -23239,22 +23202,6 @@ dofunction(void)
 		stamp(&gg.markerstamp);
 	    }
 	    vmessageflag("Markers are ", gg.markers);
-	    clearfunc();
-	}
-	else if (!strcmp(gg.func, "TRAIN+"))
-	{
-	    if (training)
-	    {
-		help_show(helpptr, "+Q");
-	    }
-	    clearfunc();
-	}
-	else if (!strcmp(gg.func, "TRAIN-"))
-	{
-	    if (training)
-	    {
-		help_show(helpptr, "-Q");
-	    }
 	    clearfunc();
 	}
 	else if (!strcmp(gg.func, "REFRESH"))
@@ -23300,7 +23247,6 @@ dofunction(void)
 		putchar('\n');
 	    }
 	    m_alpha_on();
-	    m_graphics_off();
 	    nk_gotoxy(31, 10);
 	    printf("%c%cExit from program? %c", chryellow, chrplain, chrgreen);
 	    do
@@ -24053,7 +23999,6 @@ initialize(void)
     initscreen2();
     initcolormap();
     libptr = 0;
-    helpptr = 0;
     cursortype = normal;
     oldcursortype = normal;
     cursorflag = false;
@@ -24453,8 +24398,6 @@ initialize(void)
     rabstate = 0;
     rabbits = false;
     rabflag = false;
-    firsttraining = true;
-    training = false;
     cureditmode = 1;
     *modename = '\0';
     modeflag = false;

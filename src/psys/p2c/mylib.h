@@ -107,8 +107,6 @@ extern long m_strwidth(char *, char *);
 extern void m_graphics_on(void);
 extern void m_alpha_on(void);
 
-#define m_graphics_off()
-#define m_alpha_off()
 
 extern void m_readpen(m_tablet_info *pen);
 extern void m_trackpen(m_tablet_info *pen);

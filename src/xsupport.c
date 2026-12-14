@@ -260,3 +260,31 @@ findprocedure(char *name, void (**proc)(void))
 }
 
 
+/*
+ *---------------------------------------------------------------------
+ * showmanual --
+ *
+ *	Show the manual (a text file) in an xterm, from the first line with
+ *	the given heading; "" is the top of the file.
+ *---------------------------------------------------------------------
+ */
+
+void
+showmanual(char *filename, char *heading)
+{
+    char cmdline[1024], display[300], start[100];
+    char *pager;
+
+    pager = getenv("PAGER");
+    if (!pager)
+	pager = "more";
+    *display = '\0';
+    if (*m_display_name != '\0')
+	snprintf(display, sizeof(display), "-display '%s'", m_display_name);
+    *start = '\0';
+    if (*heading != '\0')
+	snprintf(start, sizeof(start), "'+/%s'", heading);
+    snprintf(cmdline, sizeof(cmdline), "xterm %s -e %s %s '%s' &", display,
+	     pager, start, filename);
+    system(cmdline);
+}
