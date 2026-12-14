@@ -429,7 +429,6 @@ typedef struct log_hooks
     void (*report)(short num, char *s);
     void (*alert)(void);
     void (*warning)(void);
-    void (*working)(void);
     void (*message)(char *msg);
     void (*vmessage)(char *msg);
     void (*vmessageflag)(char *msg, boolean b);

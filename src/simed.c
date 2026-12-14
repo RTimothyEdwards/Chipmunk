@@ -1686,7 +1686,6 @@ edit_dig(uchar **proc, long *proclen, char *name_)
     showdef(&ctx);
     do
     {
-	newci_inputmap();
 	if ((*ctx.proc)[ctx.pc] == '\017')
 	    nc_gotoXY((int)P_imax2(ctx.x - 3, 0), (int)ctx.y);
 	else
@@ -1903,7 +1902,6 @@ edit_dig(uchar **proc, long *proclen, char *name_)
 	    }
 	}
     } while (ctx.ch != '\003' && ctx.ch != '\004');
-    newci_inputunmap();
 
     if (sbuf)
 	Free(sbuf);

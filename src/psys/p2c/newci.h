@@ -41,8 +41,6 @@ extern void newci_fullshellescape(char *args, char *opts);
 extern void newci_fulleditescape(char *fn, char *opts, long ln, long pos);
 
 /* also enumerated types, with ord() */
-extern void newci_inputmap(void);
-extern void newci_inputunmap(void);
 extern void newci_inputstring(char *s, int mode, char *possterm, char *term,
 			      int echoterm, long *pos);
 extern long timers_sysclock(void);

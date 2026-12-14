@@ -358,10 +358,6 @@ static short txacross, txdown, across, down, baseline, line1, line2,
 	kindgroupbase, kindgroupleft, kindgroupright, kindgroupstart,
 	kindgroupsize, histdown;
 
-static boolean entrycapslock; /* Capslock status on entry */
-
-static boolean signalcaps; /* Capslock flag for signal-name entry */
-static boolean labelcaps;  /* Capslock flag for label entry */
 
 static char (*gatenames)[9];        /* Index into gate library */
 static short *indexoffset;          /* Offset of each gate */
@@ -636,7 +632,6 @@ initscreen(void)
     kindgroupbase = (baseline + down) / 2;
 
     printf("\200\210");
-    SETRUNLIGHT(' ');
 
     cursorflag = false;
     gg.stillnear = true;
@@ -655,24 +650,6 @@ initscreen2(void)
     initscreen();
     m_clear();
     m_graphics_on();
-}
-
-
-/*==================  WORKING  ===================*/
-/*=                                              =*/
-/*=  Reserved for future use.                    =*/
-/*=                                              =*/
-/*================================================*/
-
-/*
- *---------------------------------------------------------------------
- * working --
- *---------------------------------------------------------------------
- */
-
-static void
-working(void)
-{
 }
 
 
@@ -718,32 +695,6 @@ warning(void)
 }
 
 
-/*==================  NOBLINK  ===================*/
-/*=                                              =*/
-/*=  Turn off the stupid blinking Alpha cursor.  =*/
-/*=                                              =*/
-/*================================================*/
-
-/*
- *---------------------------------------------------------------------
- * noblink --
- *---------------------------------------------------------------------
- */
-
-static void
-noblink(void)
-{
-    nc_cursXY(-1, -1);
-    /*  oldx := xpos;
-    oldy := ypos;
-    xpos := -1;
-    ypos := -1;
-    call(updatecursorhook);
-    xpos := oldx;
-    ypos := oldy; */
-}
-
-
 /*
  *---------------------------------------------------------------------
  * clearalpha --
@@ -756,7 +707,6 @@ clearalpha(void)
     if (!onescreen)
     {
 	printf("\f");
-	noblink();
 	m_alpha_off();
     }
     nk_gotoxy(0, 0);
@@ -3037,7 +2987,6 @@ clearshowalpha(void)
 	clearscreen();
     printf("\f");
     nk_gotoxy(0, 0);
-    noblink();
     showalpha();
 }
 
@@ -3058,34 +3007,6 @@ clearshowalpha(void)
 /*=     and handles Rabbit mode.                 =*/
 /*=                                              =*/
 /*================================================*/
-
-/*
- *---------------------------------------------------------------------
- * show_events --
- *---------------------------------------------------------------------
- */
-
-static void
-show_events(void)
-{
-    /*zEMBED
-     char buf[30];
-     extern int m_events_received;
-     static int old_events, old_serial, old_time;
-     int serial, time = timers_sysclock() / 200;
-     sprintf(buf, "%d", m_events_received);
-     m_color(log_red);
-     if (m_events_received > old_events)
-        drawstr2(5, 20, buf);
-     old_events = m_events_received;
-     sprintf(buf, "%d", serial = XNextRequest(m_display));
-     if (serial > old_serial && time != old_time)
-        drawstr2(5, 29, buf),
-        old_serial = serial + 2,
-        old_time = time;
-  */
-}
-
 
 /*==================  POLLKBD2  ==================*/
 /*=                                              =*/
@@ -3147,7 +3068,6 @@ pen(void)
 
     gg.t0 = gg.t;
     m_readpen(&gg.t);
-    show_events();
     gg.stillnear = (gg.stillnear && gg.t.near);
     gg.incircuit = (gg.t.y < baseline && gg.showpage > 0);
     if (snapflag && gg.incircuit)
@@ -3355,17 +3275,6 @@ inkey2(void)
     else
 	realkey = nk_getkey();
     ch = realkey;
-    if ((ch & 255) >= 168 && (ch & 255) <= 239 && nk_capslock)
-    {
-	if ((ch & 255) <= 193)
-	{
-	    ch += 46;
-	}
-	else if ((ch & 255) >= 214)
-	{
-	    ch -= 46;
-	}
-    }
     gg.fastspeed = gg.fastmin;
     return ch;
 }
@@ -3381,29 +3290,6 @@ static void
 inkey3(char *ch)
 {
     *ch = inkey2();
-}
-
-
-/*
- *---------------------------------------------------------------------
- * inkey4 --
- *---------------------------------------------------------------------
- */
-
-static char
-inkey4(void)
-{
-    /* undo CAPSLOCK key */
-    char ch;
-
-    ch = inkey2();
-    if (!nk_capslock)
-	return ch;
-    if (isupper(ch))
-	ch += 32;
-    else if (islower(ch))
-	ch -= 32;
-    return ch;
 }
 
 
@@ -4975,7 +4861,6 @@ refresh(void)
     refrpagedisp();
     if (!gg.invisible && !gg.showconflicts)
     {
-	working();
 	suppressdots = gg.dotsvisible;
 	g = gg.gbase[pg];
 	while (g != NULL)
@@ -4986,7 +4871,6 @@ refresh(void)
 	    g = g->next;
 	}
 	suppressdots = false;
-	working();
 	if (gg.glowmode)
 	{
 	    hw = gg.hwbase[pg];
@@ -5001,7 +4885,6 @@ refresh(void)
 		}
 		hw = hw->next;
 	    }
-	    working();
 	    vw = gg.vwbase[pg];
 	    while (vw != NULL)
 	    {
@@ -5014,7 +4897,6 @@ refresh(void)
 		}
 		vw = vw->next;
 	    }
-	    working();
 	    if (showsolder)
 	    {
 		s = gg.sbase[pg];
@@ -5043,7 +4925,6 @@ refresh(void)
 		}
 		hw = hw->next;
 	    }
-	    working();
 	    vw = gg.vwbase[pg];
 	    while (vw != NULL)
 	    {
@@ -5055,7 +4936,6 @@ refresh(void)
 		}
 		vw = vw->next;
 	    }
-	    working();
 	    if (showsolder)
 	    {
 		s = gg.sbase[pg];
@@ -5083,7 +4963,6 @@ refresh(void)
     }
     else
     {
-	working();
 	g = gg.gbase[pg];
 	while (g != NULL)
 	{
@@ -5092,7 +4971,6 @@ refresh(void)
 	    g = g->next;
 	}
     }
-    working();
     if (!gg.textinvisible)
     {
 	b = gg.bbase[pg];
@@ -5101,7 +4979,6 @@ refresh(void)
 	    drawboxc(b, gg.color.dashbox);
 	    b = b->next;
 	}
-	working();
 	l = gg.lbase[pg];
 	m_color(gg.color.labeltext);
 	while (l != NULL)
@@ -5115,7 +4992,6 @@ refresh(void)
 	    l = l->next;
 	}
     }
-    working();
     if (gg.markers)
 	drawmarkersc(gg.color.marker);
     clipoff();
@@ -5415,7 +5291,6 @@ refrmenu(void)
 {
     short i, limit;
 
-    working();
     remcursor();
     uerase(0, baseline + 2, across, down);
     clipoff();
@@ -7565,7 +7440,6 @@ garbagecoll(void)
     log_vwrec *vw;
     short i, pg;
 
-    working();
     n = gg.nbase;
     while (n != NULL)
     {
@@ -7601,7 +7475,6 @@ garbagecoll(void)
 	    gg.signaltab[i].np->ref++;
     }
     callsimtools(act_refnodes);
-    working();
     purgesignaltab();
     n = gg.nbase;
     while (n != NULL)
@@ -8664,7 +8537,7 @@ trykbd(void)
 	return;
     norabbits();
     rabtime = timers_sysclock();
-    ch = inkey4();
+    ch = inkey2();
     switch (ch)
     {
 	case KEY_SELECT:
@@ -9352,7 +9225,6 @@ delhwire(log_hwrec *hw)
     pg = gg.curpage - 1;
     if (gg.traceflag)
 	fprintf(tracefile, "Delete hwire %ld\n", (long)hw);
-    working();
     clipon();
     m_color(gg.color.backgr);
     hline(hw->x1, hw->x2, hw->y);
@@ -9455,7 +9327,6 @@ delvwire(log_vwrec *vw)
     pg = gg.curpage - 1;
     if (gg.traceflag)
 	fprintf(tracefile, "Delete vwire %ld\n", (long)vw);
-    working();
     clipon();
     m_color(gg.color.backgr);
     vline(vw->x, vw->y1, vw->y2);
@@ -9756,7 +9627,6 @@ combinenodes(log_nrec **n2, log_nrec **n1, cnrec *cnbase)
     if (gg.traceflag)
 	fprintf(tracefile, "Combine node %ld into %ld\n", (long)(*n1),
 		(long)(*n2));
-    working();
     if (*n2 == NULL)
 	switchnode(n2, *n1);
     nn1 = *n1; /*VAR params may change out from under us*/
@@ -10288,7 +10158,6 @@ addhwire(short x1, short x2, short y, short colr)
     sortshints(&x1, &x2);
     cnbase = NULL;
     remcursor();
-    working();
     clipon();
     if (!vlsi)
 	colr = log_wcol_normal;
@@ -10449,7 +10318,6 @@ addvwire(short x, short y1, short y2, short colr)
     sortshints(&y1, &y2);
     cnbase = NULL;
     remcursor();
-    working();
     clipon();
     if (!vlsi)
 	colr = log_wcol_normal;
@@ -10641,7 +10509,6 @@ connectgate(log_grec *g)
 	fprintf(tracefile, "Connect gate %ld, type %s\n", (long)g,
 		g->kind->name);
     linkgate(&g);
-    working();
     initpinpos(g);
     for (i = 0; i < g->kind->numpins; i++)
     {
@@ -12779,7 +12646,6 @@ moveobject(void)
 	clipoff();
 	scroll();
     } while (gg.t.depressed);
-    working();
     gg.movinghw = NULL;
     gg.movingvw = NULL;
     remcursor();
@@ -14069,7 +13935,6 @@ readlibrary_at(char *n_, short where, boolean loadit)
     long limit;
 
     sprintf(n, "%.8s", n_);
-    working();
     strtrim(n);
     found = false;
     count = 0;
@@ -15085,8 +14950,6 @@ listlibrary(void)
 	    }
 	    if (gg.t.near && gg.t.inalpha)
 		nk_gotoxy(gg.t.ax, gg.t.ay);
-	    else
-		noblink();
 	    do
 	    {
 		pass();
@@ -15932,7 +15795,6 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
     {
 	do
 	{
-	    noblink();
 	    do
 	    {
 		pass();
@@ -15949,7 +15811,6 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 	exitflag = false;
 	do
 	{
-	    noblink();
 	    if (ctx.kattr[ctx.p].y <= ctx.ybase ||
 		ctx.kattr[ctx.p].y >= ctx.ybase + txdown)
 	    {
@@ -15999,7 +15860,6 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 				maskvalues(&ctx);
 			    if (ctx.gattr[ctx.p].supr)
 				ch = KEY_UP;
-			    noblink();
 			}
 		    }
 		}
@@ -17061,12 +16921,11 @@ adjustsignal(log_grec *g)
 {
     char n[256];
     uchar ch;
-    boolean savecaps, rightface;
+    boolean rightface;
     char text[256], text2[256];
 
     ch = ' ';
     alert();
-    savecaps = nk_setcapslock(signalcaps);
     rightface = (((g->kind->flags & NRIGHT) != 0) != (g->rot == 0));
     gsignallabel(g->x, g->y, g, gg.color.backgr);
     *n = '\0';
@@ -17142,7 +17001,6 @@ adjustsignal(log_grec *g)
 		 (int)(g->y * gg.scale - gg.yoff - 3),
 		 strrtrim(strcpy(text, n)));
     settofrom(&g, n);
-    signalcaps = nk_setcapslock(savecaps);
 }
 
 
@@ -17560,7 +17418,7 @@ editlabel(log_lrec *l)
     short i, x1, y1;
     long j;
     uchar ch;
-    boolean savecaps, redraw, touching;
+    boolean redraw, touching;
     char name[log_lablen + 1];
     char text[256];
 
@@ -17568,7 +17426,6 @@ editlabel(log_lrec *l)
     clearalpha();
     remcursor();
     alert();
-    savecaps = nk_setcapslock(labelcaps);
     ch = ' ';
     touching = (l != NULL && l == gg.nearlabel);
     if (l == NULL)
@@ -17705,7 +17562,6 @@ editlabel(log_lrec *l)
 	stamp(&gg.labelstamp);
 	chpageplace((int)gg.curpage, l->x, l->y, l->x + l->w, l->y + 2);
     }
-    labelcaps = nk_setcapslock(savecaps);
     gg.t.depressed = false;
     refreshsoon();
 }
@@ -19113,13 +18969,12 @@ historycommand(void)
     uchar ch;
     char name[256];
     log_tool *tool;
-    boolean flag, rmflag, keyflag, savecaps;
+    boolean flag, rmflag, keyflag;
     short scrollpos, scrollmin;
     double newhistfirsttime;
     char text[256];
     char key;
 
-    savecaps = nk_setcapslock(signalcaps);
     remcursor();
     clipoff();
     ctx.vmenu1 = histdown + 5;
@@ -19581,7 +19436,6 @@ historycommand(void)
 	    }
 	}
     } while (strcmp((sprintf(text, "%c", ch), text), EXEC));
-    signalcaps = nk_setcapslock(savecaps);
 }
 
 #undef quit1pos
@@ -21923,8 +21777,6 @@ toolcommand(void)
 		    }
 		    if (gg.t.near && gg.t.inalpha)
 			nk_gotoxy(gg.t.ax, gg.t.ay);
-		    else
-			noblink();
 		    do
 		    {
 			pass();
@@ -23639,7 +23491,6 @@ inithooks(void)
     gg.hook.report = report;
     gg.hook.alert = alert;
     gg.hook.warning = warning;
-    gg.hook.working = working;
     gg.hook.message = message;
     gg.hook.vmessage = vmessage;
     gg.hook.vmessageflag = vmessageflag;
@@ -24513,8 +24364,6 @@ initialize(void)
     gg.showpage = 1;
     realcurpage = 1;
     setvlsimode(vlsi);
-    labelcaps = true;
-    signalcaps = true;
     nk_settransarray(nk_ktstandard, &keytrans);
     curkeytrans = (nk_keytransinfo *)Malloc(sizeof(nk_keytransinfo));
     *curkeytrans = *keytrans;
@@ -24691,7 +24540,6 @@ shownews(void)
 	puts(s);
     }
     m_alpha_on();
-    noblink();
     fclose(f);
 }
 
@@ -24863,7 +24711,6 @@ main(int argc, char *argv[])
     tracefile = NULL;
     dumpfile = NULL;
     gg.initdone = false;
-    entrycapslock = nk_capslock;
     nk_settransarray(nk_ktcurrent, &curkeytrans);
     gg.traceopen = false;
     gg.dumpopen = false;
@@ -25091,7 +24938,6 @@ main(int argc, char *argv[])
     }
     closetools();
     closedumpfiles();
-    nk_setcapslock(entrycapslock);
     nk_settransarray(nk_ktstandard, &curkeytrans);
     showalpha();
     if (dumpfile != NULL)

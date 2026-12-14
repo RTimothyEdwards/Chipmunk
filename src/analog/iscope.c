@@ -385,19 +385,6 @@ Refresh_Iscope(Analog_action *act)
 
 /*
  *---------------------------------------------------------------------
- * Iin_Iscope --
- *
- * Procedure to give current into cell
- *---------------------------------------------------------------------
- */
-
-static void
-Iin_Iscope(Analog_action *act)
-{
-}
-
-/*
- *---------------------------------------------------------------------
  * Erase_Iscope --
  *
  * Procedure to update meter display
@@ -844,10 +831,6 @@ Log_iscope_initlib_32(Analog_action *act)
 
 	case Analog_act_copygate:
 	    Copygate_Iscope(act);
-	    break;
-
-	case Analog_act_Iin:
-	    Iin_Iscope(act);
 	    break;
 
 	case Analog_act_pass1:

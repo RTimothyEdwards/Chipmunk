@@ -75,15 +75,3 @@ systime(timerec *thetime)
     thetime->minute = t->tm_min;
     thetime->centisecond = t->tm_sec * 100 + time.tv_usec / 10000;
 }
-
-
-/*
- *---------------------------------------------------------------------
- * SETRUNLIGHT --
- *---------------------------------------------------------------------
- */
-
-void
-SETRUNLIGHT(char c)
-{
-}

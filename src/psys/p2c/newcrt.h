@@ -64,11 +64,9 @@ extern void nc_setHighlight(int high);
 extern void nc_refreshScreen(void);
 extern short nc_gType(void);
 extern void nc_clearXY(int x, int y, int dx, int dy);
-extern void nc_scrollXY(int dx, int dy);
 extern void nc_insLine(int y, int numLines);
 extern void nc_getXY(long *x, long *y);
 extern void nc_gotoXY(int x, int y);
-extern void nc_cursXY(int x, int y);
 
 extern void nc_cursor_on(void);
 extern void nc_cursor_off(void);

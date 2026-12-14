@@ -186,10 +186,9 @@ static short numright = 30;
 static uchar torgkind = 4;           /* default = center,center */
 static boolean show_preview = false; /* toggle: false=grid, true=small */
 
-static m_chpicrec *chair;
 static m_tablet_info pen;
 
-static long scrwidth, scrheight, chx, chy;
+static long scrwidth, scrheight;
 
 static long helpdsc;
 
@@ -344,9 +343,6 @@ initscreen(void)
     m_init_graphics();
     m_upside_down();
     onescreen = nc_alphashared();
-    m_makechar((void **)(&chair), 11, 11, -5, -5, 0, 0);
-    m_changechar((void *)chair, 1, 5, 0, 5, 11);
-    m_changechar((void *)chair, 1, 0, 5, 11, 5);
     m_choosecursor(1);
     m_setlinestyle(1, 0x8888);
     m_setlinestyle(2, 0xaaaaL);
@@ -368,8 +364,6 @@ initscreen(void)
 	colortrans[4] = red2;
 	colortrans[5] = purple2;
     }
-    chx = -10;
-    chy = -10;
     scrwidth = nc_curWindow->width;
     scrheight = nc_curWindow->height; /*e.g., 24 or 47*/
     setscale(1);
@@ -502,42 +496,6 @@ readyn(char *s)
     } while (strposc(s, ch, 1) == 0);
     printf("%c\n", ch);
     return ch;
-}
-
-
-/*
- *---------------------------------------------------------------------
- * crosshair --
- *---------------------------------------------------------------------
- */
-
-static void
-crosshair(short x, short y)
-{
-    if (x == chx && y == chy)
-	return;
-    m_colormode(m_xor);
-    m_color(white);
-    m_move(chx, chy);
-    m_drawchar((void *)chair);
-    chx = x;
-    chy = y;
-    m_move(chx, chy);
-    m_drawchar((void *)chair);
-    m_colormode(m_normal);
-}
-
-
-/*
- *---------------------------------------------------------------------
- * nocrosshair --
- *---------------------------------------------------------------------
- */
-
-static void
-nocrosshair(void)
-{
-    crosshair(-10, -10);
 }
 
 
@@ -2969,7 +2927,6 @@ refresh1(void)
     vectorrec *vec;
 
     needrefr = false;
-    nocrosshair();
     m_nocursor();
     if (show_preview)
     {
@@ -3078,7 +3035,6 @@ refresh(void)
 {
     if (nc_gType() != nc_g300)
     {
-	nocrosshair();
 	m_nocursor();
 	if (show_preview)
 	    erase(smallxmin, smallymin, smallxmax, smallymax);

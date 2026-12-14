@@ -4,22 +4,6 @@
 #include <X11/Xlib.h>
 
 
-typedef long m_chpicarr[32];
-
-typedef struct m_chpicrec
-{
-    signed int xsize : 8;
-    signed int ysize : 8;
-    signed int xoff : 8;
-    signed int yoff : 8;
-    unsigned int xdim : 8;
-    unsigned int ydim : 8;
-    unsigned int width : 8;
-    unsigned int height : 8;
-    m_chpicarr pic;
-} m_chpicrec;
-
-
 typedef struct m_tablet_info
 {
     long x, y;
@@ -115,14 +99,11 @@ extern void m_drawarrow(long x1, long y1, long x2, long y2, long a, long b);
 extern void m_drawpoly(int, long[], long[]);
 extern void m_fillpoly(int, long[], long[]);
 extern void m_bunny(int x, int y);
-extern void m_drawchar(void **cp);
 extern void m_displaytext(char *str);
 extern void m_drawstr(int, int, char *, char *);
 extern void m_centerstr(int, int, char *, char *);
 extern void m_rightstr(int, int, char *, char *);
 extern long m_strwidth(char *, char *);
-extern void m_makechar(void **, long, long, long, long, long, long);
-extern void m_changechar(void **, long, long, long, long, long);
 extern void m_graphics_on(void);
 extern void m_alpha_on(void);
 

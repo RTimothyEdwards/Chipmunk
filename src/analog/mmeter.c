@@ -407,19 +407,6 @@ Refresh_Mmeter(Analog_action *act)
 
 /*
  *---------------------------------------------------------------------
- * Iin_Mmeter --
- *
- * Procedure to give current into cell
- *---------------------------------------------------------------------
- */
-
-static void
-Iin_Mmeter(Analog_action *act)
-{
-}
-
-/*
- *---------------------------------------------------------------------
  * Erase_Mmeter --
  *
  * Procedure to update meter display
@@ -928,10 +915,6 @@ Log_mmeter_initlib_32(Analog_action *act)
 
 	case Analog_act_copygate:
 	    Copygate_Mmeter(act);
-	    break;
-
-	case Analog_act_Iin:
-	    Iin_Mmeter(act);
 	    break;
 
 	case Analog_act_pass1:

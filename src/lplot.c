@@ -2767,19 +2767,6 @@ doplotdata(char *xfunc, char *yfunc, struct Log_lplot_proc_ctx *outer)
 
 /*
  *---------------------------------------------------------------------
- * setupcomplete --
- *---------------------------------------------------------------------
- */
-
-static boolean
-setupcomplete(void)
-{
-    return true;
-}
-
-
-/*
- *---------------------------------------------------------------------
  * doit --
  *---------------------------------------------------------------------
  */
@@ -2792,25 +2779,17 @@ doit(char *args_, struct Log_lplot_proc_ctx *ctx)
 
     strcpy(args, args_);
     ctx->plotdev = lplot_nodev;
-    if (setupcomplete())
+    act = lp_gg;
+    (*act->hook.getword)(args, cmd);
+    if (!strcmp(cmd, "CIRCUIT") || *cmd == '\0')
+	doplotfile(ctx);
+    else if (!strcmp(cmd, "SCOPE"))
     {
-	act = lp_gg;
-	(*act->hook.getword)(args, cmd);
-	if (!strcmp(cmd, "CIRCUIT") || *cmd == '\0')
-	    doplotfile(ctx);
-	else if (!strcmp(cmd, "SCOPE"))
-	{
-	    strword(args, cmd);
-	    strword(args, cmd2);
-	    doplotdata(cmd, cmd2, ctx);
-	}
-	finish(ctx);
-	(*lp_gg->hook.redrawscreen)();
-	return;
+	strword(args, cmd);
+	strword(args, cmd2);
+	doplotdata(cmd, cmd2, ctx);
     }
-    (*lp_gg->hook.beginerror)();
-    printf("LPLOT:  Parameters are not yet defined\n");
-    (*lp_gg->hook.enderror)();
+    finish(ctx);
     (*lp_gg->hook.redrawscreen)();
 }
 

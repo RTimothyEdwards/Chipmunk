@@ -5,7 +5,6 @@
 #include <p2c/newkbd.h>
 
 /* Global variables declared in newkbd.h */
-boolean nk_capslock;
 
 #include <p2c/mylib.h>
 #include <X11/Xlib.h>

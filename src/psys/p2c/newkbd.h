@@ -48,16 +48,12 @@ typedef struct nk_keytransinfo
 } nk_keytransinfo;
 
 
-extern boolean nk_capslock;
-
-
 #define nk_keybufsize m_pollkbd
 #define nk_getkey m_inkey
 extern void nk_ungetkey(uchar c);
 #define nk_testkey(x) m_testkey()
 #define nk_gotoxy(x, y) nc_gotoXY(x, y)
 #define nk_getxy(x, y) nc_getXY(x, y)
-extern boolean nk_setcapslock(int newcaps);
 extern void nk_settransarray(int opcode, nk_keytransinfo **table);
 
 

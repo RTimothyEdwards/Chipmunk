@@ -17,9 +17,6 @@ extern void sysdate(daterec *thedate);
 extern void systime(timerec *thetime);
 
 
-extern void SETRUNLIGHT(char c);
-
-
 #endif /* SYSDEVS_H */
 
 /* End. */
