@@ -72,9 +72,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 extern char *GetChipmunkPath(char *ev, char *deft);
-char *my_strdup(char *s);
-#undef strdup
-#define strdup my_strdup
 #define newci_findprocedure2 findprocedure
 extern boolean findprocedure(char *name, void (**start)());
 

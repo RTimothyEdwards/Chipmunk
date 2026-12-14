@@ -36,11 +36,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include "simhier.h"
 
 
-char *my_strdup(char *s);
-#undef strdup
-#define strdup my_strdup
-
-
 #define lastmoddate "Apr 21, 1989 5:23 pm by dave"
 
 

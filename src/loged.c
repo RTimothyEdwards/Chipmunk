@@ -61,9 +61,6 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 #include <p2c/regex.h>
 
 
-char *my_strdup(char *);
-#undef strdup
-#define strdup my_strdup
 #define newci_findprocedure2 findprocedure
 extern boolean findprocedure(char *name, void (**start)());
 

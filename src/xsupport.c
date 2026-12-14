@@ -266,21 +266,6 @@ nc_scrollXY(int x, int y)
 }
 
 
-/*
- *---------------------------------------------------------------------
- * my_strdup --
- *---------------------------------------------------------------------
- */
-
-char *
-my_strdup(char *s)
-{
-    char *buf = Malloc(strlen(s) + 1);
-    strcpy(buf, s);
-    return buf;
-}
-
-
 extern struct ext_proc ext_proc_table[];
 
 /*
