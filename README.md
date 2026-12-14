@@ -37,7 +37,7 @@ Screenshot of "diglog", the digital simulator.  Here, diglog has been configured
 to run in "glow" mode, where wires are colored red (1) to black (0) to show the
 state of each net.
 
-![analog screenshot](./diglog_screenshot.png)
+![analog screenshot](./analog_screenshot.png)
 
 Screenshot of "analog", the analog simulator.  This is a log-domain bandpass
 filter tuned to about 8kHz.
