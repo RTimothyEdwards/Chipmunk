@@ -15733,22 +15733,27 @@ static void
 maskvalues(struct editattrs_ctx *ctx)
 {
     short i, numattrs;
+    long line;
+    boolean visible;
 
     numattrs = ctx->numattrs;
     for (i = 0; i < numattrs; i++)
     {
+	line = ctx->kattr[i].y - ctx->ybase;
+	visible = (line >= 0 && line <= txdown);
 	if (ctx->kattr[i].vra != 0 &&
 	    ctx->kattr[i].vr != ctx->gattr[ctx->kattr[i].vra - 1].nv)
 	{
-	    if (!ctx->gattr[i].supr)
-		eraselabelline(ctx->kattr[i].y);
+	    if (!ctx->gattr[i].supr && visible)
+		eraselabelline(line);
 	    ctx->gattr[i].supr = true;
 	}
 	else
 	{
 	    if (ctx->gattr[i].supr)
 	    {
-		drawlabelline(ctx->kattr[i].y, ctx);
+		if (visible)
+		    drawlabelline(line, ctx);
 		drawvalue(i, false, ctx);
 	    }
 	    ctx->gattr[i].supr = false;
@@ -15948,7 +15953,6 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 	    if (ctx.kattr[ctx.p].y <= ctx.ybase ||
 		ctx.kattr[ctx.p].y >= ctx.ybase + txdown)
 	    {
-		i1 = ctx.ybase;
 		if (ctx.kattr[ctx.p].y <= ctx.ybase)
 		{
 		    ctx.ybase = ctx.kattr[ctx.p].y - 1;
@@ -15962,10 +15966,7 @@ editattrs(log_gattrrec *gattr_, short numattrs_, log_kattrrec *kattr_,
 			ctx.ybase = P_imin2(ytotal - txdown - 1,
 					    ctx.kattr[ctx.p].y);
 		}
-		if (abs(ctx.ybase - i1) < txdown)
-		    nc_scrollXY(0, ctx.ybase - i1);
-		else
-		    clearshowalpha();
+		clearshowalpha();
 		drawlabel(&ctx);
 		for (i = 0; i < ctx.numattrs; i++)
 		    ctx.gattr[i].supr = false;
