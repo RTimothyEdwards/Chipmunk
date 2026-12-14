@@ -429,9 +429,7 @@ typedef struct AnaMatRec
 typedef enum
 {
     AnaS_Start,
-    AnaS_Bestrow,
-    AnaS_Divide,
-    AnaS_Subtract,
+    AnaS_Eliminate,
     AnaS_Finish
 } AnaSolve_Type;
 
