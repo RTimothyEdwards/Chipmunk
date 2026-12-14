@@ -611,6 +611,30 @@ AnaExpo(double V)
 	return exp(V);
 }
 
+
+/*
+ *---------------------------------------------------------------------
+ * AnaJunction --
+ *
+ *	The current of a pn junction with voltage V, and its derivative:
+ *	Is * (exp(lam * V) - 1).  Above Vcrow this continues as a straight
+ *	line with the same slope, so that the current stays within bounds.
+ *---------------------------------------------------------------------
+ */
+
+void
+AnaJunction(double V, double Is, double lam, double Vcrow, double *I,
+	    double *dIdV)
+{
+    double IsExp;
+
+    IsExp = Is * AnaExpo(lam * ((V > Vcrow) ? Vcrow : V));
+    *dIdV = lam * IsExp;
+    *I = IsExp - Is;
+    if (V > Vcrow)
+	*I += *dIdV * (V - Vcrow);
+}
+
 /*
  *---------------------------------------------------------------------
  * AnaSqrt --

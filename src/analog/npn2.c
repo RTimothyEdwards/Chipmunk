@@ -43,7 +43,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 typedef struct NPN2Const
 {
     double betaF, betaR; /*Transistor Parameters*/
-    double For1, For2, R1, R2, Is, IECO, ICEO, lam;
+    double Is, IECO, ICEO, lam;
     double Va;     /*Early voltage (Tim 4/6/98) */
     boolean Limit; /*Booleans for indicator light*/
     boolean OldLimit, NewLimit;
@@ -104,7 +104,7 @@ Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
  * IECO = Is / betaR
  * Ifor = ICEO * (Exp((Vbase - Vemit)/Vo) - 1)
  * Irev = IECO * (Exp((Vbase - Vcoll)/Vo) - 1)
- * IBase = Ifor - Irev
+ * IBase = Ifor + Irev
  * IColl = betaF * Ifor - (1 + betaR) * Irev
  * IEmit = -(IBase + IColl)
  * 2nd-order Model (Early effect):
@@ -123,12 +123,9 @@ Ex_NPN2(Analog_action *act)
     double VPin1, VPin2, VPin3, VMem1, VMem2, VMem3;
     NPN2Const *Npn2Var;
     Anainstlist *A_Gate;
-    double Vbe, Vbc, Icap, ExpVbe, For2ExpVbe, ICEOExpVbe, ICEOExpVbeMinOne,
-	    FBlend, InvFBlend, For1Vbe, lamFBlend, Ifor, dFBlenddS, dIfdC,
-	    dIfdB, dIfdE, ExpVbc, For2ExpVbc, IECOExpVbc, IECOExpVbcMinOne,
-	    RBlend, InvRBlend, R1Vbc, lamRBlend, Irev, dRBlenddS, dIrdE, dIrdB,
-	    dIrdC, Ib, dIbdE, dIbdB, dIbdC, Ic, dIcdE, dIcdC, dIcdB, Ie, dIedE,
-	    dIedB, dIedC, Early, Ic0;
+    double Vbe, Vbc, Icap, Ifor, dIfdB, dIfdE, Irev, dIrdB, dIrdC, Ib, dIbdE,
+	    dIbdB, dIbdC, Ic, dIcdE, dIcdC, dIcdB, Ie, dIedE, dIedB, dIedC,
+	    Early, Ic0;
     log_grec *inst;
     AnaMatRec *mat;
 
@@ -155,43 +152,11 @@ Ex_NPN2(Analog_action *act)
     Vbe = VPin1 - VPin3;
     Vbc = VPin1 - VPin2;
 
-    ExpVbe = AnaExpo(Npn2Var->lam * Vbe);
-    For2ExpVbe = Npn2Var->For2 * ExpVbe;
-    ICEOExpVbe = Npn2Var->ICEO * ExpVbe;
-    ICEOExpVbeMinOne = ICEOExpVbe - Npn2Var->ICEO;
-    FBlend = 1 / (1 + For2ExpVbe);
-    InvFBlend = 1 - FBlend;
-
-    For1Vbe = Npn2Var->For1 * Vbe;
-    lamFBlend = Npn2Var->lam * FBlend;
-
-    Ifor = ICEOExpVbeMinOne * FBlend + InvFBlend * For1Vbe;
-
-    dFBlenddS = lamFBlend * For2ExpVbe * FBlend;
-
-    dIfdC = 0.0;
-    dIfdB = ICEOExpVbe * lamFBlend - ICEOExpVbeMinOne * dFBlenddS +
-	    Npn2Var->For1 * InvFBlend + For1Vbe * dFBlenddS;
+    AnaJunction(Vbe, Npn2Var->ICEO, Npn2Var->lam, inst->attr[N_Vcrow].r, &Ifor,
+		&dIfdB);
     dIfdE = -dIfdB;
-
-
-    ExpVbc = AnaExpo(Npn2Var->lam * Vbc);
-    For2ExpVbc = Npn2Var->For2 * ExpVbc;
-    IECOExpVbc = Npn2Var->IECO * ExpVbc;
-    IECOExpVbcMinOne = IECOExpVbc - Npn2Var->IECO;
-    RBlend = 1 / (1 + For2ExpVbc);
-    InvRBlend = 1 - RBlend;
-
-    R1Vbc = Npn2Var->R1 * Vbc;
-    lamRBlend = Npn2Var->lam * RBlend;
-
-    Irev = IECOExpVbcMinOne * RBlend + InvRBlend * R1Vbc;
-
-    dRBlenddS = lamRBlend * For2ExpVbc * RBlend;
-
-    dIrdE = 0.0;
-    dIrdB = IECOExpVbc * lamRBlend - IECOExpVbcMinOne * dRBlenddS +
-	    Npn2Var->R1 * InvRBlend + R1Vbc * dRBlenddS;
+    AnaJunction(Vbc, Npn2Var->IECO, Npn2Var->lam, inst->attr[N_Vcrow].r, &Irev,
+		&dIrdB);
     dIrdC = -dIrdB;
 
     Ib = Ifor + Irev;
@@ -307,7 +272,7 @@ Iin_NPN2(Analog_action *act)
     double VPin3, VMem3;
     NPN2Const *NPN2Var;
     Anainstlist *A_Gate;
-    double Vbe, Vbc, Ib, Ic, Ie, ExpVbe, FBlend, Ifor, ExpVbc, RBlend, Irev;
+    double Vbe, Vbc, Ib, Ic, Ie, Ifor, Irev, Slope;
     double Early;
     log_grec *gate;
 
@@ -338,15 +303,10 @@ Iin_NPN2(Analog_action *act)
 	    Vbe = VPin1 - VPin3;
 	    Vbc = VPin1 - VPin2;
 
-	    ExpVbe = AnaExpo(NPN2Var->lam * Vbe);
-	    FBlend = 1 / (1 + NPN2Var->For2 * ExpVbe);
-	    Ifor = (NPN2Var->ICEO * ExpVbe - NPN2Var->ICEO) * FBlend +
-		   (1 - FBlend) * NPN2Var->For1 * Vbe;
-
-	    ExpVbc = AnaExpo(NPN2Var->lam * Vbc);
-	    RBlend = 1 / (1 + NPN2Var->For2 * ExpVbc);
-	    Irev = (NPN2Var->IECO * ExpVbc - NPN2Var->IECO) * RBlend +
-		   (1 - RBlend) * NPN2Var->R1 * Vbc;
+	    AnaJunction(Vbe, NPN2Var->ICEO, NPN2Var->lam, gate->attr[N_Vcrow].r,
+			&Ifor, &Slope);
+	    AnaJunction(Vbc, NPN2Var->IECO, NPN2Var->lam, gate->attr[N_Vcrow].r,
+			&Irev, &Slope);
 
 	    Ib = Irev + Ifor;
 
@@ -363,15 +323,10 @@ Iin_NPN2(Analog_action *act)
 	    Vbe = VPin1 - VPin3;
 	    Vbc = VPin1 - VPin2;
 
-	    ExpVbe = AnaExpo(NPN2Var->lam * Vbe);
-	    FBlend = 1 / (1 + NPN2Var->For2 * ExpVbe);
-	    Ifor = (NPN2Var->ICEO * ExpVbe - NPN2Var->ICEO) * FBlend +
-		   (1 - FBlend) * NPN2Var->For1 * Vbe;
-
-	    ExpVbc = AnaExpo(NPN2Var->lam * Vbc);
-	    RBlend = 1 / (1 + NPN2Var->For2 * ExpVbc);
-	    Irev = (NPN2Var->IECO * ExpVbc - NPN2Var->IECO) * RBlend +
-		   (1 - RBlend) * NPN2Var->R1 * Vbc;
+	    AnaJunction(Vbe, NPN2Var->ICEO, NPN2Var->lam, gate->attr[N_Vcrow].r,
+			&Ifor, &Slope);
+	    AnaJunction(Vbc, NPN2Var->IECO, NPN2Var->lam, gate->attr[N_Vcrow].r,
+			&Irev, &Slope);
 
 	    Early = 1 - (Vbe + Vbc) / NPN2Var->Va;
 	    Ic = (NPN2Var->betaF * Ifor - NPN2Var->betaR * Irev) * Early - Irev;
@@ -389,15 +344,10 @@ Iin_NPN2(Analog_action *act)
 	    Vbe = VPin1 - VPin3;
 	    Vbc = VPin1 - VPin2;
 
-	    ExpVbe = AnaExpo(NPN2Var->lam * Vbe);
-	    FBlend = 1 / (1 + NPN2Var->For2 * ExpVbe);
-	    Ifor = (NPN2Var->ICEO * ExpVbe - NPN2Var->ICEO) * FBlend +
-		   (1 - FBlend) * NPN2Var->For1 * Vbe;
-
-	    ExpVbc = AnaExpo(NPN2Var->lam * Vbc);
-	    RBlend = 1 / (1 + NPN2Var->For2 * ExpVbc);
-	    Irev = (NPN2Var->IECO * ExpVbc - NPN2Var->IECO) * RBlend +
-		   (1 - RBlend) * NPN2Var->R1 * Vbc;
+	    AnaJunction(Vbe, NPN2Var->ICEO, NPN2Var->lam, gate->attr[N_Vcrow].r,
+			&Ifor, &Slope);
+	    AnaJunction(Vbc, NPN2Var->IECO, NPN2Var->lam, gate->attr[N_Vcrow].r,
+			&Irev, &Slope);
 
 	    Early = 1 - (Vbe + Vbc) / NPN2Var->Va;
 	    Ib = Irev + Ifor;
@@ -556,14 +506,6 @@ NPN2check(log_grec *Inst, long Attrnum)
 		NPN2Var->betaF = Inst->attr[N_betaF].r;
 		MAKE_ICEO(NPN2Var);
 		MAKE_IECO(NPN2Var);
-		NPN2Var->For1 =
-			NPN2Var->ICEO *
-			(AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
-		NPN2Var->R1 =
-			NPN2Var->IECO *
-			(AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
 	    }
 	    break;
 
@@ -576,14 +518,6 @@ NPN2check(log_grec *Inst, long Attrnum)
 		NPN2Var->betaR = Inst->attr[N_betaR].r;
 		MAKE_ICEO(NPN2Var);
 		MAKE_IECO(NPN2Var);
-		NPN2Var->For1 =
-			NPN2Var->ICEO *
-			(AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
-		NPN2Var->R1 =
-			NPN2Var->IECO *
-			(AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
 	    }
 	    break;
 
@@ -603,14 +537,6 @@ NPN2check(log_grec *Inst, long Attrnum)
 		NPN2Var->Is = Inst->attr[N_Is].r;
 		MAKE_ICEO(NPN2Var);
 		MAKE_IECO(NPN2Var);
-		NPN2Var->For1 =
-			NPN2Var->ICEO *
-			(AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
-		NPN2Var->R1 =
-			NPN2Var->IECO *
-			(AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
 	    }
 	    break;
 
@@ -621,16 +547,6 @@ NPN2check(log_grec *Inst, long Attrnum)
 	    else
 	    {
 		NPN2Var->lam = 1 / Inst->attr[N_Ktq].r;
-		NPN2Var->For1 =
-			NPN2Var->ICEO *
-			(AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
-		NPN2Var->R1 =
-			NPN2Var->IECO *
-			(AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
-		NPN2Var->For2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow].r);
-		NPN2Var->R2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow].r);
 	    }
 	    break;
 
@@ -638,19 +554,6 @@ NPN2check(log_grec *Inst, long Attrnum)
 	    if (Inst->attr[Attrnum].r <= 0 || Inst->attr[Attrnum].blnk ||
 		Inst->attr[Attrnum].r > 1.5)
 		Result = false;
-	    else
-	    {
-		NPN2Var->For1 =
-			NPN2Var->ICEO *
-			(AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
-		NPN2Var->R1 =
-			NPN2Var->IECO *
-			(AnaExpo(NPN2Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
-		NPN2Var->For2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow].r);
-		NPN2Var->R2 = AnaExpo(-NPN2Var->lam * Inst->attr[N_Vcrow].r);
-	    }
 	    break;
     }
     return Result;
@@ -706,13 +609,6 @@ Newgate_NPN2(Analog_action *act)
     MAKE_ICEO(NPN2Var);
     MAKE_IECO(NPN2Var);
     NPN2Var->lam = 1 / ICptr->ICKtq;
-    NPN2Var->For1 = NPN2Var->ICEO *
-		    (AnaExpo(NPN2Var->lam * ICptr->ICVcrow) - 1) /
-		    ICptr->ICVcrow;
-    NPN2Var->R1 = NPN2Var->IECO * (AnaExpo(NPN2Var->lam * ICptr->ICVcrow) - 1) /
-		  ICptr->ICVcrow;
-    NPN2Var->For2 = AnaExpo(-NPN2Var->lam * ICptr->ICVcrow);
-    NPN2Var->R2 = AnaExpo(-NPN2Var->lam * ICptr->ICVcrow);
     NPN2Var->Limit = false;
     NPN2Var->OldLimit = false;
     NPN2Var->NewLimit = false;
@@ -851,14 +747,6 @@ Readgate_Npn2(Analog_action *act)
     MAKE_ICEO(Npn2Var);
     MAKE_IECO(Npn2Var);
     Npn2Var->lam = 1 / gate->attr[N_Ktq].r;
-    Npn2Var->For1 = Npn2Var->ICEO *
-		    (AnaExpo(Npn2Var->lam * gate->attr[N_Vcrow].r) - 1) /
-		    gate->attr[N_Vcrow].r;
-    Npn2Var->R1 = Npn2Var->IECO *
-		  (AnaExpo(Npn2Var->lam * gate->attr[N_Vcrow].r) - 1) /
-		  gate->attr[N_Vcrow].r;
-    Npn2Var->For2 = AnaExpo(-Npn2Var->lam * gate->attr[N_Vcrow].r);
-    Npn2Var->R2 = AnaExpo(-Npn2Var->lam * gate->attr[N_Vcrow].r);
     Npn2Var->TauCbc = 0.0;
     Npn2Var->TauCbe = 0.0;
 }

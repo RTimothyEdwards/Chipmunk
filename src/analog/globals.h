@@ -603,6 +603,8 @@ extern void AnaScoreboard(char *Newmessage, long purpose);
 extern boolean AnaCrange(log_grec *Inst, long Attrnum, boolean OkZero);
 extern boolean AnaDisplayrange(log_grec *Inst, long Attrnum);
 extern double AnaExpo(double V);
+extern void AnaJunction(double V, double Is, double lam, double Vcrow,
+			double *I, double *dIdV);
 extern double AnaSqrt(double V);
 extern boolean AnaGate_On_Display(log_grec *Inst);
 extern long AnaGlowVal(long Intensity);

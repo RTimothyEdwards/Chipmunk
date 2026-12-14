@@ -37,7 +37,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 typedef struct Diode1Const
 {
-    double Is, lam, K1, K2;
+    double Is, lam;
 
     boolean Limit, OldLimit, NewLimit;
 } Diode1Const;
@@ -103,8 +103,7 @@ Ex_Diode1(Analog_action *act)
     double VPin2;
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
-    double Vgs, ExpVgs, K2ExpVgs, IsExpVgs, IsExpVgsMinOne, Blend, InvBlend,
-	    K1Vgs, lamBlend, Ifor, dBlenddS, dIfordG;
+    double Vgs, Ifor, dIfordG;
     log_grec *inst;
     AnaMatRec *mat;
 
@@ -119,21 +118,8 @@ Ex_Diode1(Analog_action *act)
     VPin2 = Pin2Ptr->last; /*Use with statement to get to internal variables*/
 
     Vgs = VPin1 - VPin2;
-    ExpVgs = AnaExpo(Diode1Var->lam * Vgs);
-    K2ExpVgs = Diode1Var->K2 * ExpVgs;
-    IsExpVgs = Diode1Var->Is * ExpVgs;
-    IsExpVgsMinOne = IsExpVgs - Diode1Var->Is;
-    Blend = 1 / (1 + K2ExpVgs);
-    InvBlend = 1 - Blend;
-
-    K1Vgs = Diode1Var->K1 * Vgs;
-    lamBlend = Diode1Var->lam * Blend;
-
-    Ifor = IsExpVgsMinOne * Blend + InvBlend * K1Vgs;
-
-    dBlenddS = lamBlend * K2ExpVgs * Blend;
-    dIfordG = IsExpVgs * lamBlend - IsExpVgsMinOne * dBlenddS +
-	      Diode1Var->K1 * InvBlend + K1Vgs * dBlenddS;
+    AnaJunction(Vgs, Diode1Var->Is, Diode1Var->lam, inst->attr[N_Vcrow].r,
+		&Ifor, &dIfordG);
 
     MinI1 = -Ifor;
     MinI2 = Ifor;
@@ -182,7 +168,7 @@ Iin_Diode1(Analog_action *act)
     double VPin2, VMem2;
     Diode1Const *Diode1Var;
     Anainstlist *A_Gate;
-    double Vgs, ExpVgs, Blend, Ifor;
+    double Vgs, Ifor, Slope;
     log_grec *gate;
 
     gate = act->inst;
@@ -199,10 +185,8 @@ Iin_Diode1(Analog_action *act)
 	case 0:
 	    gate = act->inst;
 	    Vgs = VPin1 - VPin2;
-	    ExpVgs = AnaExpo(Diode1Var->lam * Vgs);
-	    Blend = 1 / (1 + Diode1Var->K2 * ExpVgs);
-	    Ifor = Diode1Var->Is * (ExpVgs - 1) * Blend +
-		   (1 - Blend) * Diode1Var->K1 * Vgs;
+	    AnaJunction(Vgs, Diode1Var->Is, Diode1Var->lam,
+			gate->attr[N_Vcrow].r, &Ifor, &Slope);
 	    act->Iin = Ifor + act->Iin;
 	    AnaCapIin(act);
 	    break;
@@ -210,10 +194,8 @@ Iin_Diode1(Analog_action *act)
 	case 1:
 	    gate = act->inst;
 	    Vgs = VPin1 - VPin2;
-	    ExpVgs = AnaExpo(Diode1Var->lam * Vgs);
-	    Blend = 1 / (1 + Diode1Var->K2 * ExpVgs);
-	    Ifor = Diode1Var->Is * (ExpVgs - 1) * Blend +
-		   (1 - Blend) * Diode1Var->K1 * Vgs;
+	    AnaJunction(Vgs, Diode1Var->Is, Diode1Var->lam,
+			gate->attr[N_Vcrow].r, &Ifor, &Slope);
 	    act->Iin = act->Iin - Ifor;
 	    AnaCapIin(act);
 	    break;
@@ -328,10 +310,6 @@ Diode1check(log_grec *Inst, long Attrnum)
 	    else
 	    {
 		Diode1Var->Is = Inst->attr[N_Is].r;
-		Diode1Var->K1 =
-			Diode1Var->Is *
-			(AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
 	    }
 	    break;
 
@@ -342,12 +320,6 @@ Diode1check(log_grec *Inst, long Attrnum)
 	    else
 	    {
 		Diode1Var->lam = 1 / Inst->attr[N_Ktqn].r;
-		Diode1Var->K1 =
-			Diode1Var->Is *
-			(AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
-		Diode1Var->K2 =
-			AnaExpo(-Diode1Var->lam * Inst->attr[N_Vcrow].r);
 	    }
 	    break;
 
@@ -355,15 +327,6 @@ Diode1check(log_grec *Inst, long Attrnum)
 	    if (Inst->attr[Attrnum].r <= 0 || Inst->attr[Attrnum].blnk ||
 		Inst->attr[Attrnum].r > 1.5)
 		Result = false;
-	    else
-	    {
-		Diode1Var->K1 =
-			Diode1Var->Is *
-			(AnaExpo(Diode1Var->lam * Inst->attr[N_Vcrow].r) - 1) /
-			Inst->attr[N_Vcrow].r;
-		Diode1Var->K2 =
-			AnaExpo(-Diode1Var->lam * Inst->attr[N_Vcrow].r);
-	    }
 	    break;
     }
     return Result;
@@ -409,10 +372,6 @@ Newgate_Diode1(Analog_action *act)
     Diode1Var = (Diode1Const *)Malloc(sizeof(Diode1Const));
     Diode1Var->Is = ICptr->ICIs;
     Diode1Var->lam = 1 / ICptr->ICKtqn;
-    Diode1Var->K1 = Diode1Var->Is *
-		    (AnaExpo(Diode1Var->lam * ICptr->ICVcrow) - 1) /
-		    ICptr->ICVcrow;
-    Diode1Var->K2 = AnaExpo(-Diode1Var->lam * ICptr->ICVcrow);
     Diode1Var->Limit = false;
     Diode1Var->OldLimit = false;
     Diode1Var->NewLimit = false;
@@ -512,10 +471,6 @@ Readgate_Diode1(Analog_action *act)
     gate = act->inst;
     Diode1Var->Is = gate->attr[N_Is].r;
     Diode1Var->lam = 1 / gate->attr[N_Ktqn].r;
-    Diode1Var->K1 = Diode1Var->Is *
-		    (AnaExpo(Diode1Var->lam * gate->attr[N_Vcrow].r) - 1) /
-		    gate->attr[N_Vcrow].r;
-    Diode1Var->K2 = AnaExpo(-Diode1Var->lam * gate->attr[N_Vcrow].r);
 }
 
 /*
