@@ -5022,9 +5022,8 @@ labelcmd(void)
 	    {
 		strcpy(snail, "__@/");
 		nc_putStr((int)(scrwidth - 4), 0, snail);
-		do
-		{
-		} while (!m_pollkbd());
+		while (!m_pollkbd())
+		    microsleep(10000);
 		if (m_inkeyn() == '\004')
 		    ch = m_inkey();
 		refr = true;

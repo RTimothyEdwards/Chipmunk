@@ -3047,6 +3047,9 @@ pen(void)
 	oldx = gg.t.x;
 	oldy = gg.t.y;
     }
+    /* pass() sets this again while a simulation runs; without pass(), e.g. */
+    /* while waiting for a key, there is nothing to do                      */
+    gg.busyflag = false;
     /* Be friendly when not running something important */
     if (now - awake > (unsigned long)ALERTNESS)
 	microsleep((unsigned long)10000 * DOZETIME);
@@ -3251,9 +3254,8 @@ inkey2(void)
 {
     char ch;
 
-    do
-    {
-    } while (!pollkbd2());
+    while (!pollkbd2())
+	microsleep(10000);
     if (pushedbackkey != '\0')
     {
 	realkey = pushedbackkey;
@@ -5369,7 +5371,8 @@ static void
 beginerror(void)
 {
     beginbottom();
-    strlist_empty(&thingstodo);
+    if (gg.initdone) /* at startup, still load the files that were given */
+	strlist_empty(&thingstodo);
     warning();
 }
 
@@ -14339,11 +14342,6 @@ readlibrary_at(char *n_, short where, boolean loadit)
     beginerror();
     printf("Can't find gate \"%s\"\n", n);
     enderror();
-    if (!gg.initdone)
-    {
-	sprintf(text, "Can't find gate \"%s\"", n);
-	startfailed(text);
-    }
     return 0;
 }
 
@@ -20494,6 +20492,7 @@ struct loadpage_ctx
     long *ip;
     short numnodes;
     log_nrec **np;
+    na_strlist *missing; /* gates that were not found */
 };
 
 /*
@@ -20512,6 +20511,7 @@ loadfail(char *msg, struct loadpage_ctx *ctx)
 	fclose(ctx->f);
     if (ctx->ip)
 	Free(ctx->ip);
+    strlist_empty(&ctx->missing);
     if (msg == NULL)
 	return LOAD_FAILED;
     strcpy(ctx->reason, msg);
@@ -20624,6 +20624,7 @@ loadpage(char *filename_, char *reason)
     ctx.reason = reason;
     ctx.f = NULL;
     ctx.ip = NULL;
+    ctx.missing = NULL;
     *ctx.reason = '\0';
     if (*filename != '\0')
     {
@@ -20943,7 +20944,14 @@ loadpage(char *filename_, char *reason)
 	    {
 		fgets(tempname, 256, ctx.f);
 		strip_newline(tempname);
-		j = readlibrary(tempname);
+		if (strlist_find(ctx.missing, tempname) != NULL)
+		    j = 0;
+		else
+		{
+		    j = readlibrary(tempname);
+		    if (j == 0)
+			strlist_append(&ctx.missing, tempname);
+		}
 		if (j != 0)
 		{
 		    fscanf(ctx.f, "%hd%hd%hd%hd%ld%hd%hd%*[^\n]", &x, &y, &x1,
@@ -21047,6 +21055,7 @@ loadpage(char *filename_, char *reason)
 	fclose(ctx.f);
 	if (ctx.ip != NULL)
 	    Free(ctx.ip);
+	strlist_empty(&ctx.missing);
 	chpage((int)gg.curpage);
 	gg.pagechanged[pg] = false;
 	if (curfilename[pg] == NULL)
@@ -24412,14 +24421,13 @@ initialize(void)
     simtype_common = findtool("1");
     if (!simtype_common->ready)
 	report(11, rtn);
-    i = 1;
     l1 = ctx.loadgates;
-    while (l1 != NULL && i != 0)
+    while (l1 != NULL)
     {
 	if (*l1->s == '\0')
 	    getgategroup((na_strlistrec *)l1->value);
 	else
-	    i = readlibrary(l1->s);
+	    readlibrary(l1->s);
 	l1 = l1->next;
     }
     strlist_empty(&ctx.loadgates);
