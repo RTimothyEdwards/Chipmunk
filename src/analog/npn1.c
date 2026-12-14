@@ -98,10 +98,13 @@ Limitfill(log_grec *Inst, boolean Limitflag, boolean Erase)
  * Procedure To Simulate Cell In Algorithm
  * Model used:
  * Base = VPin1, Emitter = VPin3 Collector = VPin2
- * IBase: ICEO*(Exp((Vbase-Vcoll)/Vo)-1)+IECO*(Exp((Vbase-Vemit)/Vo)-1)
- * IColl:  betaF*IECO*(Exp((Vbase-Vemit)/Vo)-1)
- * -(1+betaR)*ICEO*(Exp((Vbase-Vcoll)/Vo)-1)
- * IEmit: -(IBase + IColl)
+ * ICEO = Is / betaF
+ * IECO = Is / betaR
+ * Ifor = ICEO * (Exp((Vbase - Vemit)/Vo) - 1)
+ * Irev = IECO * (Exp((Vbase - Vcoll)/Vo) - 1)
+ * IBase = Ifor + Irev
+ * IColl = betaF * Ifor - (1 + betaR) * Irev
+ * IEmit = -(IBase + IColl)
  *---------------------------------------------------------------------
  */
 
@@ -505,8 +508,8 @@ initlib_NPN1(Analog_action *act)
     act->kind->info = (void *)NewCell;
 } /*NPN1_Initlib*/
 
-#define MAKE_ICEO(n) ((n)->ICEO = (n)->Is / (n)->betaR)
-#define MAKE_IECO(n) ((n)->IECO = (n)->Is / (n)->betaF)
+#define MAKE_ICEO(n) ((n)->ICEO = (n)->Is / (n)->betaF)
+#define MAKE_IECO(n) ((n)->IECO = (n)->Is / (n)->betaR)
 
 /* #define MAKE_ICEO(n)	((n)->ICEO=(n)->Is*(n)->betaF/((n)->betaR+(n)->betaF))
    #define MAKE_IECO(n)	((n)->IECO=(n)->Is*(n)->betaR/((n)->betaR+(n)->betaF))
