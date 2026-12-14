@@ -30,7 +30,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 /* 7/12/88 -- Changed newasm_ to na_ -- DAVE */
 
 
-#include <p2c/p2c.h>
+#include "psys/p2c.h"
 
 
 #include "lplot.h"

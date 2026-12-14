@@ -1,6 +1,6 @@
 
 #include <stdlib.h>
-#include <p2c/rnd.h>
+#include "rnd.h"
 
 
 /*

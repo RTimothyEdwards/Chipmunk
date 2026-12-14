@@ -3,7 +3,7 @@
 
 
 #include "logdef.h"
-#include <p2c/sysglobals.h>
+#include "psys/sysglobals.h"
 
 
 /*

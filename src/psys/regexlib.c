@@ -1,10 +1,10 @@
 /* Regular expression search & replace */
 
 
-#include <p2c/p2c.h>
+#include "p2c.h"
 
 
-#include <p2c/regex.h>
+#include "regexlib.h"
 
 
 #define checking false

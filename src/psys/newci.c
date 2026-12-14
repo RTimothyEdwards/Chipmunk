@@ -6,11 +6,10 @@
 
 #include <sys/wait.h>
 #include <time.h>
-#include <p2c/p2c.h>
-#include <p2c/newci.h>
+#include "p2c.h"
+#include "newci.h"
 
-/* Global variables declared in newci.h */
-#include <p2c/newcrt.h>
+#include "newcrt.h"
 
 
 /*

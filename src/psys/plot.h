@@ -2,7 +2,7 @@
 #define PLOT_H
 
 
-#include <p2c/newasm.h>
+#include "newasm.h"
 
 
 #define plot_numscreenpens 8

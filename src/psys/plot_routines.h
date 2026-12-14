@@ -2,9 +2,9 @@
 #define PLOT_ROUTINES_H
 
 
-#include <p2c/sysglobals.h>
-#include <p2c/plot.h>
-#include <p2c/newasm.h>
+#include "sysglobals.h"
+#include "plot.h"
+#include "newasm.h"
 
 
 #define mam_defcharsize 0.018

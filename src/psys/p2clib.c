@@ -11,7 +11,7 @@
 
 #include <errno.h>
 #include <sys/select.h>
-#include <p2c/p2c.h>
+#include "p2c.h"
 
 
 int P_argc;

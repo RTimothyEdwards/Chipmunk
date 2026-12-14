@@ -1,11 +1,11 @@
 
 #include <stdio.h>
 #include <math.h>
-#include <p2c/p2c.h>
-#include <p2c/filepack.h>
+#include "p2c.h"
+#include "filepack.h"
 
-#include <p2c/sysdevs.h>
-#include <p2c/sysglobals.h>
+#include "sysdevs.h"
+#include "sysglobals.h"
 
 
 /*

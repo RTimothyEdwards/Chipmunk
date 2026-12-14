@@ -1,14 +1,12 @@
-#include <p2c/p2c.h>
+#include "p2c.h"
 
 
-#include <p2c/math.h>
-
-/* Global variables declared in math.h */
+#include "mathlib.h"
 
 
-#include <p2c/newci.h>
-#include <p2c/rnd.h>
-#include <p2c/sysglobals.h>
+#include "newci.h"
+#include "rnd.h"
+#include "sysglobals.h"
 
 
 #define rshufsize 17

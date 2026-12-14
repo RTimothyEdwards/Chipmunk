@@ -2,9 +2,9 @@
 #define NEWKBD_H
 
 
-#include <p2c/sysglobals.h>
-#include <p2c/sysdevs.h>
-#include <p2c/misc.h>
+#include "sysglobals.h"
+#include "sysdevs.h"
+#include "misc.h"
 
 
 /* What nk_getkey(), m_inkey() etc. give for some keys */

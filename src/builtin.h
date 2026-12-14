@@ -3,11 +3,11 @@
 
 
 #include "logdef.h"
-#include <p2c/mylib.h>
-#include <p2c/newasm.h>
-#include <p2c/newkbd.h>
-#include <p2c/newci.h>
-#include <p2c/sysdevs.h>
+#include "psys/mylib.h"
+#include "psys/newasm.h"
+#include "psys/newkbd.h"
+#include "psys/newci.h"
+#include "psys/sysdevs.h"
 
 
 extern void Log_0_proc(log_action *act);

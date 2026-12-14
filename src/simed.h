@@ -6,10 +6,10 @@
 
 
 #include "logdig.h"
-#include <p2c/newkbd.h>
-#include <p2c/newasm.h>
-#include <p2c/newci.h>
-#include <p2c/newcrt.h>
+#include "psys/newkbd.h"
+#include "psys/newasm.h"
+#include "psys/newci.h"
+#include "psys/newcrt.h"
 
 
 /* Instructions of a compiled gate definition; the full list is in simed.c */

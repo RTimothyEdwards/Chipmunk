@@ -23,7 +23,6 @@
 
 #include <stdarg.h>
 #include <time.h>
-#include <p2c/sysdevs.h>
 
 #ifdef QUIET /* for speed-diglog.c */
 #define printf(...) 0
@@ -231,24 +230,6 @@ nc_getXY(long *x, long *y)
     *y = 4;
 }
 
-void
-nc_cursXY(int x, int y)
-{
-    printf("nc_cursXY(%d,%d)\n", x, y);
-}
-
-boolean
-nc_alphashared(void)
-{
-    return false;
-}
-
-short
-nc_gType(void)
-{
-    return 0;
-}
-
 
 /*
  *---------------------------------------------------------------------
@@ -278,12 +259,6 @@ long
 m_strwidth(char *font, char *s)
 {
     return 6 * strlen(s);
-}
-
-void
-m_makechar(void **pic, long a, long b, long c, long d, long e, long f)
-{
-    *pic = calloc(1, 512);
 }
 
 void

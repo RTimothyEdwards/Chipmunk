@@ -24,8 +24,8 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 #include <stdio.h>
 #include <string.h>
-#include <p2c/p2c.h>
-#include <p2c/newasm.h>
+#include "psys/p2c.h"
+#include "psys/newasm.h"
 #include "gatefile.h"
 
 /*

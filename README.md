@@ -104,7 +104,6 @@ verifies that the tarball builds, installs, and uninstalls cleanly.
   and the gate editor
 * `src/analog/`: the analog simulator and its device models
 * `src/psys/`: the "p-system" Pascal run-time and X11 graphics library
-  (headers in `src/psys/p2c/`)
 * `lib/`: the run-time library, installed as `share/chipmunk/`
 
 This software is released under the original GPL license held by Caltech,

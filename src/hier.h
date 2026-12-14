@@ -3,8 +3,8 @@
 
 
 #include "logdef.h"
-#include <p2c/newasm.h>
-#include <p2c/mylib.h>
+#include "psys/newasm.h"
+#include "psys/mylib.h"
 
 
 extern void hier_init(log_action *act);

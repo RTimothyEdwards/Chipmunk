@@ -3,10 +3,9 @@
 #include <stdarg.h>
 #include <signal.h>
 
-#include <p2c/p2c.h>
-#include <p2c/newcrt.h>
+#include "p2c.h"
+#include "newcrt.h"
 
-/* Global variables declared in newcrt.h */
 int nc_text_in_window;
 Window nc_window;
 int nc_initialized;
@@ -14,8 +13,8 @@ GC nc_gc;
 short nc_highlight;
 short *nc_screen;
 
-#include <p2c/mylib.h>
-#include <p2c/sysdevs.h>
+#include "mylib.h"
+#include "sysdevs.h"
 #include <X11/X.h>
 #include <X11/Xutil.h>
 #include <X11/cursorfont.h>

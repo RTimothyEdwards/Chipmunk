@@ -30,12 +30,11 @@ extern char *GetChipmunkPath(char *ev, char *deft);
 
 
 #include <stdint.h>
-#include <p2c/p2c.h>
+#include "p2c.h"
 
 
-#include <p2c/plot.h>
+#include "plot.h"
 
-/* Global variables declared in plot.h */
 plot_fontrec *plot_fontbase;
 plot_namerec *plot_namebase;
 long plot_lastchar, plot_bx1, plot_bx2, plot_by1, plot_by2;
@@ -44,11 +43,11 @@ long plot_screenpen[plot_numscreenpens];
 
 /*file support*/
 
-#include <p2c/newci.h>
+#include "newci.h"
 
 /*graphics,*/
 
-#include <p2c/mylib.h>
+#include "mylib.h"
 
 
 #define SCALEONE 200

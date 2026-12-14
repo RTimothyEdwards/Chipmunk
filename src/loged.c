@@ -44,24 +44,24 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 #include <stdint.h>
-#include <p2c/p2c.h>
+#include "psys/p2c.h"
 
 
 #include "logdef.h"
 #include "gatefile.h"
-#include <p2c/mylib.h>
-#include <p2c/newci.h>
-#include <p2c/newkbd.h>
-#include <p2c/newasm.h>
-#include <p2c/newcrt.h>
-#include <p2c/math.h>
+#include "psys/mylib.h"
+#include "psys/newci.h"
+#include "psys/newkbd.h"
+#include "psys/newasm.h"
+#include "psys/newcrt.h"
+#include "psys/mathlib.h"
 #include "builtin.h"
 #include "sim.h"
 #include "analog/inter.h"
 #include "xsupport.h"
 
-#include <p2c/filepack.h>
-#include <p2c/regex.h>
+#include "psys/filepack.h"
+#include "psys/regexlib.h"
 
 
 #define debugloged false

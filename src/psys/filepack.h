@@ -2,10 +2,10 @@
 #define FILEPACK_H
 
 
-#include <p2c/sysglobals.h>
+#include "sysglobals.h"
 
 
-#include <p2c/misc.h>
+#include "misc.h"
 
 
 extern void fp_change(char *filename1, char *filename2);

@@ -1,8 +1,8 @@
-#ifndef MATH_H
-#define MATH_H
+#ifndef MATHLIB_H
+#define MATHLIB_H
 
 
-#include <p2c/newasm.h>
+#include "newasm.h"
 
 
 #define ma_ln10 2.3025850929940456840
@@ -29,6 +29,6 @@ extern long ma_irandom(void *s, long min, long max);
 extern double ma_rrandom(void *s, double min, double max);
 
 
-#endif /* MATH_H */
+#endif /* MATHLIB_H */
 
 /* End. */

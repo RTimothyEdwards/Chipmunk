@@ -11,7 +11,6 @@
 # LOGLIB environment variable overrides the library location.
 
 AM_CPPFLAGS = \
-	-I$(srcdir)/src/psys \
 	-I$(srcdir)/src \
 	-DCHIPLIB=\"$(pkgdatadir)\" \
 	-DLOGLIB=\"$(pkgdatadir)\" \
@@ -40,9 +39,9 @@ src_psys_libp2c_a_SOURCES = \
 	src/psys/newkbd.c \
 	src/psys/newasmlib.c \
 	src/psys/newcrt.c \
-	src/psys/math.c \
+	src/psys/mathlib.c \
 	src/psys/rnd.c \
-	src/psys/regex.c \
+	src/psys/regexlib.c \
 	src/psys/numex.c \
 	src/psys/p2clib.c
 
@@ -193,22 +192,22 @@ noinst_HEADERS = \
 	src/hier.h \
 	src/lplot.h \
 	src/diggates.h \
-	src/psys/p2c/filepack.h \
-	src/psys/p2c/math.h \
-	src/psys/p2c/misc.h \
-	src/psys/p2c/mylib.h \
-	src/psys/p2c/newasm.h \
-	src/psys/p2c/newci.h \
-	src/psys/p2c/newcrt.h \
-	src/psys/p2c/newkbd.h \
-	src/psys/p2c/numex.h \
-	src/psys/p2c/p2c.h \
-	src/psys/p2c/plot.h \
-	src/psys/p2c/plot_routines.h \
-	src/psys/p2c/regex.h \
-	src/psys/p2c/rnd.h \
-	src/psys/p2c/sysdevs.h \
-	src/psys/p2c/sysglobals.h \
+	src/psys/filepack.h \
+	src/psys/mathlib.h \
+	src/psys/misc.h \
+	src/psys/mylib.h \
+	src/psys/newasm.h \
+	src/psys/newci.h \
+	src/psys/newcrt.h \
+	src/psys/newkbd.h \
+	src/psys/numex.h \
+	src/psys/p2c.h \
+	src/psys/plot.h \
+	src/psys/plot_routines.h \
+	src/psys/regexlib.h \
+	src/psys/rnd.h \
+	src/psys/sysdevs.h \
+	src/psys/sysglobals.h \
 	src/sim.h \
 	src/simasm.h \
 	src/simed.h \

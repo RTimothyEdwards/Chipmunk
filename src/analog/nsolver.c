@@ -62,7 +62,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
                                Xn    */
 
 
-#include <p2c/p2c.h>
+#include "psys/p2c.h"
 
 
 #include "nsolver.h"

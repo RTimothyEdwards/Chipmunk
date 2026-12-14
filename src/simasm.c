@@ -25,7 +25,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
    Dave Gillespie, 3/27/90 */
 
 
-#include <p2c/p2c.h>
+#include "psys/p2c.h"
 
 #include "simasm.h"
 #include "xsupport.h"

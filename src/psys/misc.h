@@ -2,7 +2,7 @@
 #define MISC_H
 
 
-#include <p2c/sysglobals.h>
+#include "sysglobals.h"
 
 
 #define misc_nullchar '\0'

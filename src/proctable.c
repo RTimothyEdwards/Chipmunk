@@ -11,7 +11,7 @@
  *	loged has a shorter table, in loged.c.
  */
 
-#include <p2c/p2c.h>
+#include "psys/p2c.h"
 
 #include "xsupport.h"
 

@@ -15,10 +15,9 @@
 
 #include <sys/time.h>
 
-#include <p2c/p2c.h>
-#include <p2c/mylib.h>
+#include "p2c.h"
+#include "mylib.h"
 
-/* Global variables declared in mylib.h */
 long m_hitcount, m_across, m_down;
 long m_maxcolor;
 Display *m_display;

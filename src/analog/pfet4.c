@@ -21,7 +21,7 @@ along with this program; see the file COPYING.  If not, write to
 the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
-#include <p2c/p2c.h>
+#include "psys/p2c.h"
 
 
 #include "pfet4.h"

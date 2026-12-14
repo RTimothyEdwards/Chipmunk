@@ -30,23 +30,23 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 */
 
 
-#include <p2c/p2c.h>
+#include "psys/p2c.h"
 
 #include "logdef.h"
-#include <p2c/sysglobals.h>
-#include <p2c/sysdevs.h>
-#include <p2c/rnd.h>
-#include <p2c/misc.h>
-#include <p2c/newci.h>
-#include <p2c/filepack.h>
-#include <p2c/mylib.h>
+#include "psys/sysglobals.h"
+#include "psys/sysdevs.h"
+#include "psys/rnd.h"
+#include "psys/misc.h"
+#include "psys/newci.h"
+#include "psys/filepack.h"
+#include "psys/mylib.h"
 
 
 #include "font.h"
 
-#include <p2c/newkbd.h>
-#include <p2c/newasm.h>
-#include <p2c/newcrt.h>
+#include "psys/newkbd.h"
+#include "psys/newasm.h"
+#include "psys/newcrt.h"
 
 
 #include "builtin.h"

@@ -8,8 +8,8 @@
 
 #include <time.h>
 
-#include <p2c/p2c.h>
-#include <p2c/newasm.h>
+#include "p2c.h"
+#include "newasm.h"
 
 
 /* The following would benefit from assembly language if possible */

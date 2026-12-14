@@ -26,7 +26,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 /*******************************************************************************/
 
 
-#include <p2c/p2c.h>
+#include "psys/p2c.h"
 
 
 #include "globals.h"
@@ -119,7 +119,7 @@ AnaChannelParameters AnaPFab;
 AnaChannelParameters AnaMaxPFab;
 AnaChannelParameters AnaMinPFab;
 
-#include <p2c/newcrt.h>
+#include "psys/newcrt.h"
 
 
 /*

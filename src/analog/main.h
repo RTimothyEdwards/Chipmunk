@@ -3,12 +3,12 @@
 
 
 #include "nsolver.h"
-#include <p2c/newci.h>
-#include <p2c/newcrt.h>
+#include "psys/newci.h"
+#include "psys/newcrt.h"
 #include "globals.h"
 #include "logdef.h"
-#include <p2c/newasm.h>
-#include <p2c/mylib.h>
+#include "psys/newasm.h"
+#include "psys/mylib.h"
 
 
 extern void Analog_Cleanup(void);

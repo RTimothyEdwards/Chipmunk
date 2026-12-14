@@ -3,9 +3,9 @@
 
 
 #include "logdef.h"
-#include <p2c/newci.h>
-#include <p2c/mylib.h>
-#include <p2c/newasm.h>
+#include "psys/newci.h"
+#include "psys/mylib.h"
+#include "psys/newasm.h"
 
 
 /*Things nobody would ever change*/

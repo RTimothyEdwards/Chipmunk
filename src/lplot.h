@@ -3,17 +3,17 @@
 
 
 #include "logdef.h"
-#include <p2c/misc.h>
-#include <p2c/plot.h>
-#include <p2c/newci.h>
-#include <p2c/newasm.h>
-#include <p2c/newcrt.h>
-#include <p2c/mylib.h>
+#include "psys/misc.h"
+#include "psys/plot.h"
+#include "psys/newci.h"
+#include "psys/newasm.h"
+#include "psys/newcrt.h"
+#include "psys/mylib.h"
 
 
-#include <p2c/filepack.h>
-#include <p2c/numex.h>
-#include <p2c/plot_routines.h>
+#include "psys/filepack.h"
+#include "psys/numex.h"
+#include "psys/plot_routines.h"
 
 
 extern void Log_lplot_proc(log_action *lact);

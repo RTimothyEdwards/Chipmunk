@@ -1,9 +1,8 @@
 
 #include <stdio.h>
-#include <p2c/p2c.h>
-#include <p2c/misc.h>
+#include "p2c.h"
+#include "misc.h"
 
-/* Global variables declared in misc.h */
 
 #include <pwd.h>
 

@@ -4,12 +4,12 @@
 
 #include "logdef.h"
 #include "hier.h"
-#include <p2c/newasm.h>
-#include <p2c/newkbd.h>
-#include <p2c/newci.h>
-#include <p2c/newcrt.h>
-#include <p2c/mylib.h>
-#include <p2c/regex.h>
+#include "psys/newasm.h"
+#include "psys/newkbd.h"
+#include "psys/newci.h"
+#include "psys/newcrt.h"
+#include "psys/mylib.h"
+#include "psys/regexlib.h"
 
 
 extern void Log_logspc_proc(log_action *act);

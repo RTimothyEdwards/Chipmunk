@@ -7,10 +7,10 @@
 
 #include "nsolver.h"
 #include "globals.h"
-#include <p2c/mylib.h>
-#include <p2c/newasm.h>
-#include <p2c/sysglobals.h>
-#include <p2c/newci.h>
+#include "psys/mylib.h"
+#include "psys/newasm.h"
+#include "psys/sysglobals.h"
+#include "psys/newci.h"
 
 
 extern void Log_PHYSICAL_initlib_32(Analog_action *act);

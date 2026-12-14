@@ -131,7 +131,7 @@ char pre_file[256] = "", post_file[256] = ""; /* for #include-esque stuff */
 /* End Of Spice Globals */
 
 
-#include <p2c/p2c.h>
+#include "psys/p2c.h"
 
 #include "spice.h"
 

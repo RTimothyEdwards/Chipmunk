@@ -4,12 +4,11 @@
 #include <sys/time.h>
 #include <sys/types.h>
 
-#include <p2c/p2c.h>
+#include "p2c.h"
 
-#include <p2c/sysglobals.h>
-#include <p2c/sysdevs.h>
+#include "sysglobals.h"
+#include "sysdevs.h"
 
-/* Global variables declared in sysdevs.h */
 short XPOS, YPOS;
 
 

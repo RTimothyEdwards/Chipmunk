@@ -10,12 +10,12 @@
 
 
 #include "simed.h"
-#include <p2c/rnd.h>
-#include <p2c/newkbd.h>
-#include <p2c/newasm.h>
-#include <p2c/newci.h>
-#include <p2c/newcrt.h>
-#include <p2c/mylib.h>
+#include "psys/rnd.h"
+#include "psys/newkbd.h"
+#include "psys/newasm.h"
+#include "psys/newci.h"
+#include "psys/newcrt.h"
+#include "psys/mylib.h"
 
 
 extern void Log_16_proc(log_action *lact);

@@ -1,8 +1,8 @@
-#ifndef REGEX_H
-#define REGEX_H
+#ifndef REGEXLIB_H
+#define REGEXLIB_H
 
 
-#include <p2c/newasm.h>
+#include "newasm.h"
 
 
 #define re_defchars "\\[]^-*?+$.|~(){}:=<>"
@@ -16,6 +16,6 @@ extern boolean re_compare(char *s, char *rex);
 extern void re_replace(char *s, char *rex, char *rpl, long *pos, long *last);
 
 
-#endif /* REGEX_H */
+#endif /* REGEXLIB_H */
 
 /* End. */

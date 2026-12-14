@@ -1,12 +1,11 @@
 
-#include <p2c/p2c.h>
+#include "p2c.h"
 
-#include <p2c/newcrt.h>
-#include <p2c/newkbd.h>
+#include "newcrt.h"
+#include "newkbd.h"
 
-/* Global variables declared in newkbd.h */
 
-#include <p2c/mylib.h>
+#include "mylib.h"
 #include <X11/Xlib.h>
 #include <X11/XKBlib.h>
 #include <X11/keysym.h>

@@ -132,8 +132,8 @@ am_src_psys_libp2c_a_OBJECTS = src/psys/sysdevs.$(OBJEXT) \
 	src/psys/mamplot.$(OBJEXT) src/psys/plot.$(OBJEXT) \
 	src/psys/filepack.$(OBJEXT) src/psys/mylib.$(OBJEXT) \
 	src/psys/newkbd.$(OBJEXT) src/psys/newasmlib.$(OBJEXT) \
-	src/psys/newcrt.$(OBJEXT) src/psys/math.$(OBJEXT) \
-	src/psys/rnd.$(OBJEXT) src/psys/regex.$(OBJEXT) \
+	src/psys/newcrt.$(OBJEXT) src/psys/mathlib.$(OBJEXT) \
+	src/psys/rnd.$(OBJEXT) src/psys/regexlib.$(OBJEXT) \
 	src/psys/numex.$(OBJEXT) src/psys/p2clib.$(OBJEXT)
 src_psys_libp2c_a_OBJECTS = $(am_src_psys_libp2c_a_OBJECTS)
 am__objects_1 = src/sim.$(OBJEXT) src/logdig.$(OBJEXT) \
@@ -254,12 +254,12 @@ am__depfiles_remade = src/$(DEPDIR)/builtin.Po \
 	src/analog/$(DEPDIR)/stairs.Po src/analog/$(DEPDIR)/tc.Po \
 	src/analog/$(DEPDIR)/thermal.Po src/analog/$(DEPDIR)/vdiff.Po \
 	src/analog/$(DEPDIR)/vswitch.Po src/psys/$(DEPDIR)/filepack.Po \
-	src/psys/$(DEPDIR)/mamplot.Po src/psys/$(DEPDIR)/math.Po \
+	src/psys/$(DEPDIR)/mamplot.Po src/psys/$(DEPDIR)/mathlib.Po \
 	src/psys/$(DEPDIR)/misc.Po src/psys/$(DEPDIR)/mylib.Po \
 	src/psys/$(DEPDIR)/newasmlib.Po src/psys/$(DEPDIR)/newci.Po \
 	src/psys/$(DEPDIR)/newcrt.Po src/psys/$(DEPDIR)/newkbd.Po \
 	src/psys/$(DEPDIR)/numex.Po src/psys/$(DEPDIR)/p2clib.Po \
-	src/psys/$(DEPDIR)/plot.Po src/psys/$(DEPDIR)/regex.Po \
+	src/psys/$(DEPDIR)/plot.Po src/psys/$(DEPDIR)/regexlib.Po \
 	src/psys/$(DEPDIR)/rnd.Po src/psys/$(DEPDIR)/sysdevs.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
@@ -430,7 +430,6 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 AM_CPPFLAGS = \
-	-I$(srcdir)/src/psys \
 	-I$(srcdir)/src \
 	-DCHIPLIB=\"$(pkgdatadir)\" \
 	-DLOGLIB=\"$(pkgdatadir)\" \
@@ -455,9 +454,9 @@ src_psys_libp2c_a_SOURCES = \
 	src/psys/newkbd.c \
 	src/psys/newasmlib.c \
 	src/psys/newcrt.c \
-	src/psys/math.c \
+	src/psys/mathlib.c \
 	src/psys/rnd.c \
-	src/psys/regex.c \
+	src/psys/regexlib.c \
 	src/psys/numex.c \
 	src/psys/p2clib.c
 
@@ -597,22 +596,22 @@ noinst_HEADERS = \
 	src/hier.h \
 	src/lplot.h \
 	src/diggates.h \
-	src/psys/p2c/filepack.h \
-	src/psys/p2c/math.h \
-	src/psys/p2c/misc.h \
-	src/psys/p2c/mylib.h \
-	src/psys/p2c/newasm.h \
-	src/psys/p2c/newci.h \
-	src/psys/p2c/newcrt.h \
-	src/psys/p2c/newkbd.h \
-	src/psys/p2c/numex.h \
-	src/psys/p2c/p2c.h \
-	src/psys/p2c/plot.h \
-	src/psys/p2c/plot_routines.h \
-	src/psys/p2c/regex.h \
-	src/psys/p2c/rnd.h \
-	src/psys/p2c/sysdevs.h \
-	src/psys/p2c/sysglobals.h \
+	src/psys/filepack.h \
+	src/psys/mathlib.h \
+	src/psys/misc.h \
+	src/psys/mylib.h \
+	src/psys/newasm.h \
+	src/psys/newci.h \
+	src/psys/newcrt.h \
+	src/psys/newkbd.h \
+	src/psys/numex.h \
+	src/psys/p2c.h \
+	src/psys/plot.h \
+	src/psys/plot_routines.h \
+	src/psys/regexlib.h \
+	src/psys/rnd.h \
+	src/psys/sysdevs.h \
+	src/psys/sysglobals.h \
 	src/sim.h \
 	src/simasm.h \
 	src/simed.h \
@@ -797,11 +796,11 @@ src/psys/newasmlib.$(OBJEXT): src/psys/$(am__dirstamp) \
 	src/psys/$(DEPDIR)/$(am__dirstamp)
 src/psys/newcrt.$(OBJEXT): src/psys/$(am__dirstamp) \
 	src/psys/$(DEPDIR)/$(am__dirstamp)
-src/psys/math.$(OBJEXT): src/psys/$(am__dirstamp) \
+src/psys/mathlib.$(OBJEXT): src/psys/$(am__dirstamp) \
 	src/psys/$(DEPDIR)/$(am__dirstamp)
 src/psys/rnd.$(OBJEXT): src/psys/$(am__dirstamp) \
 	src/psys/$(DEPDIR)/$(am__dirstamp)
-src/psys/regex.$(OBJEXT): src/psys/$(am__dirstamp) \
+src/psys/regexlib.$(OBJEXT): src/psys/$(am__dirstamp) \
 	src/psys/$(DEPDIR)/$(am__dirstamp)
 src/psys/numex.$(OBJEXT): src/psys/$(am__dirstamp) \
 	src/psys/$(DEPDIR)/$(am__dirstamp)
@@ -1047,7 +1046,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/vswitch.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/filepack.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/mamplot.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/math.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/mathlib.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/misc.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/mylib.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/newasmlib.Po@am__quote@ # am--include-marker
@@ -1057,7 +1056,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/numex.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/p2clib.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/plot.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/regex.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/regexlib.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/rnd.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/psys/$(DEPDIR)/sysdevs.Po@am__quote@ # am--include-marker
 
@@ -1445,7 +1444,7 @@ distclean: distclean-am
 	-rm -f src/analog/$(DEPDIR)/vswitch.Po
 	-rm -f src/psys/$(DEPDIR)/filepack.Po
 	-rm -f src/psys/$(DEPDIR)/mamplot.Po
-	-rm -f src/psys/$(DEPDIR)/math.Po
+	-rm -f src/psys/$(DEPDIR)/mathlib.Po
 	-rm -f src/psys/$(DEPDIR)/misc.Po
 	-rm -f src/psys/$(DEPDIR)/mylib.Po
 	-rm -f src/psys/$(DEPDIR)/newasmlib.Po
@@ -1455,7 +1454,7 @@ distclean: distclean-am
 	-rm -f src/psys/$(DEPDIR)/numex.Po
 	-rm -f src/psys/$(DEPDIR)/p2clib.Po
 	-rm -f src/psys/$(DEPDIR)/plot.Po
-	-rm -f src/psys/$(DEPDIR)/regex.Po
+	-rm -f src/psys/$(DEPDIR)/regexlib.Po
 	-rm -f src/psys/$(DEPDIR)/rnd.Po
 	-rm -f src/psys/$(DEPDIR)/sysdevs.Po
 	-rm -f Makefile
@@ -1566,7 +1565,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/analog/$(DEPDIR)/vswitch.Po
 	-rm -f src/psys/$(DEPDIR)/filepack.Po
 	-rm -f src/psys/$(DEPDIR)/mamplot.Po
-	-rm -f src/psys/$(DEPDIR)/math.Po
+	-rm -f src/psys/$(DEPDIR)/mathlib.Po
 	-rm -f src/psys/$(DEPDIR)/misc.Po
 	-rm -f src/psys/$(DEPDIR)/mylib.Po
 	-rm -f src/psys/$(DEPDIR)/newasmlib.Po
@@ -1576,7 +1575,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/psys/$(DEPDIR)/numex.Po
 	-rm -f src/psys/$(DEPDIR)/p2clib.Po
 	-rm -f src/psys/$(DEPDIR)/plot.Po
-	-rm -f src/psys/$(DEPDIR)/regex.Po
+	-rm -f src/psys/$(DEPDIR)/regexlib.Po
 	-rm -f src/psys/$(DEPDIR)/rnd.Po
 	-rm -f src/psys/$(DEPDIR)/sysdevs.Po
 	-rm -f Makefile

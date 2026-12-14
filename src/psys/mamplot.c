@@ -49,18 +49,17 @@
 */
 
 
-#include <p2c/p2c.h>
+#include "p2c.h"
 
 
-#include <p2c/plot_routines.h>
+#include "plot_routines.h"
 
-/* Global variables declared in plot_routines.h */
 long lowerfudge;
 
 /*file support*/
 
-#include <p2c/sysdevs.h>
-#include <p2c/math.h>
+#include "sysdevs.h"
+#include "mathlib.h"
 
 
 typedef enum

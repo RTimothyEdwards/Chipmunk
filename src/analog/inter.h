@@ -3,16 +3,16 @@
 
 
 #include "logdef.h"
-#include <p2c/newkbd.h>
-#include <p2c/sysglobals.h>
-#include <p2c/newasm.h>
-#include <p2c/mylib.h>
+#include "psys/newkbd.h"
+#include "psys/sysglobals.h"
+#include "psys/newasm.h"
+#include "psys/mylib.h"
 
 
 #include "main.h"
 #include "globals.h"
 #include "nsolver.h"
-#include <p2c/newci.h>
+#include "psys/newci.h"
 
 
 extern void Log_32_proc(log_action *act);

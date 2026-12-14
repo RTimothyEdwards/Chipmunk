@@ -6,7 +6,7 @@
 
 
 #include "logdig.h"
-#include <p2c/newasm.h>
+#include "psys/newasm.h"
 
 
 typedef struct nodeinfo

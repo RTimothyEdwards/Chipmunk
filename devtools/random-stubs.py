@@ -14,12 +14,15 @@ import glob, os, re, subprocess, sys
 tree, outdir = sys.argv[1:3]
 psys = tree + '/src/psys'
 headers = ('p2c', 'mylib', 'newcrt', 'newkbd', 'newci')
+# older versions have the headers in a directory of their own
+subdir = 'p2c/' if os.path.exists(psys + '/p2c/p2c.h') else ''
+includes = ''.join('#include <%s%s.h>\n' % (subdir, h) for h in headers)
 
 # written by hand in random-common.c
 byhand = set('''m_waitpen m_readpen m_inkey m_inkeyn m_pollkbd m_testkey
-    m_strwidth m_colormode m_makechar m_init_screen m_saveclip nc_printf
+    m_strwidth m_colormode m_init_screen m_saveclip nc_printf
     nc_fprintf nc_gets nc_fgets nc_fputs nc_puts nc_putc nc_putchar
-    nc_alphashared nc_gType nc_getXY nc_cursXY m_hitcount'''.split())
+    nc_getXY m_hitcount'''.split())
 
 numbers = set('int long short char schar uchar boolean unsigned'.split())
 
@@ -34,8 +37,7 @@ def undefined():
 
 
 def prototypes():
-    src = ''.join('#include <p2c/%s.h>\n' % h for h in headers)
-    return subprocess.run(['cc', '-E', '-P', '-I', psys, '-'], input=src,
+    return subprocess.run(['cc', '-E', '-P', '-I', psys, '-'], input=includes,
                           capture_output=True, text=True).stdout
 
 
@@ -75,8 +77,7 @@ def stub(name, result, arglist):
 text = prototypes()
 used = undefined()
 with open(outdir + '/stubs.c', 'w') as f:
-    for h in headers:
-        f.write('#include <p2c/%s.h>\n' % h)
+    f.write(includes)
     f.write('#undef printf\n#undef putchar\n')
     f.write('#ifdef QUIET\n#define printf(...) 0\n#endif\n')
     f.write('extern void drawn(const char *name);\n\n')

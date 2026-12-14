@@ -24,7 +24,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 /*Version 1.5  Modular*/
 
 
-#include <p2c/p2c.h>
+#include "psys/p2c.h"
 
 
 #include "main.h"

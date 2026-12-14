@@ -2,7 +2,7 @@
 #define SYSDEVS_H
 
 
-#include <p2c/sysglobals.h>
+#include "sysglobals.h"
 
 
 extern short XPOS, YPOS;

@@ -2,8 +2,8 @@
 #define LOGDEF_H
 
 
-#include <p2c/mylib.h>
-#include <p2c/newasm.h>
+#include "psys/mylib.h"
+#include "psys/newasm.h"
 
 
 #define log_maxpages 9  /* Maximum page number */

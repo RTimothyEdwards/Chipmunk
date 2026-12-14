@@ -1,9 +1,8 @@
-#include <p2c/p2c.h>
+#include "p2c.h"
 
 
-#include <p2c/numex.h>
+#include "numex.h"
 
-/* Global variables declared in numex.h */
 na_quadword *ne_argarray;
 
 
