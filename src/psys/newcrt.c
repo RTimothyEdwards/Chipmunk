@@ -795,6 +795,40 @@ nc_scrollUp(void)
 
 /*
  *---------------------------------------------------------------------
+ * nc_insLine --
+ *
+ *	Insert numLines empty lines at line y.  The lines from there on move
+ *	down; the last ones are lost.
+ *---------------------------------------------------------------------
+ */
+
+void
+nc_insLine(int y, int numLines)
+{
+    int rest;
+
+    if (!nc_text_in_window || !nc_initialized)
+	return;
+    rest = nc_curWindow->height - y - numLines; /* lines that remain */
+    if (y < 0 || numLines <= 0)
+	return;
+    if (rest > 0)
+    {
+	XCopyArea(m_display, nc_window, nc_window, nc_gc, nc_curWindow->gleft,
+		  nc_curWindow->gtop + nc_fontheight * y, nc_curWindow->gwidth,
+		  nc_fontheight * rest, nc_curWindow->gleft,
+		  nc_curWindow->gtop + nc_fontheight * (y + numLines));
+	memmove(&NC_SCREEN((y + numLines) * TextW), &NC_SCREEN(y * TextW),
+		rest * TextW * sizeof(short));
+	Handle_Graphics_Exposures();
+    }
+    else
+	numLines = nc_curWindow->height - y;
+    nc_clearXY(0, y, nc_curWindow->width, numLines);
+}
+
+/*
+ *---------------------------------------------------------------------
  * nc_clearXY --
  *---------------------------------------------------------------------
  */

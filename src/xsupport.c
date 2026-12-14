@@ -260,14 +260,3 @@ findprocedure(char *name, void (**proc)(void))
 }
 
 
-/*
- *---------------------------------------------------------------------
- * nc_insLine --
- *---------------------------------------------------------------------
- */
-
-void
-nc_insLine(int x, int dx)
-{
-    printf("nc_insLine not implemented\n");
-}
