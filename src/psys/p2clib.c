@@ -14,8 +14,6 @@
 #include <p2c/p2c.h>
 
 
-#define Isspace(c) isspace(c) /* or "((c) == ' ')" if preferred */
-
 int P_argc;
 char **P_argv;
 
@@ -140,7 +138,7 @@ strcicmp(register char *s1, register char *s2)
 char *
 strltrim(register char *s)
 {
-    while (Isspace(*s++))
+    while (isspace(*s++))
 	;
     return s - 1;
 }
@@ -163,7 +161,7 @@ strrtrim(register char *s)
 	return s;
     while (*++s2)
 	;
-    while (s2 > s && Isspace(*--s2))
+    while (s2 > s && isspace(*--s2))
 	*s2 = 0;
     return s;
 }
