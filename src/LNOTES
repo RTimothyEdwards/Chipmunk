@@ -45,10 +45,6 @@ Known LOG bugs.  "*" = supposedly fixed, not yet tested.
 
 ------------------------------------------------------------------------
 
-   Catalog screen can't resize.
-
-------------------------------------------------------------------------
-
    The four-phase CLOCK doesn't generate the right waveform.
 
 ------------------------------------------------------------------------

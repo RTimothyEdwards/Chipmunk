@@ -595,6 +595,35 @@ fixcolormap(void)
 
 /*
  *---------------------------------------------------------------------
+ * setscreensize --
+ *
+ *	Set the positions on the screen that depend on the size of the
+ *	window.
+ *---------------------------------------------------------------------
+ */
+
+static void
+setscreensize(void)
+{
+    across = m_across;
+    down = m_down;
+    baseline = down - 53; /* Position of baseline on screen */
+    line1 = down - 43;    /* Position of first text line in menu */
+    line2 = down - 23;    /* Position of second text line in menu */
+    histdown = down - 26;
+    histdivsacross = (double)(across - histleft) / histdivision;
+    histvalrange = (double)histdown / histdivision * 5;
+    kindgroupsize =
+	    P_imin2((across - 160) / kindgroupspacing, kindgroupmaxsize);
+    kindgroupleft = (across - kindgroupsize * kindgroupspacing) / 2;
+    kindgroupright = kindgroupleft + kindgroupsize * kindgroupspacing;
+    kindgroupstart = kindgroupleft + kindgroupspacing / 2;
+    kindgroupbase = (baseline + down) / 2;
+}
+
+
+/*
+ *---------------------------------------------------------------------
  * initscreen --
  *---------------------------------------------------------------------
  */
@@ -611,19 +640,7 @@ initscreen(void)
 
     txacross = nc_curWindow->width - 1;
     txdown = nc_curWindow->height - 1;
-    across = m_across;
-    down = m_down;
-    baseline = down - 53; /* Position of baseline on screen */
-    line1 = down - 43;    /* Position of first text line in menu */
-    line2 = down - 23;    /* Position of second text line in menu */
-    histdown = down - 26;
-    histdivsacross = (double)(across - histleft) / histdivision;
-    histvalrange = (double)histdown / histdivision * 5;
-    kindgroupsize = (across - 160) / kindgroupspacing;
-    kindgroupleft = (across - kindgroupsize * kindgroupspacing) / 2;
-    kindgroupright = kindgroupleft + kindgroupsize * kindgroupspacing;
-    kindgroupstart = kindgroupleft + kindgroupspacing / 2;
-    kindgroupbase = (baseline + down) / 2;
+    setscreensize();
 
     printf("\200\210");
 
@@ -3264,6 +3281,8 @@ inkey2(void)
     else
 	realkey = nk_getkey();
     ch = realkey;
+    if ((uchar)ch == 251) /* the window has a new size */
+	setscreensize();
     gg.fastspeed = gg.fastmin;
     return ch;
 }
@@ -18944,8 +18963,6 @@ historycommand(void)
 
     remcursor();
     clipoff();
-    ctx.vmenu1 = histdown + 5;
-    ctx.vmenu2 = ctx.vmenu1 + 11;
     *ctx.xexpr = '\0';
     *ctx.yexpr = '\0';
     ctx.xactive = false;
@@ -18953,17 +18970,18 @@ historycommand(void)
     ctx.whichmenu = 0;
     ctx.rflag = true;
     rmflag = true;
-    hn = gg.hnbase;
-    while (hn != NULL)
-    {
-	if (hn->y > histdown)
-	    hn->y = histaddsignalpos();
-	hn = hn->next;
-    }
     do
     {
 	if (ctx.rflag)
 	{
+	    /* the window may have a new size, also after a plot */
+	    ctx.vmenu1 = histdown + 5;
+	    ctx.vmenu2 = ctx.vmenu1 + 11;
+	    for (hn = gg.hnbase; hn != NULL; hn = hn->next)
+	    {
+		if (hn->y > histdown)
+		    hn->y = histaddsignalpos();
+	    }
 	    clearscreen();
 	    pass();
 	    gg.showpage = log_page_history;
