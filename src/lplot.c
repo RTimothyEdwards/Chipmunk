@@ -536,6 +536,37 @@ getcolor(char *name_, char *def)
 }
 
 
+/* The plot is being drawn on the screen, in coordinates with y upwards */
+static boolean screenplot;
+
+
+/*
+ *---------------------------------------------------------------------
+ * lpmessage --
+ *
+ *	Show a message.  While a plot is drawn on the screen, the
+ *	coordinates are changed back for the message.
+ *---------------------------------------------------------------------
+ */
+
+static void
+lpmessage(char *msg)
+{
+    long color;
+
+    if (!screenplot)
+    {
+	(*lp_gg->hook.message)(msg);
+	return;
+    }
+    color = m_curcolor();
+    m_upside_down();
+    (*lp_gg->hook.message)(msg);
+    m_notransform();
+    m_color(color);
+}
+
+
 /*
  *---------------------------------------------------------------------
  * initplot --
@@ -560,6 +591,7 @@ initplot(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
     {
 	case lplot_screen:
 	    plot_warminitscreen(0, baselineoff, m_across, m_down);
+	    screenplot = true;
 	    (*act->hook.clearscreen)();
 	    for (i = 0; i < P_imin2(numscreenpens, plot_numscreenpens); i++)
 		plot_screenpen[i] = screenpen[i];
@@ -599,7 +631,7 @@ initplot(lplot_dev device, struct Log_lplot_proc_ctx *ctx)
 	    if (ctx->outf == NULL)
 	    {
 		sprintf(msg, "LPLOT:  Unable to open output file %.200s", fn);
-		(*act->hook.message)(msg);
+		lpmessage(msg);
 		return false;
 	    }
 	    if (strlen(lplotgattr[sizecode].c) == 1)
@@ -714,6 +746,7 @@ finish(struct Log_lplot_proc_ctx *ctx)
     switch (ctx->plotdev)
     {
 	case lplot_screen:
+	    screenplot = false;
 	    (*lp_gg->hook.initscreen)();
 	    break;
 
@@ -723,8 +756,7 @@ finish(struct Log_lplot_proc_ctx *ctx)
 		failed = true;
 	    ctx->outf = NULL;
 	    if (failed)
-		(*lp_gg->hook.message)(
-			"LPLOT:  Unable to write all of the file");
+		lpmessage("LPLOT:  Unable to write all of the file");
 	    if (*ctx->pspipe != '\0')
 	    {
 		system(ctx->pspipe);
@@ -2390,18 +2422,18 @@ computedata(struct doplotdata_ctx *ctx)
 	    ctx->vars[i] = 0.0;
 	    sprintf(msg2, "%s while computing %c",
 		    neerror(msg, (ne_errorkind)nedesc.error), (char)('A' + i));
-	    (*lp_gg->hook.message)(msg2);
+	    lpmessage(msg2);
 	    nogood = true;
 	}
     }
     if (*datagattr[x_func].c == '\0')
     {
-	(*lp_gg->hook.message)("No X-axis function to plot");
+	lpmessage("No X-axis function to plot");
 	nofuncs = true;
     }
     if (*datagattr[y_func].c == '\0')
     {
-	(*lp_gg->hook.message)("No Y-axis function to plot");
+	lpmessage("No Y-axis function to plot");
 	nofuncs = true;
     }
     if (!nofuncs)
@@ -2414,28 +2446,28 @@ computedata(struct doplotdata_ctx *ctx)
 	{
 	    sprintf(msg2, "%s in X-axis function",
 		    neerror(msg, (ne_errorkind)xnex->err));
-	    (*lp_gg->hook.message)(msg2);
+	    lpmessage(msg2);
 	    nogood = true;
 	}
 	else if (xnex->op == ne_ic || xnex->op == ne_rc)
 	{
 	    snprintf(msg2, sizeof(msg2), "X-axis function is constant: %s",
 		     printnex(msg, xnex));
-	    (*lp_gg->hook.message)(msg2);
+	    lpmessage(msg2);
 	    nogood = true;
 	}
 	if ((ne_opkind)ynex->op == ne_error)
 	{
 	    sprintf(msg2, "%s in Y-axis function",
 		    neerror(msg, (ne_errorkind)ynex->err));
-	    (*lp_gg->hook.message)(msg2);
+	    lpmessage(msg2);
 	    nogood = true;
 	}
 	else if (ynex->op == ne_ic || ynex->op == ne_rc)
 	{
 	    snprintf(msg2, sizeof(msg2), "Y-axis function is constant: %s",
 		     printnex(msg, ynex));
-	    (*lp_gg->hook.message)(msg2);
+	    lpmessage(msg2);
 	    nogood = true;
 	}
     }
@@ -2479,12 +2511,12 @@ computedata(struct doplotdata_ctx *ctx)
 	if (((1L << err) & xerr) != 0)
 	{
 	    sprintf(msg2, "%s while computing X-axis", neerror(msg, err));
-	    (*lp_gg->hook.message)(msg2);
+	    lpmessage(msg2);
 	}
 	if (((1L << err) & yerr) != 0)
 	{
 	    sprintf(msg2, "%s while computing Y-axis", neerror(msg, err));
-	    (*lp_gg->hook.message)(msg2);
+	    lpmessage(msg2);
 	}
     }
     ctx->finalsize = p;
@@ -2827,7 +2859,7 @@ getpenname(char *args, na_strlist **l1)
 		{
 		    snprintf(msg, sizeof(msg),
 			     "LPLOT: Can't understand pen name %s", buf);
-		    (*act->hook.message)(msg);
+		    lpmessage(msg);
 		}
 		return NULL;
 	    }
@@ -2906,7 +2938,7 @@ parsecommand(char *cmd, char *args_)
 	if (strcmp(buf, gattr->c))
 	    strcpy(gattr->c, buf);
 	snprintf(msg, sizeof(msg), "LPLOT:  plotting to %s", buf);
-	(*act->hook.message)(msg);
+	lpmessage(msg);
     }
     else if (!strcmp(cmd, "COLOR"))
     {
@@ -2930,7 +2962,7 @@ parsecommand(char *cmd, char *args_)
 	    {
 		snprintf(msg, sizeof(msg), "Pen color %s = %ld", l1->s,
 			 (long)l1->value);
-		(*act->hook.message)(msg);
+		lpmessage(msg);
 	    }
 	    l1 = l1->next;
 	}
@@ -2942,7 +2974,7 @@ parsecommand(char *cmd, char *args_)
 	{
 	    l2 = (na_strlist *)l1->value;
 	    snprintf(msg, sizeof(msg), "Color %s = %s", l1->s, l2->s);
-	    (*act->hook.message)(msg);
+	    lpmessage(msg);
 	    l1 = l1->next;
 	}
     }
@@ -3040,7 +3072,7 @@ parsecommand(char *cmd, char *args_)
     else
     {
 	snprintf(msg, sizeof(msg), "LPLOT:  Can't understand command %s", cmd);
-	(*act->hook.message)(msg);
+	lpmessage(msg);
     }
     (*act->hook.clearfunc)();
 }
