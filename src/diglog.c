@@ -3092,8 +3092,14 @@ pen(void)
 	gg.t.y = down;
     if (gg.t.near && !gg.t.depressed)
     {
-	rx = gg.t.x * 5 / across;
-	ry = gg.t.y * 5 / down;
+	if (across > 0)
+	    rx = gg.t.x * 5 / across;
+	else
+	    rx = 0;
+	if (down > 0)
+	    ry = gg.t.y * 5 / down;
+	else
+	    ry = 0;
 	if (rx != rablist[rabstate].x || ry != rablist[rabstate].y)
 	{
 	    i = abs(rablist[rabstate].next) - 1;
