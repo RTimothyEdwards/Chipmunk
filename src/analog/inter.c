@@ -191,6 +191,7 @@ log_pass_ana(void)
     short Newgatenum;
     char msg[256];
 
+    AnaLogglobals->acttool->hold = false;
     if (Anagndsig == NULL)
     {
 	(*AnaLogglobals->hook.getsig)("Gnd", &Anagndsig);
@@ -249,7 +250,13 @@ log_pass_ana(void)
 
 	case false:
 	    if (AnaReady)
+	    {
 		Analog_Simulate();
+		/* while a step is calculated, the time must not advance for */
+		/* the simulators that this one is connected to               */
+		AnaLogglobals->acttool->hold =
+			(AnaMixed && AnaLogglobals->acttool->nexttstep < 0.0);
+	    }
 	    break;
     }
 }

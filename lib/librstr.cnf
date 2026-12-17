@@ -226,6 +226,8 @@ librstr NSPC1     Analog VLSI P-channel FET (4-terminal, logspc-friendly)
 librstr PSPC1     Analog VLSI P-channel FET (4-terminal, logspc-friendly)
 librstr PWL       Analog piecewise-linear I-V model 
 librstr RTD       Analog resonant-tunneling diode
+librstr DTOA      Digital to analog interface
+librstr ATOD      Analog to digital interface
 
 { Group 5 }
 librstr V_AND     Digital VLSI AND gate (capacitive inputs)
@@ -409,7 +411,6 @@ librstr A_ZERO    ACTEL constant zero (Gnd)
 
 
 { Group 8 }
-librstr DTOA      (obsolete)
 librstr OLDGND    (obsolete)
 librstr OLDTIME   (obsolete)
 

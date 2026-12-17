@@ -105,6 +105,7 @@ long AnaHysteresis;
 long AnaSysRow, AnaSysCol;
 AnaMatRec *AnaSystem;
 AnaSolve_Type AnaS_Section;
+boolean AnaMixed;
 long AnaLastJ;
 AnaPhysicalConstants AnaPhysical;
 AnaPhysicalConstants AnaMaxPhysical;
@@ -744,6 +745,43 @@ AnaGate_On_Display(log_grec *Inst)
 
 /*
  *---------------------------------------------------------------------
+ * AnaPinIsAnalog --
+ *
+ *	True if a pin of an analog gate is on an analog node.  A gate that
+ *	connects the analog and the digital simulator, such as DTOA, also
+ *	has digital pins; these must come after its analog pins.
+ *---------------------------------------------------------------------
+ */
+
+boolean
+AnaPinIsAnalog(log_krec *kind, long pin)
+{
+    return (kind->pin[pin].s == 32 || kind->pin[pin].s == 33);
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * AnaAnalogPins --
+ *
+ *	The number of analog pins of a gate, which come first.
+ *---------------------------------------------------------------------
+ */
+
+long
+AnaAnalogPins(log_krec *kind)
+{
+    long Count;
+
+    Count = 0;
+    while (Count < kind->numpins && AnaPinIsAnalog(kind, Count))
+	Count++;
+    return Count;
+}
+
+
+/*
+ *---------------------------------------------------------------------
  * AnaCapInit --
  *---------------------------------------------------------------------
  */
@@ -856,6 +894,8 @@ AnaCappass1(log_grec *inst)
     A_Gate = (Anainstlist *)inst->info;
     for (Index = 0; Index < Numpins; Index++)
     {
+	if (!AnaPinIsAnalog(inst->kind, Index))
+	    continue;
 	ipin = &A_Gate->Pininfo[Index];
 	if (ipin->Vmem != AnaNotyet)
 	{ /*If an initial value exists*/
@@ -885,6 +925,8 @@ AnaCappass2(log_grec *inst)
     A_Gate = (Anainstlist *)inst->info;
     for (Index = 0; Index < Numpins; Index++)
     {
+	if (!AnaPinIsAnalog(inst->kind, Index))
+	    continue;
 	Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
 	ipin = &A_Gate->Pininfo[Index];
 	if (ipin->Vmem != AnaNotyet)
@@ -923,6 +965,8 @@ AnaCapUpdate(log_grec *inst)
     A_Gate = (Anainstlist *)inst->info;
     for (Index = 0; Index < Numpins; Index++)
     {
+	if (!AnaPinIsAnalog(inst->kind, Index))
+	    continue;
 	Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
 	A_Gate->Pininfo[Index].Vmem = Extnodeptr->now;
     }
@@ -948,6 +992,8 @@ AnaCapex(log_grec *inst)
     A_Gate = (Anainstlist *)inst->info;
     for (Index = 0; Index < Numpins; Index++)
     {
+	if (!AnaPinIsAnalog(inst->kind, Index))
+	    continue;
 	Extnodeptr = (AnaExt_rec *)inst->pin[Index]->info;
 	/*Vmem,Last,Cap,Nodenum,SysCol*/
 	ipin = &A_Gate->Pininfo[Index];
@@ -1005,6 +1051,8 @@ AnaCapattrload(long base, log_grec *inst, boolean first)
     A_Gate = (Anainstlist *)inst->info;
     for (Index = 0; Index < Numpins; Index++)
     {
+	if (!AnaPinIsAnalog(inst->kind, Index))
+	    continue;
 	ipin = &A_Gate->Pininfo[Index];
 	Address = base + Index * 3;
 	if (inst->attr[Address].r != ipin->Vmem)
@@ -1020,7 +1068,7 @@ AnaCapattrload(long base, log_grec *inst, boolean first)
 	    inst->attr[Address + 2].changed = true;
 	}
     }
-    for (Index = 0; Index < Numpins * 3; Index++)
+    for (Index = 0; Index < AnaAnalogPins(inst->kind) * 3; Index++)
     {
 	if (inst->attr[base + Index].r == AnaNotyet)
 	    inst->attr[base + Index].blnk = true;
@@ -1047,6 +1095,8 @@ AnaCapattrwrite(log_grec *inst)
     A_Gate = (Anainstlist *)inst->info;
     for (Index = 0; Index < Numpins; Index++)
     {
+	if (!AnaPinIsAnalog(inst->kind, Index))
+	    continue;
 	ipin = &A_Gate->Pininfo[Index];
 	fprintf(*AnaLogglobals->actfile, "% .5E\n", ipin->Vmem);
 	fprintf(*AnaLogglobals->actfile, "% .5E\n", ipin->Vreset);
@@ -1134,6 +1184,8 @@ AnaCapattrread(log_grec *inst)
     A_Gate = (Anainstlist *)inst->info;
     for (Index = 0; Index < Numpins; Index++)
     {
+	if (!AnaPinIsAnalog(inst->kind, Index))
+	    continue;
 	ipin = &A_Gate->Pininfo[Index];
 	Valid = AnaReadstate(&ipin->Vmem);
 	AnaReadstate(&ipin->Vreset);

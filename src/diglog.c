@@ -2496,6 +2496,7 @@ newtool(log_tool **t, char *name)
     (*t)->simulator = false;
     (*t)->keep = false;
     (*t)->nostatus = false;
+    (*t)->hold = false;
     (*t)->fname = NULL;
     (*t)->comment = (char *)Malloc(256);
     *(*t)->comment = '\0';
@@ -5775,7 +5776,7 @@ pass(void)
     log_hwrec *hw;
     log_vwrec *vw;
     log_srec *s;
-    log_tool *st, *mintimetool;
+    log_tool *st, *mintimetool, *holdtool;
     log_htrec *ht;
     log_hnrec *hn;
     long i1;
@@ -5880,6 +5881,7 @@ pass(void)
     }
     else
 	havetime = false;
+    holdtool = NULL;
     st = gg.toolbase;
     while (st != NULL)
     {
@@ -5887,6 +5889,8 @@ pass(void)
 	{
 	    st->nexttstep = -1.0;
 	    calltool(st, act_pass);
+	    if (st->hold)
+		holdtool = st;
 	    if (st->nexttstep >= 0.0)
 	    {
 		dtime = st->nexttstep - st->deltatime;
@@ -5924,7 +5928,13 @@ pass(void)
 	}
 	m_unclip();
     }
-    if (gg.pwrflag)
+    if (gg.pwrflag && holdtool != NULL)
+    {
+	/* a simulator is computing a step; the others must wait for it */
+	gg.simstate = simst_running;
+	gg.simstatetool = holdtool;
+    }
+    else if (gg.pwrflag)
     {
 	gg.simstatetool = mintimetool;
 	if (havetime)

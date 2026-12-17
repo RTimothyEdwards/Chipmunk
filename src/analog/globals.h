@@ -563,6 +563,8 @@ extern long AnaHysteresis; /*Amount of Hysteresis in probe mode*/
 extern long AnaSysRow, AnaSysCol;
 extern AnaMatRec *AnaSystem;
 extern AnaSolve_Type AnaS_Section;
+/* Gates connect the analog simulator with another one */
+extern boolean AnaMixed;
 extern long AnaLastJ;
 
 
@@ -580,6 +582,8 @@ extern void AnaCapCopy(log_grec *inst);
 extern void AnaCapDispose(log_grec *inst);
 extern void AnaCapex(log_grec *inst);
 extern void AnaCapIin(Analog_action *act);
+extern boolean AnaPinIsAnalog(log_krec *kind, long pin);
+extern long AnaAnalogPins(log_krec *kind);
 extern void AnaCapInit(log_grec *inst);
 extern void AnaCappass1(log_grec *inst);
 extern void AnaCappass2(log_grec *inst);

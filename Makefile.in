@@ -138,30 +138,30 @@ am_src_psys_libp2c_a_OBJECTS = src/psys/sysdevs.$(OBJEXT) \
 src_psys_libp2c_a_OBJECTS = $(am_src_psys_libp2c_a_OBJECTS)
 am__objects_1 = src/sim.$(OBJEXT) src/logdig.$(OBJEXT) \
 	src/simasm.$(OBJEXT) src/simed.$(OBJEXT) \
-	src/diggates.$(OBJEXT) src/hier.$(OBJEXT) \
+	src/diggates.$(OBJEXT) src/atod.$(OBJEXT) src/hier.$(OBJEXT) \
 	src/simhier.$(OBJEXT) src/gatefile.$(OBJEXT)
 am__objects_2 = src/analog/globals.$(OBJEXT) \
 	src/analog/nsolver.$(OBJEXT) src/analog/main.$(OBJEXT) \
 	src/analog/inter.$(OBJEXT) src/analog/numbers.$(OBJEXT) \
 	src/analog/mmeter.$(OBJEXT) src/analog/iscope.$(OBJEXT) \
 	src/analog/devtechp.$(OBJEXT) src/analog/vdiff.$(OBJEXT) \
-	src/analog/vswitch.$(OBJEXT) src/analog/stairs.$(OBJEXT) \
-	src/analog/runspec.$(OBJEXT) src/analog/idiff.$(OBJEXT) \
-	src/analog/iswitch1.$(OBJEXT) src/analog/iswitch2.$(OBJEXT) \
-	src/analog/devtechn.$(OBJEXT) src/analog/resfloat.$(OBJEXT) \
-	src/analog/capfloat.$(OBJEXT) src/analog/nfet4.$(OBJEXT) \
-	src/analog/pfet4.$(OBJEXT) src/analog/nfet5.$(OBJEXT) \
-	src/analog/pfet5.$(OBJEXT) src/analog/pfet6.$(OBJEXT) \
-	src/analog/pspc1.$(OBJEXT) src/analog/nspc1.$(OBJEXT) \
-	src/analog/nfet7t.$(OBJEXT) src/analog/nfet7f.$(OBJEXT) \
-	src/analog/pfet7t.$(OBJEXT) src/analog/pfet7f.$(OBJEXT) \
-	src/analog/thermal.$(OBJEXT) src/analog/tc.$(OBJEXT) \
-	src/analog/moscap.$(OBJEXT) src/analog/ganglion.$(OBJEXT) \
-	src/analog/hres.$(OBJEXT) src/analog/physical.$(OBJEXT) \
-	src/analog/npn1.$(OBJEXT) src/analog/pnp1.$(OBJEXT) \
-	src/analog/npn2.$(OBJEXT) src/analog/pnp2.$(OBJEXT) \
-	src/analog/diode1.$(OBJEXT) src/analog/pwl.$(OBJEXT) \
-	src/analog/rtd.$(OBJEXT)
+	src/analog/vswitch.$(OBJEXT) src/analog/dtoa.$(OBJEXT) \
+	src/analog/stairs.$(OBJEXT) src/analog/runspec.$(OBJEXT) \
+	src/analog/idiff.$(OBJEXT) src/analog/iswitch1.$(OBJEXT) \
+	src/analog/iswitch2.$(OBJEXT) src/analog/devtechn.$(OBJEXT) \
+	src/analog/resfloat.$(OBJEXT) src/analog/capfloat.$(OBJEXT) \
+	src/analog/nfet4.$(OBJEXT) src/analog/pfet4.$(OBJEXT) \
+	src/analog/nfet5.$(OBJEXT) src/analog/pfet5.$(OBJEXT) \
+	src/analog/pfet6.$(OBJEXT) src/analog/pspc1.$(OBJEXT) \
+	src/analog/nspc1.$(OBJEXT) src/analog/nfet7t.$(OBJEXT) \
+	src/analog/nfet7f.$(OBJEXT) src/analog/pfet7t.$(OBJEXT) \
+	src/analog/pfet7f.$(OBJEXT) src/analog/thermal.$(OBJEXT) \
+	src/analog/tc.$(OBJEXT) src/analog/moscap.$(OBJEXT) \
+	src/analog/ganglion.$(OBJEXT) src/analog/hres.$(OBJEXT) \
+	src/analog/physical.$(OBJEXT) src/analog/npn1.$(OBJEXT) \
+	src/analog/pnp1.$(OBJEXT) src/analog/npn2.$(OBJEXT) \
+	src/analog/pnp2.$(OBJEXT) src/analog/diode1.$(OBJEXT) \
+	src/analog/pwl.$(OBJEXT) src/analog/rtd.$(OBJEXT)
 am__objects_3 = src/builtin.$(OBJEXT) $(am__objects_1) \
 	$(am__objects_2)
 am__objects_4 = $(am__objects_3) src/lplot.$(OBJEXT) \
@@ -221,7 +221,7 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.@am__isrc@
 depcomp = $(SHELL) $(top_srcdir)/build-aux/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = src/$(DEPDIR)/builtin.Po \
+am__depfiles_remade = src/$(DEPDIR)/atod.Po src/$(DEPDIR)/builtin.Po \
 	src/$(DEPDIR)/diggates.Po src/$(DEPDIR)/diglog.Po \
 	src/$(DEPDIR)/gatefile.Po src/$(DEPDIR)/hier.Po \
 	src/$(DEPDIR)/logdef.Po src/$(DEPDIR)/logdig.Po \
@@ -232,7 +232,7 @@ am__depfiles_remade = src/$(DEPDIR)/builtin.Po \
 	src/$(DEPDIR)/xsupport.Po src/analog/$(DEPDIR)/capfloat.Po \
 	src/analog/$(DEPDIR)/devtechn.Po \
 	src/analog/$(DEPDIR)/devtechp.Po \
-	src/analog/$(DEPDIR)/diode1.Po \
+	src/analog/$(DEPDIR)/diode1.Po src/analog/$(DEPDIR)/dtoa.Po \
 	src/analog/$(DEPDIR)/ganglion.Po \
 	src/analog/$(DEPDIR)/globals.Po src/analog/$(DEPDIR)/hres.Po \
 	src/analog/$(DEPDIR)/idiff.Po src/analog/$(DEPDIR)/inter.Po \
@@ -469,6 +469,7 @@ dig_sources = \
 	src/simasm.c \
 	src/simed.c \
 	src/diggates.c \
+	src/atod.c \
 	src/hier.c \
 	src/simhier.c \
 	src/gatefile.c
@@ -484,6 +485,7 @@ analog_sources = \
 	src/analog/devtechp.c \
 	src/analog/vdiff.c \
 	src/analog/vswitch.c \
+	src/analog/dtoa.c \
 	src/analog/stairs.c \
 	src/analog/runspec.c \
 	src/analog/idiff.c \
@@ -583,6 +585,7 @@ noinst_HEADERS = \
 	src/analog/thermal.h \
 	src/analog/vdiff.h \
 	src/analog/vswitch.h \
+	src/analog/dtoa.h \
 	src/builtin.h \
 	src/curs_arr.h \
 	src/curs_box.h \
@@ -613,6 +616,7 @@ noinst_HEADERS = \
 	src/psys/sysdevs.h \
 	src/psys/sysglobals.h \
 	src/sim.h \
+	src/atod.h \
 	src/simasm.h \
 	src/simed.h \
 	src/simhier.h \
@@ -829,6 +833,7 @@ src/simasm.$(OBJEXT): src/$(am__dirstamp) \
 src/simed.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
 src/diggates.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
+src/atod.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
 src/hier.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
 src/simhier.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
@@ -859,6 +864,8 @@ src/analog/devtechp.$(OBJEXT): src/analog/$(am__dirstamp) \
 src/analog/vdiff.$(OBJEXT): src/analog/$(am__dirstamp) \
 	src/analog/$(DEPDIR)/$(am__dirstamp)
 src/analog/vswitch.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/dtoa.$(OBJEXT): src/analog/$(am__dirstamp) \
 	src/analog/$(DEPDIR)/$(am__dirstamp)
 src/analog/stairs.$(OBJEXT): src/analog/$(am__dirstamp) \
 	src/analog/$(DEPDIR)/$(am__dirstamp)
@@ -986,6 +993,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/atod.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/builtin.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/diggates.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/diglog.Po@am__quote@ # am--include-marker
@@ -1006,6 +1014,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/devtechn.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/devtechp.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/diode1.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/dtoa.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/ganglion.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/globals.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/hres.Po@am__quote@ # am--include-marker
@@ -1384,7 +1393,8 @@ clean-am: clean-binPROGRAMS clean-generic clean-noinstLIBRARIES \
 
 distclean: distclean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
-		-rm -f src/$(DEPDIR)/builtin.Po
+		-rm -f src/$(DEPDIR)/atod.Po
+	-rm -f src/$(DEPDIR)/builtin.Po
 	-rm -f src/$(DEPDIR)/diggates.Po
 	-rm -f src/$(DEPDIR)/diglog.Po
 	-rm -f src/$(DEPDIR)/gatefile.Po
@@ -1404,6 +1414,7 @@ distclean: distclean-am
 	-rm -f src/analog/$(DEPDIR)/devtechn.Po
 	-rm -f src/analog/$(DEPDIR)/devtechp.Po
 	-rm -f src/analog/$(DEPDIR)/diode1.Po
+	-rm -f src/analog/$(DEPDIR)/dtoa.Po
 	-rm -f src/analog/$(DEPDIR)/ganglion.Po
 	-rm -f src/analog/$(DEPDIR)/globals.Po
 	-rm -f src/analog/$(DEPDIR)/hres.Po
@@ -1505,7 +1516,8 @@ installcheck-am:
 maintainer-clean: maintainer-clean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
 	-rm -rf $(top_srcdir)/autom4te.cache
-		-rm -f src/$(DEPDIR)/builtin.Po
+		-rm -f src/$(DEPDIR)/atod.Po
+	-rm -f src/$(DEPDIR)/builtin.Po
 	-rm -f src/$(DEPDIR)/diggates.Po
 	-rm -f src/$(DEPDIR)/diglog.Po
 	-rm -f src/$(DEPDIR)/gatefile.Po
@@ -1525,6 +1537,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/analog/$(DEPDIR)/devtechn.Po
 	-rm -f src/analog/$(DEPDIR)/devtechp.Po
 	-rm -f src/analog/$(DEPDIR)/diode1.Po
+	-rm -f src/analog/$(DEPDIR)/dtoa.Po
 	-rm -f src/analog/$(DEPDIR)/ganglion.Po
 	-rm -f src/analog/$(DEPDIR)/globals.Po
 	-rm -f src/analog/$(DEPDIR)/hres.Po

@@ -54,6 +54,7 @@ dig_sources = \
 	src/simasm.c \
 	src/simed.c \
 	src/diggates.c \
+	src/atod.c \
 	src/hier.c \
 	src/simhier.c \
 	src/gatefile.c
@@ -69,6 +70,7 @@ analog_sources = \
 	src/analog/devtechp.c \
 	src/analog/vdiff.c \
 	src/analog/vswitch.c \
+	src/analog/dtoa.c \
 	src/analog/stairs.c \
 	src/analog/runspec.c \
 	src/analog/idiff.c \
@@ -179,6 +181,7 @@ noinst_HEADERS = \
 	src/analog/thermal.h \
 	src/analog/vdiff.h \
 	src/analog/vswitch.h \
+	src/analog/dtoa.h \
 	src/builtin.h \
 	src/curs_arr.h \
 	src/curs_box.h \
@@ -209,6 +212,7 @@ noinst_HEADERS = \
 	src/psys/sysdevs.h \
 	src/psys/sysglobals.h \
 	src/sim.h \
+	src/atod.h \
 	src/simasm.h \
 	src/simed.h \
 	src/simhier.h \

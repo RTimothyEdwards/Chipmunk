@@ -15,6 +15,7 @@
 
 #include "xsupport.h"
 
+#include "atod.h"
 #include "builtin.h"
 #include "diggates.h"
 #include "hier.h"
@@ -26,6 +27,7 @@
 #include "analog/devtechn.h"
 #include "analog/devtechp.h"
 #include "analog/diode1.h"
+#include "analog/dtoa.h"
 #include "analog/ganglion.h"
 #include "analog/hres.h"
 #include "analog/idiff.h"
@@ -77,6 +79,7 @@ const struct ext_proc ext_proc_table[] = {
 
     /* Digital gates */
     PROCEDURE(Log_16_7seg),
+    PROCEDURE(Log_16_atod),
     PROCEDURE(Log_16_break),
     PROCEDURE(Log_16_clock),
     PROCEDURE(Log_16_digh),
@@ -100,6 +103,7 @@ const struct ext_proc ext_proc_table[] = {
     PROCEDURE(Log_capfloat_initlib_32),
     PROCEDURE(Log_DEVTECHN_initlib_32),
     PROCEDURE(Log_DEVTECHP_initlib_32),
+    PROCEDURE(Log_dtoa_initlib_32),
     PROCEDURE(Log_Diode1_INITLIB_32),
     PROCEDURE(Log_fwr_initlib_32),
     PROCEDURE(Log_ganglion_initlib_32),

@@ -28,6 +28,7 @@ the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. */
 
 
 #include "main.h"
+#include "dtoa.h"
 #include "xsupport.h"
 
 
@@ -1251,6 +1252,86 @@ Nodelist_init(void)
 }
 
 
+/*
+ * Gates that take an input from the digital simulator (DTOA).  The analog
+ * simulator calculates a time step before the time has advanced to its end.
+ * When such an input changes during the step, the step is calculated again,
+ * to end at the time of the change.
+ */
+static log_grec **Mixgates;
+static long Nummixgates, Mixgatessize;
+
+static boolean Truncating;    /* a step is ending at the time of a change */
+static double Truncremaining; /* of the time that has passed */
+static double Savedt;         /* AnaDt and AnaDtcount before */
+static long Savedtcount;
+
+static void Commitstep(double Accum);
+
+
+/*
+ *---------------------------------------------------------------------
+ * Addmixgate --
+ *---------------------------------------------------------------------
+ */
+
+static void
+Addmixgate(log_grec *gate)
+{
+    if (Nummixgates == Mixgatessize)
+    {
+	Mixgatessize = (Mixgatessize == 0) ? 16 : 2 * Mixgatessize;
+	Mixgates = (log_grec **)realloc(Mixgates,
+					Mixgatessize * sizeof(log_grec *));
+	if (Mixgates == NULL)
+	    outofmemory();
+    }
+    Mixgates[Nummixgates++] = gate;
+    AnaMixed = true;
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * Mixinputschanged --
+ *
+ *	True if an input from the digital simulator has changed since the
+ *	time step began.
+ *---------------------------------------------------------------------
+ */
+
+static boolean
+Mixinputschanged(void)
+{
+    long I;
+
+    for (I = 0; I < Nummixgates; I++)
+    {
+	if (Dtoa_Changed(Mixgates[I]))
+	    return true;
+    }
+    return false;
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * Mixinputsample --
+ *
+ *	Take the inputs from the digital simulator for a new time step.
+ *---------------------------------------------------------------------
+ */
+
+static void
+Mixinputsample(void)
+{
+    long I;
+
+    for (I = 0; I < Nummixgates; I++)
+	Dtoa_Sample(Mixgates[I]);
+}
+
+
 /********************************************************************************/
 /*              Procedure To Set Reference Counts Of All Nodes                  */
 
@@ -1276,6 +1357,8 @@ Nodelist_refcnt(boolean *Inuse, boolean *Ok)
 
     *Inuse = false;
     *Ok = true;
+    AnaMixed = false;
+    Nummixgates = 0;
     Numpages = AnaLogglobals->numpages;
     for (Pages = 0; Pages < Numpages; Pages++)
     {
@@ -1298,6 +1381,8 @@ Nodelist_refcnt(boolean *Inuse, boolean *Ok)
 		else
 		{
 		    numpins = gate->kind->numpins;
+		    if (A_Kind->proc_cell == Log_dtoa_initlib_32)
+			Addmixgate(gate);
 		    for (Index = 0; Index < numpins; Index++)
 		    {
 			if (A_Kind->plist_cell[Index].active &&
@@ -1310,6 +1395,21 @@ Nodelist_refcnt(boolean *Inuse, boolean *Ok)
 				    (A_Node->Ok_Alone &&
 				     A_Kind->plist_cell[Index].standalone);
 			}
+		    }
+		}
+	    }
+	    else if (gate->kind->simtype->simtype == 16)
+	    {
+		/* a digital gate with an analog pin, like ATOD */
+		numpins = gate->kind->numpins;
+		for (Index = 0; Index < numpins; Index++)
+		{
+		    if (gate->pin[Index]->simtype->simtype == 32)
+		    {
+			A_Node = (AnaExt_rec *)gate->pin[Index]->info;
+			A_Node->refcnt++;
+			A_Node->Ok_Alone = false;
+			AnaMixed = true;
 		    }
 		}
 	    }
@@ -1752,6 +1852,9 @@ Analog_Setup(void)
 	Internal_Number(&Totnodes);
 	Newmatrix(Totnodes);
 	Analog_Guess();
+	Truncating = false;
+	AnaAccum = AnaLogglobals->time; /* the first step begins now */
+	Mixinputsample();
 	Timestep();
 	AnaScoreboard("Starting A Simulation", AnaMessScoreboard);
     }
@@ -2546,6 +2649,28 @@ Memory(void)
 	case Anasettime:
 	    act = AnaLogglobals;
 	    tool = AnaLogglobals->acttool;
+	    if (Truncating)
+	    {
+		/* the time has already passed: accept the step at once */
+		Truncremaining -= AnaDtlast;
+		if (Truncremaining > tool->deltatime * 1e-9)
+		{
+		    Commitstep(AnaAccum + AnaDtlast);
+		    AnaDt = fmin(AnaDt, Truncremaining);
+		    AnaChangedDt = true;
+		}
+		else
+		{
+		    Commitstep(AnaLogglobals->time);
+		    tool->deltatime = 0.0;
+		    Truncating = false;
+		    AnaDt = Savedt;
+		    AnaDtcount = Savedtcount;
+		    AnaChangedDt = true;
+		    Mixinputsample();
+		}
+		break;
+	    }
 	    tool->nexttstep = AnaDtlast;
 	    AnaTimestate = Anawait;
 	    break;
@@ -2624,16 +2749,31 @@ Memory(void)
 void
 Analog_Tstep(void)
 {
+    if (!(AnaLogglobals->actflag && AnaTimestate == Anawait))
+	return;
+    Commitstep(AnaLogglobals->time);
+}
+
+
+/*
+ *---------------------------------------------------------------------
+ * Commitstep --
+ *
+ *	Accept the time step that has been calculated, which ends at Accum.
+ *---------------------------------------------------------------------
+ */
+
+static void
+Commitstep(double Accum)
+{
     log_grec *Count;
     AnaCell_rec *A_Kind;
     Analog_action Act;
     long Pages, numpages;
     log_grec *gate;
 
-    if (!(AnaLogglobals->actflag && AnaTimestate == Anawait))
-	return;
     AnaTimestate = Anacontinue;
-    AnaAccum = AnaLogglobals->time;
+    AnaAccum = Accum;
     numpages = AnaLogglobals->numpages;
     for (Pages = 0; Pages < numpages; Pages++)
     {
@@ -2668,6 +2808,26 @@ Analog_Simulate(void)
 {
     AnaCheckstate();
     AnaTimeinit();
+    if (Nummixgates > 0 && !Truncating && AnaTimestate != Anacontinue &&
+	Mixinputschanged())
+    {
+	if (AnaTimestate == Anawait && AnaLogglobals->acttool->deltatime > 0)
+	{
+	    /* calculate the step again, to end now */
+	    Truncating = true;
+	    Truncremaining = AnaLogglobals->acttool->deltatime;
+	    Savedt = AnaDt;
+	    Savedtcount = AnaDtcount;
+	    AnaDt = Truncremaining;
+	    AnaChangedDt = true;
+	}
+	else
+	    Mixinputsample(); /* no time has passed: start again */
+	Backtrack();
+	AnaTimestate = Anasettime;
+	AnaEpoch = AnaE_Update;
+	Update();
+    }
     Evaluate();
     Solve();
     if (!AnaError)

@@ -708,6 +708,7 @@ typedef struct log_tool
     unsigned int keep : 1;
     unsigned int nostatus : 1;
     unsigned int tstepflag : 1;
+    unsigned int hold : 1; /* computing a time step: do not advance the time */
     uchar simtype;
     double nexttstep;
     na_strlistrec *nlbl, *hlbl;

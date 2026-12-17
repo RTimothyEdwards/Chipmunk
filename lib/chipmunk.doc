@@ -1255,6 +1255,27 @@ A TOUR OF THE ANALOG GATES
        Models a class of quantum well devices. If you do research
        in this area and want more details, contact har@caltech.edu.
 
+  21.  Digital to analog and analog to digital interfaces (DTOA,
+       ATOD).  These connect digital gates with analog circuits on
+       the same page, and both simulators then run together.  The
+       filled half of the triangle is the digital side.
+
+       DTOA has a digital input on the left and an analog output on
+       the right.  The output is a voltage source with an output
+       resistance (50 ohms), which goes from the low voltage (0V) to
+       the high voltage (Vdd) in the rise time when the input becomes
+       1, and back in the fall time when it becomes 0.  When nothing
+       drives the input, the output is not driven either.  The analog
+       simulator takes a time step that ends exactly when the input
+       changes.
+
+       ATOD has an analog input on the left and a digital output on
+       the right.  The output becomes 1 when the input voltage rises
+       above the high threshold (3.5V), and 0 when it falls below the
+       low threshold (1.5V); in between it does not change.  It sees
+       the voltage of the last analog time step, so it may switch up
+       to one analog time step late.
+
 
 ANALOG INPUT WAVEFORMS
 
