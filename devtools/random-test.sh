@@ -89,7 +89,11 @@ session() {
 	0|6) set -- random-loged $n $events "$lib/chipmunk.gate";;
 	3|9) set -- random-loged $n $events "$lib/chipmunk.text";;
 	1) set -- random-diglog $n $events diglog;;
-	2) set -- random-diglog $n $events analog;;
+	2) if [ $((n % 24)) = 2 ]; then
+	       set -- random-diglog $n $events analog
+	   else  # a clock, DTOA, RC and ATOD: both simulators together
+	       set -- random-diglog $n $events analog "$here/mixed.lgf"
+	   fi;;
 	4) set -- random-diglog $n $events analog "$lib/lesson1.lgf";;
 	5) set -- random-diglog $n $events diglog "$here/hier-use.lgf";;
 	7) set -- random-diglog $n $events analog "$lib/lesson3.lgf";;

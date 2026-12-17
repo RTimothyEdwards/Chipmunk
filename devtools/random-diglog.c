@@ -90,11 +90,13 @@ static const char *digitalgates[] = {
     "PULSE", "INST1", "INST2", "DIGH",   "SRAM8K", "ASCDISP"
 };
 
-static const char *analoggates[] = { "NFET4",    "PFET4",   "NFET5", "PFET5",
-				     "NFET7T",   "VDD",     "GND",   "MMETER",
-				     "ISCOPE",   "VDIFF",   "IDIFF", "RESFLOAT",
-				     "CAPFLOAT", "TO",      "FROM",  "TIME",
-				     "CGND",     "VSWITCH", "CVDD" };
+static const char *analoggates[] = {
+    "NFET4", "PFET4", "NFET5", "PFET5", "NFET7T", "VDD", "GND", "MMETER",
+    "ISCOPE", "VDIFF", "IDIFF", "RESFLOAT", "CAPFLOAT", "TO", "FROM", "TIME",
+    "CGND", "VSWITCH", "CVDD",
+    /* the interfaces, and digital gates for them */
+    "DTOA", "ATOD", "DTOA", "ATOD", "CLOCK", "SWITCH", "LED", "INV"
+};
 
 
 /*
@@ -116,11 +118,11 @@ finish(void)
 	exit(3);
     finishing = true;
     printf("\n{end}\n");
-	for (pg = 1; pg <= gg.numpages; pg++)
-	{
-	    sprintf(name, "final%ld.lgf", pg);
-	    savepage(pg, name);
-	}
+    for (pg = 1; pg <= gg.numpages; pg++)
+    {
+	sprintf(name, "final%ld.lgf", pg);
+	savepage(pg, name);
+    }
     fflush(NULL);
     _exit(0);
 }
