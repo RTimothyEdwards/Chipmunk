@@ -10,7 +10,7 @@ get     mmeter numbers iscope npn2 pnp2 diode1
 get     physical devtechp devtechn runspec
 get     opamp wramp hwr fwr hres ganglion
 get     ginst* pwl moscap
-get     dtoa atod
+get     dtoa atod indfloat
 
 menu    vdd gnd pfet7t nfet7t mmeter vswitch iswitch1
 

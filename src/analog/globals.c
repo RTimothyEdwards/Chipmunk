@@ -49,6 +49,8 @@ boolean AnaError;
 boolean AnaDone, AnaOverflow;
 boolean AnaToobig;
 boolean AnaToosmall;
+boolean AnaGateToobig;
+boolean AnaGateNotsmall;
 boolean AnaSuccess;
 long AnaItercount, AnaItermax;
 double AnaAccum;

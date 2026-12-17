@@ -158,10 +158,11 @@ am__objects_2 = src/analog/globals.$(OBJEXT) \
 	src/analog/pfet7f.$(OBJEXT) src/analog/thermal.$(OBJEXT) \
 	src/analog/tc.$(OBJEXT) src/analog/moscap.$(OBJEXT) \
 	src/analog/ganglion.$(OBJEXT) src/analog/hres.$(OBJEXT) \
-	src/analog/physical.$(OBJEXT) src/analog/npn1.$(OBJEXT) \
-	src/analog/pnp1.$(OBJEXT) src/analog/npn2.$(OBJEXT) \
-	src/analog/pnp2.$(OBJEXT) src/analog/diode1.$(OBJEXT) \
-	src/analog/pwl.$(OBJEXT) src/analog/rtd.$(OBJEXT)
+	src/analog/indfloat.$(OBJEXT) src/analog/physical.$(OBJEXT) \
+	src/analog/npn1.$(OBJEXT) src/analog/pnp1.$(OBJEXT) \
+	src/analog/npn2.$(OBJEXT) src/analog/pnp2.$(OBJEXT) \
+	src/analog/diode1.$(OBJEXT) src/analog/pwl.$(OBJEXT) \
+	src/analog/rtd.$(OBJEXT)
 am__objects_3 = src/builtin.$(OBJEXT) $(am__objects_1) \
 	$(am__objects_2)
 am__objects_4 = $(am__objects_3) src/lplot.$(OBJEXT) \
@@ -235,8 +236,8 @@ am__depfiles_remade = src/$(DEPDIR)/atod.Po src/$(DEPDIR)/builtin.Po \
 	src/analog/$(DEPDIR)/diode1.Po src/analog/$(DEPDIR)/dtoa.Po \
 	src/analog/$(DEPDIR)/ganglion.Po \
 	src/analog/$(DEPDIR)/globals.Po src/analog/$(DEPDIR)/hres.Po \
-	src/analog/$(DEPDIR)/idiff.Po src/analog/$(DEPDIR)/inter.Po \
-	src/analog/$(DEPDIR)/iscope.Po \
+	src/analog/$(DEPDIR)/idiff.Po src/analog/$(DEPDIR)/indfloat.Po \
+	src/analog/$(DEPDIR)/inter.Po src/analog/$(DEPDIR)/iscope.Po \
 	src/analog/$(DEPDIR)/iswitch1.Po \
 	src/analog/$(DEPDIR)/iswitch2.Po src/analog/$(DEPDIR)/main.Po \
 	src/analog/$(DEPDIR)/mmeter.Po src/analog/$(DEPDIR)/moscap.Po \
@@ -510,6 +511,7 @@ analog_sources = \
 	src/analog/moscap.c \
 	src/analog/ganglion.c \
 	src/analog/hres.c \
+	src/analog/indfloat.c \
 	src/analog/physical.c \
 	src/analog/npn1.c \
 	src/analog/pnp1.c \
@@ -550,6 +552,7 @@ noinst_HEADERS = \
 	src/analog/ganglion.h \
 	src/analog/globals.h \
 	src/analog/hres.h \
+	src/analog/indfloat.h \
 	src/analog/idiff.h \
 	src/analog/inter.h \
 	src/analog/iscope.h \
@@ -915,6 +918,8 @@ src/analog/ganglion.$(OBJEXT): src/analog/$(am__dirstamp) \
 	src/analog/$(DEPDIR)/$(am__dirstamp)
 src/analog/hres.$(OBJEXT): src/analog/$(am__dirstamp) \
 	src/analog/$(DEPDIR)/$(am__dirstamp)
+src/analog/indfloat.$(OBJEXT): src/analog/$(am__dirstamp) \
+	src/analog/$(DEPDIR)/$(am__dirstamp)
 src/analog/physical.$(OBJEXT): src/analog/$(am__dirstamp) \
 	src/analog/$(DEPDIR)/$(am__dirstamp)
 src/analog/npn1.$(OBJEXT): src/analog/$(am__dirstamp) \
@@ -1019,6 +1024,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/globals.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/hres.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/idiff.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/indfloat.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/inter.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/iscope.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/analog/$(DEPDIR)/iswitch1.Po@am__quote@ # am--include-marker
@@ -1419,6 +1425,7 @@ distclean: distclean-am
 	-rm -f src/analog/$(DEPDIR)/globals.Po
 	-rm -f src/analog/$(DEPDIR)/hres.Po
 	-rm -f src/analog/$(DEPDIR)/idiff.Po
+	-rm -f src/analog/$(DEPDIR)/indfloat.Po
 	-rm -f src/analog/$(DEPDIR)/inter.Po
 	-rm -f src/analog/$(DEPDIR)/iscope.Po
 	-rm -f src/analog/$(DEPDIR)/iswitch1.Po
@@ -1542,6 +1549,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/analog/$(DEPDIR)/globals.Po
 	-rm -f src/analog/$(DEPDIR)/hres.Po
 	-rm -f src/analog/$(DEPDIR)/idiff.Po
+	-rm -f src/analog/$(DEPDIR)/indfloat.Po
 	-rm -f src/analog/$(DEPDIR)/inter.Po
 	-rm -f src/analog/$(DEPDIR)/iscope.Po
 	-rm -f src/analog/$(DEPDIR)/iswitch1.Po

@@ -1276,6 +1276,13 @@ A TOUR OF THE ANALOG GATES
        the voltage of the last analog time step, so it may switch up
        to one analog time step late.
 
+  22.  Inductor (INDFLOAT).  A plain linear inductor, defaults to 1uH.
+       Its configuration shows the present current, from the top pin
+       to the bottom pin, which can also be set, and the current after
+       a reset.  The time step is kept small enough to follow the
+       current accurately; an LC circuit loses a few percent more per
+       cycle than it should.
+
 
 ANALOG INPUT WAVEFORMS
 

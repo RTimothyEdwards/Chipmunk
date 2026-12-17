@@ -2248,6 +2248,8 @@ Evaluate(void)
     if (AnaLastpage == 0)
     {
 	Clearmatrix();
+	AnaGateToobig = false;
+	AnaGateNotsmall = false;
 	AnaLastpage = 1;
     }
     Pages = AnaLastpage;
@@ -2407,6 +2409,10 @@ Calculate(boolean *Overflow, boolean *Done)
 	}
 	Int_Count = Int_Count->next;
     }
+    if (*Done && AnaGateToobig)
+	AnaToobig = true;
+    if (AnaGateNotsmall)
+	AnaToosmall = false;
     AnaEpoch = AnaE_Refresh;
 }
 

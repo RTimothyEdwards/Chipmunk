@@ -202,7 +202,6 @@ librstr GANGLION  Analog VLSI ganglion circuit
 librstr HRES      Analog VLSI horizontal resistor (old-style)
 librstr HWR       Analog VLSI half-wave rectifier
 librstr IDIFF     Analog current source (DC or AC)
-librstr INDFLOAT  (obsolete)
 librstr ISCOPE    Analog current meter/scope interface
 librstr ISWITCH1  Analog current source (switch-operated)
 librstr ISWITCH2  Analog current sink (switch-operated)
@@ -226,6 +225,7 @@ librstr NSPC1     Analog VLSI P-channel FET (4-terminal, logspc-friendly)
 librstr PSPC1     Analog VLSI P-channel FET (4-terminal, logspc-friendly)
 librstr PWL       Analog piecewise-linear I-V model 
 librstr RTD       Analog resonant-tunneling diode
+librstr INDFLOAT  Analog inductor
 librstr DTOA      Digital to analog interface
 librstr ATOD      Analog to digital interface
 

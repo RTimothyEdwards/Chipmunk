@@ -31,6 +31,7 @@
 #include "analog/ganglion.h"
 #include "analog/hres.h"
 #include "analog/idiff.h"
+#include "analog/indfloat.h"
 #include "analog/inter.h"
 #include "analog/iscope.h"
 #include "analog/iswitch1.h"
@@ -110,6 +111,7 @@ const struct ext_proc ext_proc_table[] = {
     PROCEDURE(Log_hres_initlib_32),
     PROCEDURE(Log_hwr_initlib_32),
     PROCEDURE(Log_idiff_initlib_32),
+    PROCEDURE(Log_indfloat_initlib_32),
     PROCEDURE(Log_iscope_initlib_32),
     PROCEDURE(Log_iswitch1_initlib_32),
     PROCEDURE(Log_iswitch2_initlib_32),

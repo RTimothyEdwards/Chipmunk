@@ -476,7 +476,11 @@ extern boolean AnaError; /*Simulation flag*/
 extern boolean AnaDone, AnaOverflow; /*Simulation flags*/
 extern boolean AnaToobig;            /*Simulation flag*/
 extern boolean AnaToosmall;          /*Simulation flag*/
-extern boolean AnaSuccess;           /*Simulation flag*/
+/* Set by gates during an iteration: the time step is too big, or should
+   not grow, for what they calculate (e.g. the current of an inductor) */
+extern boolean AnaGateToobig;
+extern boolean AnaGateNotsmall;
+extern boolean AnaSuccess; /*Simulation flag*/
 extern long AnaItercount, AnaItermax;
 /*Variables for adaptive iteration watchdog*/
 extern double AnaAccum;         /*Total accumulated timed*/

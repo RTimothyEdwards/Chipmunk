@@ -95,6 +95,7 @@ analog_sources = \
 	src/analog/moscap.c \
 	src/analog/ganglion.c \
 	src/analog/hres.c \
+	src/analog/indfloat.c \
 	src/analog/physical.c \
 	src/analog/npn1.c \
 	src/analog/pnp1.c \
@@ -146,6 +147,7 @@ noinst_HEADERS = \
 	src/analog/ganglion.h \
 	src/analog/globals.h \
 	src/analog/hres.h \
+	src/analog/indfloat.h \
 	src/analog/idiff.h \
 	src/analog/inter.h \
 	src/analog/iscope.h \
