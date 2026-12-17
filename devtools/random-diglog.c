@@ -93,7 +93,7 @@ static const char *digitalgates[] = {
 static const char *analoggates[] = {
     "NFET4", "PFET4", "NFET5", "PFET5", "NFET7T", "VDD", "GND", "MMETER",
     "ISCOPE", "VDIFF", "IDIFF", "RESFLOAT", "CAPFLOAT", "TO", "FROM", "TIME",
-    "CGND", "VSWITCH", "CVDD",
+    "CGND", "VSWITCH", "CVDD", "INDFLOAT",
     /* the interfaces, and digital gates for them */
     "DTOA", "ATOD", "DTOA", "ATOD", "CLOCK", "SWITCH", "LED", "INV"
 };
