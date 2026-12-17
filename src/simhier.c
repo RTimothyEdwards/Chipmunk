@@ -1152,6 +1152,7 @@ parseterm(struct compilepage_ctx *outer)
 		    case 0: /*stray end-of-program*/
 			ctx.ip->opcode =
 				op_iffalse; /*closest thing to a real "nop"*/
+			outer->pc--; /* the caller must see the end too */
 			break;
 
 		    case 1:
